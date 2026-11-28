@@ -62,11 +62,18 @@ let package = Package(
         // Reads a written film back, for the tests of FilmKit and of the saga film's renderer. Not a test target, so
         // both can import it; no product, so the app never builds it.
         .target(name: "FilmTestSupport", path: "Tests/FilmTestSupport"),
+        // Writes and checks the files under `contract/`, which Android's tests replay (ADR-0083 §6). Foundation only.
+        // Not a test target, so any test target can import it; no product, so the app never builds it.
+        .target(name: "ContractTestSupport", path: "Tests/ContractTestSupport"),
 
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
-        .testTarget(name: "DataTests", dependencies: ["Data", "Application", "Domain", "SagaMusic"], exclude: ["Fixtures"]),
+        .testTarget(
+            name: "DataTests",
+            dependencies: ["Data", "Application", "Domain", "SagaMusic", "ContractTestSupport"],
+            exclude: ["Fixtures"]
+        ),
         .testTarget(
             name: "PresentationTests",
             dependencies: ["Presentation", "HeroArt", "Application", "Domain", "FilmTestSupport"]
