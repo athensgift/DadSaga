@@ -1,0 +1,52 @@
+---
+paths:
+  - "android/**"
+---
+# Android: commands (Done = green)
+```bash
+# JAVA_HOME (Temurin 21) and ANDROID_HOME (API 36):
+. /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh
+(cd android && mkdir -p build && ./gradlew check -q > build/check.log 2>&1; code=$?
+  grep -E "^e: |^w: |^/.*\.kts?:[0-9]+|FAILED|^> |^    |tests completed" build/check.log; exit $code)
+```
+- Green: exit status 0. `check` is what CI's `android-tests` runs: ktlint, detekt, Android lint and the tests of every
+  module, build-logic's own tests, and the checks below.
+- Keep command output out of the context: always `-q`, filtered as above. Read `android/build/check.log` only when
+  the filtered lines don't explain a failure.
+- One check while iterating: `./gradlew :build-logic:test`, `./gradlew :domain:test --tests '*WeeklyQuestTests'`,
+  `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
+  module's own `check` doesn't). Run the whole `check` once before the PR.
+- Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
+  diff.
+- The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and
+  the emulator. Don't download another copy. Gradle comes from the wrapper.
+
+## Rules the build checks
+- **The dependency rule by module** (ADR-0007, ADR-0084 §2) is `ModuleRules.kt` in `android/build-logic`. `:domain` and
+  `:application` are pure Kotlin/JVM: no Android plugin, and no library off that file's two lists. A new module or a new
+  arrow between two changes that table, and `settings.gradle.kts` with it.
+- **The merged manifest** (ADR-0083 §7, ADR-0084 §6): `:app:checkMergedManifest` reads the release build's. A new
+  permission or component fails it until it has a line in `android/app/manifest-allowlist.txt`, and that line comes
+  with `docs/play/data-safety.md` and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new
+  stored field or library. Nothing allows `INTERNET` or a Google service.
+- **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
+  `<device-transfer>` section; the same task checks it.
+- **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
+  port: then one `{"golden": "contract/<path>", "pullRequest": <number>}` per failing golden. In CI, on an
+  Android release branch and on its pull request into `develop`, a non-empty list fails `check`.
+- **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
+  run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
+  lists.
+- Game content is read from `Packages/DadSagaKit/Sources/Data/Resources` in place, never copied into `android/`.
+
+## The emulator (`ui-check-android`)
+- The one virtual device is `spike36` (Android 16, API 36, Google APIs, arm64). Never create another.
+  ```bash
+  . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh   # every new shell: adb, emulator, the JDK
+  export ANDROID_AVD_HOME=/Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/avd
+  emulator -avd spike36 -no-snapshot-save &
+  adb wait-for-device
+  ```
+- Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
+- There is no screen yet. The commands to launch the app and to set its language arrive here with the first screen
+  (Phase 2); until then `ui-check-android` has nothing to draw.

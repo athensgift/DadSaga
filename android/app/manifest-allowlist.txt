@@ -1,0 +1,12 @@
+# Every permission, component and package query the release build's merged manifest may hold (ADR-0083 §7, ADR-0084 §6).
+# `:app:checkMergedManifest` fails on an entry that isn't listed here, and on a line the manifest no longer has.
+#
+# One entry per line, with its reason after a `#`:
+#   permission <name>                    a <uses-permission>
+#   defines-permission <name>            a <permission> the app declares
+#   activity|activity-alias|service|receiver|provider <class> exported=<true|false>
+#   queries <package or intent action>   another app this one may see
+#
+# A pull request that adds a line also changes docs/play/data-safety.md and both privacy pages (web/privacy,
+# web/el/privacy). No line can allow android.permission.INTERNET or a name under com.google.android.gms,
+# com.google.firebase, com.google.mlkit or com.google.android.play.core.

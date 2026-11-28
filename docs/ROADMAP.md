@@ -168,6 +168,8 @@ the first TestFlight build.
     ruleset for `ios/v*` and `android/v*`, `main` deleted.
   - Android Phases 1–5 to Android 1.0, with the film: foundations and the contract; the MVP on the internal testing
     track; the reminder, links and widget; the film; the Play release.
+    - ✅ 1.1, the `android/` skeleton: every module with the dependency rule checked by module, ktlint and detekt, the
+      merged-manifest check, cloud backup off, the `android-tests` job, `docs/play/data-safety.md`.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

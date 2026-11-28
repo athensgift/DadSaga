@@ -26,3 +26,10 @@ build/
 *.p8
 *.p12
 *.mobileprovision
+
+# Android (Gradle)
+android/**/.gradle/
+android/**/.kotlin/
+android/local.properties
+android/.idea/
+android/**/*.iml

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        No permission and no component yet: each arrives with the pull request that needs it, together with its line
+        in manifest-allowlist.txt (ADR-0083 §7).
+        allowBackup stays true so that a device-to-device transfer still works; data_extraction_rules.xml keeps
+        everything out of cloud backup (ADR-0084 §4).
+    -->
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="DadSaga" />
+
+</manifest>
