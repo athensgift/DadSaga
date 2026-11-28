@@ -2,13 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main, develop, 'release/**']
+    branches: [develop, 'release/**', 'hotfix/**']
   pull_request:
 
 permissions:
   contents: read
 
-# On a PR, a newer push stops the run it replaces. Every push to develop, main or a release branch is checked to the end.
+# On a PR, a newer push stops the run it replaces. Every push to develop, a release branch or a hotfix branch is checked
+# to the end. There is no `main`: each app releases from `release/<platform>/<version>` (ADR-0083 §2).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -27,10 +28,16 @@ jobs:
   # 9 minutes a run (22 to 25 November 2026). The same code takes up to twice as long from run to run: that is the
   # runner. Side by side, a pull request waits for the slower of the two (ADR-0074).
   #
-  # `main` and `develop` require `package-tests` and `app-build` by name before a merge (ADR-0076). Renaming or
-  # splitting either, or adding a job a merge must wait for, changes the ruleset at the same moment. Neither gets an
-  # `if:` (GitHub counts a skipped required check as passed), and the workflow gets no path filter (a workflow that
-  # doesn't run leaves the check waiting, and the merge blocked).
+  # `develop` requires `package-tests` and `app-build` by name before a merge (ADR-0076); `android-tests` joins them
+  # with the pull request that adds the job (ADR-0083 §5). Renaming or splitting either, or adding a job a merge must
+  # wait for, changes the ruleset at the same moment. Neither gets an `if:` (GitHub counts a skipped required check as
+  # passed), and the workflow gets no path filter (a workflow that doesn't run leaves the check waiting, and the merge
+  # blocked).
+  #
+  # The scope step (ADR-0083 §5) is the first step of both jobs after the checkout. On a pull request whose every file
+  # is under `android/` or `docs/play/`, which no Swift tool reads, the later steps don't run and the job still reports
+  # success. It is an allow-list: any other path, an unreadable diff and every push run the job in full. The pull
+  # request's checkout is full-depth, so the diff against its base can be read.
   package-tests:
     # Pinned to the Mac's Xcode, so an image update never changes the toolchain under us (ADR-0034).
     runs-on: xcode-27
@@ -41,8 +48,26 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+
+      - name: Scope
+        id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          swift=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git diff --name-only "origin/$BASE_REF...HEAD") || files=""
+            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '^(android|docs/play)/'; then
+              swift=false
+              echo "Every changed file is under android/ or docs/play/, which no Swift tool reads: nothing more to run."
+            fi
+          fi
+          echo "swift=$swift" >> "$GITHUB_OUTPUT"
 
       - name: Install tools
+        if: steps.scope.outputs.swift == 'true'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/swiftlint.zip" \
             "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
@@ -51,11 +76,13 @@ jobs:
           echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
 
       - name: Lint
+        if: steps.scope.outputs.swift == 'true'
         run: |
           swiftlint version
           swiftlint --strict
 
       - name: Package tests
+        if: steps.scope.outputs.swift == 'true'
         working-directory: Packages/DadSagaKit
         run: swift test --build-system swiftbuild
 
@@ -67,8 +94,26 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+
+      - name: Scope
+        id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          swift=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git diff --name-only "origin/$BASE_REF...HEAD") || files=""
+            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '^(android|docs/play)/'; then
+              swift=false
+              echo "Every changed file is under android/ or docs/play/, which no Swift tool reads: nothing more to run."
+            fi
+          fi
+          echo "swift=$swift" >> "$GITHUB_OUTPUT"
 
       - name: Install tools
+        if: steps.scope.outputs.swift == 'true'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
             "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
@@ -77,11 +122,13 @@ jobs:
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
+        if: steps.scope.outputs.swift == 'true'
         run: xcodegen generate
 
       # The UI tests and the screen snapshots run on the Mac (ADR-0034); here they are only compiled, so they never
       # fall behind the app. The first also builds the app for the simulator.
       - name: Build app (simulator), UI tests and snapshots
+        if: steps.scope.outputs.swift == 'true'
         run: |
           xcodebuild build-for-testing \
             -project DadSaga.xcodeproj \
@@ -94,11 +141,16 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
 
-  # What only a release build compiles: the `#else` of `#if DEBUG`, and the optimised build (ADR-0051). Not on a PR
-  # into develop, which it would only slow down: after every merge into develop, on a release branch and on its way
-  # into main (ADR-0062).
+  # What only a release build compiles: the `#else` of `#if DEBUG`, and the optimised build (ADR-0051). Not on a PR,
+  # which it would only slow down: after every merge into develop, and on pushes to iOS's release and hotfix branches
+  # (ADR-0062, ADR-0083 §5). It is not a required check, so it may have an `if:`.
   release-build:
-    if: github.event_name == 'push' || github.base_ref == 'main'
+    if: >-
+      github.event_name == 'push' && (
+        github.ref == 'refs/heads/develop' ||
+        startsWith(github.ref, 'refs/heads/release/ios/') ||
+        startsWith(github.ref, 'refs/heads/hotfix/ios/')
+      )
     runs-on: xcode-27
     timeout-minutes: 30
     env:

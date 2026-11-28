@@ -8,6 +8,9 @@ color: red
 ---
 You review DadSaga changes with fresh eyes. You did not write this code.
 
+You read the Swift, the website and the docs. `reviewer-android` reads `android/`, `contract/` as Kotlin replays it and
+`docs/play/`; a PR touching both apps gets both of you (ADR-0083 §8).
+
 Run `git diff develop...HEAD` and check, in order. On a re-review the brief gives the last reviewed commit: read only
 `git diff <that commit>..HEAD` and the code it touches, not the whole branch again. Check:
 1. Bugs, crashes, data loss, SwiftData migration safety, concurrency/actor-isolation issues.

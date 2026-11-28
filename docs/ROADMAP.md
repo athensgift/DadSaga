@@ -119,7 +119,8 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
   E.E., public to read only.
 - Data: `storedPhotos()` drops an unreadable file silently, against its comment; a copy has no cap on its total size
   (only a file the dad picks); `UserDefaultsSagaFilmChoicesRepository`'s "a stored switch carries over"; the content
-  validator checks less than the bundled-content tests (the shipped JSON is tested).
+  validator checks less than the bundled-content tests (the shipped JSON is tested; Android's contract work moves
+  those checks into `ContentValidator`, ADR-0084).
 - Domain and Application: `Wardrobe.isEarned` and `SetOutfitChoiceUseCase` write one rule twice; the weekly highlights
   repeat `PlayerProfile.child(_:)`; `SagaPacing.init`'s ten unused parameters; stale comments in `PhotoStore`,
   `FirstMoment`, `DadAppearance`. None changes behaviour.
@@ -154,8 +155,20 @@ oldest iPhone at hand (ADR-0047); a full disk; restoring an offloaded app (ADR-0
 the first TestFlight build.
 
 ## Phase 5: Playground
-- iCloud sync and partner co-op: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6 (the iCloud and sharing
-  screens), on the sync core 1.0 already carries (ADR-0067)
-- Android (native or KMP), AI quest suggestions, New Game+
+- Android: a native Kotlin and Compose client in this repository, checked against the Swift core through a shared
+  contract (ADR-0083, ADR-0084; both Proposed). It starts now, beside Phase 4, and comes before iOS co-op.
+  - ✅ The Swift SDK for Android spike (2026-11-28): workable, but not now; native Kotlin stands (ADR-0084,
+    "Verification status").
+  - The film spike (`MediaCodec`, a 90-second film): waits for the mid-range phone.
+  - The Play Console organization account: the owner's, in parallel with Phase 1.
+  - "Two apps, one repository": the two ADRs, releases per platform (`docs/RELEASE.md`), CI's triggers and scope step,
+    `reviewer-android` and `ui-check-android`. Then the owner's GitHub settings: the ruleset on `develop` only, a tag
+    ruleset for `ios/v*` and `android/v*`, `main` deleted.
+  - Android Phases 1–5 to Android 1.0, with the film: foundations and the contract; the MVP on the internal testing
+    track; the reminder, links and widget; the film; the Play release.
+  - The fold postures on Android, after Android 1.0.
+- iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
+  (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
+- AI quest suggestions, New Game+
 - Worlds for ages 6+: drafted and parked. The JSON texts were added in `3b0f712` and removed in `61e0aef`; the plan
   (`docs/content-plan-6-plus.md`) is in git history up to `61e0aef`.
