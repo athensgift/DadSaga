@@ -1,0 +1,33 @@
+---
+paths:
+  - "App/**"
+  - "Widget/**"
+  - "UITests/**"
+  - "SnapshotTests/**"
+  - "Packages/**"
+  - "Tools/**"
+  - "project.yml"
+  - ".swiftlint.yml"
+---
+# iOS: commands (Done = green)
+```bash
+swiftlint --strict
+(cd Packages/DadSagaKit && mkdir -p .build && log=.build/tests.log; swift test --build-system swiftbuild > $log 2>&1; code=$?
+  grep -E "^/.*error:|^error:|✘|Test run with" $log; exit $code)
+xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme DadSaga \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+```
+- Green tests: exit status 0 and eight "Test run with" lines, one per test target, all passed.
+- Keep command output out of the context: `xcodebuild` always with `-quiet`, tests filtered to failures and the summary
+  as above. Read the full log only when the filtered one doesn't explain a failure.
+- One suite: `swift test --build-system swiftbuild --filter DeepLinkTests` (from `Packages/DadSagaKit`).
+- **Paused until the big features are done** (owner, 2026-11-20): screen snapshots and the accessibility audit are not
+  run during development. Once the work is close to final, run both, re-record the snapshots and look at every image,
+  and offer to put the snapshots in CI (that needs a new ADR: ADR-0034 runs them on the Mac). Until then, `ui-check`
+  drawing a UI change in the simulator is its only check.
+  - Screen snapshots: `xcodebuild test -project DadSaga.xcodeproj -scheme DadSagaSnapshots -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'`.
+    A deliberate change: delete its images in `SnapshotTests/__Snapshots__`, run twice (record, then check).
+  - Accessibility audit of the main screens (UI test, about five minutes):
+    `xcodebuild test -project DadSaga.xcodeproj -scheme DadSaga -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:DadSagaUITests`
+- While iterating, run only the suite you're changing (`--filter`); run the whole package once before the PR.
+- `DadSaga.xcodeproj`, `Info.plist` and the entitlements are generated: change `project.yml`, then `xcodegen generate`.

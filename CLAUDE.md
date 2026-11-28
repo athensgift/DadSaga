@@ -1,30 +1,17 @@
 # DadSaga
 
-An iOS app for new dads, heading for the App Store (FAFOUTIS BROTHERS E.E.), and a portfolio piece.
+An iOS app for new dads, heading for the App Store (FAFOUTIS BROTHERS E.E.), and a portfolio piece. A native Android
+client is starting in `android/`, in this repository, checked against the Swift core through `contract/` (ADR-0083,
+ADR-0084).
 Replies to the owner are in Greek.
 
 ## Commands (Done = green)
-```bash
-swiftlint --strict
-(cd Packages/DadSagaKit && mkdir -p .build && log=.build/tests.log; swift test --build-system swiftbuild > $log 2>&1; code=$?
-  grep -E "^/.*error:|^error:|✘|Test run with" $log; exit $code)
-xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme DadSaga \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
-```
-- Green tests: exit status 0 and eight "Test run with" lines, one per test target, all passed.
-- Keep command output out of the context: `xcodebuild` always with `-quiet`, tests filtered to failures and the summary
-  as above. Read the full log only when the filtered one doesn't explain a failure.
-- One suite: `swift test --build-system swiftbuild --filter DeepLinkTests` (from `Packages/DadSagaKit`).
-- **Paused until the big features are done** (owner, 2026-11-20): screen snapshots and the accessibility audit are not
-  run during development. Once the work is close to final, run both, re-record the snapshots and look at every image,
-  and offer to put the snapshots in CI (that needs a new ADR: ADR-0034 runs them on the Mac). Until then, `ui-check`
-  drawing a UI change in the simulator is its only check.
-  - Screen snapshots: `xcodebuild test -project DadSaga.xcodeproj -scheme DadSagaSnapshots -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'`.
-    A deliberate change: delete its images in `SnapshotTests/__Snapshots__`, run twice (record, then check).
-  - Accessibility audit of the main screens (UI test, about five minutes):
-    `xcodebuild test -project DadSaga.xcodeproj -scheme DadSaga -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:DadSagaUITests`
-- While iterating, run only the suite you're changing (`--filter`); run the whole package once before the PR.
-- `DadSaga.xcodeproj`, `Info.plist` and the entitlements are generated: change `project.yml`, then `xcodegen generate`.
+Each platform's commands are in a rule that loads when one of its files is read (ADR-0083 §8):
+- iOS (`App`, `Widget`, `UITests`, `SnapshotTests`, `Packages`, `Tools`, `project.yml`, `.swiftlint.yml`):
+  `.claude/rules/ios.md`. It also holds the note on the paused screen snapshots and accessibility audit.
+- Android (`android/`): `.claude/rules/android.md`, which comes with Android's first PR.
+
+Before calling a change done, read the rule of each platform it touches and run its commands.
 
 ## Rules that aren't in the code
 - The product rules in [ADR-0006](docs/adr/0006-no-pressure-game-design.md) are non-negotiable: XP for the dad's actions
@@ -37,6 +24,8 @@ xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme 
   Add its row to the index, and note it under "Changed by" on any ADR it changes.
 - A change in what the app handles (a stored field, a framework or SDK, an Info.plist key, a required-reason API)
   changes the privacy manifests and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR (ADR-0051).
+  On Android the same holds from its first PR (ADR-0083 §7): a stored field, a library, a permission or a manifest
+  component changes the merged-manifest allow-list, `docs/play/data-safety.md` and both privacy pages.
   Releases follow `docs/RELEASE.md`.
 
 ## Engineering habits
@@ -49,6 +38,9 @@ xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme 
   one layer only (a UI tweak, copy) skips the plan.
 - `reviewer` checks every PR before it is opened, small ones too: it finds the most. It runs on Opus; for a PR touching
   persistence, migrations, sync or the film, call it with `model: fable`.
+- `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR whose every
+  file is under `android/` or `docs/play/` gets `reviewer-android` alone; any other PR it reads gets both reviewers,
+  `contract/` included, since the Swift tests write it (ADR-0083 §8).
 - One full review per PR. After fixing its findings, a re-review gets only the fixes: give it the last reviewed commit
   so it reads `git diff <that commit>..HEAD`, not the whole branch. Stop when only nits are left; nits don't start
   another round.
@@ -56,12 +48,15 @@ xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme 
   only what it saw, so the screenshots stay out of the main session. Its brief names only the states the change
   touches (the fold only for layout, dark only for colour, English only when text length matters). A re-check after a
   fix names only the screen and state the fix changed, not the whole first brief again.
+- `ui-check-android` draws every Android UI change on the emulator, with the same kind of brief.
 - A subagent's brief names the ADRs that apply; it doesn't read the others.
 - If a fix fails twice, stop and hand it to `fable-hard`. Fable is used normally (Max plan).
 - `content` writes the cards; `fact-check` checks every card with health or safety information before the PR.
 
 ## Git
-Gitflow ([ADR-0009](docs/adr/0009-gitflow.md)): `feature/<name>` from `develop`, PR back into `develop`.
+Gitflow ([ADR-0009](docs/adr/0009-gitflow.md), as [ADR-0083](docs/adr/0083-one-repository-two-apps.md) changes it):
+`feature/<name>` from `develop`, PR back into `develop`. Android work is `feature/android-<name>`. There is no `main`:
+each app releases from `release/<platform>/<version>` and is tagged `<platform>/v<version>` (`docs/RELEASE.md`).
 - Work that touches the same files goes in one PR rather than several (e.g. the data model in one, all its UI in the next).
   Past that, keep PRs small: a feature can land in several PRs, each with its own review.
 - One session per PR: start a new session for the next one rather than carrying a long history into it. Every message
