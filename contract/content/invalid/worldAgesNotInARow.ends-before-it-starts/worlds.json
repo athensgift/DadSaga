@@ -1,0 +1,11 @@
+[
+  { "id": "w0-dock", "formerIDs": ["w0-pier"], "order": 0, "beforeBirth": true,
+    "title": { "el": "Η Αποβάθρα", "en": "The Dock" },
+    "tagline": { "el": "Περιμένεις το πλοίο.", "en": "You wait for the ship." } },
+  { "id": "w1-nest", "order": 1, "minAgeMonths": 0, "maxAgeMonths": 5,
+    "title": { "el": "Η Φωλιά", "en": "The Nest" },
+    "tagline": { "el": "Μικρές νύχτες, μεγάλες αγκαλιές.", "en": "Short nights, long cuddles." } },
+  { "id": "w2-trail", "order": 2, "minAgeMonths": 6, "maxAgeMonths": 5,
+    "title": { "el": "Το Μονοπάτι", "en": "The Trail" },
+    "tagline": { "el": "Όλα είναι «πρώτη φορά» 🚀.", "en": "Everything is a “first time” 🚀." } }
+]

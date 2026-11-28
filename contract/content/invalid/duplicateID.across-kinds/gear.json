@@ -1,0 +1,12 @@
+[
+  { "id": "g-cloth", "skill": "care", "look": "burpCloth",
+    "title": { "el": "Πανάκι", "en": "Cloth" } },
+  { "id": "g-cloth-gold", "skill": "care", "look": "burpClothGold",
+    "title": { "el": "Χρυσό πανάκι", "en": "Golden cloth" } },
+  { "id": "g-duck", "formerIDs": ["g-toy"], "skill": "play", "look": "duck",
+    "title": { "el": "Παπάκι", "en": "Duck" } },
+  { "id": "g-mug", "skill": "patience", "look": "mug",
+    "title": { "el": "Κούπα", "en": "Mug" } },
+  { "id": "q-w0-list", "skill": "patience", "look": "thermos",
+    "title": { "el": "Θερμός", "en": "Flask" } }
+]

@@ -1,0 +1,5 @@
+[
+  { "skill": "care", "halfGrownXP": 32 },
+  { "skill": "play", "halfGrownXP": 150 },
+  { "skill": "resilience", "halfGrownXP": 1000 }
+]

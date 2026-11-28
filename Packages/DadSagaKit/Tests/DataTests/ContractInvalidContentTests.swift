@@ -10,12 +10,61 @@ import Testing
 struct ContractInvalidContentTests {
     /// Every folder of `contract/content/invalid/`: `<code>.<variant>`, or `<code>` alone.
     static let cases = [
+        "agedBeforeBirth.boss",
+        "agedBeforeBirth.quest",
         "belowWorldAge.boss",
         "belowWorldAge.quest",
+        "duplicateID.across-kinds",
+        "duplicateID.former-id",
+        "duplicateID.former-id-twice",
+        "duplicateID.id",
+        "duplicateID.option",
+        "duplicateID.skill-curve",
+        "emptyGuide",
         "emptyText.guide-en",
         "emptyText.option",
         "emptyText.tip-step",
+        "emptyText.title-name",
         "emptyText.world-tagline",
+        "emptyTip",
+        "gearInTwoTitles",
+        "gearWithoutTitle",
+        "invalidSkillCurve",
+        "invalidTitleOrder.gap",
+        "invalidTitleOrder.starts-at-one",
+        "invalidTitleThresholds.cards",
+        "invalidTitleThresholds.first",
+        "invalidTitleThresholds.xp",
+        "invalidWorldAges.before-birth-with-ages",
+        "invalidWorldAges.no-ages",
+        "invalidWorldAges.only-a-last-month",
+        "invalidXP.boss",
+        "invalidXP.first",
+        "invalidXP.quest",
+        "longTip",
+        "misplacedBeforeBirthWorld.not-first",
+        "misplacedBeforeBirthWorld.second",
+        "missingAppearanceOption",
+        "missingSkillCurve",
+        "noWeeklyQuest",
+        "undecodable.fraction",
+        "undecodable.missing-key",
+        "undecodable.quoted-number",
+        "unknownAppearanceOption.id",
+        "unknownAppearanceOption.part",
+        "unknownAudience.boss",
+        "unknownAudience.quest",
+        "unknownGear",
+        "unknownSkill.boss",
+        "unknownSkill.curve",
+        "unknownSkill.gear",
+        "unknownSkill.quest",
+        "unknownWorld.boss",
+        "unknownWorld.quest",
+        "worldAgesNotInARow.ends-before-it-starts",
+        "worldAgesNotInARow.gap",
+        "worldAgesNotInARow.open-before-the-last",
+        "worldAgesNotInARow.overlap",
         "worldWithoutBoss",
         "worldWithoutQuest"
     ]
@@ -43,6 +92,40 @@ struct ContractInvalidContentTests {
     @Test("Given the invalid cases, when listing their folders, then they are the cases this suite runs, no more and no fewer")
     func everyFolderIsACase() throws {
         #expect(try ContractCatalog.invalidCases() == Self.cases.sorted())
+    }
+
+    /// `missingResource` is packaging and `unknownLicence` is the film music: neither is content of the catalog.
+    @Test("Given the invalid cases, when listing their codes, then every content error has a case, and a broken file too")
+    func everyErrorHasACase() {
+        #expect(Set(Self.cases.map(Self.code)) == [
+            "agedBeforeBirth",
+            "belowWorldAge",
+            "duplicateID",
+            "emptyGuide",
+            "emptyText",
+            "emptyTip",
+            "gearInTwoTitles",
+            "gearWithoutTitle",
+            "invalidSkillCurve",
+            "invalidTitleOrder",
+            "invalidTitleThresholds",
+            "invalidWorldAges",
+            "invalidXP",
+            "longTip",
+            "misplacedBeforeBirthWorld",
+            "missingAppearanceOption",
+            "missingSkillCurve",
+            "noWeeklyQuest",
+            "unknownAppearanceOption",
+            "unknownAudience",
+            "unknownGear",
+            "unknownSkill",
+            "unknownWorld",
+            "worldAgesNotInARow",
+            "worldWithoutBoss",
+            "worldWithoutQuest",
+            "undecodable"
+        ])
     }
 
     @Test("Given an invalid case, when reading its folder, then it holds only resource files that differ from the catalog's",

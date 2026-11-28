@@ -1,0 +1,55 @@
+[
+  { "id": "b-w0-wait", "worldID": "w0-dock", "skill": "resilience", "xp": 101, "minAgeMonths": 0,
+    "title": { "el": "Η Μεγάλη Αναμονή", "en": "The Long Wait" },
+    "intro": { "el": "Οι μέρες δεν περνούν.", "en": "The days won't pass." },
+    "badge": { "el": "Υπομονετικός", "en": "The patient one" },
+    "guide": [{ "el": "Μέτρα μέρες, όχι ώρες.", "en": "Count days, not hours." }] },
+  { "id": "b-w0-plan", "worldID": "w0-dock", "skill": "care", "xp": 102, "minAgeMonths": 0,
+    "onlyFor": ["partner"],
+    "title": { "el": "Το Σχέδιο", "en": "The Plan" },
+    "intro": { "el": "Δύο άνθρωποι, ένα χαρτί.", "en": "Two people, one sheet of paper." },
+    "badge": { "el": "Σχεδιαστής", "en": "The planner" },
+    "guide": [
+      { "el": "Γράψτε το μαζί.", "en": "Write it together." },
+      { "el": "Κολλήστε το στο ψυγείο.", "en": "Stick it on the fridge." }
+    ] },
+  { "id": "b-w1-nights", "worldID": "w1-nest", "skill": "patience", "xp": 111, "minAgeMonths": 0,
+    "evergreen": true,
+    "title": { "el": "Οι Νύχτες", "en": "The Nights" },
+    "intro": { "el": "Ξυπνάς πριν από το ξυπνητήρι.", "en": "You wake before the alarm." },
+    "badge": { "el": "Νυχτοφύλακας", "en": "Night watchman" },
+    "guide": [
+      { "el": "Κοιμήσου όταν κοιμάται.", "en": "Sleep when he sleeps." },
+      { "el": "Ζήτα βοήθεια.", "en": "Ask for help." },
+      { "el": "Αύριο είναι άλλη μέρα.", "en": "Tomorrow is another day." }
+    ] },
+  { "id": "b-w1-early", "worldID": "w1-nest", "skill": "care", "xp": -1, "minAgeMonths": 1,
+    "situational": true, "evergreen": true,
+    "title": { "el": "Η Πρόωρη Αρχή", "en": "The Early Start" },
+    "intro": { "el": "Ήρθε νωρίτερα απ' ό,τι λέγατε.", "en": "He came sooner than you said." },
+    "badge": { "el": "Έτοιμος", "en": "Ready" },
+    "guide": [{ "el": "Ένα βήμα τη φορά.", "en": "One step at a time." }] },
+  { "id": "b-w1-crew", "formerIDs": ["b-w1-team"], "worldID": "w1-nest", "skill": "play", "xp": 113,
+    "minAgeMonths": 4, "situational": true, "onlyFor": ["olderSibling"],
+    "title": { "el": "Το Πλήρωμα", "en": "The Crew" },
+    "intro": { "el": "Το μεγάλο παιδί θέλει κι αυτό σειρά.", "en": "The older child wants a turn too." },
+    "badge": { "el": "Καπετάνιος", "en": "Captain" },
+    "guide": [
+      { "el": "Δώσε του μια δουλειά.", "en": "Give him a job." },
+      { "el": "Πες του «μπράβο».", "en": "Tell him “well done”." }
+    ] },
+  { "id": "b-w2-teeth", "worldID": "w2-trail", "skill": "resilience", "xp": 121, "minAgeMonths": 6,
+    "title": { "el": "Τα Δόντια", "en": "The Teeth" },
+    "intro": { "el": "Κάτι έρχεται, και δεν είναι ήσυχο.", "en": "Something is coming, and it isn't quiet." },
+    "badge": { "el": "Ατρόμητος", "en": "Fearless" },
+    "guide": [{ "el": "Κράτα τον κοντά σου.", "en": "Keep him close." }] },
+  { "id": "b-w2-move", "worldID": "w2-trail", "skill": "play", "xp": 122, "minAgeMonths": 10,
+    "situational": true,
+    "title": { "el": "Η Μετακόμιση", "en": "The Move" },
+    "intro": { "el": "Κούτες παντού.", "en": "Boxes everywhere." },
+    "badge": { "el": "Μεταφορέας", "en": "The mover" },
+    "guide": [
+      { "el": "Πρώτα το δωμάτιό του.", "en": "His room first." },
+      { "el": "Κράτα το αγαπημένο του παιχνίδι έξω από τις κούτες.", "en": "Keep his favourite toy out of the boxes." }
+    ] }
+]
