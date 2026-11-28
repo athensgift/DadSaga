@@ -1,0 +1,139 @@
+package app.dadsaga.buildlogic
+
+import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import dev.detekt.gradle.extensions.DetektExtension
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.TaskAction
+import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
+
+/** ADR-0084 §2. Google requires a target of API 36 of new apps and updates. */
+private const val MIN_SDK = 33
+private const val TARGET_SDK = 36
+private const val JDK = 21
+
+/** ktlint and detekt, on every module, under its `check`. */
+private fun Project.configureQuality() {
+    pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+    pluginManager.apply("dev.detekt")
+    val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+    extensions.configure(KtlintExtension::class.java) {
+        version.set(catalog.findVersion("ktlint").get().requiredVersion)
+    }
+    extensions.configure(DetektExtension::class.java) {
+        buildUponDefaultConfig.set(true)
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    }
+}
+
+private fun Project.configureKotlin() {
+    extensions.configure(KotlinProjectExtension::class.java) { jvmToolchain(JDK) }
+}
+
+/** `:domain` and `:application`: Kotlin/JVM with no Android plugin, so no Android class can be imported. */
+class KotlinJvmModulePlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            pluginManager.apply("org.jetbrains.kotlin.jvm")
+            configureKotlin()
+            configureQuality()
+            registerModuleDependencyCheck(ModuleKind.PURE)
+        }
+    }
+}
+
+class AndroidLibraryModulePlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            pluginManager.apply("com.android.library")
+            extensions.configure(LibraryExtension::class.java) {
+                namespace = "app.dadsaga.${target.name}"
+                compileSdk = TARGET_SDK
+                defaultConfig.minSdk = MIN_SDK
+            }
+            configureKotlin()
+            configureQuality()
+            registerModuleDependencyCheck(ModuleKind.ANDROID_LIBRARY)
+        }
+    }
+}
+
+class AndroidApplicationModulePlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            pluginManager.apply("com.android.application")
+            extensions.configure(ApplicationExtension::class.java) {
+                namespace = "app.dadsaga"
+                compileSdk = TARGET_SDK
+                defaultConfig.minSdk = MIN_SDK
+                defaultConfig.targetSdk = TARGET_SDK
+            }
+            configureKotlin()
+            configureQuality()
+            registerModuleDependencyCheck(ModuleKind.APPLICATION)
+            registerReleaseManifestCheck()
+        }
+    }
+
+    /** The release build is what ships; a debug build may carry tooling components. */
+    private fun Project.registerReleaseManifestCheck() {
+        val components = extensions.getByType(ApplicationAndroidComponentsExtension::class.java)
+        components.onVariants(components.selector().withBuildType("release")) { variant ->
+            val check =
+                tasks.register("checkMergedManifest", CheckMergedManifest::class.java) {
+                    group = "verification"
+                    description = "Checks the release build's merged manifest against manifest-allowlist.txt."
+                    mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                    allowList.set(layout.projectDirectory.file("manifest-allowlist.txt"))
+                    dataExtractionRules.set(layout.projectDirectory.file("src/main/res/xml/data_extraction_rules.xml"))
+                }
+            tasks.named("check") { dependsOn(check) }
+        }
+    }
+}
+
+abstract class CheckModuleList : DefaultTask() {
+    @get:Input
+    abstract val included: SetProperty<String>
+
+    @TaskAction
+    fun check() {
+        val violations = ModuleRules.moduleListViolations(included.get())
+        if (violations.isNotEmpty()) throw GradleException(violations.joinToString("\n"))
+    }
+}
+
+/** The root project: `./gradlew check` is every module's `check`, build-logic's own, and the two checks here. */
+class RootPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            pluginManager.apply("base")
+            val moduleList =
+                tasks.register("checkModuleList", CheckModuleList::class.java) {
+                    group = "verification"
+                    description = "Checks that settings.gradle.kts includes exactly the modules of ModuleRules."
+                    included.set(subprojects.map { it.path })
+                }
+            val contractPending =
+                tasks.register("checkContractPending", CheckContractPending::class.java) {
+                    group = "verification"
+                    description = "Checks contract-pending.json; on an Android release it must be empty."
+                    pendingList.set(layout.projectDirectory.file("contract-pending.json"))
+                    ref.set(providers.environmentVariable("GITHUB_REF"))
+                    headRef.set(providers.environmentVariable("GITHUB_HEAD_REF"))
+                }
+            tasks.named("check") {
+                dependsOn(moduleList, contractPending, gradle.includedBuild("build-logic").task(":check"))
+            }
+        }
+    }
+}

@@ -1,0 +1,3 @@
+# Over detekt's defaults (buildUponDefaultConfig). A rule changed here says why.
+config:
+  validation: true
