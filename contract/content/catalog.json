@@ -1,0 +1,1117 @@
+{
+  "appearanceOptions" : [
+    {
+      "id" : "short",
+      "part" : "hair",
+      "title" : {
+        "el" : "Κοντά",
+        "en" : "Short"
+      }
+    },
+    {
+      "id" : "curly",
+      "part" : "hair",
+      "title" : {
+        "el" : "Σγουρά",
+        "en" : "Curly"
+      }
+    },
+    {
+      "id" : "long",
+      "part" : "hair",
+      "title" : {
+        "el" : "Μακριά",
+        "en" : "Long"
+      }
+    },
+    {
+      "id" : "shaved",
+      "part" : "hair",
+      "title" : {
+        "el" : "Ξυρισμένα",
+        "en" : "Shaved"
+      }
+    },
+    {
+      "id" : "black",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Μαύρα",
+        "en" : "Black"
+      }
+    },
+    {
+      "id" : "brown",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Καστανά",
+        "en" : "Brown"
+      }
+    },
+    {
+      "id" : "blond",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Ξανθά",
+        "en" : "Blond"
+      }
+    },
+    {
+      "id" : "red",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Κόκκινα",
+        "en" : "Red"
+      }
+    },
+    {
+      "id" : "grey",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Γκρίζα",
+        "en" : "Grey"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "beard",
+      "title" : {
+        "el" : "Καθόλου",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "short",
+      "part" : "beard",
+      "title" : {
+        "el" : "Κοντά",
+        "en" : "Short"
+      }
+    },
+    {
+      "id" : "full",
+      "part" : "beard",
+      "title" : {
+        "el" : "Γεμάτα",
+        "en" : "Full"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Καθόλου",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "round",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Στρογγυλά",
+        "en" : "Round"
+      }
+    }
+  ],
+  "bosses" : [
+    {
+      "badge" : {
+        "el" : "Υπομονετικός",
+        "en" : "The patient one"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Μέτρα μέρες, όχι ώρες.",
+          "en" : "Count days, not hours."
+        }
+      ],
+      "id" : "b-w0-wait",
+      "intro" : {
+        "el" : "Οι μέρες δεν περνούν.",
+        "en" : "The days won't pass."
+      },
+      "isEvergreen" : false,
+      "isSituational" : false,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "resilience",
+      "title" : {
+        "el" : "Η Μεγάλη Αναμονή",
+        "en" : "The Long Wait"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 101
+    },
+    {
+      "badge" : {
+        "el" : "Σχεδιαστής",
+        "en" : "The planner"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Γράψτε το μαζί.",
+          "en" : "Write it together."
+        },
+        {
+          "el" : "Κολλήστε το στο ψυγείο.",
+          "en" : "Stick it on the fridge."
+        }
+      ],
+      "id" : "b-w0-plan",
+      "intro" : {
+        "el" : "Δύο άνθρωποι, ένα χαρτί.",
+        "en" : "Two people, one sheet of paper."
+      },
+      "isEvergreen" : false,
+      "isSituational" : false,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+        "partner"
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Το Σχέδιο",
+        "en" : "The Plan"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 102
+    },
+    {
+      "badge" : {
+        "el" : "Νυχτοφύλακας",
+        "en" : "Night watchman"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Κοιμήσου όταν κοιμάται.",
+          "en" : "Sleep when he sleeps."
+        },
+        {
+          "el" : "Ζήτα βοήθεια.",
+          "en" : "Ask for help."
+        },
+        {
+          "el" : "Αύριο είναι άλλη μέρα.",
+          "en" : "Tomorrow is another day."
+        }
+      ],
+      "id" : "b-w1-nights",
+      "intro" : {
+        "el" : "Ξυπνάς πριν από το ξυπνητήρι.",
+        "en" : "You wake before the alarm."
+      },
+      "isEvergreen" : true,
+      "isSituational" : false,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "patience",
+      "title" : {
+        "el" : "Οι Νύχτες",
+        "en" : "The Nights"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 111
+    },
+    {
+      "badge" : {
+        "el" : "Έτοιμος",
+        "en" : "Ready"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Ένα βήμα τη φορά.",
+          "en" : "One step at a time."
+        }
+      ],
+      "id" : "b-w1-early",
+      "intro" : {
+        "el" : "Ήρθε νωρίτερα απ' ό,τι λέγατε.",
+        "en" : "He came sooner than you said."
+      },
+      "isEvergreen" : true,
+      "isSituational" : true,
+      "minAgeMonths" : 1,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Η Πρόωρη Αρχή",
+        "en" : "The Early Start"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 112
+    },
+    {
+      "badge" : {
+        "el" : "Καπετάνιος",
+        "en" : "Captain"
+      },
+      "formerIDs" : [
+        "b-w1-team"
+      ],
+      "guide" : [
+        {
+          "el" : "Δώσε του μια δουλειά.",
+          "en" : "Give him a job."
+        },
+        {
+          "el" : "Πες του «μπράβο».",
+          "en" : "Tell him “well done”."
+        }
+      ],
+      "id" : "b-w1-crew",
+      "intro" : {
+        "el" : "Το μεγάλο παιδί θέλει κι αυτό σειρά.",
+        "en" : "The older child wants a turn too."
+      },
+      "isEvergreen" : false,
+      "isSituational" : true,
+      "minAgeMonths" : 4,
+      "onlyFor" : [
+        "olderSibling"
+      ],
+      "skill" : "play",
+      "title" : {
+        "el" : "Το Πλήρωμα",
+        "en" : "The Crew"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 113
+    },
+    {
+      "badge" : {
+        "el" : "Ατρόμητος",
+        "en" : "Fearless"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Κράτα τον κοντά σου.",
+          "en" : "Keep him close."
+        }
+      ],
+      "id" : "b-w2-teeth",
+      "intro" : {
+        "el" : "Κάτι έρχεται, και δεν είναι ήσυχο.",
+        "en" : "Something is coming, and it isn't quiet."
+      },
+      "isEvergreen" : false,
+      "isSituational" : false,
+      "minAgeMonths" : 6,
+      "onlyFor" : [
+
+      ],
+      "skill" : "resilience",
+      "title" : {
+        "el" : "Τα Δόντια",
+        "en" : "The Teeth"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 121
+    },
+    {
+      "badge" : {
+        "el" : "Μεταφορέας",
+        "en" : "The mover"
+      },
+      "formerIDs" : [
+
+      ],
+      "guide" : [
+        {
+          "el" : "Πρώτα το δωμάτιό του.",
+          "en" : "His room first."
+        },
+        {
+          "el" : "Κράτα το αγαπημένο του παιχνίδι έξω από τις κούτες.",
+          "en" : "Keep his favourite toy out of the boxes."
+        }
+      ],
+      "id" : "b-w2-move",
+      "intro" : {
+        "el" : "Κούτες παντού.",
+        "en" : "Boxes everywhere."
+      },
+      "isEvergreen" : false,
+      "isSituational" : true,
+      "minAgeMonths" : 10,
+      "onlyFor" : [
+
+      ],
+      "skill" : "play",
+      "title" : {
+        "el" : "Η Μετακόμιση",
+        "en" : "The Move"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 122
+    }
+  ],
+  "firsts" : [
+    {
+      "emoji" : "✨",
+      "formerIDs" : [
+
+      ],
+      "id" : "f-news",
+      "isBeforeBirth" : true,
+      "isRetired" : false,
+      "order" : 1,
+      "title" : {
+        "el" : "Η μέρα που το έμαθα",
+        "en" : "The day I found out"
+      },
+      "xp" : 42
+    },
+    {
+      "emoji" : "🖼️",
+      "formerIDs" : [
+
+      ],
+      "id" : "f-scan",
+      "isBeforeBirth" : true,
+      "isRetired" : false,
+      "order" : 2,
+      "title" : {
+        "el" : "Η πρώτη εικόνα",
+        "en" : "The first picture"
+      },
+      "xp" : 43
+    },
+    {
+      "companionTrait" : "smile",
+      "emoji" : "😊",
+      "formerIDs" : [
+
+      ],
+      "id" : "f-smile",
+      "isBeforeBirth" : false,
+      "isRetired" : false,
+      "order" : 3,
+      "title" : {
+        "el" : "Πρώτο χαμόγελο",
+        "en" : "First smile"
+      },
+      "xp" : 41
+    },
+    {
+      "emoji" : "📦",
+      "formerIDs" : [
+
+      ],
+      "id" : "f-old",
+      "isBeforeBirth" : false,
+      "isRetired" : true,
+      "order" : 4,
+      "title" : {
+        "el" : "Ένα παλιό «πρώτο»",
+        "en" : "An old “first”"
+      },
+      "xp" : 45
+    },
+    {
+      "companionTrait" : "roll",
+      "emoji" : "🔄",
+      "formerIDs" : [
+        "f-turn"
+      ],
+      "id" : "f-roll",
+      "isBeforeBirth" : false,
+      "isRetired" : false,
+      "order" : 5,
+      "title" : {
+        "el" : "Γύρισε μπρούμυτα",
+        "en" : "Rolled over"
+      },
+      "xp" : 44
+    },
+    {
+      "emoji" : "💬",
+      "formerIDs" : [
+
+      ],
+      "id" : "f-word",
+      "isBeforeBirth" : false,
+      "isRetired" : false,
+      "order" : 6,
+      "title" : {
+        "el" : "Πρώτη λέξη",
+        "en" : "First word"
+      },
+      "xp" : 46
+    }
+  ],
+  "gear" : [
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "g-cloth",
+      "look" : "burpCloth",
+      "skill" : "care",
+      "title" : {
+        "el" : "Πανάκι",
+        "en" : "Cloth"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "g-cloth-gold",
+      "look" : "burpClothGold",
+      "skill" : "care",
+      "title" : {
+        "el" : "Χρυσό πανάκι",
+        "en" : "Golden cloth"
+      }
+    },
+    {
+      "formerIDs" : [
+        "g-toy"
+      ],
+      "id" : "g-duck",
+      "look" : "duck",
+      "skill" : "play",
+      "title" : {
+        "el" : "Παπάκι",
+        "en" : "Duck"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "g-mug",
+      "look" : "mug",
+      "skill" : "patience",
+      "title" : {
+        "el" : "Κούπα",
+        "en" : "Mug"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "g-flask",
+      "look" : "thermos",
+      "skill" : "patience",
+      "title" : {
+        "el" : "Θερμός",
+        "en" : "Flask"
+      }
+    }
+  ],
+  "heroClasses" : [
+    {
+      "formerIDs" : [
+        "h-brave"
+      ],
+      "id" : "h-bold",
+      "look" : "hero",
+      "order" : 1,
+      "tagline" : {
+        "el" : "Πρώτος στην αλλαγή πάνας.",
+        "en" : "First to the nappy change."
+      },
+      "title" : {
+        "el" : "Τολμηρός Μπαμπάς",
+        "en" : "Bold Dad"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "h-calm",
+      "look" : "cool",
+      "order" : 2,
+      "tagline" : {
+        "el" : "Τίποτα δεν τον ταράζει.",
+        "en" : "Nothing shakes him."
+      },
+      "title" : {
+        "el" : "Ήρεμος Μπαμπάς",
+        "en" : "Calm Dad"
+      }
+    }
+  ],
+  "quests" : [
+    {
+      "description" : {
+        "el" : "Βάλε μέσα τρία πράγματα.",
+        "en" : "Put three things in it."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w0-pack-a",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Ετοίμασε την τσάντα",
+        "en" : "Pack the bag"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 11
+    },
+    {
+      "description" : {
+        "el" : "Βάλε μέσα ένα παιχνίδι.",
+        "en" : "Put one toy in it."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w0-pack-b",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "play",
+      "title" : {
+        "el" : "Ετοίμασε τη δεύτερη τσάντα",
+        "en" : "Pack the second bag"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 12
+    },
+    {
+      "description" : {
+        "el" : "Ένα τραγούδι για τις δύσκολες ώρες.",
+        "en" : "One song for the hard hours."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w0-song",
+      "isEvergreen" : true,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+        "partner"
+      ],
+      "skill" : "patience",
+      "title" : {
+        "el" : "Διαλέξτε ένα τραγούδι",
+        "en" : "Choose a song together"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 13
+    },
+    {
+      "description" : {
+        "el" : "Ό,τι θυμάσαι, με τη σειρά.",
+        "en" : "Whatever you remember, in order."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w0-list",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : false,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "resilience",
+      "title" : {
+        "el" : "Γράψε μια λίστα",
+        "en" : "Write a list"
+      },
+      "worldID" : "w0-dock",
+      "xp" : 14
+    },
+    {
+      "description" : {
+        "el" : "Πέντε λεπτά στην αγκαλιά σου.",
+        "en" : "Five minutes in your arms."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w1-rock",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "tip" : {
+        "isMedical" : true,
+        "steps" : [
+          {
+            "el" : "Μέτρα αργά ως το δέκα.",
+            "en" : "Count slowly to ten."
+          }
+        ],
+        "title" : {
+          "el" : "Ένα βήμα",
+          "en" : "One step"
+        }
+      },
+      "title" : {
+        "el" : "Κούνησε απαλά",
+        "en" : "Rock gently"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 21
+    },
+    {
+      "description" : {
+        "el" : "Δείξε του ένα δέντρο.",
+        "en" : "Show him a tree."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w1-walk",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 3,
+      "onlyFor" : [
+
+      ],
+      "skill" : "play",
+      "tip" : {
+        "isMedical" : false,
+        "steps" : [
+          {
+            "el" : "Πρώτο: τα παπούτσια.",
+            "en" : "First: the shoes."
+          },
+          {
+            "el" : "Δεύτερο: το καπέλο.",
+            "en" : "Second: the hat."
+          },
+          {
+            "el" : "Τρίτο: το νερό.",
+            "en" : "Third: the water."
+          },
+          {
+            "el" : "Τέταρτο: τα κλειδιά.",
+            "en" : "Fourth: the keys."
+          },
+          {
+            "el" : "Πέμπτο: η πόρτα.",
+            "en" : "Fifth: the door."
+          },
+          {
+            "el" : "Έκτο: «πάμε»!",
+            "en" : "Sixth: “off we go”!"
+          }
+        ],
+        "title" : {
+          "el" : "Έξι βήματα",
+          "en" : "Six steps"
+        }
+      },
+      "title" : {
+        "el" : "Βόλτα στη γειτονιά",
+        "en" : "A walk around the block"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 22
+    },
+    {
+      "description" : {
+        "el" : "Ένα παραμύθι για το μεγάλο παιδί.",
+        "en" : "One story for the older child."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w1-nap",
+      "isEvergreen" : true,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 5,
+      "onlyFor" : [
+        "olderSibling"
+      ],
+      "skill" : "patience",
+      "title" : {
+        "el" : "Ώρα ύπνου για δύο",
+        "en" : "Nap time for two"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 23
+    },
+    {
+      "description" : {
+        "el" : "Ένας πλένει, ένας απλώνει.",
+        "en" : "One washes, one hangs."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w1-chores",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 0,
+      "onlyFor" : [
+        "partner",
+        "youngerSibling"
+      ],
+      "skill" : "resilience",
+      "title" : {
+        "el" : "Μοιράστε τις δουλειές",
+        "en" : "Share the chores"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 24
+    },
+    {
+      "description" : {
+        "el" : "Δεν προσφέρεται πια.",
+        "en" : "No longer offered."
+      },
+      "formerIDs" : [
+        "q-w1-older",
+        "q-w1-oldest"
+      ],
+      "id" : "q-w1-old",
+      "isEvergreen" : false,
+      "isRetired" : true,
+      "isWeekly" : true,
+      "minAgeMonths" : 2,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Μια παλιά κάρτα",
+        "en" : "An old card"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 25
+    },
+    {
+      "description" : {
+        "el" : "Κράτα το κουτάλι μαζί του.",
+        "en" : "Hold the spoon with him."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w2-spoon",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 6,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Το πρώτο κουτάλι",
+        "en" : "The first spoon"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 31
+    },
+    {
+      "description" : {
+        "el" : "Μπουσούλα κι εσύ.",
+        "en" : "You crawl too."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w2-crawl",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 8,
+      "onlyFor" : [
+
+      ],
+      "skill" : "play",
+      "title" : {
+        "el" : "Αγώνας στο χαλί",
+        "en" : "A race on the rug"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 32
+    },
+    {
+      "description" : {
+        "el" : "Άφησέ τον να δοκιμάσει μόνος.",
+        "en" : "Let him try alone."
+      },
+      "formerIDs" : [
+        "q-w2-pause"
+      ],
+      "id" : "q-w2-wait",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 11,
+      "onlyFor" : [
+
+      ],
+      "skill" : "patience",
+      "title" : {
+        "el" : "Περίμενε λίγο",
+        "en" : "Wait a little"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 33
+    },
+    {
+      "description" : {
+        "el" : "Πες «πάμε πάλι».",
+        "en" : "Say “once more”."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w2-fall",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 7,
+      "onlyFor" : [
+        "youngerSibling"
+      ],
+      "skill" : "resilience",
+      "title" : {
+        "el" : "Σήκω ξανά",
+        "en" : "Up again"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 34
+    },
+    {
+      "description" : {
+        "el" : "Κάνε τις φωνές των ζώων.",
+        "en" : "Do the animal voices."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w2-book",
+      "isEvergreen" : false,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 9,
+      "onlyFor" : [
+
+      ],
+      "skill" : "play",
+      "tip" : {
+        "isMedical" : false,
+        "steps" : [
+          {
+            "el" : "Διάλεξε ένα βιβλίο.",
+            "en" : "Pick a book."
+          },
+          {
+            "el" : "Γύρνα αργά τις σελίδες.",
+            "en" : "Turn the pages slowly."
+          }
+        ],
+        "title" : {
+          "el" : "Δύο βήματα",
+          "en" : "Two steps"
+        }
+      },
+      "title" : {
+        "el" : "Ένα βιβλίο με εικόνες",
+        "en" : "A picture book"
+      },
+      "worldID" : "w2-trail",
+      "xp" : 35
+    }
+  ],
+  "skillCurves" : [
+    {
+      "halfGrownXP" : 32,
+      "skill" : "care"
+    },
+    {
+      "halfGrownXP" : 150,
+      "skill" : "play"
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience"
+    },
+    {
+      "halfGrownXP" : 1000,
+      "skill" : "resilience"
+    }
+  ],
+  "titles" : [
+    {
+      "formerIDs" : [
+
+      ],
+      "gearIDs" : [
+
+      ],
+      "id" : "t-waiting",
+      "minCards" : 0,
+      "minXP" : 0,
+      "name" : {
+        "el" : "Μπαμπάς σε αναμονή",
+        "en" : "Dad in waiting"
+      },
+      "order" : 0
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "gearIDs" : [
+        "g-mug"
+      ],
+      "id" : "t-new",
+      "minCards" : 1,
+      "minXP" : 10,
+      "name" : {
+        "el" : "Νέος μπαμπάς",
+        "en" : "New dad"
+      },
+      "order" : 1
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "gearIDs" : [
+        "g-cloth",
+        "g-duck"
+      ],
+      "id" : "t-handy",
+      "minCards" : 2,
+      "minXP" : 200,
+      "name" : {
+        "el" : "Επιδέξιος μπαμπάς",
+        "en" : "Handy dad"
+      },
+      "order" : 2
+    },
+    {
+      "formerIDs" : [
+        "t-solid"
+      ],
+      "gearIDs" : [
+        "g-flask"
+      ],
+      "id" : "t-steady",
+      "minCards" : 9,
+      "minXP" : 210,
+      "name" : {
+        "el" : "Σταθερός μπαμπάς",
+        "en" : "Steady dad"
+      },
+      "order" : 3
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "gearIDs" : [
+        "g-cloth-gold"
+      ],
+      "id" : "t-legend",
+      "minCards" : 12,
+      "minXP" : 600,
+      "name" : {
+        "el" : "Μπαμπάς-θρύλος",
+        "en" : "Legendary dad"
+      },
+      "order" : 4
+    }
+  ],
+  "worlds" : [
+    {
+      "formerIDs" : [
+        "w0-pier"
+      ],
+      "id" : "w0-dock",
+      "isBeforeBirth" : true,
+      "order" : 0,
+      "tagline" : {
+        "el" : "Περιμένεις το πλοίο.",
+        "en" : "You wait for the ship."
+      },
+      "title" : {
+        "el" : "Η Αποβάθρα",
+        "en" : "The Dock"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "w1-nest",
+      "isBeforeBirth" : false,
+      "maxAgeMonths" : 5,
+      "minAgeMonths" : 0,
+      "order" : 1,
+      "tagline" : {
+        "el" : "Μικρές νύχτες, μεγάλες αγκαλιές.",
+        "en" : "Short nights, long cuddles."
+      },
+      "title" : {
+        "el" : "Η Φωλιά",
+        "en" : "The Nest"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "w2-trail",
+      "isBeforeBirth" : false,
+      "maxAgeMonths" : 11,
+      "minAgeMonths" : 6,
+      "order" : 2,
+      "tagline" : {
+        "el" : "Όλα είναι «πρώτη φορά» 🚀.",
+        "en" : "Everything is a “first time” 🚀."
+      },
+      "title" : {
+        "el" : "Το Μονοπάτι",
+        "en" : "The Trail"
+      }
+    }
+  ]
+}

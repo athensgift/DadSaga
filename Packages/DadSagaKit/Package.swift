@@ -65,13 +65,19 @@ let package = Package(
         // Writes and checks the files under `contract/`, which Android's tests replay (ADR-0083 §6). Foundation only.
         // Not a test target, so any test target can import it; no product, so the app never builds it.
         .target(name: "ContractTestSupport", path: "Tests/ContractTestSupport"),
+        // Loads the frozen fixture catalog in `contract/catalog/` the way the app loads the bundled content.
+        .target(
+            name: "ContractCatalogSupport",
+            dependencies: ["Data", "Domain", "ContractTestSupport"],
+            path: "Tests/ContractCatalogSupport"
+        ),
 
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
         .testTarget(
             name: "DataTests",
-            dependencies: ["Data", "Application", "Domain", "SagaMusic", "ContractTestSupport"],
+            dependencies: ["Data", "Application", "Domain", "SagaMusic", "ContractTestSupport", "ContractCatalogSupport"],
             exclude: ["Fixtures"]
         ),
         .testTarget(

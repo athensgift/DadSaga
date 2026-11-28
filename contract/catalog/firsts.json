@@ -1,0 +1,14 @@
+[
+  { "id": "f-smile", "order": 3, "emoji": "😊", "xp": 41, "companionTrait": "smile",
+    "title": { "el": "Πρώτο χαμόγελο", "en": "First smile" } },
+  { "id": "f-news", "order": 1, "beforeBirth": true, "emoji": "✨", "xp": 42, "companionTrait": null,
+    "title": { "el": "Η μέρα που το έμαθα", "en": "The day I found out" } },
+  { "id": "f-scan", "order": 2, "beforeBirth": true, "emoji": "🖼️", "xp": 43,
+    "title": { "el": "Η πρώτη εικόνα", "en": "The first picture" } },
+  { "id": "f-roll", "formerIDs": ["f-turn"], "order": 5, "emoji": "🔄", "xp": 44, "companionTrait": "roll",
+    "title": { "el": "Γύρισε μπρούμυτα", "en": "Rolled over" } },
+  { "id": "f-old", "order": 4, "retired": true, "emoji": "📦", "xp": 45,
+    "title": { "el": "Ένα παλιό «πρώτο»", "en": "An old “first”" } },
+  { "id": "f-word", "order": 6, "emoji": "💬", "xp": 46, "companionTrait": null,
+    "title": { "el": "Πρώτη λέξη", "en": "First word" } }
+]

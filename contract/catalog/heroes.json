@@ -1,0 +1,8 @@
+[
+  { "id": "h-calm", "order": 2, "look": "cool",
+    "title": { "el": "Ήρεμος Μπαμπάς", "en": "Calm Dad" },
+    "tagline": { "el": "Τίποτα δεν τον ταράζει.", "en": "Nothing shakes him." } },
+  { "id": "h-bold", "formerIDs": ["h-brave"], "order": 1, "look": "hero",
+    "title": { "el": "Τολμηρός Μπαμπάς", "en": "Bold Dad" },
+    "tagline": { "el": "Πρώτος στην αλλαγή πάνας.", "en": "First to the nappy change." } }
+]
