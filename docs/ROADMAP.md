@@ -119,9 +119,7 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
 - Decided (owner, 2026-11-26): no `LICENSE` file; the README says the code and content are © FAFOUTIS BROTHERS
   E.E., public to read only.
 - Data: `storedPhotos()` drops an unreadable file silently, against its comment; a copy has no cap on its total size
-  (only a file the dad picks); `UserDefaultsSagaFilmChoicesRepository`'s "a stored switch carries over"; the content
-  validator checks less than the bundled-content tests (the shipped JSON is tested; Android's contract work moves
-  those checks into `ContentValidator`, ADR-0084).
+  (only a file the dad picks); `UserDefaultsSagaFilmChoicesRepository`'s "a stored switch carries over".
 - Domain and Application: `Wardrobe.isEarned` and `SetOutfitChoiceUseCase` write one rule twice; the weekly highlights
   repeat `PlayerProfile.child(_:)`; `SagaPacing.init`'s ten unused parameters; stale comments in `PhotoStore`,
   `FirstMoment`, `DadAppearance`. None changes behaviour.
@@ -166,10 +164,22 @@ the first TestFlight build.
   - "Two apps, one repository": the two ADRs, releases per platform (`docs/RELEASE.md`), CI's triggers and scope step,
     `reviewer-android` and `ui-check-android`. Then the owner's GitHub settings: the ruleset on `develop` only, a tag
     ruleset for `ios/v*` and `android/v*`, `main` deleted.
+    - Seen on 2026-11-29, of what ADR-0083's "Verification status" leaves to the first pull requests:
+      - `.claude/rules/ios.md` loaded into a session when it read `project.yml`.
+      - On the Android-only pull request #131 (closed without a merge), `package-tests` and `app-build` ended at their
+        scope step, in 7 s and 10 s, with the later steps skipped; `android-tests` ran in full on `ubuntu-latest`, in
+        2 m 32 s.
+      - The push to `develop` from merging #130 (run 46201446224) ran `package-tests`, `app-build`, `android-tests`
+        and `release-build` in full, with no step skipped; all four passed.
+      - Still to see: the tag ruleset refusing a moved tag, and Pages making no preview for an Android-only pull
+        request.
   - Android Phases 1–5 to Android 1.0, with the film: foundations and the contract; the MVP on the internal testing
     track; the reminder, links and widget; the film; the Play release.
     - ✅ 1.1, the `android/` skeleton: every module with the dependency rule checked by module, ktlint and detekt, the
       merged-manifest check, cloud backup off, the `android-tests` job, `docs/play/data-safety.md`.
+    - ✅ 1.2a, the contract's Swift side: `contract/README.md`, the harness that records and checks it, the fixture
+      catalog in `contract/catalog/`, the invalid content in `contract/content/invalid/` with each expected error,
+      and `ContentValidator` taking the checks only the bundled-content tests made.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
