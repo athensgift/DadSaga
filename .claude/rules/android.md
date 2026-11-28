@@ -14,7 +14,8 @@ paths:
 - Keep command output out of the context: always `-q`, filtered as above. Read `android/build/check.log` only when
   the filtered lines don't explain a failure.
 - One check while iterating: `./gradlew :build-logic:test`, `./gradlew :domain:test --tests '*WeeklyQuestTests'`,
-  `./gradlew :app:checkMergedManifest`. Run the whole `check` once before the PR.
+  `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
+  module's own `check` doesn't). Run the whole `check` once before the PR.
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
   diff.
 - The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and

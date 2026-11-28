@@ -34,9 +34,9 @@ What keeps the answer true, and where it is checked:
 - **Nothing new without a decision.** Every permission, component and package query in the merged manifest must have a
   line in `android/app/manifest-allowlist.txt`.
 - **No cloud backup.** `data_extraction_rules.xml` excludes every domain from `<cloud-backup>`. The same task checks
-  that it does, that the manifest names that file, that no build type replaces it and that there is no backup agent.
-  Device-to-device transfer is left as the system does it and isn't promised; it is a transfer the user starts,
-  between his own phones.
+  that it does, that the manifest names that file, that no other file of that name in the sources replaces it and
+  that there is no backup agent. Device-to-device transfer is left as the system does it and isn't promised; it is a
+  transfer the user starts, between his own phones.
 
 All of it runs in `android-tests`, on every pull request and push; `develop` requires it from the merge of PR 1.1.
 

@@ -66,9 +66,29 @@ class BackupRulesTests {
     }
 
     @Test
-    fun `given a copy of the rules in a build type, when checked, then it is reported`() {
-        assertEquals(emptyList<String>(), BackupRules.copyViolations(emptyList()))
-        assertEquals(1, BackupRules.copyViolations(listOf("src/release/res/xml/data_extraction_rules.xml")).size)
+    fun `given only the app's own rules file among the sources, when checked, then nothing is reported`() {
+        val sources =
+            listOf(
+                BackupRules.CHECKED_FILE,
+                "app/src/main/res/xml/shortcuts.xml",
+                "app/src/main/assets/data_extraction_rules.xml",
+            )
+
+        assertEquals(emptyList<String>(), BackupRules.copyViolations(sources))
+    }
+
+    @Test
+    fun `given a copy in a build type, a qualified folder or a library, when checked, then each is reported`() {
+        val copies =
+            listOf(
+                "app/src/release/res/xml/data_extraction_rules.xml",
+                "app/src/main/res/xml-v33/data_extraction_rules.xml",
+                "data/src/main/res/xml/data_extraction_rules.xml",
+                "data/src/main/res/xml-v33/data_extraction_rules.xml",
+                "widget\\src\\main\\res\\xml\\data_extraction_rules.xml",
+            )
+
+        assertEquals(copies.size, BackupRules.copyViolations(copies + BackupRules.CHECKED_FILE).size)
     }
 
     @Test

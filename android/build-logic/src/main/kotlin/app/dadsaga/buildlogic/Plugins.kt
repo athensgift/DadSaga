@@ -21,7 +21,6 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 private const val MIN_SDK = 33
 private const val TARGET_SDK = 36
 private const val JDK = 21
-private const val BACKUP_RULES_PATH = "res/xml/${BackupRules.FILE_NAME}.xml"
 
 /** ktlint and detekt, on every module, under its `check`. */
 private fun Project.configureQuality() {
@@ -94,13 +93,14 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                     description = "Checks the release build's merged manifest against manifest-allowlist.txt."
                     mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                     allowList.set(layout.projectDirectory.file("manifest-allowlist.txt"))
-                    dataExtractionRules.set(layout.projectDirectory.file("src/main/$BACKUP_RULES_PATH"))
-                    // A build type's or flavour's copy would replace the checked one in the app that ships.
-                    backupRulesCopies.from(
-                        layout.projectDirectory
-                            .dir("src")
-                            .asFileTree
-                            .matching { include("*/$BACKUP_RULES_PATH") },
+                    val gradleRootDirectory = rootProject.layout.projectDirectory
+                    dataExtractionRules.set(gradleRootDirectory.file(BackupRules.CHECKED_FILE))
+                    gradleRoot.set(gradleRootDirectory)
+                    backupRulesFiles.from(
+                        gradleRootDirectory.asFileTree.matching {
+                            include("**/${BackupRules.FILE_NAME}.xml")
+                            exclude("**/build/**", "**/.gradle/**")
+                        },
                     )
                 }
             tasks.named("check") { dependsOn(check) }
@@ -141,7 +141,8 @@ class RootPlugin : Plugin<Project> {
                     ref.set(providers.environmentVariable("GITHUB_REF"))
                     headRef.set(providers.environmentVariable("GITHUB_HEAD_REF"))
                 }
-            // Named from here, not by each module, so a module or a task that goes missing fails the build.
+            // Named from here, not by each module, so a module that skips the convention plugins is still checked and
+            // a manifest check that goes missing fails the build. build-logic is absent only in its own tests.
             val moduleDependencies = subprojects.map { it.registerModuleDependencyCheck() }
             val buildLogic = gradle.includedBuilds.filter { it.name == "build-logic" }.map { it.task(":check") }
             tasks.named("check") {

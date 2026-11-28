@@ -58,7 +58,7 @@ internal fun Project.registerModuleDependencyCheck(): TaskProvider<CheckModuleDe
 private fun Project.moduleKind(): ModuleKind =
     when {
         pluginManager.hasPlugin("com.android.application") -> ModuleKind.APPLICATION
-        plugins.any { it.javaClass.name.startsWith("com.android.") } -> ModuleKind.ANDROID_LIBRARY
+        pluginManager.hasPlugin("com.android.library") -> ModuleKind.ANDROID_LIBRARY
         pluginManager.hasPlugin("org.jetbrains.kotlin.jvm") -> ModuleKind.PURE
         else -> ModuleKind.NONE
     }

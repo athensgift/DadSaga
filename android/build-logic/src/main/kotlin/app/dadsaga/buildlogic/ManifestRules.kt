@@ -127,9 +127,21 @@ object BackupRules {
     const val FILE_NAME = "data_extraction_rules"
     const val RESOURCE = "@xml/$FILE_NAME"
 
-    /** [copies] are the files of that name outside `src/main`: a build type's copy replaces the one that is checked. */
-    fun copyViolations(copies: List<String>): List<String> =
-        copies.map { "$it replaces the backup rules in the app that ships: keep the one file, in src/main." }
+    /** The one file, from the Gradle root. */
+    const val CHECKED_FILE = "app/src/main/res/xml/$FILE_NAME.xml"
+
+    private val rulesFile = Regex("""(^|/)res/xml[^/]*/$FILE_NAME\.xml$""")
+
+    /**
+     * [sourceFiles] are paths from the Gradle root. A file of that name in a build type, in a qualified folder such
+     * as `xml-v33`, or in a library module replaces the checked one in the app that ships. A third-party AAR could
+     * still bring one: the allow-list review of each new library is what catches that.
+     */
+    fun copyViolations(sourceFiles: List<String>): List<String> =
+        sourceFiles
+            .map { it.replace('\\', '/') }
+            .filter { rulesFile.containsMatchIn(it) && it != CHECKED_FILE }
+            .map { "$it replaces the backup rules in the app that ships: keep the one file, $CHECKED_FILE." }
 
     val domains =
         listOf(
