@@ -40,6 +40,50 @@ enum ContentValidator {
         try validateAppearance(catalog.appearanceOptions)
         try validateTitles(catalog)
         try validateSkillCurves(catalog.skillCurves)
+        // These three ran only as tests of the bundled content until Android needed them as rules (ADR-0084 §3). They
+        // come last, so content that was refused before is refused with the same error.
+        try validateWorldContent(catalog)
+        try validateItemAges(catalog)
+        try validateText(catalog)
+    }
+
+    /// Every world has a quest and a boss of its own.
+    private static func validateWorldContent(_ catalog: ContentCatalog) throws {
+        for world in catalog.worlds {
+            guard catalog.quests.contains(where: { $0.worldID == world.id }) else {
+                throw ContentDataError.worldWithoutQuest(worldID: world.id)
+            }
+            guard catalog.bosses.contains(where: { $0.worldID == world.id }) else {
+                throw ContentDataError.worldWithoutBoss(worldID: world.id)
+            }
+        }
+    }
+
+    /// No quest or boss unlocks before its world's first month. The world before birth counts as month 0.
+    private static func validateItemAges(_ catalog: ContentCatalog) throws {
+        func firstMonth(of worldID: String) -> Int {
+            if case .months(let min, _) = catalog.world(id: worldID)?.span { min } else { 0 }
+        }
+        let ages = catalog.quests.map { ($0.id, $0.worldID, $0.minAgeMonths) }
+            + catalog.bosses.map { ($0.id, $0.worldID, $0.minAgeMonths) }
+        if let (id, _, _) = ages.first(where: { $0.2 < firstMonth(of: $0.1) }) {
+            throw ContentDataError.belowWorldAge(itemID: id)
+        }
+    }
+
+    /// No text of a world, a card, a tip, a guide, a first or a look option is empty in either language. A space is
+    /// text: this refuses a forgotten translation, not a careless one. A title's name is checked with the titles.
+    private static func validateText(_ catalog: ContentCatalog) throws {
+        var texts: [(id: String, texts: [LocalizedText])] = []
+        texts += catalog.worlds.map { ($0.id, [$0.title, $0.tagline]) }
+        texts += catalog.quests.map { ($0.id, [$0.title, $0.description]) }
+        texts += catalog.bosses.map { ($0.id, [$0.title, $0.intro, $0.badge] + $0.guide) }
+        texts += catalog.firsts.map { ($0.id, [$0.title]) }
+        texts += catalog.quests.map { quest in (quest.id, quest.tip.map { [$0.title] + $0.steps } ?? []) }
+        texts += catalog.appearanceOptions.map { ("\($0.part.rawValue).\($0.id)", [$0.title]) }
+        if let item = texts.first(where: { $0.texts.contains { $0.el.isEmpty || $0.en.isEmpty } }) {
+            throw ContentDataError.emptyText(itemID: item.id)
+        }
     }
 
     private static func validateXP(_ catalog: ContentCatalog) throws {

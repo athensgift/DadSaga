@@ -14,6 +14,7 @@ public enum ContentDataError: Error, Equatable {
     /// A card or first whose XP isn't above 0.
     case invalidXP(itemID: String)
     case unknownLicence(itemID: String, licence: String)
+    /// A text that is empty in Greek or in English. A look option is named `<part>.<id>`.
     case emptyText(itemID: String)
     /// A look option whose part or id the app cannot draw.
     case unknownAppearanceOption(part: String, id: String)
@@ -46,6 +47,12 @@ public enum ContentDataError: Error, Equatable {
     case gearWithoutTitle(gearID: String)
     /// Two titles bring the item.
     case gearInTwoTitles(gearID: String)
+    /// A world none of the quests belongs to.
+    case worldWithoutQuest(worldID: String)
+    /// A world none of the bosses belongs to.
+    case worldWithoutBoss(worldID: String)
+    /// A quest or a boss with a minimum age below the first month of its world.
+    case belowWorldAge(itemID: String)
 }
 
 /// `ContentRepository` backed by the JSON bundled with the app. The catalog is loaded and validated once.

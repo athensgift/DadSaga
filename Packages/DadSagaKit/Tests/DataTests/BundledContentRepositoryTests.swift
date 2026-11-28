@@ -84,31 +84,6 @@ struct BundledContentRepositoryTests {
         #expect(catalog.heroClasses.map(\.look) == ["hero", "cool", "strong", "smart", "chef", "fixer"])
     }
 
-    @Test("Given the bundled content, when checking each world, then it has quests and at least one boss")
-    func everyWorldHasContent() async throws {
-        let catalog = try await repository.fetchCatalog()
-        for world in catalog.worlds {
-            #expect(catalog.quests.contains { $0.worldID == world.id }, "\(world.id) has no quests")
-            #expect(catalog.bosses.contains { $0.worldID == world.id }, "\(world.id) has no boss")
-        }
-    }
-
-    @Test("Given the bundled content, when checking ages, then no quest or boss unlocks before its world")
-    func itemAgesFitTheirWorld() async throws {
-        let catalog = try await repository.fetchCatalog()
-        let minimum = Dictionary(uniqueKeysWithValues: catalog.worlds.map { world in
-            if case .months(let min, _) = world.span { (world.id, min) } else { (world.id, 0) }
-        })
-        for quest in catalog.quests {
-            let world = try #require(minimum[quest.worldID])
-            #expect(quest.minAgeMonths >= world, "\(quest.id) unlocks before its world")
-        }
-        for boss in catalog.bosses {
-            let world = try #require(minimum[boss.worldID])
-            #expect(boss.minAgeMonths >= world, "\(boss.id) unlocks before its world")
-        }
-    }
-
     @Test("Given the bundled content, when reading the look options, then each part lists every option once, in order")
     func appearanceOptions() async throws {
         let catalog = try await repository.fetchCatalog()
@@ -118,21 +93,6 @@ struct BundledContentRepositoryTests {
         }
         let beard = catalog.appearanceOptions.filter { $0.part == .beard }.map(\.title.el)
         #expect(beard == ["Καθόλου", "Κοντά", "Γεμάτα"])
-    }
-
-    @Test("Given the bundled content, when checking text, then nothing is empty in either language")
-    func noEmptyText() async throws {
-        let catalog = try await repository.fetchCatalog()
-        var texts: [LocalizedText] = []
-        texts += catalog.worlds.flatMap { [$0.title, $0.tagline] }
-        texts += catalog.quests.flatMap { [$0.title, $0.description] }
-        texts += catalog.bosses.flatMap { [$0.title, $0.intro, $0.badge] + $0.guide }
-        texts += catalog.firsts.map(\.title)
-        texts += catalog.quests.compactMap(\.tip).flatMap { [$0.title] + $0.steps }
-        texts += catalog.appearanceOptions.map(\.title)
-        for text in texts {
-            #expect(!text.el.isEmpty && !text.en.isEmpty)
-        }
     }
 
     /// A first is the same card for a boy and a girl, so its Greek title can't use a word that agrees with the child:
