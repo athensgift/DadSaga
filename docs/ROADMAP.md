@@ -157,10 +157,11 @@ the first TestFlight build.
 
 ## Phase 5: Playground
 - Android: a native Kotlin and Compose client in this repository, checked against the Swift core through a shared
-  contract (ADR-0083, ADR-0084; both Proposed). It starts now, beside Phase 4, and comes before iOS co-op.
+  contract (ADR-0083, ADR-0084). It starts now, beside Phase 4, and comes before iOS co-op.
   - ✅ The Swift SDK for Android spike (2026-11-28): workable, but not now; native Kotlin stands (ADR-0084,
     "Verification status").
-  - The film spike (`MediaCodec`, a 90-second film): waits for the mid-range phone.
+  - The film spike (`MediaCodec`, a 90-second film): waits for the mid-range phone. It runs before the film's first PR
+    and decides only whether the film is in Android 1.0 (ADR-0084 §1); its numbers go here.
   - The Play Console organization account: the owner's, in parallel with Phase 1.
   - "Two apps, one repository": the two ADRs, releases per platform (`docs/RELEASE.md`), CI's triggers and scope step,
     `reviewer-android` and `ui-check-android`. Then the owner's GitHub settings: the ruleset on `develop` only, a tag

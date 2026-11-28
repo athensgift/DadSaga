@@ -1,7 +1,8 @@
 # ADR-0084: Android as a native Kotlin and Compose client, checked against the Swift core through a shared contract
 
-**Status:** Proposed (2026-11-28; revised the same day). It becomes Accepted when the owner accepts it in its PR, the
-same PR as ADR-0083.
+**Status:** Accepted (2026-11-29, by the owner, in its PR, #129, the same PR as ADR-0083). Proposed on 2026-11-28 and
+revised the same day. On accepting it the owner decided that the film spike, which waits for the mid-range phone, no
+longer comes before acceptance: it decides only whether the film is in Android 1.0 (§1).
 
 The architect drafted it for the owner's first Android analysis (roadmap Phase 5: "Android (native or KMP)"); the
 analysis is `android-plan.md`, in the owner's planning notes, outside this repository. It folds in:
@@ -22,11 +23,12 @@ What the owner decided:
   - applicationId `app.dadsaga`; minSdk 33.
   - Cloud backup is off; device-to-device transfer is left on but not promised.
   - `major.minor` is shared with iOS and the patch is Android's own; tags are `android/v<version>` (ADR-0083).
-- **Before any of it:** both one-day spikes run.
+- **Spikes:** both one-day spikes run. The Swift SDK one ran before this ADR was accepted. The film one runs when the
+  mid-range phone arrives, before the film's first PR (Phase 4).
 - **Devices:** the emulator and a mid-range phone, no foldable.
 - **Repository:** one repository (ADR-0083).
 
-Nothing is built before the owner accepts this ADR. Once accepted it changes:
+Nothing was built before the owner accepted this ADR. It changes:
 - **ADR-0002** (Consequences): Android is a native client in Kotlin. The Swift Domain is the reference its rules are
   checked against; it isn't shared through KMP.
 - **ADR-0003:** an `android/` Gradle project beside `DadSagaKit`, its layers as modules.
@@ -130,13 +132,15 @@ Nothing is built before the owner accepts this ADR. Once accepted it changes:
 ## Decision
 
 ### 1. When, and in what order
-1. **Two one-day spikes, now, with no merge.** Their numbers go into this ADR's verification status before it is
-   accepted.
+1. **Two one-day spikes, with no merge.** The Swift SDK spike ran before this ADR was accepted, and its numbers are in
+   the verification status. The film spike waits for the mid-range phone. It doesn't hold up acceptance or Phases
+   1–3: it runs before the film's first PR (Phase 4), its numbers go into `docs/ROADMAP.md`, and it decides only
+   whether the film is in Android 1.0.
    - **The film**, with `MediaCodec` and `lockHardwareCanvas` on the emulator and the mid-range phone: a 90-second
      1080 × 1920 film with music.
      - **Go:** under 2× the film's length to make it, a peak memory under 400 MB, and no thermal throttling the system
        reports during the 90 seconds.
-     - **Otherwise no-go:** the film leaves Android 1.0, and the plan is revisited.
+     - **Otherwise no-go:** the film leaves Android 1.0, and the plan is revisited in a new ADR.
      - The owner may set other thresholds before the spike.
    - **The Swift SDK for Android:** `Domain` built for Android, then measured:
      - the AAB's size;
@@ -144,7 +148,7 @@ Nothing is built before the owner accepts this ADR. Once accepted it changes:
      - whether its `.so` files are 16 KB-aligned.
 
      If it is good enough, a later ADR may swap `:domain` for the Swift one under the same contract.
-2. **ADR-0083 and this ADR are accepted, in one PR.**
+2. **ADR-0083 and this ADR are accepted, in one PR** (#129, 2026-11-29).
 3. **Android Phases 1–5 lead to Android 1.0, with the film.** Phase 1 starts on the `develop` of the day; nothing has to
    be frozen.
 4. **iOS co-op** follows (ADR-0065, PRs 5 and 6).
@@ -339,7 +343,8 @@ Not built. Google's, Swift.org's and JetBrains' pages were read on 2026-11-28.
 Verdict: workable, but not now. The decision for native Kotlin stands. A later ADR may revisit it once swift-java
 matures and `Domain` moves to `FoundationEssentials`.
 
-**The film spike** (§1): pending. It waits for the mid-range phone, so its go/no-go numbers aren't here yet.
+**The film spike** (§1): pending. It waits for the mid-range phone, so its go/no-go numbers aren't here yet. They go
+into `docs/ROADMAP.md` when it runs, before the film's first PR.
 
 To check:
 - in the Play Console: whether it exempts organization accounts from the closed test, the Health apps category and the

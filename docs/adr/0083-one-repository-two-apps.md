@@ -1,6 +1,6 @@
 # ADR-0083: One repository for the iOS app, the Android app and the website: releases per platform, `main` deleted, three required checks, the contract kept in step
 
-**Status:** Proposed (2026-11-28). It becomes Accepted when the owner accepts it in its PR.
+**Status:** Accepted (2026-11-29, by the owner, in its PR, #129). Proposed on 2026-11-28.
 
 The architect drafted it when the owner asked how to lay out the repository now that an Android client is coming
 (ADR-0084), without the two apps' releases and Gitflow colliding. The analysis is `repo-layout.md`, in the owner's
@@ -95,9 +95,11 @@ It changes:
 - **The commit that shipped is tagged** `ios/v<version>` at App Store approval, or `android/v<version>` at the Play
   production rollout.
   - A GitHub Release is made for each tag.
-  - The release branch merges back into `develop` through a pull request and is then deleted.
+  - The release branch merges back into `develop` through a pull request, with a merge commit, and is then deleted. It
+    is never squashed or rebased, so the tagged commit stays in `develop`'s history and a hotfix from the tag merges
+    cleanly.
 - **A hotfix** is `hotfix/ios/<version>` or `hotfix/android/<version>`, from that platform's last tag. It is tagged the
-  same way and merged into `develop`.
+  same way and merged into `develop`, with a merge commit too.
 - **`main` is deleted** once the ruleset stops naming it. It holds no commit `develop` lacks.
 - **A tag ruleset** forbids moving or deleting `ios/v*` and `android/v*`.
 
