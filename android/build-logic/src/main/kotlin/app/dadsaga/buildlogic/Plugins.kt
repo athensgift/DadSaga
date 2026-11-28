@@ -13,6 +13,7 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
@@ -20,6 +21,7 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 private const val MIN_SDK = 33
 private const val TARGET_SDK = 36
 private const val JDK = 21
+private const val BACKUP_RULES_PATH = "res/xml/${BackupRules.FILE_NAME}.xml"
 
 /** ktlint and detekt, on every module, under its `check`. */
 private fun Project.configureQuality() {
@@ -45,8 +47,8 @@ class KotlinJvmModulePlugin : Plugin<Project> {
         target.run {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             configureKotlin()
+            tasks.withType(Test::class.java).configureEach { useJUnitPlatform() }
             configureQuality()
-            registerModuleDependencyCheck(ModuleKind.PURE)
         }
     }
 }
@@ -62,7 +64,6 @@ class AndroidLibraryModulePlugin : Plugin<Project> {
             }
             configureKotlin()
             configureQuality()
-            registerModuleDependencyCheck(ModuleKind.ANDROID_LIBRARY)
         }
     }
 }
@@ -79,7 +80,6 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
             }
             configureKotlin()
             configureQuality()
-            registerModuleDependencyCheck(ModuleKind.APPLICATION)
             registerReleaseManifestCheck()
         }
     }
@@ -94,7 +94,14 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                     description = "Checks the release build's merged manifest against manifest-allowlist.txt."
                     mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                     allowList.set(layout.projectDirectory.file("manifest-allowlist.txt"))
-                    dataExtractionRules.set(layout.projectDirectory.file("src/main/res/xml/data_extraction_rules.xml"))
+                    dataExtractionRules.set(layout.projectDirectory.file("src/main/$BACKUP_RULES_PATH"))
+                    // A build type's or flavour's copy would replace the checked one in the app that ships.
+                    backupRulesCopies.from(
+                        layout.projectDirectory
+                            .dir("src")
+                            .asFileTree
+                            .matching { include("*/$BACKUP_RULES_PATH") },
+                    )
                 }
             tasks.named("check") { dependsOn(check) }
         }
@@ -112,7 +119,10 @@ abstract class CheckModuleList : DefaultTask() {
     }
 }
 
-/** The root project: `./gradlew check` is every module's `check`, build-logic's own, and the two checks here. */
+/**
+ * The root project: `./gradlew check` is every module's `check`, build-logic's own, the dependency rule on every
+ * module, the merged-manifest check and the two checks here.
+ */
 class RootPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
@@ -131,8 +141,11 @@ class RootPlugin : Plugin<Project> {
                     ref.set(providers.environmentVariable("GITHUB_REF"))
                     headRef.set(providers.environmentVariable("GITHUB_HEAD_REF"))
                 }
+            // Named from here, not by each module, so a module or a task that goes missing fails the build.
+            val moduleDependencies = subprojects.map { it.registerModuleDependencyCheck() }
+            val buildLogic = gradle.includedBuilds.filter { it.name == "build-logic" }.map { it.task(":check") }
             tasks.named("check") {
-                dependsOn(moduleList, contractPending, gradle.includedBuild("build-logic").task(":check"))
+                dependsOn(moduleList, contractPending, moduleDependencies, buildLogic, ":app:checkMergedManifest")
             }
         }
     }

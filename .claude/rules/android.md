@@ -6,8 +6,8 @@ paths:
 ```bash
 # JAVA_HOME (Temurin 21) and ANDROID_HOME (API 36):
 . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh
-(cd android && ./gradlew check -q > build/check.log 2>&1; code=$?
-  grep -E "^e: |^w: |FAILED|^> |^    |tests completed" build/check.log; exit $code)
+(cd android && mkdir -p build && ./gradlew check -q > build/check.log 2>&1; code=$?
+  grep -E "^e: |^w: |^/.*\.kts?:[0-9]+|FAILED|^> |^    |tests completed" build/check.log; exit $code)
 ```
 - Green: exit status 0. `check` is what CI's `android-tests` runs: ktlint, detekt, Android lint and the tests of every
   module, build-logic's own tests, and the checks below.
@@ -31,8 +31,8 @@ paths:
 - **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
   `<device-transfer>` section; the same task checks it.
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
-  port: then one `{"golden": "<path under contract/>", "pullRequest": <number>}` per failing golden. On an Android
-  release branch a non-empty list fails `check`.
+  port: then one `{"golden": "contract/<path>", "pullRequest": <number>}` per failing golden. In CI, on an
+  Android release branch and on its pull request into `develop`, a non-empty list fails `check`.
 - **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
   run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
   lists.
@@ -41,10 +41,11 @@ paths:
 ## The emulator (`ui-check-android`)
 - The one virtual device is `spike36` (Android 16, API 36, Google APIs, arm64). Never create another.
   ```bash
+  . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh   # every new shell: adb, emulator, the JDK
   export ANDROID_AVD_HOME=/Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/avd
   emulator -avd spike36 -no-snapshot-save &
   adb wait-for-device
   ```
-- Build and install: `(cd android && ./gradlew :app:installDebug -q)`.
+- Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
 - There is no screen yet. The commands to launch the app and to set its language arrive here with the first screen
   (Phase 2); until then `ui-check-android` has nothing to draw.

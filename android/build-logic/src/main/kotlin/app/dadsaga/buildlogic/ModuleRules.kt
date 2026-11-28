@@ -1,6 +1,7 @@
 package app.dadsaga.buildlogic
 
-enum class ModuleKind { PURE, ANDROID_LIBRARY, APPLICATION }
+/** What a module is, read from the plugins it applies. [NONE] applies neither Kotlin/JVM nor an Android plugin. */
+enum class ModuleKind { PURE, ANDROID_LIBRARY, APPLICATION, NONE }
 
 /**
  * The dependency rule, by module (ADR-0007, ADR-0084 §2). It mirrors the targets of
@@ -69,7 +70,7 @@ object ModuleRules {
         val rule = modules[module] ?: return listOf("$module is not in ModuleRules: add it with what it may depend on.")
         val wrongKind =
             listOfNotNull(
-                "$module is ${rule.kind} in ModuleRules but applies the plugin for $kind.".takeIf { rule.kind != kind },
+                "$module is ${rule.kind} in ModuleRules but its plugins make it $kind.".takeIf { rule.kind != kind },
             )
         return wrongKind + declared.mapNotNull { violation(module, rule, it) }.distinct()
     }

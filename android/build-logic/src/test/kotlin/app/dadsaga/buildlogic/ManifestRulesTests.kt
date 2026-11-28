@@ -139,6 +139,61 @@ class ManifestRulesTests {
     }
 
     @Test
+    fun `given the internet permission off the allow-list, when checked, then it is refused once`() {
+        assertEquals(1, ManifestRules.violations(manifest(permissions = internet), "").size)
+    }
+
+    @Test
+    fun `given a permission the app declares and a package it may see, when checked, then each needs its line`() {
+        val merged =
+            manifest(
+                permissions =
+                    """
+                    <permission android:name="app.dadsaga.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+                    <queries>
+                        <package android:name="com.whatsapp"/>
+                        <intent><action android:name="android.intent.action.SEND"/></intent>
+                    </queries>
+                    """.trimIndent(),
+                application =
+                    """
+                    <activity android:name="app.dadsaga.A" android:exported="true">
+                        <intent-filter><action android:name="android.intent.action.MAIN"/></intent-filter>
+                    </activity>
+                    """.trimIndent(),
+            )
+        val allowList =
+            """
+            defines-permission app.dadsaga.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+            queries com.whatsapp
+            queries android.intent.action.SEND
+            activity app.dadsaga.A exported=true
+            """.trimIndent()
+
+        assertEquals(3, ManifestRules.violations(merged, "activity app.dadsaga.A exported=true").size)
+        assertEquals(emptyList<String>(), ManifestRules.violations(merged, allowList))
+    }
+
+    @Test
+    fun `given another file as the data extraction rules, when checked, then it is reported`() {
+        val violations =
+            ManifestRules.violations(manifest(backup = """android:dataExtractionRules="@xml/other_rules""""), "")
+
+        assertEquals(1, violations.size)
+    }
+
+    @Test
+    fun `given a backup agent, when checked, then it is reported`() {
+        val backup =
+            """android:dataExtractionRules="@xml/data_extraction_rules" android:backupAgent="app.dadsaga.Agent""""
+
+        val violations = ManifestRules.violations(manifest(backup = backup), "")
+
+        assertEquals(1, violations.size)
+        assertTrue(violations.single().contains("backupAgent"))
+    }
+
+    @Test
     fun `given an application without data extraction rules, when checked, then it is reported`() {
         val violations = ManifestRules.violations(manifest(backup = ""), "")
 

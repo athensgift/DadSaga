@@ -66,6 +66,12 @@ class BackupRulesTests {
     }
 
     @Test
+    fun `given a copy of the rules in a build type, when checked, then it is reported`() {
+        assertEquals(emptyList<String>(), BackupRules.copyViolations(emptyList()))
+        assertEquals(1, BackupRules.copyViolations(listOf("src/release/res/xml/data_extraction_rules.xml")).size)
+    }
+
+    @Test
     fun `given a device transfer section, when checked, then it is reported`() {
         val violations =
             BackupRules.violations(

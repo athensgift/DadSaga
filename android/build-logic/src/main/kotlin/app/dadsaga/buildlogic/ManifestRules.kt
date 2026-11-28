@@ -22,8 +22,9 @@ private fun Element.androidAttribute(name: String): String? =
     getAttributeNS(ANDROID_NAMESPACE, name).takeIf { hasAttributeNS(ANDROID_NAMESPACE, name) }
 
 /**
- * What the merged manifest of the release build may hold (ADR-0083 §7, ADR-0084 §6): only the permissions and
- * components in the allow-list, never the internet permission and never a Google service.
+ * What the merged manifest of the release build may hold (ADR-0083 §7, ADR-0084 §6): only the permissions, components
+ * and package queries in the allow-list, never the internet permission and never a Google service. Its backup is the
+ * app's own rules file and nothing else (ADR-0084 §4).
  */
 object ManifestRules {
     const val INTERNET = "android.permission.INTERNET"
@@ -36,6 +37,12 @@ object ManifestRules {
             "com.google.mlkit",
             "com.google.android.play.core",
         )
+
+    private const val NO_BACKUP_RULES =
+        "<application> must have android:dataExtractionRules=\"${BackupRules.RESOURCE}\", " +
+            "the file that keeps everything out of cloud backup (ADR-0084 §4)."
+    private const val BACKUP_AGENT =
+        "<application> has android:backupAgent: an agent backs up what the rules file can't see (ADR-0084 §4)."
 
     private val permissionTags = setOf("uses-permission", "uses-permission-sdk-23")
     private val componentTags = setOf("activity", "activity-alias", "service", "receiver", "provider")
@@ -51,7 +58,7 @@ object ManifestRules {
         val allowed = allowListEntries(allowList)
         val present = elements.mapNotNull(::entry).toSet()
         val unlisted =
-            (present - allowed).sorted().map {
+            (present - allowed - "permission $INTERNET").sorted().map {
                 "\"$it\" is in the merged manifest but not in manifest-allowlist.txt. Adding it also changes " +
                     "docs/play/data-safety.md and both privacy pages (ADR-0083 §7)."
             }
@@ -59,10 +66,11 @@ object ManifestRules {
             (allowed - present).sorted().map {
                 "\"$it\" is in manifest-allowlist.txt but the merged manifest no longer has it: remove the line."
             }
+        val application = elements.filter { it.tagName == "application" }
         val backup =
             listOfNotNull(
-                "<application> has no android:dataExtractionRules, so cloud backup is on (ADR-0084 §4)."
-                    .takeIf { elements.none(::hasBackupRules) },
+                NO_BACKUP_RULES.takeIf { application.none(::hasBackupRules) },
+                BACKUP_AGENT.takeIf { application.any { it.androidAttribute("backupAgent") != null } },
             )
         return denied + unlisted + stale + backup
     }
@@ -79,8 +87,8 @@ object ManifestRules {
             }.filter { it.isNotEmpty() }
             .toSet()
 
-    private fun hasBackupRules(element: Element): Boolean =
-        element.tagName == "application" && element.androidAttribute("dataExtractionRules") != null
+    private fun hasBackupRules(application: Element): Boolean =
+        application.androidAttribute("dataExtractionRules") == BackupRules.RESOURCE
 
     private fun denial(element: Element): String? {
         val name = element.androidAttribute("name") ?: return null
@@ -104,13 +112,25 @@ object ManifestRules {
         return when (element.tagName) {
             in permissionTags -> "permission $name"
             in componentTags -> "${element.tagName} $name exported=${element.androidAttribute("exported") == "true"}"
+            "permission" -> "defines-permission $name"
+            "package", "action" -> "queries $name".takeIf { element.isInside("queries") }
             else -> null
         }
     }
+
+    private fun Element.isInside(tag: String): Boolean =
+        generateSequence(parentNode) { it.parentNode }.any { it.nodeName == tag }
 }
 
 /** `data_extraction_rules.xml`: nothing in cloud backup, and device-to-device transfer left as the system does it. */
 object BackupRules {
+    const val FILE_NAME = "data_extraction_rules"
+    const val RESOURCE = "@xml/$FILE_NAME"
+
+    /** [copies] are the files of that name outside `src/main`: a build type's copy replaces the one that is checked. */
+    fun copyViolations(copies: List<String>): List<String> =
+        copies.map { "$it replaces the backup rules in the app that ships: keep the one file, in src/main." }
+
     val domains =
         listOf(
             "root",

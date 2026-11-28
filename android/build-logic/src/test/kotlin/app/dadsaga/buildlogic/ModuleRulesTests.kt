@@ -84,6 +84,11 @@ class ModuleRulesTests {
     }
 
     @Test
+    fun `given a module that applies no Kotlin or Android plugin, when checked, then it is reported`() {
+        assertEquals(1, ModuleRules.violations(":domain", ModuleKind.NONE, emptyList()).size)
+    }
+
+    @Test
     fun `given a module the table lacks, when checked, then it is reported`() {
         assertEquals(1, ModuleRules.violations(":sync", ModuleKind.ANDROID_LIBRARY, emptyList()).size)
     }

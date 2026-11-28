@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
 
+    testImplementation(gradleTestKit())
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
@@ -30,6 +31,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Two suites check the app's own files.
+    inputs.files("../app/src/main/res/xml/data_extraction_rules.xml", "../contract-pending.json")
 }
 
 gradlePlugin {

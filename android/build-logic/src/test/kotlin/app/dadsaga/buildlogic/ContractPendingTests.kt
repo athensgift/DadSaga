@@ -61,7 +61,7 @@ class ContractPendingTests {
         assertEquals(1, ContractPending.violations("""["contract/rules/a.json"]""", null, null).size)
         assertEquals(
             1,
-            ContractPending.violations("""[{"golden": " ", "pullRequest": 0}]""", null, null).size,
+            ContractPending.violations("""[{"golden": "rules/a.json", "pullRequest": 1}]""", null, null).size,
         )
     }
 

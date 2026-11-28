@@ -11,6 +11,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.TaskProvider
 
 /** Fails when the module's build file declares a dependency [ModuleRules] doesn't allow. */
 abstract class CheckModuleDependencies : DefaultTask() {
@@ -40,24 +41,34 @@ abstract class CheckModuleDependencies : DefaultTask() {
     }
 }
 
-internal fun Project.registerModuleDependencyCheck(kind: ModuleKind) {
-    val check =
-        tasks.register("checkModuleDependencies", CheckModuleDependencies::class.java) {
-            group = "verification"
-            description = "Checks this module's declared dependencies against the dependency rule."
-            module.set(project.path)
-            this.kind.set(kind.name)
-            val dependencies = project.provider { project.declaredDependencies(kind) }
-            declared.set(dependencies.map { it.map(DeclaredDependency::encoded) })
-        }
-    tasks.named("check") { dependsOn(check) }
-}
+/**
+ * Registered by the root project for every module, whatever the module's build file applies: a module can't leave the
+ * rule by skipping the convention plugins. The kind is read from the plugins the module really has.
+ */
+internal fun Project.registerModuleDependencyCheck(): TaskProvider<CheckModuleDependencies> =
+    tasks.register("checkModuleDependencies", CheckModuleDependencies::class.java) {
+        group = "verification"
+        description = "Checks this module's declared dependencies against the dependency rule."
+        val project = this@registerModuleDependencyCheck
+        module.set(project.path)
+        kind.set(project.provider { project.moduleKind().name })
+        declared.set(project.provider { project.declaredDependencies().map(DeclaredDependency::encoded) })
+    }
+
+private fun Project.moduleKind(): ModuleKind =
+    when {
+        pluginManager.hasPlugin("com.android.application") -> ModuleKind.APPLICATION
+        plugins.any { it.javaClass.name.startsWith("com.android.") } -> ModuleKind.ANDROID_LIBRARY
+        pluginManager.hasPlugin("org.jetbrains.kotlin.jvm") -> ModuleKind.PURE
+        else -> ModuleKind.NONE
+    }
 
 /**
- * Dependencies on other modules, from every configuration. For a pure module, also the libraries and files of its
- * source sets' own configurations; the tools' configurations (ktlint, detekt, the compiler) aren't the module's code.
+ * Dependencies on other modules, from every configuration. Libraries and files from what each source set compiles and
+ * runs with, whatever configuration declared them; the tools' configurations (ktlint, detekt, the compiler) aren't the
+ * module's code. Android modules have no such source sets here, and may use any library.
  */
-private fun Project.declaredDependencies(kind: ModuleKind): List<DeclaredDependency> {
+private fun Project.declaredDependencies(): List<DeclaredDependency> {
     val onProjects =
         configurations.flatMap { configuration ->
             configuration.dependencies
@@ -66,20 +77,16 @@ private fun Project.declaredDependencies(kind: ModuleKind): List<DeclaredDepende
                 .filter { it.path != path }
                 .map { DeclaredDependency.OnProject(configuration.name, it.path) }
         }
-    if (kind != ModuleKind.PURE) return onProjects
-
+    val sourceSets = extensions.findByType(SourceSetContainer::class.java).orEmpty()
     val onLibraries =
-        extensions.getByType(SourceSetContainer::class.java).flatMap { sourceSet ->
+        sourceSets.flatMap { sourceSet ->
             val test = sourceSet.name != "main"
             listOf(
-                sourceSet.apiConfigurationName,
-                sourceSet.implementationConfigurationName,
-                sourceSet.compileOnlyConfigurationName,
-                sourceSet.compileOnlyApiConfigurationName,
-                sourceSet.runtimeOnlyConfigurationName,
+                sourceSet.compileClasspathConfigurationName,
+                sourceSet.runtimeClasspathConfigurationName,
                 sourceSet.annotationProcessorConfigurationName,
             ).mapNotNull(configurations::findByName).flatMap { configuration ->
-                configuration.dependencies.mapNotNull { dependency ->
+                configuration.allDependencies.mapNotNull { dependency ->
                     when (dependency) {
                         is ExternalModuleDependency -> {
                             DeclaredDependency.OnLibrary(

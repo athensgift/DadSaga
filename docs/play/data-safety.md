@@ -31,13 +31,14 @@ What keeps the answer true, and where it is checked:
   for `android.permission.INTERNET`, whichever library brought it.
 - **No Google Play services, Firebase, ML Kit or Play Core.** The same task fails on any manifest entry named under
   `com.google.android.gms`, `com.google.firebase`, `com.google.mlkit` or `com.google.android.play.core`.
-- **Nothing new without a decision.** Every permission and component in the merged manifest must have a line in
-  `android/app/manifest-allowlist.txt`.
-- **No cloud backup.** `data_extraction_rules.xml` excludes every domain from `<cloud-backup>`, and the same task checks
-  that it does. Device-to-device transfer is left as the system does it and isn't promised; it is a transfer the user
-  starts, between his own phones.
+- **Nothing new without a decision.** Every permission, component and package query in the merged manifest must have a
+  line in `android/app/manifest-allowlist.txt`.
+- **No cloud backup.** `data_extraction_rules.xml` excludes every domain from `<cloud-backup>`. The same task checks
+  that it does, that the manifest names that file, that no build type replaces it and that there is no backup agent.
+  Device-to-device transfer is left as the system does it and isn't promised; it is a transfer the user starts,
+  between his own phones.
 
-All of it runs in `android-tests`, a required check on every pull request.
+All of it runs in `android-tests`, on every pull request and push; `develop` requires it from the merge of PR 1.1.
 
 ## What the app handles today
 | | |
@@ -45,13 +46,13 @@ All of it runs in `android-tests`, a required check on every pull request.
 | Stored on the device | Nothing: the skeleton has no code |
 | Permissions | None |
 | Components (activities, services, receivers, providers) | None |
-| Libraries in the app | None; the Kotlin standard library arrives with the first code |
+| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing |
 | Sent off the device | Nothing |
 
 ## Log
 | PR | What changed | Allow-list | Privacy pages |
 |---|---|---|---|
-| 1.1, the skeleton | This file; the manifest check; cloud backup off | Empty | Not changed: the app stores nothing, asks for nothing and can't be installed by anyone. The Android section of both pages arrives with the first PR that stores something (the store and photos, PR 2.2), saying from which version it applies |
+| 1.1, the skeleton | This file; the manifest check; cloud backup off | Empty | Not changed: the app stores nothing, asks for no permission and has no component; its one library is the Kotlin standard library, which handles no data. The Android section of both pages arrives with the first PR that adds a stored field, a library of its own, a permission or a component, saying from which version it applies |
 
 ## To check in the Console
 When the listing is created: that the form's questions still read as above, and that an app declaring no collected data

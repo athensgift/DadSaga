@@ -29,5 +29,7 @@ build/
 
 # Android (Gradle)
 android/**/.gradle/
-android/.kotlin/
+android/**/.kotlin/
 android/local.properties
+android/.idea/
+android/**/*.iml

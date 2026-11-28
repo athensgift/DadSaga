@@ -15,11 +15,12 @@ import org.gradle.api.tasks.TaskAction
 
 /**
  * `android/contract-pending.json` (ADR-0083 §6): the goldens a rule change recorded again before its Kotlin port, each
- * as `{"golden": "<path under contract/>", "pullRequest": <number>}`. The Kotlin replay reads the same list when the
- * contract arrives.
+ * as `{"golden": "contract/<path>", "pullRequest": <number>}`, the path from the repository's root. The Kotlin replay
+ * reads the same list when the contract arrives.
  */
 object ContractPending {
     private const val RELEASE_BRANCH = "release/android/"
+    private const val ENTRY_FORMAT = "{\"golden\": \"contract/<path>\", \"pullRequest\": <number>}"
 
     /**
      * [ref] is `GITHUB_REF` and [headRef] is `GITHUB_HEAD_REF`: on a push to an Android release branch, and on its
@@ -34,7 +35,7 @@ object ContractPending {
 
         val malformed =
             entries.withIndex().filterNot { isEntry(it.value) }.map {
-                "contract-pending.json entry ${it.index} must be {\"golden\": \"<path>\", \"pullRequest\": <number>}."
+                "contract-pending.json entry ${it.index} must be $ENTRY_FORMAT."
             }
         val goldens = entries.filter(::isEntry).map { (it as Map<*, *>)["golden"] as String }
         val repeated =
@@ -64,7 +65,7 @@ object ContractPending {
         val pullRequest = entry["pullRequest"]
         return entry.keys == setOf("golden", "pullRequest") &&
             golden is String &&
-            golden.isNotBlank() &&
+            golden.startsWith("contract/") &&
             pullRequest is Int &&
             pullRequest > 0
     }
