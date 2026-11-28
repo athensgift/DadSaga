@@ -38,8 +38,9 @@ Before calling a change done, read the rule of each platform it touches and run 
   one layer only (a UI tweak, copy) skips the plan.
 - `reviewer` checks every PR before it is opened, small ones too: it finds the most. It runs on Opus; for a PR touching
   persistence, migrations, sync or the film, call it with `model: fable`.
-- `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR with only
-  those paths gets `reviewer-android` alone; a PR touching both apps gets both reviewers (ADR-0083 §8).
+- `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR whose every
+  file is under `android/` or `docs/play/` gets `reviewer-android` alone; any other PR it reads gets both reviewers,
+  `contract/` included, since the Swift tests write it (ADR-0083 §8).
 - One full review per PR. After fixing its findings, a re-review gets only the fixes: give it the last reviewed commit
   so it reads `git diff <that commit>..HEAD`, not the whole branch. Stop when only nits are left; nits don't start
   another round.

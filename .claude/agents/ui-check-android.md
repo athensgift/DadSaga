@@ -22,8 +22,8 @@ that check; don't guess a command or a device.
 3. Launch the app and navigate to the screen with `adb shell input`, as a person would tap. Take screenshots with
    `adb exec-out screencap -p`.
 4. Look only at the states the change touches (the brief names them): empty and filled, the keyboard up and down, light
-   and dark, Greek and, if text length matters, English (set the app's language as `.claude/rules/android.md` says); the font at 200% when text may not fit. For a
-   layout change, a compact window and a wide one: a wide or unfolded window is one readable column (ADR-0066,
+   and dark, Greek and, if text length matters, English (set the app's language as `.claude/rules/android.md` says);
+   the font at 200% when text may not fit. For a layout change, a compact window and a wide one: a wide or unfolded window is one readable column (ADR-0066,
    ADR-0084 §5). The fold postures come after Android 1.0: don't check them.
 5. Check: nothing clipped, overlapped or hidden under the keyboard or the system bars; buttons where the change says
    they should be; text that fits; the theme's spacing and colours; no placeholder or untranslated strings; no shared
