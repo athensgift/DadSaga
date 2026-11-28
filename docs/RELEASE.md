@@ -156,21 +156,22 @@ after it names what was done when only part was, and what is left.
    - the three commands in `.claude/rules/ios.md`
    - the screen snapshots and the accessibility audit (`.claude/rules/ios.md`), every image looked at
    - a Release build on a device: onboarding, a quest, a first with photos, the film, the widget, start over
-4. **Privacy.** If anything the app touches changed since the last release: the manifests, the iOS section of both
-   privacy pages and the App Store label agree (ADR-0051 §1, ADR-0083 §7).
+4. **Privacy.** If anything the app touches changed since the last release: the manifests, both privacy pages (their
+   iOS section, once the pages have one per app) and the App Store label agree (ADR-0051 §1, ADR-0083 §7).
 5. **Archive** in Xcode: scheme `DadSaga`, destination "Any iOS Device", Product → Archive, then Distribute App →
    App Store Connect.
 6. **TestFlight.** Install it, and repeat the device checks on the build Apple processed. Before the first App Store
    release, install it on a phone without a `develop` build, so it starts from onboarding as a dad's would.
 7. **Submit** for review with release notes in Greek and English.
 8. **Tag and merge** once Apple approves: tag the commit of the approved build `ios/v<version>` on the release branch,
-   push the tag and make a GitHub Release for it. Then merge `release/ios/<version>` into `develop` through a PR and
-   delete the branch. A tag is never moved or deleted (the tag ruleset refuses it).
+   push the tag and make a GitHub Release for it. Then merge `release/ios/<version>` into `develop` through a PR, with a
+   merge commit (never squashed or rebased, so the tagged commit stays in `develop`'s history), and delete the branch. A tag is never moved or deleted (the tag ruleset refuses it).
 
 A TestFlight build that is never released still takes its build number, and the next upload takes the next one. It
 gets no tag, and the release branch stays open until a build is released.
 
 ## A hotfix
-`hotfix/ios/<version>` from iOS's last tag (`ios/v*`), where `<version>` is that tag's with the patch raised. Raise the
-build number too, then follow steps 3–8 as above: the shipped commit is tagged `ios/v<version>` and the hotfix branch
+`hotfix/ios/<version>` from iOS's last tag (`ios/v*`), where `<version>` is that tag's with the patch raised. Set
+`MARKETING_VERSION` to it and `CURRENT_PROJECT_VERSION` to the last uploaded build plus one, then follow steps 3–8 as
+above: the shipped commit is tagged `ios/v<version>` and the hotfix branch
 merges into `develop`.

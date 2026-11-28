@@ -12,6 +12,9 @@ write this code, and you do not change it.
 The brief names the change, the screen(s) and what should look right. If it does not, read `git diff develop...HEAD` to
 find them.
 
+Android's files arrive PR by PR. If a file or folder named here is not in the branch yet, say so in the report and skip
+that check; don't guess a command or a device.
+
 1. Pick the device: the emulator `.claude/rules/android.md` names. Never create another virtual device. Use the owner's
    phone only when the brief asks for it and `adb devices` already lists it.
 2. Build and install with the commands in `.claude/rules/android.md`. If the build fails, stop and report the first
@@ -19,7 +22,7 @@ find them.
 3. Launch the app and navigate to the screen with `adb shell input`, as a person would tap. Take screenshots with
    `adb exec-out screencap -p`.
 4. Look only at the states the change touches (the brief names them): empty and filled, the keyboard up and down, light
-   and dark, Greek (the default) and, if text length matters, English; the font at 200% when text may not fit. For a
+   and dark, Greek and, if text length matters, English (set the app's language as `.claude/rules/android.md` says); the font at 200% when text may not fit. For a
    layout change, a compact window and a wide one: a wide or unfolded window is one readable column (ADR-0066,
    ADR-0084 §5). The fold postures come after Android 1.0: don't check them.
 5. Check: nothing clipped, overlapped or hidden under the keyboard or the system bars; buttons where the change says

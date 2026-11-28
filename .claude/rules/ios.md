@@ -7,6 +7,7 @@ paths:
   - "Packages/**"
   - "Tools/**"
   - "project.yml"
+  - ".swiftlint.yml"
 ---
 # iOS: commands (Done = green)
 ```bash

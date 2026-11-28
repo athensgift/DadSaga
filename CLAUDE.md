@@ -7,8 +7,8 @@ Replies to the owner are in Greek.
 
 ## Commands (Done = green)
 Each platform's commands are in a rule that loads when one of its files is read (ADR-0083 §8):
-- iOS (`App`, `Widget`, `UITests`, `SnapshotTests`, `Packages`, `Tools`, `project.yml`): `.claude/rules/ios.md`. It
-  also holds the note on the paused screen snapshots and accessibility audit.
+- iOS (`App`, `Widget`, `UITests`, `SnapshotTests`, `Packages`, `Tools`, `project.yml`, `.swiftlint.yml`):
+  `.claude/rules/ios.md`. It also holds the note on the paused screen snapshots and accessibility audit.
 - Android (`android/`): `.claude/rules/android.md`, which comes with Android's first PR.
 
 Before calling a change done, read the rule of each platform it touches and run its commands.
@@ -24,6 +24,8 @@ Before calling a change done, read the rule of each platform it touches and run 
   Add its row to the index, and note it under "Changed by" on any ADR it changes.
 - A change in what the app handles (a stored field, a framework or SDK, an Info.plist key, a required-reason API)
   changes the privacy manifests and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR (ADR-0051).
+  On Android the same holds from its first PR (ADR-0083 §7): a stored field, a library, a permission or a manifest
+  component changes the merged-manifest allow-list, `docs/play/data-safety.md` and both privacy pages.
   Releases follow `docs/RELEASE.md`.
 
 ## Engineering habits
@@ -36,8 +38,8 @@ Before calling a change done, read the rule of each platform it touches and run 
   one layer only (a UI tweak, copy) skips the plan.
 - `reviewer` checks every PR before it is opened, small ones too: it finds the most. It runs on Opus; for a PR touching
   persistence, migrations, sync or the film, call it with `model: fable`.
-- `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR touching both
-  apps gets both reviewers (ADR-0083 §8).
+- `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR with only
+  those paths gets `reviewer-android` alone; a PR touching both apps gets both reviewers (ADR-0083 §8).
 - One full review per PR. After fixing its findings, a re-review gets only the fixes: give it the last reviewed commit
   so it reads `git diff <that commit>..HEAD`, not the whole branch. Stop when only nits are left; nits don't start
   another round.

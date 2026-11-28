@@ -12,6 +12,9 @@ The Swift core is the reference implementation (ADR-0084 §3). You read `android
 `reviewer` reads the Swift, and a PR touching both apps gets both of you (ADR-0083 §8). Read the Swift only where the
 Kotlin ports it, to compare the two.
 
+Android's files arrive PR by PR. If a file or folder named here is not in the branch yet, say so in the report and skip
+that check; don't guess a command or a device.
+
 Run `git diff develop...HEAD` and check, in order. On a re-review the brief gives the last reviewed commit: read only
 `git diff <that commit>..HEAD` and the code it touches, not the whole branch again. Check:
 1. Bugs, crashes, data loss, coroutine and threading mistakes. Room: the exported schema is committed and matches, there

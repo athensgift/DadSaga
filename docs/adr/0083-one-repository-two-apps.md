@@ -118,7 +118,8 @@ It changes:
   - None has an `if:`, and the workflow has no path filter (ADR-0076).
   - The ruleset gains `android-tests` the moment the pull request that adds the job merges.
 - **The scope step** is the first step of each macOS job, on a pull request only.
-  - It lists the files with `git diff --name-only origin/<base>...HEAD`, from a full-depth checkout.
+  - It lists the files with `git diff --name-only --no-renames origin/<base>...HEAD`, from a full-depth checkout, so a
+    file moved into `android/` is also listed under its old path.
   - If every file is under `android/` or `docs/play/`, it logs that no Swift tool reads them, and the job's later steps
     don't run.
   - A push to `develop`, a release branch or a hotfix branch runs everything.
@@ -161,8 +162,8 @@ It changes:
 - **Each platform's commands live in a rule for its paths.** The root `CLAUDE.md` keeps what every session needs: the
   product rules, the habits, the subagents and Git.
   - `.claude/rules/ios.md` holds iOS's "Done = green" commands and the snapshot and audit notes, moved out of the root
-    `CLAUDE.md`. Its paths are `App/**`, `Widget/**`, `UITests/**`, `SnapshotTests/**`, `Packages/**`, `Tools/**` and
-    `project.yml`.
+    `CLAUDE.md`. Its paths are `App/**`, `Widget/**`, `UITests/**`, `SnapshotTests/**`, `Packages/**`, `Tools/**`,
+    `project.yml` and `.swiftlint.yml`.
   - `.claude/rules/android*.md` hold Android's commands and rules, for `android/**`.
   - The edits to `CLAUDE.md` are the owner's.
 - **Android gets its own agents:** `reviewer-android` reviews every Android pull request, and `ui-check-android` draws

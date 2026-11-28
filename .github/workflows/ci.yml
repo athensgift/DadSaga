@@ -36,8 +36,9 @@ jobs:
   #
   # The scope step (ADR-0083 §5) is the first step of both jobs after the checkout. On a pull request whose every file
   # is under `android/` or `docs/play/`, which no Swift tool reads, the later steps don't run and the job still reports
-  # success. It is an allow-list: any other path, an unreadable diff and every push run the job in full. The pull
-  # request's checkout is full-depth, so the diff against its base can be read.
+  # success. It is an allow-list: any other path, an unreadable diff and every push run the job in full. A file moved
+  # into `android/` counts under its old path too (`--no-renames`). The pull request's checkout is full-depth, so the
+  # diff against its base can be read.
   package-tests:
     # Pinned to the Mac's Xcode, so an image update never changes the toolchain under us (ADR-0034).
     runs-on: xcode-27
@@ -58,9 +59,17 @@ jobs:
         run: |
           swift=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            files=$(git diff --name-only "origin/$BASE_REF...HEAD") || files=""
-            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '^(android|docs/play)/'; then
+            files=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD") || files=""
+            if [ -n "$files" ]; then
               swift=false
+              while IFS= read -r file; do
+                case "$file" in
+                  android/*|docs/play/*) ;;
+                  *) swift=true; break ;;
+                esac
+              done <<< "$files"
+            fi
+            if [ "$swift" = false ]; then
               echo "Every changed file is under android/ or docs/play/, which no Swift tool reads: nothing more to run."
             fi
           fi
@@ -104,9 +113,17 @@ jobs:
         run: |
           swift=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            files=$(git diff --name-only "origin/$BASE_REF...HEAD") || files=""
-            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '^(android|docs/play)/'; then
+            files=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD") || files=""
+            if [ -n "$files" ]; then
               swift=false
+              while IFS= read -r file; do
+                case "$file" in
+                  android/*|docs/play/*) ;;
+                  *) swift=true; break ;;
+                esac
+              done <<< "$files"
+            fi
+            if [ "$swift" = false ]; then
               echo "Every changed file is under android/ or docs/play/, which no Swift tool reads: nothing more to run."
             fi
           fi

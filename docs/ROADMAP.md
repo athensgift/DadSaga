@@ -82,7 +82,8 @@ child avatars, hero gear and wardrobe, world map, timeline, Liquid Glass and ada
 - ✅ Dad titles instead of levels: no XP on screen, gear by title, a calm title card, the title in the film (ADR-0055)
 - ✅ Nothing ships before the first App Store release: one store version, no shipped ids, gear only with titles;
   TestFlight testers start over when the store or an id changes (ADR-0060)
-- At the first App Store release: record what ships, its ids and its store (ADR-0060 §5, `docs/RELEASE.md`)
+- At the first store release of either app: record the content ids that ship (ADR-0083 §4). At the first App Store
+  release: record iOS's store and copy (ADR-0060 §5). Both in `docs/RELEASE.md`
 - ✅ Privacy manifests, export compliance key, privacy URL, Release build in CI (ADR-0051, `docs/RELEASE.md`)
 - Team ID in `project.yml`, App Store Connect record, trader details (EU DSA): the record waits on the D-U-N-S
   number
