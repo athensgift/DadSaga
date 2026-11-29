@@ -34,7 +34,9 @@ class JsonResourceDataSource internal constructor(
         read: (JsonFields) -> T,
     ): List<T>? =
         try {
-            JsonFields.list(Json.parseToJsonElement(text).strict()).map(read)
+            val element = Json.parseToJsonElement(text)
+            rejectDuplicateKeys(text)
+            JsonFields.list(element.strict()).map(read)
         } catch (_: SerializationException) {
             null
         } catch (_: JsonReadException) {

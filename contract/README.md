@@ -105,6 +105,14 @@ A default kotlinx.serialization `Json` accepts a quoted integer, so the port nee
 `ignoreUnknownKeys` (the catalog has a key no reader knows) and nullable fields with defaults (a key may be missing
 or `null`).
 
+Below the values, the two parsers still differ. Each difference makes one app's tests fail on the file, so neither
+app can read a card the other reads differently (tried on 2026-11-29, Swift's `JSONDecoder` against kotlinx
+serialization 1.13.0):
+- A key twice in one object: Swift keeps the first value, kotlinx the last. Android refuses the file
+  (`rejectDuplicateKeys`), since otherwise both would load it and read different cards.
+- A trailing comma, or a UTF-8 byte-order mark at the start: Swift reads the file, Android refuses it.
+- A raw tab or newline inside a string, or a lone surrogate (`"\ud800"`): Android reads it, Swift refuses it.
+
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
   replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before

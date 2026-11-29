@@ -7,7 +7,8 @@ import org.junit.jupiter.api.assertThrows
 
 /**
  * What the readers take and refuse, value by value. The Swift core's `JSONDecoder` is the reference
- * (`contract/README.md`, `undecodable`): each line here was tried against it on 2026-11-29.
+ * (`contract/README.md`, `undecodable`): each line here was tried against it on 2026-11-29, except a key twice in one
+ * object, which Swift reads and Android refuses on purpose.
  */
 class StrictJsonTests {
     private fun source(json: String) = JsonResourceDataSource { json.byteInputStream(Charsets.UTF_8) }
@@ -154,5 +155,24 @@ class StrictJsonTests {
         val world = world("")
 
         assertEquals("α", world.title.el)
+    }
+
+    @Test
+    fun `given a key twice in one object, when reading, then it is refused, nested or with an escape inside`() {
+        refused { curves("""[{"skill": "care", "halfGrownXP": 1, "halfGrownXP": 2}]""") }
+        refused { world(""", "ages": {"from": 0, "from": 1}""") }
+        refused { curves("""[{"skill": "care", "halfGrownXP": 1, "a\"b": 1, "a\"b": 2}]""") }
+    }
+
+    @Test
+    fun `given the same key in two objects, or a value that reads like a key, when reading, then it is read`() {
+        assertEquals(
+            listOf(1, 2),
+            curves(
+                """[{"skill": "care", "halfGrownXP": 1}, {"skill": "play", "halfGrownXP": 2}]""",
+            ).map { it.halfGrownXP },
+        )
+        assertEquals("skill:", curves("""[{"skill": "skill:", "halfGrownXP": 1}]""").single().skill)
+        assertEquals("a\"b", curves("""[{"skill": "a\"b", "a\"b": "skill", "halfGrownXP": 1}]""").single().skill)
     }
 }

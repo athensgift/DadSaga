@@ -22,6 +22,9 @@ internal class JsonReadException(
  * - a boolean is `true` or `false`, never `1` or `"true"`.
  *
  * A key no reader asks for is ignored. An optional key may be missing or `null`; a required one may be neither.
+ *
+ * Below the values, the two parsers differ, and `contract/README.md` lists how: each difference makes one app's tests
+ * fail on the file, never both apps read it differently. A key twice in one object is refused ([rejectDuplicateKeys]).
  */
 internal class JsonFields(
     private val json: JsonObject,
