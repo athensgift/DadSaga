@@ -20,8 +20,8 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's use cases): two parents in one family, what is
- * the dad's own and what is the family's (ADR-0065 §3).
+ * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's and 2.1b's use cases): two parents in one
+ * family, what is the dad's own and what is the family's (ADR-0065 §3).
  */
 class TwoPlayersUseCaseTests {
     private val text = Stub.text
@@ -88,5 +88,24 @@ class TwoPlayersUseCaseTests {
             assertEquals(setOf("b1"), change.after.defeatedBossIDs(child.id))
             assertNull(again.eventID)
             assertEquals(2, progress.fetchEvents().size)
+        }
+
+    @Test
+    fun `given an entry the partner recorded, when the dad deletes or undoes it, then it is refused and stays`() =
+        runTest {
+            val theirs = partners(ProgressEvent.Kind.Quest("q1"))
+            progress.add(theirs)
+            val standing = InMemoryStanding()
+            val delete = DefaultDeleteEventUseCase(content, dad, progress, standing, photos)
+            val undo = DefaultUndoRecordUseCase(content, dad, progress, standing, photos)
+
+            assertEquals(
+                ProgressError.NotYourEntry,
+                assertThrows<ProgressException> { delete.execute(theirs.id) }.error,
+            )
+            assertEquals(ProgressError.NotYourEntry, assertThrows<ProgressException> { undo.execute(theirs.id) }.error)
+
+            assertEquals(listOf(theirs), progress.fetchEvents())
+            assertEquals(0, standing.writes)
         }
 }

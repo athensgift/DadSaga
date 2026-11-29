@@ -5,6 +5,8 @@ import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.DadProgress
+import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
@@ -13,11 +15,13 @@ import app.dadsaga.domain.Skill
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.domain.uuidString
+import kotlinx.coroutines.CompletableDeferred
 import java.time.Instant
 import java.util.UUID
 
 // The Swift core's test doubles and values (UseCaseTests, Authors+Testing, ProgressUseCaseTests, MomentUseCaseTests,
-// EntryPhotoUseCaseTests), with only the members 2.1a's ports have. Plain classes: `runTest` runs on one thread.
+// EntryPhotoUseCaseTests), with only the members 2.1a's and 2.1b's ports have. Plain classes: `runTest` runs on one
+// thread.
 
 /** The one player of a test saga: until the co-op version every entry's author is the one profile (ADR-0065 §5). */
 val testDad: UUID = UUID.fromString("D0D0D0D0-0000-4000-8000-000000000001")
@@ -48,6 +52,12 @@ fun event(
 
 /** Image data with these bytes. */
 fun bytes(vararg values: Int): ByteArray = ByteArray(values.size) { values[it].toByte() }
+
+/** The test dad's progress with [events]: Swift's `DadProgress(events:catalog:)`. */
+fun testDadsProgress(
+    events: List<ProgressEvent>,
+    catalog: ContentCatalog,
+): DadProgress = DadProgress.of(profile(emptyList()), events, catalog)
 
 /** What the change gave in XP: the app never shows it (ADR-0055 §7), the tests check it. */
 val ProgressChange.gainedXP: Int get() = after.totalXP - before.totalXP
@@ -135,6 +145,21 @@ class SpyProgressRepository : ProgressRepository {
         events += event
         return true
     }
+
+    private var deleteFails = false
+
+    /** The next delete throws; the one after works again. */
+    fun failNextDelete() {
+        deleteFails = true
+    }
+
+    override suspend fun delete(id: UUID) {
+        if (deleteFails) {
+            deleteFails = false
+            throw StubError()
+        }
+        events.removeAll { it.id == id }
+    }
 }
 
 /** Shows no events, then finds the event already stored when adding: another save got there first. */
@@ -144,6 +169,8 @@ class LosesRace : ProgressRepository {
     override suspend fun add(event: ProgressEvent) = Unit
 
     override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = false
+
+    override suspend fun delete(id: UUID) = Unit
 }
 
 /** Reads from the wrapped repository; every write fails, like a full disk. */
@@ -157,6 +184,32 @@ class FailingUpdates(
     override suspend fun add(event: ProgressEvent): Unit = throw Failure()
 
     override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = throw Failure()
+
+    override suspend fun delete(id: UUID): Unit = throw Failure()
+}
+
+/** Writes through [base], then waits at [gate]: a store that has committed and is on its way back. */
+class CommitsThenWaits(
+    private val base: ProgressRepository,
+    private val gate: CompletableDeferred<Unit>,
+) : ProgressRepository {
+    override suspend fun fetchEvents(): List<ProgressEvent> = base.fetchEvents()
+
+    override suspend fun add(event: ProgressEvent) {
+        base.add(event)
+        gate.await()
+    }
+
+    override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean {
+        val added = base.addUnlessRecorded(event)
+        gate.await()
+        return added
+    }
+
+    override suspend fun delete(id: UUID) {
+        base.delete(id)
+        gate.await()
+    }
 }
 
 /** Keeps "photos" in memory, exactly as given. It can fail on the nth save, like a full disk. */
@@ -184,5 +237,60 @@ class SpyPhotoStore(
 
     override suspend fun delete(id: String) {
         files.remove(id)
+    }
+}
+
+/** Swift's `StubError.boom`: a write that fails. */
+class StubError : Exception()
+
+/** What the store keeps for the standing, in memory. Counts its writes. */
+class InMemoryStanding(
+    kept: KeptStanding = KeptStanding(),
+) : StandingRepository {
+    var kept: KeptStanding = kept
+        private set
+
+    var writes = 0
+        private set
+
+    private var failsToKeep = false
+
+    /**
+     * A title that lands right after the next read, as one the sync applier keeps from another of the parent's phones
+     * between a use case's read and its write.
+     */
+    private var keptAfterNextRead: String? = null
+
+    override suspend fun fetchKept(): KeptStanding {
+        val read = kept
+        keptAfterNextRead?.let {
+            kept = kept.copy(titleID = it)
+            keptAfterNextRead = null
+        }
+        return read
+    }
+
+    fun keepAfterNextRead(titleID: String) {
+        keptAfterNextRead = titleID
+    }
+
+    override suspend fun keep(
+        titleID: String,
+        catalog: ContentCatalog,
+    ) {
+        if (failsToKeep) throw StubError()
+        val merged = kept.keeping(titleID, catalog)
+        if (merged == kept) return
+        writes += 1
+        kept = merged
+    }
+
+    override suspend fun markSeen(titleID: String) {
+        writes += 1
+        kept = kept.copy(seenTitleID = titleID)
+    }
+
+    fun failKeeping() {
+        failsToKeep = true
     }
 }

@@ -24,11 +24,19 @@ sealed interface ProgressError {
         val bossID: String,
     ) : ProgressError
 
+    /** No stored entry has that id: deleted meanwhile, or never there. */
+    data object UnknownEvent : ProgressError
+
     /** More than `ProgressEvent.PHOTO_LIMIT` photos on one entry. */
     data object TooManyPhotos : ProgressError
 
     /** Recording before onboarding: there is no player to be the entry's author. */
     data object NoProfile : ProgressError
+
+    /**
+     * Changing an entry another parent recorded: each parent edits, undoes and deletes only their own (ADR-0065 §3.4).
+     */
+    data object NotYourEntry : ProgressError
 }
 
 /** What a use case throws for a [ProgressError]: the error as a value that compares. */

@@ -2,7 +2,8 @@
 
 **Status:** Proposed (2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2:
 "ports, fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
-`android-2.1a-plan.md`, in the owner's planning notes, outside this repository.
+`android-2.1a-plan.md`, in the owner's planning notes, outside this repository. Android PR 2.1b (undo and delete,
+`android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed.
 
 It changes no accepted ADR. It says how three of them are written in Kotlin:
 - ADR-0007's ports and use cases;
@@ -68,9 +69,19 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   every throw would carry another throw's.
 
 ### 4. A write that has started finishes
-- **The part of a use case that writes runs in `withContext(NonCancellable)`, with no dispatcher in that context:**
-  the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the caller never leaves
-  a stored entry without its photos, nor photos without an entry.
+- **The part of a use case that writes runs in `withContext(NonCancellable)`, with no dispatcher in that context.**
+- **A recording:** the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the
+  caller never leaves a stored entry without its photos, nor photos without an entry.
+- **A deletion** (`DeleteEventUseCase`, and from 2.1d the deletion of a child for good): the title he holds is kept,
+  then the entry goes, then its photos. `TitleKeeper` opens the block after its two reads (the catalog, the kept
+  record) and runs the removal inside it. So a deletion that has kept the title also deletes, and a deleted entry
+  never leaves its photos to the orphan sweep.
+- **An Undo** (`UndoRecordUseCase`): the closed card goes back, then the entry and its photos go, then the card is put
+  back if the entry stayed, all in one block.
+  - Cancelled between the card and the entry, a card he closed would come back for a title he still holds.
+  - Cancelled after the entry, the put-back would close again the card of the title the Undo took (ADR-0055 §3).
+  - A put-back that fails is dropped, as Swift's `try?` drops it, so the delete's own failure is the one thrown. Without
+    `runCatching`, the put-back's exception in its `finally` would replace it.
 - Reads and checks before it stay cancellable. A check that refuses, such as too many photos, refuses before
   anything is written.
 - **The use case returns its answer.** A caller that must not act after being cancelled checks `ensureActive()`
@@ -121,6 +132,11 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
 - **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and three Kotlin-only tests (the
   trim, and a cancelled quest and boss save). The quest's cancellation test fails when the write runs outside
   `NonCancellable` (checked by taking it out).
+- **Built in 2.1b (2026-11-29):** `./gradlew check` is green with the ported `StandingUseCaseTests`,
+  `UndoSequencesTests` (exactly 15,602 sequences, as Swift's step rules give) and the delete tests, plus three
+  Kotlin-only tests: a cancelled Undo, a cancelled deletion, and an Undo whose put-back fails too. The first two fail
+  when their block runs outside `NonCancellable`, the third when the put-back isn't guarded (checked by taking each
+  out).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
@@ -137,7 +153,7 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 
 ## Consequences
 - Every later Android Application PR follows these rules, and `reviewer-android` checks them.
-- **On Android, a save that has started finishes,** even when its screen goes, as on iOS.
+- **On Android, a save, a deletion or an Undo that has started finishes,** even when its screen goes, as on iOS.
 - **`kotlinx-coroutines-core` joins the app.** 2.1a updates `docs/play/data-safety.md` and both privacy pages
   (ADR-0083 §7). It is a jar with no manifest, so the allow-list doesn't change.
 - `:domain`'s Foundation trim becomes public, so `:data` and `:presentation` use the same one later.
