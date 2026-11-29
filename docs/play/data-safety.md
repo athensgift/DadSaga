@@ -3,7 +3,7 @@
 The answers DadSaga for Android gives in the Play Console's Data safety form, and the reasons for them. It is one of
 Android's two privacy declarations; the other is `android/app/manifest-allowlist.txt` (ADR-0083 §7, ADR-0084 §6).
 
-**Status:** version 0, with Android PR 1.1 (the skeleton). Nothing is published: there is no Play listing yet, and these
+**Status:** version 1, with Android PR 1.2b (the content and the contract's replay). Nothing is published: there is no Play listing yet, and these
 answers apply from Android 1.0.
 
 A pull request that changes what the Android app stores, asks for or links changes this file, the allow-list and both
@@ -43,16 +43,20 @@ All of it runs in `android-tests`, on every pull request and push; `develop` req
 ## What the app handles today
 | | |
 |---|---|
-| Stored on the device | Nothing: the skeleton has no code |
+| Stored on the device | Nothing. The cards ship inside the app, as files of the app itself, and are read-only |
 | Permissions | None |
 | Components (activities, services, receivers, providers) | None |
-| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing |
+| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing. `kotlinx-serialization-json` with its `kotlinx-serialization-core` (JetBrains, Apache-2.0), which parses the bundled cards on the device: no permission, no manifest entry and no network code |
 | Sent off the device | Nothing |
+
+The libraries are what `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` lists, as read on
+2026-11-29.
 
 ## Log
 | PR | What changed | Allow-list | Privacy pages |
 |---|---|---|---|
 | 1.1, the skeleton | This file; the manifest check; cloud backup off | Empty | Not changed: the app stores nothing, asks for no permission and has no component; its one library is the Kotlin standard library, which handles no data. The Android section of both pages arrives with the first PR that adds a stored field, a library of its own, a permission or a component, saying from which version it applies |
+| 1.2b, the content | The cards packaged as read-only files of the app; `kotlinx-serialization-json` 1.13.0 with `kotlinx-serialization-core`, which parses them | Empty: the library is a jar with no manifest | Both changed: a section "DadSaga for Android", applying from Android 1.0 |
 
 ## To check in the Console
 When the listing is created: that the form's questions still read as above, and that an app declaring no collected data

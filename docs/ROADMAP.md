@@ -181,6 +181,10 @@ the first TestFlight build.
       catalog in `contract/catalog/`, the invalid content in `contract/content/invalid/` with each expected error,
       the content that must still load in `contract/content/valid/`, and `ContentValidator` taking the checks only the
       bundled-content tests made. The suite that records is `.serialized`, with one writing test per file.
+    - ✅ 1.2b, the content on Android and the contract's first replay: the content entities and `ContentCatalog` in
+      `:domain`; the readers, mappers, `ContentDataError`, `ContentValidator` and the loader in `:data`, with the
+      bundled JSON packaged in place; the `Contract…` suites replaying the recorded catalog and every case, the
+      pending list read by the replay, and `ContractCoverageTests`; the Android section of both privacy pages.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
