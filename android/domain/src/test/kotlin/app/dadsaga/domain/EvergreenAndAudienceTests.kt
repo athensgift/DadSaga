@@ -4,8 +4,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
-/** The Swift core's `EvergreenAndAudienceTests`, but the world's progress (DadProgress, Android's 1.4a). */
+/** The Swift core's `EvergreenAndAudienceTests`. */
 class EvergreenAndAudienceTests {
     private val first = World("w1", 1, text, text, WorldSpan.Months(0, 8))
     private val second = World("w2", 2, text, text, WorldSpan.Months(9, 24))
@@ -74,6 +75,20 @@ class EvergreenAndAudienceTests {
     @Test
     fun `given a boss for a child with a younger sibling, when the family has none, then it is not offered`() {
         assertEquals(listOf("b-plain", "b-ever"), bosses(first, ChildAge.Months(0), noYounger))
+    }
+
+    @Test
+    fun `given bosses beaten, evergreen or now for someone else, when counting a world, then each counts in its own`() {
+        val child = UUID.randomUUID()
+        val events =
+            listOf("w1-ever", "w1-plain", "w1-plain", "w2-own").map { event(ProgressEvent.Kind.Quest(it), child) } +
+                listOf("b-plain", "b-younger", "b-ever").map { event(ProgressEvent.Kind.Boss(it), child) }
+
+        val progress = progress(events, catalog)
+
+        assertEquals(WorldProgress(questsDone = 2, bossesDone = 3), progress.progress(first, catalog, child))
+        assertEquals(WorldProgress(questsDone = 1, bossesDone = 0), progress.progress(second, catalog, child))
+        assertEquals(WorldProgress(0, 0), progress.progress(first, catalog, UUID.randomUUID()))
     }
 
     @Test

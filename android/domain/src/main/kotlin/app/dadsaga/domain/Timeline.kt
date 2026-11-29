@@ -47,7 +47,7 @@ data class TimelineEntry(
  * The one place that decides which events count, and for whom (ADR-0065 §3). Unknown content is skipped (e.g. removed
  * in an update), and an id from before a rename counts as the content's current id. The timeline lists every entry
  * of a card the content knows, whoever recorded it. A parent's standing counts a quest every time and a boss or a
- * first once per child for that parent ([countedEntries], which `DadProgress` reads), so the timeline may list an
+ * first once per child for that parent ([countedEntries], which [DadProgress] reads), so the timeline may list an
  * entry that counts for nothing. The family's story counts a first once per child, whoever captured it
  * ([familyEntries]).
  */

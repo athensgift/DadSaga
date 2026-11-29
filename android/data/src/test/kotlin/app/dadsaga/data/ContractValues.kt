@@ -5,10 +5,19 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.DadStanding
+import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.FamilyFacts
 import app.dadsaga.domain.Gender
+import app.dadsaga.domain.JournalEntry
+import app.dadsaga.domain.KeptStanding
+import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.Outfit
+import app.dadsaga.domain.OutfitChoice
+import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.UserCalendar
 import app.dadsaga.domain.Weekday
@@ -74,25 +83,116 @@ internal object ContractValues {
     }
 
     /** An event: its id, author, kind, content id, child, instant, note (a missing key is none) and photo ids. */
-    fun event(case: JsonObject): ProgressEvent {
-        val contentID = case.requireString("contentID")
-        val kind =
-            when (val kind = case.requireString("kind")) {
-                "quest" -> ProgressEvent.Kind.Quest(contentID)
-                "boss" -> ProgressEvent.Kind.Boss(contentID)
-                "first" -> ProgressEvent.Kind.First(contentID)
-                else -> error("Not a kind of event: $kind")
-            }
-        return ProgressEvent(
+    fun event(case: JsonObject): ProgressEvent =
+        ProgressEvent(
             id = uuid(case.requireString("id")),
             authorID = uuid(case.requireString("authorID")),
-            kind = kind,
+            kind = kind(case.requireString("kind"), case.requireString("contentID")),
             childID = uuid(case.requireString("childID")),
             date = instant(case.requireString("date")),
             note = case.string("note"),
             photoIDs = case.getValue("photoIDs").jsonArray.map { it.jsonPrimitive.content },
         )
-    }
+
+    /** A kind written as `quest`, `boss` or `first`, and the content id as recorded. */
+    fun kind(
+        kind: String,
+        contentID: String,
+    ): ProgressEvent.Kind =
+        when (kind) {
+            "quest" -> ProgressEvent.Kind.Quest(contentID)
+            "boss" -> ProgressEvent.Kind.Boss(contentID)
+            "first" -> ProgressEvent.Kind.First(contentID)
+            else -> error("Not a kind of event: $kind")
+        }
+
+    /** A kind's name, as [kind] reads it. */
+    fun name(kind: ProgressEvent.Kind): String =
+        when (kind) {
+            is ProgressEvent.Kind.Quest -> "quest"
+            is ProgressEvent.Kind.Boss -> "boss"
+            is ProgressEvent.Kind.First -> "first"
+        }
+
+    /**
+     * 64 bits as 16 lowercase hex digits, zero-padded. Never `Long.toString(16)`, which writes a minus before a set
+     * sign bit.
+     */
+    fun hexText(bits: ULong): String = bits.toString(radix = 16).padStart(16, '0')
+
+    /**
+     * A fraction as the 16 hex digits of its IEEE 754 bits, compared exactly; never a decimal, which Java and Swift
+     * write differently.
+     */
+    fun fractionText(value: Double): String = hexText(value.toRawBits().toULong())
+
+    /** A player as a replay asks for one: by id alone, with no children, so a removed child's entries still count. */
+    fun player(id: String): PlayerProfile = PlayerProfile(id = uuid(id), children = emptyList(), heroClassID = "h")
+
+    /** A kept standing, `{titleID?, seenTitleID?}`. */
+    fun kept(json: JsonObject): KeptStanding = KeptStanding(json.string("titleID"), json.string("seenTitleID"))
+
+    fun json(kept: KeptStanding): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "titleID" to json(kept.titleID),
+            "seenTitleID" to json(kept.seenTitleID),
+        )
+
+    fun json(journal: JournalEntry): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "eventID" to json(journal.eventID.uuidString),
+            "date" to json(text(journal.date)),
+            "note" to json(journal.note),
+            "photoIDs" to json(journal.photoIDs),
+        )
+
+    /** A standing: its gear by slot, its news's gear in title order. */
+    fun json(standing: DadStanding): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "titleID" to json(standing.title?.id),
+            "gearIDs" to json(standing.gear.map { it.id }),
+            "news" to
+                standing.news?.let { news ->
+                    JsonObject(
+                        mapOf("titleID" to JsonPrimitive(news.title.id), "gearIDs" to json(news.gear.map { it.id })),
+                    )
+                },
+            "seenAfterUndoID" to json(standing.seenAfterUndo?.id),
+            "titleToKeepID" to json(standing.titleToKeep?.id),
+        )
+
+    /**
+     * An outfit, an object by skill: `{"choice": "automatic" | "hidden" | "item", "id"?}`. A missing skill is no
+     * choice.
+     */
+    fun outfit(json: JsonObject): Outfit =
+        Outfit(
+            json.entries.associate { (skill, value) ->
+                val choice = value.jsonObject
+                checkNotNull(Skill.of(skill)) { "Not a skill: $skill" } to
+                    when (val name = choice.requireString("choice")) {
+                        "automatic" -> OutfitChoice.Automatic
+                        "hidden" -> OutfitChoice.Hidden
+                        "item" -> OutfitChoice.Item(choice.requireString("id"))
+                        else -> error("Not a choice: $name")
+                    }
+            },
+        )
+
+    /** Titles given inline, `{id, order, minCards, minXP}`, each named `x`: the record holds no text. */
+    fun titles(json: JsonArray): List<DadTitle> =
+        json.map { it.jsonObject }.map {
+            DadTitle(
+                id = it.requireString("id"),
+                order = it.requireInt("order"),
+                minCards = it.requireInt("minCards"),
+                minXP = it.requireInt("minXP"),
+                name = LocalizedText("x", "x"),
+            )
+        }
 
     fun events(case: JsonObject): List<ProgressEvent> = case.cases("events").map(::event)
 

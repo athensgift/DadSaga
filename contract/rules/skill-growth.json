@@ -1,0 +1,128 @@
+{
+  "growth" : [
+    {
+      "halfGrownXP" : 32,
+      "skill" : "care",
+      "value" : "0000000000000000",
+      "xp" : 0
+    },
+    {
+      "halfGrownXP" : 32,
+      "skill" : "care",
+      "value" : "3fe0000000000000",
+      "xp" : 32
+    },
+    {
+      "halfGrownXP" : 32,
+      "skill" : "care",
+      "value" : "3fe8000000000000",
+      "xp" : 96
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fc999999999999a",
+      "xp" : 100
+    },
+    {
+      "halfGrownXP" : 2,
+      "skill" : "play",
+      "value" : "3fd5555555555555",
+      "xp" : 1
+    },
+    {
+      "halfGrownXP" : 1,
+      "skill" : "play",
+      "value" : "3fe5555555555555",
+      "xp" : 2
+    },
+    {
+      "halfGrownXP" : 7,
+      "skill" : "resilience",
+      "value" : "3fd3333333333333",
+      "xp" : 3
+    },
+    {
+      "halfGrownXP" : 1000,
+      "skill" : "resilience",
+      "value" : "3f505e1d27a3ee9c",
+      "xp" : 1
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fb1dc47711dc477",
+      "xp" : 30
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fc0b21642c8590b",
+      "xp" : 60
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fe6db6db6db6db7",
+      "xp" : 1000
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fefdf5cd0105198",
+      "xp" : 100000
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fefffac1e05c131",
+      "xp" : 10000000
+    },
+    {
+      "halfGrownXP" : 400,
+      "skill" : "patience",
+      "value" : "3fefffff9c000138",
+      "xp" : 2147483647
+    },
+    {
+      "halfGrownXP" : 1,
+      "skill" : "play",
+      "value" : "3fefffffffc00000",
+      "xp" : 2147483647
+    },
+    {
+      "halfGrownXP" : 2147483647,
+      "skill" : "resilience",
+      "value" : "3fe0000000000000",
+      "xp" : 2147483647
+    },
+    {
+      "halfGrownXP" : 32,
+      "skill" : "care",
+      "value" : "0000000000000000",
+      "xp" : -1
+    },
+    {
+      "halfGrownXP" : 0,
+      "skill" : "play",
+      "value" : "0000000000000000",
+      "xp" : 32
+    },
+    {
+      "halfGrownXP" : -1,
+      "skill" : "patience",
+      "value" : "0000000000000000",
+      "xp" : 32
+    },
+    {
+      "skill" : "care",
+      "value" : "0000000000000000",
+      "xp" : 500
+    },
+    {
+      "skill" : "resilience",
+      "value" : "0000000000000000",
+      "xp" : 0
+    }
+  ]
+}

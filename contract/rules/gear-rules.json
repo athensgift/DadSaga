@@ -1,0 +1,260 @@
+{
+  "equipped" : [
+    {
+      "earnedIDs" : [
+
+      ],
+      "equippedIDs" : [
+
+      ],
+      "outfit" : {
+
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-cloth-gold",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ],
+      "equippedIDs" : [
+        "g-cloth-gold",
+        "g-duck",
+        "g-flask"
+      ],
+      "outfit" : {
+
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth-gold",
+        "g-cloth"
+      ],
+      "equippedIDs" : [
+        "g-cloth"
+      ],
+      "outfit" : {
+
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-cloth-gold"
+      ],
+      "equippedIDs" : [
+        "g-cloth-gold"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "automatic"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-cloth-gold",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ],
+      "equippedIDs" : [
+        "g-cloth",
+        "g-duck"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "g-cloth"
+        },
+        "patience" : {
+          "choice" : "hidden"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-duck"
+      ],
+      "equippedIDs" : [
+        "g-cloth",
+        "g-duck"
+      ],
+      "outfit" : {
+        "play" : {
+          "choice" : "item",
+          "id" : "g-toy"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-cloth-gold",
+        "g-mug"
+      ],
+      "equippedIDs" : [
+        "g-cloth-gold",
+        "g-mug"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "g-mug"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth"
+      ],
+      "equippedIDs" : [
+        "g-cloth"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "g-cloth-gold"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth",
+        "g-cloth-gold"
+      ],
+      "equippedIDs" : [
+        "g-cloth-gold"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "nope"
+        }
+      }
+    },
+    {
+      "earnedIDs" : [
+        "g-cloth"
+      ],
+      "equippedIDs" : [
+        "g-cloth"
+      ],
+      "outfit" : {
+        "play" : {
+          "choice" : "hidden"
+        },
+        "resilience" : {
+          "choice" : "item",
+          "id" : "g-mug"
+        }
+      }
+    }
+  ],
+  "ordered" : [
+    {
+      "itemIDs" : [
+        "g-cloth-gold",
+        "g-cloth",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ],
+      "orderedIDs" : [
+        "g-cloth",
+        "g-cloth-gold",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ]
+    },
+    {
+      "itemIDs" : [
+        "g-flask",
+        "g-mug",
+        "g-duck",
+        "g-cloth",
+        "g-cloth-gold"
+      ],
+      "orderedIDs" : [
+        "g-cloth",
+        "g-cloth-gold",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ]
+    },
+    {
+      "itemIDs" : [
+        "g-flask",
+        "g-mug"
+      ],
+      "orderedIDs" : [
+        "g-mug",
+        "g-flask"
+      ]
+    },
+    {
+      "itemIDs" : [
+        "g-mug",
+        "g-mug"
+      ],
+      "orderedIDs" : [
+        "g-mug",
+        "g-mug"
+      ]
+    },
+    {
+      "itemIDs" : [
+
+      ],
+      "orderedIDs" : [
+
+      ]
+    },
+    {
+      "itemIDs" : [
+        "g-cloth-gold",
+        "g-cloth"
+      ],
+      "orderedIDs" : [
+        "g-cloth-gold",
+        "g-cloth"
+      ],
+      "overlay" : "valid/no-titles"
+    },
+    {
+      "itemIDs" : [
+        "g-cloth",
+        "g-cloth-gold"
+      ],
+      "orderedIDs" : [
+        "g-cloth",
+        "g-cloth-gold"
+      ],
+      "overlay" : "valid/no-titles"
+    },
+    {
+      "itemIDs" : [
+        "g-cloth-gold",
+        "g-cloth",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ],
+      "orderedIDs" : [
+        "g-cloth-gold",
+        "g-cloth",
+        "g-duck",
+        "g-mug",
+        "g-flask"
+      ],
+      "overlay" : "valid/no-titles"
+    }
+  ]
+}
