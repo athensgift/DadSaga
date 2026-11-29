@@ -1,0 +1,2571 @@
+{
+  "edits" : [
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Λένα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "tooManyChildren"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "addingPastFour",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "hasPartner" : false,
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Παιδί 5",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "renameInFive",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "hasPartner" : false,
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "5E000000-0000-4000-8000-0000000000C5"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Παιδί 5",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "removeOneOfFive",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "5E000000-0000-4000-8000-0000000000C5"
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1",
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Παιδί 5",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "removeTwoAddOne",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1",
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1",
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "error" : {
+        "code" : "noChildren"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "removeEveryone",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : " ",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "blankAdded",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "  ",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "blankRename",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : " Ίρις ",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "paddedRename",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "　Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "paddedAdded",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2026-11-23",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "birthDateInFuture"
+      },
+      "family" : [
+        {
+          "birthDay" : "2026-11-22",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "birthDayMovedPastToday",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2026-11-22",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2026-11-22",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "renameBesideAStoredLaterDay",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2026-11-22",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "birthDayCleared",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "genderOfANamelessChild",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : " Ίρις ",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "untouchedNameNotTrimmed",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : " Ίρις ",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Άλλο",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "addedIDAlreadyInFour",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Άλλο",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "17000000-0000-4000-8000-0000000000C7",
+              "name" : "Νικόλας",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "changeToAChildGone",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "17000000-0000-4000-8000-0000000000C7",
+              "name" : "Νικόλας",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+
+      ],
+      "name" : "emptyFamilyGivenOne",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+          {
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Νέα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "hasPartner" : true,
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "noChildren"
+      },
+      "family" : [
+
+      ],
+      "name" : "emptyFamilyPartnerOnly",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "emptyEdit",
+      "today" : "2026-11-21",
+      "validated" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      }
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2026-12-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : "Λένα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "  ",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "birthDateInFuture"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "addedFutureBeforeChangedBlank",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : " ",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2026-12-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "changedFutureAfterAddedBlank",
+      "today" : "2026-11-21"
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "29000000-0000-4000-8000-0000000000C9",
+            "name" : " ",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "blankAddedPastFour",
+      "today" : "2026-11-21"
+    }
+  ],
+  "heroEdits" : [
+    {
+      "edit" : {
+
+      },
+      "heroClasses" : [
+
+      ],
+      "name" : "noHeroNoClasses",
+      "validated" : {
+
+      }
+    },
+    {
+      "edit" : {
+        "beard" : "none",
+        "glasses" : "none"
+      },
+      "heroClasses" : [
+
+      ],
+      "name" : "lookOnlyNoClasses",
+      "validated" : {
+        "beard" : "none",
+        "glasses" : "none"
+      }
+    },
+    {
+      "edit" : {
+        "heroClassID" : "h-bold"
+      },
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "currentID",
+      "validated" : {
+        "heroClassID" : "h-bold"
+      }
+    },
+    {
+      "edit" : {
+        "heroClassID" : "nope"
+      },
+      "error" : {
+        "code" : "unknownHeroClass",
+        "id" : "nope"
+      },
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "unknownID"
+    },
+    {
+      "edit" : {
+        "heroClassID" : "h-brave"
+      },
+      "error" : {
+        "code" : "unknownHeroClass",
+        "id" : "h-brave"
+      },
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "formerID"
+    },
+    {
+      "edit" : {
+        "heroClassID" : ""
+      },
+      "error" : {
+        "code" : "unknownHeroClass",
+        "id" : ""
+      },
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "emptyID"
+    },
+    {
+      "edit" : {
+        "beard" : "short",
+        "dadSkinTone" : "mediumDark",
+        "glasses" : "round",
+        "hair" : "curly",
+        "hairColor" : "grey",
+        "heroClassID" : "h-calm"
+      },
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "everyPart",
+      "validated" : {
+        "beard" : "short",
+        "dadSkinTone" : "mediumDark",
+        "glasses" : "round",
+        "hair" : "curly",
+        "hairColor" : "grey",
+        "heroClassID" : "h-calm"
+      }
+    }
+  ],
+  "profiles" : [
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-11-21",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "bornToday",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2026-11-21",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "  Νίκος \n",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2023-05-04",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "\tΆννα",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "trimmed",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Νίκος",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2023-05-04",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Άννα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : " Ίρις ",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : " Ίρις ",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "noBreakSpaces",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "　Ίρις　",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "ideographicSpaces",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις ",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : " Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "lineAndParagraphSeparators",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "nextLine",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "\u001fΊρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις\u001c",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "controlCharactersKept",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "\u001fΊρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις\u001c",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "​Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις​",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "zeroWidthSpaceTrimmed",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις﻿",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "᠎Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "⁠Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Ίρις‌",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "otherFormatCharactersKept",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις﻿",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "᠎Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "⁠Ίρις",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Ίρις‌",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "​",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "onlyAZeroWidthSpace",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις ́",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "combiningMarkAfterASpace",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις ́",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "\t\n\u000b\f\r     Ίρις   ",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "everyWhitespaceAround",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "\u001f",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "onlyAControlCharacter",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "\u001f",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "   ",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "onlySpaces",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "onlyNextLine",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : " ",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "onlyNoBreakSpace",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "empty",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+
+      ],
+      "error" : {
+        "code" : "noChildren"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "noChildren",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "four",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Παιδί 5",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "tooManyChildren"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "five",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-11-22",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "birthDateInFuture"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "bornTomorrow",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "heroClassID" : "h-calm",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "notBornYet",
+      "today" : "2026-11-21",
+      "validChildren" : [
+        {
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "unknownHeroClass",
+        "id" : "nope"
+      },
+      "heroClassID" : "nope",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "unknownHero",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "unknownHeroClass",
+        "id" : "h-brave"
+      },
+      "heroClassID" : "h-brave",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "formerHeroID",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-12-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : " ",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "blankNameAndFutureDay",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-12-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : " ",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "birthDateInFuture"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "futureDayThenBlankName",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : " ",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "nope",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "blankNameAndUnknownHero",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Παιδί 5",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "tooManyChildren"
+      },
+      "heroClassID" : "nope",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "fiveAndUnknownHero",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+
+      ],
+      "error" : {
+        "code" : "noChildren"
+      },
+      "heroClassID" : "nope",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "noneAndUnknownHero",
+      "today" : "2026-11-21"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Παιδί 1",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Παιδί 2",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Παιδί 3",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Παιδί 4",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "\n",
+          "skinTone" : "light"
+        }
+      ],
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "heroClassID" : "h-bold",
+      "heroClasses" : [
+        {
+          "formerIDs" : [
+            "h-brave"
+          ],
+          "id" : "h-bold"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "h-calm"
+        }
+      ],
+      "name" : "fiveWithTheFifthBlank",
+      "today" : "2026-11-21"
+    }
+  ],
+  "sizes" : [
+    {
+      "added" : 1,
+      "count" : 4
+    },
+    {
+      "added" : 4,
+      "count" : 4
+    },
+    {
+      "added" : 1,
+      "count" : 5,
+      "error" : {
+        "code" : "tooManyChildren"
+      }
+    },
+    {
+      "added" : 2,
+      "count" : 6,
+      "error" : {
+        "code" : "tooManyChildren"
+      }
+    },
+    {
+      "added" : 0,
+      "count" : 5
+    },
+    {
+      "added" : 0,
+      "count" : 6
+    },
+    {
+      "added" : 0,
+      "count" : 0
+    },
+    {
+      "added" : 1,
+      "count" : 1
+    },
+    {
+      "added" : 1,
+      "count" : 0
+    }
+  ]
+}

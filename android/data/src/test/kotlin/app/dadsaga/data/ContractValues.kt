@@ -1,9 +1,15 @@
 package app.dadsaga.data
 
 import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildAge
+import app.dadsaga.domain.ChildEdit
+import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.FamilyFacts
+import app.dadsaga.domain.Gender
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.UserCalendar
 import app.dadsaga.domain.Weekday
 import app.dadsaga.domain.uuidString
@@ -89,6 +95,79 @@ internal object ContractValues {
     }
 
     fun events(case: JsonObject): List<ProgressEvent> = case.cases("events").map(::event)
+
+    /** A child: `{id, name, birthDay?, gender, skinTone}`, the gender and skin tone by raw value. */
+    fun child(json: JsonObject): Child =
+        Child(
+            id = uuid(json.requireString("id")),
+            name = json.requireString("name"),
+            birthDay = json.string("birthDay")?.let(::day),
+            gender = Gender.entries.single { it.rawValue == json.requireString("gender") },
+            skinTone = SkinTone.entries.single { it.rawValue == json.requireString("skinTone") },
+        )
+
+    fun json(child: Child): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "id" to json(child.id.uuidString),
+            "name" to json(child.name),
+            "birthDay" to json(child.birthDay?.let(::text)),
+            "gender" to json(child.gender.rawValue),
+            "skinTone" to json(child.skinTone.rawValue),
+        )
+
+    fun json(children: List<Child>): JsonArray = JsonArray(children.map(::json))
+
+    /** A child's field by name, as Swift's `ChildField` has no raw value. */
+    private val fieldNames =
+        mapOf(
+            ChildField.NAME to "name",
+            ChildField.BIRTH_DAY to "birthDay",
+            ChildField.GENDER to "gender",
+            ChildField.SKIN_TONE to "skinTone",
+        )
+
+    /**
+     * A family edit: `added` and `changed` in their order, `removedIDs` and each change's `fields` as sets, and a
+     * missing `hasPartner` for the partner answer unchanged.
+     */
+    fun edit(json: JsonObject): FamilyEdit =
+        FamilyEdit(
+            added = json.cases("added").map(::child),
+            removedIDs =
+                json
+                    .getValue("removedIDs")
+                    .jsonArray
+                    .map { uuid(it.jsonPrimitive.content) }
+                    .toSet(),
+            changed =
+                json.cases("changed").map { change ->
+                    val names = change.getValue("fields").jsonArray.map { it.jsonPrimitive.content }
+                    val fields = names.map { name -> fieldNames.entries.single { it.value == name }.key }.toSet()
+                    ChildEdit(child(change.getValue("child").jsonObject), fields)
+                },
+            hasPartner = (json["hasPartner"] as? JsonPrimitive)?.boolean,
+        )
+
+    /** A set written ascending: the ids by their uppercase string, the fields by name. */
+    fun json(edit: FamilyEdit): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "added" to json(edit.added),
+            "removedIDs" to json(edit.removedIDs.map { it.uuidString }.sorted()),
+            "changed" to
+                JsonArray(
+                    edit.changed.map { change ->
+                        JsonObject(
+                            mapOf(
+                                "child" to json(change.child),
+                                "fields" to json(change.fields.map { fieldNames.getValue(it) }.sorted()),
+                            ),
+                        )
+                    },
+                ),
+            "hasPartner" to edit.hasPartner?.let { json(it) },
+        )
 
     /** An age written as `ageMonths`; a missing key is before the birth. */
     fun age(case: JsonObject): ChildAge = case.int("ageMonths")?.let(ChildAge::Months) ?: ChildAge.BeforeBirth

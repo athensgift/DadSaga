@@ -195,8 +195,9 @@ the first TestFlight build.
       (ranks over non-ASCII ids and both halves of the 64-bit range, a year of weekly picks walked across a growing
       pool, a change of world and two skipped midnights, ties whose string and signed orders differ, a first captured
       by both parents), replayed by `:data`'s `Contract…` suites.
-    - 1.3c, the family's edits on Android: `FamilyEdit`, `ChildEdit`, `HeroEdit` and `ProfileRules`, with their
-      goldens.
+    - ✅ 1.3c, the family's edits on Android: `FamilyEdit`, `ChildEdit`, `HeroEdit` and `ProfileRules` in `:domain`;
+      their goldens in `contract/rules/` (names trimmed as Foundation trims them, which error wins, the limit of four on
+      adding only, a child back to not born yet), replayed by `:data`'s `Contract…` suites.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

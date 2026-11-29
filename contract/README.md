@@ -19,6 +19,8 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/weekly-quest.json` | `WeeklyQuest`'s rank, its pick over runs of weeks (on `catalog/` and three valid cases), the same weeks under other calendar systems, and `isDone` | `ContractWeeklyQuestTests.recordedWeeklyQuest` (DataTests) |
 | `rules/timeline.json` | `Timeline.entries(from:catalog:)` over the sagas of `Tests/DataTests/ContractEvents.swift` | `ContractTimelineTests.recordedTimeline` (DataTests) |
 | `rules/family-moments.json` | `FamilyMoments` over the same sagas and four of its own, one recorded in both orders | `ContractFamilyMomentsTests.recordedMoments` (DataTests) |
+| `rules/profile-rules.json` | `ProfileRules`: a profile at onboarding, a family edit against the family as it stands, the limit of four, and a hero edit | `ContractProfileRulesTests.recordedRules` (DomainTests) |
+| `rules/family-edits.json` | `FamilyEdit(shown:hasPartner:edited:hasPartner:)`, its `isEmpty`, and `applied(to:)` | `ContractFamilyEditTests.recordedEdits` (DomainTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -62,6 +64,16 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **A 64-bit hash** is 16 lowercase hex digits, the bits of Swift's `UInt64`.
 - **An event** is its id, author, kind (`quest`, `boss` or `first`), content id, child, instant, note and photo ids. A
   missing note is a missing key; an empty one is `""`.
+- **A child** is `{id, name, birthDay, gender, skinTone}`, the gender and skin tone by raw value; a child not born yet
+  has no `birthDay` key.
+- **A set of fields** of a family edit is written by name, ascending: `birthDay`, `gender`, `name`, `skinTone`
+  (Swift's `ChildField` has no raw value, so the names are the goldens'). A family edit's `removedIDs` is ascending by
+  the uppercase string; `added` and `changed` keep their order; a missing `hasPartner` is the answer unchanged.
+- **An error of `ProfileRules`** is `{"code": …}`, the case's name (`noChildren`, `tooManyChildren`,
+  `emptyChildName`, `birthDateInFuture`, `unknownHeroClass`), plus `"id"`, the id refused, for `unknownHeroClass`. A
+  case that passes writes its answer and no `error`; one that fails writes the `error` and no answer.
+- **A hero edit** writes each part it sets by raw value; a missing key leaves the stored value. `beard: "none"` is a
+  part set, not a missing one.
 
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
@@ -69,7 +81,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -173,6 +185,22 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   order or a lookup of non-ASCII ids. Swift's `String` order and Kotlin's UTF-16 order differ past the BMP, and
   Swift's `==` and `<` treat canonically equivalent strings as one, so `q-é` as NFC and as NFD is one key in Swift and
   two in Kotlin. The fixture's ids and the content's are ASCII.
+
+## Names
+- **A name is trimmed as Foundation's `whitespacesAndNewlines` trims it,** which is CoreFoundation's own list, not a
+  Unicode category: U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200B, U+2028, U+2029, U+202F, U+205F and
+  U+3000. The zero width space U+200B is in it; U+180E, U+FEFF and the other format characters aren't.
+  `ContractProfileRulesTests` sweeps every scalar and fails if Foundation's list ever changes.
+- Kotlin trims with a predicate of its own over that list, never `trim()` (which also drops U+001C–U+001F and keeps
+  U+0085 and U+200B), Java's `strip()` (which keeps U+00A0, U+2007 and U+202F) or Java's `String.trim()` (which drops
+  everything up to U+0020 and nothing past it). Every character in the list is in the BMP, so a `Char` is enough.
+- So a name of only U+001F is a name on both sides, and a combining mark after a trailing space keeps the space: the
+  trim goes by scalar, not by grapheme. `profile-rules.json` records each.
+- **Which error wins** is the Swift core's order: each added child, then each changed one, a name before its day; then
+  no children; then the limit; then the hero. The limit refuses only a write that adds a child (ADR-0065 §4).
+- **First and last.** Of a duplicated id in what "My family" showed, the first is compared; of two changes to one
+  child, the last lands; of an id added twice, the first. Kotlin's `associateBy` keeps the last, so the first is kept by
+  hand.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

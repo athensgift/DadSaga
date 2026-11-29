@@ -1,0 +1,1339 @@
+{
+  "applied" : [
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νικόλας",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "overAChangedFamily",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νικόλας",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "0A000000-0000-4000-8000-0000000000C1",
+            "name" : "Λένα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "boy",
+              "id" : "8B000000-0000-4000-8000-0000000000C2",
+              "name" : "Νικόλας",
+              "skinTone" : "mediumLight"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "changeToAChildGoneAndAddedIDThere",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "dark"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "boy",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "onlyNamedFields",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "boy",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "dark"
+            },
+            "fields" : [
+              "birthDay",
+              "gender",
+              "name",
+              "skinTone"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "boy",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "everyNamedField",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "dark"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίριδα",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "oneIDAddedTwice",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "8B000000-0000-4000-8000-0000000000C2",
+            "name" : "Νικόλας",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "removedAndAdded",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "3C000000-0000-4000-8000-0000000000C3"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "removedAndAddedNotThere",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "3C000000-0000-4000-8000-0000000000C3"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "removedNotInFamily",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Α",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender",
+              "name"
+            ]
+          },
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Β",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "twoChangesForOneChild",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Β",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1",
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "removingEveryone",
+      "result" : [
+
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "0A000000-0000-4000-8000-0000000000C1",
+            "name" : "Λένα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+
+      ],
+      "name" : "addingToEmpty",
+      "result" : [
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "boy",
+              "id" : "8B000000-0000-4000-8000-0000000000C2",
+              "name" : "Νικόλας",
+              "skinTone" : "mediumLight"
+            },
+            "fields" : [
+              "name"
+            ]
+          },
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "changesInAnotherOrder",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νικόλας",
+          "skinTone" : "mediumLight"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "name" : "nothing",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ]
+    }
+  ],
+  "differences" : [
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : true,
+      "name" : "nothingChanged",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "oneRename",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          },
+          {
+            "child" : {
+              "birthDay" : "2026-11-01",
+              "gender" : "boy",
+              "id" : "8B000000-0000-4000-8000-0000000000C2",
+              "name" : "Νίκος",
+              "skinTone" : "mediumLight"
+            },
+            "fields" : [
+              "birthDay"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2026-11-01",
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "birthDays",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "girl",
+              "id" : "8B000000-0000-4000-8000-0000000000C2",
+              "name" : "Νίκος",
+              "skinTone" : "dark"
+            },
+            "fields" : [
+              "gender",
+              "skinTone"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "girl",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "dark"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "genderAndTone",
+      "shown" : [
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "hasPartner" : false,
+        "removedIDs" : [
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : false,
+      "isEmpty" : false,
+      "name" : "addRemovePartner",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : false,
+      "isEmpty" : true,
+      "name" : "partnerUnchangedAtNo",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : false
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "hasPartner" : true,
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "partnerBackToYes",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : false
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : true,
+      "name" : "reorderedOnly",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-04-02",
+              "gender" : "boy",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "dark"
+            },
+            "fields" : [
+              "birthDay",
+              "gender",
+              "name",
+              "skinTone"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-04-02",
+          "gender" : "boy",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "dark"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "everyField",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "birthDay" : "2025-03-01",
+            "gender" : "girl",
+            "id" : "D4000000-0000-4000-8000-0000000000C4",
+            "name" : "Λένα",
+            "skinTone" : "light"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1"
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "D4000000-0000-4000-8000-0000000000C4",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "removedAndSameNameAdded",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : true,
+      "name" : "duplicateInShownSameAsFirst",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "duplicateInShownSameAsSecond",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "newChildTwice",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+          "0A000000-0000-4000-8000-0000000000C1",
+          "8B000000-0000-4000-8000-0000000000C2"
+        ]
+      },
+      "edited" : [
+
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "everyoneRemoved",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "boy",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "fromEmpty",
+      "shown" : [
+
+      ],
+      "shownHasPartner" : true
+    }
+  ]
+}
