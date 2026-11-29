@@ -3,8 +3,8 @@
 **Status:** Proposed (2026-11-29). The architect drafted it for Android PR 1.5a (`android-plan.md` §5, Phase 1); the
 plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this repository. It changes:
 - **ADR-0084:**
-  - §2: a `:localization` module joins the modules of §2, for the presenters, the twin of iOS's `Localization` target. `:presentation`,
-    `:widget` and `:app` depend on it.
+  - §2: a `:localization` module, the twin of iOS's `Localization` target; `:presentation`, `:widget` and `:app`
+    depend on it.
   - §3, the "UI strings" row:
     - Android reads two catalogs, not three: `App/Resources/InfoPlist.xcstrings` isn't read.
     - The XML is generated in the build, not committed.
@@ -96,11 +96,11 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
   another meaning is the reviewer's to catch.
 
 ### 4. A shared string that names an Apple product isn't generated
-- **The words:** `iPhone`, `iPad`, `iOS`, `Mac`, `App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`,
-  `Face ID`, `Siri`, `Safari`, `TestFlight`. The last five and `Mac` match nothing today; they are listed before a
-  string needs them.
-- **How they match:** case-sensitive, with no letter or digit on either side; the space of a two-word name matches any
-  space, a non-breaking one included.
+- **The words:** `iPhone`, `iPad`, `iOS`, `Mac`, `macOS`, `App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`,
+  `Face ID`, `Siri`, `Safari`, `TestFlight`. The last five, `Mac` and `macOS` match nothing today; they are listed
+  before a string needs them.
+- **How they match:** case-sensitive, with no letter or digit on either side, a plural `s` or a trailing `OS` included
+  ("iPhones", "iPadOS"); the space of a two-word name matches any space, a non-breaking one included.
 - **Where:** the key and every el and en form of a `localization` or `widget` entry.
 - **What it means:** such an entry is not generated, so no Kotlin can refer to it, and `names.json` may not name it.
   Android writes its own sentence in `Android.xcstrings`.

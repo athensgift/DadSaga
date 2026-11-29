@@ -24,9 +24,8 @@ The only place names come from: a list of `{"name", "catalog", "key"}`, sorted b
 
 ## The Apple words
 A string of the `localization` or `widget` catalog whose key or any el or en form says `iPhone`, `iPad`, `iOS`, `Mac`,
-`App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`, `Face ID`, `Siri`, `Safari` or `TestFlight` (case-sensitive,
-as a whole word) isn't generated, so
-Kotlin can't use it and `names.json` may not name it. Android writes its own sentence in `Android.xcstrings`.
+`macOS`, `App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`, `Face ID`, `Siri`, `Safari` or `TestFlight`
+(case-sensitive, as a whole word, a plural `s` or a trailing `OS` included) isn't generated, so Kotlin can't use it and `names.json` may not name it. Android writes its own sentence in `Android.xcstrings`.
 
 ## `Android.xcstrings`
 Xcode's catalog format. Every entry has el and en, plurals only `one` and `other`, specifiers only `%@` and `%lld`

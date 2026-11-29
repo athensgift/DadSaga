@@ -16,6 +16,7 @@ object StringRules {
             "iPad",
             "iOS",
             "Mac",
+            "macOS",
             "App Store",
             "AirDrop",
             "Files",

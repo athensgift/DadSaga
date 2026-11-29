@@ -136,7 +136,7 @@ object StringCatalogReader {
         } else {
             strings.flatMap { (key, value) ->
                 states(value).filter { it != "translated" }.distinct().map {
-                    "${catalog.path}, \"$key\": a text is $it, not translated."
+                    "${catalog.path}, \"$key\": a text is ${it ?: "without a state"}, not translated."
                 }
             }
         }

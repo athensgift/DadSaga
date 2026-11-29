@@ -14,7 +14,7 @@ paths:
 - A new key, or a key whose English changes (here or in `Widget/Localizable.xcstrings`), also gives or moves its
   Android name in `android/strings/names.json` in the same PR, unless it names an Apple product; `android-tests` fails
   otherwise and prints the line to add (ADR-0085). A removed key, or one that comes to name an Apple product, deletes
-  its entry, and any Kotlin that used it moves in the same PR. Check it with `./gradlew :localization:generateStrings -q`, run as
-  `.claude/rules/android.md` runs Gradle.
+  its entry, and any Kotlin that used it moves in the same PR. Check it with
+  `./gradlew :localization:generateStrings -q`, run as `.claude/rules/android.md` runs Gradle.
 - After changing how an avatar looks, regenerate the launch image and the website's images (ADR-0025, ADR-0033):
   `swift run --package-path Tools/LaunchLogo -Xswiftc -enable-testing LaunchLogo` from the repository root.

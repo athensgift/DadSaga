@@ -204,6 +204,7 @@
   {"name": "timeline", "catalog": "localization", "key": "Timeline"},
   {"name": "timeline_empty", "catalog": "localization", "key": "Everything you do with your kids will gather here."},
   {"name": "title", "catalog": "localization", "key": "Title"},
+  {"name": "title_kept_note", "catalog": "localization", "key": "Your title and what you got stay."},
   {"name": "together", "catalog": "localization", "key": "Together"},
   {"name": "try_again", "catalog": "localization", "key": "Try again"},
   {"name": "unborn_hint", "catalog": "localization", "key": "When they arrive, untick “Not born yet” in My family."},
@@ -247,6 +248,5 @@
   {"name": "your_resilience_grew", "catalog": "localization", "key": "Your resilience grew"},
   {"name": "your_saga_hasnt_changed", "catalog": "localization", "key": "Your saga hasn't changed."},
   {"name": "your_skills", "catalog": "localization", "key": "Your skills"},
-  {"name": "your_skin_tone", "catalog": "localization", "key": "Your skin tone"},
-  {"name": "your_title_and_what_you", "catalog": "localization", "key": "Your title and what you got stay."}
+  {"name": "your_skin_tone", "catalog": "localization", "key": "Your skin tone"}
 ]
