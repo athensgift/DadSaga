@@ -185,7 +185,7 @@ class StandingUseCaseTests {
         }
 
     @Test
-    fun `given a title's card, when a later quest is recorded, the card closed and the quest undone, then it stays`() =
+    fun `given a title's card closed after a later quest, when that quest is undone, then the card stays closed`() =
         runTest {
             val progress = SpyProgressRepository()
             val standing = InMemoryStanding()
@@ -321,6 +321,24 @@ class StandingUseCaseTests {
         }
 
     /**
+     * Kotlin only: the put-back's own failure is dropped, as Swift's `try?` drops it, so the delete's is the one thrown
+     * (ADR-0087 §4).
+     */
+    @Test
+    fun `given an Undo whose delete and put-back both fail, when undoing, then the delete's failure is thrown`() =
+        runTest {
+            val progress = SpyProgressRepository()
+            val base = InMemoryStanding()
+            val change = record(progress)
+            base.markSeen("t1")
+            progress.failNextDelete()
+
+            assertThrows<StubError> { undo(change, progress, FailsToPutBack(base)) }
+
+            assertEquals(1, progress.fetchEvents().size)
+        }
+
+    /**
      * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled on
      * its way back must still see the entry and its photo deleted.
      */
@@ -343,6 +361,21 @@ class StandingUseCaseTests {
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
             assertEquals("t1", standing.kept.titleID)
         }
+
+    /** Marks the first card seen through [base]; every later one fails, so an Undo's put-back can't be written. */
+    private class FailsToPutBack(
+        private val base: InMemoryStanding,
+    ) : StandingRepository by base {
+        class Failure : Exception()
+
+        private var marked = false
+
+        override suspend fun markSeen(titleID: String) {
+            if (marked) throw Failure()
+            marked = true
+            base.markSeen(titleID)
+        }
+    }
 
     /** Keeps through [base], then waits at [gate]: a store that has committed the title and is on its way back. */
     private class KeepsThenWaits(

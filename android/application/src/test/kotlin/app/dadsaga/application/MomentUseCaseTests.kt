@@ -141,7 +141,6 @@ class MomentUseCaseTests {
             delete().execute(quest.id)
 
             assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
-            assertEquals(0, testDadsProgress(repository.fetchEvents(), Stub.catalog).totalXP)
         }
 
     @Test

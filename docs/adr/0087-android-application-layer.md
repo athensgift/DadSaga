@@ -69,9 +69,9 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   every throw would carry another throw's.
 
 ### 4. A write that has started finishes
-- **The part of a use case that writes runs in `withContext(NonCancellable)`, with no dispatcher in that context:**
-  the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the caller never leaves
-  a stored entry without its photos, nor photos without an entry.
+- **The part of a use case that writes runs in `withContext(NonCancellable)`, with no dispatcher in that context.**
+- **A recording:** the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the
+  caller never leaves a stored entry without its photos, nor photos without an entry.
 - **A deletion** (`DeleteEventUseCase`, and from 2.1d the deletion of a child for good): the title he holds is kept,
   then the entry goes, then its photos. `TitleKeeper` opens the block after its two reads (the catalog, the kept
   record) and runs the removal inside it. So a deletion that has kept the title also deletes, and a deleted entry
@@ -80,8 +80,8 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   back if the entry stayed, all in one block.
   - Cancelled between the card and the entry, a card he closed would come back for a title he still holds.
   - Cancelled after the entry, the put-back would close again the card of the title the Undo took (ADR-0055 §3).
-  - A put-back that fails is dropped, as Swift's `try?` drops it, so the delete's own failure is the one thrown. In a
-    `finally`, the put-back's exception would replace it.
+  - A put-back that fails is dropped, as Swift's `try?` drops it, so the delete's own failure is the one thrown. Without
+    `runCatching`, the put-back's exception in its `finally` would replace it.
 - Reads and checks before it stay cancellable. A check that refuses, such as too many photos, refuses before
   anything is written.
 - **The use case returns its answer.** A caller that must not act after being cancelled checks `ensureActive()`
@@ -133,9 +133,10 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   trim, and a cancelled quest and boss save). The quest's cancellation test fails when the write runs outside
   `NonCancellable` (checked by taking it out).
 - **Built in 2.1b (2026-11-29):** `./gradlew check` is green with the ported `StandingUseCaseTests`,
-  `UndoSequencesTests` (exactly 15,602 sequences, as Swift's step rules give) and the delete tests, plus two
-  Kotlin-only tests: a cancelled Undo and a cancelled deletion. Each fails when its block runs outside
-  `NonCancellable` (checked by taking each out).
+  `UndoSequencesTests` (exactly 15,602 sequences, as Swift's step rules give) and the delete tests, plus three
+  Kotlin-only tests: a cancelled Undo, a cancelled deletion, and an Undo whose put-back fails too. The first two fail
+  when their block runs outside `NonCancellable`, the third when the put-back isn't guarded (checked by taking each
+  out).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.

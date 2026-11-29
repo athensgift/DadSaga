@@ -179,7 +179,7 @@ class UndoSequencesTests {
         return saga.outcome()
     }
 
-    // About 31,000 runs through the use cases: longer than `runTest`'s default minute on a slow CI machine.
+    // About 17,000 runs through the use cases: longer than `runTest`'s default minute on a slow CI machine.
     @Test
     fun `given any steps the screens allow, when cards are undone, then the title is as if they were never recorded`() =
         runTest(timeout = 5.minutes) {
