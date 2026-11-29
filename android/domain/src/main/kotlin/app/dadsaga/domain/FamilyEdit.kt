@@ -81,7 +81,8 @@ data class FamilyEdit(
 
         /**
          * Swift's `==` on `String`: canonical equivalence, so a name as NFC and as NFD is one name and not a change
-         * (contract/README.md, "Names"). Kotlin's `==` compares UTF-16 units.
+         * (contract/README.md, "Names"). Kotlin's `==` compares UTF-16 units. The JVM's Unicode tables may be older
+         * than Swift's for scalars added lately; Greek and Latin names aren't among them.
          */
         private fun sameText(
             lhs: String,

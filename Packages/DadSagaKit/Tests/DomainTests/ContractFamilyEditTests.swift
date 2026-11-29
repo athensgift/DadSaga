@@ -25,7 +25,11 @@ struct ContractFamilyEditTests {
     @Test("Given a name shown as NFC and saved as NFD, when finding the edit, then the name is not a change")
     func canonicallyEquivalentNames() throws {
         let differences = try FamilyEditContract.recorded().differences
-        #expect(differences.first { $0.name == "nameAsNFD" }?.isEmpty == true)
+        let nfd = try #require(differences.first { $0.name == "nameAsNFD" })
+        // Swift's `==` can't tell the forms apart, so the scalars show the golden still holds two.
+        #expect(nfd.shown.first?.name.unicodeScalars.count == 4)
+        #expect(nfd.edited.first?.name.unicodeScalars.count == 5)
+        #expect(nfd.isEmpty)
         #expect(differences.first { $0.name == "nameAsNFDAndGender" }?.edit.changed.map(\.fields) == [["gender"]])
     }
 

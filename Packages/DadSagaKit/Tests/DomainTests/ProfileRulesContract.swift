@@ -137,7 +137,6 @@ struct ProfileRulesContract: Codable, Equatable {
         guard case .failure(let error) = outcome else { return nil }
         return (error as? ProfileValidationError).map(ErrorCase.init) ?? ErrorCase(code: "notAProfileError", id: "\(error)")
     }
-
 }
 
 // MARK: The cases

@@ -192,8 +192,9 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   U+3000. The zero width space U+200B is in it; U+180E, U+FEFF and the other format characters aren't.
   `ContractProfileRulesTests` sweeps every scalar and fails if Foundation's list ever changes.
 - Kotlin trims with a predicate of its own over that list, never `trim()` (which also drops U+001C–U+001F and keeps
-  U+0085 and U+200B), Java's `strip()` (which keeps U+00A0, U+2007, U+202F, U+0085 and U+200B, and drops U+001C–U+001F) or Java's `String.trim()` (which drops
-  everything up to U+0020 and nothing past it). Every character in the list is in the BMP, so a `Char` is enough.
+  U+0085 and U+200B), Java's `strip()` (which keeps U+00A0, U+2007, U+202F, U+0085 and U+200B, and drops U+001C–U+001F)
+  or Java's `String.trim()` (which drops everything up to U+0020 and nothing past it). Every character in the list is in
+  the BMP, so a `Char` is enough.
 - So a name of only U+001F is a name on both sides, and a combining mark after a trailing space keeps the space: the
   trim goes by scalar, not by grapheme. `profile-rules.json` records each.
 - **A name compared** is compared as Swift compares strings, by canonical equivalence: a name shown as NFC and saved

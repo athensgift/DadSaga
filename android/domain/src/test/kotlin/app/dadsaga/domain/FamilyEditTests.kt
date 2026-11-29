@@ -99,11 +99,7 @@ class FamilyEditTests {
         val nfd = nfc.copy(name = "\u0399\u0301ρις", gender = Gender.GIRL)
 
         assertTrue(FamilyEdit.of(listOf(nfc), true, listOf(nfc.copy(name = nfd.name)), true).isEmpty)
-        assertEquals(
-            listOf(setOf(ChildField.GENDER)),
-            FamilyEdit.of(listOf(nfc), true, listOf(nfd), true).changed.map {
-                it.fields
-            },
-        )
+        val changed = FamilyEdit.of(listOf(nfc), true, listOf(nfd), true).changed
+        assertEquals(listOf(setOf(ChildField.GENDER)), changed.map(ChildEdit::fields))
     }
 }
