@@ -93,7 +93,8 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
   "hidden" | "item", "id"?}`, a missing skill no choice. Titles and gear are named by their current ids.
 - **A reminder** is `{isEnabled, weekday, hour, minute, wasOffered}`, the weekday as above.
 - **A stored saga** is `{playerID, children, removedChildren, events}`; its hero, wardrobe and kept standing are read
-  by no rule recorded, and stay out. **An error of `SagaCopyRules`** is `{"code": …}`, the case's name.
+  by no rule recorded, and stay out, except in the screen queries' (below), which add `hasPartner`, `outfit` and
+  `kept`. **An error of `SagaCopyRules`** is `{"code": …}`, the case's name.
 - **A link** is `{kind, id?, eventID?, childID}`, `kind` being `quest`, `moment` or `child`; a missing link is a URL
   that is no link.
 
@@ -290,16 +291,20 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   bossIDs, situationalBossIDs, defeatedBossIDs, capturedFirstIDs, totalXP, cardsDone, skills, titleID?, news?,
   gearIDs, equippedGearIDs, worlds}`: `skills` is `[{skill, value}]`, the value as bits; `worlds` the map's counts,
   `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending.
-- **The cards are picked by position** (`Tests/DataTests/ScreenQueriesContract.swift`): the worlds after birth, the
-  first quest and boss of each, the first situational boss, the first first after birth, the first former quest id,
-  the first two titles and the first gear item. So a card renamed or added needs no recorder edit.
+- **The cards are picked by position** (`Tests/DataTests/ScreenQueriesContract.swift`): the worlds after birth; the
+  first quest not retired of the first two of them and of the world before birth; the second world's first boss that
+  isn't situational; the first situational boss; the first first after birth that isn't retired; the first former
+  quest id; the first two titles; and the first gear item. So a card renamed or added needs no recorder edit.
 - **The zone case:** at `2026-01-14T22:30:00Z` Athens is on 15 January and UTC on the 14th, a plain +2 offset far from
   any clock change. Child A is born so that the day moves her from one world to the one before.
 - **Not recorded:** the film offer, until 4.1b adds `sagaOffer` to the encoder and the replay in one pull request; and
   the rules underneath (the unlock rules, progress, moments, standing, gear, the timeline), which have goldens of
   their own.
-- **A card change records `smoke/` again** when it moves an id, an age, an audience, XP or a title; a change of text
-  alone doesn't. `rules/` is on `catalog/` and is never recorded again for a card edit.
+- **A card change records `smoke/` again:** any change but its text (an id, an age, an audience, XP, a skill, a flag,
+  a world's span, a title or its gear, a card's place in its file); a change of text alone doesn't, since the file
+  holds no text. Kotlin reads the cards in place, so nothing is pending: record, commit, and Android follows. A card
+  change that leaves the content without what the recorder picks (a situational boss, a second title) fails it with
+  a `ContractValueError` that names it. `rules/` is on `catalog/` and is never recorded again for a card edit.
 
 ## Links
 - **The inputs are URIs by RFC 3986,** read with `URL(string:encodingInvalidCharacters: false)`. A string that isn't

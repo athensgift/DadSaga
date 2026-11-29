@@ -124,7 +124,13 @@ struct ScreenQueriesContract: Codable, Equatable {
         var sagas: [SagaCase] = []
         for built in try ScreenQueriesSagas.sagas(on: catalog) {
             let store = LocalStore.inMemory()
-            if let stored = built.saga { try await store.wholeSaga.replaceAll(with: stored) }
+            if let stored = built.saga {
+                try await store.wholeSaga.replaceAll(with: stored)
+                // Kotlin seeds the recorded saga straight into its doubles: the store must read back what was written.
+                guard try await store.wholeSaga.readAll() == stored else {
+                    throw ContractValueError(text: "\(built.name) read back as it was written")
+                }
+            }
             let timeline = try await DefaultGetTimelineUseCase(contentRepository: content, wholeSaga: store.wholeSaga)
                 .execute()
             var homes: [Home] = []
@@ -195,13 +201,13 @@ enum ScreenQueriesSagas {
         let afterBirth = catalog.worlds.filter { !$0.isBeforeBirth }
         guard afterBirth.count >= 2, catalog.titles.count >= 2,
               case .months(let secondMin, _) = afterBirth[1].span,
-              let last = afterBirth.last, case .months(let lastMin, let lastMax) = last.span
-        else { throw ContractValueError(text: "two worlds after birth and two titles") }
-        let childA = Child(id: childA, name: "Ada", birthDay: athensDay.adding(months: -secondMin), gender: .girl)
-        let childB = Child(id: childB, name: "Ben", birthDay: nil)
-        let childC = Child(id: childC, name: "Cleo", birthDay: athensDay.adding(months: -((lastMax ?? lastMin) + 1)),
-                           gender: .girl, skinTone: .dark)
-        let removed = Child(id: removed, name: "Rea", birthDay: athensDay.adding(months: -1))
+              let last = afterBirth.last, case .months(_, let lastMax?) = last.span
+        else { throw ContractValueError(text: "two worlds after birth, the last one ending, and two titles") }
+        let ada = Child(id: childA, name: "Ada", birthDay: athensDay.adding(months: -secondMin), gender: .girl)
+        let ben = Child(id: childB, name: "Ben", birthDay: nil)
+        let cleo = Child(id: childC, name: "Cleo", birthDay: athensDay.adding(months: -(lastMax + 1)),
+                         gender: .girl, skinTone: .dark)
+        let rea = Child(id: removed, name: "Rea", birthDay: athensDay.adding(months: -1))
         let events = try events(on: catalog, second: afterBirth[1], first: afterBirth[0])
         let outfit = Outfit(choices: catalog.gear.first.map { [$0.skill: .hidden] } ?? [:])
         let kept = KeptStanding(titleID: catalog.titles[1].id, seenTitleID: catalog.titles[0].id)
@@ -215,13 +221,13 @@ enum ScreenQueriesSagas {
         let beforeBirth = catalog.worlds.first(where: \.isBeforeBirth).map(\.id)
         let none = Asked(nil, nil, athens)
         let family = [
-            none, Asked(self.childA, nil, utc), Asked(self.childB, nil, athens), Asked(self.childC, nil, athens),
-            Asked(self.removed, afterBirth[0].id, athens), Asked(rowless, nil, athens)
-        ] + (catalog.worlds.map(\.id) + [unknownWorld]).map { Asked(self.childA, $0, athens) }
-            + [Asked(self.childB, last.id, athens), Asked(self.childC, afterBirth[0].id, athens)]
+            none, Asked(childA, nil, utc), Asked(childB, nil, athens), Asked(childC, nil, athens),
+            Asked(removed, afterBirth[0].id, athens), Asked(rowless, nil, athens)
+        ] + (catalog.worlds.map(\.id) + [unknownWorld]).map { Asked(childA, $0, athens) }
+            + [Asked(childB, last.id, athens), Asked(childC, afterBirth[0].id, athens)]
         return [
-            Built(name: "family", saga: saga([childA, childB, childC], [removed], true), homes: family),
-            Built(name: "noPartner", saga: saga([childA], [], false),
+            Built(name: "family", saga: saga([ada, ben, cleo], [rea], true), homes: family),
+            Built(name: "noPartner", saga: saga([ada], [], false),
                   homes: [none] + (beforeBirth.map { [Asked(nil, $0, athens)] } ?? [])),
             Built(name: "childless", saga: saga([], [], true), homes: [none]),
             Built(name: "none", saga: nil, homes: [none])

@@ -131,8 +131,8 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
     (ADR-0055 §3).
 - **The reads run one after another, in the order the Swift core awaits them,** so the failure thrown is the one
   Swift throws. There is no `async` (§2).
-  - Home reads the profile first and returns `null` without a family before reading anything else, as Swift's
-    `guard` does.
+  - Home reads the profile first and returns `null` without a family before reading anything else. Swift starts all
+    its reads together and its `guard` drops the others: the outcome is the same, `nil` and no error.
   - These are separate reads, not a snapshot, as ADR-0028 §1 says of Swift's.
 - **What a query derives is a public type built from its inputs** (`HomeOverview`, `Adventure`), as in Swift, so a
   view model's test that builds one gets the app's rules (ADR-0028 §1).
@@ -141,8 +141,8 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   - and, as ADR-0084 §3's one smoke golden, on the bundled content, in `contract/smoke/screen-queries.json`.
 
   Both are recorded by `ContractScreenQueriesTests` in `DataTests`, where both catalogs load, through the Swift use
-  cases over read-only stubs. The Kotlin suite of the same name replays them through the Kotlin use cases over the
-  doubles. The rules underneath keep their own goldens.
+  cases over an in-memory store seeded with the saga. The Kotlin suite of the same name replays them through the
+  Kotlin use cases over the doubles. The rules underneath keep their own goldens.
 
 ## Rejected
 - **Every Swift member in each port now.** The members later PRs need (2.1b to the film's 4.1b) would land with no
@@ -201,8 +201,9 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 - **On Android, a save, a deletion or an Undo that has started finishes,** even when its screen goes, as on iOS.
 - **Android's screens read their query again at the moments iOS's do.** 2.6's view models own those moments: on
   appearing, coming back from the background, at midnight and after a command.
-- **A card change records `contract/smoke/screen-queries.json` again** when it moves an id, an age, an audience, XP
-  or a title's thresholds. It is one command, and a change of text alone leaves the file as it is.
+- **A card change records `contract/smoke/screen-queries.json` again,** any change but its text (an id, an age, an
+  audience, XP, a skill, a flag, a world's span, a title or its gear, a card's place in its file). It is one command,
+  and a change of text alone leaves the file as it is.
 - **`kotlinx-coroutines-core` joins the app.** 2.1a updates `docs/play/data-safety.md` and both privacy pages
   (ADR-0083 §7). It is a jar with no manifest, so the allow-list doesn't change.
 - `:domain`'s Foundation trim becomes public, so `:data` and `:presentation` use the same one later.

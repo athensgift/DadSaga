@@ -200,7 +200,7 @@ class HomeOverviewUseCaseTests {
         }
 
     @Test
-    fun `Given a care quest and a care boss, on either child's home, then care has grown and the rest not`() =
+    fun `Given a care quest and a care boss, when reading either child's home, then care has grown, the rest not`() =
         runTest {
             family(listOf(baby, toddler))
             assertEquals(listOf(0.0, 0.0, 0.0, 0.0), home().skills.map { it.value })
@@ -245,7 +245,7 @@ class HomeOverviewUseCaseTests {
         }
 
     @Test
-    fun `Given a boss beaten with one child, on each child's home, then it is defeated for that child only`() =
+    fun `Given a boss beaten with one child, when reading each child's home, then only that child's has it`() =
         runTest {
             family(listOf(baby, toddler))
             progress.add(event(ProgressEvent.Kind.Boss("b-plains"), toddler.id, today))
@@ -271,7 +271,7 @@ class HomeOverviewUseCaseTests {
      * fails if the zone is read once, when the use case is made.
      */
     @Test
-    fun `Given the zone changes between two reads at one instant, then each read counts the day in its own zone`() =
+    fun `Given the zone changes, when reading home twice at one instant, then each read counts its own zone's day`() =
         runTest {
             family(listOf(Child(name = "Νίκος", birthDay = day(2025, 4, 15))))
             var zone: ZoneId = ZoneId.of("Europe/Athens")
