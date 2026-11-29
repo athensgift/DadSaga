@@ -22,15 +22,6 @@ object StringNames {
     private const val MAX_LENGTH = 80
     private const val SUGGESTED_WORDS = 5
 
-    /** `R.string.<name>` must compile: no Java or Kotlin keyword or literal. */
-    private val reserved =
-        listOf(
-            "abstract assert boolean break byte case catch char class const continue default do double else enum",
-            "extends false final finally float for goto if implements import instanceof int interface long native",
-            "new null package private protected public return short static strictfp super switch synchronized this",
-            "throw throws transient true try void volatile while as fun in is object typealias typeof val var when",
-        ).flatMap { it.split(' ') }.toSet()
-
     fun read(json: String): Pair<List<StringName>, List<String>> {
         val list =
             try {
@@ -68,7 +59,7 @@ object StringNames {
                 .filterNot {
                     nameFormat.matches(
                         it.name,
-                    ) && it.name.length <= MAX_LENGTH && it.name !in reserved
+                    ) && it.name.length <= MAX_LENGTH && it.name !in KotlinNames.reserved
                 }.map {
                     "$PATH: \"${it.name}\" must be [a-z][a-z0-9_]*, at most $MAX_LENGTH characters, and not a keyword."
                 }
@@ -163,7 +154,7 @@ object StringNames {
             (if (entry.catalog == StringCatalogId.WIDGET) listOf("widget") + words else words)
                 .joinToString("_")
                 .ifEmpty { "text" }
-                .let { if (it.first().isDigit() || it in reserved) "text_$it" else it }
+                .let { if (it.first().isDigit() || it in KotlinNames.reserved) "text_$it" else it }
         if (base !in taken) return base
         return generateSequence(2) { it + 1 }.map { "${base}_$it" }.first { it !in taken }
     }

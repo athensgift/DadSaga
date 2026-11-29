@@ -16,13 +16,15 @@ class ContractCoverageTests {
         file == "README.md" || listOf("catalog/", "content/invalid/", "content/valid/").any { file.startsWith(it) }
 
     @Test
-    fun `given the contract's files, when listing them, then each is an input, a case, replayed or pending`() {
+    fun `given the contract's files, when listing them, then each is an input, a case, replayed, built or pending`() {
         val unreplayed =
             Contract
                 .files()
                 .filterNot(::isInputOrCase)
                 .map { "contract/$it" }
-                .filterNot { it in ContractReplay.replayedFiles || it in pending }
+                .filterNot {
+                    it in ContractReplay.replayedFiles || it in ContractReplay.readByTheBuild || it in pending
+                }
 
         assertEquals(
             emptyList<String>(),
@@ -32,9 +34,12 @@ class ContractCoverageTests {
     }
 
     @Test
-    fun `given the files the Kotlin tests replay and the pending list, when looking for each, then it is there`() {
-        for (golden in ContractReplay.replayedFiles + pending) {
-            assertTrue(ContractReplay.exists(golden), "$golden is replayed or pending, and isn't in the repository")
+    fun `given the files replayed, read by the build or pending, when looking for each, then it is there`() {
+        for (golden in ContractReplay.replayedFiles + ContractReplay.readByTheBuild + pending) {
+            assertTrue(
+                ContractReplay.exists(golden),
+                "$golden is replayed, built or pending, and isn't in the repository",
+            )
         }
     }
 

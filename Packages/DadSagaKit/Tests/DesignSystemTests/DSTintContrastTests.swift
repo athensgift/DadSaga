@@ -5,9 +5,9 @@ import Testing
 /// ADR-0032: every tint is readable as text and as a fill, in both modes.
 @Suite("Tint contrast")
 struct DSTintContrastTests {
-    /// The system grouped background and surface the tints sit on, as iOS draws them.
-    static let lightGrounds: [UInt32] = [0xF2F2F7, 0xFFFFFF]
-    static let darkGrounds: [UInt32] = [0x000000, 0x1C1C1E]
+    /// The grouped background and surface the tints sit on (`DSGround`).
+    static let lightGrounds: [UInt32] = [DSGround.background.light, DSGround.surface.light]
+    static let darkGrounds: [UInt32] = [DSGround.background.dark, DSGround.surface.dark]
 
     @Test("Given each tint in light mode, when it is text on the background, the surface or its own wash, then it reaches AA")
     func lightText() {
@@ -44,7 +44,7 @@ struct DSTintContrastTests {
     @Test("Given a skill's symbol half coloured in, when drawn on its wash, then its pale part and its level both show")
     func ghostOnWash() {
         // On the surface, where the skills' panel draws them (ADR-0059 §2).
-        for (accent, surface) in [(DSTint.accent.light, UInt32(0xFFFFFF)), (DSTint.accent.dark, 0x1C1C1E)] {
+        for (accent, surface) in [(DSTint.accent.light, DSGround.surface.light), (DSTint.accent.dark, DSGround.surface.dark)] {
             let wash = WCAG.blend(accent, over: surface, opacity: DSTint.washOpacity)
             let ghost = WCAG.blend(accent, over: wash, opacity: DSTint.ghostOpacity)
             // The whole shape shows on the circle, and the coloured part stands out from the pale part: 2:1 each.

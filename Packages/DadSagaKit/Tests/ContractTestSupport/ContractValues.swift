@@ -53,6 +53,12 @@ public enum ContractValues {
         hashText(value.bitPattern)
     }
 
+    /// An opaque sRGB colour as `#RRGGBB`, six uppercase hex digits, zero-padded. A value past `0xFFFFFF` throws.
+    public static func colorText(_ rgb: UInt32) throws -> String {
+        guard rgb <= 0xFFFFFF else { throw ContractValueError(text: String(rgb, radix: 16)) }
+        return String(format: "#%06X", rgb)
+    }
+
     /// A time zone a golden names by its IANA identifier.
     public static func zone(_ identifier: String) throws -> TimeZone {
         guard let zone = TimeZone(identifier: identifier) else { throw ContractValueError(text: identifier) }

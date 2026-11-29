@@ -1,0 +1,212 @@
+{
+  "filmInk" : {
+    "boss" : "#FB923C",
+    "ground" : "#14131C",
+    "legendary" : "#FBBF24",
+    "scrim" : "#000000",
+    "scrimOpacity" : "3feae147ae147ae1",
+    "secondaryText" : "#B9B7C6",
+    "shadowOpacity" : "3fe0000000000000",
+    "text" : "#FFFFFF"
+  },
+  "font" : {
+    "badge" : {
+      "textStyle" : "caption2",
+      "weight" : "semibold"
+    },
+    "body" : {
+      "textStyle" : "body"
+    },
+    "caption" : {
+      "textStyle" : "caption",
+      "weight" : "medium"
+    },
+    "emoji" : {
+      "textStyle" : "title"
+    },
+    "headline" : {
+      "textStyle" : "headline"
+    },
+    "largeTitle" : {
+      "design" : "rounded",
+      "textStyle" : "largeTitle",
+      "weight" : "bold"
+    },
+    "smallSymbol" : {
+      "textStyle" : "subheadline",
+      "weight" : "semibold"
+    },
+    "subheadline" : {
+      "textStyle" : "subheadline"
+    },
+    "symbol" : {
+      "textStyle" : "title3"
+    },
+    "tileSymbol" : {
+      "textStyle" : "body",
+      "weight" : "semibold"
+    },
+    "title" : {
+      "design" : "rounded",
+      "textStyle" : "title2",
+      "weight" : "bold"
+    }
+  },
+  "ground" : {
+    "background" : {
+      "dark" : "#000000",
+      "light" : "#F2F2F7"
+    },
+    "surface" : {
+      "dark" : "#1C1C1E",
+      "light" : "#FFFFFF"
+    }
+  },
+  "heroInk" : {
+    "beard" : {
+      "dark" : "#7A5238",
+      "light" : "#5B3A29"
+    },
+    "blue" : {
+      "dark" : "#7C93F5",
+      "light" : "#3B5BDB"
+    },
+    "blush" : {
+      "dark" : "#E8907A",
+      "light" : "#E8907A"
+    },
+    "capeShade" : {
+      "dark" : "#C96A2A",
+      "light" : "#8F2F08"
+    },
+    "chef" : {
+      "dark" : "#F3F0EA",
+      "light" : "#FFFFFF"
+    },
+    "chefShade" : {
+      "dark" : "#B9B3A6",
+      "light" : "#D5CFC2"
+    },
+    "cloth" : {
+      "dark" : "#4A4E63",
+      "light" : "#2E3142"
+    },
+    "gold" : {
+      "dark" : "#FBBF24",
+      "light" : "#D99A00"
+    },
+    "green" : {
+      "dark" : "#3FA56B",
+      "light" : "#2F7D4F"
+    },
+    "greenShade" : {
+      "dark" : "#2C7A4C",
+      "light" : "#1F5A37"
+    },
+    "highlight" : {
+      "dark" : "#FFFFFF",
+      "light" : "#FFFFFF"
+    },
+    "ink" : {
+      "dark" : "#1D1B26",
+      "light" : "#1D1B26"
+    },
+    "leather" : {
+      "dark" : "#8A5A30",
+      "light" : "#6B4423"
+    },
+    "navyShade" : {
+      "dark" : "#5870D0",
+      "light" : "#2A429F"
+    },
+    "orange" : {
+      "dark" : "#FB923C",
+      "light" : "#C2410C"
+    },
+    "purple" : {
+      "dark" : "#A78BFA",
+      "light" : "#7B3FE4"
+    },
+    "purpleShade" : {
+      "dark" : "#7C5CD6",
+      "light" : "#5527A8"
+    },
+    "steel" : {
+      "dark" : "#C5CEDA",
+      "light" : "#A9B4C2"
+    },
+    "steelShade" : {
+      "dark" : "#8E99A8",
+      "light" : "#7C8796"
+    },
+    "teal" : {
+      "dark" : "#2CC4D1",
+      "light" : "#0E9AA7"
+    },
+    "tealShade" : {
+      "dark" : "#1593A0",
+      "light" : "#0A6C75"
+    },
+    "wood" : {
+      "dark" : "#A9764D",
+      "light" : "#8B5E3C"
+    }
+  },
+  "photoLabel" : {
+    "ground" : "#000000",
+    "groundOpacity" : "3fe3333333333333",
+    "text" : "#FFFFFF"
+  },
+  "radius" : {
+    "card" : 22,
+    "tile" : 10
+  },
+  "spacing" : {
+    "l" : 24,
+    "m" : 16,
+    "s" : 8,
+    "xl" : 32,
+    "xs" : 4,
+    "xxs" : 3
+  },
+  "text" : {
+    "primary" : {
+      "dark" : "#FFFFFF",
+      "light" : "#000000"
+    },
+    "secondary" : {
+      "dark" : "#98989F",
+      "light" : "#58585D"
+    },
+    "secondaryIncreased" : {
+      "dark" : "#C7C7CC",
+      "light" : "#48484A"
+    }
+  },
+  "tint" : {
+    "colors" : {
+      "accent" : {
+        "dark" : "#6F90F5",
+        "light" : "#3755CD"
+      },
+      "boss" : {
+        "dark" : "#FB923C",
+        "light" : "#AD3709"
+      },
+      "legendary" : {
+        "dark" : "#FBBF24",
+        "light" : "#875700"
+      },
+      "xp" : {
+        "dark" : "#34D399",
+        "light" : "#046C4E"
+      }
+    },
+    "ghostOpacity" : "3fe0000000000000",
+    "onTint" : {
+      "dark" : "#1D1B26",
+      "light" : "#FFFFFF"
+    },
+    "washOpacity" : "3fc3333333333333"
+  }
+}

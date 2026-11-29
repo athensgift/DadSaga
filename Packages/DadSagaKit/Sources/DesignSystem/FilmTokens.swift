@@ -16,7 +16,7 @@ public enum DSFilm {
     /// Darkens a photo under a card's words, enough to keep them readable on any photo.
     public static let scrim = Color(rgb: DSFilmInk.scrim).opacity(DSFilmInk.scrimOpacity)
     /// A soft edge behind words on a photo.
-    public static let shadow = Color(rgb: DSFilmInk.scrim).opacity(0.5)
+    public static let shadow = Color(rgb: DSFilmInk.scrim).opacity(DSFilmInk.shadowOpacity)
 
     // MARK: Type, from the frame's shorter side in pixels
 
@@ -65,6 +65,7 @@ public enum DSFilm {
 /// The film is put together with Core Image, which mixes light, not sRGB values: a scrim of opacity `a` lets
 /// `1 − a` of a photo's light through. That is brighter than the same opacity looks on a screen, so the scrim is
 /// stronger than a screen's would be.
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 package enum DSFilmInk {
     package static let ground: UInt32 = 0x14131C
     package static let text: UInt32 = 0xFFFFFF
@@ -73,16 +74,6 @@ package enum DSFilmInk {
     package static let boss: UInt32 = 0xFB923C
     package static let scrim: UInt32 = 0x000000
     package static let scrimOpacity = 0.84
-}
-
-private extension Color {
-    /// A fixed colour from a 0xRRGGBB value: the same in light and dark mode.
-    init(rgb: UInt32) {
-        self.init(
-            .sRGB,
-            red: Double((rgb >> 16) & 0xFF) / 255,
-            green: Double((rgb >> 8) & 0xFF) / 255,
-            blue: Double(rgb & 0xFF) / 255
-        )
-    }
+    /// How strongly `DSFilm.shadow` darkens behind words on a photo.
+    package static let shadowOpacity = 0.5
 }

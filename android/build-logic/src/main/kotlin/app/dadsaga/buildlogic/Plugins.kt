@@ -171,6 +171,29 @@ class StringsPlugin : Plugin<Project> {
     }
 }
 
+/**
+ * `:designsystem` (ADR-0086): its tokens are generated from `contract/design-tokens.json`, which the Swift tests
+ * record, in its build directory, and added to every variant. Nothing generated is committed, so nothing can drift.
+ */
+class DesignTokensPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            val generate =
+                tasks.register("generateDesignTokens", GenerateDesignTokens::class.java) {
+                    group = "build"
+                    description = "Generates DesignTokens.kt from contract/design-tokens.json."
+                    tokens.set(rootProject.layout.projectDirectory.file("../${DesignTokensReader.PATH}"))
+                    outputDirectory.set(layout.buildDirectory.dir("generated/designTokens/kotlin"))
+                }
+            extensions.getByType(LibraryAndroidComponentsExtension::class.java).onVariants { variant ->
+                val kotlin =
+                    checkNotNull(variant.sources.kotlin) { "$path has no Kotlin sources to add the tokens to." }
+                kotlin.addGeneratedSourceDirectory(generate, GenerateDesignTokens::outputDirectory)
+            }
+        }
+    }
+}
+
 abstract class CheckModuleList : DefaultTask() {
     @get:Input
     abstract val included: SetProperty<String>
@@ -184,7 +207,7 @@ abstract class CheckModuleList : DefaultTask() {
 
 /**
  * The root project: `./gradlew check` is every module's `check`, build-logic's own, the dependency rule on every
- * module, the merged-manifest check, the strings and the three checks here.
+ * module, the merged-manifest check, the strings, the design tokens and the three checks here.
  */
 class RootPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -224,6 +247,8 @@ class RootPlugin : Plugin<Project> {
                 dependsOn(moduleList, contractPending, moduleDependencies, buildLogic, ":app:checkMergedManifest")
                 // The strings, generated from the catalogs, and aapt2 compiling and linking them into the release.
                 dependsOn(stringResources, ":localization:generateStrings", ":app:processReleaseResources")
+                // The design tokens, generated from the contract (ADR-0086).
+                dependsOn(":designsystem:generateDesignTokens")
             }
         }
     }

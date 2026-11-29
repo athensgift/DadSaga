@@ -1,3 +1,4 @@
+import ContractTestSupport
 import Foundation
 
 /// WCAG 2.2 contrast, from 0xRRGGBB values.
@@ -28,6 +29,7 @@ enum WCAG {
     }
 }
 
+/// A colour in a test's message, as the contract writes it.
 func hex(_ rgb: UInt32) -> String {
-    "#" + String(rgb, radix: 16, uppercase: true)
+    (try? ContractValues.colorText(rgb)) ?? String(rgb, radix: 16)
 }

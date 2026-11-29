@@ -38,49 +38,96 @@ public enum DSColor {
     public static let onTint = Color(DSTint.onTint)
 
     /// Behind a label that lies on a photo, and the label itself: the same in light and dark, as the photo is.
-    public static let photoLabelGround = Color.black.opacity(0.6)
-    public static let onPhoto = Color.white
+    public static let photoLabelGround = Color(rgb: DSPhotoLabel.ground).opacity(DSPhotoLabel.groundOpacity)
+    public static let onPhoto = Color(rgb: DSPhotoLabel.text)
 
-    // MARK: Hero avatar palette
-    // The hero's own colours, apart from the tints, so making the interface readable never repaints the hero.
+    // MARK: Hero avatar palette (values in `DSHeroInk`)
     /// Gold: crowns, stars, buckles.
-    public static let heroGold = Color(light: 0xD99A00, dark: 0xFBBF24)
+    public static let heroGold = Color(DSHeroInk.gold)
     /// Orange: capes and flames.
-    public static let heroOrange = Color(light: 0xC2410C, dark: 0xFB923C)
+    public static let heroOrange = Color(DSHeroInk.orange)
     /// Blue: shields and cloth.
-    public static let heroBlue = Color(light: 0x3B5BDB, dark: 0x7C93F5)
-    public static let heroBeard = Color(light: 0x5B3A29, dark: 0x7A5238)
+    public static let heroBlue = Color(DSHeroInk.blue)
+    public static let heroBeard = Color(DSHeroInk.beard)
     /// Eyes and other fine dark details.
-    public static let heroInk = Color(light: 0x1D1B26, dark: 0x1D1B26)
-    public static let heroHighlight = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    public static let heroInk = Color(DSHeroInk.ink)
+    public static let heroHighlight = Color(DSHeroInk.highlight)
     /// Trousers, boots and belt.
-    public static let heroCloth = Color(light: 0x2E3142, dark: 0x4A4E63)
-    public static let heroSteel = Color(light: 0xA9B4C2, dark: 0xC5CEDA)
-    public static let heroWood = Color(light: 0x8B5E3C, dark: 0xA9764D)
-    public static let heroPurple = Color(light: 0x7B3FE4, dark: 0xA78BFA)
-    public static let heroGreen = Color(light: 0x2F7D4F, dark: 0x3FA56B)
-    public static let heroTeal = Color(light: 0x0E9AA7, dark: 0x2CC4D1)
-    public static let heroTealShade = Color(light: 0x0A6C75, dark: 0x1593A0)
-    public static let heroChef = Color(light: 0xFFFFFF, dark: 0xF3F0EA)
-    public static let heroChefShade = Color(light: 0xD5CFC2, dark: 0xB9B3A6)
-    public static let heroBlush = Color(light: 0xE8907A, dark: 0xE8907A)
-    public static let heroSteelShade = Color(light: 0x7C8796, dark: 0x8E99A8)
-    public static let heroLeather = Color(light: 0x6B4423, dark: 0x8A5A30)
-    public static let heroNavyShade = Color(light: 0x2A429F, dark: 0x5870D0)
-    public static let heroPurpleShade = Color(light: 0x5527A8, dark: 0x7C5CD6)
-    public static let heroGreenShade = Color(light: 0x1F5A37, dark: 0x2C7A4C)
-    public static let heroCapeShade = Color(light: 0x8F2F08, dark: 0xC96A2A)
+    public static let heroCloth = Color(DSHeroInk.cloth)
+    public static let heroSteel = Color(DSHeroInk.steel)
+    public static let heroWood = Color(DSHeroInk.wood)
+    public static let heroPurple = Color(DSHeroInk.purple)
+    public static let heroGreen = Color(DSHeroInk.green)
+    public static let heroTeal = Color(DSHeroInk.teal)
+    public static let heroTealShade = Color(DSHeroInk.tealShade)
+    public static let heroChef = Color(DSHeroInk.chef)
+    public static let heroChefShade = Color(DSHeroInk.chefShade)
+    public static let heroBlush = Color(DSHeroInk.blush)
+    public static let heroSteelShade = Color(DSHeroInk.steelShade)
+    public static let heroLeather = Color(DSHeroInk.leather)
+    public static let heroNavyShade = Color(DSHeroInk.navyShade)
+    public static let heroPurpleShade = Color(DSHeroInk.purpleShade)
+    public static let heroGreenShade = Color(DSHeroInk.greenShade)
+    public static let heroCapeShade = Color(DSHeroInk.capeShade)
 }
 
-/// Secondary text, opaque so its contrast can be measured: 4.5:1 or more on the background and the surface in both
-/// modes (`DSTextContrastTests`), and closer to the primary text when Increase Contrast is on (ADR-0033).
+/// The hero's own colours, apart from the tints, so making the interface readable never repaints the hero.
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
+package enum DSHeroInk {
+    package static let gold = ColorPair(light: 0xD99A00, dark: 0xFBBF24)
+    package static let orange = ColorPair(light: 0xC2410C, dark: 0xFB923C)
+    package static let blue = ColorPair(light: 0x3B5BDB, dark: 0x7C93F5)
+    package static let beard = ColorPair(light: 0x5B3A29, dark: 0x7A5238)
+    package static let ink = ColorPair(light: 0x1D1B26, dark: 0x1D1B26)
+    package static let highlight = ColorPair(light: 0xFFFFFF, dark: 0xFFFFFF)
+    package static let cloth = ColorPair(light: 0x2E3142, dark: 0x4A4E63)
+    package static let steel = ColorPair(light: 0xA9B4C2, dark: 0xC5CEDA)
+    package static let wood = ColorPair(light: 0x8B5E3C, dark: 0xA9764D)
+    package static let purple = ColorPair(light: 0x7B3FE4, dark: 0xA78BFA)
+    package static let green = ColorPair(light: 0x2F7D4F, dark: 0x3FA56B)
+    package static let teal = ColorPair(light: 0x0E9AA7, dark: 0x2CC4D1)
+    package static let tealShade = ColorPair(light: 0x0A6C75, dark: 0x1593A0)
+    package static let chef = ColorPair(light: 0xFFFFFF, dark: 0xF3F0EA)
+    package static let chefShade = ColorPair(light: 0xD5CFC2, dark: 0xB9B3A6)
+    package static let blush = ColorPair(light: 0xE8907A, dark: 0xE8907A)
+    package static let steelShade = ColorPair(light: 0x7C8796, dark: 0x8E99A8)
+    package static let leather = ColorPair(light: 0x6B4423, dark: 0x8A5A30)
+    package static let navyShade = ColorPair(light: 0x2A429F, dark: 0x5870D0)
+    package static let purpleShade = ColorPair(light: 0x5527A8, dark: 0x7C5CD6)
+    package static let greenShade = ColorPair(light: 0x1F5A37, dark: 0x2C7A4C)
+    package static let capeShade = ColorPair(light: 0x8F2F08, dark: 0xC96A2A)
+}
+
+/// What `systemGroupedBackground` and `secondarySystemGroupedBackground` draw in standard contrast. iOS draws the
+/// system's own colours; Android draws these, and the contrast tests measure both against them (ADR-0086).
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
+package enum DSGround {
+    package static let background = ColorPair(light: 0xF2F2F7, dark: 0x000000)
+    package static let surface = ColorPair(light: 0xFFFFFF, dark: 0x1C1C1E)
+}
+
+/// A label on a photo: its ground and its text, the same in light and dark, as the photo is. The label reaches AA on
+/// its ground over a white photo (`DSTextContrastTests`).
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
+package enum DSPhotoLabel {
+    package static let ground: UInt32 = 0x000000
+    package static let groundOpacity = 0.6
+    package static let text: UInt32 = 0xFFFFFF
+}
+
+/// Text colours as numbers. Secondary text is opaque so its contrast can be measured: 4.5:1 or more on the background
+/// and the surface in both modes (`DSTextContrastTests`), and closer to the primary text when Increase Contrast is on
+/// (ADR-0033).
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 package enum DSText {
+    /// What `label` draws: iOS draws the system's own colour, Android draws this one (ADR-0086).
+    package static let primary = ColorPair(light: 0x000000, dark: 0xFFFFFF)
     package static let secondary = ColorPair(light: 0x58585D, dark: 0x98989F)
     package static let secondaryIncreased = ColorPair(light: 0x48484A, dark: 0xC7C7CC)
 }
 
 /// A colour's light- and dark-mode values, kept as numbers so tests can measure contrast.
-package struct ColorPair: Sendable {
+package struct ColorPair: Hashable, Sendable {
     package let light: UInt32
     package let dark: UInt32
 }
@@ -88,6 +135,7 @@ package struct ColorPair: Sendable {
 /// The interface tints. Each one is text, a fill and the ground for `onTint`, so in each mode it reaches 4.5:1
 /// (WCAG AA for small text) on the background and the surface, on its own 15% wash over either, and under `onTint`
 /// (ADR-0032). `DSTintContrastTests` checks this for every tint.
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 package enum DSTint {
     /// Also the app's tint, so the system draws its own white symbols on it, e.g. the toolbar's ✓: those need 3:1.
     package static let accent = ColorPair(light: 0x3755CD, dark: 0x6F90F5)
@@ -105,6 +153,7 @@ package enum DSTint {
     package static let ghostOpacity = 0.5
 }
 
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 public enum DSSpacing {
     /// The least space: inside a small badge, or the ring between a swatch and its selection outline.
     public static let xxs: CGFloat = 3
@@ -115,6 +164,7 @@ public enum DSSpacing {
     public static let xl: CGFloat = 32
 }
 
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 public enum DSRadius {
     /// Cards and grouped panels. Always draw with `style: .continuous`.
     public static let card: CGFloat = 22
@@ -123,27 +173,72 @@ public enum DSRadius {
 }
 
 /// Text styles. System text styles so Dynamic Type works everywhere; rounded only for display text.
+/// Each one's style, design and weight are in `DSFontSpecs`.
 public enum DSFont {
-    public static let largeTitle = Font.system(.largeTitle, design: .rounded, weight: .bold)
-    public static let title = Font.system(.title2, design: .rounded, weight: .bold)
-    public static let headline = Font.system(.headline)
-    public static let body = Font.system(.body)
-    public static let subheadline = Font.system(.subheadline)
-    public static let caption = Font.system(.caption, weight: .medium)
+    public static let largeTitle = DSFontSpecs.largeTitle.font
+    public static let title = DSFontSpecs.title.font
+    public static let headline = DSFontSpecs.headline.font
+    public static let body = DSFontSpecs.body.font
+    public static let subheadline = DSFontSpecs.subheadline.font
+    public static let caption = DSFontSpecs.caption.font
     /// A standalone symbol button or badge, e.g. remove or selected.
-    public static let symbol = Font.system(.title3)
+    public static let symbol = DSFontSpecs.symbol.font
     /// A symbol inside a tile or row, e.g. a lock or a placeholder star.
-    public static let tileSymbol = Font.system(.body, weight: .semibold)
-    public static let smallSymbol = Font.system(.subheadline, weight: .semibold)
+    public static let tileSymbol = DSFontSpecs.tileSymbol.font
+    public static let smallSymbol = DSFontSpecs.smallSymbol.font
     /// The symbol and number of a small badge on a photo.
-    public static let badge = Font.system(.caption2, weight: .semibold)
+    public static let badge = DSFontSpecs.badge.font
     /// A large emoji used as a picture.
-    public static let emoji = Font.system(.title)
+    public static let emoji = DSFontSpecs.emoji.font
+}
+
+/// A text style as values, so the contract can export it: a system text style, with the system's own design and
+/// weight where these are nil.
+package struct DSFontSpec: Sendable {
+    package let style: Font.TextStyle
+    package let design: Font.Design?
+    package let weight: Font.Weight?
+
+    package init(_ style: Font.TextStyle, design: Font.Design? = nil, weight: Font.Weight? = nil) {
+        self.style = style
+        self.design = design
+        self.weight = weight
+    }
+
+    package var font: Font {
+        .system(style, design: design, weight: weight)
+    }
+}
+
+/// `DSFont`'s values.
+/// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
+package enum DSFontSpecs {
+    package static let largeTitle = DSFontSpec(.largeTitle, design: .rounded, weight: .bold)
+    package static let title = DSFontSpec(.title2, design: .rounded, weight: .bold)
+    package static let headline = DSFontSpec(.headline)
+    package static let body = DSFontSpec(.body)
+    package static let subheadline = DSFontSpec(.subheadline)
+    package static let caption = DSFontSpec(.caption, weight: .medium)
+    package static let symbol = DSFontSpec(.title3)
+    package static let tileSymbol = DSFontSpec(.body, weight: .semibold)
+    package static let smallSymbol = DSFontSpec(.subheadline, weight: .semibold)
+    package static let badge = DSFontSpec(.caption2, weight: .semibold)
+    package static let emoji = DSFontSpec(.title)
 }
 
 extension Color {
     package init(_ pair: ColorPair) {
         self.init(light: pair.light, dark: pair.dark)
+    }
+
+    /// A fixed colour from a 0xRRGGBB value: the same in light and dark mode.
+    package init(rgb: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((rgb >> 16) & 0xFF) / 255,
+            green: Double((rgb >> 8) & 0xFF) / 255,
+            blue: Double(rgb & 0xFF) / 255
+        )
     }
 
     /// A colour with its own values for when Increase Contrast is on.
