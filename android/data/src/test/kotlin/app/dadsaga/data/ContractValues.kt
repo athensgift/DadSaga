@@ -196,6 +196,20 @@ internal object ContractValues {
 
     fun events(case: JsonObject): List<ProgressEvent> = case.cases("events").map(::event)
 
+    /** An event as [event] reads it; a missing note is a missing key. */
+    fun json(event: ProgressEvent): JsonObject =
+        JsonObject(emptyMap()).answered(
+            emptyList(),
+            "id" to json(event.id.uuidString),
+            "authorID" to json(event.authorID.uuidString),
+            "kind" to json(name(event.kind)),
+            "contentID" to json(event.kind.id),
+            "childID" to json(event.childID.uuidString),
+            "date" to json(text(event.date)),
+            "note" to json(event.note),
+            "photoIDs" to json(event.photoIDs),
+        )
+
     /** A child: `{id, name, birthDay?, gender, skinTone}`, the gender and skin tone by raw value. */
     fun child(json: JsonObject): Child =
         Child(

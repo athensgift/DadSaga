@@ -203,6 +203,12 @@ the first TestFlight build.
       from their own entries alone, a quest's last note and a boss's or a first's counted one, a skill's growth as exact
       bits, every title's thresholds, a kept title that never goes down, gear by slot and by the title that brings it),
       replayed by `:data`'s `Contract…` suites.
+    - ✅ 1.4b, the reminder, the saga and links on Android: `WeeklyReminder`, `StoredSaga` and `SagaCopyRules` in
+      `:domain`, `AppLink` in `:application`; their goldens (each weekday numbered from Sunday, dates at their wall-clock
+      time across clock changes in Athens, New York, Havana, Santiago and Lord Howe, what every copy of the saga must be
+      whatever its format, each link written and read with the URL traps), replayed by `:data`'s `Contract…` suites.
+      On iOS, `nextDates` no longer skips a week at a half-hour clock change and `AppLink` no longer reads an id cut
+      at a NUL.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

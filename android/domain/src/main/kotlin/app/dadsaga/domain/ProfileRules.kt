@@ -99,7 +99,7 @@ object ProfileRules {
     ): Child {
         var result = child
         if (ChildField.NAME in fields) {
-            result = result.copy(name = trimmedName(result.name))
+            result = result.copy(name = result.name.trimmingWhitespacesAndNewlines())
             if (result.name.isEmpty()) throw ProfileValidationException(ProfileValidationError.EmptyChildName)
         }
         // A child not born yet has no day to check (ADR-0053 §1).
@@ -109,24 +109,4 @@ object ProfileRules {
         }
         return result
     }
-
-    /**
-     * [name] trimmed as Foundation's `trimmingCharacters(in: .whitespacesAndNewlines)` trims it (contract/README.md,
-     * "Names"). Never Kotlin's `trim()`, Java's `strip()` or Java's `String.trim()`: each drops or keeps other
-     * characters. Every character Foundation trims is in the BMP, so a `Char` is enough.
-     */
-    internal fun trimmedName(name: String): String = name.trim(::isFoundationWhitespace)
-
-    /**
-     * CoreFoundation's own list, not a Unicode category: tab to carriage return, U+0085, U+2028 and U+2029, and the
-     * spaces U+0020, U+00A0, U+1680, U+2000 to U+200B (the zero width space included), U+202F, U+205F and U+3000.
-     */
-    private fun isFoundationWhitespace(char: Char): Boolean =
-        when (char) {
-            in '\u0009'..'\u000D', '\u0020', '\u0085', '\u00A0', '\u1680', in '\u2000'..'\u200B', '\u2028', '\u2029',
-            '\u202F', '\u205F', '\u3000',
-            -> true
-
-            else -> false
-        }
 }

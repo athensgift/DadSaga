@@ -1,0 +1,2501 @@
+{
+  "checked" : [
+    {
+      "name" : "oneChild",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "fourChildren",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000003",
+            "name" : "Παιδί 3",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000004",
+            "name" : "Παιδί 4",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "sixChildren",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000003",
+            "name" : "Παιδί 3",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000004",
+            "name" : "Παιδί 4",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000005",
+            "name" : "Παιδί 5",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000006",
+            "name" : "Παιδί 6",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "fortyChildren",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000003",
+            "name" : "Παιδί 3",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000004",
+            "name" : "Παιδί 4",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000005",
+            "name" : "Παιδί 5",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000006",
+            "name" : "Παιδί 6",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000007",
+            "name" : "Παιδί 7",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000008",
+            "name" : "Παιδί 8",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000009",
+            "name" : "Παιδί 9",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000A",
+            "name" : "Παιδί 10",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000B",
+            "name" : "Παιδί 11",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000C",
+            "name" : "Παιδί 12",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000D",
+            "name" : "Παιδί 13",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000E",
+            "name" : "Παιδί 14",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000000F",
+            "name" : "Παιδί 15",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000010",
+            "name" : "Παιδί 16",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000011",
+            "name" : "Παιδί 17",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000012",
+            "name" : "Παιδί 18",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000013",
+            "name" : "Παιδί 19",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000014",
+            "name" : "Παιδί 20",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000015",
+            "name" : "Παιδί 21",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000016",
+            "name" : "Παιδί 22",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000017",
+            "name" : "Παιδί 23",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000018",
+            "name" : "Παιδί 24",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000019",
+            "name" : "Παιδί 25",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001A",
+            "name" : "Παιδί 26",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001B",
+            "name" : "Παιδί 27",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001C",
+            "name" : "Παιδί 28",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001D",
+            "name" : "Παιδί 29",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001E",
+            "name" : "Παιδί 30",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-00000000001F",
+            "name" : "Παιδί 31",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000020",
+            "name" : "Παιδί 32",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000021",
+            "name" : "Παιδί 33",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000022",
+            "name" : "Παιδί 34",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000023",
+            "name" : "Παιδί 35",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000024",
+            "name" : "Παιδί 36",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000025",
+            "name" : "Παιδί 37",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000026",
+            "name" : "Παιδί 38",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000027",
+            "name" : "Παιδί 39",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000028",
+            "name" : "Παιδί 40",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "notBornYet",
+      "saga" : {
+        "children" : [
+          {
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Μπέμπης",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "bornAfterToday",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2099-01-01",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Μαρία",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "removedBesideTheFamily",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "entriesOfARemovedChild",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000002",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "entryOfAChildNoOneHas",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000009",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "twoAuthors",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "onlyPartnersEntries",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "unknownCards",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "q-from-the-future",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-from-the-future",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-from-the-future",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "fivePhotos",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "photoIDsThatArentUUIDs",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "p1"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+              ""
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "photoIDsThatDifferInCase",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "p1"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+              "P1"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "entriesOutOfOrder",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2100-01-01T00:00:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "1969-07-20T20:17:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "namesTheTrimKeeps",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "\u001f",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "﻿",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000003",
+            "name" : "᠎",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000004",
+            "name" : "́",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000005",
+            "name" : " Λένα ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "noChild"
+      },
+      "name" : "noChildren",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "noChild"
+      },
+      "name" : "onlyRemovedChildren",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "noChild"
+      },
+      "name" : "noChildrenButEntries",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateChild"
+      },
+      "name" : "twoWithOneID",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Άλλη",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateChild"
+      },
+      "name" : "removedWithAFamilyID",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Άλλη",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateChild"
+      },
+      "name" : "twoRemovedWithOneID",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Α",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Β",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName0",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName1",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName2",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "\t\n",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName3",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "​",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName4",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName5",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName6",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "　",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankName7",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankRemovedName",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankSecondChild",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : " ",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000003",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateEntry"
+      },
+      "name" : "twoEntriesWithOneID",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Παιδί 2",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000002",
+            "contentID" : "q-w1-rock",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "tooManyPhotos"
+      },
+      "name" : "sixPhotos",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "sharedPhoto"
+      },
+      "name" : "onePhotoOnTwoEntries",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+              "a"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "sharedPhoto"
+      },
+      "name" : "onePhotoTwiceOnOne",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "a"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "sharedPhoto"
+      },
+      "name" : "emptyIDTwice",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              ""
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+              ""
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "sharedPhoto"
+      },
+      "name" : "onTheDadsAndThePartners",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "photoIDs" : [
+              "a"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "noChild"
+      },
+      "name" : "noChildAndTwoRemovedWithOneID",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateChild"
+      },
+      "name" : "duplicateChildAndBlankName",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "emptyChildName"
+      },
+      "name" : "blankNameAndDuplicateEntry",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateEntry"
+      },
+      "name" : "duplicateEntryAndSixPhotos",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "tooManyPhotos"
+      },
+      "name" : "sixPhotosOneRepeated",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "error" : {
+        "code" : "duplicateChild"
+      },
+      "name" : "everyProblem",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : " ",
+            "skinTone" : "medium"
+          },
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Παιδί 1",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    }
+  ],
+  "photos" : [
+    {
+      "name" : "someReplaced",
+      "newIDs" : {
+        "a" : "A",
+        "c" : "C"
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "note" : "Πρώτα βήματα",
+          "photoIDs" : [
+            "A",
+            "C"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:02:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000002",
+          "kind" : "first",
+          "note" : "",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "b-colic",
+          "date" : "2025-06-11T12:03:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000003",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "note" : "Πρώτα βήματα",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "note" : "",
+            "photoIDs" : [
+              "d"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "emptyMap",
+      "newIDs" : {
+
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "note" : "Πρώτα βήματα",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:02:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000002",
+          "kind" : "first",
+          "note" : "",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "b-colic",
+          "date" : "2025-06-11T12:03:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000003",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "note" : "Πρώτα βήματα",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "note" : "",
+            "photoIDs" : [
+              "d"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "everyReplaced",
+      "newIDs" : {
+        "a" : "A",
+        "b" : "B",
+        "c" : "C",
+        "d" : "D"
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "note" : "Πρώτα βήματα",
+          "photoIDs" : [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:02:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000002",
+          "kind" : "first",
+          "note" : "",
+          "photoIDs" : [
+            "D"
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "b-colic",
+          "date" : "2025-06-11T12:03:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000003",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "note" : "Πρώτα βήματα",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "note" : "",
+            "photoIDs" : [
+              "d"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "keysNoEntryHas",
+      "newIDs" : {
+        "a" : "A",
+        "x" : "X"
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "note" : "Πρώτα βήματα",
+          "photoIDs" : [
+            "A"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:02:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000002",
+          "kind" : "first",
+          "note" : "",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "b-colic",
+          "date" : "2025-06-11T12:03:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000003",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "note" : "Πρώτα βήματα",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "note" : "",
+            "photoIDs" : [
+              "d"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "twoOntoOne",
+      "newIDs" : {
+        "a" : "Z",
+        "b" : "Z"
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "note" : "Πρώτα βήματα",
+          "photoIDs" : [
+            "Z",
+            "Z"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:02:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000002",
+          "kind" : "first",
+          "note" : "",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "b-colic",
+          "date" : "2025-06-11T12:03:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000003",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "note" : "Πρώτα βήματα",
+            "photoIDs" : [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:02:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000002",
+            "kind" : "first",
+            "note" : "",
+            "photoIDs" : [
+              "d"
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "b-colic",
+            "date" : "2025-06-11T12:03:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000003",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000002",
+            "name" : "Νίκος",
+            "skinTone" : "medium"
+          }
+        ]
+      }
+    },
+    {
+      "name" : "repeatedID",
+      "newIDs" : {
+        "a" : "A"
+      },
+      "photoIDs" : [
+        "a",
+        "b",
+        "a"
+      ],
+      "replaced" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C0000000-0000-4000-8000-000000000001",
+          "contentID" : "f-steps",
+          "date" : "2025-06-11T12:01:00Z",
+          "id" : "E0000000-0000-4000-8000-000000000001",
+          "kind" : "first",
+          "photoIDs" : [
+            "A",
+            "A"
+          ]
+        }
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "C0000000-0000-4000-8000-000000000001",
+            "contentID" : "f-steps",
+            "date" : "2025-06-11T12:01:00Z",
+            "id" : "E0000000-0000-4000-8000-000000000001",
+            "kind" : "first",
+            "photoIDs" : [
+              "a",
+              "b",
+              "a"
+            ]
+          }
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    },
+    {
+      "name" : "noEntries",
+      "newIDs" : {
+        "a" : "A"
+      },
+      "photoIDs" : [
+
+      ],
+      "replaced" : [
+
+      ],
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2023-11-14",
+            "gender" : "girl",
+            "id" : "C0000000-0000-4000-8000-000000000001",
+            "name" : "Λένα",
+            "skinTone" : "medium"
+          }
+        ],
+        "events" : [
+
+        ],
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      }
+    }
+  ]
+}

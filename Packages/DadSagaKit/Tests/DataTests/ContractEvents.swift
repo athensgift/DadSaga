@@ -1,58 +1,7 @@
+import ContractDomainSupport
 import ContractTestSupport
 import Domain
 import Foundation
-
-/// A `ProgressEvent` as the rule goldens write it: its id, author, kind (`quest`, `boss` or `first`), content id, child,
-/// instant, note and photo ids. A missing note is a missing key; an empty one is `""`.
-struct EventCase: Codable, Equatable {
-    let id: String
-    let authorID: String
-    let kind: String
-    let contentID: String
-    let childID: String
-    let date: String
-    let note: String?
-    let photoIDs: [String]
-
-    init(
-        id: String, authorID: String, kind: String, contentID: String, childID: String, date: String, note: String?,
-        photoIDs: [String]
-    ) {
-        self.id = id
-        self.authorID = authorID
-        self.kind = kind
-        self.contentID = contentID
-        self.childID = childID
-        self.date = date
-        self.note = note
-        self.photoIDs = photoIDs
-    }
-
-    init(_ event: ProgressEvent) throws {
-        id = event.id.uuidString
-        authorID = event.authorID.uuidString
-        (kind, contentID) = SagaCases.kind(event.kind)
-        childID = event.childID.uuidString
-        date = try ContractValues.instantText(event.date)
-        note = event.note
-        photoIDs = event.photoIDs
-    }
-
-    func event() throws -> ProgressEvent {
-        let kind: ProgressEvent.Kind
-        switch self.kind {
-        case "quest": kind = .quest(id: contentID)
-        case "boss": kind = .boss(id: contentID)
-        case "first": kind = .first(id: contentID)
-        default: throw ContractValueError(text: self.kind)
-        }
-        return ProgressEvent(
-            id: try ContractValues.uuid(id), authorID: try ContractValues.uuid(authorID), kind: kind,
-            childID: try ContractValues.uuid(childID), date: try ContractValues.instant(date), note: note,
-            photoIDs: photoIDs
-        )
-    }
-}
 
 /// The sagas `timeline.json` and `family-moments.json` both record: hand-written ones for each trap, then one seeded
 /// saga, written out in full so the Kotlin replay needs no generator.
@@ -202,15 +151,6 @@ enum SagaCases {
     static func id(_ text: String) -> UUID {
         guard let id = try? ContractValues.uuid(text) else { preconditionFailure(text) }
         return id
-    }
-
-    /// A kind as the goldens write it: `quest`, `boss` or `first`, and the content id as recorded.
-    static func kind(_ kind: ProgressEvent.Kind) -> (kind: String, contentID: String) {
-        switch kind {
-        case .quest(let id): ("quest", id)
-        case .boss(let id): ("boss", id)
-        case .first(let id): ("first", id)
-        }
     }
 
     static func numbered(_ number: Int) -> UUID {

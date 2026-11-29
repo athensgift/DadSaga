@@ -1,32 +1,7 @@
+import ContractDomainSupport
 import ContractTestSupport
 import Domain
 import Foundation
-
-/// A child as `profile-rules.json` and `family-edits.json` write one: `{id, name, birthDay?, gender, skinTone}`, the
-/// gender and skin tone by raw value.
-struct ChildCase: Codable, Equatable {
-    let id: String
-    let name: String
-    let birthDay: String?
-    let gender: String
-    let skinTone: String
-
-    init(_ child: Child) {
-        id = child.id.uuidString
-        name = child.name
-        birthDay = child.birthDay?.contractText
-        gender = child.gender.rawValue
-        skinTone = child.skinTone.rawValue
-    }
-
-    func child() throws -> Child {
-        guard let gender = Gender(rawValue: gender), let skinTone = SkinTone(rawValue: skinTone) else {
-            throw ContractValueError(text: "\(gender) \(skinTone)")
-        }
-        return Child(id: try ContractValues.uuid(id), name: name,
-                     birthDay: try birthDay.map(CalendarDay.init(contract:)), gender: gender, skinTone: skinTone)
-    }
-}
 
 /// A `FamilyEdit` as the goldens write one. A set is written ascending: `removedIDs` by `uuidString`, a change's
 /// `fields` by name (`birthDay`, `gender`, `name`, `skinTone`). `added` and `changed` keep their order; a missing

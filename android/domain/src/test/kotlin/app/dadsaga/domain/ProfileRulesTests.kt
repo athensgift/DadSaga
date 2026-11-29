@@ -208,10 +208,15 @@ class ProfileRulesTests {
 
     @Test
     fun `given every character, when trimming a name, then exactly the ones Foundation trims are dropped`() {
-        val trimmed = (Char.MIN_VALUE..Char.MAX_VALUE).filter { ProfileRules.trimmedName("a$it") == "a" }
+        val trimmed = (Char.MIN_VALUE..Char.MAX_VALUE).filter { "a$it".trimmingWhitespacesAndNewlines() == "a" }
 
         assertEquals(foundationWhitespace, trimmed.map { it.code })
-        foundationWhitespace.forEach { assertEquals("a", ProfileRules.trimmedName("${it.toChar()}a${it.toChar()}")) }
+        foundationWhitespace.forEach {
+            assertEquals(
+                "a",
+                "${it.toChar()}a${it.toChar()}".trimmingWhitespacesAndNewlines(),
+            )
+        }
     }
 
     @Test

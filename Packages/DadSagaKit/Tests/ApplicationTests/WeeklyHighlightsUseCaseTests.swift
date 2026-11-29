@@ -257,7 +257,9 @@ struct AppLinkTests {
             "dadsaga://moment/not-a-uuid?child=\(child.uuidString)",
             "dadsaga://child/123",
             "dadsaga://boss/b1?child=\(child.uuidString)",
-            "dadsaga://quest/a/b?child=\(child.uuidString)"
+            "dadsaga://quest/a/b?child=\(child.uuidString)",
+            "dadsaga://child/\(child.uuidString)%00x",
+            "dadsaga://quest/q1?child=\(child.uuidString)%00"
         ]
         for string in urls {
             let url = try #require(URL(string: string))

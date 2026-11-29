@@ -44,19 +44,25 @@ public enum AppLink: Hashable, Sendable {
               components.scheme == Self.scheme, let host = components.host else { return nil }
         let parts = components.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
         guard parts.count == 1, let value = parts.first else { return nil }
-        let child = components.queryItems?.first { $0.name == "child" }?.value.flatMap(UUID.init(uuidString:))
+        let child = components.queryItems?.first { $0.name == "child" }?.value.flatMap(Self.uuid)
         switch host {
         case "quest":
             guard let child else { return nil }
             self = .quest(id: value, childID: child)
         case "moment":
-            guard let child, let eventID = UUID(uuidString: value) else { return nil }
+            guard let child, let eventID = Self.uuid(value) else { return nil }
             self = .moment(eventID: eventID, childID: child)
         case "child":
-            guard let childID = UUID(uuidString: value) else { return nil }
+            guard let childID = Self.uuid(value) else { return nil }
             self = .child(childID)
         default:
             return nil
         }
+    }
+
+    /// An id of exactly 36 characters: `UUID(uuidString:)` alone reads a C string, so it stops at a NUL and takes
+    /// `<id>%00x`.
+    private static func uuid(_ text: String) -> UUID? {
+        text.utf8.count == 36 ? UUID(uuidString: text) : nil
     }
 }

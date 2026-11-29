@@ -1,0 +1,4831 @@
+{
+  "calendars" : [
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "buddhist",
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "chinese",
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "hebrew",
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "islamicUmmAlQura",
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "calendar" : "persian",
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    }
+  ],
+  "dates" : [
+    {
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-15T07:00:00Z",
+        "2025-06-22T07:00:00Z",
+        "2025-06-29T07:00:00Z",
+        "2025-07-06T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-16T07:00:00Z",
+        "2025-06-23T07:00:00Z",
+        "2025-06-30T07:00:00Z",
+        "2025-07-07T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 2
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-17T07:00:00Z",
+        "2025-06-24T07:00:00Z",
+        "2025-07-01T07:00:00Z",
+        "2025-07-08T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 3
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-12T07:00:00Z",
+        "2025-06-19T07:00:00Z",
+        "2025-06-26T07:00:00Z",
+        "2025-07-03T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-13T07:00:00Z",
+        "2025-06-20T07:00:00Z",
+        "2025-06-27T07:00:00Z",
+        "2025-07-04T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 6
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 1,
+        "name" : "everyWeekday",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-11T07:00:00Z",
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T06:59:59Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "onTheDay",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T07:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "onTheDay",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-18T07:00:00Z",
+        "2025-06-25T07:00:00Z",
+        "2025-07-02T07:00:00Z",
+        "2025-07-09T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T07:00:01Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "onTheDay",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-17T20:00:00Z",
+        "2025-06-24T20:00:00Z",
+        "2025-07-01T20:00:00Z",
+        "2025-07-08T20:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "farZones",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Pacific/Kiritimati"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-11T20:00:00Z",
+        "2025-06-18T20:00:00Z",
+        "2025-06-25T20:00:00Z",
+        "2025-07-02T20:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "farZones",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Pacific/Kiritimati"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-11T21:00:00Z",
+        "2025-06-18T21:00:00Z",
+        "2025-06-25T21:00:00Z",
+        "2025-07-02T21:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "farZones",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 4
+        },
+        "zone" : "Pacific/Pago_Pago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-12T21:00:00Z",
+        "2025-06-19T21:00:00Z",
+        "2025-06-26T21:00:00Z",
+        "2025-07-03T21:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "farZones",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 5
+        },
+        "zone" : "Pacific/Pago_Pago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T00:59:00Z",
+        "2025-03-30T00:59:00Z",
+        "2025-04-05T23:59:00Z",
+        "2025-04-12T23:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T01:00:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:00:00Z",
+        "2025-04-13T00:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T01:30:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:30:00Z",
+        "2025-04-13T00:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T01:59:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:59:00Z",
+        "2025-04-13T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T02:00:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T01:00:00Z",
+        "2025-04-13T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T08:00:00Z",
+        "2025-03-30T07:00:00Z",
+        "2025-04-06T07:00:00Z",
+        "2025-04-13T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-22T08:00:00Z",
+        "2025-03-29T08:00:00Z",
+        "2025-04-05T07:00:00Z",
+        "2025-04-12T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-19T10:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-18T23:59:00Z",
+        "2025-10-25T23:59:00Z",
+        "2025-11-02T00:59:00Z",
+        "2025-11-09T00:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-19T00:00:00Z",
+        "2025-10-26T00:00:00Z",
+        "2025-11-02T01:00:00Z",
+        "2025-11-09T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-19T00:59:00Z",
+        "2025-10-26T00:59:00Z",
+        "2025-11-02T01:59:00Z",
+        "2025-11-09T01:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-19T01:00:00Z",
+        "2025-10-26T02:00:00Z",
+        "2025-11-02T02:00:00Z",
+        "2025-11-09T02:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 4,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-19T07:00:00Z",
+        "2025-10-26T08:00:00Z",
+        "2025-11-02T08:00:00Z",
+        "2025-11-09T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-15T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T00:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-26T01:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "athensAutumn",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T06:59:00Z",
+        "2025-03-09T06:59:00Z",
+        "2025-03-16T05:59:00Z",
+        "2025-03-23T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T07:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:00:00Z",
+        "2025-03-23T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T08:00:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T07:00:00Z",
+        "2025-03-23T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T15:00:00Z",
+        "2025-03-09T14:00:00Z",
+        "2025-03-16T14:00:00Z",
+        "2025-03-23T14:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkSpring",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T04:59:00Z",
+        "2025-11-02T04:59:00Z",
+        "2025-11-09T05:59:00Z",
+        "2025-11-16T05:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T05:00:00Z",
+        "2025-11-02T05:00:00Z",
+        "2025-11-09T06:00:00Z",
+        "2025-11-16T06:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T05:30:00Z",
+        "2025-11-02T05:30:00Z",
+        "2025-11-09T06:30:00Z",
+        "2025-11-16T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T05:59:00Z",
+        "2025-11-02T05:59:00Z",
+        "2025-11-09T06:59:00Z",
+        "2025-11-16T06:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T06:00:00Z",
+        "2025-11-02T07:00:00Z",
+        "2025-11-09T07:00:00Z",
+        "2025-11-16T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T14:00:00Z",
+        "2025-11-02T15:00:00Z",
+        "2025-11-09T15:00:00Z",
+        "2025-11-16T15:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T15:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-11-09T06:30:00Z",
+        "2025-11-16T06:30:00Z",
+        "2025-11-23T06:30:00Z",
+        "2025-11-30T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-11-02T05:30:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-11-09T06:30:00Z",
+        "2025-11-16T06:30:00Z",
+        "2025-11-23T06:30:00Z",
+        "2025-11-30T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-11-02T06:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "newYorkAutumn",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T05:00:00Z",
+        "2025-03-09T05:00:00Z",
+        "2025-03-16T04:00:00Z",
+        "2025-03-23T04:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T17:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "havana",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Havana"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T04:00:00Z",
+        "2025-11-02T04:00:00Z",
+        "2025-11-09T05:00:00Z",
+        "2025-11-16T05:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T17:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "havana",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Havana"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-02T05:30:00Z",
+        "2025-03-09T05:00:00Z",
+        "2025-03-16T04:30:00Z",
+        "2025-03-23T04:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-01T17:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "havana",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Havana"
+      }
+    },
+    {
+      "dates" : [
+        "2025-10-26T04:30:00Z",
+        "2025-11-02T04:30:00Z",
+        "2025-11-09T05:30:00Z",
+        "2025-11-16T05:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-10-25T17:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "havana",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Havana"
+      }
+    },
+    {
+      "dates" : [
+        "2025-08-31T04:00:00Z",
+        "2025-09-07T04:00:00Z",
+        "2025-09-14T03:00:00Z",
+        "2025-09-21T03:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-08-30T16:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "santiago",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Santiago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-08-31T04:15:00Z",
+        "2025-09-07T04:00:00Z",
+        "2025-09-14T03:15:00Z",
+        "2025-09-21T03:15:00Z"
+      ],
+      "run" : {
+        "after" : "2025-08-30T16:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "santiago",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 15,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Santiago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-30T02:30:00Z",
+        "2025-04-06T02:30:00Z",
+        "2025-04-13T03:30:00Z",
+        "2025-04-20T03:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-29T16:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "santiago",
+        "reminder" : {
+          "hour" : 23,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "America/Santiago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-30T03:00:00Z",
+        "2025-04-06T04:00:00Z",
+        "2025-04-13T04:00:00Z",
+        "2025-04-20T04:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-29T16:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "santiago",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Santiago"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-29T14:45:00Z",
+        "2025-04-05T14:45:00Z",
+        "2025-04-12T15:15:00Z",
+        "2025-04-19T15:15:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-29T00:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "lordHowe",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 45,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Australia/Lord_Howe"
+      }
+    },
+    {
+      "dates" : [
+        "2025-09-27T15:30:00Z",
+        "2025-10-04T15:30:00Z",
+        "2025-10-11T15:00:00Z",
+        "2025-10-18T15:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-09-27T00:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "lordHowe",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Australia/Lord_Howe"
+      }
+    },
+    {
+      "dates" : [
+        "2025-09-27T15:45:00Z",
+        "2025-10-04T15:30:00Z",
+        "2025-10-11T15:15:00Z",
+        "2025-10-18T15:15:00Z"
+      ],
+      "run" : {
+        "after" : "2025-09-27T00:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "lordHowe",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 15,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Australia/Lord_Howe"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-15T00:00:00Z",
+        "2025-06-22T00:00:00Z",
+        "2025-06-29T00:00:00Z",
+        "2025-07-06T00:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-15T10:00:00Z",
+        "2025-06-22T10:00:00Z",
+        "2025-06-29T10:00:00Z",
+        "2025-07-06T10:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T23:59:00Z",
+        "2025-06-21T23:59:00Z",
+        "2025-06-28T23:59:00Z",
+        "2025-07-05T23:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 23,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T15:00:00Z",
+        "2025-06-21T15:00:00Z",
+        "2025-06-28T15:00:00Z",
+        "2025-07-05T15:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Asia/Tokyo"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-15T01:00:00Z",
+        "2025-06-22T01:00:00Z",
+        "2025-06-29T01:00:00Z",
+        "2025-07-06T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Asia/Tokyo"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T14:59:00Z",
+        "2025-06-21T14:59:00Z",
+        "2025-06-28T14:59:00Z",
+        "2025-07-05T14:59:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "controls",
+        "reminder" : {
+          "hour" : 23,
+          "isEnabled" : true,
+          "minute" : 59,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Asia/Tokyo"
+      }
+    },
+    {
+      "dates" : [
+        "2025-01-05T01:30:00Z",
+        "2025-01-12T01:30:00Z",
+        "2025-01-19T01:30:00Z",
+        "2025-01-26T01:30:00Z",
+        "2025-02-02T01:30:00Z",
+        "2025-02-09T01:30:00Z",
+        "2025-02-16T01:30:00Z",
+        "2025-02-23T01:30:00Z",
+        "2025-03-02T01:30:00Z",
+        "2025-03-09T01:30:00Z",
+        "2025-03-16T01:30:00Z",
+        "2025-03-23T01:30:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:30:00Z",
+        "2025-04-13T00:30:00Z",
+        "2025-04-20T00:30:00Z",
+        "2025-04-27T00:30:00Z",
+        "2025-05-04T00:30:00Z",
+        "2025-05-11T00:30:00Z",
+        "2025-05-18T00:30:00Z",
+        "2025-05-25T00:30:00Z",
+        "2025-06-01T00:30:00Z",
+        "2025-06-08T00:30:00Z",
+        "2025-06-15T00:30:00Z",
+        "2025-06-22T00:30:00Z",
+        "2025-06-29T00:30:00Z",
+        "2025-07-06T00:30:00Z",
+        "2025-07-13T00:30:00Z",
+        "2025-07-20T00:30:00Z",
+        "2025-07-27T00:30:00Z",
+        "2025-08-03T00:30:00Z",
+        "2025-08-10T00:30:00Z",
+        "2025-08-17T00:30:00Z",
+        "2025-08-24T00:30:00Z",
+        "2025-08-31T00:30:00Z",
+        "2025-09-07T00:30:00Z",
+        "2025-09-14T00:30:00Z",
+        "2025-09-21T00:30:00Z",
+        "2025-09-28T00:30:00Z",
+        "2025-10-05T00:30:00Z",
+        "2025-10-12T00:30:00Z",
+        "2025-10-19T00:30:00Z",
+        "2025-10-26T00:30:00Z",
+        "2025-11-02T01:30:00Z",
+        "2025-11-09T01:30:00Z",
+        "2025-11-16T01:30:00Z",
+        "2025-11-23T01:30:00Z",
+        "2025-11-30T01:30:00Z",
+        "2025-12-07T01:30:00Z",
+        "2025-12-14T01:30:00Z",
+        "2025-12-21T01:30:00Z",
+        "2025-12-28T01:30:00Z",
+        "2026-01-04T01:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-01-01T00:00:00Z",
+        "count" : 53,
+        "firstWeekday" : 2,
+        "name" : "years",
+        "reminder" : {
+          "hour" : 3,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-01-05T07:30:00Z",
+        "2025-01-12T07:30:00Z",
+        "2025-01-19T07:30:00Z",
+        "2025-01-26T07:30:00Z",
+        "2025-02-02T07:30:00Z",
+        "2025-02-09T07:30:00Z",
+        "2025-02-16T07:30:00Z",
+        "2025-02-23T07:30:00Z",
+        "2025-03-02T07:30:00Z",
+        "2025-03-09T07:00:00Z",
+        "2025-03-16T06:30:00Z",
+        "2025-03-23T06:30:00Z",
+        "2025-03-30T06:30:00Z",
+        "2025-04-06T06:30:00Z",
+        "2025-04-13T06:30:00Z",
+        "2025-04-20T06:30:00Z",
+        "2025-04-27T06:30:00Z",
+        "2025-05-04T06:30:00Z",
+        "2025-05-11T06:30:00Z",
+        "2025-05-18T06:30:00Z",
+        "2025-05-25T06:30:00Z",
+        "2025-06-01T06:30:00Z",
+        "2025-06-08T06:30:00Z",
+        "2025-06-15T06:30:00Z",
+        "2025-06-22T06:30:00Z",
+        "2025-06-29T06:30:00Z",
+        "2025-07-06T06:30:00Z",
+        "2025-07-13T06:30:00Z",
+        "2025-07-20T06:30:00Z",
+        "2025-07-27T06:30:00Z",
+        "2025-08-03T06:30:00Z",
+        "2025-08-10T06:30:00Z",
+        "2025-08-17T06:30:00Z",
+        "2025-08-24T06:30:00Z",
+        "2025-08-31T06:30:00Z",
+        "2025-09-07T06:30:00Z",
+        "2025-09-14T06:30:00Z",
+        "2025-09-21T06:30:00Z",
+        "2025-09-28T06:30:00Z",
+        "2025-10-05T06:30:00Z",
+        "2025-10-12T06:30:00Z",
+        "2025-10-19T06:30:00Z",
+        "2025-10-26T06:30:00Z",
+        "2025-11-02T07:30:00Z",
+        "2025-11-09T07:30:00Z",
+        "2025-11-16T07:30:00Z",
+        "2025-11-23T07:30:00Z",
+        "2025-11-30T07:30:00Z",
+        "2025-12-07T07:30:00Z",
+        "2025-12-14T07:30:00Z",
+        "2025-12-21T07:30:00Z",
+        "2025-12-28T07:30:00Z",
+        "2026-01-04T07:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-01-01T00:00:00Z",
+        "count" : 53,
+        "firstWeekday" : 2,
+        "name" : "years",
+        "reminder" : {
+          "hour" : 2,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+        "2025-01-05T06:30:00Z",
+        "2025-01-12T06:30:00Z",
+        "2025-01-19T06:30:00Z",
+        "2025-01-26T06:30:00Z",
+        "2025-02-02T06:30:00Z",
+        "2025-02-09T06:30:00Z",
+        "2025-02-16T06:30:00Z",
+        "2025-02-23T06:30:00Z",
+        "2025-03-02T06:30:00Z",
+        "2025-03-09T06:30:00Z",
+        "2025-03-16T05:30:00Z",
+        "2025-03-23T05:30:00Z",
+        "2025-03-30T05:30:00Z",
+        "2025-04-06T05:30:00Z",
+        "2025-04-13T05:30:00Z",
+        "2025-04-20T05:30:00Z",
+        "2025-04-27T05:30:00Z",
+        "2025-05-04T05:30:00Z",
+        "2025-05-11T05:30:00Z",
+        "2025-05-18T05:30:00Z",
+        "2025-05-25T05:30:00Z",
+        "2025-06-01T05:30:00Z",
+        "2025-06-08T05:30:00Z",
+        "2025-06-15T05:30:00Z",
+        "2025-06-22T05:30:00Z",
+        "2025-06-29T05:30:00Z",
+        "2025-07-06T05:30:00Z",
+        "2025-07-13T05:30:00Z",
+        "2025-07-20T05:30:00Z",
+        "2025-07-27T05:30:00Z",
+        "2025-08-03T05:30:00Z",
+        "2025-08-10T05:30:00Z",
+        "2025-08-17T05:30:00Z",
+        "2025-08-24T05:30:00Z",
+        "2025-08-31T05:30:00Z",
+        "2025-09-07T05:30:00Z",
+        "2025-09-14T05:30:00Z",
+        "2025-09-21T05:30:00Z",
+        "2025-09-28T05:30:00Z",
+        "2025-10-05T05:30:00Z",
+        "2025-10-12T05:30:00Z",
+        "2025-10-19T05:30:00Z",
+        "2025-10-26T05:30:00Z",
+        "2025-11-02T05:30:00Z",
+        "2025-11-09T06:30:00Z",
+        "2025-11-16T06:30:00Z",
+        "2025-11-23T06:30:00Z",
+        "2025-11-30T06:30:00Z",
+        "2025-12-07T06:30:00Z",
+        "2025-12-14T06:30:00Z",
+        "2025-12-21T06:30:00Z",
+        "2025-12-28T06:30:00Z",
+        "2026-01-04T06:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-01-01T00:00:00Z",
+        "count" : 53,
+        "firstWeekday" : 2,
+        "name" : "years",
+        "reminder" : {
+          "hour" : 1,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/New_York"
+      }
+    },
+    {
+      "dates" : [
+
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 0,
+        "firstWeekday" : 2,
+        "name" : "counts",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 1,
+        "firstWeekday" : 2,
+        "name" : "counts",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : -1,
+        "firstWeekday" : 2,
+        "name" : "counts",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z",
+        "2025-07-12T07:00:00Z",
+        "2025-07-19T07:00:00Z",
+        "2025-07-26T07:00:00Z",
+        "2025-08-02T07:00:00Z",
+        "2025-08-09T07:00:00Z",
+        "2025-08-16T07:00:00Z",
+        "2025-08-23T07:00:00Z",
+        "2025-08-30T07:00:00Z",
+        "2025-09-06T07:00:00Z",
+        "2025-09-13T07:00:00Z",
+        "2025-09-20T07:00:00Z",
+        "2025-09-27T07:00:00Z",
+        "2025-10-04T07:00:00Z",
+        "2025-10-11T07:00:00Z",
+        "2025-10-18T07:00:00Z",
+        "2025-10-25T07:00:00Z",
+        "2025-11-01T08:00:00Z",
+        "2025-11-08T08:00:00Z",
+        "2025-11-15T08:00:00Z",
+        "2025-11-22T08:00:00Z",
+        "2025-11-29T08:00:00Z",
+        "2025-12-06T08:00:00Z",
+        "2025-12-13T08:00:00Z",
+        "2025-12-20T08:00:00Z",
+        "2025-12-27T08:00:00Z",
+        "2026-01-03T08:00:00Z",
+        "2026-01-10T08:00:00Z",
+        "2026-01-17T08:00:00Z",
+        "2026-01-24T08:00:00Z",
+        "2026-01-31T08:00:00Z",
+        "2026-02-07T08:00:00Z",
+        "2026-02-14T08:00:00Z",
+        "2026-02-21T08:00:00Z",
+        "2026-02-28T08:00:00Z",
+        "2026-03-07T08:00:00Z",
+        "2026-03-14T08:00:00Z",
+        "2026-03-21T08:00:00Z",
+        "2026-03-28T08:00:00Z",
+        "2026-04-04T07:00:00Z",
+        "2026-04-11T07:00:00Z",
+        "2026-04-18T07:00:00Z",
+        "2026-04-25T07:00:00Z",
+        "2026-05-02T07:00:00Z",
+        "2026-05-09T07:00:00Z",
+        "2026-05-16T07:00:00Z",
+        "2026-05-23T07:00:00Z",
+        "2026-05-30T07:00:00Z",
+        "2026-06-06T07:00:00Z",
+        "2026-06-13T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 53,
+        "firstWeekday" : 2,
+        "name" : "counts",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2025-06-14T07:00:00Z",
+        "2025-06-21T07:00:00Z",
+        "2025-06-28T07:00:00Z",
+        "2025-07-05T07:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-06-11T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "disabled",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : false,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    },
+    {
+      "dates" : [
+        "2026-11-21T10:00:00Z"
+      ],
+      "run" : {
+        "after" : "2026-11-18T12:00:00Z",
+        "count" : 1,
+        "firstWeekday" : 2,
+        "name" : "unitTests",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2026-11-28T10:00:00Z"
+      ],
+      "run" : {
+        "after" : "2026-11-21T10:00:00Z",
+        "count" : 1,
+        "firstWeekday" : 2,
+        "name" : "unitTests",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2026-11-22T18:30:00Z"
+      ],
+      "run" : {
+        "after" : "2026-11-22T09:00:00Z",
+        "count" : 1,
+        "firstWeekday" : 2,
+        "name" : "unitTests",
+        "reminder" : {
+          "hour" : 18,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "UTC"
+      }
+    },
+    {
+      "dates" : [
+        "2026-10-17T07:00:00Z",
+        "2026-10-24T07:00:00Z",
+        "2026-10-31T08:00:00Z",
+        "2026-11-07T08:00:00Z"
+      ],
+      "run" : {
+        "after" : "2026-10-14T09:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "unitTests",
+        "reminder" : {
+          "hour" : 10,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "Europe/Athens"
+      }
+    }
+  ],
+  "default" : [
+    {
+      "hour" : 10,
+      "isEnabled" : false,
+      "minute" : 0,
+      "wasOffered" : false,
+      "weekday" : 7
+    }
+  ],
+  "reminders" : [
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : -2147483648
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : -1
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 0
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 1
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 4
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 4
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 4
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 8
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 2147483647
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      }
+    },
+    {
+      "input" : {
+        "hour" : -1,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 0,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 0,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 0,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 0,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 0,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 12,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 12,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 12,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 23,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 23,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 23,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 24,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 23,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 23,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : -1,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 30,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 30,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 30,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 59,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 59,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 59,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 60,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "made" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 59,
+        "wasOffered" : false,
+        "weekday" : 3
+      },
+      "set" : {
+        "hour" : 10,
+        "isEnabled" : false,
+        "minute" : 59,
+        "wasOffered" : false,
+        "weekday" : 3
+      }
+    },
+    {
+      "input" : {
+        "hour" : 25,
+        "isEnabled" : true,
+        "minute" : -3,
+        "wasOffered" : false,
+        "weekday" : 9
+      },
+      "made" : {
+        "hour" : 23,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      },
+      "set" : {
+        "hour" : 23,
+        "isEnabled" : false,
+        "minute" : 0,
+        "wasOffered" : false,
+        "weekday" : 7
+      }
+    },
+    {
+      "input" : {
+        "hour" : 8,
+        "isEnabled" : false,
+        "minute" : 15,
+        "wasOffered" : true,
+        "weekday" : 2
+      },
+      "made" : {
+        "hour" : 8,
+        "isEnabled" : false,
+        "minute" : 15,
+        "wasOffered" : true,
+        "weekday" : 2
+      },
+      "set" : {
+        "hour" : 8,
+        "isEnabled" : false,
+        "minute" : 15,
+        "wasOffered" : false,
+        "weekday" : 2
+      }
+    },
+    {
+      "input" : {
+        "hour" : 8,
+        "isEnabled" : true,
+        "minute" : 15,
+        "wasOffered" : false,
+        "weekday" : 2
+      },
+      "made" : {
+        "hour" : 8,
+        "isEnabled" : true,
+        "minute" : 15,
+        "wasOffered" : false,
+        "weekday" : 2
+      },
+      "set" : {
+        "hour" : 8,
+        "isEnabled" : false,
+        "minute" : 15,
+        "wasOffered" : false,
+        "weekday" : 2
+      }
+    }
+  ]
+}

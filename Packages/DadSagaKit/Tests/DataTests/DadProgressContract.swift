@@ -1,4 +1,5 @@
 import ContractCatalogSupport
+import ContractDomainSupport
 import ContractTestSupport
 import Domain
 import Foundation
@@ -99,7 +100,7 @@ struct DadProgressContract: Codable, Equatable {
                         return WorldCase(worldID: world.id, questsDone: done.questsDone, bossesDone: done.bossesDone)
                     },
                     journals: try kinds.map { kind in
-                        let (name, contentID) = SagaCases.kind(kind)
+                        let (name, contentID) = EventCase.names(of: kind)
                         return JournalCase(
                             kind: name, contentID: contentID,
                             journal: try progress.lastJournal(for: kind, childID: child).map(journal)
