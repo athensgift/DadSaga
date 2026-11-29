@@ -118,8 +118,9 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   decision.
 
 ## Verification status
-- **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and the two Kotlin-only tests.
-  The cancellation test fails when the write runs outside `NonCancellable` (checked by taking it out).
+- **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and three Kotlin-only tests (the
+  trim, and a cancelled quest and boss save). The quest's cancellation test fails when the write runs outside
+  `NonCancellable` (checked by taking it out).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
