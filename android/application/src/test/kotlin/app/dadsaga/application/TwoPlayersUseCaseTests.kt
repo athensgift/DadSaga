@@ -21,8 +21,8 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's to 2.1c's use cases): two parents in one
- * family, what is the dad's own and what is the family's (ADR-0065 §3).
+ * The Swift core's `TwoPlayersUseCaseTests`: two parents in one family, what is the dad's own and what is the family's
+ * (ADR-0065 §3).
  */
 class TwoPlayersUseCaseTests {
     private val text = Stub.text
@@ -131,5 +131,40 @@ class TwoPlayersUseCaseTests {
 
             assertEquals(listOf(theirs), progress.fetchEvents())
             assertEquals(0, standing.writes)
+        }
+
+    @Test
+    fun `given the partner's quest and moment, when the dad edits either, then it is refused and nothing is kept`() =
+        runTest {
+            val quest = partners(ProgressEvent.Kind.Quest("q1"))
+            val moment = partners(ProgressEvent.Kind.First(first.id))
+            progress.add(quest)
+            progress.add(moment)
+            val journal = DefaultUpdateJournalUseCase(dad, progress, photos)
+            val moments = DefaultUpdateMomentUseCase(content, dad, progress, photos)
+
+            val journalRefusal =
+                assertThrows<ProgressException> {
+                    journal.execute(quest.id, "μαζί", listOf(EntryPhoto.Added(bytes(3))))
+                }
+            val momentRefusal =
+                assertThrows<ProgressException> { moments.execute(moment.id, today, "x", emptyList(), today) }
+
+            assertEquals(ProgressError.NotYourEntry, journalRefusal.error)
+            assertEquals(ProgressError.NotYourEntry, momentRefusal.error)
+            assertEquals(listOf(quest, moment), progress.fetchEvents())
+            assertTrue(photos.stored.isEmpty())
+        }
+
+    @Test
+    fun `given the dad's own quest beside the partner's, when he edits its note, then it saves`() =
+        runTest {
+            val mine = event(ProgressEvent.Kind.Quest("q1"), child.id, today)
+            progress.add(partners(ProgressEvent.Kind.Quest("q1")))
+            progress.add(mine)
+
+            DefaultUpdateJournalUseCase(dad, progress, photos).execute(mine.id, "δικό μου", emptyList())
+
+            assertEquals("δικό μου", progress.fetchEvents().first { it.id == mine.id }.note)
         }
 }

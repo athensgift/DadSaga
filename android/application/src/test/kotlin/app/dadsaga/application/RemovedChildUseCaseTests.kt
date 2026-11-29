@@ -199,14 +199,4 @@ class RemovedChildUseCaseTests {
             return base.deleteForGood(childID)
         }
     }
-
-    /** Suspends before deleting each file through [base], as a store on disk does. */
-    private class YieldingPhotos(
-        private val base: PhotoStore,
-    ) : PhotoStore by base {
-        override suspend fun delete(id: String) {
-            yield()
-            base.delete(id)
-        }
-    }
 }

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.assertThrows
 import java.time.Instant
 import java.util.UUID
 
-/** The Swift core's `ProgressUseCaseTests` (only the tests of 2.1a's use cases). */
+/** The Swift core's `ProgressUseCaseTests`. */
 class ProgressUseCaseTests {
     private val today = Instant.ofEpochSecond(1_000_000)
     private val content = StubContentRepository(Stub.catalog)
@@ -46,6 +46,21 @@ class ProgressUseCaseTests {
             assertEquals(1, photos.stored.size)
             assertEquals("first bath!", change.after.lastJournal(ProgressEvent.Kind.Quest("q1"), child)?.note)
             assertNull(change.after.lastJournal(ProgressEvent.Kind.Quest("q1"), UUID.randomUUID()))
+        }
+
+    @Test
+    fun `given a quest with a photo, when updating its journal, then the note changes and the old photo is removed`() =
+        runTest {
+            quest().execute("q1", child, today, JournalInput(note = "a", photos = listOf(bytes(1))))
+            val event = repository.fetchEvents().first()
+
+            DefaultUpdateJournalUseCase(TheDad(), repository, photos).execute(event.id, "b", emptyList())
+
+            val updated = repository.fetchEvents().first()
+            assertEquals("b", updated.note)
+            assertEquals(emptyList<String>(), updated.photoIDs)
+            assertEquals(event.date, updated.date)
+            assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
         }
 
     /**

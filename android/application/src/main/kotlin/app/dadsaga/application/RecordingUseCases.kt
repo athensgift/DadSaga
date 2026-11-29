@@ -98,6 +98,8 @@ sealed interface MomentError {
 
     /** A child who isn't in the family: there is no birth day to date the first from. */
     data object UnknownChild : MomentError
+
+    data object UnknownMoment : MomentError
 }
 
 /** What a use case throws for a [MomentError]: the error as a value that compares. */
