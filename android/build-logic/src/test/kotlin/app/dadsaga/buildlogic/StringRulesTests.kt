@@ -35,8 +35,26 @@ class StringRulesTests {
     }
 
     @Test
+    fun `given an Apple word as a plural, an OS or with a non-breaking space, when checked, then it is found`() {
+        assertEquals("iPhone", StringRules.appleWord(single("between two iPhones")))
+        assertEquals("iPad", StringRules.appleWord(single("on iPadOS")))
+        assertEquals("AirDrop", StringRules.appleWord(single("AirDrops")))
+        assertEquals("App Store", StringRules.appleWord(single("the App\u00A0Store")))
+        assertEquals("Face ID", StringRules.appleWord(single("with Face ID")))
+    }
+
+    @Test
     fun `given words that only contain an Apple word, when checked, then nothing is found`() {
-        listOf("Filesystem", "Mailbox", "applesauce", "Pineapple", "iPhones2", "files").forEach {
+        listOf(
+            "Filesystem",
+            "Mailbox",
+            "applesauce",
+            "Pineapple",
+            "iPhoneography",
+            "files",
+            "Macro",
+            "AppStore",
+        ).forEach {
             assertNull(StringRules.appleWord(single(it)), it)
         }
     }
@@ -58,12 +76,14 @@ class StringRulesTests {
                 mapOf(
                     "app/src/main/res/values/strings.xml" to "<resources><string name=\"a\">A</string></resources>",
                     "widget/src/main/res/values-el/plurals.xml" to "<resources>\n<plurals name=\"b\">",
+                    "data/src/main/res/values/ids.xml" to "<resources><item name=\"c\" type=\"string\">C</item>",
+                    "data/src/main/res/values/types.xml" to "<resources><item name=\"d\" type=\"id\"/></resources>",
                     "designsystem/src/main/res/values/colors.xml" to
                         "<resources><color name=\"c\">#fff</color></resources>",
                 ),
             )
 
-        assertEquals(2, violations.size)
-        assertEquals(listOf("app/", "widget/"), violations.map { it.substringBefore("src") })
+        assertEquals(3, violations.size)
+        assertEquals(listOf("app/", "data/", "widget/"), violations.map { it.substringBefore("src") })
     }
 }

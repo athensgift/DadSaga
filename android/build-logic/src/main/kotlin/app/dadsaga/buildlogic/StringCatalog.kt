@@ -105,7 +105,12 @@ object StringCatalogReader {
             catalog = catalog,
             entries = results.mapNotNull { it.first },
             skipped = skipped.map { it as String }.toSet(),
-            violations = header + results.flatMap { it.second },
+            violations =
+                header + results.flatMap { it.second } +
+                    stateViolations(
+                        catalog,
+                        strings.filterKeys { it !in skipped },
+                    ),
         )
     }
 
@@ -114,7 +119,33 @@ object StringCatalogReader {
             JsonSlurper().parseText(json) as? Map<*, *>
         } catch (_: JsonException) {
             null
+        } catch (_: IllegalArgumentException) {
+            null
         }
+
+    /**
+     * Android's catalog: every text `translated`, as iOS's `CatalogTests` asks of the shared ones, which it reads and
+     * this reader doesn't check again.
+     */
+    private fun stateViolations(
+        catalog: StringCatalogId,
+        strings: Map<*, *>,
+    ): List<String> =
+        if (catalog.shared) {
+            emptyList()
+        } else {
+            strings.flatMap { (key, value) ->
+                states(value).filter { it != "translated" }.distinct().map {
+                    "${catalog.path}, \"$key\": a text is $it, not translated."
+                }
+            }
+        }
+
+    private fun states(value: Any?): List<String?> {
+        val map = value as? Map<*, *> ?: return emptyList()
+        val own = (map["stringUnit"] as? Map<*, *>)?.let { listOf(it["state"] as? String) }.orEmpty()
+        return own + map.filterKeys { it != "stringUnit" }.values.flatMap(::states)
+    }
 
     private fun entry(
         catalog: StringCatalogId,

@@ -37,6 +37,8 @@ object StringNames {
                 JsonSlurper().parseText(json) as? List<*>
             } catch (_: JsonException) {
                 null
+            } catch (_: IllegalArgumentException) {
+                null
             } ?: return emptyList<StringName>() to listOf("$PATH must be a JSON list.")
         val parsed = list.mapIndexed { index, value -> entry(index, value) }
         return parsed.mapNotNull { it.first } to parsed.mapNotNull { it.second }

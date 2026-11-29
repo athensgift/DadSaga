@@ -119,25 +119,23 @@ object FormatSpecifiers {
 }
 
 /**
- * Android's escaping, then XML's (ADR-0085 §5): Android unescapes a value after it parses the XML, and collapses
- * whitespace, so every space that would collapse is written as ` `.
+ * Android's escaping, then XML's (ADR-0085 §5). Android unescapes a value after it parses the XML, and collapses and
+ * trims runs of U+0020, escaped as `\u0020` or not: a value whose spaces lead, trail or touch is written inside `"…"`,
+ * where aapt2 keeps them. Any other whitespace is written as `\uXXXX`, which aapt2 keeps.
  */
 object AndroidStringEscaping {
     private const val SPACE = ' '
+    private val escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\'' to "\\'", '\n' to "\\n", '\t' to "\\t")
 
     fun escaped(text: String): Result<String> =
         runCatching {
             val out = StringBuilder()
-            text.forEachIndexed { index, character ->
-                out.append(androidEscape(text, index, character))
-            }
-            xmlEscape(out.toString())
+            text.forEachIndexed { index, character -> out.append(androidEscape(index, character)) }
+            val kept = if (spacesCollapse(text)) "\"$out\"" else out.toString()
+            xmlEscape(kept)
         }
 
-    private val escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\'' to "\\'", '\n' to "\\n", '\t' to "\\t")
-
     private fun androidEscape(
-        text: String,
         index: Int,
         character: Char,
     ): String =
@@ -147,15 +145,15 @@ object AndroidStringEscaping {
             }
 
             character == SPACE -> {
-                if (collapses(text, index)) unicode(character) else " "
-            }
-
-            Character.isWhitespace(character) || Character.isSpaceChar(character) -> {
-                unicode(character)
+                " "
             }
 
             Character.isISOControl(character) -> {
                 throw IllegalArgumentException("a control character, ${unicode(character)}, can't be written")
+            }
+
+            Character.isWhitespace(character) || Character.isSpaceChar(character) -> {
+                unicode(character)
             }
 
             else -> {
@@ -163,15 +161,9 @@ object AndroidStringEscaping {
             }
         }
 
-    /** A space that leads, trails or touches another would collapse. */
-    private fun collapses(
-        text: String,
-        index: Int,
-    ): Boolean =
-        index == 0 ||
-            index == text.lastIndex ||
-            text[index - 1] == SPACE ||
-            text[index + 1] == SPACE
+    /** Spaces that lead, trail or touch would collapse outside quotes. */
+    private fun spacesCollapse(text: String): Boolean =
+        text.startsWith(SPACE) || text.endsWith(SPACE) || "$SPACE$SPACE" in text
 
     private fun unicode(character: Char) = "\\u%04X".format(character.code)
 

@@ -11,19 +11,21 @@
 
 ## `names.json`
 The only place names come from: a list of `{"name", "catalog", "key"}`, sorted by name, one per key. A name is
-`[a-z][a-z0-9_]*` and not a keyword. The generator never makes one up.
+`[a-z][a-z0-9_]*`, at most 80 characters, and not a Java or Kotlin keyword or literal. The generator never makes one up.
 
 | Change | What the pull request does |
 |---|---|
 | A new key | adds its entry; the build fails with the entry to add, and writes every suggestion to `android/localization/build/tmp/generateStrings/names-suggested.json`. Read the suggestion and shorten it if you like: the name is then fixed |
 | A key's English changes | edits that entry's `key`; the **name stays** |
 | Only the Greek, or the English value of a key that stays | nothing here |
-| A key removed | deletes its entry; Kotlin that used it stops compiling |
+| A key removed | deletes its entry, and moves any Kotlin that used it in the same pull request |
+| A key comes to name an Apple product | deletes its entry; Kotlin that used it gets its own sentence in `Android.xcstrings` in the same pull request |
 | A name renamed | only with every caller, in one pull request |
 
 ## The Apple words
-A string of the `localization` or `widget` catalog whose key or any el or en form says `iPhone`, `iPad`, `iOS`,
-`App Store`, `AirDrop`, `Files`, `iCloud`, `Mail` or `Apple` (case-sensitive, as a whole word) isn't generated, so
+A string of the `localization` or `widget` catalog whose key or any el or en form says `iPhone`, `iPad`, `iOS`, `Mac`,
+`App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`, `Face ID`, `Siri`, `Safari` or `TestFlight` (case-sensitive,
+as a whole word) isn't generated, so
 Kotlin can't use it and `names.json` may not name it. Android writes its own sentence in `Android.xcstrings`.
 
 ## `Android.xcstrings`

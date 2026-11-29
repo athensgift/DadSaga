@@ -148,5 +148,25 @@ class StringCatalogReaderTests {
         assertTrue(violation(catalog("", sourceLanguage = "el")).contains("source language"))
         assertTrue(violation(catalog("", version = "1.1")).contains("1.1"))
         assertTrue(violation("not json").contains("not JSON"))
+        assertTrue(violation("").contains("not JSON"))
+    }
+
+    @Test
+    fun `given Android's catalog with a text not translated, when read, then it is reported, and a shared one isn't`() {
+        val json =
+            catalog(
+                """"Save": {"localizations": {"el": {"stringUnit": {"state": "new", "value": "Α"}}, "en": ${unit(
+                    "Save",
+                )}}}""",
+            )
+
+        assertTrue(
+            StringCatalogReader
+                .read(StringCatalogId.ANDROID, json)
+                .violations
+                .single()
+                .contains("new"),
+        )
+        assertEquals(emptyList<String>(), StringCatalogReader.read(StringCatalogId.LOCALIZATION, json).violations)
     }
 }

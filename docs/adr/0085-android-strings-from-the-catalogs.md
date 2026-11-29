@@ -3,13 +3,13 @@
 **Status:** Proposed (2026-11-29). The architect drafted it for Android PR 1.5a (`android-plan.md` §5, Phase 1); the
 plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this repository. It changes:
 - **ADR-0084:**
-  - §2: a `:localization` module joins the presenters' ring, the twin of iOS's `Localization` target. `:presentation`,
+  - §2: a `:localization` module joins the modules of §2, for the presenters, the twin of iOS's `Localization` target. `:presentation`,
     `:widget` and `:app` depend on it.
   - §3, the "UI strings" row:
     - Android reads two catalogs, not three: `App/Resources/InfoPlist.xcstrings` isn't read.
     - The XML is generated in the build, not committed.
     - "Can't be used from Android" means not generated.
-    - Its words gain `iPad`, `Mail` and `Apple`.
+    - Its words gain `iPad`, `Mac`, `Mail`, `Apple`, `Face ID`, `Siri`, `Safari` and `TestFlight`.
 - **ADR-0027** (§3, Consequences): a new key, or a key whose English changes, also gives or moves its Android name in
   `android/strings/names.json` in the same pull request, unless it names an Apple product. A change to the Greek, or to
   an English value whose key stays, needs nothing on Android.
@@ -35,9 +35,9 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
     - the camera and photo-library prompts;
     - the copy's file-type name;
     - the privacy page's URL.
-- **What Android uses of InfoPlist:** nothing, as ADR-0084 §4 and §7 already decide.
-  - Photos are taken through our own `FileProvider`, with no camera permission. A film is saved through `MediaStore`,
-    which needs no permission on API 29 and later.
+- **What Android uses of InfoPlist:** nothing.
+  - Photos are taken through our own `FileProvider`, with no camera permission (ADR-0084 §4), so there is no camera
+    prompt. How a film is saved is the film PR's to decide; whatever it shows the dad is Android's own text.
   - Android's copy is a format of its own.
   - The privacy pages have a section per app (ADR-0083 §7), so Android's link may carry its own anchor.
 - **Android's resources** (developer.android.com, read 2026-11-29):
@@ -85,7 +85,7 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
 ### 3. Names
 - **`android/strings/names.json` is the only source of names.** It is a JSON list of `{"name", "catalog", "key"}`,
   sorted by name, one per (catalog, key), each name unique.
-  - A name is `[a-z][a-z0-9_]*`, and not a Java keyword.
+  - A name is `[a-z][a-z0-9_]*`, at most 80 characters, and not a Java or Kotlin keyword or literal.
   - The generator never makes one up. A key without a name fails with a suggested entry, and every suggestion is
     written to a file beside the task's output.
 - **Every generated entry has exactly one name, and every name points at one.** A name for a missing, skipped or
@@ -96,8 +96,11 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
   another meaning is the reviewer's to catch.
 
 ### 4. A shared string that names an Apple product isn't generated
-- **The words:** `iPhone`, `iPad`, `iOS`, `App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`.
-- **How they match:** case-sensitive, with no letter or digit on either side.
+- **The words:** `iPhone`, `iPad`, `iOS`, `Mac`, `App Store`, `AirDrop`, `Files`, `iCloud`, `Mail`, `Apple`,
+  `Face ID`, `Siri`, `Safari`, `TestFlight`. The last five and `Mac` match nothing today; they are listed before a
+  string needs them.
+- **How they match:** case-sensitive, with no letter or digit on either side; the space of a two-word name matches any
+  space, a non-breaking one included.
 - **Where:** the key and every el and en form of a `localization` or `widget` entry.
 - **What it means:** such an entry is not generated, so no Kotlin can refer to it, and `names.json` may not name it.
   Android writes its own sentence in `Android.xcstrings`.
@@ -118,10 +121,12 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
   `zero`, `few`, device variations and substitutions fail, as do a missing language, an empty value, a source
   language other than `en` and a catalog version other than `1.0`. Unknown metadata is ignored.
 - **Escaping:**
-  - Android's first: `\`, `'` and `"`, newlines and tabs, any whitespace that would collapse as `\uXXXX`, a leading
-    `@` or `?`.
+  - Android's first: `\`, `'` and `"`, newlines and tabs, a leading `@` or `?`, and any whitespace but U+0020 as
+    `\uXXXX`.
+  - aapt2 collapses and trims runs of U+0020 whether or not they are escaped (checked with aapt2 2.20 on 2026-11-29),
+    so a value whose spaces lead, trail or touch is written inside `"…"`, where they are kept.
   - Then XML's: `&`, `<`, `>`.
-  - Other control characters fail.
+  - Other control characters fail, `\r` included.
 - **The files:** sorted by name, deterministic, `tools:locale="en"` on the default, a header saying they are
   generated.
 
@@ -163,6 +168,9 @@ plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this r
   - plurals at 0, 1, 2 and 5.
 - **Android PR 2.5a:** how view states carry text, and whether the generator also writes typed Kotlin accessors. Then
   a new argument under a kept name would break the compile, which no check does today.
+  - A string with no arguments that holds `%%` is written as a bare `%` with `formatted="false"`. Whatever resolves a
+    text id with its arguments must call `getString(id)` when there are none: `getString(id, *emptyArray())` still
+    formats, and throws on that `%`. Typed accessors would decide it from the same parse.
 - **Android PR 2.9b:** the per-app language and the generated locale config.
 
 ## Verification status
@@ -178,6 +186,9 @@ read-back through Android's own `Resources` waits for 2.2b (Deferred).
 - **An iOS pull request that adds or rewords an English key** edits one line of `android/strings/names.json`, or
   `android-tests` fails with the line to add. A Greek edit, or one to an English value whose key stays, costs Android
   nothing.
+- **An iOS pull request that removes a key, or rewords one so that it names an Apple product,** deletes its entry in
+  `names.json`, and moves any Kotlin that used the name, to a sentence of `Android.xcstrings` or off the string, in
+  the same pull request. ADR-0083 §6's pending list is for rule goldens and doesn't cover strings.
 - **What the generator refuses:** a format the catalogs don't use today (a device variation, a substitution, `zero`,
   another specifier). The first string that needs one brings its conversion and its tests.
 - **No privacy change:**

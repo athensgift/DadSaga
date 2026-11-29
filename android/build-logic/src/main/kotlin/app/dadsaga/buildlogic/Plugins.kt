@@ -213,7 +213,7 @@ class RootPlugin : Plugin<Project> {
                     gradleRoot.set(layout.projectDirectory)
                     valuesFiles.from(
                         layout.projectDirectory.asFileTree.matching {
-                            include("*/src/*/res/values*/*.xml")
+                            include(StringRules.VALUES_FILES)
                             exclude("**/build/**", "**/.gradle/**")
                         },
                     )

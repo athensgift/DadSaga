@@ -7,13 +7,17 @@ import java.io.File
 
 class AndroidStringEscapingTests {
     /**
-     * How Android reads a value back, written from its string-resource page as a reference: XML first, then the
-     * backslash escapes, and every run of whitespace not escaped collapses to one space, trimmed at both ends. An
-     * unescaped quote would start a quoted run, which the escaper never writes.
+     * How Android reads a value back, as aapt2 2.20 (AGP 9.5.3) did on 2026-11-29 for a hand-written file: XML first,
+     * then the backslash escapes. Outside a value wrapped in quotes, every run of U+0020, escaped or not, and of raw
+     * whitespace collapses to one space, trimmed at both ends; an escaped tab, newline or other space is kept. Inside
+     * the quotes everything is kept. An unescaped quote anywhere else would start a quoted run, which the escaper
+     * never writes.
      */
     private fun androidRead(xml: String): String {
         require('<' !in xml && '>' !in xml) { "unescaped markup in $xml" }
-        val text = xml.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        val decoded = xml.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        val quoted = decoded.length >= 2 && decoded.startsWith('"') && decoded.endsWith('"')
+        val text = if (quoted) decoded.substring(1, decoded.length - 1) else decoded
         val out = StringBuilder()
         val escaped = mutableListOf<Boolean>()
         var index = 0
@@ -26,39 +30,45 @@ class AndroidStringEscapingTests {
                 index += 1
                 continue
             }
-            val next = text[index + 1]
-            val (value, length) =
-                when (next) {
-                    'n' -> {
-                        "\n" to 2
-                    }
-
-                    't' -> {
-                        "\t" to 2
-                    }
-
-                    'u' -> {
-                        text
-                            .substring(index + 2, index + 6)
-                            .toInt(16)
-                            .toChar()
-                            .toString() to 6
-                    }
-
-                    '\\', '\'', '"', '@', '?' -> {
-                        next.toString() to 2
-                    }
-
-                    else -> {
-                        error("an unknown escape \\$next in $xml")
-                    }
-                }
+            val (value, length) = unescaped(text, index, xml)
             out.append(value)
             escaped += true
             index += length
         }
-        return collapsed(out.toString(), escaped)
+        return if (quoted) out.toString() else collapsed(out.toString(), escaped)
     }
+
+    /** The character a backslash escape at [index] stands for, and how long the escape is. */
+    private fun unescaped(
+        text: String,
+        index: Int,
+        xml: String,
+    ): Pair<String, Int> =
+        when (val next = text[index + 1]) {
+            'n' -> {
+                "\n" to 2
+            }
+
+            't' -> {
+                "\t" to 2
+            }
+
+            'u' -> {
+                text
+                    .substring(index + 2, index + 6)
+                    .toInt(16)
+                    .toChar()
+                    .toString() to 6
+            }
+
+            '\\', '\'', '"', '@', '?' -> {
+                next.toString() to 2
+            }
+
+            else -> {
+                error("an unknown escape \\$next in $xml")
+            }
+        }
 
     private fun collapsed(
         text: String,
@@ -67,7 +77,7 @@ class AndroidStringEscapingTests {
         val out = StringBuilder()
         var pendingSpace = false
         text.forEachIndexed { index, character ->
-            if (!escaped[index] && character.isWhitespace()) {
+            if (character == ' ' || (!escaped[index] && character.isWhitespace())) {
                 pendingSpace = out.isNotEmpty()
             } else {
                 if (pendingSpace) out.append(' ')
@@ -109,14 +119,22 @@ class AndroidStringEscapingTests {
             "two  spaces",
             " leading",
             "trailing ",
-            "no break",
-            "line separator",
+            " ",
+            "  @x  ",
+            "no\u00A0break",
+            "line\u2028separator",
             "<b>bold</b>",
             "&amp; already",
             "Hero & family",
             "emoji 🦸",
-            "é",
+            "e\u0301",
         ).forEach(::roundTrips)
+    }
+
+    @Test
+    fun `given spaces that would collapse, when escaped, then the value is quoted, and otherwise it is not`() {
+        assertEquals("\"  it\\'s \\\"x\\\" @ \"", AndroidStringEscaping.escaped("  it's \"x\" @ ").getOrThrow())
+        assertEquals("a b", AndroidStringEscaping.escaped("a b").getOrThrow())
     }
 
     @Test
