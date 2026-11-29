@@ -1,3 +1,10 @@
 # Over detekt's defaults (buildUponDefaultConfig). A rule changed here says why.
 config:
   validation: true
+
+complexity:
+  # Counted without the private ones: a file's or a class's size is what others can call. The content validator is
+  # one entry point over a private function per check, as the Swift core's is, and splitting it by count would hide
+  # the order the checks run in.
+  TooManyFunctions:
+    ignorePrivate: true
