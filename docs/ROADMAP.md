@@ -209,6 +209,10 @@ the first TestFlight build.
       whatever its format, each link written and read with the URL traps), replayed by `:data`'s `Contract…` suites.
       On iOS, `nextDates` no longer skips a week at some clock changes (Lord Howe, Nuuk, Chatham), and `AppLink` no
       longer reads an id cut at a NUL or keeps a slash before a combining mark.
+    - ✅ 1.5a, the UI strings on Android: `:localization` generates `values/` and `values-el/`, `<plurals>` included,
+      at build time from the Localization and widget catalogs and `android/strings/Android.xcstrings`, under the names
+      in `android/strings/names.json`. A key without el or en, or without a name, fails the build, and a shared string
+      naming an Apple product isn't generated (ADR-0085).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

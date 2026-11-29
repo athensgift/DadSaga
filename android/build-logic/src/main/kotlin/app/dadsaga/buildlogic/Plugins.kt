@@ -4,6 +4,7 @@ import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -144,6 +145,32 @@ class ContractReplayPlugin : Plugin<Project> {
     }
 }
 
+/**
+ * `:localization` (ADR-0085 §2): its resources are generated from the catalogs, in its build directory, and added to
+ * every variant. Nothing generated is committed, so nothing can drift.
+ */
+class StringsPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            val gradleRoot = rootProject.layout.projectDirectory
+            val generate =
+                tasks.register("generateStrings", GenerateStrings::class.java) {
+                    group = "build"
+                    description = "Generates values/ and values-el/ from the string catalogs and names.json."
+                    localizationCatalog.set(gradleRoot.file(StringCatalogId.LOCALIZATION.path))
+                    widgetCatalog.set(gradleRoot.file(StringCatalogId.WIDGET.path))
+                    androidCatalog.set(gradleRoot.file(StringCatalogId.ANDROID.path))
+                    names.set(gradleRoot.file("strings/names.json"))
+                    outputDirectory.set(layout.buildDirectory.dir("generated/strings/res"))
+                }
+            extensions.getByType(LibraryAndroidComponentsExtension::class.java).onVariants { variant ->
+                val res = checkNotNull(variant.sources.res) { "$path has no Android resources to add the strings to." }
+                res.addGeneratedSourceDirectory(generate, GenerateStrings::outputDirectory)
+            }
+        }
+    }
+}
+
 abstract class CheckModuleList : DefaultTask() {
     @get:Input
     abstract val included: SetProperty<String>
@@ -157,7 +184,7 @@ abstract class CheckModuleList : DefaultTask() {
 
 /**
  * The root project: `./gradlew check` is every module's `check`, build-logic's own, the dependency rule on every
- * module, the merged-manifest check and the two checks here.
+ * module, the merged-manifest check, the strings and the three checks here.
  */
 class RootPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -179,10 +206,24 @@ class RootPlugin : Plugin<Project> {
                 }
             // Named from here, not by each module, so a module that skips the convention plugins is still checked and
             // a manifest check that goes missing fails the build. build-logic is absent only in its own tests.
+            val stringResources =
+                tasks.register("checkStringResources", CheckStringResources::class.java) {
+                    group = "verification"
+                    description = "Checks that no module writes a string resource by hand (ADR-0085 §2)."
+                    gradleRoot.set(layout.projectDirectory)
+                    valuesFiles.from(
+                        layout.projectDirectory.asFileTree.matching {
+                            include("*/src/*/res/values*/*.xml")
+                            exclude("**/build/**", "**/.gradle/**")
+                        },
+                    )
+                }
             val moduleDependencies = subprojects.map { it.registerModuleDependencyCheck() }
             val buildLogic = gradle.includedBuilds.filter { it.name == "build-logic" }.map { it.task(":check") }
             tasks.named("check") {
                 dependsOn(moduleList, contractPending, moduleDependencies, buildLogic, ":app:checkMergedManifest")
+                // The strings, generated from the catalogs, and aapt2 compiling and linking them into the release.
+                dependsOn(stringResources, ":localization:generateStrings", ":app:processReleaseResources")
             }
         }
     }

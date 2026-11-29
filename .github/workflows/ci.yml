@@ -167,7 +167,8 @@ jobs:
   #
   # `./gradlew check` is every module's ktlint, detekt, Android lint and tests, build-logic's own tests, the dependency
   # rule by module, the merged-manifest check (no INTERNET, no Google services, nothing off the allow-list, no cloud
-  # backup) and the contract's pending list, which must be empty on an Android release branch (ADR-0083 §6).
+  # backup), the contract's pending list, which must be empty on an Android release branch (ADR-0083 §6), and the UI
+  # strings generated from the catalogs and linked by aapt2 (ADR-0085).
   android-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30

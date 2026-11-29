@@ -17,6 +17,7 @@ dependencies {
     implementation(project(":application"))
     implementation(project(":data"))
     implementation(project(":designsystem"))
+    implementation(project(":localization"))
     implementation(project(":heroart"))
     implementation(project(":filmkit"))
     implementation(project(":presentation"))

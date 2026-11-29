@@ -31,8 +31,15 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    // Two suites check the app's own files.
-    inputs.files("../app/src/main/res/xml/data_extraction_rules.xml", "../contract-pending.json")
+    // Suites that check the app's own files, and the catalogs the strings come from (ADR-0085).
+    inputs.files(
+        "../app/src/main/res/xml/data_extraction_rules.xml",
+        "../contract-pending.json",
+        "../../Packages/DadSagaKit/Sources/Localization/Resources/Localizable.xcstrings",
+        "../../Widget/Localizable.xcstrings",
+        "../strings/Android.xcstrings",
+        "../strings/names.json",
+    )
 }
 
 gradlePlugin {
@@ -52,6 +59,10 @@ gradlePlugin {
         register("androidApplication") {
             id = "dadsaga.android-application"
             implementationClass = "app.dadsaga.buildlogic.AndroidApplicationModulePlugin"
+        }
+        register("strings") {
+            id = "dadsaga.strings"
+            implementationClass = "app.dadsaga.buildlogic.StringsPlugin"
         }
         register("contractReplay") {
             id = "dadsaga.contract-replay"

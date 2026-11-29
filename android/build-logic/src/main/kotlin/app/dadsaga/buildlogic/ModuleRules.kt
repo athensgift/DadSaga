@@ -22,14 +22,17 @@ object ModuleRules {
             ":application" to Module(ModuleKind.PURE, setOf(":domain")),
             ":data" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain")),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
+            // The twin of iOS's Localization target: the generated strings only (ADR-0085 §2).
+            ":localization" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             ":heroart" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":designsystem")),
             ":filmkit" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             ":presentation" to
                 Module(
                     ModuleKind.ANDROID_LIBRARY,
-                    setOf(":application", ":domain", ":designsystem", ":heroart", ":filmkit"),
+                    setOf(":application", ":domain", ":designsystem", ":localization", ":heroart", ":filmkit"),
                 ),
-            ":widget" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain", ":designsystem")),
+            ":widget" to
+                Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain", ":designsystem", ":localization")),
             ":app" to
                 Module(
                     ModuleKind.APPLICATION,
@@ -38,6 +41,7 @@ object ModuleRules {
                         ":application",
                         ":data",
                         ":designsystem",
+                        ":localization",
                         ":heroart",
                         ":filmkit",
                         ":presentation",
