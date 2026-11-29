@@ -52,7 +52,7 @@ class FormerIDRecordingTests {
         }
 
     @Test
-    fun `given a first stored under its former id, when capturing it under its current id, then it is captured`() =
+    fun `given a first stored under a former id, when captured under its current id, then it is already captured`() =
         runTest {
             repository.add(event(ProgressEvent.Kind.First("f-old"), child, today))
 

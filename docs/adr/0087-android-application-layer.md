@@ -22,7 +22,8 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
     delete the photos again if the entry isn't stored (ADR-0042 §1).
 - **What Kotlin does differently:**
   - **Cancellation is prompt.** A suspend call in a cancelled coroutine throws `CancellationException` at its next
-    suspension. `withContext` throws it on return even when its block completed.
+    suspension. A `withContext` that changes dispatcher throws it on return even when its block completed; one on
+    the same dispatcher, as `withContext(NonCancellable)` here, returns the block's result.
     - A store could commit the entry and still throw, and the clean-up would then delete the photos of a saved entry.
     - A cancelled clean-up whose store switches thread would stop at once and leave orphans.
   - **`ByteArray` compares by identity**, so a data class holding one has an `equals` that lies.
@@ -96,13 +97,14 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
 - **A command gets no golden.**
   - ADR-0084 §3's rules row records "`Domain` and the Application queries".
   - Every rule a recording calls is already recorded in `:domain`: `UnlockRules.firsts`, `canDate`, `CalendarDay`,
-    `DadProgress` and `FamilyMoments`.
+    `DadProgress`, `FamilyMoments`, and the former-id lookups behind `ContentCatalog.canonical` (the fixture
+    catalog's former ids, and `FormerIDRecordingTests`).
   - The order of a command's checks and its clean-up of photos are pinned by the ported tests.
 
 ## Rejected
 - **Every Swift member in each port now.** The members later PRs need (2.1b to the film's 4.1b) would land with no
-  caller, no implementation and no test. Types such as `StoredPhoto`, thumbnails and readable photos would be decided before the PRs that use them
-  (ADR-0007: "every abstraction must earn its place").
+  caller, no implementation and no test. Types such as `StoredPhoto`, thumbnails and readable photos would be decided
+  before the PRs that use them (ADR-0007: "every abstraction must earn its place").
 - **`Result` or sealed result types as return values.** Every store failure would need wrapping, and the use cases
   would part from the Swift ones they are checked against.
 - **An exception class per error case, or `object` exceptions.** It would differ from `:domain`, and see §3.
@@ -118,20 +120,19 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
 ## Verification status
 - **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and the two Kotlin-only tests.
   The cancellation test fails when the write runs outside `NonCancellable` (checked by taking it out).
-- Read on 2026-11-29:
-- **kotlinx.coroutines:**
-  - 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test` on Maven Central
-    (8 May 2026).
-  - Its notes say it was built with Kotlin 2.2.20. A newer compiler reads it.
-  - `NonCancellable`'s reference: the patterns and pitfalls in Context.
-- **A `fun interface` with a `suspend` member** is in published AndroidX API (`androidx.appfunctions`'
-  `SuspendingAppFunction`).
-- **JUnit's Kotlin `assertThrows`** is `inline`, and its lambda is neither `crossinline` nor `noinline`, so a suspend
-  call inside it compiles in `runTest`.
+- **Read on 2026-11-29:**
+  - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
+    on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
+    `NonCancellable`'s reference: the patterns and pitfalls in Context.
+  - **A `fun interface` with a `suspend` member** is in published AndroidX API (`androidx.appfunctions`'
+    `SuspendingAppFunction`).
+  - **JUnit's Kotlin `assertThrows`** is `inline`, and its lambda is neither `crossinline` nor `noinline`, so a
+    suspend call inside it compiles in `runTest`.
 
 To check on the emulator: whether `ZoneId.systemDefault()` follows a zone change made while the app runs. If it
 doesn't, `AppContainer.kt`'s provider reads the zone that 3.1a's time-zone receiver refreshes; the use cases don't
-change.
+change. A receiver declared in the manifest would change the allow-list, `data-safety.md` and both privacy pages
+(ADR-0083 §7); one registered at run time changes none of them. 3.1a decides which.
 
 ## Consequences
 - Every later Android Application PR follows these rules, and `reviewer-android` checks them.

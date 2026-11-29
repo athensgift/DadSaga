@@ -53,7 +53,7 @@ class ProgressUseCaseTests {
      * keeps a zero width space and drops U+001F.
      */
     @Test
-    fun `given notes of a zero width space and of one ending in U+001F, then the first is none, the second kept`() =
+    fun `given notes of a zero width space and of a then U+001F, when recorded, then the first is none, second kept`() =
         runTest {
             quest().execute("q1", child, today, JournalInput(note = "​"))
             quest().execute("q1", child, today, JournalInput(note = "a\u001F"))

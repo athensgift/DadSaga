@@ -3,8 +3,8 @@
 The answers DadSaga for Android gives in the Play Console's Data safety form, and the reasons for them. It is one of
 Android's two privacy declarations; the other is `android/app/manifest-allowlist.txt` (ADR-0083 §7, ADR-0084 §6).
 
-**Status:** version 2, with Android PR 2.1a (the recording use cases). Nothing is published: there is
-no Play listing yet, and these answers apply from Android 1.0.
+**Status:** version 2, with Android PR 2.1a (the recording use cases). Nothing is published: there is no Play
+listing yet, and these answers apply from Android 1.0.
 
 A pull request that changes what the Android app stores, asks for or links changes this file, the allow-list and both
 privacy pages (`web/privacy`, `web/el/privacy`) together, and adds a row to the log below.
@@ -46,7 +46,7 @@ All of it runs in `android-tests`, on every pull request and push; `develop` req
 | Stored on the device | Nothing. The cards ship inside the app, as files of the app itself, and are read-only |
 | Permissions | None |
 | Components (activities, services, receivers, providers) | None |
-| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing. `kotlinx-serialization-json` with its `kotlinx-serialization-core` (JetBrains, Apache-2.0), which parses the bundled cards on the device: no permission, no manifest entry and no network code. `kotlinx-coroutines-core` (JetBrains, Apache-2.0), which keeps the app's saves whole on the device: no permission, no manifest entry and no network code |
+| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing. `kotlinx-serialization-json` with its `kotlinx-serialization-core` (JetBrains, Apache-2.0), which parses the bundled cards on the device: no permission, no manifest entry and no network code. `kotlinx-coroutines-core` (JetBrains, Apache-2.0), which the app's own code runs on and which handles no data of its own: no permission, no manifest entry and no network code |
 | Sent off the device | Nothing |
 
 The libraries are what `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` lists, as read on

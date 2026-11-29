@@ -118,6 +118,26 @@ class EntryPhotoUseCaseTests {
             assertTrue(store.stored.isNotEmpty())
         }
 
+    /** Kotlin only: the same for a boss, stored through `addUnlessRecorded` (ADR-0087 §4). */
+    @Test
+    fun `given a boss cancelled while its entry is stored, when the store finishes, then entry and photo stay`() =
+        runTest {
+            val store = SpyPhotoStore()
+            val gate = CompletableDeferred<Unit>()
+            val sut = DefaultDefeatBossUseCase(content, CommitsThenWaits(repository, gate), TheDad(), store)
+
+            val job = launch { sut.execute("b1", child, today, JournalInput(photos = photoData(1))) }
+            runCurrent()
+            job.cancel()
+            gate.complete(Unit)
+            job.join()
+
+            val events = repository.fetchEvents()
+            assertEquals(1, events.size)
+            assertEquals(events.first().photoIDs.toSet(), store.stored.keys)
+            assertTrue(store.stored.isNotEmpty())
+        }
+
     /** Stores through [base], then waits at [gate]: a store that has committed and is on its way back. */
     private class CommitsThenWaits(
         private val base: ProgressRepository,

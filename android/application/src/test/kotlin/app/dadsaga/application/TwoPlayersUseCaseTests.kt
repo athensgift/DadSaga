@@ -49,7 +49,7 @@ class TwoPlayersUseCaseTests {
         event(kind, child.id, today - Duration.ofDays(1), authorID = partner)
 
     @Test
-    fun `given a first the partner captured, when the dad captures it, then it is captured and nothing is kept`() =
+    fun `given a first the partner captured, when the dad captures it, then it is already captured, none kept`() =
         runTest {
             progress.add(partners(ProgressEvent.Kind.First(first.id)))
 
