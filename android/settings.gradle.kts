@@ -23,6 +23,7 @@ include(
     ":application",
     ":data",
     ":designsystem",
+    ":localization",
     ":heroart",
     ":filmkit",
     ":presentation",

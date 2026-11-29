@@ -17,6 +17,9 @@ paths:
   for a pure module, `./gradlew :data:testDebugUnitTest --tests '*ContractCatalogTests'` for an Android one,
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
   module's own `check` doesn't). Run the whole `check` once before the PR.
+- The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
+  on a failure, `names.json` with a name suggested for every key that has none is in
+  `android/localization/build/tmp/generateStrings/names-suggested.json`).
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
   diff.
 - The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and
@@ -40,6 +43,10 @@ paths:
   `ContractReplay.check`, which reads the pending list: a listed golden that fails shows as skipped, a listed one that
   passes fails until it leaves the list, an unlisted one that fails fails. `ContractCoverageTests` fails on a file
   under `contract/` that no Kotlin test replays and the list doesn't name.
+- **UI strings** (ADR-0085): `:localization` generates `values/` and `values-el/` in its build directory from the
+  Localization and widget catalogs and `android/strings/Android.xcstrings`, under the names in
+  `android/strings/names.json` (`android/strings/README.md`). No `<string>` or `<plurals>` is written by hand in any
+  module. A shared string that names an Apple product isn't generated: Android says it in its own catalog.
 - **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
   run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
   lists.
