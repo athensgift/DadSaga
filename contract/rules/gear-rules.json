@@ -156,6 +156,145 @@
       }
     }
   ],
+  "given" : [
+    {
+      "earned" : [
+        {
+          "formerIDs" : [
+            "rag"
+          ],
+          "id" : "cloth",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "mug",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "duck",
+          "skill" : "play"
+        }
+      ],
+      "equippedIDs" : [
+        "mug",
+        "duck"
+      ],
+      "outfit" : {
+
+      }
+    },
+    {
+      "earned" : [
+        {
+          "formerIDs" : [
+            "rag"
+          ],
+          "id" : "cloth",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "mug",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "duck",
+          "skill" : "play"
+        }
+      ],
+      "equippedIDs" : [
+        "cloth",
+        "duck"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "rag"
+        }
+      }
+    },
+    {
+      "earned" : [
+        {
+          "formerIDs" : [
+            "rag"
+          ],
+          "id" : "cloth",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "mug",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "duck",
+          "skill" : "play"
+        }
+      ],
+      "equippedIDs" : [
+        "cloth",
+        "duck"
+      ],
+      "outfit" : {
+        "care" : {
+          "choice" : "item",
+          "id" : "cloth"
+        }
+      }
+    },
+    {
+      "earned" : [
+        {
+          "formerIDs" : [
+            "rag"
+          ],
+          "id" : "cloth",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "mug",
+          "skill" : "care"
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "duck",
+          "skill" : "play"
+        }
+      ],
+      "equippedIDs" : [
+        "mug",
+        "duck"
+      ],
+      "outfit" : {
+        "play" : {
+          "choice" : "item",
+          "id" : "rag"
+        }
+      }
+    }
+  ],
   "ordered" : [
     {
       "itemIDs" : [

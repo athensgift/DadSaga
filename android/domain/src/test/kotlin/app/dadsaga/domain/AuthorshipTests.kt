@@ -28,7 +28,7 @@ class AuthorshipTests {
     ) = event(kind, child, seconds, author = partner)
 
     @Test
-    fun `given my entries and a partner's quests, bosses and firsts, when counting mine, then they are mine alone`() {
+    fun `given mine and a partner's quests, bosses and firsts, when counting mine, then they are as mine alone`() {
         val mine = listOf(mine(ProgressEvent.Kind.Quest("q1"), anna, 1), mine(ProgressEvent.Kind.Boss("b1"), anna, 2))
         val theirs =
             listOf(
@@ -77,7 +77,7 @@ class AuthorshipTests {
     }
 
     @Test
-    fun `given a first both captured before either synced, then the family has the earlier, each their own`() {
+    fun `given a first both captured before a sync, when counting, then the family has the earlier, each their own`() {
         val theirs = partners(ProgressEvent.Kind.First("f1"), anna, 1)
         val mine = mine(ProgressEvent.Kind.First("f1"), anna, 2)
         val events = listOf(mine, theirs)

@@ -78,7 +78,7 @@ class EvergreenAndAudienceTests {
     }
 
     @Test
-    fun `given bosses beaten, evergreen or now for someone else, when counting a world, then each counts in its own`() {
+    fun `given bosses beaten, evergreen or now another's, when counting a world, then each counts in its own world`() {
         val child = UUID.randomUUID()
         val events =
             listOf("w1-ever", "w1-plain", "w1-plain", "w2-own").map { event(ProgressEvent.Kind.Quest(it), child) } +

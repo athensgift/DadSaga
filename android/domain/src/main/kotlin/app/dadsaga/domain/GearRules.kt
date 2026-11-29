@@ -4,15 +4,17 @@ package app.dadsaga.domain
 object GearRules {
     /**
      * [items] by slot, in skill order, and within a slot by the title that brings each, lowest first: the last in a
-     * slot is the best. An item no title brings goes last. `sortedBy` is stable, as Swift's `sorted(by:)` is, so
-     * items of one title keep the order given.
+     * slot is the best. An item no title brings goes last, keyed as Swift's 64-bit `Int.max`, hence a `Long` key.
+     * `sortedBy` is stable, as Swift's `sorted(by:)` is, so items of one title keep the order given.
      */
     fun ordered(
         items: List<GearItem>,
         catalog: ContentCatalog,
     ): List<GearItem> =
         Skill.entries.flatMap { skill ->
-            items.filter { it.skill == skill }.sortedBy { catalog.titleBringing(it.id)?.order ?: Int.MAX_VALUE }
+            items
+                .filter { it.skill == skill }
+                .sortedBy { catalog.titleBringing(it.id)?.order?.toLong() ?: Long.MAX_VALUE }
         }
 
     /**

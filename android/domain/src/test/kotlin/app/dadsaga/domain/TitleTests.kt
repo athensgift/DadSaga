@@ -48,7 +48,7 @@ class TitleTests {
     }
 
     @Test
-    fun `given a kept title below what the entries reach, or one the content doesn't know, then the entries' is his`() {
+    fun `given a kept title lower than reached, or unknown to the content, then the entries' title is his`() {
         val higher = DadStanding.of(titleProgress(quests = 13), titleCatalog, KeptStanding(titleID = "t1"))
         val unknown = DadStanding.of(titleProgress(quests = 1), titleCatalog, KeptStanding(titleID = "gone"))
 

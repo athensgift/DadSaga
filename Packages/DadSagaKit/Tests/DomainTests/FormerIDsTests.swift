@@ -32,8 +32,9 @@ struct FormerIDsTests {
             HeroClass(id: "h2", order: 2, title: text, tagline: text, look: "chef", formerIDs: ["h-old"])
         ],
         gear: [
-            GearItem(id: "mug", skill: .care, look: "mug", title: text),
-            GearItem(id: "cloth", skill: .care, look: "burpCloth", title: text, formerIDs: ["rag"])
+            // The renamed item first, so it isn't the slot's best: only its former id can choose it.
+            GearItem(id: "cloth", skill: .care, look: "burpCloth", title: text, formerIDs: ["rag"]),
+            GearItem(id: "mug", skill: .care, look: "mug", title: text)
         ]
     )
 
@@ -76,6 +77,7 @@ struct FormerIDsTests {
     func renamedGearStaysWorn() {
         let worn = GearRules.equipped(catalog.gear, outfit: Outfit(choices: [.care: .item("rag")]))
 
+        #expect(GearRules.equipped(catalog.gear).map(\.id) == ["mug"])
         #expect(worn.map(\.id) == ["cloth"])
     }
 

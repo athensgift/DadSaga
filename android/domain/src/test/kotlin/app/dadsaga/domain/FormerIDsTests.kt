@@ -21,8 +21,9 @@ class FormerIDsTests {
             firsts = listOf(first("f-new", order = 1).copy(formerIDs = listOf("f-old"))),
             gear =
                 listOf(
-                    GearItem("mug", Skill.CARE, "mug", text),
+                    // The renamed item first, so it isn't the slot's best: only its former id can choose it.
                     GearItem("cloth", Skill.CARE, "burpCloth", text, formerIDs = listOf("rag")),
+                    GearItem("mug", Skill.CARE, "mug", text),
                 ),
         )
 
@@ -63,6 +64,7 @@ class FormerIDsTests {
     fun `given an item chosen before it was renamed, when dressing the hero, then it is still worn`() {
         val worn = GearRules.equipped(catalog.gear, Outfit(mapOf(Skill.CARE to OutfitChoice.Item("rag"))))
 
+        assertEquals(listOf("mug"), GearRules.equipped(catalog.gear).map { it.id })
         assertEquals(listOf("cloth"), worn.map { it.id })
     }
 

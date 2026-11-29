@@ -74,6 +74,16 @@ struct ContractDadStandingTests {
     @Test("Given lists with equal orders, when finding the title, then one answer isn't the last of its list")
     func firstOfEqualOrders() async throws {
         let ties = try await DadStandingContract.recorded().orderTies
+        var tied = 0
+        for item in ties {
+            let reached = item.titles.filter { $0.minCards <= item.cardsDone && $0.minXP <= item.xp }
+            guard let top = reached.map(\.order).max() else { continue }
+            let highest = reached.filter { $0.order == top }
+            guard highest.count > 1 else { continue }
+            tied += 1
+            #expect(item.titleID == highest.first?.id)
+        }
+        #expect(tied >= 2)
         #expect(ties.contains { $0.titleID != nil && $0.titleID != $0.titles.last?.id })
         #expect(ties.contains { $0.titles.isEmpty && $0.titleID == nil })
     }

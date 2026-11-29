@@ -44,6 +44,15 @@ struct ContractGearRulesTests {
         }
     }
 
+    @Test("Given an item chosen by its former id that isn't its slot's best, when wearing it, then it is the one worn")
+    func formerIDChoiceIsWorn() async throws {
+        let given = try await GearRulesContract.recorded().given
+        let automatic = try #require(given.first { $0.outfit.isEmpty })
+        let byFormerID = try #require(given.first { $0.outfit["care"]?.id == "rag" })
+        #expect(automatic.equippedIDs.first == "mug")
+        #expect(byFormerID.equippedIDs.first == "cloth")
+    }
+
     private func permutations(_ items: [GearItem]) -> [[GearItem]] {
         guard let first = items.first else { return [[]] }
         return permutations(Array(items.dropFirst())).flatMap { rest in

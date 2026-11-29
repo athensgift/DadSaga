@@ -5,7 +5,9 @@ import Foundation
 
 /// `contract/rules/gear-rules.json`: `GearRules.ordered` on the fixture catalog and on `valid/no-titles`, named by
 /// `overlay`, and `GearRules.equipped`. Items are named by their current ids. An outfit is an object by skill, each
-/// `{"choice": "automatic" | "hidden" | "item", "id"?}`; a missing skill is no choice.
+/// `{"choice": "automatic" | "hidden" | "item", "id"?}`; a missing skill is no choice. `given` hands `equipped` its gear
+/// inline, as `{id, skill, formerIDs}`: the fixture has one play item only, so no case of its own can choose an item by
+/// a former id that isn't its slot's best.
 struct GearRulesContract: Codable, Equatable {
     struct Ordered: Codable, Equatable {
         let overlay: String?
@@ -32,6 +34,31 @@ struct GearRulesContract: Codable, Equatable {
         let equippedIDs: [String]
     }
 
+    struct GivenItem: Codable, Equatable, Sendable {
+        let id: String
+        let skill: String
+        let formerIDs: [String]
+
+        var item: GearItem {
+            get throws {
+                guard let skill = Skill(rawValue: skill) else { throw ContractValueError(text: skill) }
+                return GearItem(id: id, skill: skill, look: "x", title: LocalizedText(el: "x", en: "x"), formerIDs: formerIDs)
+            }
+        }
+    }
+
+    struct Given: Codable, Equatable {
+        let earned: [GivenItem]
+        let outfit: [String: Choice]
+        let equippedIDs: [String]
+    }
+
+    /// One `given` case's inputs.
+    struct GivenWearing: Sendable {
+        let earned: [GivenItem]
+        let choices: [Skill: OutfitChoice]
+    }
+
     /// One `equipped` case's inputs.
     struct Wearing: Sendable {
         let earned: [String]
@@ -40,6 +67,20 @@ struct GearRulesContract: Codable, Equatable {
 
     let ordered: [Ordered]
     let equipped: [Equipped]
+    let given: [Given]
+
+    /// A renamed care item first, so the slot's best is the other one.
+    static let renamed = [
+        GivenItem(id: "cloth", skill: "care", formerIDs: ["rag"]), GivenItem(id: "mug", skill: "care", formerIDs: []),
+        GivenItem(id: "duck", skill: "play", formerIDs: [])
+    ]
+
+    static let givenWearings: [GivenWearing] = [
+        GivenWearing(earned: renamed, choices: [:]),
+        GivenWearing(earned: renamed, choices: [.care: .item("rag")]),
+        GivenWearing(earned: renamed, choices: [.care: .item("cloth")]),
+        GivenWearing(earned: renamed, choices: [.play: .item("rag")])
+    ]
 
     static let wearings: [Wearing] = [
         Wearing(earned: []),
@@ -70,6 +111,14 @@ struct GearRulesContract: Codable, Equatable {
                     earnedIDs: wearing.earned,
                     outfit: Dictionary(uniqueKeysWithValues: wearing.choices.map { ($0.key.rawValue, Choice($0.value)) }),
                     equippedIDs: GearRules.equipped(earned, outfit: Outfit(choices: wearing.choices)).map(\.id)
+                )
+            },
+            given: try givenWearings.map { wearing in
+                Given(
+                    earned: wearing.earned,
+                    outfit: Dictionary(uniqueKeysWithValues: wearing.choices.map { ($0.key.rawValue, Choice($0.value)) }),
+                    equippedIDs: GearRules.equipped(try wearing.earned.map { try $0.item },
+                                                    outfit: Outfit(choices: wearing.choices)).map(\.id)
                 )
             }
         )

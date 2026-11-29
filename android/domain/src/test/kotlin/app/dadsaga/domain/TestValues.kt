@@ -89,7 +89,7 @@ internal val fixtureCatalog =
     ContentCatalog(
         worlds =
             listOf(
-                World("w2", order = 2, title = text, tagline = text, span = WorldSpan.Months(9, 23)),
+                World("w2", order = 2, title = text, tagline = text, span = WorldSpan.Months(9, 24)),
                 World("w1", order = 1, title = text, tagline = text, span = WorldSpan.Months(0, 8)),
             ),
         quests =

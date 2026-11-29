@@ -235,8 +235,9 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   a former id is kept as written.
 - **Two gear orders:** the hero's gear is by slot, then by the title that brings each (`GearRules.ordered`, stable);
   a standing's `news` lists gear in title order.
-- **Not recorded:** XP sums past 2³¹, and a skill's value at 1, which Swift reaches only past about 2⁵³ ×
-  `halfGrownXP` XP.
+- **Not recorded:** an XP sum that overflows, since the two sides overflow at different sums: Kotlin's `Int` throws
+  past 2³¹ − 1, Swift's 64-bit `Int` traps past 2⁶³ − 1. Nor a skill's value at 1, which Swift reaches only past about
+  2⁵³ × `halfGrownXP` XP.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

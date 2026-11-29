@@ -150,7 +150,7 @@ struct DadStandingContract: Codable, Equatable {
         let onCatalog = try DadStandingCases.progressions.flatMap { progression in
             let progress = progress(progression.events, catalog: catalog)
             let held = DadStanding(progress: progress, catalog: catalog, kept: KeptStanding()).title?.id ?? ""
-            let kept = DadStandingCases.kept(holding: held) + (DadStandingCases.extraKept[progression.name] ?? [])
+            let kept = DadStandingCases.kept(holding: held) + (try DadStandingCases.extraKept(for: progression))
             return try kept.map { try standing(progression, overlay: nil, catalog: catalog, kept: $0) }
         }
         guard let legend = DadStandingCases.progressions.first(where: { $0.name == "legend" }) else {

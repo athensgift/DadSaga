@@ -37,7 +37,7 @@ class SkillGrowthTests {
 
     @ParameterizedTest
     @CsvSource("0, 0.0", "400, 0.5", "1200, 0.75", "100, 0.2")
-    fun `given a skill's XP, when growing, then it is half grown at halfGrownXP, three quarters at three times`(
+    fun `given a skill's XP, when growing, then half grown at halfGrownXP, three quarters at three times, never full`(
         xp: Int,
         value: Double,
     ) {

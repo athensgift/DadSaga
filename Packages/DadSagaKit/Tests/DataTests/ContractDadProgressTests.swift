@@ -66,6 +66,10 @@ struct ContractDadProgressTests {
         #expect(world("w1-nest") == .init(worldID: "w1-nest", questsDone: 2, bossesDone: 3))
         #expect(world("w2-trail")?.questsDone == 0)
         #expect(world("w0-dock")?.questsDone == 2)
+        // b-w1-nights is beaten with all three children: one medal, not three.
+        let perChild = player.children.map(\.defeatedBossIDs.count).reduce(0, +)
+        #expect(player.children.filter { $0.defeatedBossIDs.contains("b-w1-nights") }.count == 3)
+        #expect(player.allDefeatedBossIDs.count < perChild)
         #expect(player.allDefeatedBossIDs.filter { $0 == "b-w1-nights" }.count == 1)
     }
 

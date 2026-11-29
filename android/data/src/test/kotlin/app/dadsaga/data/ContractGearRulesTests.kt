@@ -4,6 +4,8 @@ import app.dadsaga.data.ContractValues.outfit
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.GearRules
+import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.Skill
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -15,7 +17,8 @@ import org.junit.jupiter.api.Test
 /**
  * `contract/rules/gear-rules.json`, recorded by the Swift suite of the same name: gear by slot, then by the title that
  * brings each, an item no title brings last and the order given kept; what the hero wears, the best of a slot its
- * last, a choice named by a former id still worn, one of another slot never.
+ * last, a choice named by a former id still worn, one of another slot never. `given` hands its gear inline, so a
+ * renamed item can be other than its slot's best.
  */
 class ContractGearRulesTests {
     private val recorded = Contract.json("rules/gear-rules.json")
@@ -44,6 +47,7 @@ class ContractGearRulesTests {
         when (section) {
             "ordered" -> ordered(case)
             "equipped" -> equipped(case)
+            "given" -> given(case)
             else -> error("No replay for the section $section")
         }
 
@@ -67,5 +71,20 @@ class ContractGearRulesTests {
         val earned = items(case, "earnedIDs", catalog(null))
         val worn = GearRules.equipped(earned, outfit(case.getValue("outfit").jsonObject))
         return case.answered(listOf("earnedIDs", "outfit"), "equippedIDs" to json(worn.map { it.id }))
+    }
+
+    private fun given(case: JsonObject): JsonObject {
+        val earned =
+            case.cases("earned").map { item ->
+                GearItem(
+                    id = item.requireString("id"),
+                    skill = checkNotNull(Skill.of(item.requireString("skill"))),
+                    look = "x",
+                    title = LocalizedText("x", "x"),
+                    formerIDs = item.getValue("formerIDs").jsonArray.map { it.jsonPrimitive.content },
+                )
+            }
+        val worn = GearRules.equipped(earned, outfit(case.getValue("outfit").jsonObject))
+        return case.answered(listOf("earned", "outfit"), "equippedIDs" to json(worn.map { it.id }))
     }
 }

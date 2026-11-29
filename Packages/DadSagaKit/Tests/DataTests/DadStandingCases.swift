@@ -1,3 +1,4 @@
+import ContractTestSupport
 import Domain
 import Foundation
 
@@ -33,15 +34,17 @@ enum DadStandingCases {
 
     static let titleOrder = ["t-waiting", "t-new", "t-handy", "t-steady", "t-legend"]
 
-    /// The kept standings every progression below `t-legend` is asked with, from the title it holds with none.
+    /// The kept standings every progression is asked with, from the title it holds with none: nothing, its card closed,
+    /// and the card of the title above closed when there is one (none above `t-legend`).
     static func kept(holding held: String) -> [KeptStanding] {
         let above = titleOrder.firstIndex(of: held).flatMap { titleOrder.indices.contains($0 + 1) ? $0 + 1 : nil }
         let seenAbove = above.map { [KeptStanding(seenTitleID: titleOrder[$0])] } ?? []
         return [KeptStanding(), KeptStanding(seenTitleID: held)] + seenAbove
     }
 
-    /// What each progression is asked with besides `kept(holding:)`.
-    static let extraKept: [String: [KeptStanding]] = [
+    /// What each progression is asked with besides `kept(holding:)`, by its name. `extraKept(for:)` fails on a name no
+    /// progression has, so a rename can't drop cases.
+    private static let extraKept: [String: [KeptStanding]] = [
         "oneQuest": [
             KeptStanding(titleID: "t-steady"), KeptStanding(titleID: "t-waiting"), KeptStanding(titleID: "t-newer"),
             KeptStanding(titleID: "t-solid"), KeptStanding(seenTitleID: "gone"), KeptStanding(seenTitleID: "t-solid"),
@@ -53,6 +56,14 @@ enum DadStandingCases {
         ],
         "legend": [KeptStanding(titleID: "t-solid")]
     ]
+
+    static func extraKept(for progression: Progression) throws -> [KeptStanding] {
+        let names = Set(progressions.map(\.name))
+        guard let unknown = extraKept.keys.first(where: { !names.contains($0) }) else {
+            return extraKept[progression.name] ?? []
+        }
+        throw ContractValueError(text: unknown)
+    }
 
     /// What `legend` is asked with on `valid/no-titles`.
     static let noTitlesKept = [KeptStanding(), KeptStanding(titleID: "t-handy", seenTitleID: "t-handy")]

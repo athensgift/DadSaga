@@ -167,7 +167,7 @@ class BeforeBirthTests {
     }
 
     @Test
-    fun `given a retired quest and first done before, when counting, then the timeline, XP and the map count them`() {
+    fun `given a retired quest and first done before, when counting, then the timeline, XP and map still count them`() {
         val child = java.util.UUID.randomUUID()
         val events =
             listOf(
