@@ -1,0 +1,188 @@
+package app.dadsaga.application
+
+import app.dadsaga.domain.Audience
+import app.dadsaga.domain.BossFight
+import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Quest
+import app.dadsaga.domain.Skill
+import app.dadsaga.domain.World
+import app.dadsaga.domain.WorldSpan
+import app.dadsaga.domain.uuidString
+import java.time.Instant
+import java.util.UUID
+
+// The Swift core's test doubles and values (UseCaseTests, Authors+Testing, ProgressUseCaseTests, MomentUseCaseTests,
+// EntryPhotoUseCaseTests), with only the members 2.1a's ports have. Plain classes: `runTest` runs on one thread.
+
+/** The one player of a test saga: until the co-op version every entry's author is the one profile (ADR-0065 §5). */
+val testDad: UUID = UUID.fromString("D0D0D0D0-0000-4000-8000-000000000001")
+
+/** The other parent in the family: their entries are the family's, never the test dad's (ADR-0065 §3). */
+val partner: UUID = UUID.fromString("0A0A0A0A-0000-4000-8000-000000000002")
+
+/** A day the test knows exists. */
+fun day(
+    year: Int,
+    month: Int,
+    day: Int,
+): CalendarDay = checkNotNull(CalendarDay.of(year, month, day)) { "$year-$month-$day is no day" }
+
+/** The test dad's profile. Tests about identity pass `id` themselves. */
+fun profile(
+    children: List<Child>,
+    id: UUID = testDad,
+): PlayerProfile = PlayerProfile(id = id, children = children, heroClassID = "h1")
+
+/** An entry by the test dad, unless the test names its author. */
+fun event(
+    kind: ProgressEvent.Kind,
+    childID: UUID,
+    date: Instant,
+    authorID: UUID = testDad,
+): ProgressEvent = ProgressEvent(authorID = authorID, kind = kind, childID = childID, date = date)
+
+/** Image data with these bytes. */
+fun bytes(vararg values: Int): ByteArray = ByteArray(values.size) { values[it].toByte() }
+
+/** What the change gave in XP: the app never shows it (ADR-0055 §7), the tests check it. */
+val ProgressChange.gainedXP: Int get() = after.totalXP - before.totalXP
+
+object Stub {
+    val text = LocalizedText(el = "x", en = "x")
+
+    val catalog =
+        ContentCatalog(
+            worlds =
+                listOf(
+                    World("w1", 1, text, text, WorldSpan.Months(min = 0, max = 8)),
+                    World("w2", 2, text, text, WorldSpan.Months(min = 9, max = 24)),
+                ),
+            quests =
+                listOf(
+                    Quest("q1", "w1", text, text, Skill.CARE, xp = 20, minAgeMonths = 0),
+                    Quest("q2", "w2", text, text, Skill.PLAY, xp = 20, minAgeMonths = 9),
+                    Quest("q3", "w2", text, text, Skill.PLAY, xp = 20, minAgeMonths = 15),
+                ),
+            bosses =
+                listOf(
+                    boss("b1"),
+                    boss("b-sibling", onlyFor = setOf(Audience.YOUNGER_SIBLING)),
+                ),
+            firsts = emptyList(),
+        )
+
+    private fun boss(
+        id: String,
+        onlyFor: Set<Audience> = emptySet(),
+    ) = BossFight(
+        id = id,
+        worldID = "w2",
+        title = text,
+        intro = text,
+        guide = emptyList(),
+        badge = text,
+        skill = Skill.CARE,
+        xp = 100,
+        minAgeMonths = 12,
+        onlyFor = onlyFor,
+    )
+}
+
+class StubContentRepository(
+    private val catalog: ContentCatalog,
+) : ContentRepository {
+    override suspend fun fetchCatalog(): ContentCatalog = catalog
+}
+
+/** The test dad, stored: the author of everything a recording use case records in a test. */
+class TheDad(
+    val profile: PlayerProfile = profile(listOf(Child(name = "Λένα", birthDay = null))),
+) : ProfileRepository {
+    /** The test dad with these children, for what looks at who a child is: a first's day is checked by the birth. */
+    constructor(children: List<Child>) : this(profile(children))
+
+    override suspend fun fetchProfile(): PlayerProfile = profile
+}
+
+/** No profile stored: before onboarding. */
+class SpyProfileRepository : ProfileRepository {
+    override suspend fun fetchProfile(): PlayerProfile? = null
+}
+
+class SpyProgressRepository : ProgressRepository {
+    private val events = mutableListOf<ProgressEvent>()
+
+    override suspend fun fetchEvents(): List<ProgressEvent> = events.toList()
+
+    override suspend fun add(event: ProgressEvent) {
+        events += event
+    }
+
+    /** As the store: a boss by the same author, a first by anyone (ADR-0065 §3.3). */
+    override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean {
+        val isBoss = event.kind is ProgressEvent.Kind.Boss
+        val isRecorded =
+            events.any { stored ->
+                val countsForThisAuthor = !isBoss || stored.authorID == event.authorID
+                stored.kind == event.kind && stored.childID == event.childID && countsForThisAuthor
+            }
+        if (isRecorded) return false
+        events += event
+        return true
+    }
+}
+
+/** Shows no events, then finds the event already stored when adding: another save got there first. */
+class LosesRace : ProgressRepository {
+    override suspend fun fetchEvents(): List<ProgressEvent> = emptyList()
+
+    override suspend fun add(event: ProgressEvent) = Unit
+
+    override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = false
+}
+
+/** Reads from the wrapped repository; every write fails, like a full disk. */
+class FailingUpdates(
+    private val base: ProgressRepository,
+) : ProgressRepository {
+    class Failure : Exception()
+
+    override suspend fun fetchEvents(): List<ProgressEvent> = base.fetchEvents()
+
+    override suspend fun add(event: ProgressEvent): Unit = throw Failure()
+
+    override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = throw Failure()
+}
+
+/** Keeps "photos" in memory, exactly as given. It can fail on the nth save, like a full disk. */
+class SpyPhotoStore(
+    private val failingOnSave: Int? = null,
+) : PhotoStore {
+    class Failure : Exception()
+
+    private val files = mutableMapOf<String, ByteArray>()
+
+    /** The photos kept, by id, as lists so that they compare by content. */
+    val stored: Map<String, List<Byte>> get() = files.mapValues { it.value.toList() }
+
+    /** Every photo ever written, kept or not, the failed one included. */
+    var saveCount = 0
+        private set
+
+    override suspend fun save(imageData: ByteArray): String {
+        saveCount += 1
+        if (saveCount == failingOnSave) throw Failure()
+        val id = UUID.randomUUID().uuidString
+        files[id] = imageData.copyOf()
+        return id
+    }
+
+    override suspend fun delete(id: String) {
+        files.remove(id)
+    }
+}

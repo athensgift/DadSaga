@@ -1,0 +1,92 @@
+package app.dadsaga.application
+
+import app.dadsaga.domain.BossFight
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.DadTitle
+import app.dadsaga.domain.FirstMoment
+import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Quest
+import app.dadsaga.domain.Skill
+import app.dadsaga.domain.World
+import app.dadsaga.domain.WorldSpan
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+
+/**
+ * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's use cases): two parents in one family, what is
+ * the dad's own and what is the family's (ADR-0065 §3).
+ */
+class TwoPlayersUseCaseTests {
+    private val text = Stub.text
+    private val first = FirstMoment("f-steps", 1, "👣", text, xp = 30, companionTrait = null)
+    private val catalog =
+        ContentCatalog(
+            worlds = listOf(World("w1", 1, text, text, WorldSpan.Months(min = 0, max = 24))),
+            quests = listOf(Quest("q1", "w1", text, text, Skill.CARE, xp = 20, minAgeMonths = 0)),
+            bosses =
+                listOf(
+                    BossFight("b1", "w1", text, text, emptyList(), text, Skill.CARE, xp = 100, minAgeMonths = 0),
+                ),
+            firsts = listOf(first),
+            titles = listOf(DadTitle(id = "t0", order = 0, minCards = 0, minXP = 0, name = text)),
+        )
+    private val today = Instant.ofEpochSecond(400L * 86_400)
+    private val dad = TheDad(listOf(Child(name = "Λένα", birthDay = day(1970, 6, 1))))
+    private val child = dad.profile.children[0]
+    private val content = StubContentRepository(catalog)
+    private val progress = SpyProgressRepository()
+    private val photos = SpyPhotoStore()
+    private val capture = DefaultCaptureMomentUseCase(content, progress, dad, photos) { ZoneOffset.UTC }
+
+    private fun partners(kind: ProgressEvent.Kind) =
+        event(kind, child.id, today - Duration.ofDays(1), authorID = partner)
+
+    @Test
+    fun `given a first the partner captured, when the dad captures it, then it is already captured, none kept`() =
+        runTest {
+            progress.add(partners(ProgressEvent.Kind.First(first.id)))
+
+            val thrown =
+                assertThrows<MomentException> {
+                    capture.execute(
+                        CaptureMomentRequest(first.id, child.id, today),
+                        today,
+                    )
+                }
+
+            assertEquals(MomentError.AlreadyCaptured(first.id), thrown.error)
+            assertEquals(1, progress.fetchEvents().size)
+        }
+
+    @Test
+    fun `given a first nobody captured, when the dad captures it, then the change carries the child's new moment`() =
+        runTest {
+            val change = capture.execute(CaptureMomentRequest(first.id, child.id, today), today)
+
+            assertEquals(change.eventID, change.moment?.eventID)
+            assertEquals(dad.profile.id, change.moment?.authorID)
+            assertEquals(first, change.moment?.first)
+        }
+
+    @Test
+    fun `given a boss the partner beat with the child, when the dad beats it too, then it counts for him`() =
+        runTest {
+            progress.add(partners(ProgressEvent.Kind.Boss("b1")))
+            val defeat = DefaultDefeatBossUseCase(content, progress, dad, photos)
+
+            val change = defeat.execute("b1", child.id, today, JournalInput.EMPTY)
+            val again = defeat.execute("b1", child.id, today, JournalInput.EMPTY)
+
+            assertEquals(100, change.gainedXP)
+            assertEquals(setOf("b1"), change.after.defeatedBossIDs(child.id))
+            assertNull(again.eventID)
+            assertEquals(2, progress.fetchEvents().size)
+        }
+}

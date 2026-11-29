@@ -8,6 +8,7 @@ ktlint = "1.8.0"
 detekt = "2.0.0-alpha.6"
 junit = "6.1.3"
 kotlinxSerialization = "1.13.0"
+kotlinxCoroutines = "1.11.0"
 
 [libraries]
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -19,6 +20,9 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 # The JSON parser only: no compiler plugin, the readers are written by hand (contract/README.md, `undecodable`).
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+# In :application for `NonCancellable` only: a save that has started finishes (ADR-0087). The test library for `runTest`.
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
 [plugins]
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

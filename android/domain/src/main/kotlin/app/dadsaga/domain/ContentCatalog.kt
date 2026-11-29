@@ -88,3 +88,15 @@ class ContentCatalog(
             }
     }
 }
+
+/**
+ * The kind with the content's current id, or `null` when the catalog has no such content: an entry asked for by a
+ * former id (an old link) is stored under the current one (ADR-0048 §5). An extension, as the Swift core's is a member,
+ * because the class is at detekt's limit of functions.
+ */
+fun ContentCatalog.canonical(kind: ProgressEvent.Kind): ProgressEvent.Kind? =
+    when (kind) {
+        is ProgressEvent.Kind.Quest -> quest(kind.id)?.let { ProgressEvent.Kind.Quest(it.id) }
+        is ProgressEvent.Kind.Boss -> boss(kind.id)?.let { ProgressEvent.Kind.Boss(it.id) }
+        is ProgressEvent.Kind.First -> first(kind.id)?.let { ProgressEvent.Kind.First(it.id) }
+    }
