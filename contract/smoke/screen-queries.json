@@ -1,0 +1,2614 @@
+{
+  "sagas" : [
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 8,
+            "bossIDs" : [
+              "b-w1-endless-cry",
+              "b-w1-first-fever",
+              "b-w1-double-shift",
+              "b-w1-first-night",
+              "b-w1-fourth-trimester",
+              "b-w1-the-wall",
+              "b-w1-sleep-regression",
+              "b-w1-teething",
+              "b-w1-first-spoon"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w1-swamp",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w1-bath-master",
+              "q-w1-cot-check",
+              "q-w1-lullaby",
+              "q-w1-narrator",
+              "q-w1-night-shift",
+              "q-w1-skin-to-skin",
+              "q-w1-bottle-engineer",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-feeding-wingman",
+              "q-w1-meet-the-crew",
+              "q-w1-nappy-detective",
+              "q-w1-pet-intro",
+              "q-w1-solo-walk",
+              "q-w1-speed-dial",
+              "q-w1-thermostat",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-first-outing",
+              "q-w1-mirror",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-floor-scout",
+              "q-w1-toothbrush",
+              "q-w0-first-aid"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp"
+            ],
+            "shownWorldID" : "w1-swamp",
+            "situationalBossIDs" : [
+              "b-w1-early-start"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-14",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "UTC"
+        },
+        {
+          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "bossIDs" : [
+              "b-w0-birth-day",
+              "b-w0-caesarean"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "currentWorldID" : "w0-harbour",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w0-appointment",
+              "q-w0-birth-partner",
+              "q-w0-car-seat",
+              "q-w0-feeding-plan",
+              "q-w0-first-aid",
+              "q-w0-go-bag",
+              "q-w0-name",
+              "q-w0-paperwork",
+              "q-w0-voice",
+              "q-w0-the-talk",
+              "q-w0-systems-check",
+              "q-w0-smoke-free",
+              "q-w0-sleep-space",
+              "q-w0-welcome-crew",
+              "q-w0-your-team"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour"
+            ],
+            "shownWorldID" : "w0-harbour",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 72,
+            "bossIDs" : [
+
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : true,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains",
+              "w3-no-land",
+              "w4-why-kingdom"
+            ],
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CE000000-0000-4000-8000-00000000000E",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w1-swamp",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CF000000-0000-4000-8000-00000000000F",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w0-birth-day",
+              "b-w0-caesarean"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w0-appointment",
+              "q-w0-birth-partner",
+              "q-w0-car-seat",
+              "q-w0-feeding-plan",
+              "q-w0-first-aid",
+              "q-w0-go-bag",
+              "q-w0-name",
+              "q-w0-paperwork",
+              "q-w0-voice",
+              "q-w0-the-talk",
+              "q-w0-systems-check",
+              "q-w0-smoke-free",
+              "q-w0-sleep-space",
+              "q-w0-welcome-crew",
+              "q-w0-your-team"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w0-harbour",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w0-harbour",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w1-endless-cry",
+              "b-w1-first-fever",
+              "b-w1-double-shift",
+              "b-w1-first-night",
+              "b-w1-fourth-trimester",
+              "b-w1-the-wall",
+              "b-w1-sleep-regression",
+              "b-w1-teething",
+              "b-w1-first-spoon"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w1-bath-master",
+              "q-w1-cot-check",
+              "q-w1-lullaby",
+              "q-w1-narrator",
+              "q-w1-night-shift",
+              "q-w1-skin-to-skin",
+              "q-w1-bottle-engineer",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-feeding-wingman",
+              "q-w1-meet-the-crew",
+              "q-w1-nappy-detective",
+              "q-w1-pet-intro",
+              "q-w1-solo-walk",
+              "q-w1-speed-dial",
+              "q-w1-thermostat",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-first-outing",
+              "q-w1-mirror",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-floor-scout",
+              "q-w1-toothbrush",
+              "q-w0-first-aid"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w1-swamp",
+            "situationalBossIDs" : [
+              "b-w1-early-start"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w1-swamp",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w2-plains",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w3-meltdown",
+              "b-w3-picky-eater",
+              "b-w3-red-mist",
+              "b-w3-tiny-brawler",
+              "b-w3-potty",
+              "b-w3-screen-dragon",
+              "b-w3-curtain-call",
+              "b-w1-double-shift",
+              "b-w2-long-grind"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : true,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w3-bedtime-boss",
+              "q-w3-blanket-fort",
+              "q-w3-friends-night",
+              "q-w3-puddles",
+              "q-w3-quote-book",
+              "q-w3-repair",
+              "q-w3-special-time",
+              "q-w3-two-choices",
+              "q-w3-catch-good",
+              "q-w3-engine-check",
+              "q-w3-grape-cutter",
+              "q-w3-keep-one-change-one",
+              "q-w3-real-names",
+              "q-w3-shade-first",
+              "q-w3-your-language",
+              "q-w3-your-turn",
+              "q-w3-little-chef",
+              "q-w3-let-them-climb",
+              "q-w3-bike-pilot",
+              "q-w3-dentist-run",
+              "q-w3-feelings-detective",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w2-argue-like-a-pro",
+              "q-w2-swim"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w3-no-land",
+            "situationalBossIDs" : [
+              "b-w3-new-sibling"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w3-no-land",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w4-nightmares",
+              "b-w4-first-lie",
+              "b-w4-kindergarten",
+              "b-w4-are-we-there-yet",
+              "b-w4-big-school",
+              "b-w1-double-shift",
+              "b-w2-long-grind"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : true,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w4-underwear-rule",
+              "q-w4-board-game",
+              "q-w4-one-on-one",
+              "q-w4-story-maker",
+              "q-w4-why-hour",
+              "q-w4-move",
+              "q-w4-feelings-jar",
+              "q-w4-yes-when",
+              "q-w4-if-lost",
+              "q-w4-real-job",
+              "q-w4-seat-level-up",
+              "q-w4-where-from",
+              "q-w4-real-tools",
+              "q-w4-street",
+              "q-w4-chapter-book",
+              "q-w4-screen-rules",
+              "q-w4-three-jars",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w2-argue-like-a-pro",
+              "q-w2-swim",
+              "q-w3-friends-night",
+              "q-w3-quote-book",
+              "q-w3-repair",
+              "q-w3-engine-check",
+              "q-w3-keep-one-change-one",
+              "q-w3-shade-first",
+              "q-w3-your-language",
+              "q-w3-let-them-climb"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w4-why-kingdom",
+            "situationalBossIDs" : [
+              "b-w4-two-homes",
+              "b-w4-big-goodbye",
+              "b-w4-big-move"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w4-why-kingdom",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w-unknown",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "bossIDs" : [
+              "b-w4-nightmares",
+              "b-w4-first-lie",
+              "b-w4-kindergarten",
+              "b-w4-are-we-there-yet",
+              "b-w4-big-school",
+              "b-w1-double-shift",
+              "b-w2-long-grind"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "currentWorldID" : "w0-harbour",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : true,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w4-underwear-rule",
+              "q-w4-board-game",
+              "q-w4-one-on-one",
+              "q-w4-story-maker",
+              "q-w4-why-hour",
+              "q-w4-move",
+              "q-w4-feelings-jar",
+              "q-w4-yes-when",
+              "q-w4-if-lost",
+              "q-w4-real-job",
+              "q-w4-seat-level-up",
+              "q-w4-where-from",
+              "q-w4-real-tools",
+              "q-w4-street",
+              "q-w4-chapter-book",
+              "q-w4-screen-rules",
+              "q-w4-three-jars",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w2-argue-like-a-pro",
+              "q-w2-swim",
+              "q-w3-friends-night",
+              "q-w3-quote-book",
+              "q-w3-repair",
+              "q-w3-engine-check",
+              "q-w3-keep-one-change-one",
+              "q-w3-shade-first",
+              "q-w3-your-language",
+              "q-w3-let-them-climb"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour"
+            ],
+            "shownWorldID" : "w4-why-kingdom",
+            "situationalBossIDs" : [
+              "b-w4-two-homes",
+              "b-w4-big-goodbye",
+              "b-w4-big-move"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w4-why-kingdom",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 72,
+            "bossIDs" : [
+              "b-w1-endless-cry",
+              "b-w1-first-fever",
+              "b-w1-double-shift",
+              "b-w1-first-night",
+              "b-w1-fourth-trimester",
+              "b-w1-the-wall",
+              "b-w1-sleep-regression",
+              "b-w1-teething",
+              "b-w1-first-spoon"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : true,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w1-bath-master",
+              "q-w1-cot-check",
+              "q-w1-lullaby",
+              "q-w1-narrator",
+              "q-w1-night-shift",
+              "q-w1-skin-to-skin",
+              "q-w1-bottle-engineer",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-feeding-wingman",
+              "q-w1-nappy-detective",
+              "q-w1-pet-intro",
+              "q-w1-solo-walk",
+              "q-w1-speed-dial",
+              "q-w1-thermostat",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-first-outing",
+              "q-w1-mirror",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-floor-scout",
+              "q-w1-toothbrush",
+              "q-w0-first-aid"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains",
+              "w3-no-land",
+              "w4-why-kingdom"
+            ],
+            "shownWorldID" : "w1-swamp",
+            "situationalBossIDs" : [
+              "b-w1-early-start"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w1-swamp",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "family",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2025-04-15",
+            "gender" : "girl",
+            "id" : "CA000000-0000-4000-8000-00000000000A",
+            "name" : "Ada",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "gender" : "boy",
+            "id" : "CB000000-0000-4000-8000-00000000000B",
+            "name" : "Ben",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "birthDay" : "2020-01-15",
+            "gender" : "girl",
+            "id" : "CC000000-0000-4000-8000-00000000000C",
+            "name" : "Cleo",
+            "skinTone" : "dark"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early-start",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-first-hold",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-appointment",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : true,
+        "kept" : {
+          "seenTitleID" : "t-dad-in-waiting",
+          "titleID" : "t-new-to-the-journey"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2025-12-15",
+            "gender" : "boy",
+            "id" : "CE000000-0000-4000-8000-00000000000E",
+            "name" : "Rea",
+            "skinTone" : "mediumLight"
+          }
+        ]
+      },
+      "timeline" : [
+        "00000000-0000-4000-8000-000000000509",
+        "00000000-0000-4000-8000-000000000508",
+        "00000000-0000-4000-8000-000000000507",
+        "00000000-0000-4000-8000-000000000503",
+        "00000000-0000-4000-8000-000000000502",
+        "00000000-0000-4000-8000-000000000501",
+        "00000000-0000-4000-8000-000000000500"
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : false,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-money-talk",
+              "q-w1-find-your-party",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : false,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w0-car-seat",
+              "q-w0-first-aid",
+              "q-w0-paperwork",
+              "q-w0-systems-check",
+              "q-w0-smoke-free",
+              "q-w0-sleep-space",
+              "q-w0-welcome-crew",
+              "q-w0-your-team"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "shownWorldID" : "w0-harbour",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w0-harbour",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "noPartner",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2025-04-15",
+            "gender" : "girl",
+            "id" : "CA000000-0000-4000-8000-00000000000A",
+            "name" : "Ada",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early-start",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-first-hold",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-appointment",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : false,
+        "kept" : {
+          "seenTitleID" : "t-dad-in-waiting",
+          "titleID" : "t-new-to-the-journey"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      },
+      "timeline" : [
+        "00000000-0000-4000-8000-000000000508",
+        "00000000-0000-4000-8000-000000000507",
+        "00000000-0000-4000-8000-000000000503",
+        "00000000-0000-4000-8000-000000000502",
+        "00000000-0000-4000-8000-000000000501",
+        "00000000-0000-4000-8000-000000000500"
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "childless",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-book-hero",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early-start",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-bath-master",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-first-hold",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-first-daycare",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-appointment",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : true,
+        "kept" : {
+          "seenTitleID" : "t-dad-in-waiting",
+          "titleID" : "t-new-to-the-journey"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      },
+      "timeline" : [
+
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "none",
+      "timeline" : [
+
+      ]
+    }
+  ]
+}
