@@ -164,8 +164,8 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **An order of ids is the string's,** the same in either case, and never Java's `UUID.compareTo`, which compares two
   signed halves, so `F0…` sorts before `0A…`. The timeline's and the moments' ties are recorded with ids whose two
   orders disagree.
-- **Equal instants.** The timeline lists entries at one instant in descending id; a child's
-  moments at one instant keep ascending id (a stable sort on the date alone). Both are the Swift core's, recorded.
+- **Equal instants.** The timeline lists entries at one instant in descending id; a child's moments at one instant
+  keep ascending id (a stable sort on the date alone). Both are the Swift core's, recorded.
 - **The walk steps by days.** The pick walks back from a week by Foundation's `.weekOfYear`; Kotlin steps seven
   calendar days at a time. `ContractWeeklyQuestTests` checks both land on the same day on every week its runs walk,
   across two midnights the clocks skipped (Santiago and Havana).

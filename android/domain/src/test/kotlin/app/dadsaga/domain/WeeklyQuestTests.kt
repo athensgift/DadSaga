@@ -77,9 +77,16 @@ class WeeklyQuestTests {
         for (offset in 0 until 110) {
             val wednesday = first.addingDays(7 * offset)
             val noon = { calendar: UserCalendar -> wednesday.start(calendar.timeZone).plusSeconds(12 * 3_600L) }
+            val home = WeeklyQuest.week(noon(here), here)
+            val away = WeeklyQuest.week(noon(there), there)
             assertEquals(
-                WeeklyQuest.pick(coming, everyone, catalog, WeeklyQuest.week(noon(here), here), here),
-                WeeklyQuest.pick(coming, everyone, catalog, WeeklyQuest.week(noon(there), there), there),
+                WeeklyQuest.weekNumber(home, here),
+                WeeklyQuest.weekNumber(away, there),
+                "the week of $wednesday",
+            )
+            assertEquals(
+                WeeklyQuest.pick(coming, everyone, catalog, home, here),
+                WeeklyQuest.pick(coming, everyone, catalog, away, there),
                 "the week of $wednesday",
             )
         }
