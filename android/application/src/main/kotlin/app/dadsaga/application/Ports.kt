@@ -1,8 +1,10 @@
 package app.dadsaga.application
 
 import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import java.util.UUID
 
 // The ports the use cases depend on, implemented in the Data layer (ADR-0007). Each has only the members its callers
 // use so far, with the Swift core's signatures: a later use case adds members and never changes one (ADR-0087 §1).
@@ -12,7 +14,10 @@ interface ContentRepository {
     suspend fun fetchCatalog(): ContentCatalog
 }
 
-/** Port for the log of things the dad has done. The game itself only ever adds events (ADR-0006). */
+/**
+ * Port for the log of things the dad has done. The game itself only ever adds events (ADR-0006); `delete` exists for
+ * the dad correcting his own entries (ADR-0021).
+ */
 interface ProgressRepository {
     suspend fun fetchEvents(): List<ProgressEvent>
 
@@ -24,6 +29,9 @@ interface ProgressRepository {
      * Returns whether it was added.
      */
     suspend fun addUnlessRecorded(event: ProgressEvent): Boolean
+
+    /** Removes the stored entry; its photo files are the caller's. An id that isn't stored deletes nothing. */
+    suspend fun delete(id: UUID)
 }
 
 /** Port for the player profile (the dad and his children) stored on the device. Implemented in the Data layer. */
@@ -39,4 +47,29 @@ interface PhotoStore {
 
     /** Never throws, as the Swift port's `delete` can't: a file it can't delete stays for the orphan sweep. */
     suspend fun delete(id: String)
+}
+
+/**
+ * What the store keeps so a deletion never lowers the dad's title (ADR-0055 §3). The title only grows. The closed card
+ * goes back only when an Undo takes back the title it was for.
+ */
+interface StandingRepository {
+    /** `KeptStanding()` while there is no family: nothing kept. */
+    suspend fun fetchKept(): KeptStanding
+
+    /**
+     * Keeps the title held, before a deletion: only when it is higher than the one kept, by `KeptStanding.keeping`
+     * against what is stored when this is written, so a title kept meanwhile is never lowered (ADR-0068 §3). Writes
+     * nothing while there is no family.
+     */
+    suspend fun keep(
+        titleID: String,
+        catalog: ContentCatalog,
+    )
+
+    /**
+     * The title whose card counts as closed: the one the dad closed, or, after an Undo took that title back, the one
+     * he still holds. Writes nothing while there is no family.
+     */
+    suspend fun markSeen(titleID: String)
 }

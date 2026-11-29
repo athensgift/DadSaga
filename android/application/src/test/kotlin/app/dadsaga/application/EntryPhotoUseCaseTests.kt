@@ -14,8 +14,8 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * The Swift core's `EntryPhotoUseCaseTests` (only the tests of 2.1a's use cases): several photos on one entry, the
- * order, the limit, and that no file is left behind or lost (ADR-0042 §1).
+ * The Swift core's `EntryPhotoUseCaseTests` (only the tests of 2.1a's and 2.1b's use cases): several photos on one
+ * entry, the order, the limit, and that no file is left behind or lost (ADR-0042 §1).
  */
 class EntryPhotoUseCaseTests {
     private val today = Instant.ofEpochSecond(1_000_000)
@@ -96,6 +96,18 @@ class EntryPhotoUseCaseTests {
             assertEquals(emptyMap<String, List<Byte>>(), store.stored)
         }
 
+    @Test
+    fun `given an entry with three photos, when deleting it, then every photo is removed`() =
+        runTest {
+            val store = SpyPhotoStore()
+            completeQuest(photoData(3), store)
+            val event = repository.fetchEvents().first()
+
+            DefaultDeleteEventUseCase(content, TheDad(), repository, InMemoryStanding(), store).execute(event.id)
+
+            assertEquals(emptyMap<String, List<Byte>>(), store.stored)
+        }
+
     /**
      * Kotlin only: a save that has started finishes (ADR-0087 §4). A store that committed the entry and is cancelled on
      * its way back must not see the entry's photos deleted, as Swift's cooperative cancellation never would.
@@ -137,23 +149,4 @@ class EntryPhotoUseCaseTests {
             assertEquals(events.first().photoIDs.toSet(), store.stored.keys)
             assertTrue(store.stored.isNotEmpty())
         }
-
-    /** Stores through [base], then waits at [gate]: a store that has committed and is on its way back. */
-    private class CommitsThenWaits(
-        private val base: ProgressRepository,
-        private val gate: CompletableDeferred<Unit>,
-    ) : ProgressRepository {
-        override suspend fun fetchEvents(): List<ProgressEvent> = base.fetchEvents()
-
-        override suspend fun add(event: ProgressEvent) {
-            base.add(event)
-            gate.await()
-        }
-
-        override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean {
-            val added = base.addUnlessRecorded(event)
-            gate.await()
-            return added
-        }
-    }
 }

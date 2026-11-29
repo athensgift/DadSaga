@@ -15,8 +15,8 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * The Swift core's `MomentUseCaseTests` and its `+Days` (only the tests of 2.1a's use cases): the day a first can have
- * (ADR-0053 §3, ADR-0078 §4), who it is offered to, and from which day.
+ * The Swift core's `MomentUseCaseTests` and its `+Days` (only the tests of 2.1a's and 2.1b's use cases): the day a
+ * first can have (ADR-0053 §3, ADR-0078 §4), who it is offered to, and from which day.
  */
 class MomentUseCaseTests {
     private val first = FirstMoment("f-steps", 1, "👣", Stub.text, xp = 30, companionTrait = "walk")
@@ -127,5 +127,31 @@ class MomentUseCaseTests {
             assertEquals(MomentError.NotOffered(retired.id), refusal(request(firstID = retired.id)))
             assertEquals(MomentError.UnknownChild, refusal(request(child = UUID.randomUUID())))
             assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
+        }
+
+    private fun delete() =
+        DefaultDeleteEventUseCase(StubContentRepository(Stub.catalog), TheDad(), repository, InMemoryStanding(), photos)
+
+    @Test
+    fun `given a quest, when deleting it, then the event and its XP are gone`() =
+        runTest {
+            repository.add(event(ProgressEvent.Kind.Quest("q1"), UUID.randomUUID(), today))
+            val quest = repository.fetchEvents().first()
+
+            delete().execute(quest.id)
+
+            assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
+            assertEquals(0, testDadsProgress(repository.fetchEvents(), Stub.catalog).totalXP)
+        }
+
+    @Test
+    fun `given an unknown id, when deleting, then unknownEvent is thrown and nothing changes`() =
+        runTest {
+            repository.add(event(ProgressEvent.Kind.Quest("q1"), UUID.randomUUID(), today))
+
+            val thrown = assertThrows<ProgressException> { delete().execute(UUID.randomUUID()) }
+
+            assertEquals(ProgressError.UnknownEvent, thrown.error)
+            assertEquals(1, repository.fetchEvents().size)
         }
 }

@@ -218,6 +218,9 @@ the first TestFlight build.
       dark; Compose and the theme come with 2.4a (ADR-0086).
     - ✅ 2.1a, recording on Android: the ports with what recording calls, `ProgressRecorder`, and the quest, boss and
       first use cases in `:application`, their Swift tests ported; a save that has started finishes (ADR-0087).
+    - ✅ 2.1b, undo and delete on Android: `UndoRecordUseCase`, `DeleteEventUseCase` and `MarkTitleSeenUseCase` with
+      `OwnEntries` and `TitleKeeper` in `:application`, their Swift tests ported, `UndoSequencesTests` included; a
+      deletion or an Undo that has started finishes (ADR-0087).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
