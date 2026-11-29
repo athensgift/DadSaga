@@ -1,0 +1,12 @@
+[
+  { "id": "t-handy", "order": 2, "minCards": 2, "minXP": 200, "gear": ["g-cloth", "g-toy"],
+    "name": { "el": "Επιδέξιος μπαμπάς", "en": "Handy dad" } },
+  { "id": "t-waiting", "order": 0, "minCards": 0, "minXP": 0, "gear": [],
+    "name": { "el": "Μπαμπάς σε αναμονή", "en": "Dad in waiting" } },
+  { "id": "t-legend", "order": 4, "minCards": 12, "minXP": 600, "gear": ["g-cloth-gold"],
+    "name": { "el": "Μπαμπάς-θρύλος", "en": "Legendary dad" } },
+  { "id": "t-new", "order": 1, "minCards": 1, "minXP": 10, "gear": ["g-mug"],
+    "name": { "el": "Νέος μπαμπάς", "en": "New dad" } },
+  { "id": "t-steady", "formerIDs": ["t-solid"], "order": 3, "minCards": 9, "minXP": 210, "gear": ["q-w0-list"],
+    "name": { "el": "Σταθερός μπαμπάς", "en": "Steady dad" } }
+]

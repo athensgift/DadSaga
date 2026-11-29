@@ -1,0 +1,4 @@
+# The contract is compared byte for byte by the Swift tests (contract/README.md): its text never gets CRLF.
+# Only the text formats, so a reference image under contract/ stays binary.
+contract/**/*.json text eol=lf
+contract/**/*.md text eol=lf

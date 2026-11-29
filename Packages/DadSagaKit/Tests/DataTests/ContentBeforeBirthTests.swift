@@ -66,11 +66,20 @@ struct ContentBeforeBirthTests {
     func catalog(
         worlds: [World], questAge: Int = 0, questWorld: String = "w0", questIsWeekly: Bool = true
     ) -> ContentCatalog {
-        ContentCatalog(
+        // Every world has a quest and a boss, as valid content does: "q" is the quest under test.
+        let others = Set(worlds.map(\.id)).subtracting([questWorld]).sorted()
+        return ContentCatalog(
             worlds: worlds,
             quests: [Quest(id: "q", worldID: questWorld, title: domainText, description: domainText, skill: .care, xp: 1,
-                           minAgeMonths: questAge, isWeekly: questIsWeekly)],
-            bosses: [],
+                           minAgeMonths: questAge, isWeekly: questIsWeekly)]
+                + others.map {
+                    Quest(id: "q-\($0)", worldID: $0, title: domainText, description: domainText, skill: .care, xp: 1,
+                          minAgeMonths: 0)
+                },
+            bosses: Set(worlds.map(\.id)).sorted().map {
+                BossFight(id: "b-\($0)", worldID: $0, title: domainText, intro: domainText, guide: [domainText],
+                          badge: domainText, skill: .care, xp: 1, minAgeMonths: 0)
+            },
             firsts: [],
             skillCurves: SkillCurve.forEverySkill,
             appearanceOptions: DadAppearance.Part.allCases.flatMap { part in

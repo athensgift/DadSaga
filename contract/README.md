@@ -1,0 +1,112 @@
+# The contract
+
+What keeps the Android app in step with the Swift core ([ADR-0083](../docs/adr/0083-one-repository-two-apps.md) §6,
+[ADR-0084](../docs/adr/0084-android-native-client.md) §3). The Swift core is the reference: its tests write these
+files, and Android's Kotlin tests replay them. Apart from the inputs below, it flows one way, from Swift to Kotlin.
+
+## What is here
+| Path | What | Made by |
+|---|---|---|
+| `catalog/` | A small frozen fixture catalog, in the format of the bundled content (`Packages/DadSagaKit/Sources/Data/Resources`). The rules are recorded on it, so a card edit never records them again. Its text is invented and is not advice | hand |
+| `content/invalid/<code>.<variant>/` | Content each validator must refuse: resource files laid over `catalog/`, and `expected.json`, the error | `Tools/ContractCases/make-cases.py` |
+| `content/valid/<name>/` | Content each validator must accept, laid over `catalog/` the same way | `Tools/ContractCases/make-cases.py` |
+| `content/catalog.json` | `catalog/` as the Swift core reads it, with every default filled in | `ContractCatalogTests.recordedCatalog` |
+
+## Nothing here is edited by hand, except the inputs
+- **By hand:** `catalog/` and this README.
+- **By the tool:** the cases under `content/invalid/` and `content/valid/`. Their list is in
+  `Tools/ContractCases/make-cases.py`: add or change a case there, then run it.
+- **Every other file is recorded** by a Swift test. Change the Swift, then record; never the file.
+- `.gitattributes` keeps every file here with LF line ends, so the bytes are the same on every machine.
+
+## Recording
+From `Packages/DadSagaKit`:
+
+```bash
+DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
+```
+
+- A recorded file is written only when its bytes differ, so a second run leaves `git status` clean.
+- Without the variable, the same tests compare bytes, on a Mac and in `package-tests` alike. A stale file fails with
+  the first line that differs.
+- With `CI` set, recording fails: CI only checks.
+- **One writing test per file.** Exactly one `@Test` calls `Contract.check` for a given path. A suite that records is
+  `.serialized` (ADR-0084 §3), but that orders only the tests of one suite: suites still run beside each other, so
+  the one-writer rule is what keeps two tests off one file.
+- The suites that record or run cases are named `Contract…`, and the Kotlin suites that replay them keep their names.
+
+## How each side compares
+- **Swift compares bytes** of what it encodes with the file.
+- **Kotlin compares parsed values. Key order and whitespace mean nothing; array order, value types and missing keys
+  do.** So the layout of a recorded file is not part of the contract, only its values.
+- A set is written as an array, ascending by raw value: Kotlin writes it in that order too.
+- For the reader of a diff: keys are sorted by code point.
+- Values are strings, whole numbers and booleans. A missing value is a missing key, never `null`.
+- Fractions aren't in the format yet: Android's 1.4a decides how one is written.
+- Ids of children and entries will be uppercase UUID strings, as Swift writes them, and days `yyyy-MM-dd`.
+
+## What Kotlin replays, and what is the fixture's own
+| Swift test | Kotlin does the same with |
+|---|---|
+| `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
+| `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
+| `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
+
+- The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
+- **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
+  are sorted by `order` (`worlds`, `firsts`, `heroClasses`, `titles`) and which keep the file's order (the rest).
+- **The errors' codes and labels** are `Packages/DadSagaKit/Tests/DataTests/ContentDataError+Contract.swift`.
+
+## The fixture catalog
+- `catalog/` has the nine files of the bundled content, under the same names.
+- `ContractCatalogTests` holds the checklist of what it must keep having: worlds in a row, every audience, former ids,
+  a retired card, files out of `order`, a key no reader knows, and so on. An edit that drops one fails there.
+- **It is frozen.** An edit records `content/catalog.json` again and, later, every rule golden that reads it. The
+  cases under `content/` are copies of its files and don't follow an edit by themselves: run the tool again.
+
+## The cases
+- Each folder is one case. It holds whole resource files, each a copy of the one in `catalog/` with the case's edit;
+  the files it doesn't hold are the catalog's. Folders are listed ignoring dot-files.
+- **An invalid case has one defect,** so the error can't depend on the order of the checks. A case of several files
+  still has one: the other files only keep it the only one (a second world before birth gets a quest and a boss).
+- **A valid case** is what a stricter port would wrongly refuse: a text of one space, a world whose only quest is
+  retired. Android's 1.3a adds more: an open-ended last world, no world before birth, no titles.
+- **Making them:** `python3 Tools/ContractCases/make-cases.py` writes every case from the list it holds. Each edit
+  says how many times its text must be in the catalog's file, so a catalog edit that moves it stops the run. A new
+  case is then listed in `ContractInvalidContentTests` or `ContractValidContentTests`: a folder that isn't listed, or
+  a listed one that is missing, fails there.
+
+## How an error is named
+`expected.json` has `"code"`, the name of the Swift `ContentDataError` case, then that case's labels as strings.
+Kotlin needn't copy the order of Swift's checks, only these rules:
+- **Reading comes before validating.** An error of decoding or of a mapper (`undecodable`, `unknownSkill`,
+  `unknownAudience`, `invalidWorldAges`, an unknown part in `unknownAppearanceOption`) is the answer whatever a
+  validator check would have said.
+- **Ids and references come before everything that looks an item up.** `duplicateID` first, then `unknownWorld`,
+  then the other checks: a check that finds a card's world or a title's gear may rely on both.
+- **A world or title error names the first item, by `order`, that breaks the rule.** With ages `0–5` then `6–5`, the
+  second world is named. When a world before the last is open-ended, it is the world after it that isn't in a row.
+- `noWeeklyQuest` is only for a world that has quests of its own on offer: retired ones don't count, and a world with
+  none is not refused by it.
+- `duplicateID` has `"id"`. For a look option it is `<part>.<id>`, and so is the item of its `emptyText`. For a skill
+  with two curves it is the skill.
+- The item of a curve's unknown skill is `"skills"`.
+- `emptyText` means empty, not blank: a space is text.
+- `missingResource` (packaging) and `unknownLicence` (the film music) have no case.
+
+### `undecodable`
+A file that can't be read at all is `{"code": "undecodable"}`, with no labels: what a decoder says differs between
+the two apps. Swift's `JSONDecoder` is the reference for what can't be read. The three cases:
+- `undecodable.missing-key`: a quest without `xp`.
+- `undecodable.quoted-number`: `"xp": "31"`.
+- `undecodable.fraction`: `"xp": 31.5`.
+
+A default kotlinx.serialization `Json` accepts a quoted integer, so the port needs a strict `Int`. It also needs
+`ignoreUnknownKeys` (the catalog has a key no reader knows) and nullable fields with defaults (a key may be missing
+or `null`).
+
+## The pending list
+- **A recorded file with no replay yet is not "pending".** `android/contract-pending.json` is for a replay that
+  fails after a rule change whose Kotlin port is deferred (ADR-0083 §6): the pull request lists each such file there,
+  and the list blocks only Android's releases. The replay of what is here arrives with Android's port of the content.
+- A pull request that changes a rule records again, and ports the Kotlin or lists the file.
