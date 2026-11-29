@@ -97,7 +97,7 @@
       <li>It uses no Google services, no analytics and no ads.</li>
       <li>Its data is left out of Google's cloud backup. When you set up a new phone by copying from the old one, Android may copy it too; the way we support is exporting it yourself.</li>
     </ul>
-    <p>The build as it is today stores nothing, and besides the Kotlin language's standard library it has one library, kotlinx.serialization by JetBrains, which only reads the cards that ship inside the app.</p>
+    <p>The build as it is today stores nothing. Besides the Kotlin language's standard library it has two libraries by JetBrains: kotlinx.serialization, which only reads the cards that ship inside the app, and kotlinx.coroutines, which keeps the app's saves whole on the phone. Neither sends anything.</p>
 
     <h2>Changes</h2>
     <p>If the app ever starts handling data differently, for example to sync through your own iCloud, we will update this page before that version is released, and change the date above.</p>
