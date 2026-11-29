@@ -8,8 +8,7 @@ import java.util.UUID
 
 /**
  * The Swift core's `FormerIDsTests`: a renamed card keeps everything the dad recorded under its old id (ADR-0048 §5).
- * `renamedWorldKeepsItsAnswer` joins with the film's occasions (4.1a), `unknownHeroShowsAsTheFirst` with
- * `ContentCatalog.hero(for:)` (2.1).
+ * `renamedWorldKeepsItsAnswer` joins with the film's occasions (4.1a).
  */
 class FormerIDsTests {
     private val anna = UUID.randomUUID()
@@ -24,6 +23,18 @@ class FormerIDsTests {
                     // The renamed item first, so it isn't the slot's best: only its former id can choose it.
                     GearItem("cloth", Skill.CARE, "burpCloth", text, formerIDs = listOf("rag")),
                     GearItem("mug", Skill.CARE, "mug", text),
+                ),
+            heroClasses =
+                listOf(
+                    HeroClass("h1", order = 1, title = text, tagline = text, look = "hero"),
+                    HeroClass(
+                        "h2",
+                        order = 2,
+                        title = text,
+                        tagline = text,
+                        look = "chef",
+                        formerIDs = listOf("h-old"),
+                    ),
                 ),
         )
 
@@ -74,5 +85,13 @@ class FormerIDsTests {
         val done = listOf(event(ProgressEvent.Kind.Quest("q-old"), anna, 60))
 
         assertTrue(WeeklyQuest.isDone(catalog.quests[0], anna, week, done))
+    }
+
+    @Test
+    fun `given a hero id the content no longer has, when finding the dad's hero, then it is the first one`() {
+        val child = Child(name = "Άννα", birthDay = CalendarDay.of(2025, 3, 15))
+
+        assertEquals("h1", catalog.hero(PlayerProfile(UUID.randomUUID(), listOf(child), heroClassID = "gone"))?.id)
+        assertEquals("h2", catalog.hero(PlayerProfile(UUID.randomUUID(), listOf(child), heroClassID = "h-old"))?.id)
     }
 }
