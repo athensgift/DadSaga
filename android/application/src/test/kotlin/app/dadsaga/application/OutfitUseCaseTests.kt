@@ -111,7 +111,7 @@ class OutfitUseCaseTests {
             val unreadable = StubContentRepository(Result.failure(StubError()))
             val sut = DefaultSetOutfitChoiceUseCase(unreadable, TheDad(), progress, repository, InMemoryStanding())
 
-            sut.execute(Skill.PLAY, OutfitChoice.Hidden)
+            assertEquals(Outfit(mapOf(Skill.PLAY to OutfitChoice.Hidden)), sut.execute(Skill.PLAY, OutfitChoice.Hidden))
             val outfit = sut.execute(Skill.PLAY, OutfitChoice.Automatic)
 
             assertEquals(Outfit(), outfit)

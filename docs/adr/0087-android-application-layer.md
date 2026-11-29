@@ -1,12 +1,13 @@
 # ADR-0087: Android's Application layer: ports of suspend functions that grow with their callers, use cases as `fun interface`s, errors as values in one exception, and a write that has started finishes
 
-**Status:** Proposed (2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2:
-"ports, fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
+**Status:** Proposed (2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2: "ports,
+fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
 `android-2.1a-plan.md`, in the owner's planning notes, outside this repository. Android PR 2.1b (undo and delete,
 `android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed. Android PR 2.1c (the screen
-queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed. Android
-PR 2.1d (profile, family, wardrobe, edits, start over and the sweep, `android-2.1d-plan.md`, in two pull requests,
-2.1d-i and 2.1d-ii) widened §1, §2, §4, §5 and §6 and added §8, still while Proposed; the code for §4's edit and start over, §5's `EntryPhoto` and §8 lands with 2.1d-ii.
+queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed. Android PR
+2.1d (profile, family, wardrobe, edits, start over and the sweep, `android-2.1d-plan.md`, in two pull requests, 2.1d-i
+and 2.1d-ii) widened §1, §2, §4, §5 and §6 and added §8, still while Proposed; the code for §4's edit and start over,
+§5's `EntryPhoto` and §8 lands with 2.1d-ii.
 
 It changes one accepted ADR, and only in how far a word reaches: ADR-0084 §3 records "every query", and §6 says which
 queries that is. It says how six of them are written in Kotlin:
@@ -93,10 +94,10 @@ queries that is. It says how six of them are written in Kotlin:
 - **A recording:** the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the
   caller never leaves a stored entry without its photos, nor photos without an entry.
 - **A deletion** (`DeleteEventUseCase`, and from 2.1d the deletion of a child for good): the title he holds is kept,
-  then the entry or the child goes, then the photos. `TitleKeeper` opens the block after its two reads (the catalog,
-  the kept record) and runs the removal inside it: for a child, the store's deletion and then each photo file it
-  returned (from 4.1b the film answers forgotten, from 3.1a the renewal, between them). So a deletion that has kept the title also deletes, and a deleted entry never leaves its photos to the
-  orphan sweep.
+  then the entry or the child goes, then the photos. `TitleKeeper` opens the block after its two reads (the catalog, the
+  kept record) and runs the removal inside it: for a child, the store's deletion and then each photo file it returned
+  (from 4.1b the film answers forgotten, from 3.1a the renewal, between them). So a deletion that has kept the title
+  also deletes, and a deleted entry never leaves its photos to the orphan sweep.
 - **An edit** (`UpdateJournalUseCase`, `UpdateMomentUseCase`, through `EventRecorder.update`): the new photos, then
   the entry, then the deletion of the photos it no longer keeps, or of the new ones when the entry wasn't saved, all in
   one block. Cancelled after the store saved the entry, the new photos would otherwise be deleted under it.
@@ -187,9 +188,10 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
      the next start over removes the folder.
 - **Start over keeps what belongs to the phone:** the preferences in DataStore, the app's language (the system's, by
   `LocaleManager`), the film sheet's choices (4.4b), the notification permission and the widgets on the home screen.
-- **The sweep deletes only** a regular file straight in the photo folder, named `<id>.jpg`, `id` a 36-character UUID
-  of either case as Swift's `UUID(uuidString:)` reads one (never `UUID.fromString`, which takes `1-2-3-4-5`), the id being the name
-  as written, case kept: the one `save` returned, `:domain`'s `uuidString`, written at least a day before `now`, that no stored entry names.
+- **The sweep deletes only** a regular file straight in the photo folder, named `<id>.jpg`, where `id` is a 36-character
+  UUID of either case as Swift's `UUID(uuidString:)` reads one (never `UUID.fromString`, which takes `1-2-3-4-5`), taken
+  as written (`save` names it with `:domain`'s `uuidString`); written at least a day before `now`; and named by no
+  stored entry.
 - **The sweep keeps:**
   - every id `ProgressRepository.referencedPhotoIDs` returns, read by a query of its own, never through
     `fetchEvents`' mapping (ADR-0048 §6): a removed child's
@@ -286,7 +288,8 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 
 ## Consequences
 - Every later Android Application PR follows these rules, and `reviewer-android` checks them.
-- **On Android, a save, an edit, a deletion, an Undo or a start over that has started finishes,** even when its screen goes, as on iOS.
+- **On Android, a save, an edit, a deletion, an Undo or a start over that has started finishes,** even when its screen
+  goes, as on iOS.
 - **Android's screens read their query again at the moments iOS's do.** 2.6's view models own those moments: on
   appearing, coming back from the background, at midnight and after a command.
 - **On Android, start over and the sweep delete exactly what they delete on iOS,** from Android's own stores.
