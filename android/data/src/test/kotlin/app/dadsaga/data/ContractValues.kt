@@ -2,6 +2,11 @@ package app.dadsaga.data
 
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.ChildAge
+import app.dadsaga.domain.FamilyFacts
+import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.UserCalendar
+import app.dadsaga.domain.Weekday
+import app.dadsaga.domain.uuidString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,6 +21,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import java.util.UUID
 
 /**
  * How the rule goldens write a value JSON has no type for (`contract/README.md`, "How each side compares"), and how a
@@ -46,6 +52,43 @@ internal object ContractValues {
 
     /** A time zone by its IANA identifier. Never `TimeZone.getTimeZone`, which reads an unknown one as GMT. */
     fun zone(identifier: String): ZoneId = ZoneId.of(identifier)
+
+    /** An id as Swift writes it, uppercase. One written otherwise fails, so a golden can't hide the case trap. */
+    fun uuid(text: String): UUID =
+        UUID.fromString(text).also { require(it.uuidString == text) { "Not uppercase: $text" } }
+
+    /** A case's calendar: its `zone` and `firstWeekday`, 1 = Sunday. */
+    fun calendar(case: JsonObject): UserCalendar =
+        UserCalendar(zone(case.requireString("zone")), Weekday.dayOfWeek(case.requireInt("firstWeekday")))
+
+    /** A family written as its three facts. */
+    fun family(case: JsonObject): FamilyFacts {
+        val family = case.getValue("family").jsonObject
+        return FamilyFacts(family.bool("hasPartner"), family.bool("hasOlderSibling"), family.bool("hasYoungerSibling"))
+    }
+
+    /** An event: its id, author, kind, content id, child, instant, note (a missing key is none) and photo ids. */
+    fun event(case: JsonObject): ProgressEvent {
+        val contentID = case.requireString("contentID")
+        val kind =
+            when (val kind = case.requireString("kind")) {
+                "quest" -> ProgressEvent.Kind.Quest(contentID)
+                "boss" -> ProgressEvent.Kind.Boss(contentID)
+                "first" -> ProgressEvent.Kind.First(contentID)
+                else -> error("Not a kind of event: $kind")
+            }
+        return ProgressEvent(
+            id = uuid(case.requireString("id")),
+            authorID = uuid(case.requireString("authorID")),
+            kind = kind,
+            childID = uuid(case.requireString("childID")),
+            date = instant(case.requireString("date")),
+            note = case.string("note"),
+            photoIDs = case.getValue("photoIDs").jsonArray.map { it.jsonPrimitive.content },
+        )
+    }
+
+    fun events(case: JsonObject): List<ProgressEvent> = case.cases("events").map(::event)
 
     /** An age written as `ageMonths`; a missing key is before the birth. */
     fun age(case: JsonObject): ChildAge = case.int("ageMonths")?.let(ChildAge::Months) ?: ChildAge.BeforeBirth

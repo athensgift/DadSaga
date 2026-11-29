@@ -16,6 +16,9 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/weeks.json` | `WeeklyQuest.week(containing:calendar:)` and `weekNumber(of:calendar:)` under every first weekday, and the same week under other calendar systems | `ContractWeeksTests.recordedWeeks` (DomainTests) |
 | `rules/family-facts.json` | `FamilyFacts(profile:child:)` | `ContractFamilyFactsTests.recordedFacts` (DomainTests) |
 | `rules/unlock-rules.json` | `UnlockRules` on `catalog/`, and on two valid cases laid over it | `ContractUnlockRulesTests.recordedRules` (DataTests, since the fixture loads through Data) |
+| `rules/weekly-quest.json` | `WeeklyQuest`'s rank, its pick over runs of weeks (on `catalog/` and three valid cases), the same weeks under other calendar systems, and `isDone` | `ContractWeeklyQuestTests.recordedWeeklyQuest` (DataTests) |
+| `rules/timeline.json` | `Timeline.entries(from:catalog:)` over the sagas of `Tests/DataTests/ContractEvents.swift` | `ContractTimelineTests.recordedTimeline` (DataTests) |
+| `rules/family-moments.json` | `FamilyMoments` over the same sagas and four of its own, one recorded in both orders | `ContractFamilyMomentsTests.recordedMoments` (DataTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -55,7 +58,10 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **A weekday** is a number, 1 = Sunday to 7 = Saturday, as Foundation counts (ADR-0084 §7).
 - **An age** is `ageMonths`; a missing key is before the birth. **A family** is its three facts, as booleans.
 - Fractions aren't in the format yet: Android's 1.4a decides how one is written.
-- Ids of children and entries are uppercase UUID strings, as Swift writes them.
+- Ids of children and entries are uppercase UUID strings, as Swift writes them. A replay refuses one that isn't.
+- **A 64-bit hash** is 16 lowercase hex digits, the bits of Swift's `UInt64`.
+- **An event** is its id, author, kind (`quest`, `boss` or `first`), content id, child, instant, note and photo ids. A
+  missing note is a missing key; an empty one is `""`.
 
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
@@ -63,7 +69,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -140,12 +146,33 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   test would check the JDK's (it reads `el` as `el-US`, a Sunday), not the phone's ICU (`el` → Greece, a Monday). The
   locale's reader and its golden come with Android's calendar provider, checked against `android.icu`.
 - **One calendar system.** The app hands the rules the phone's calendar, which may be Buddhist, Persian, Hebrew and so
-  on. `weeks.json`'s `calendars` records that each gives the Gregorian week, so Android has only that one. If a
-  recording ever finds one that doesn't, the question is the Swift core's, not the port's.
+  on. `weeks.json`'s `calendars` records that each gives the Gregorian week, and `weekly-quest.json`'s the
+  Gregorian pick, so Android has only that one. If a recording ever finds one that doesn't, the question is the Swift
+  core's, not the port's.
 - **A week around a skipped day.** Samoa and Tokelau skipped 30 December 2011, Kiritimati 31 December 1994. Foundation
   mishandles the week around such a day: one that ends a day late, over the next week's start, or one that doesn't
   hold the date asked for. No such skip is ahead, so those weeks aren't recorded: only the weeks that start after it.
   So no golden pins the floor in `weekNumber`: between two week starts the day count is a multiple of seven but there.
+
+## Ids, hashes and ties
+- **The hash is over the uppercase string.** `WeeklyQuest`'s rank is FNV-1a over the UTF-8 of
+  `"<uuidString>/<quest id>"`, then a finaliser. Java's `UUID.toString()` is lowercase, so every byte of a letter
+  would differ; Kotlin reads `uuidString` from `:domain`'s `UuidString.kt`, the one place the case is made.
+- **Unsigned throughout.** Each byte is masked (`Byte.toULong()` sign-extends), the shifts are logical, and ranks
+  compare unsigned. The ranks are recorded in both halves of the 64-bit range and over 2-, 3- and 4-byte characters.
+  Neither side normalises: an accent as NFC and as NFD hashes apart.
+- **An order of ids is the string's,** the same in either case, and never Java's `UUID.compareTo`, which compares two
+  signed halves, so `F0…` sorts before `0A…`. The timeline's and the moments' ties are recorded with ids whose two
+  orders disagree.
+- **Equal instants.** The timeline lists entries at one instant in descending id; a child's moments at one instant
+  keep ascending id (a stable sort on the date alone). Both are the Swift core's, recorded.
+- **The walk steps by days.** The pick walks back from a week by Foundation's `.weekOfYear`; Kotlin steps seven
+  calendar days at a time. `ContractWeeklyQuestTests` checks both land on the same day on every week its runs walk,
+  across two midnights the clocks skipped (Santiago and Havana).
+- **Not recorded:** a 64-bit rank collision (the quest id decides, but no such pair is known to write down), and an
+  order or a lookup of non-ASCII ids. Swift's `String` order and Kotlin's UTF-16 order differ past the BMP, and
+  Swift's `==` and `<` treat canonically equivalent strings as one, so `q-é` as NFC and as NFD is one key in Swift and
+  two in Kotlin. The fixture's ids and the content's are ASCII.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

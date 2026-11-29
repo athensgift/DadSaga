@@ -1,0 +1,2306 @@
+{
+  "calendars" : [
+    {
+      "birthDay" : "2025-03-13",
+      "calendar" : "buddhist",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "weeks" : [
+        {
+          "date" : "2025-02-13T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-02-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-27T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-03-06T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-03-13",
+      "calendar" : "hebrew",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "weeks" : [
+        {
+          "date" : "2025-02-13T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-02-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-27T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-03-06T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-03-13",
+      "calendar" : "persian",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "weeks" : [
+        {
+          "date" : "2025-02-13T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-02-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-27T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-03-06T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-03-13",
+      "calendar" : "chinese",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "weeks" : [
+        {
+          "date" : "2025-02-13T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-02-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-27T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-03-06T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    }
+  ],
+  "done" : [
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "noEvents",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-11T04:33:20Z",
+          "id" : "00000000-0000-4000-8000-000000000510",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "midWeek",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-08T21:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000520",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "atTheStart",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-15T20:59:59Z",
+          "id" : "00000000-0000-4000-8000-000000000530",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "aSecondBeforeTheEnd",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-15T21:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000540",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "atTheEnd",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-08T20:59:59Z",
+          "id" : "00000000-0000-4000-8000-000000000550",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "aSecondBeforeTheStart",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-08T22:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000560",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "aSiblings",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-walk",
+          "date" : "2025-06-08T22:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000570",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "anotherQuest",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w2-pause",
+          "date" : "2025-06-08T22:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000580",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "underAFormerID",
+      "questID" : "q-w2-wait",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-06-11T09:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-08T22:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000590",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "aBossOfTheSameID",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-10-22T12:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-10-26T21:30:00Z",
+          "id" : "00000000-0000-4000-8000-0000000005A0",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "aLongWeeksLastHour",
+      "questID" : "q-w1-rock",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-03-11T17:00:00Z",
+      "done" : true,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-03-09T05:00:00Z",
+          "id" : "00000000-0000-4000-8000-0000000005B0",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 1,
+      "name" : "aSkippedMidnightsStart",
+      "questID" : "q-w1-rock",
+      "zone" : "America/Havana"
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "date" : "2025-03-11T17:00:00Z",
+      "done" : false,
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-03-09T04:59:59Z",
+          "id" : "00000000-0000-4000-8000-0000000005C0",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 1,
+      "name" : "aSecondBeforeASkippedMidnightsStart",
+      "questID" : "q-w1-rock",
+      "zone" : "America/Havana"
+    }
+  ],
+  "picks" : [
+    {
+      "birthDay" : "2025-03-13",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "onlyChild",
+      "weeks" : [
+        {
+          "date" : "2025-01-30T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-06T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-02-13T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-02-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-27T10:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-03-06T10:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-06-05T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-06-19T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-06-26T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-03T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-07-10T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-07-17T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-07-24T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-31T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-08-07T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-08-14T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-08-21T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-08-28T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-09-04T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-09-11T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-09-18T09:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-09-25T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-02T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-09T09:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-10-16T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-23T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-30T10:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-11-06T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-11-13T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-11-20T10:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-11-27T10:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-12-04T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-12-11T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-12-18T10:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2025-12-25T10:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2026-01-01T10:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2026-01-08T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2026-01-15T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2026-01-22T10:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2026-01-29T10:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2026-02-05T10:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2026-02-12T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2026-02-19T10:00:00Z",
+          "questID" : "q-w2-wait"
+        },
+        {
+          "date" : "2026-02-26T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2026-03-05T10:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2026-03-12T10:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2026-03-19T10:00:00Z"
+        },
+        {
+          "date" : "2026-03-26T10:00:00Z"
+        },
+        {
+          "date" : "2026-04-02T09:00:00Z"
+        },
+        {
+          "date" : "2026-04-09T09:00:00Z"
+        },
+        {
+          "date" : "2026-04-16T09:00:00Z"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-03-13",
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "twin",
+      "weeks" : [
+        {
+          "date" : "2025-03-13T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-20T10:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-27T10:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-03T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-10T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-17T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-24T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-01T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-08T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-15T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-22T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-06-05T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-19T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-06-26T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-03T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-07-10T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-07-17T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-07-24T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-31T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-08-07T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-08-14T09:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-08-21T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-08-28T09:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-09-04T09:00:00Z",
+          "questID" : "q-w1-rock"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "B0B00000-0000-4000-8000-00000000C003",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 1,
+      "name" : "unbornAlone",
+      "weeks" : [
+        {
+          "date" : "2025-10-01T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-10-08T16:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-10-15T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-10-22T16:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-10-29T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-11-05T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-11-12T17:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-11-19T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-11-26T17:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-12-03T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "1999-06-16T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2000-12-27T17:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2001-01-03T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        }
+      ],
+      "zone" : "America/New_York"
+    },
+    {
+      "childID" : "B0B00000-0000-4000-8000-00000000C003",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 1,
+      "name" : "unbornWithPartner",
+      "weeks" : [
+        {
+          "date" : "2025-10-01T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-08T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-10-15T16:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-10-22T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-29T16:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-11-05T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-11-12T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-11-19T17:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-11-26T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2025-12-03T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "1999-06-16T16:00:00Z",
+          "questID" : "q-w0-pack-a"
+        },
+        {
+          "date" : "2000-12-27T17:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2001-01-03T17:00:00Z",
+          "questID" : "q-w0-pack-a"
+        }
+      ],
+      "zone" : "America/New_York"
+    },
+    {
+      "birthDay" : "2025-03-07",
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "firstWeekday" : 1,
+      "name" : "santiagoSkippedMidnight",
+      "weeks" : [
+        {
+          "date" : "2025-03-05T15:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-03-12T15:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-19T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-26T15:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-04-02T15:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-09T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-16T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-23T16:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-04-30T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-07T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-14T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-05-21T16:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-05-28T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-04T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-06-11T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-06-18T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-06-25T16:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-07-02T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-07-09T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-07-16T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-07-23T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-30T16:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-08-06T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-08-13T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-08-20T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-08-27T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-09-03T16:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-09-10T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-09-17T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-09-24T15:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-01T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-10-08T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-15T15:00:00Z",
+          "questID" : "q-w2-fall"
+        },
+        {
+          "date" : "2025-10-22T15:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-29T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-11-05T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-11-12T15:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-11-19T15:00:00Z",
+          "questID" : "q-w2-fall"
+        },
+        {
+          "date" : "2025-11-26T15:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-12-03T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-12-10T15:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2025-12-17T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-12-24T15:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-12-31T15:00:00Z",
+          "questID" : "q-w2-fall"
+        },
+        {
+          "date" : "2026-01-07T15:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2026-01-14T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2026-01-21T15:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2026-01-28T15:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2026-02-04T15:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2026-02-11T15:00:00Z",
+          "questID" : "q-w2-wait"
+        },
+        {
+          "date" : "2026-02-18T15:00:00Z",
+          "questID" : "q-w2-fall"
+        },
+        {
+          "date" : "2026-02-25T15:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2026-03-04T15:00:00Z",
+          "questID" : "q-w2-spoon"
+        }
+      ],
+      "zone" : "America/Santiago"
+    },
+    {
+      "birthDay" : "2024-12-09",
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 1,
+      "name" : "havanaSkippedMidnight",
+      "weeks" : [
+        {
+          "date" : "2024-12-11T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2024-12-18T17:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2024-12-25T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-01-01T17:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-01-08T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-01-15T17:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-01-22T17:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-01-29T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-05T17:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-02-12T17:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-02-19T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-26T17:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-03-05T17:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-12T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-03-19T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-26T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-02T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-04-09T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-04-16T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-04-23T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-04-30T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-05-07T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-05-14T16:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-05-21T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-05-28T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-06-04T16:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-11T16:00:00Z",
+          "questID" : "q-w1-walk"
+        },
+        {
+          "date" : "2025-06-18T16:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-06-25T16:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-07-02T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-07-09T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-07-16T16:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-07-23T16:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-07-30T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-08-06T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-08-13T16:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-08-20T16:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-08-27T16:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-09-03T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-09-10T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-09-17T16:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2025-09-24T16:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-10-01T16:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-10-08T16:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-10-15T16:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-10-22T16:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-29T16:00:00Z",
+          "questID" : "q-w2-book"
+        },
+        {
+          "date" : "2025-11-05T17:00:00Z",
+          "questID" : "q-w2-crawl"
+        },
+        {
+          "date" : "2025-11-12T17:00:00Z",
+          "questID" : "q-w2-wait"
+        },
+        {
+          "date" : "2025-11-19T17:00:00Z",
+          "questID" : "q-w2-spoon"
+        },
+        {
+          "date" : "2025-11-26T17:00:00Z",
+          "questID" : "q-w1-nap"
+        },
+        {
+          "date" : "2025-12-03T17:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-12-10T17:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "America/Havana"
+    },
+    {
+      "birthDay" : "2025-06-02",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "bornOnTheWeeksFirstDay",
+      "weeks" : [
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-06-05T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z",
+          "questID" : "q-w1-rock"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-06-08",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "bornOnTheWeeksLastDay",
+      "weeks" : [
+        {
+          "date" : "2025-05-29T09:00:00Z",
+          "questID" : "q-w0-pack-b"
+        },
+        {
+          "date" : "2025-06-05T09:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z",
+          "questID" : "q-w1-rock"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-01-01",
+      "childID" : "0C000000-0000-4000-8000-00000000C004",
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "firstWeekday" : 7,
+      "name" : "saturdayFirst",
+      "weeks" : [
+        {
+          "date" : "2024-12-31T12:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-01-07T12:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-01-14T12:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-01-21T12:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-01-28T12:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-02-04T12:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-02-11T12:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-02-18T12:00:00Z",
+          "questID" : "q-w1-chores"
+        },
+        {
+          "date" : "2025-02-25T12:00:00Z",
+          "questID" : "q-w1-rock"
+        },
+        {
+          "date" : "2025-03-04T12:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-03-11T12:00:00Z",
+          "questID" : "q-w0-song"
+        },
+        {
+          "date" : "2025-03-18T12:00:00Z",
+          "questID" : "q-w1-chores"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "birthDay" : "2015-05-05",
+      "childID" : "0C000000-0000-4000-8000-00000000C004",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "pastTheContent",
+      "weeks" : [
+        {
+          "date" : "2025-05-29T09:00:00Z"
+        },
+        {
+          "date" : "2025-06-05T09:00:00Z"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "childID" : "B0B00000-0000-4000-8000-00000000C003",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "noWorldBeforeBirthUnborn",
+      "overlay" : "valid/no-world-before-birth",
+      "weeks" : [
+        {
+          "date" : "2025-06-05T09:00:00Z"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-06-12",
+      "childID" : "0C000000-0000-4000-8000-00000000C004",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "noWorldBeforeBirthBorn",
+      "overlay" : "valid/no-world-before-birth",
+      "weeks" : [
+        {
+          "date" : "2025-06-05T09:00:00Z"
+        },
+        {
+          "date" : "2025-06-12T09:00:00Z",
+          "questID" : "q-w1-rock"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2025-03-13",
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "onlyARetiredQuest",
+      "overlay" : "valid/world-with-only-a-retired-quest",
+      "weeks" : [
+        {
+          "date" : "2025-09-18T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-09-25T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-02T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-09T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-16T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-23T09:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-10-30T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-11-06T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-11-13T10:00:00Z",
+          "questID" : "q-w1-hum"
+        },
+        {
+          "date" : "2025-11-20T10:00:00Z",
+          "questID" : "q-w1-hum"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "birthDay" : "2023-01-10",
+      "childID" : "0C000000-0000-4000-8000-00000000C004",
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "firstWeekday" : 2,
+      "name" : "openEndedLastWorld",
+      "overlay" : "valid/open-ended-last-world",
+      "weeks" : [
+        {
+          "date" : "2025-11-13T10:00:00Z",
+          "questID" : "q-w2-spoon"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    }
+  ],
+  "ranks" : [
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w1-rock",
+      "rank" : "f10171137e88aebd"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w1-walk",
+      "rank" : "642c4bea05fed0d8"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w1-hum",
+      "rank" : "1567c48864b9b1bf"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w1-chores",
+      "rank" : "f5226188b0b5a4bc"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w1-nap",
+      "rank" : "3f5f5c0dbdd61e66"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w0-pack-a",
+      "rank" : "cc9e5647ed4b9d2a"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-w0-pack-b",
+      "rank" : "29a32b8afb66687c"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-βόλτα",
+      "rank" : "09fa17852a1de31d"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-€",
+      "rank" : "fb0ed61d9044bd63"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-🚀",
+      "rank" : "a5876ae0cba89cf7"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-é",
+      "rank" : "cc6199e0da873011"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-é",
+      "rank" : "c64e531c7768dcd5"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "",
+      "rank" : "9985b590eee18440"
+    },
+    {
+      "childID" : "00000000-0000-0000-0000-000000000000",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "969a231fb35421c0"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w1-rock",
+      "rank" : "cba20f6fb0555c37"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w1-walk",
+      "rank" : "01049b822f8481f2"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w1-hum",
+      "rank" : "d961c57c661e4934"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w1-chores",
+      "rank" : "0703c94eae719f2b"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w1-nap",
+      "rank" : "57c9d3ada592e4c9"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w0-pack-a",
+      "rank" : "6d505be517e85869"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-w0-pack-b",
+      "rank" : "cd97afec0f4533ab"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-βόλτα",
+      "rank" : "08f729e292475d10"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-€",
+      "rank" : "f907464754263dd1"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-🚀",
+      "rank" : "f27053119f055844"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-é",
+      "rank" : "531cbf88bb59007b"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-é",
+      "rank" : "d120ec3940e87c86"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "",
+      "rank" : "4c6f9dc6efc7ea06"
+    },
+    {
+      "childID" : "11111111-2222-3333-4444-555555555555",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "1e3ca66221725657"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w1-rock",
+      "rank" : "b25c1938c835fb6c"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w1-walk",
+      "rank" : "0240fbe4f9859fdb"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w1-hum",
+      "rank" : "732d3a99fc94d623"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w1-chores",
+      "rank" : "97b87032b01d716f"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w1-nap",
+      "rank" : "6a4d3ee60b0160b8"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w0-pack-a",
+      "rank" : "1677728f78e61d19"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-w0-pack-b",
+      "rank" : "34f876022bc68927"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-βόλτα",
+      "rank" : "883a3c82f132379c"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-€",
+      "rank" : "a7a74520f39f6793"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-🚀",
+      "rank" : "c4fb41371ff9a7aa"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-é",
+      "rank" : "d7aa15a7727a5a5e"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-é",
+      "rank" : "728ddfc05bf92548"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "",
+      "rank" : "60e74c9b2067cee8"
+    },
+    {
+      "childID" : "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "a3b181a3cb06a3da"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w1-rock",
+      "rank" : "f3f1309ffc6cc8b8"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w1-walk",
+      "rank" : "7ce5fd1138846747"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w1-hum",
+      "rank" : "a6fdbb9a87cd4155"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w1-chores",
+      "rank" : "5ff7cf919d7aea93"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w1-nap",
+      "rank" : "27665fd9ab8cb7b5"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w0-pack-a",
+      "rank" : "5ee1ce7872d15037"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-w0-pack-b",
+      "rank" : "8053a7b0b638a0ca"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-βόλτα",
+      "rank" : "0bbd057a384b6db0"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-€",
+      "rank" : "21efae2cafcd2f71"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-🚀",
+      "rank" : "90d1b365561827df"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-é",
+      "rank" : "5de53c63730216cf"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-é",
+      "rank" : "575210c57ef4ffbd"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "",
+      "rank" : "4d5488b535cb48f7"
+    },
+    {
+      "childID" : "A1B2C3D4-E5F6-4A7B-8C9D-0E1F2A3B4C5D",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "ecbbc5560fbc0065"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w1-rock",
+      "rank" : "22c1d3c10913a5ff"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w1-walk",
+      "rank" : "7c4ebf7b64ee5634"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w1-hum",
+      "rank" : "8f265078c9627dc3"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w1-chores",
+      "rank" : "657754aa4877f8b0"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w1-nap",
+      "rank" : "765efa4c69f6d45f"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w0-pack-a",
+      "rank" : "39271222f3c1b089"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-w0-pack-b",
+      "rank" : "12a132fcf1c4d7d9"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-βόλτα",
+      "rank" : "a9b38ace6699e89e"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-€",
+      "rank" : "8e3d7df65dd1e067"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-🚀",
+      "rank" : "8b0418baf60e5b10"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-é",
+      "rank" : "89e2e15dadd6cc3d"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-é",
+      "rank" : "9e37f7b73d84630d"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "",
+      "rank" : "c1d34856ebcd6d05"
+    },
+    {
+      "childID" : "F1E2D3C4-B5A6-4978-8695-A4B3C2D1E0F9",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "d23080f5c1f966d7"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w1-rock",
+      "rank" : "6f491b7e2b3ede17"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w1-walk",
+      "rank" : "2f3f687a0add0771"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w1-hum",
+      "rank" : "efce9092e7e76ce2"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w1-chores",
+      "rank" : "1c40dbf0b30814f2"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w1-nap",
+      "rank" : "6b693371dc0809df"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w0-pack-a",
+      "rank" : "f800b3686cdd8e9c"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-w0-pack-b",
+      "rank" : "302a0f7f01ce736e"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-βόλτα",
+      "rank" : "52c934b471a40b07"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-€",
+      "rank" : "1aaa97c314e1ff0e"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-🚀",
+      "rank" : "674dce5066bae0c4"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-é",
+      "rank" : "d65ad9ad1cbd6062"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-é",
+      "rank" : "942017ce6d4943a3"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "",
+      "rank" : "3bf3609afa72d312"
+    },
+    {
+      "childID" : "5A000000-0000-4000-8000-00000000C001",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "e9b44e543d704a80"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w1-rock",
+      "rank" : "9bdf3dc069563cdb"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w1-walk",
+      "rank" : "be5ae90a4670e8ce"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w1-hum",
+      "rank" : "2866274aafbd1239"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w1-chores",
+      "rank" : "c52d19268ab3ccb9"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w1-nap",
+      "rank" : "00ec966d3362683a"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w0-pack-a",
+      "rank" : "0171f0d453930160"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-w0-pack-b",
+      "rank" : "6031ad1884a2019a"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-βόλτα",
+      "rank" : "cf97aaee51814c32"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-€",
+      "rank" : "26ae9694170e6b7a"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-🚀",
+      "rank" : "e74ff49752d9191e"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-é",
+      "rank" : "0950d4b7bccc35dd"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-é",
+      "rank" : "d0c79729283bba21"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "",
+      "rank" : "d8510fd3ca42e38d"
+    },
+    {
+      "childID" : "4A000000-0000-4000-8000-00000000C002",
+      "questID" : "q-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-long-id",
+      "rank" : "a4627492f2f12342"
+    }
+  ]
+}

@@ -75,5 +75,42 @@ internal fun first(
 internal fun profile(
     children: List<Child>,
     hasPartner: Boolean = true,
-): PlayerProfile =
-    PlayerProfile(id = java.util.UUID(0, 1), children = children, heroClassID = "h", hasPartner = hasPartner)
+): PlayerProfile = PlayerProfile(id = testDad, children = children, heroClassID = "h", hasPartner = hasPartner)
+
+/**
+ * The Swift tests' `.testDad` and `.partner`, the same ids: their string order and Java's signed order disagree, so a
+ * tie on the author would show the trap.
+ */
+internal val testDad: java.util.UUID = java.util.UUID.fromString("D0D0D0D0-0000-4000-8000-000000000001")
+internal val partner: java.util.UUID = java.util.UUID.fromString("0A0A0A0A-0000-4000-8000-000000000002")
+
+/** The Swift tests' `Fixtures.catalog`, as much of it as the rules ported so far read. */
+internal val fixtureCatalog =
+    ContentCatalog(
+        worlds =
+            listOf(
+                World("w2", order = 2, title = text, tagline = text, span = WorldSpan.Months(9, 23)),
+                World("w1", order = 1, title = text, tagline = text, span = WorldSpan.Months(0, 8)),
+            ),
+        quests = listOf(quest("q1", world = "w1").copy(xp = 20)),
+        bosses = listOf(boss("b1")),
+        firsts = listOf(first("f1", order = 1)),
+    )
+
+/** An event the test dad recorded, [seconds] after 1970. */
+internal fun event(
+    kind: ProgressEvent.Kind,
+    child: java.util.UUID,
+    seconds: Long = 0,
+    author: java.util.UUID = testDad,
+    note: String? = null,
+    photos: List<String> = emptyList(),
+): ProgressEvent =
+    ProgressEvent(
+        authorID = author,
+        kind = kind,
+        childID = child,
+        date = java.time.Instant.ofEpochSecond(seconds),
+        note = note,
+        photoIDs = photos,
+    )

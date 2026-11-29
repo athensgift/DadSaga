@@ -33,6 +33,42 @@ public enum ContractValues {
         guard try instantText(date) == text else { throw ContractValueError(text: text) }
         return date
     }
+
+    /// An id as Swift writes it: uppercase. One written otherwise throws, so a golden holds ids only as `uuidString`
+    /// gives them, the string `WeeklyQuest`'s hash and the timeline's tie-break read.
+    public static func uuid(_ text: String) throws -> UUID {
+        guard let id = UUID(uuidString: text), id.uuidString == text else { throw ContractValueError(text: text) }
+        return id
+    }
+
+    /// A 64-bit hash as 16 lowercase hex digits, zero-padded: the bits of a `UInt64`.
+    public static func hashText(_ value: UInt64) -> String {
+        let digits = String(value, radix: 16)
+        return String(repeating: "0", count: 16 - digits.count) + digits
+    }
+
+    /// A time zone a golden names by its IANA identifier.
+    public static func zone(_ identifier: String) throws -> TimeZone {
+        guard let zone = TimeZone(identifier: identifier) else { throw ContractValueError(text: identifier) }
+        return zone
+    }
+
+    /// The calendar systems a golden names, as a phone may be set to them.
+    public static let calendarNames: [String: Calendar.Identifier] = [
+        "gregorian": .gregorian, "iso8601": .iso8601, "buddhist": .buddhist, "japanese": .japanese,
+        "persian": .persian, "hebrew": .hebrew, "islamicUmmAlQura": .islamicUmmAlQura, "islamicCivil": .islamicCivil,
+        "chinese": .chinese, "indian": .indian, "coptic": .coptic, "ethiopicAmeteMihret": .ethiopicAmeteMihret,
+        "republicOfChina": .republicOfChina
+    ]
+
+    /// A calendar as the app gets one: its time zone set, then its first weekday, last, since a locale could reset it.
+    public static func calendar(_ name: String = "gregorian", zone: String, firstWeekday: Int) throws -> Calendar {
+        guard let identifier = calendarNames[name] else { throw ContractValueError(text: name) }
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = try self.zone(zone)
+        calendar.firstWeekday = firstWeekday
+        return calendar
+    }
 }
 
 /// A contract value a test wrote wrong.

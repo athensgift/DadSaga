@@ -2,14 +2,13 @@ package app.dadsaga.data
 
 import app.dadsaga.data.ContractValues.age
 import app.dadsaga.data.ContractValues.day
+import app.dadsaga.data.ContractValues.family
 import app.dadsaga.data.ContractValues.text
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
-import app.dadsaga.domain.FamilyFacts
 import app.dadsaga.domain.UnlockRules
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -112,10 +111,5 @@ class ContractUnlockRulesTests {
             "earliestDay" to json(UnlockRules.earliestDay(first, child, today)?.let(::text)),
             "dates" to JsonArray(dates),
         )
-    }
-
-    private fun family(case: JsonObject): FamilyFacts {
-        val family = case.getValue("family").jsonObject
-        return FamilyFacts(family.bool("hasPartner"), family.bool("hasOlderSibling"), family.bool("hasYoungerSibling"))
     }
 }

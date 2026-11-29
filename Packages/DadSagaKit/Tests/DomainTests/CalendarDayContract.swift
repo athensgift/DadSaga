@@ -70,11 +70,11 @@ struct CalendarDayContract: Codable, Equatable {
                 Validity(year: year, month: month, day: day, isValid: CalendarDay(year: year, month: month, day: day) != nil)
             },
             instants: instantCases.map { text, zone in
-                let day = CalendarDay(try ContractValues.instant(text), in: try contractZone(zone))
+                let day = CalendarDay(try ContractValues.instant(text), in: try ContractValues.zone(zone))
                 return DayOfInstant(date: text, zone: zone, day: day.contractText)
             },
             starts: startCases.map { text, identifier in
-                let zone = try contractZone(identifier)
+                let zone = try ContractValues.zone(identifier)
                 let start = try CalendarDay(contract: text).start(in: zone)
                 return Start(
                     day: text,

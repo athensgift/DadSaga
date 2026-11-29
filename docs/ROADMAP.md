@@ -190,6 +190,13 @@ the first TestFlight build.
       doubled midnights, months before year 0, weeks under every first weekday and calendar system, who a card is for,
       the cards on offer on the fixture catalog), replayed by `:data`'s `Contract…` suites; three more valid content
       cases.
+    - ✅ 1.3b, the UUID traps on Android: `ProgressEvent`, `Timeline`, `FamilyMoments` and the rest of `WeeklyQuest`
+      (the pick, `isDone` and its FNV-1a rank over the uppercase id) in `:domain`; their goldens in `contract/rules/`
+      (ranks over non-ASCII ids and both halves of the 64-bit range, a year of weekly picks walked across a growing
+      pool, a change of world and two skipped midnights, ties whose string and signed orders differ, a first captured
+      by both parents), replayed by `:data`'s `Contract…` suites.
+    - 1.3c, the family's edits on Android: `FamilyEdit`, `ChildEdit`, `HeroEdit` and `ProfileRules`, with their
+      goldens.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

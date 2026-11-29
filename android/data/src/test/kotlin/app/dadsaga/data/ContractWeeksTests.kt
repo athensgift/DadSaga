@@ -1,10 +1,8 @@
 package app.dadsaga.data
 
+import app.dadsaga.data.ContractValues.calendar
 import app.dadsaga.data.ContractValues.instant
 import app.dadsaga.data.ContractValues.text
-import app.dadsaga.data.ContractValues.zone
-import app.dadsaga.domain.UserCalendar
-import app.dadsaga.domain.Weekday
 import app.dadsaga.domain.WeeklyQuest
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertNull
@@ -37,8 +35,7 @@ class ContractWeeksTests {
         section: String,
         case: JsonObject,
     ): JsonObject {
-        val calendar =
-            UserCalendar(zone(case.requireString("zone")), Weekday.dayOfWeek(case.requireInt("firstWeekday")))
+        val calendar = calendar(case)
         val week = WeeklyQuest.week(instant(case.requireString("date")), calendar)
         return when (section) {
             "weeks" -> {

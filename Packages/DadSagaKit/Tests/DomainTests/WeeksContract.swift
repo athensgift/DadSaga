@@ -33,7 +33,7 @@ struct WeeksContract: Codable, Equatable {
     static func recorded() throws -> WeeksContract {
         try WeeksContract(
             weeks: weekCases.map { zone, firstWeekday, text in
-                let calendar = try calendar(.gregorian, zone: zone, firstWeekday: firstWeekday)
+                let calendar = try ContractValues.calendar(zone: zone, firstWeekday: firstWeekday)
                 let week = WeeklyQuest.week(containing: try ContractValues.instant(text), calendar: calendar)
                 return Week(
                     zone: zone,
@@ -46,8 +46,7 @@ struct WeeksContract: Codable, Equatable {
                 )
             },
             calendars: calendarCases.map { name, zone, firstWeekday, text in
-                let identifier = try identifier(name)
-                let calendar = try calendar(identifier, zone: zone, firstWeekday: firstWeekday)
+                let calendar = try ContractValues.calendar(name, zone: zone, firstWeekday: firstWeekday)
                 let week = WeeklyQuest.week(containing: try ContractValues.instant(text), calendar: calendar)
                 return OtherCalendar(
                     calendar: name,
@@ -59,25 +58,6 @@ struct WeeksContract: Codable, Equatable {
                 )
             }
         )
-    }
-
-    /// A calendar as the app gets one: its time zone set, then its first weekday, last, since a locale could reset it.
-    static func calendar(_ identifier: Calendar.Identifier, zone: String, firstWeekday: Int) throws -> Calendar {
-        var calendar = Calendar(identifier: identifier)
-        calendar.timeZone = try contractZone(zone)
-        calendar.firstWeekday = firstWeekday
-        return calendar
-    }
-
-    static let calendarNames: [String: Calendar.Identifier] = [
-        "iso8601": .iso8601, "buddhist": .buddhist, "japanese": .japanese, "persian": .persian, "hebrew": .hebrew,
-        "islamicUmmAlQura": .islamicUmmAlQura, "islamicCivil": .islamicCivil, "chinese": .chinese, "indian": .indian,
-        "coptic": .coptic, "ethiopicAmeteMihret": .ethiopicAmeteMihret, "republicOfChina": .republicOfChina
-    ]
-
-    static func identifier(_ name: String) throws -> Calendar.Identifier {
-        guard let identifier = calendarNames[name] else { throw ContractValueError(text: name) }
-        return identifier
     }
 
     // swiftlint:disable large_tuple
@@ -136,9 +116,8 @@ struct WeeksContract: Codable, Equatable {
     ]
 
     /// Every calendar system on a plain week, then each at a year boundary of its own.
-    private static let calendarCases: [(String, String, Int, String)] = calendarNames.keys.sorted().map {
-        ($0, "Europe/Athens", 2, "2025-06-11T09:00:00Z")
-    } + [
+    private static let calendarCases: [(String, String, Int, String)] = ContractValues.calendarNames.keys
+        .filter { $0 != "gregorian" }.sorted().map { ($0, "Europe/Athens", 2, "2025-06-11T09:00:00Z") } + [
         ("persian", "Asia/Tehran", 7, "2025-03-20T12:00:00Z"), ("japanese", "Asia/Tokyo", 1, "2019-05-01T03:00:00Z"),
         ("hebrew", "Asia/Jerusalem", 1, "2025-09-23T12:00:00Z"),
         ("islamicUmmAlQura", "Asia/Riyadh", 1, "2025-06-26T12:00:00Z")
