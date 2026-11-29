@@ -4,11 +4,15 @@
 "ports, fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
 `android-2.1a-plan.md`, in the owner's planning notes, outside this repository. Android PR 2.1b (undo and delete,
 `android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed. Android PR 2.1c (the screen
-queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed.
+queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed. Android
+PR 2.1d (profile, family, wardrobe, edits, start over and the sweep, `android-2.1d-plan.md`, in two pull requests,
+2.1d-i and 2.1d-ii) widened §1, §2, §4, §5 and §6 and added §8, still while Proposed; §8's code lands with 2.1d-ii.
 
-It changes no accepted ADR. It says how four of them are written in Kotlin:
+It changes one accepted ADR, and only in how far a word reaches: ADR-0084 §3 records "every query", and §6 says which
+queries that is. It says how six of them are written in Kotlin:
 - ADR-0007's ports and use cases;
 - ADR-0028 §1's screen queries, whose reads run one after another (§7);
+- ADR-0030 §8's start over and ADR-0048 §6's orphan sweep, as what Android's stores must delete and keep (§8);
 - ADR-0042 §1's rule that no photo outlives a failed save;
 - ADR-0084 §2's "the standard library, coroutines and `java.time` only" for `:application`.
 
@@ -26,6 +30,11 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   - A screen's query reads once (ADR-0028 §1), its reads started together with `async let`. Home reads again when
     its tab or the map's appears, when the app comes back from the background and at midnight; every screen reads
     again after its own command (ADR-0061). Nothing observes the store.
+  - Two use cases delete what can't be got back. **Start over** erases the store in one save, its commit point, then
+    the reminder's settings, the film answers, the waiting and shown notes, and last the photo folder (ADR-0030 §8,
+    ADR-0036 §7). **The launch sweep** lists the photo files, then reads every entry's photo ids, and deletes only a
+    `<UUID>.jpg` a day old that no entry names, never without a profile (ADR-0048 §6). Android keeps the same things
+    in stores of its own: Room, `filesDir/MomentPhotos`, DataStore and WorkManager (ADR-0084 §4).
 - **What Kotlin does differently:**
   - **Cancellation is prompt.** A suspend call in a cancelled coroutine throws `CancellationException` at its next
     suspension. A `withContext` that changes dispatcher throws it on return even when its block completed; one on
@@ -54,12 +63,17 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   use cases call. None is changed once it is there.
 - A sealed error grows the same way: a case comes with the code that throws it.
 - A Swift `async` member that doesn't throw (`PhotoStore.delete`) says in its KDoc that it never throws, and the
-  stores keep that promise.
+  stores keep that promise. **"Never throws" means no failure of its own:** an I/O error is swallowed. A cancelled
+  caller still gets `CancellationException` at a suspension, which a caller inside `NonCancellable` never sees (§4).
 
 ### 2. Use cases
 - **A use case is a `fun interface` with one `suspend fun execute`**, plus a `Default…` class that takes the ports in
   its constructor. A view model's test stubs it with a lambda.
 - What the Swift core keeps `internal` (`ProgressRecorder`, `EventRecorder`) is an `internal` class.
+- **`execute` has the Swift signature from the PR that ports it,** a parameter only a later port reads included: the
+  day of starting over and of deleting a child for good, from which the weekly reminder (3.1a) is renewed. The
+  `Default…` constructor grows instead, as those ports arrive (the reminder's in 3.1a, the film answers' in 4.1b), so
+  no caller and no stubbed lambda changes.
 - **No dispatcher, scope or coroutine builder in `:application`.**
   - Data's implementations pick their threads: Room its own, files a `withContext(Dispatchers.IO)` of their own.
   - Presentation calls from `viewModelScope`.
@@ -78,9 +92,18 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
 - **A recording:** the photos, then the entry, then the deletion of photos the entry won't keep. So cancelling the
   caller never leaves a stored entry without its photos, nor photos without an entry.
 - **A deletion** (`DeleteEventUseCase`, and from 2.1d the deletion of a child for good): the title he holds is kept,
-  then the entry goes, then its photos. `TitleKeeper` opens the block after its two reads (the catalog, the kept
-  record) and runs the removal inside it. So a deletion that has kept the title also deletes, and a deleted entry
-  never leaves its photos to the orphan sweep.
+  then the entry or the child goes, then the photos. `TitleKeeper` opens the block after its two reads (the catalog,
+  the kept record) and runs the removal inside it: for a child, the store's deletion and then each photo file it
+  returned. So a deletion that has kept the title also deletes, and a deleted entry never leaves its photos to the
+  orphan sweep.
+- **An edit** (`UpdateJournalUseCase`, `UpdateMomentUseCase`, through `EventRecorder.update`): the new photos, then
+  the entry, then the deletion of the photos it no longer keeps, or of the new ones when the entry wasn't saved, all in
+  one block. Cancelled after the store saved the entry, the new photos would otherwise be deleted under it.
+- **Starting over:** the store's erase, then the photo folder (from 3.1a the reminder, from 4.1b the film answers
+  between them), in one block from the erase on. An erase that throws ends the block, and nothing else is touched.
+  Cancelled after the erase, the photos would stay, and the sweep never runs without a profile (§8).
+- **Not the orphan sweep.** Each file it deletes is whole on its own, and what a cancelled sweep leaves is swept at
+  the next launch.
 - **An Undo** (`UndoRecordUseCase`): the closed card goes back, then the entry and its photos go, then the card is put
   back if the entry stayed, all in one block.
   - Cancelled between the card and the entry, a card he closed would come back for a title he still holds.
@@ -100,8 +123,9 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   - A day is `:domain`'s `CalendarDay`.
 - **The phone's time zone is a `() -> ZoneId`, read on every call**, `ZoneId::systemDefault` by default, as Swift's
   `.autoupdatingCurrent` is. `now` is passed on each call, as in Swift. Tests pass UTC.
-- **Image data is a `ByteArray`, in a class with no generated equality.** `JournalInput` is a plain class: nothing
-  compares two journals.
+- **Image data is a `ByteArray`, in a class with no generated equality.** `JournalInput` and `EntryPhoto.Added` are
+  plain classes: nothing compares two journals or two added photos (an editor tells its photos apart by their drafts'
+  ids). `EntryPhoto.Kept` is a data class, its id a `String`.
 - **Text is trimmed through `:domain`'s `trimmingWhitespacesAndNewlines`**, now public, never `trim()`.
 
 ### 6. Tests and the contract
@@ -116,8 +140,13 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
     `DadProgress`, `FamilyMoments`, and the former-id lookups behind `ContentCatalog.canonical` (the fixture
     catalog's former ids, and `FormerIDRecordingTests`).
   - The order of a command's checks and its clean-up of photos are pinned by the ported tests.
-- **A query gets one** (ADR-0084 §3): recorded through the Swift use case, replayed through the Kotlin one over the
-  doubles (§7).
+- **A query gets one when it decides something beyond the rules it calls** (ADR-0084 §3's "every query"): home's
+  child and world, its split of the bosses, the timeline's filter. It is recorded through the Swift use case and
+  replayed through the Kotlin one over the doubles (§7).
+- **A query that only gathers what recorded rules answer gets ported tests, not a golden:** the profile, the catalog,
+  the preferences, the wardrobe (`DadStanding`'s gear and `GearRules.equipped`, both recorded) and the hero page
+  (`ContentCatalog.hero`, a lookup). What each adds is a line (no progress before onboarding, the first hero for one
+  the content no longer has, the profile read before the catalog), and its ported tests pin it.
 
 ### 7. A query reads once
 - **A query is a use case whose `execute` reads and returns a value: a `suspend` call, never a `Flow`.** No port
@@ -144,6 +173,34 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   cases over an in-memory store seeded with the saga. The Kotlin suite of the same name replays them through the
   Kotlin use cases over the doubles. The rules underneath keep their own goldens.
 
+### 8. What start over and the sweep ask of the stores
+The use cases are the Swift core's. What they delete is said in the ports' KDocs, the contract Room (2.2a), the photo
+store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDocs say.
+- **Start over deletes, in this order** (ADR-0030 §8):
+  1. **The saga in Room, in one transaction** (`WholeSagaRepository.eraseAll`): the profile, every child (the removed
+     ones too), every entry with its photo rows, the outfit and the kept standing. This is the commit point: if it
+     throws, nothing was deleted and nothing after it runs.
+  2. From 3.1a, the reminder's settings and note times; from 4.1b, the film answers; then, from 3.1a, the notes
+     waiting in WorkManager and those shown, through the one renewal, which finds the reminder off.
+  3. **The photo folder, whole** (`PhotoStore.deleteAll`). It never throws: a file it leaves is named by nothing, and
+     the next start over removes the folder.
+- **Start over keeps what belongs to the phone:** the preferences in DataStore, the app's language (the system's, by
+  `LocaleManager`), the film sheet's choices (4.4b) and the notification permission.
+- **The sweep deletes only** a regular file straight in the photo folder, named `<UUID>.jpg` with the id `save`
+  returned, written at least a day before `now`, that no stored entry names.
+- **The sweep keeps:**
+  - every id `ProgressRepository.referencedPhotoIDs` returns, read from the photo rows themselves: a removed child's
+    entries, those of a child with no row and those of content the app no longer knows included;
+  - a file younger than a day, dated in the future, or whose date can't be read;
+  - everything, when the folder, the profile or the photo ids can't be read (each read throws before any deletion), or
+    when there is no profile (an empty store may be one that was lost);
+  - any other file: a save's temporary file, the camera's (which stays outside the folder, 2.6d).
+- **Files first, entries second:** the files are listed before the profile and the photo ids are read, so a photo
+  saved with its entry in between is never seen without it.
+- **A store's own checks run in its write's transaction** (ADR-0068 §3) and throw the use cases' exceptions, so
+  Presentation maps one value whichever layer refused: `ProfileEditException` (`NoProfile`, `ProfileExists`,
+  `NotRemoved`), `ProfileValidationException` (`NoChildren`, `TooManyChildren`) and `ProgressException(UnknownEvent)`.
+
 ## Rejected
 - **Every Swift member in each port now.** The members later PRs need (2.1b to the film's 4.1b) would land with no
   caller, no implementation and no test. Types such as `StoredPhoto`, thumbnails and readable photos would be decided
@@ -163,6 +220,15 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   `:application` (§2), for reads that take milliseconds.
 - **One `readAll` for home** (one transaction, as the timeline reads it). The use case would part from the Swift one
   whose tests it ports, and on Android nothing writes between a screen's reads (§7).
+- **A golden for the wardrobe and the hero page** (§6). Every rule they gather has one, and the screen queries' sagas
+  would have to carry the hero and the look, so a hero class or a look option changed in the content would record
+  the smoke golden again for what a ported test already pins.
+- **Start over's photos outside its block, or its erase outside it** (§4). A cancel between the two would leave the
+  photos of a saga that is gone, which the sweep leaves alone until the dad has onboarded again and a day has passed.
+- **One `eraseAll` that also deletes the photos and DataStore's values.** A Room transaction can't hold files or
+  DataStore. The commit point is the store's, as on iOS, and what follows it can't fail in a way that matters.
+- **Use case signatures that gain a parameter in a later PR** (§2). Each caller and stubbed lambda would change then,
+  for a day that costs nothing to pass now.
 
 ## Verification status
 - **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and three Kotlin-only tests (the
@@ -178,6 +244,12 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   both replays of `ContractScreenQueriesTests`. The zone test fails when the zone is read once, at construction
   (checked by taking it out). `:data`'s unit tests take `:application`'s test fixtures as they are, and detekt reads
   `src/testFixtures` once build-logic adds it (checked with a throwaway violation).
+- **Built in 2.1d-i (2026-11-29):** `./gradlew check` is green with the 31 ported profile, family, wardrobe,
+  preferences and catalog tests and three Kotlin-only ones (a cancelled deletion for good, the hero page before
+  onboarding over unreadable content, an item asked for by its former id); 2.1c's Kotlin-only stored-profile test is
+  gone, `savesValidProfile` reads back through the same use case. The cancelled deletion fails when the store's
+  deletion and the photos run outside `TitleKeeper`'s block (checked by taking them out); its store yields before
+  deleting, as one on disk suspends, since a spy that never suspends sees no cancel.
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
@@ -190,6 +262,12 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
     and the project's own tests see the fixtures. Another project's tests take them with
     `testFixtures(project(":application"))`. Gradle's guide doesn't cover an Android module's unit tests taking a
     JVM module's fixtures, so 2.1c's first build checks it.
+  - **detekt's `UnusedParameter`** skips a function with `override`, so a `Default…` class's `execute` may take the
+    Swift signature's day before a port reads it (§2; read in detekt's source).
+  - **Android's `File`:** `lastModified()` returns `0L` "if the file does not exist or if an I/O error occurs", and
+    `listFiles()` returns `null` "if this abstract pathname does not denote a directory, or if an I/O error occurs".
+    So 2.2b's `storedPhotos` can't take either at its word: `0L` is no date, and a `null` list is "no folder" only once
+    the folder is known to be missing (§8).
 
 To check on the emulator: whether `ZoneId.systemDefault()` follows a zone change made while the app runs. If it
 doesn't, `AppContainer.kt`'s provider reads the zone that 3.1a's time-zone receiver refreshes; the use cases don't
@@ -201,6 +279,10 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 - **On Android, a save, a deletion or an Undo that has started finishes,** even when its screen goes, as on iOS.
 - **Android's screens read their query again at the moments iOS's do.** 2.6's view models own those moments: on
   appearing, coming back from the background, at midnight and after a command.
+- **On Android, start over and the sweep delete exactly what they delete on iOS,** from Android's own stores.
+  `reviewer-android` reads 2.2a's Room repositories and 2.2b's photo store against §8.
+- **A use case whose later ports aren't there yet** (the reminder, the film answers) has its Swift signature already,
+  so 2.9's view models never change their calls when 3.1a and 4.1b fill in its constructor.
 - **A card change records `contract/smoke/screen-queries.json` again,** any change but its text (an id, an age, an
   audience, XP, a skill, a flag, a world's span, a title or its gear, a card's place in its file). It is one command,
   and a change of text alone leaves the file as it is.
