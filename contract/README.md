@@ -254,8 +254,7 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **A time the clocks skip is the moment they jump** (Athens' Sunday 03:30 on 30 March 2025 is 04:00), never
   `ZonedDateTime.of`'s shift by the gap's length (04:30). Kotlin takes the transition's instant.
 - **A time skipped at the end of a day is the jump, which reads the next day:** Nuuk's Saturday 23:30 on 29 March 2025
-  is Sunday 00:00, and the next note is six calendar days on. The scheduler's "a week whose note has arrived gets no
-  other" (ADR-0072 §3) keeps that to one note a week.
+  is Sunday 00:00, and the next note is six calendar days on: under a Sunday-first week, both in one week.
 - Neither side uses its platform's "next matching date": Foundation's `Calendar.nextDate` with `.nextTime` skipped a
   whole week at some changes (Lord Howe's half hour, Nuuk, Chatham) and gave the next whole hour in a gap that doesn't
   start on one (Chatham's 02:45 became 04:00, not 03:45); a repeating trigger drifts across clock changes (ADR-0024 §2).
