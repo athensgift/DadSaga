@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** The words the content and the contract use, and their order: both are the Swift core's. */
+/** Android's own: the words the content and the contract use, and their order, both the Swift core's. */
 class RawValueTests {
     @Test
     fun `given the skills, when listing them, then they are the four words in the Swift core's order`() {

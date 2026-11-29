@@ -122,8 +122,8 @@ struct WeeksContract: Codable, Equatable {
         ("Asia/Tehran", 7, "2021-03-24T12:00:00Z")
     ]
 
-    /// Samoa and Tokelau skipped Friday 30 December 2011: the weeks that start right after it. The week the day is
-    /// missing from isn't here: Foundation ends it a day late, over the next week's start (contract/README.md).
+    /// Samoa and Tokelau skipped Friday 30 December 2011: the weeks that start right after it. A week around the
+    /// skipped day isn't here: Foundation mishandles it (contract/README.md).
     private static let skippedDays: [(String, Int, String)] = ["Pacific/Apia", "Pacific/Fakaofo"].flatMap { zone in
         [(zone, 1, "2011-12-31T12:00:00Z"), (zone, 7, "2011-12-31T12:00:00Z")]
     }

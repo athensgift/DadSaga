@@ -142,9 +142,10 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **One calendar system.** The app hands the rules the phone's calendar, which may be Buddhist, Persian, Hebrew and so
   on. `weeks.json`'s `calendars` records that each gives the Gregorian week, so Android has only that one. If a
   recording ever finds one that doesn't, the question is the Swift core's, not the port's.
-- **A week a day is missing from.** Samoa and Tokelau skipped 30 December 2011. Foundation ends that week a day late,
-  over the next week's start (still 168 hours); `java.time` ends it where the next one starts, six days in. No such skip is
-  ahead, so the case isn't recorded: only the weeks that start after it are.
+- **A week around a skipped day.** Samoa and Tokelau skipped 30 December 2011, Kiritimati 31 December 1994. Foundation
+  mishandles the week around such a day: one that ends a day late, over the next week's start, or one that doesn't
+  hold the date asked for. No such skip is ahead, so those weeks aren't recorded: only the weeks that start after it.
+  So no golden pins the floor in `weekNumber`: between two week starts the day count is a multiple of seven but there.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

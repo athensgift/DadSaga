@@ -22,7 +22,4 @@ data class DateInterval(
     init {
         require(end >= start) { "An interval ends after it starts: $start to $end." }
     }
-
-    /** Whether [instant] is in it. */
-    operator fun contains(instant: Instant): Boolean = instant >= start && instant < end
 }

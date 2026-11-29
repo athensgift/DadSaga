@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 
 /**
  * How the rule goldens write a value JSON has no type for (`contract/README.md`, "How each side compares"), and how a
@@ -31,7 +32,7 @@ internal object ContractValues {
     }
 
     fun text(day: CalendarDay): String {
-        val digits = "%04d-%02d-%02d".format(Math.abs(day.year), day.month, day.day)
+        val digits = String.format(Locale.ROOT, "%04d-%02d-%02d", Math.abs(day.year), day.month, day.day)
         return if (day.year < 0) "-$digits" else digits
     }
 

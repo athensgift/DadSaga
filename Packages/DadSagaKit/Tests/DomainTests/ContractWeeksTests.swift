@@ -21,7 +21,7 @@ struct ContractWeeksTests {
         #expect(weeks.contains { $0.number < 0 } && weeks.contains { $0.number == 0 })
     }
 
-    @Test("Given weeks that start where midnight is skipped or doubled, when reading their starts, then they aren't 00:00")
+    @Test("Given weeks starting at a skipped or doubled midnight, when reading them, then each starts at its first moment")
     func startsAtAClockChange() throws {
         let weeks = try WeeksContract.recorded().weeks
         let late = try weeks.filter { week in

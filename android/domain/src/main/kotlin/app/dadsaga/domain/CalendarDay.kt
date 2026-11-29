@@ -14,7 +14,8 @@ import java.time.ZonedDateTime
  *
  * Ages and periods are counted on the Gregorian calendar whatever calendar the phone uses, so a child's worlds open at
  * the same age everywhere. Built on `java.time`, which is proleptic: before 15 October 1582 the Swift core's
- * Foundation is Julian when it goes through a time zone, so the two agree from 1583 (contract/README.md).
+ * Foundation is Julian when it goes through a time zone, so the two agree from 1583 (contract/README.md). A year is
+ * one `java.time` holds, far past any birth day.
  */
 @ConsistentCopyVisibility
 data class CalendarDay private constructor(
@@ -38,9 +39,10 @@ data class CalendarDay private constructor(
      * born on 31 January turns one month on 28 or 29 February. Floor division, so a month before year 0 is right.
      */
     fun addingMonths(months: Int): CalendarDay {
-        val index = year * MONTHS_IN_YEAR + (month - 1) + months
-        val year = Math.floorDiv(index, MONTHS_IN_YEAR)
-        val month = Math.floorMod(index, MONTHS_IN_YEAR) + 1
+        // In Long, as Swift's Int is 64-bit: twelve times a large year doesn't fit in an Int.
+        val index = year.toLong() * MONTHS_IN_YEAR + (month - 1) + months
+        val year = Math.toIntExact(Math.floorDiv(index, MONTHS_IN_YEAR.toLong()))
+        val month = Math.floorMod(index, MONTHS_IN_YEAR.toLong()).toInt() + 1
         return CalendarDay(year, month, minOf(day, length(month, year)))
     }
 
@@ -74,7 +76,11 @@ data class CalendarDay private constructor(
             month: Int,
             day: Int,
         ): CalendarDay? =
-            if (month in 1..MONTHS_IN_YEAR && day in 1..length(month, year)) CalendarDay(year, month, day) else null
+            if (year in Year.MIN_VALUE..Year.MAX_VALUE && month in 1..MONTHS_IN_YEAR && day in 1..length(month, year)) {
+                CalendarDay(year, month, day)
+            } else {
+                null
+            }
 
         /** The day [instant] falls on in [zone]. */
         fun of(

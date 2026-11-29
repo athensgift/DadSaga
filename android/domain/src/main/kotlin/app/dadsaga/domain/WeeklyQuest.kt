@@ -44,6 +44,8 @@ object WeeklyQuest {
         val zone = calendar.timeZone
         val reference = week(fixedDay.start(zone), calendar).start
         val days = CalendarDay.of(reference, zone).daysUntil(CalendarDay.of(week.start, zone))
+        // Floor, as the Swift core rounds down: between two week starts the count is a multiple of seven but where a
+        // zone skipped a week's first day, and no golden can pin that case (contract/README.md).
         return Math.floorDiv(days, DAYS_IN_WEEK)
     }
 }

@@ -11,10 +11,10 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
- * The weeks half of the Swift core's `WeeklyQuestTests` (`sundayNight`, and `sameInEveryTimeZone`'s week numbers),
- * and the weekday numbering. The pick comes with 1.3b.
+ * The Swift core's `WeeklyQuestTests`, so far its weeks half (`sundayNight`, and `sameInEveryTimeZone`'s week
+ * numbers), and the weekday numbering. The pick's tests join it with 1.3b.
  */
-class WeekTests {
+class WeeklyQuestTests {
     private val utcMonday = UserCalendar(ZoneOffset.UTC, DayOfWeek.MONDAY)
 
     private fun utc(
