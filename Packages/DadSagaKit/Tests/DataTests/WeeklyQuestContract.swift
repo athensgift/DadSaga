@@ -145,12 +145,13 @@ struct WeeklyQuestContract: Codable, Equatable {
                 firstWeekday: 2, from: "2025-01-30", count: 64),
         RunCase(name: "twin", childID: twin, birthDay: "2025-03-13", family: family(true), zone: "Europe/Athens",
                 firstWeekday: 2, from: "2025-03-13", count: 26),
-        // Not born yet: week number mod the pool, by floor, below zero too.
+        // Not born yet: week number mod the pool, by floor, below zero too: week -81 (a multiple of 3), week -1 (mod 3
+        // gives 2 by floor, 1 by `abs`) and week 0.
         RunCase(name: "unbornAlone", childID: unborn, birthDay: nil, family: family(false), zone: "America/New_York",
-                firstWeekday: 1, from: "2025-09-28", count: 10, days: ["1999-06-15", "2000-12-31", "2001-01-01"]),
+                firstWeekday: 1, from: "2025-09-28", count: 10, days: ["1999-06-15", "2000-12-24", "2001-01-01"]),
         RunCase(name: "unbornWithPartner", childID: unborn, birthDay: nil, family: family(true),
                 zone: "America/New_York", firstWeekday: 1, from: "2025-09-28", count: 10,
-                days: ["1999-06-15", "2000-12-31", "2001-01-01"]),
+                days: ["1999-06-15", "2000-12-24", "2001-01-01"]),
         // Six months on Sunday 7 September 2025, a midnight the clocks skipped.
         RunCase(name: "santiagoSkippedMidnight", childID: santiago, birthDay: "2025-03-07",
                 family: family(true, false, true), zone: "America/Santiago", firstWeekday: 1, from: "2025-03-07",

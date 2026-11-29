@@ -33,4 +33,18 @@ struct ContractFamilyMomentsTests {
         #expect(former.capturedFirstIDs == ["f-news", "f-roll"])
         #expect(sagas.allSatisfy { $0.children.last?.moments.isEmpty == true })
     }
+
+    /// Swift's sort is stable, and the timeline's oldest-first order breaks the tie by `uuidString`: `10…` before
+    /// `80…`, which Java's signed halves would swap.
+    @Test("Given two firsts of one child at one instant, when reading the moments, then they keep ascending id")
+    func tieKeepsAscendingID() async throws {
+        let sagas = try await FamilyMomentsContract.recorded().sagas
+        let moments = try #require(sagas.first { $0.name == "twoFirstsOneInstant" }?.children.first).moments
+        #expect(moments.map(\.eventID) == [
+            "10000000-0000-4000-8000-0000000005B2", "80000000-0000-4000-8000-0000000005B1"
+        ])
+        let notes = try #require(sagas.first { $0.name == "notesAndPhotos" }?.children.first).moments
+        #expect(Set(notes.map(\.note)) == [nil, "", "Πρώτη βόλτα στη θάλασσα 🌊", "Line one\nLine two"])
+        #expect(notes.contains { $0.photoIDs.count == 5 })
+    }
 }

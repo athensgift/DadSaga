@@ -18,7 +18,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/unlock-rules.json` | `UnlockRules` on `catalog/`, and on two valid cases laid over it | `ContractUnlockRulesTests.recordedRules` (DataTests, since the fixture loads through Data) |
 | `rules/weekly-quest.json` | `WeeklyQuest`'s rank, its pick over runs of weeks (on `catalog/` and three valid cases), the same weeks under other calendar systems, and `isDone` | `ContractWeeklyQuestTests.recordedWeeklyQuest` (DataTests) |
 | `rules/timeline.json` | `Timeline.entries(from:catalog:)` over the sagas of `Tests/DataTests/ContractEvents.swift` | `ContractTimelineTests.recordedTimeline` (DataTests) |
-| `rules/family-moments.json` | `FamilyMoments` over the same sagas and four of its own | `ContractFamilyMomentsTests.recordedMoments` (DataTests) |
+| `rules/family-moments.json` | `FamilyMoments` over the same sagas and four of its own, one recorded in both orders | `ContractFamilyMomentsTests.recordedMoments` (DataTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -146,9 +146,9 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   test would check the JDK's (it reads `el` as `el-US`, a Sunday), not the phone's ICU (`el` → Greece, a Monday). The
   locale's reader and its golden come with Android's calendar provider, checked against `android.icu`.
 - **One calendar system.** The app hands the rules the phone's calendar, which may be Buddhist, Persian, Hebrew and so
-  on. `weeks.json`'s `calendars` records that each gives the Gregorian week, and `weekly-quest.json`'s the Gregorian
-  pick, so Android has only that one. If a
-  recording ever finds one that doesn't, the question is the Swift core's, not the port's.
+  on. `weeks.json`'s `calendars` records that each gives the Gregorian week, and `weekly-quest.json`'s the
+  Gregorian pick, so Android has only that one. If a recording ever finds one that doesn't, the question is the Swift
+  core's, not the port's.
 - **A week around a skipped day.** Samoa and Tokelau skipped 30 December 2011, Kiritimati 31 December 1994. Foundation
   mishandles the week around such a day: one that ends a day late, over the next week's start, or one that doesn't
   hold the date asked for. No such skip is ahead, so those weeks aren't recorded: only the weeks that start after it.
@@ -164,14 +164,15 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **An order of ids is the string's,** the same in either case, and never Java's `UUID.compareTo`, which compares two
   signed halves, so `F0…` sorts before `0A…`. The timeline's and the moments' ties are recorded with ids whose two
   orders disagree.
-- **Equal instants keep a stable order.** The timeline lists entries at one instant in descending id; a child's
+- **Equal instants.** The timeline lists entries at one instant in descending id; a child's
   moments at one instant keep ascending id (a stable sort on the date alone). Both are the Swift core's, recorded.
 - **The walk steps by days.** The pick walks back from a week by Foundation's `.weekOfYear`; Kotlin steps seven
   calendar days at a time. `ContractWeeklyQuestTests` checks both land on the same day on every week its runs walk,
   across two midnights the clocks skipped (Santiago and Havana).
 - **Not recorded:** a 64-bit rank collision (the quest id decides, but no such pair is known to write down), and an
-  order of non-ASCII ids (Swift's `String` order and Kotlin's UTF-16 order differ past the BMP; the fixture's ids are
-  ASCII).
+  order or a lookup of non-ASCII ids. Swift's `String` order and Kotlin's UTF-16 order differ past the BMP, and
+  Swift's `==` and `<` treat canonically equivalent strings as one, so `q-é` as NFC and as NFD is one key in Swift and
+  two in Kotlin. The fixture's ids and the content's are ASCII.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

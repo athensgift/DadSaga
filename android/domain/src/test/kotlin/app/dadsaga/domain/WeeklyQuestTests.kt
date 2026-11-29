@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.MethodSource
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -61,17 +63,8 @@ class WeeklyQuestTests {
     }
 
     @ParameterizedTest(name = "{0}, first weekday {1}")
-    @CsvSource(
-        "America/New_York, 2",
-        "Atlantic/Azores, 1",
-        "Europe/Athens, 2",
-        "Pacific/Auckland, 7",
-        "America/Ojinaga, 1",
-        "America/North_Dakota/Beulah, 2",
-        "Pacific/Apia, 1",
-        "Pacific/Fakaofo, 7",
-    )
-    fun `given a child not born yet, when the dad travels, then the quest stays, week after week`(
+    @MethodSource("zonesAndFirstWeekdays")
+    fun `given a child not born yet, when the dad travels, then the week and its quest stay`(
         identifier: String,
         firstWeekday: Int,
     ) {
@@ -126,13 +119,6 @@ class WeeklyQuestTests {
 
         val done = at(utc(2026, 11, 22, 23, 59), child, quest.id)
         assertTrue(WeeklyQuest.isDone(quest, child, week, listOf(lastWeek, done)))
-    }
-
-    @Test
-    fun `given one accent as NFC and as NFD, when ranking, then the two rank apart`() {
-        // Pinned by contract/rules/weekly-quest.json; here only that the two forms of one accent hash apart.
-        val zero = UUID(0, 0)
-        assertNotEquals(WeeklyQuest.rank("q-\u00E9", zero), WeeklyQuest.rank("q-e\u0301", zero))
     }
 
     private fun utc(
@@ -198,5 +184,25 @@ class WeeklyQuestTests {
     fun `given a number outside 1 to 7, when mapping it, then it is refused`() {
         assertThrows(IllegalArgumentException::class.java) { Weekday.dayOfWeek(0) }
         assertThrows(IllegalArgumentException::class.java) { Weekday.dayOfWeek(8) }
+    }
+
+    companion object {
+        /**
+         * The Swift test's zones, under first weekdays 1, 2 and 7. The last five changed their rules after 2001: three
+         * where the week can start on the day the clocks go back, two that skipped a day in 2011.
+         */
+        @JvmStatic
+        fun zonesAndFirstWeekdays(): List<Arguments> =
+            listOf(
+                "America/New_York",
+                "Atlantic/Azores",
+                "Europe/Athens",
+                "Pacific/Auckland",
+                "America/Ojinaga",
+                "America/North_Dakota/Beulah",
+                "America/North_Dakota/New_Salem",
+                "Pacific/Apia",
+                "Pacific/Fakaofo",
+            ).flatMap { zone -> listOf(1, 2, 7).map { Arguments.of(zone, it) } }
     }
 }

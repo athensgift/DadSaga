@@ -79,6 +79,17 @@ struct ContractWeeklyQuestTests {
         }
     }
 
+    @Test("Given the done cases, when reading them, then both answers are there, at the bounds of odd weeks too")
+    func doneCases() async throws {
+        let done = try await WeeklyQuestContract.recorded().done
+        #expect(done.contains { $0.done } && done.contains { !$0.done })
+        let answer = { (name: String) in done.first { $0.name == name }?.done }
+        #expect(answer("atTheStart") == true && answer("atTheEnd") == false)
+        #expect(answer("aSkippedMidnightsStart") == true && answer("aSecondBeforeASkippedMidnightsStart") == false)
+        #expect(answer("aLongWeeksLastHour") == true && answer("underAFormerID") == true)
+        #expect(answer("aSiblings") == false && answer("aBossOfTheSameID") == false)
+    }
+
     @Test("Given other calendar systems, when picking the same weeks, then each answer is the Gregorian one")
     func everyCalendarIsGregorian() async throws {
         let record = try await WeeklyQuestContract.recorded()

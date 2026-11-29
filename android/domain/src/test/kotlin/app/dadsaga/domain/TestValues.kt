@@ -77,9 +77,25 @@ internal fun profile(
     hasPartner: Boolean = true,
 ): PlayerProfile = PlayerProfile(id = testDad, children = children, heroClassID = "h", hasPartner = hasPartner)
 
-/** The Swift tests' `.testDad` and `.partner`. */
-internal val testDad: java.util.UUID = java.util.UUID(0, 1)
-internal val partner: java.util.UUID = java.util.UUID(0, 2)
+/**
+ * The Swift tests' `.testDad` and `.partner`, the same ids: their string order and Java's signed order disagree, so a
+ * tie on the author would show the trap.
+ */
+internal val testDad: java.util.UUID = java.util.UUID.fromString("D0D0D0D0-0000-4000-8000-000000000001")
+internal val partner: java.util.UUID = java.util.UUID.fromString("0A0A0A0A-0000-4000-8000-000000000002")
+
+/** The Swift tests' `Fixtures.catalog`, as much of it as the rules ported so far read. */
+internal val fixtureCatalog =
+    ContentCatalog(
+        worlds =
+            listOf(
+                World("w2", order = 2, title = text, tagline = text, span = WorldSpan.Months(9, 24)),
+                World("w1", order = 1, title = text, tagline = text, span = WorldSpan.Months(0, 8)),
+            ),
+        quests = listOf(quest("q1", world = "w1").copy(xp = 20)),
+        bosses = listOf(boss("b1")),
+        firsts = listOf(first("f1", order = 1)),
+    )
 
 /** An event the test dad recorded, [seconds] after 1970. */
 internal fun event(

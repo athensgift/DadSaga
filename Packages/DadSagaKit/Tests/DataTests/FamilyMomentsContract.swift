@@ -4,8 +4,8 @@ import Domain
 import Foundation
 
 /// `contract/rules/family-moments.json`: `FamilyMoments` on the fixture catalog, over `SagaCases` and four sagas of its
-/// own. Each saga asks for every child of its events, by `uuidString`, then for a child with none. `capturedFirstIDs`
-/// is a set, so ascending.
+/// own, one recorded with its events in both orders. Each saga asks for every child of its events, by `uuidString`,
+/// then for a child with none. `capturedFirstIDs` is a set, so ascending.
 struct FamilyMomentsContract: Codable, Equatable {
     struct Moment: Codable, Equatable {
         let eventID: String

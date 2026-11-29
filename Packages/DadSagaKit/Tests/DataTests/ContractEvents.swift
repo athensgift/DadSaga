@@ -132,7 +132,7 @@ enum SagaCases {
     }
 
     /// No note, an empty one, Greek with an emoji, one with a newline; no photo, one, and five (ids as the app makes
-    /// them, and one that isn't a UUID, passed through as it is).
+    /// them, and one that isn't a UUID, passed through as it is). Each a first of its own, so each is a moment too.
     private static var notesAndPhotos: [ProgressEvent] {
         let photos = (1...5).map { "E\($0)000000-0000-4000-8000-000000000000" }
         let rows: [(String?, [String])] = [
@@ -140,8 +140,8 @@ enum SagaCases {
             ("Line one\nLine two", photos)
         ]
         return rows.enumerated().map { index, row in
-            ProgressEvent(id: numbered(0x300 + index), authorID: dad, kind: .first(id: index < 2 ? "f-smile" : "f-word"),
-                          childID: index < 2 ? firstChild : secondChild,
+            ProgressEvent(id: numbered(0x300 + index), authorID: dad,
+                          kind: .first(id: ["f-smile", "f-word", "f-roll", "f-scan"][index]), childID: firstChild,
                           date: noon.addingTimeInterval(Double(index) * 60), note: row.0, photoIDs: row.1)
         }
     }
