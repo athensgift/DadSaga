@@ -3,10 +3,12 @@
 **Status:** Proposed (2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2:
 "ports, fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
 `android-2.1a-plan.md`, in the owner's planning notes, outside this repository. Android PR 2.1b (undo and delete,
-`android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed.
+`android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed. Android PR 2.1c (the screen
+queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed.
 
-It changes no accepted ADR. It says how three of them are written in Kotlin:
+It changes no accepted ADR. It says how four of them are written in Kotlin:
 - ADR-0007's ports and use cases;
+- ADR-0028 §1's screen queries, whose reads run one after another (§7);
 - ADR-0042 §1's rule that no photo outlives a failed save;
 - ADR-0084 §2's "the standard library, coroutines and `java.time` only" for `:application`.
 
@@ -21,6 +23,9 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   - Swift's cancellation is cooperative: an `await` runs to the end unless the callee checks. So `EventRecorder`'s
     order holds even when the screen's task is cancelled. That order is: write the photos, then the entry, and
     delete the photos again if the entry isn't stored (ADR-0042 §1).
+  - A screen's query reads once (ADR-0028 §1), its reads started together with `async let`. Home reads again when
+    its tab or the map's appears, when the app comes back from the background and at midnight; every screen reads
+    again after its own command (ADR-0061). Nothing observes the store.
 - **What Kotlin does differently:**
   - **Cancellation is prompt.** A suspend call in a cancelled coroutine throws `CancellationException` at its next
     suspension. A `withContext` that changes dispatcher throws it on return even when its block completed; one on
@@ -102,15 +107,42 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
 ### 6. Tests and the contract
 - **The Swift suites are ported under their names, on `runTest`.** A test whose use case comes in a later PR is
   ported in that PR.
-- **The doubles live in `:application`'s `src/test`, under Swift's names, and use public API only.** The first other
-  module that needs them, such as 2.1c's replay of a query in `:data`, moves them to a `testFixtures` source set
-  unchanged.
+- **The doubles live in `:application`'s `testFixtures` source set, under Swift's names, and use public API only.**
+  They moved there from `src/test` in 2.1c, whose replay of the screen queries in `:data` was the first other module
+  to need them. `:application`'s own tests see them as before.
 - **A command gets no golden.**
   - ADR-0084 §3's rules row records "`Domain` and the Application queries".
   - Every rule a recording calls is already recorded in `:domain`: `UnlockRules.firsts`, `canDate`, `CalendarDay`,
     `DadProgress`, `FamilyMoments`, and the former-id lookups behind `ContentCatalog.canonical` (the fixture
     catalog's former ids, and `FormerIDRecordingTests`).
   - The order of a command's checks and its clean-up of photos are pinned by the ported tests.
+- **A query gets one** (ADR-0084 §3): recorded through the Swift use case, replayed through the Kotlin one over the
+  doubles (§7).
+
+### 7. A query reads once
+- **A query is a use case whose `execute` reads and returns a value: a `suspend` call, never a `Flow`.** No port
+  returns a `Flow` either. A screen asks again at the moments iOS's does (Context), and those moments are
+  Presentation's.
+- **Why not observe the store:**
+  - On Android every write is one of the app's own commands. There is no sync, and the widget and the reminder
+    write nothing, so nothing changes behind a screen that the screen didn't ask for.
+  - A store that emits after each transaction would show what lies between a command's writes. Between an Undo's
+    moved-back card and its deleted entry, home would show again the card of a title the dad still holds
+    (ADR-0055 §3).
+- **The reads run one after another, in the order the Swift core awaits them,** so the failure thrown is the one
+  Swift throws. There is no `async` (§2).
+  - Home reads the profile first and returns `null` without a family before reading anything else, as Swift's
+    `guard` does.
+  - These are separate reads, not a snapshot, as ADR-0028 §1 says of Swift's.
+- **What a query derives is a public type built from its inputs** (`HomeOverview`, `Adventure`), as in Swift, so a
+  view model's test that builds one gets the app's rules (ADR-0028 §1).
+- **Its golden records what the query decides itself:**
+  - on `contract/catalog/`, in `contract/rules/screen-queries.json`;
+  - and, as ADR-0084 §3's one smoke golden, on the bundled content, in `contract/smoke/screen-queries.json`.
+
+  Both are recorded by `ContractScreenQueriesTests` in `DataTests`, where both catalogs load, through the Swift use
+  cases over read-only stubs. The Kotlin suite of the same name replays them through the Kotlin use cases over the
+  doubles. The rules underneath keep their own goldens.
 
 ## Rejected
 - **Every Swift member in each port now.** The members later PRs need (2.1b to the film's 4.1b) would land with no
@@ -123,10 +155,14 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
   thread.
 - **Cancellable writes, with only the clean-up made non-cancellable.** Prompt cancellation after a committed entry
   would delete that entry's photos.
-- **`testFixtures` now.** No module but `:application` uses the doubles yet. Moving them later is a move, not a
-  rewrite.
-- **Ports that return `Flow`.** The Swift core reads once. Observing the store, if a screen ever needs it, is its own
-  decision.
+- **`testFixtures` from 2.1a.** No module but `:application` used the doubles until 2.1c's replay. Moving them then
+  was a move, not a rewrite.
+- **Ports or queries that return `Flow`** (§7). Observing the store would need something that writes behind a
+  screen, such as sync, which Android doesn't have. It would be its own decision.
+- **Reads in parallel** (`coroutineScope` and `async`, as Swift's `async let`). That would put a coroutine builder in
+  `:application` (§2), for reads that take milliseconds.
+- **One `readAll` for home** (one transaction, as the timeline reads it). The use case would part from the Swift one
+  whose tests it ports, and on Android nothing writes between a screen's reads (§7).
 
 ## Verification status
 - **Built in 2.1a (2026-11-29):** `./gradlew check` is green with the ported suites and three Kotlin-only tests (the
@@ -145,6 +181,10 @@ It changes no accepted ADR. It says how three of them are written in Kotlin:
     `SuspendingAppFunction`).
   - **JUnit's Kotlin `assertThrows`** is `inline`, and its lambda is neither `crossinline` nor `noinline`, so a
     suspend call inside it compiles in `runTest`.
+  - **Gradle's test fixtures:** `java-test-fixtures` makes a `testFixtures` source set that sees the main classes,
+    and the project's own tests see the fixtures. Another project's tests take them with
+    `testFixtures(project(":application"))`. Gradle's guide doesn't cover an Android module's unit tests taking a
+    JVM module's fixtures, so 2.1c's first build checks it.
 
 To check on the emulator: whether `ZoneId.systemDefault()` follows a zone change made while the app runs. If it
 doesn't, `AppContainer.kt`'s provider reads the zone that 3.1a's time-zone receiver refreshes; the use cases don't
@@ -154,6 +194,10 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 ## Consequences
 - Every later Android Application PR follows these rules, and `reviewer-android` checks them.
 - **On Android, a save, a deletion or an Undo that has started finishes,** even when its screen goes, as on iOS.
+- **Android's screens read their query again at the moments iOS's do.** 2.6's view models own those moments: on
+  appearing, coming back from the background, at midnight and after a command.
+- **A card change records `contract/smoke/screen-queries.json` again** when it moves an id, an age, an audience, XP
+  or a title's thresholds. It is one command, and a change of text alone leaves the file as it is.
 - **`kotlinx-coroutines-core` joins the app.** 2.1a updates `docs/play/data-safety.md` and both privacy pages
   (ADR-0083 §7). It is a jar with no manifest, so the allow-list doesn't change.
 - `:domain`'s Foundation trim becomes public, so `:data` and `:presentation` use the same one later.

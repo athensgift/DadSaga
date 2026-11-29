@@ -8,10 +8,12 @@ import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadProgress
 import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Quest
 import app.dadsaga.domain.Skill
+import app.dadsaga.domain.StoredSaga
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.domain.uuidString
@@ -20,8 +22,9 @@ import java.time.Instant
 import java.util.UUID
 
 // The Swift core's test doubles and values (UseCaseTests, Authors+Testing, ProgressUseCaseTests, MomentUseCaseTests,
-// EntryPhotoUseCaseTests), with only the members 2.1a's and 2.1b's ports have. Plain classes: `runTest` runs on one
-// thread.
+// EntryPhotoUseCaseTests, ProfileUseCaseTests, OutfitUseCaseTests), with only the members 2.1a's to 2.1c's ports have.
+// Test fixtures, so :data's replays run the use cases over them too (ADR-0087 §6). Plain classes: `runTest` runs on
+// one thread.
 
 /** The one player of a test saga: until the co-op version every entry's author is the one profile (ADR-0065 §5). */
 val testDad: UUID = UUID.fromString("D0D0D0D0-0000-4000-8000-000000000001")
@@ -119,9 +122,31 @@ class TheDad(
     override suspend fun fetchProfile(): PlayerProfile = profile
 }
 
-/** No profile stored: before onboarding. */
+/** No profile stored, before onboarding, until a test seeds one. */
 class SpyProfileRepository : ProfileRepository {
-    override suspend fun fetchProfile(): PlayerProfile? = null
+    var profile: PlayerProfile? = null
+        private set
+
+    /** A test's given: any profile, over whatever is stored. */
+    fun seed(profile: PlayerProfile) {
+        this.profile = profile
+    }
+
+    override suspend fun fetchProfile(): PlayerProfile? = profile
+}
+
+/** The dad's wardrobe choices, in memory. */
+class SpyOutfitRepository(
+    var outfit: Outfit = Outfit(),
+) : OutfitRepository {
+    override suspend fun fetchOutfit(): Outfit = outfit
+}
+
+/** A saga as [WholeSagaRepository] reads it; writes are not expected. */
+class StoredWholeSaga(
+    private val saga: StoredSaga?,
+) : WholeSagaRepository {
+    override suspend fun readAll(): StoredSaga? = saga
 }
 
 class SpyProgressRepository : ProgressRepository {

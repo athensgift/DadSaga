@@ -2,8 +2,10 @@ package app.dadsaga.application
 
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.KeptStanding
+import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.StoredSaga
 import java.util.UUID
 
 // The ports the use cases depend on, implemented in the Data layer (ADR-0007). Each has only the members its callers
@@ -72,4 +74,21 @@ interface StandingRepository {
      * he still holds. Writes nothing while there is no family.
      */
     suspend fun markSeen(titleID: String)
+}
+
+/** Port for the dad's wardrobe choices. */
+interface OutfitRepository {
+    suspend fun fetchOutfit(): Outfit
+}
+
+/**
+ * Port for the saga as a whole: read it all, replace it all, or erase it all, each in one write, so either all of it
+ * happens or none of it does (ADR-0030 §8, ADR-0057 §7).
+ */
+interface WholeSagaRepository {
+    /**
+     * The profile, the children (those removed from the family apart), every entry the store maps, the wardrobe and
+     * the kept standing, read together. `null` when there is no profile.
+     */
+    suspend fun readAll(): StoredSaga?
 }

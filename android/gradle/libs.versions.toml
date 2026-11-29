@@ -20,7 +20,8 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 # The JSON parser only: no compiler plugin, the readers are written by hand (contract/README.md, `undecodable`).
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
-# In :application for `NonCancellable` only: a save that has started finishes (ADR-0087). The test library for `runTest`.
+# In :application for `NonCancellable` only: a save that has started finishes (ADR-0087). The test library for `runTest`,
+# there and in :data's replays.
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
