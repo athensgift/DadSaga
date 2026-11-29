@@ -28,6 +28,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
+| `design-tokens.json` | DesignSystem's tokens: the grounds, text, tints, photo label, hero and film colours, spacing, radii and font roles (ADR-0086). At the root, as an interface | `ContractDesignTokensTests.recordedTokens` (DesignSystemTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -101,6 +102,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
 | `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
+| `ContractDesignTokensTests.recordedTokens` | read by the build, not replayed: `:designsystem:generateDesignTokens` generates Android's values from it in every build, and `DSTintContrastTests`, `DSTextContrastTests` and `DSFilmContrastTests` run iOS's rules on them |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -288,12 +290,29 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **The URL Kotlin writes is Swift's to the byte:** the sweep of printable ASCII in `urls` shows which characters the
   path keeps and which become `%XX`, in uppercase hex.
 
+## Design tokens
+- **A colour** is `#RRGGBB`: six uppercase hex digits, zero-padded, sRGB and opaque (`ContractValues.colorText`).
+  **A pair** is exactly `{light, dark}`. **A fraction** is its 64 bits in hex (`fractionText`). **Points** are whole
+  numbers, drawn as dp on Android.
+- **A font** is `{textStyle, weight?, design?}` in SwiftUI's names: one of the 11 text styles, one of the nine
+  `Font.Weight`s (`ultraLight` … `black`), and `default`, `serif`, `rounded` or `monospaced`. A missing key is the
+  style's own.
+- **Name → value groups** (`ground`, `text`, `tint.colors`, `heroInk`, `spacing`, `radius`, `font`): a new key needs
+  nothing on Android. A name is `[a-z][A-Za-z0-9]*` and not a Kotlin keyword.
+- **The fixed groups** (`tint`'s `onTint`, `washOpacity` and `ghostOpacity`, `photoLabel`, `filmInk`) are an exact set
+  of keys, as is the set of groups. A new field or group fails Android's build until the generator knows it, in the
+  same pull request.
+- **Never pending:** the file is read by the build, not replayed by a test, so Android follows it at once. A token
+  change on iOS records it in the same pull request, and `android-tests` regenerates on it.
+- A new token gets its line in `Tests/DesignSystemTests/DesignTokensContract.swift`; each token enum in
+  `Tokens.swift` and `FilmTokens.swift` says so.
+
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
   replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before
   its Kotlin replay exists (no replay counts as a failing one; such an entry never passes, so it leaves the list when
   its replay lands): the pull request lists each such file there, and the list blocks only Android's releases.
   Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
-  a Kotlin test nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
+  a Kotlin test, read by the build (`design-tokens.json`) nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
   lists it.
 - A pull request that changes a rule records again, and ports the Kotlin or lists the file.

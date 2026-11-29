@@ -63,6 +63,13 @@ internal object ContractReplay {
     const val SAGA_COPY_RULES = "contract/rules/saga-copy-rules.json"
     const val LINKS = "contract/links.json"
 
+    /**
+     * Read by `:designsystem:generateDesignTokens` in every build, not replayed by a test, so never pending: a build
+     * that can't read it fails (ADR-0086 §3). The root `check` names that task.
+     */
+    const val DESIGN_TOKENS = "contract/design-tokens.json"
+    val readByTheBuild = setOf(DESIGN_TOKENS)
+
     /** The recorded files a Kotlin test replays, outside the cases. `ContractCoverageTests` reads it. */
     val replayedFiles =
         setOf(

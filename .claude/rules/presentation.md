@@ -3,12 +3,16 @@ paths:
   - "Packages/DadSagaKit/Sources/Presentation/**"
   - "Packages/DadSagaKit/Sources/WidgetPresentation/**"
   - "Packages/DadSagaKit/Sources/HeroArt/**"
+  - "Packages/DadSagaKit/Sources/DesignSystem/**"
   - "Packages/DadSagaKit/Sources/Localization/**"
   - "Widget/**"
   - "App/**"
 ---
 - ViewModels are `@MainActor @Observable`, don't import SwiftUI, and expose display models only: no Domain types in views.
 - Colours, spacing and fonts only through `DesignSystem` tokens (`DSColor`, `DSSpacing`, `DSFont`).
+- A change to `Tokens.swift` or `FilmTokens.swift` records `contract/design-tokens.json` again
+  (`DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract`), and Android's build follows; a
+  new token gets its line in `DesignTokensContract` (ADR-0086).
 - UI text: `strings.text("English text")` plus an entry with `el` and `en` (state `translated`, `extractionState: manual`)
   in `Sources/Localization/Resources/Localizable.xcstrings`; plurals as catalog variations (ADR-0027).
 - A new key, or a key whose English changes (here or in `Widget/Localizable.xcstrings`), also gives or moves its

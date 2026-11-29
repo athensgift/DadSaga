@@ -39,6 +39,7 @@ tasks.test {
         "../../Widget/Localizable.xcstrings",
         "../strings/Android.xcstrings",
         "../strings/names.json",
+        "../../contract/design-tokens.json",
     )
 }
 
@@ -63,6 +64,10 @@ gradlePlugin {
         register("strings") {
             id = "dadsaga.strings"
             implementationClass = "app.dadsaga.buildlogic.StringsPlugin"
+        }
+        register("designTokens") {
+            id = "dadsaga.design-tokens"
+            implementationClass = "app.dadsaga.buildlogic.DesignTokensPlugin"
         }
         register("contractReplay") {
             id = "dadsaga.contract-replay"

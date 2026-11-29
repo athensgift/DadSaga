@@ -20,6 +20,8 @@ paths:
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
   on a failure, `names.json` with a name suggested for every key that has none is in
   `android/localization/build/tmp/generateStrings/names-suggested.json`).
+- The design tokens: `./gradlew :designsystem:generateDesignTokens` (output in
+  `android/designsystem/build/generated/designTokens/kotlin`).
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
   diff.
 - The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and
@@ -42,11 +44,16 @@ paths:
   Swift suites they replay; a module that replays applies `dadsaga.contract-replay`. Each replay goes through
   `ContractReplay.check`, which reads the pending list: a listed golden that fails shows as skipped, a listed one that
   passes fails until it leaves the list, an unlisted one that fails fails. `ContractCoverageTests` fails on a file
-  under `contract/` that no Kotlin test replays and the list doesn't name.
+  under `contract/` that no Kotlin test replays, the build doesn't read (`design-tokens.json`) and the list doesn't
+  name.
 - **UI strings** (ADR-0085): `:localization` generates `values/` and `values-el/` in its build directory from the
   Localization and widget catalogs and `android/strings/Android.xcstrings`, under the names in
   `android/strings/names.json` (`android/strings/README.md`). No `<string>` or `<plurals>` is written by hand in any
   module. A shared string that names an Apple product isn't generated: Android says it in its own catalog.
+- **Design tokens** (ADR-0086): `:designsystem` generates `DSGround`, `DSText`, `DSTint`, `DSHeroInk`, `DSFont` and
+  the rest in its build directory from `contract/design-tokens.json`, which a Swift test records; nothing is
+  hand-written or committed. A new group or fixed field fails the build until the generator knows it. Its tests run
+  iOS's contrast rules again, light and dark.
 - **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
   run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
   lists.

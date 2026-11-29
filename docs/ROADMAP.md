@@ -213,6 +213,9 @@ the first TestFlight build.
       at build time from the Localization and widget catalogs and `android/strings/Android.xcstrings`, under the names
       in `android/strings/names.json`. A key without el or en, or without a name, fails the build, and a shared string
       naming an Apple product isn't generated (ADR-0085).
+    - ✅ 1.5b, the design tokens on Android: `contract/design-tokens.json`, recorded from DesignSystem's numbers,
+      generates `:designsystem`'s values in the build, and iOS's contrast rules run again on them in Kotlin, light and
+      dark; Compose and the theme come with 2.4a (ADR-0086).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

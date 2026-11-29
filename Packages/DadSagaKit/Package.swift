@@ -80,7 +80,7 @@ let package = Package(
         ),
 
         .testTarget(name: "DomainTests", dependencies: ["Domain", "ContractTestSupport", "ContractDomainSupport"]),
-        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
+        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem", "ContractTestSupport"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain", "ContractTestSupport"]),
         .testTarget(
             name: "DataTests",
