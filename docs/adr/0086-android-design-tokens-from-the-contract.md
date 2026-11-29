@@ -133,8 +133,8 @@ planning notes, outside this repository. It changes:
   - Nothing generated is committed.
   - Every build that compiles `:designsystem` runs it, and the root `check` names it.
 - **What it writes:** one `object` per group, named as its Swift enum: `DSGround`, `DSText`, `DSTint`,
-  `DSPhotoLabel`, `DSHeroInk`, `DSFilmInk`, `DSSpacing`, `DSRadius` and `DSFont`. Its members keep the JSON's names,
-  which are Swift's, so `DSTint.accent` reads the same in both apps.
+  `DSPhotoLabel`, `DSHeroInk`, `DSFilmInk`, `DSSpacing`, `DSRadius` and `DSFont` (whose values are `DSFontSpecs` in
+  Swift). Its members keep the JSON's names, which are Swift's, so `DSTint.accent` reads the same in both apps.
   - Colours are `Int`s, `0xRRGGBB`, as Swift's `UInt32`s.
   - Pairs are a hand-written `ColorPair(light, dark)`.
   - Fractions are `Double`s, written as a decimal that reads back to the same bits.

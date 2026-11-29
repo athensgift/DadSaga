@@ -144,6 +144,36 @@ class DesignTokensReaderTests {
     }
 
     @Test
+    fun `given nulls where a group, a field, an object or a font's key belongs, when read, then each is refused`() {
+        val group = violations(tokens().replace(""""radius": {"card": 22}""", """"radius": null"""))
+        val field =
+            violations(
+                tokens(photoLabel = """{"ground": null, "groundOpacity": "3fe3333333333333", "text": "#FFFFFF"}"""),
+            )
+        val inner = violations(tokens(tintColors = "null"))
+        val weight = violations(tokens(font = """{"body": {"textStyle": "body", "weight": null}}"""))
+
+        assertTrue(group.contains("\"radius\" must be an object"), group)
+        assertTrue(field.contains("\"photoLabel.ground\" must be"), field)
+        assertTrue(inner.contains("\"tint.colors\" must be an object"), inner)
+        assertTrue(weight.contains("\"font.body\""), weight)
+    }
+
+    @Test
+    fun `given a negative zero fraction, when read, then it is refused`() {
+        val message = violations(tokens(photoLabel = label("\"8000000000000000\"")))
+
+        assertTrue(message.contains("\"photoLabel.groundOpacity\""), message)
+    }
+
+    @Test
+    fun `given two broken tokens in two groups, when read, then both are reported`() {
+        val reading = DesignTokensReader.read(tokens(spacing = """{"m": 3.5}""", photoLabel = label("0.6")))
+
+        assertEquals(2, reading.violations.size, reading.violations.toString())
+    }
+
+    @Test
     fun `given text that isn't a JSON object, when read, then it is refused`() {
         for (json in listOf("", "[]", "{")) {
             assertEquals(

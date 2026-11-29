@@ -144,16 +144,16 @@ object DesignTokensReader {
         (shapes.keys - keys).forEach { violations += "$PATH has no \"$it\" group." }
         (keys - shapes.keys).forEach { violations += "$PATH: \"$it\" isn't a group the generator knows (ADR-0086)." }
         val groups =
-            shapes.mapNotNull { (key, shape) ->
-                root[key]?.let { group(key, shape, it, violations) }
-            }
+            shapes
+                .filterKeys { it in root }
+                .mapNotNull { (key, shape) -> group(key, shape, root[key], violations) }
         return Reading(groups.takeIf { violations.isEmpty() }.orEmpty(), violations)
     }
 
     private fun group(
         key: String,
         shape: Shape,
-        value: Any,
+        value: Any?,
         violations: MutableList<String>,
     ): DesignTokenGroup? =
         objectAt(key, value, violations)?.let { map ->
@@ -175,21 +175,15 @@ object DesignTokensReader {
         (expected - names).forEach { violations += "$PATH: \"$key\" has no \"$it\"." }
         (names - expected).forEach { violations += "$PATH: \"$key.$it\" isn't a field the generator knows (ADR-0086)." }
         val fields =
-            shape.fields.mapNotNull { (field, kind) ->
-                map[field]?.let { token("$key.$field", kind, it, violations) }?.let { field to it }
-            }
-        // A missing open object was named above.
+            shape.fields
+                .filterKeys { it in map }
+                .mapNotNull { (field, kind) -> token("$key.$field", kind, map[field], violations)?.let { field to it } }
+        // A missing open object was named above; a null one is refused as not an object.
         val opened =
             shape.open
+                ?.takeIf { (field) -> field in map }
                 ?.let { (field, kind) ->
-                    map[field]
-                        ?.let {
-                            objectAt(
-                                "$key.$field",
-                                it,
-                                violations,
-                            )
-                        }?.let { open("$key.$field", kind, it, violations) }
+                    objectAt("$key.$field", map[field], violations)?.let { open("$key.$field", kind, it, violations) }
                 }.orEmpty()
         opened.keys
             .filter { it in shape.fields || it == "all" }
@@ -202,7 +196,7 @@ object DesignTokensReader {
 
     private fun objectAt(
         path: String,
-        value: Any,
+        value: Any?,
         violations: MutableList<String>,
     ): Map<*, *>? = (value as? Map<*, *>).also { if (it == null) violations += "$PATH: \"$path\" must be an object." }
 
@@ -260,7 +254,9 @@ object DesignTokensReader {
 
     private fun fraction(value: Any?): Double? {
         val text = (value as? String)?.takeIf(fractionFormat::matches) ?: return null
-        return Double.fromBits(text.toULong(HEX).toLong()).takeIf { it in 0.0..1.0 }
+        // A set sign bit is refused, so -0.0 is too.
+        val bits = text.toULong(HEX).toLong()
+        return Double.fromBits(bits).takeIf { bits >= 0 && it <= 1.0 }
     }
 
     private fun font(value: Any?): DesignToken.Font? {
@@ -271,7 +267,10 @@ object DesignTokensReader {
         val textStyle = (map?.get("textStyle") as? String)?.takeIf { it in textStyles }
         val weight = map?.get("weight")
         val design = map?.get("design")
-        val known = (weight == null || weight in weights) && (design == null || design in designs)
+        // A key written as null is refused: a missing key is the style's own.
+        val known =
+            (map?.containsKey("weight") != true || weight in weights) &&
+                (map?.containsKey("design") != true || design in designs)
         return if (textStyle != null &&
             known
         ) {

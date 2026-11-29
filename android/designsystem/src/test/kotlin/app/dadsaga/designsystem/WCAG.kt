@@ -20,8 +20,9 @@ object WCAG {
     }
 
     /**
-     * [top] at [opacity] over [bottom]. Each channel rounds half away from zero, as Swift's `.rounded()`:
-     * `roundToInt`, never `kotlin.math.round`, which rounds half to even.
+     * [top] at [opacity] over [over]. Each channel rounds half away from zero, as Swift's `.rounded()`: `roundToInt`
+     * rounds half up, which is the same for channels, never below 0; never `kotlin.math.round`, which rounds half to
+     * even.
      */
     fun blend(
         top: Int,

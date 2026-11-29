@@ -115,8 +115,9 @@ package enum DSPhotoLabel {
     package static let text: UInt32 = 0xFFFFFF
 }
 
-/// Secondary text, opaque so its contrast can be measured: 4.5:1 or more on the background and the surface in both
-/// modes (`DSTextContrastTests`), and closer to the primary text when Increase Contrast is on (ADR-0033).
+/// Text colours as numbers. Secondary text is opaque so its contrast can be measured: 4.5:1 or more on the background
+/// and the surface in both modes (`DSTextContrastTests`), and closer to the primary text when Increase Contrast is on
+/// (ADR-0033).
 /// Exported to `contract/design-tokens.json` by `DesignTokensContract`; a new token gets its line there (ADR-0086).
 package enum DSText {
     /// What `label` draws: iOS draws the system's own colour, Android draws this one (ADR-0086).

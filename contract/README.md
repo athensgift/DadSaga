@@ -313,6 +313,6 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   its Kotlin replay exists (no replay counts as a failing one; such an entry never passes, so it leaves the list when
   its replay lands): the pull request lists each such file there, and the list blocks only Android's releases.
   Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
-  a Kotlin test, read by the build (`design-tokens.json`) nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
-  lists it.
+  a Kotlin test, read by the build (`design-tokens.json`) nor listed, so a pull request on the Swift side that
+  records a new golden without its Kotlin replay lists it.
 - A pull request that changes a rule records again, and ports the Kotlin or lists the file.

@@ -16,8 +16,9 @@ class DSTintContrastTests {
     ) = plain + plain.map { WCAG.blend(tint, over = it, opacity = DSTint.washOpacity) }
 
     @Test
-    fun `given the tints, when listing them, then they are the four iOS names`() {
-        assertTrue(DSTint.all.keys == setOf("accent", "boss", "legendary", "xp"), DSTint.all.keys.toString())
+    fun `given the tints, when listing them, then the rule has some to run on`() {
+        // Which tints they are is the Swift export's check (ContractDesignTokensTests): a new one needs nothing here.
+        assertTrue(DSTint.all.isNotEmpty())
     }
 
     @Test

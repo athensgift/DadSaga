@@ -164,7 +164,7 @@ struct DesignTokensContract: Encodable, Equatable {
     }
 
     /// Points as whole numbers; one that isn't whole throws, since Android's dp are written as whole numbers too.
-    private static func points(_ values: [String: CGFloat]) throws -> [String: Int] {
+    static func points(_ values: [String: CGFloat]) throws -> [String: Int] {
         try values.mapValues { value in
             guard let whole = Int(exactly: value) else { throw ContractValueError(text: "\(value)") }
             return whole

@@ -1,10 +1,11 @@
 @testable import DesignSystem
 import Testing
 
-/// ADR-0033: primary and secondary text reach AA on the grounds it is drawn on, in both modes and with Increase Contrast.
-@Suite("Secondary text contrast")
+/// ADR-0033: primary and secondary text reach AA on the grounds they are drawn on, in both modes and with Increase
+/// Contrast, and so does a label on a photo.
+@Suite("Text contrast")
 struct DSTextContrastTests {
-    @Test("Given primary and secondary text, when it is on the background or the surface, then it reaches AA in every mode")
+    @Test("Given primary and secondary text, when they are on the background or the surface, then it reaches AA in every mode")
     func textOnGrounds() {
         for pair in [DSText.primary, DSText.secondary, DSText.secondaryIncreased] {
             for ground in DSTintContrastTests.lightGrounds {
