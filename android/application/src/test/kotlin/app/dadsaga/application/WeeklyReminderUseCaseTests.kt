@@ -22,6 +22,7 @@ class WeeklyReminderUseCaseTests {
         photos: PhotoStore,
     ) = DefaultStartOverUseCase(wholeSaga, photos)
 
+    /** Swift's `startOverErasesEverything`; its reminder's lines, and its name, come with 3.1a. */
     @Test
     fun `given photos, when starting over, then the store is erased once and every photo is gone`() =
         runTest {
@@ -35,6 +36,7 @@ class WeeklyReminderUseCaseTests {
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
         }
 
+    /** Swift's `failedEraseKeepsTheRest`; its reminder's lines, and its name, come with 3.1a. */
     @Test
     fun `given the store cannot be erased, when starting over, then it throws and the photos stay`() =
         runTest {

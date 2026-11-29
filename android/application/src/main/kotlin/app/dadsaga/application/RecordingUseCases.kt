@@ -99,6 +99,7 @@ sealed interface MomentError {
     /** A child who isn't in the family: there is no birth day to date the first from. */
     data object UnknownChild : MomentError
 
+    /** Editing as a moment an entry that isn't a first. */
     data object UnknownMoment : MomentError
 }
 

@@ -134,14 +134,14 @@ class TwoPlayersUseCaseTests {
         }
 
     @Test
-    fun `given the partner's quest and moment, when the dad edits either, then it is refused and nothing is kept`() =
+    fun `given entries the partner recorded, when the dad edits a quest's note or a moment's day, then both refused`() =
         runTest {
             val quest = partners(ProgressEvent.Kind.Quest("q1"))
             val moment = partners(ProgressEvent.Kind.First(first.id))
             progress.add(quest)
             progress.add(moment)
             val journal = DefaultUpdateJournalUseCase(dad, progress, photos)
-            val moments = DefaultUpdateMomentUseCase(content, dad, progress, photos)
+            val moments = DefaultUpdateMomentUseCase(content, dad, progress, photos) { ZoneOffset.UTC }
 
             val journalRefusal =
                 assertThrows<ProgressException> {

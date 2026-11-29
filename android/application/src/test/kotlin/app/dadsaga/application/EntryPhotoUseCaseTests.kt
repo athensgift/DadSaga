@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.Instant
 import java.util.UUID
 
@@ -261,29 +263,33 @@ class EntryPhotoUseCaseTests {
 
     /**
      * Kotlin only: an edit that has started finishes (ADR-0087 §4). A store that saved the entry and is cancelled on
-     * its way back must not see the new photo deleted, and the removed ones still go. The photo store yields before it
-     * deletes, as a real one suspends, so a clean-up outside the block would see the cancel.
+     * its way back must not see the new photo deleted, and the removed ones still go. Run over a photo store that
+     * deletes at once, which a `finally` outside the block would use to delete the new photo, and over one that yields
+     * before it deletes, as a real one suspends, which a deletion of the removed ones outside the block would see
+     * cancelled.
      */
-    @Test
-    fun `given an edit cancelled while its entry is updated, when the store ends, then new photo stays, removed go`() =
-        runTest {
-            val store = SpyPhotoStore()
-            val event = questWithThreePhotos(store)
-            val gate = CompletableDeferred<Unit>()
-            val sut = journal(YieldingPhotos(store), CommitsThenWaits(repository, gate))
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `given an edit cancelled while its entry is updated, when the store ends, then new photo stays, removed go`(
+        yields: Boolean,
+    ) = runTest {
+        val store = SpyPhotoStore()
+        val event = questWithThreePhotos(store)
+        val gate = CompletableDeferred<Unit>()
+        val sut = journal(if (yields) YieldingPhotos(store) else store, CommitsThenWaits(repository, gate))
 
-            val job =
-                launch {
-                    sut.execute(event.id, null, listOf(EntryPhoto.Kept(event.photoIDs[0]), EntryPhoto.Added(bytes(9))))
-                }
-            runCurrent()
-            job.cancel()
-            gate.complete(Unit)
-            job.join()
+        val job =
+            launch {
+                sut.execute(event.id, null, listOf(EntryPhoto.Kept(event.photoIDs[0]), EntryPhoto.Added(bytes(9))))
+            }
+        runCurrent()
+        job.cancel()
+        gate.complete(Unit)
+        job.join()
 
-            val updated = repository.fetchEvents().first()
-            assertEquals(2, updated.photoIDs.size)
-            assertEquals(updated.photoIDs.toSet(), store.stored.keys)
-            assertEquals(listOf<Byte>(9), store.stored[updated.photoIDs[1]])
-        }
+        val updated = repository.fetchEvents().first()
+        assertEquals(2, updated.photoIDs.size)
+        assertEquals(updated.photoIDs.toSet(), store.stored.keys)
+        assertEquals(listOf<Byte>(9), store.stored[updated.photoIDs[1]])
+    }
 }

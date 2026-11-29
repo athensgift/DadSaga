@@ -77,8 +77,8 @@ internal class ProgressRecorder(
 /**
  * Stores new photos first, then the event; if a photo or the event can't be stored, every photo stored for it is
  * removed again so nothing is orphaned. A removed photo is deleted only once the event no longer points to it
- * (ADR-0042 §1). A write that has started finishes, cancelled or not, so a store
- * that kept the entry never sees its photos deleted (ADR-0087 §4).
+ * (ADR-0042 §1). A write that has started finishes, cancelled or not, so a store that kept the entry never sees its
+ * photos deleted (ADR-0087 §4).
  */
 internal class EventRecorder(
     private val progressRepository: ProgressRepository,
@@ -125,8 +125,8 @@ internal class EventRecorder(
 
     /**
      * Saves [event] with a new date, note and photos. Its id, its author, what it was and the child stay the same.
-     * Once a photo is being written, the edit finishes, cancelled or not, so a store that saved the entry never sees
-     * its new photos deleted (ADR-0087 §4).
+     * Once the checks pass, the edit finishes, cancelled or not, so a store that saved the entry never sees its new
+     * photos deleted (ADR-0087 §4).
      *
      * @param photos every photo it keeps, in order. More than `ProgressEvent.PHOTO_LIMIT`, or a kept id the event
      *   doesn't have (or keeps twice), throws before anything is written.
