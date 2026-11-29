@@ -1,7 +1,11 @@
 package app.dadsaga.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -9,13 +13,127 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.UUID
 
-/**
- * The Swift core's `WeeklyQuestTests`, so far its weeks half (`sundayNight`, and `sameInEveryTimeZone`'s week
- * numbers), and the weekday numbering. The pick's tests join it with 1.3b.
- */
+/** The Swift core's `WeeklyQuestTests`, and the weekday numbering. */
 class WeeklyQuestTests {
     private val utcMonday = UserCalendar(ZoneOffset.UTC, DayOfWeek.MONDAY)
+    private val pool = (1..6).map { quest("q$it", world = "w1") }
+    private val child = UUID.fromString("11111111-2222-3333-4444-555555555555")
+    private val sibling = UUID.fromString("99999999-8888-7777-6666-555555555555")
+    private val weekSeconds = 7 * 24 * 3_600L
+
+    /** The quest of a child born on 1 January 2026, offered the same cards all year. */
+    private fun pick(
+        date: Instant,
+        childID: UUID = child,
+        quests: List<Quest> = pool,
+    ): Quest? {
+        val world = World("w1", order = 1, title = text, tagline = text, span = WorldSpan.Months(0, 24))
+        return WeeklyQuest.pick(
+            Child(id = childID, name = "Lena", birthDay = day(2026, 1, 1)),
+            everyone,
+            ContentCatalog(worlds = listOf(world), quests = quests, bosses = emptyList(), firsts = emptyList()),
+            WeeklyQuest.week(date, utcMonday),
+            utcMonday,
+        )
+    }
+
+    @Test
+    fun `given any day of one week, when picking, then the quest is the same`() {
+        val monday = pick(utc(2026, 11, 16, 0, 0))
+        for (day in 16..22) assertEquals(monday, pick(utc(2026, 11, day, 12, 0)))
+    }
+
+    @Test
+    fun `given consecutive weeks, when picking, then every card comes up once before any repeats`() {
+        val start = utc(2026, 11, 16, 12, 0)
+        val picks = pool.indices.mapNotNull { pick(start.plusSeconds(it * weekSeconds)) }
+        assertEquals(pool.map { it.id }.toSet(), picks.map { it.id }.toSet())
+        assertEquals(picks.first(), pick(start.plusSeconds(pool.size * weekSeconds)))
+    }
+
+    /** The same order as the Swift test's, a check of the hash apart from the contract. */
+    @Test
+    fun `given fixed inputs, when picking, then the quests are known ones, so every process agrees`() {
+        val weeks = (0 until 6).map { utc(2026, 11, 18, 12, 0).plusSeconds(it * weekSeconds) }
+        assertEquals(listOf("q6", "q4", "q2", "q5", "q1", "q3"), weeks.map { pick(it)?.id })
+    }
+
+    @ParameterizedTest(name = "{0}, first weekday {1}")
+    @CsvSource(
+        "America/New_York, 2",
+        "Atlantic/Azores, 1",
+        "Europe/Athens, 2",
+        "Pacific/Auckland, 7",
+        "America/Ojinaga, 1",
+        "America/North_Dakota/Beulah, 2",
+        "Pacific/Apia, 1",
+        "Pacific/Fakaofo, 7",
+    )
+    fun `given a child not born yet, when the dad travels, then the quest stays, week after week`(
+        identifier: String,
+        firstWeekday: Int,
+    ) {
+        val here = UserCalendar(ZoneOffset.UTC, Weekday.dayOfWeek(firstWeekday))
+        val there = here.copy(timeZone = ZoneId.of(identifier))
+        val world = World("w1", order = 0, title = text, tagline = text, span = WorldSpan.BeforeBirth)
+        val catalog = ContentCatalog(listOf(world), pool, emptyList(), emptyList())
+        val coming = Child(id = child, name = "Lena", birthDay = null)
+        val first = day(2026, 11, 18)
+        for (offset in 0 until 110) {
+            val wednesday = first.addingDays(7 * offset)
+            val noon = { calendar: UserCalendar -> wednesday.start(calendar.timeZone).plusSeconds(12 * 3_600L) }
+            assertEquals(
+                WeeklyQuest.pick(coming, everyone, catalog, WeeklyQuest.week(noon(here), here), here),
+                WeeklyQuest.pick(coming, everyone, catalog, WeeklyQuest.week(noon(there), there), there),
+                "the week of $wednesday",
+            )
+        }
+    }
+
+    @Test
+    fun `given two siblings, when picking over the weeks, then their orders differ`() {
+        val weeks = pool.indices.map { utc(2026, 11, 16, 12, 0).plusSeconds(it * weekSeconds) }
+        assertNotEquals(weeks.map { pick(it)?.id }, weeks.map { pick(it, childID = sibling)?.id })
+    }
+
+    @Test
+    fun `given a quest left out of the weekly pick, when picking over many weeks, then it never comes up`() {
+        val quiet = quest("q-quiet", world = "w1").copy(isWeekly = false)
+        val start = utc(2026, 2, 2, 12, 0)
+        val picks = (0 until 40).map { pick(start.plusSeconds(it * weekSeconds), quests = pool + quiet) }
+        assertTrue(picks.all { it != null && it.id != "q-quiet" })
+        assertNull(pick(start, quests = listOf(quiet)))
+    }
+
+    @Test
+    fun `given an empty pool, when picking, then there is no quest`() {
+        assertNull(pick(utc(2026, 11, 18, 12, 0), quests = emptyList()))
+    }
+
+    @Test
+    fun `given completions, when checking this week, then only this child's and this week's count`() {
+        val quest = pool[0]
+        val week = WeeklyQuest.week(utc(2026, 11, 18, 12, 0), utcMonday)
+        val at = { instant: Instant, childID: UUID, id: String ->
+            ProgressEvent(authorID = testDad, kind = ProgressEvent.Kind.Quest(id), childID = childID, date = instant)
+        }
+        val lastWeek = at(utc(2026, 11, 15, 23, 59), child, quest.id)
+        val siblings = at(utc(2026, 11, 17, 12, 0), sibling, quest.id)
+        val other = at(utc(2026, 11, 17, 12, 0), child, "q2")
+        assertFalse(WeeklyQuest.isDone(quest, child, week, listOf(lastWeek, siblings, other)))
+
+        val done = at(utc(2026, 11, 22, 23, 59), child, quest.id)
+        assertTrue(WeeklyQuest.isDone(quest, child, week, listOf(lastWeek, done)))
+    }
+
+    @Test
+    fun `given one accent as NFC and as NFD, when ranking, then the two rank apart`() {
+        // Pinned by contract/rules/weekly-quest.json; here only that the two forms of one accent hash apart.
+        val zero = UUID(0, 0)
+        assertNotEquals(WeeklyQuest.rank("q-\u00E9", zero), WeeklyQuest.rank("q-e\u0301", zero))
+    }
 
     private fun utc(
         year: Int,

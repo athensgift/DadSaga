@@ -26,7 +26,7 @@ struct ContractWeeksTests {
         let weeks = try WeeksContract.recorded().weeks
         let late = try weeks.filter { week in
             let date = try ContractValues.instant(week.start)
-            return Calendar(identifier: .gregorian).dateComponents(in: try contractZone(week.zone), from: date).hour != 0
+            return Calendar(identifier: .gregorian).dateComponents(in: try ContractValues.zone(week.zone), from: date).hour != 0
         }
         #expect(!late.isEmpty)
         // Havana's 2 November 2025: the week starts at the first of its two midnights.
@@ -36,7 +36,7 @@ struct ContractWeeksTests {
     @Test("Given the calendars a phone may use, when finding a week, then it is the Gregorian one")
     func everyCalendarIsGregorian() throws {
         for other in try WeeksContract.recorded().calendars {
-            let gregorian = try WeeksContract.calendar(.gregorian, zone: other.zone, firstWeekday: other.firstWeekday)
+            let gregorian = try ContractValues.calendar(zone: other.zone, firstWeekday: other.firstWeekday)
             let week = WeeklyQuest.week(containing: try ContractValues.instant(other.date), calendar: gregorian)
             #expect(try ContractValues.instantText(week.start) == other.start, "\(other.calendar)")
             #expect(try ContractValues.instantText(week.end) == other.end, "\(other.calendar)")

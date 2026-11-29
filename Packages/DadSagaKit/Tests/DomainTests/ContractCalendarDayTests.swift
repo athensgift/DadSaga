@@ -40,7 +40,7 @@ struct ContractCalendarDayTests {
         let starts = try CalendarDayContract.recorded().starts
         // A start an hour later than midnight in a zone whose midnight was skipped.
         let skipped = try starts.filter { start in
-            let zone = try contractZone(start.zone)
+            let zone = try ContractValues.zone(start.zone)
             let date = try ContractValues.instant(start.start)
             return Calendar(identifier: .gregorian).dateComponents(in: zone, from: date).hour != 0
         }

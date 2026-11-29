@@ -75,5 +75,26 @@ internal fun first(
 internal fun profile(
     children: List<Child>,
     hasPartner: Boolean = true,
-): PlayerProfile =
-    PlayerProfile(id = java.util.UUID(0, 1), children = children, heroClassID = "h", hasPartner = hasPartner)
+): PlayerProfile = PlayerProfile(id = testDad, children = children, heroClassID = "h", hasPartner = hasPartner)
+
+/** The Swift tests' `.testDad` and `.partner`. */
+internal val testDad: java.util.UUID = java.util.UUID(0, 1)
+internal val partner: java.util.UUID = java.util.UUID(0, 2)
+
+/** An event the test dad recorded, [seconds] after 1970. */
+internal fun event(
+    kind: ProgressEvent.Kind,
+    child: java.util.UUID,
+    seconds: Long = 0,
+    author: java.util.UUID = testDad,
+    note: String? = null,
+    photos: List<String> = emptyList(),
+): ProgressEvent =
+    ProgressEvent(
+        authorID = author,
+        kind = kind,
+        childID = child,
+        date = java.time.Instant.ofEpochSecond(seconds),
+        note = note,
+        photoIDs = photos,
+    )

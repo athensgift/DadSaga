@@ -4,12 +4,12 @@ import app.dadsaga.data.ContractValues.day
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.FamilyFacts
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.uuidString
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.Locale
 import java.util.UUID
 
 /**
@@ -49,7 +49,7 @@ class ContractFamilyFactsTests {
                 val facts = FamilyFacts.of(profile, child)
                 JsonObject(
                     mapOf(
-                        "childID" to checkNotNull(json(child.id.toString().uppercase(Locale.ROOT))),
+                        "childID" to checkNotNull(json(child.id.uuidString)),
                         "hasPartner" to json(facts.hasPartner),
                         "hasOlderSibling" to json(facts.hasOlderSibling),
                         "hasYoungerSibling" to json(facts.hasYoungerSibling),
