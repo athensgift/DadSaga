@@ -465,24 +465,24 @@
       "formerIDs" : [
 
       ],
-      "id" : "g-cloth",
-      "look" : "burpCloth",
-      "skill" : "care",
-      "title" : {
-        "el" : "Πανάκι",
-        "en" : "Cloth"
-      }
-    },
-    {
-      "formerIDs" : [
-
-      ],
       "id" : "g-cloth-gold",
       "look" : "burpClothGold",
       "skill" : "care",
       "title" : {
         "el" : "Χρυσό πανάκι",
         "en" : "Golden cloth"
+      }
+    },
+    {
+      "formerIDs" : [
+
+      ],
+      "id" : "g-cloth",
+      "look" : "burpCloth",
+      "skill" : "care",
+      "title" : {
+        "el" : "Πανάκι",
+        "en" : "Cloth"
       }
     },
     {
@@ -557,6 +557,30 @@
     }
   ],
   "quests" : [
+    {
+      "description" : {
+        "el" : "Ό,τι σου έρθει, χαμηλόφωνα.",
+        "en" : "Whatever comes to mind, quietly."
+      },
+      "formerIDs" : [
+
+      ],
+      "id" : "q-w1-hum",
+      "isEvergreen" : true,
+      "isRetired" : false,
+      "isWeekly" : true,
+      "minAgeMonths" : 1,
+      "onlyFor" : [
+
+      ],
+      "skill" : "care",
+      "title" : {
+        "el" : "Σιγοτραγούδησε",
+        "en" : "Hum a tune"
+      },
+      "worldID" : "w1-nest",
+      "xp" : 26
+    },
     {
       "description" : {
         "el" : "Βάλε μέσα τρία πράγματα.",
@@ -638,7 +662,7 @@
 
       ],
       "id" : "q-w0-list",
-      "isEvergreen" : false,
+      "isEvergreen" : true,
       "isRetired" : false,
       "isWeekly" : false,
       "minAgeMonths" : 0,
@@ -1016,7 +1040,7 @@
       ],
       "gearIDs" : [
         "g-cloth",
-        "g-duck"
+        "g-toy"
       ],
       "id" : "t-handy",
       "minCards" : 2,

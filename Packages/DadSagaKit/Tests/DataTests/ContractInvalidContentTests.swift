@@ -1,5 +1,4 @@
 import ContractCatalogSupport
-import ContractTestSupport
 import Foundation
 import Testing
 @testable import Data
@@ -12,6 +11,7 @@ struct ContractInvalidContentTests {
     static let cases = [
         "agedBeforeBirth.boss",
         "agedBeforeBirth.quest",
+        "belowWorldAge.before-birth",
         "belowWorldAge.boss",
         "belowWorldAge.quest",
         "duplicateID.across-kinds",
@@ -21,11 +21,19 @@ struct ContractInvalidContentTests {
         "duplicateID.option",
         "duplicateID.skill-curve",
         "emptyGuide",
+        "emptyText.boss-badge",
+        "emptyText.boss-intro",
+        "emptyText.boss-title",
+        "emptyText.first-title",
         "emptyText.guide-en",
         "emptyText.option",
+        "emptyText.quest-description",
+        "emptyText.quest-title",
         "emptyText.tip-step",
+        "emptyText.tip-title",
         "emptyText.title-name",
         "emptyText.world-tagline",
+        "emptyText.world-title",
         "emptyTip",
         "gearInTwoTitles",
         "gearWithoutTitle",
@@ -47,6 +55,7 @@ struct ContractInvalidContentTests {
         "missingAppearanceOption",
         "missingSkillCurve",
         "noWeeklyQuest",
+        "noWeeklyQuest.only-weekly-is-retired",
         "undecodable.fraction",
         "undecodable.missing-key",
         "undecodable.quoted-number",
@@ -79,7 +88,7 @@ struct ContractInvalidContentTests {
         let expected = try ContractCatalog.expectedError(of: invalidCase)
         #expect(expected["code"] == Self.code(of: invalidCase))
         do {
-            _ = try await ContractCatalog.load(invalidCase: invalidCase)
+            _ = try await ContractCatalog.load(overlay: "invalid/\(invalidCase)")
             Issue.record("\(invalidCase) loaded")
         } catch let error as ContentDataError {
             #expect(error.contract == expected)
@@ -91,12 +100,14 @@ struct ContractInvalidContentTests {
 
     @Test("Given the invalid cases, when listing their folders, then they are the cases this suite runs, no more and no fewer")
     func everyFolderIsACase() throws {
-        #expect(try ContractCatalog.invalidCases() == Self.cases.sorted())
+        #expect(try ContractCatalog.cases("invalid") == Self.cases.sorted())
     }
 
     /// `missingResource` is packaging and `unknownLicence` is the film music: neither is content of the catalog.
-    @Test("Given the invalid cases, when listing their codes, then every content error has a case, and a broken file too")
-    func everyErrorHasACase() {
+    /// The list is written here, not read from the enum: a new error needs its code added to
+    /// `ContentDataError+Contract.swift` to compile, and its case added here by hand.
+    @Test("Given the invalid cases, when listing their codes, then they are the content errors listed here and a broken file")
+    func casesCoverTheListedCodes() {
         #expect(Set(Self.cases.map(Self.code)) == [
             "agedBeforeBirth",
             "belowWorldAge",
@@ -131,14 +142,11 @@ struct ContractInvalidContentTests {
     @Test("Given an invalid case, when reading its folder, then it holds only resource files that differ from the catalog's",
           arguments: cases)
     func holdsOnlyItsDefect(invalidCase: String) throws {
-        let contract = try Contract.directory()
-        let folder = contract.appending(path: "content/invalid/\(invalidCase)")
-        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0 != "expected.json" }
+        let files = try ContractCatalog.files(of: "invalid/\(invalidCase)")
         #expect(!files.isEmpty)
         for file in files {
             #expect(ContractCatalog.resources.contains((file as NSString).deletingPathExtension), "\(file)")
-            let original = try? Data(contentsOf: contract.appending(path: "catalog/\(file)"))
-            #expect(try Data(contentsOf: folder.appending(path: file)) != original, "\(file)")
+            #expect(try !ContractCatalog.isUnchanged(file, of: "invalid/\(invalidCase)"), "\(file)")
         }
     }
 }

@@ -63,6 +63,14 @@ struct ContentValidatorWorldsAndTextTests {
         }
     }
 
+    /// The world still has the card for a dad who did it, and with no quest on offer it needs no weekly one.
+    @Test("Given a world whose only quest is retired, when validating, then it passes")
+    func worldWithOnlyARetiredQuest() throws {
+        let retired = Quest(id: "q", worldID: "w", title: text, description: text, skill: .care, xp: 1, minAgeMonths: 0,
+                            isRetired: true)
+        try ContentValidator.validate(catalog(quests: [retired]))
+    }
+
     @Test("Given a quest or a boss younger than its world's first month, when validating, then belowWorldAge is thrown")
     func belowWorldAge() throws {
         let worlds = [

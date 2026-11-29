@@ -3,9 +3,15 @@ import Domain
 /// `contract/content/catalog.json`: a catalog as Domain holds it after the mappers, every default filled in. Domain
 /// isn't `Codable`, so these mirror it; Android compares what its own mappers give with the same file.
 ///
-/// A missing value is a missing key. Lists keep the catalog's order; audiences, a set, are sorted.
+/// - A missing value is a missing key.
+/// - `worlds`, `firsts`, `heroClasses` and `titles` are sorted by `order`, as `ContentCatalog` holds them.
+/// - `quests`, `bosses`, `gear`, `skillCurves` and `appearanceOptions` keep the file's order.
+/// - `onlyFor`, a set, is ascending by raw value. Every other list keeps the file's order.
 struct CatalogContract: Encodable {
     struct Text: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 2
+
         let el: String
         let en: String
 
@@ -16,6 +22,10 @@ struct CatalogContract: Encodable {
     }
 
     struct World: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares. `span` is the three
+        /// keys of ages here.
+        static let domainProperties = 6
+
         let id: String
         let formerIDs: [String]
         let order: Int
@@ -27,12 +37,18 @@ struct CatalogContract: Encodable {
     }
 
     struct Tip: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 3
+
         let title: Text
         let steps: [Text]
         let isMedical: Bool
     }
 
     struct Quest: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 13
+
         let id: String
         let formerIDs: [String]
         let worldID: String
@@ -49,6 +65,9 @@ struct CatalogContract: Encodable {
     }
 
     struct Boss: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 13
+
         let id: String
         let formerIDs: [String]
         let worldID: String
@@ -65,6 +84,9 @@ struct CatalogContract: Encodable {
     }
 
     struct First: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 9
+
         let id: String
         let formerIDs: [String]
         let order: Int
@@ -77,6 +99,9 @@ struct CatalogContract: Encodable {
     }
 
     struct Hero: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 6
+
         let id: String
         let formerIDs: [String]
         let order: Int
@@ -86,6 +111,9 @@ struct CatalogContract: Encodable {
     }
 
     struct Gear: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 5
+
         let id: String
         let formerIDs: [String]
         let skill: String
@@ -94,6 +122,9 @@ struct CatalogContract: Encodable {
     }
 
     struct Title: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 7
+
         let id: String
         let formerIDs: [String]
         let order: Int
@@ -104,15 +135,24 @@ struct CatalogContract: Encodable {
     }
 
     struct Curve: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 2
+
         let skill: String
         let halfGrownXP: Int
     }
 
     struct Option: Encodable {
+        /// How many stored properties the Domain entity has: `ContractCatalogTests` compares.
+        static let domainProperties = 3
+
         let part: String
         let id: String
         let title: Text
     }
+
+    /// `ContentCatalog`'s stored properties: the nine collections below and its eight private indexes by id.
+    static let domainProperties = 17
 
     let worlds: [World]
     let quests: [Quest]

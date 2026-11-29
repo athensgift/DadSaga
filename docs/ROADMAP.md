@@ -167,7 +167,7 @@ the first TestFlight build.
     - Seen on 2026-11-29, of what ADR-0083's "Verification status" leaves to the first pull requests:
       - `.claude/rules/ios.md` loaded into a session when it read `project.yml`.
       - On the Android-only pull request #131 (closed without a merge), `package-tests` and `app-build` ended at their
-        scope step, in 7 s and 10 s, with the later steps skipped; `android-tests` ran in full on `ubuntu-latest`, in
+        scope step, in 10 s and 7 s, with the later steps skipped; `android-tests` ran in full on `ubuntu-latest`, in
         2 m 32 s.
       - The push to `develop` from merging #130 (run 46201446224) ran `package-tests`, `app-build`, `android-tests`
         and `release-build` in full, with no step skipped; all four passed.
@@ -179,7 +179,8 @@ the first TestFlight build.
       merged-manifest check, cloud backup off, the `android-tests` job, `docs/play/data-safety.md`.
     - ✅ 1.2a, the contract's Swift side: `contract/README.md`, the harness that records and checks it, the fixture
       catalog in `contract/catalog/`, the invalid content in `contract/content/invalid/` with each expected error,
-      and `ContentValidator` taking the checks only the bundled-content tests made.
+      the content that must still load in `contract/content/valid/`, and `ContentValidator` taking the checks only the
+      bundled-content tests made. The suite that records is `.serialized`, with one writing test per file.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

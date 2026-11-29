@@ -1,11 +1,15 @@
 import ContractCatalogSupport
 import ContractTestSupport
 import Domain
+import Foundation
 import Testing
 
 /// `contract/catalog/`: the frozen fixture catalog the rules are recorded on (ADR-0084 §3). Android's suite of the
 /// same name loads the same files with its own mappers and compares with `contract/content/catalog.json`.
-@Suite("Contract catalog")
+///
+/// `.serialized`, as ADR-0084 §3 asks of a suite that records. That orders this suite's own tests only: the rule that
+/// keeps two writers apart is the README's, one writing test per file.
+@Suite("Contract catalog", .serialized)
 struct ContractCatalogTests {
     /// The one test that writes `contract/content/catalog.json`.
     @Test("Given the fixture catalog, when loading it, then it is what contract/content/catalog.json records")
@@ -43,8 +47,12 @@ struct ContractCatalogTests {
     @Test("Given the fixture catalog, when reading flags, then evergreen and situational cards come in every mix")
     func evergreenAndSituational() async throws {
         let catalog = try await ContractCatalog.load()
-        let evergreenWorlds = catalog.quests.filter(\.isEvergreen).map(\.worldID)
-        #expect(evergreenWorlds == [catalog.worlds[0].id, catalog.worlds[1].id])
+        // In the file, the evergreen quests aren't in world order: a later world offers them sorted by world.
+        let evergreen = catalog.quests.filter(\.isEvergreen)
+        #expect(evergreen.map(\.worldID) == ["w1-nest", "w0-dock", "w0-dock", "w1-nest"])
+        #expect(evergreen.contains { $0.onlyFor.isEmpty && $0.isWeekly })
+        #expect(evergreen.contains { !$0.isWeekly })
+        #expect(evergreen.contains { !$0.onlyFor.isEmpty })
         let bosses = catalog.bosses
         #expect(bosses.contains { $0.isEvergreen && !$0.isSituational })
         #expect(bosses.contains { $0.isSituational && !$0.isEvergreen && $0.onlyFor.isEmpty })
@@ -110,6 +118,12 @@ struct ContractCatalogTests {
         let care = catalog.gear.filter { $0.skill == .care }
         #expect(care.count == 2 && Set(care.map { catalog.title(bringing: $0.id)?.id }).count == 2)
         #expect(!catalog.gear.contains { $0.skill == .resilience })
+        // In the file the slot's later item comes first: the wardrobe sorts a slot by the title that brings each.
+        #expect(care.map { catalog.title(bringing: $0.id)?.order } == [4, 2])
+        // A title names an item by the id it had before a rename.
+        let duck = try #require(catalog.gearItem(id: "g-duck"))
+        #expect(duck.formerIDs == ["g-toy"] && catalog.title(id: "t-handy")?.gearIDs.contains("g-toy") == true)
+        #expect(catalog.title(bringing: "g-duck")?.id == "t-handy")
     }
 
     @Test("Given the fixture catalog, when reading firsts, then two are before birth, and the file isn't in order")
@@ -143,5 +157,42 @@ struct ContractCatalogTests {
         let greek = texts.map(\.el).joined()
         #expect(greek.contains("«") && greek.contains("ά") && greek.contains("🚀"))
         #expect(catalog.firsts.allSatisfy { !$0.emoji.isEmpty })
+    }
+
+    /// What the record can't show, because Domain sorts or drops it: read from the files as they are written.
+    @Test("Given the fixture's files as written, when reading them, then worlds, titles, heroes and firsts aren't in order")
+    func filesOutOfOrder() throws {
+        for resource in ["worlds", "titles", "heroes", "firsts"] {
+            let orders = try ContractCatalog.rawFile(resource).compactMap { $0["order"] as? Int }
+            #expect(orders.count > 1 && orders != orders.sorted(), "\(resource)")
+        }
+    }
+
+    @Test("Given the fixture's files as written, when reading them, then an unknown key and both kinds of no trait are there")
+    func trapsInTheFiles() throws {
+        #expect(try ContractCatalog.rawFile("quests").contains { $0["note"] != nil })
+        let firsts = try ContractCatalog.rawFile("firsts")
+        #expect(firsts.contains { $0["companionTrait"] is NSNull })
+        #expect(firsts.contains { $0["companionTrait"] == nil })
+        #expect(firsts.contains { $0["companionTrait"] is String })
+    }
+
+    /// A property added to a Domain entity fails here until `CatalogContract` records it, and its count is raised.
+    @Test("Given one of each Domain entity in the catalog, when counting its properties, then the record knows them all")
+    func mirrorsKnowEveryProperty() async throws {
+        let catalog = try await ContractCatalog.load()
+        func properties(_ value: Any?) -> Int? { value.map { Mirror(reflecting: $0).children.count } }
+        #expect(properties(catalog) == CatalogContract.domainProperties)
+        #expect(properties(catalog.worlds.first) == CatalogContract.World.domainProperties)
+        #expect(properties(catalog.quests.first) == CatalogContract.Quest.domainProperties)
+        #expect(properties(catalog.quests.compactMap(\.tip).first) == CatalogContract.Tip.domainProperties)
+        #expect(properties(catalog.bosses.first) == CatalogContract.Boss.domainProperties)
+        #expect(properties(catalog.firsts.first) == CatalogContract.First.domainProperties)
+        #expect(properties(catalog.heroClasses.first) == CatalogContract.Hero.domainProperties)
+        #expect(properties(catalog.gear.first) == CatalogContract.Gear.domainProperties)
+        #expect(properties(catalog.titles.first) == CatalogContract.Title.domainProperties)
+        #expect(properties(catalog.skillCurves.first) == CatalogContract.Curve.domainProperties)
+        #expect(properties(catalog.appearanceOptions.first) == CatalogContract.Option.domainProperties)
+        #expect(properties(catalog.worlds.first?.title) == CatalogContract.Text.domainProperties)
     }
 }

@@ -1,4 +1,8 @@
 [
+  { "id": "q-w1-hum", "worldID": "w1-nest", "skill": "care", "xp": 26, "minAgeMonths": 1,
+    "evergreen": true,
+    "title": { "el": "Σιγοτραγούδησε", "en": "Hum a tune" },
+    "description": { "el": "Ό,τι σου έρθει, χαμηλόφωνα.", "en": "Whatever comes to mind, quietly." } },
   { "id": "q-w0-pack-a", "worldID": "w0-dock", "skill": "care", "xp": 11, "minAgeMonths": 0, "weekly": false,
     "title": { "el": "Ετοίμασε την τσάντα", "en": "Pack the bag" },
     "description": { "el": "Βάλε μέσα τρία πράγματα.", "en": "Put three things in it." } },
@@ -10,7 +14,7 @@
     "title": { "el": "Διαλέξτε ένα τραγούδι", "en": "Choose a song together" },
     "description": { "el": "Ένα τραγούδι για τις δύσκολες ώρες.", "en": "One song for the hard hours." } },
   { "id": "q-w0-list", "worldID": "w0-dock", "skill": "resilience", "xp": 14, "minAgeMonths": 0,
-    "weekly": false, "note": "A key no reader knows: both apps ignore it.",
+    "weekly": false, "evergreen": true, "note": "A key no reader knows: both apps ignore it.",
     "title": { "el": "Γράψε μια λίστα", "en": "Write a list" },
     "description": { "el": "Ό,τι θυμάσαι, με τη σειρά.", "en": "Whatever you remember, in order." } },
   { "id": "q-w1-rock", "worldID": "w1-nest", "skill": "care", "xp": 21, "minAgeMonths": 0,
