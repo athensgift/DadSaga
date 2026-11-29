@@ -125,4 +125,14 @@ class ProfileUseCaseTests {
             assertEquals(ProfileValidationError.NoChildren, thrown.error)
             assertEquals(listOf(lena), repository.fetchProfile()?.children)
         }
+
+    /** Kotlin only: the profile is read before the empty edit returns, as the Swift core's `guard` comes first. */
+    @Test
+    fun `Given no profile, when an empty family edit saves, then it throws noProfile`() =
+        runTest {
+            val thrown =
+                assertThrows<ProfileEditException> { family(SpyProfileRepository()).execute(FamilyEdit(), today) }
+
+            assertEquals(ProfileEditError.NoProfile, thrown.error)
+        }
 }

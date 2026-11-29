@@ -104,6 +104,20 @@ class OutfitUseCaseTests {
             assertEquals(Outfit(), repository.fetchOutfit())
         }
 
+    /** Kotlin only: only an item is checked, so clearing or hiding a slot reads nothing, even unreadable content. */
+    @Test
+    fun `Given content that can't be read, when hiding a slot or setting it back to automatic, then both save`() =
+        runTest {
+            val unreadable = StubContentRepository(Result.failure(StubError()))
+            val sut = DefaultSetOutfitChoiceUseCase(unreadable, TheDad(), progress, repository, InMemoryStanding())
+
+            sut.execute(Skill.PLAY, OutfitChoice.Hidden)
+            val outfit = sut.execute(Skill.PLAY, OutfitChoice.Automatic)
+
+            assertEquals(Outfit(), outfit)
+            assertEquals(Outfit(), repository.fetchOutfit())
+        }
+
     /**
      * Kotlin only: an item is worn by its current id, as the Swift core compares `id ==`, while the wardrobe's
      * `isEarned` honours a former one. A port that used `has` in both would pass every other test.

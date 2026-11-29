@@ -25,7 +25,8 @@ class DefaultBringBackChildUseCase(
 
 /**
  * Deletes a removed child for good: the child, every entry with them, whoever recorded it, and their photos
- * (ADR-0065 §4), no note names them, and the answers to their film offers are forgotten (ADR-0078 §3). The one way a
+ * (ADR-0065 §4), no note names them (from 3.1a), and the answers to their film offers are forgotten (ADR-0078 §3,
+ * from 4.1b). The one way a
  * child and their entries go. Those entries' XP and skill marks go, as a deletion's do; the player's title is kept
  * first (ADR-0055 §3), so if keeping it fails nothing is deleted. Only this phone's player's title is kept here.
  */

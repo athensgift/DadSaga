@@ -40,7 +40,8 @@ class RemovedChildUseCaseTests {
         profiles: ProfileRepository,
         progress: ProgressRepository,
         standing: StandingRepository,
-    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, photos)
+        photoStore: PhotoStore = photos,
+    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, photoStore)
 
     @Test
     fun `Given a removed child, when bringing them back, then they are in the family and no longer removed`() =
@@ -157,8 +158,8 @@ class RemovedChildUseCaseTests {
 
     /**
      * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled on
-     * its way back must still see the child and their photos deleted. The store yields before it deletes, as a real
-     * one suspends, so a removal outside the block would see the cancel.
+     * its way back must still see the child and their photos deleted. Both stores yield before they delete, as real
+     * ones suspend, so the store's deletion or the photo loop outside the block would see the cancel.
      */
     @Test
     fun `Given a deletion for good cancelled as the title is kept, when the store ends, then child and photos go`() =
@@ -176,6 +177,7 @@ class RemovedChildUseCaseTests {
                         YieldsBeforeDeleting(repository),
                         progress,
                         KeepsThenWaits(standing, gate),
+                        YieldingPhotos(photos),
                     ).execute(iris.id, now)
                 }
             runCurrent()
@@ -195,6 +197,16 @@ class RemovedChildUseCaseTests {
         override suspend fun deleteForGood(childID: UUID): List<String> {
             yield()
             return base.deleteForGood(childID)
+        }
+    }
+
+    /** Suspends before deleting each file through [base], as a store on disk does. */
+    private class YieldingPhotos(
+        private val base: PhotoStore,
+    ) : PhotoStore by base {
+        override suspend fun delete(id: String) {
+            yield()
+            base.delete(id)
         }
     }
 }

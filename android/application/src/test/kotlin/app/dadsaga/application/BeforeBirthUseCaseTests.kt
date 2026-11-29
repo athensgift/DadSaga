@@ -24,7 +24,7 @@ import java.time.ZoneOffset
 
 /**
  * The Swift core's `BeforeBirthUseCaseTests`, home's three: a child not born yet, a dad without a partner and the
- * bosses for when life changes (ADR-0053). The weekly quest's comes with 3.1a. And the family update's.
+ * bosses for when life changes (ADR-0053). And the family update; the weekly quest's comes with 3.1a.
  */
 class BeforeBirthUseCaseTests {
     private val text = Stub.text

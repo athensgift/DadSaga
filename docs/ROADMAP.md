@@ -222,8 +222,8 @@ the first TestFlight build.
       `OwnEntries` and `TitleKeeper` in `:application`, their Swift tests ported, `UndoSequencesTests` included; a
       deletion or an Undo that has started finishes (ADR-0087).
     - ✅ 2.1c, the screen queries on Android: `GetHomeOverviewUseCase` with `HomeOverview` and `Adventure` (home and
-      the map), `GetTimelineUseCase` and `GetProfileUseCase` in `:application`, their Swift tests ported; their golden
-      on the fixture catalog and the smoke golden on the bundled content, recorded by `ContractScreenQueriesTests` and
+      the map), `GetTimelineUseCase` and `GetProfileUseCase` in `:application`, their Swift tests ported; home's and the
+      timeline's golden on the fixture catalog and the smoke golden on the bundled content, recorded by `ContractScreenQueriesTests` and
       replayed through the use cases over `:application`'s test fixtures; a query reads once (ADR-0087).
     - ✅ 2.1d-i, the profile, the family and the wardrobe on Android: `SaveProfileUseCase`, `UpdateHeroUseCase`,
       `UpdateFamilyUseCase`, `GetHeroChoiceUseCase`, `BringBackChildUseCase`, `DeleteChildForGoodUseCase`,

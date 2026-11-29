@@ -62,7 +62,8 @@ class DefaultUpdateHeroUseCase(
 
 /**
  * Keeps the stored hero as it is, even one the content no longer has: editing the family never asks for a hero
- * (ADR-0048 §5). The weekly reminder is renewed after a removal from 3.1a, between these two, as in the Swift core.
+ * (ADR-0048 §5). From 3.1a, a removal renews the weekly reminder, so no note names the child: `renewReminders`
+ * joins the constructor between its two parameters, as in the Swift core.
  *
  * @param timeZone read on every edit, so a zone changed while the app runs is the one the day is in.
  */

@@ -6,7 +6,7 @@
 `android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed. Android PR 2.1c (the screen
 queries, `android-2.1c-plan.md`) added §7 and moved the doubles to test fixtures (§6), also while Proposed. Android
 PR 2.1d (profile, family, wardrobe, edits, start over and the sweep, `android-2.1d-plan.md`, in two pull requests,
-2.1d-i and 2.1d-ii) widened §1, §2, §4, §5 and §6 and added §8, still while Proposed; §8's code lands with 2.1d-ii.
+2.1d-i and 2.1d-ii) widened §1, §2, §4, §5 and §6 and added §8, still while Proposed; the code for §4's edit and start over, §5's `EntryPhoto` and §8 lands with 2.1d-ii.
 
 It changes one accepted ADR, and only in how far a word reaches: ADR-0084 §3 records "every query", and §6 says which
 queries that is. It says how six of them are written in Kotlin:
@@ -80,7 +80,8 @@ queries that is. It says how six of them are written in Kotlin:
 
 ### 3. Errors
 - **An error is a sealed interface of values** (`data object`, or a `data class` for one with an id), **thrown in one
-  exception that carries it**: `ProgressException(error)`, `MomentException(error)`, as `:domain` does.
+  exception that carries it**: `ProgressException(error)`, `MomentException(error)`, `ProfileEditException(error)`,
+  `OutfitException(error)`, as `:domain` does.
   - Tests compare `.error`.
   - Presentation maps it with an exhaustive `when`.
 - Not `Result`: Swift throws, and a store's own failure passes through unchanged, whatever it is.
@@ -94,7 +95,7 @@ queries that is. It says how six of them are written in Kotlin:
 - **A deletion** (`DeleteEventUseCase`, and from 2.1d the deletion of a child for good): the title he holds is kept,
   then the entry or the child goes, then the photos. `TitleKeeper` opens the block after its two reads (the catalog,
   the kept record) and runs the removal inside it: for a child, the store's deletion and then each photo file it
-  returned. So a deletion that has kept the title also deletes, and a deleted entry never leaves its photos to the
+  returned (from 4.1b the film answers forgotten, from 3.1a the renewal, between them). So a deletion that has kept the title also deletes, and a deleted entry never leaves its photos to the
   orphan sweep.
 - **An edit** (`UpdateJournalUseCase`, `UpdateMomentUseCase`, through `EventRecorder.update`): the new photos, then
   the entry, then the deletion of the photos it no longer keeps, or of the new ones when the entry wasn't saved, all in
@@ -185,16 +186,20 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
   3. **The photo folder, whole** (`PhotoStore.deleteAll`). It never throws: a file it leaves is named by nothing, and
      the next start over removes the folder.
 - **Start over keeps what belongs to the phone:** the preferences in DataStore, the app's language (the system's, by
-  `LocaleManager`), the film sheet's choices (4.4b) and the notification permission.
-- **The sweep deletes only** a regular file straight in the photo folder, named `<UUID>.jpg` with the id `save`
-  returned, written at least a day before `now`, that no stored entry names.
+  `LocaleManager`), the film sheet's choices (4.4b), the notification permission and the widgets on the home screen.
+- **The sweep deletes only** a regular file straight in the photo folder, named `<id>.jpg`, `id` a 36-character UUID
+  of either case as Swift's `UUID(uuidString:)` reads one (never `UUID.fromString`, which takes `1-2-3-4-5`), the id being the name
+  as written, case kept: the one `save` returned, `:domain`'s `uuidString`, written at least a day before `now`, that no stored entry names.
 - **The sweep keeps:**
-  - every id `ProgressRepository.referencedPhotoIDs` returns, read from the photo rows themselves: a removed child's
+  - every id `ProgressRepository.referencedPhotoIDs` returns, read by a query of its own, never through
+    `fetchEvents`' mapping (ADR-0048 §6): a removed child's
     entries, those of a child with no row and those of content the app no longer knows included;
   - a file younger than a day, dated in the future, or whose date can't be read;
   - everything, when the folder, the profile or the photo ids can't be read (each read throws before any deletion), or
     when there is no profile (an empty store may be one that was lost);
-  - any other file: a save's temporary file, the camera's (which stays outside the folder, 2.6d).
+  - any other file: a save's temporary file, the camera's (which stays outside the folder, 2.6d). So `save` writes
+    under another name (a `.part` file, or one in `cacheDir`) and renames it into place in one step: the sweep never
+    lists a half-written photo, and a crashed save leaves nothing it can't name.
 - **Files first, entries second:** the files are listed before the profile and the photo ids are read, so a photo
   saved with its entry in between is never seen without it.
 - **A store's own checks run in its write's transaction** (ADR-0068 §3) and throw the use cases' exceptions, so
@@ -245,11 +250,13 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
   (checked by taking it out). `:data`'s unit tests take `:application`'s test fixtures as they are, and detekt reads
   `src/testFixtures` once build-logic adds it (checked with a throwaway violation).
 - **Built in 2.1d-i (2026-11-29):** `./gradlew check` is green with the 31 ported profile, family, wardrobe,
-  preferences and catalog tests and three Kotlin-only ones (a cancelled deletion for good, the hero page before
-  onboarding over unreadable content, an item asked for by its former id); 2.1c's Kotlin-only stored-profile test is
-  gone, `savesValidProfile` reads back through the same use case. The cancelled deletion fails when the store's
-  deletion and the photos run outside `TitleKeeper`'s block (checked by taking them out); its store yields before
-  deleting, as one on disk suspends, since a spy that never suspends sees no cancel.
+  preferences and catalog tests and five Kotlin-only ones (a cancelled deletion for good, the hero page before
+  onboarding over unreadable content, an item asked for by its former id, an empty family edit with no profile, a
+  slot cleared or hidden over unreadable content); 2.1c's Kotlin-only stored-profile test is gone, `savesValidProfile`
+  reads back through the same use case. The cancelled deletion fails when the store's deletion and the photos run
+  outside `TitleKeeper`'s block, and when only the photo loop does (checked by taking each out). Both its stores yield
+  before deleting, as stores on disk suspend: a spy that never suspends sees no cancel, since a `withContext` on the
+  same dispatcher returns normally to a cancelled caller.
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
@@ -268,6 +275,9 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
     `listFiles()` returns `null` "if this abstract pathname does not denote a directory, or if an I/O error occurs".
     So 2.2b's `storedPhotos` can't take either at its word: `0L` is no date, and a `null` list is "no folder" only once
     the folder is known to be missing (§8).
+  - **`java.util.UUID.fromString`** takes any five groups of hex digits split by four dashes (`1-2-3-4-5` reads as
+    `00000001-0002-0003-0004-000000000005`), so it can't tell a photo's name: §8's check is the 36-character form
+    Swift's `UUID(uuidString:)` reads, `:domain`'s `uuidOrNull`.
 
 To check on the emulator: whether `ZoneId.systemDefault()` follows a zone change made while the app runs. If it
 doesn't, `AppContainer.kt`'s provider reads the zone that 3.1a's time-zone receiver refreshes; the use cases don't
@@ -276,7 +286,7 @@ change. A receiver declared in the manifest would change the allow-list, `data-s
 
 ## Consequences
 - Every later Android Application PR follows these rules, and `reviewer-android` checks them.
-- **On Android, a save, a deletion or an Undo that has started finishes,** even when its screen goes, as on iOS.
+- **On Android, a save, an edit, a deletion, an Undo or a start over that has started finishes,** even when its screen goes, as on iOS.
 - **Android's screens read their query again at the moments iOS's do.** 2.6's view models own those moments: on
   appearing, coming back from the background, at midnight and after a command.
 - **On Android, start over and the sweep delete exactly what they delete on iOS,** from Android's own stores.
