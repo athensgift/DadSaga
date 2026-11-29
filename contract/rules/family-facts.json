@@ -1,0 +1,326 @@
+{
+  "families" : [
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : false,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : false,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        },
+        {
+          "birthDay" : "2022-02-10",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : true,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : true,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2023-07-07",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "birthDay" : "2023-07-07",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        },
+        {
+          "birthDay" : "2025-01-20",
+          "id" : "00000000-0000-4000-8000-0000000000A3"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A3",
+          "hasOlderSibling" : true,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2021-03-03",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "birthDay" : "2023-09-09",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        },
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A3"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : true,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A3",
+          "hasOlderSibling" : true,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+        {
+          "birthDay" : "2022-02-10",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : false
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : true,
+          "hasYoungerSibling" : true
+        }
+      ],
+      "hasPartner" : true,
+      "removedChildren" : [
+        {
+          "birthDay" : "2022-02-10",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        }
+      ]
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2022-02-10",
+          "id" : "00000000-0000-4000-8000-0000000000A1"
+        },
+        {
+          "birthDay" : "2025-05-01",
+          "id" : "00000000-0000-4000-8000-0000000000A2"
+        }
+      ],
+      "facts" : [
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A1",
+          "hasOlderSibling" : false,
+          "hasPartner" : false,
+          "hasYoungerSibling" : true
+        },
+        {
+          "childID" : "00000000-0000-4000-8000-0000000000A2",
+          "hasOlderSibling" : true,
+          "hasPartner" : false,
+          "hasYoungerSibling" : false
+        }
+      ],
+      "hasPartner" : false,
+      "removedChildren" : [
+
+      ]
+    }
+  ]
+}

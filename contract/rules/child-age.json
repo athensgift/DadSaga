@@ -1,0 +1,155 @@
+{
+  "ages" : [
+    {
+      "day" : "2026-03-15"
+    },
+    {
+      "birthDay" : "2026-03-15",
+      "day" : "2026-03-14"
+    },
+    {
+      "ageMonths" : 0,
+      "birthDay" : "2026-03-15",
+      "day" : "2026-03-15"
+    },
+    {
+      "ageMonths" : 0,
+      "birthDay" : "2026-03-15",
+      "day" : "2026-04-14"
+    },
+    {
+      "ageMonths" : 1,
+      "birthDay" : "2026-03-15",
+      "day" : "2026-04-15"
+    },
+    {
+      "ageMonths" : 2,
+      "birthDay" : "2026-03-15",
+      "day" : "2026-05-15"
+    },
+    {
+      "ageMonths" : 0,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-02-28"
+    },
+    {
+      "ageMonths" : 1,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-02-29"
+    },
+    {
+      "ageMonths" : 1,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-03-30"
+    },
+    {
+      "ageMonths" : 2,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-03-31"
+    },
+    {
+      "ageMonths" : 13,
+      "birthDay" : "2024-01-31",
+      "day" : "2025-02-28"
+    },
+    {
+      "ageMonths" : 12,
+      "birthDay" : "2024-02-29",
+      "day" : "2025-02-28"
+    },
+    {
+      "ageMonths" : 12,
+      "birthDay" : "2024-02-29",
+      "day" : "2025-03-01"
+    },
+    {
+      "ageMonths" : 47,
+      "birthDay" : "2024-02-29",
+      "day" : "2028-02-28"
+    },
+    {
+      "ageMonths" : 48,
+      "birthDay" : "2024-02-29",
+      "day" : "2028-02-29"
+    },
+    {
+      "ageMonths" : 1200,
+      "birthDay" : "2000-02-29",
+      "day" : "2100-02-28"
+    },
+    {
+      "ageMonths" : 0,
+      "birthDay" : "2025-12-31",
+      "day" : "2026-01-01"
+    },
+    {
+      "ageMonths" : 77,
+      "birthDay" : "2019-08-31",
+      "day" : "2026-02-27"
+    },
+    {
+      "ageMonths" : 78,
+      "birthDay" : "2019-08-31",
+      "day" : "2026-02-28"
+    },
+    {
+      "birthDay" : "2026-03-15",
+      "day" : "2020-01-01"
+    }
+  ],
+  "dayAtMonths" : [
+    {
+      "atMonths" : 0
+    },
+    {
+      "atMonths" : 0,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-01-31"
+    },
+    {
+      "atMonths" : 1,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-02-29"
+    },
+    {
+      "atMonths" : 2,
+      "birthDay" : "2024-01-31",
+      "day" : "2024-03-31"
+    },
+    {
+      "atMonths" : 12,
+      "birthDay" : "2024-01-31",
+      "day" : "2025-01-31"
+    },
+    {
+      "atMonths" : 13,
+      "birthDay" : "2024-01-31",
+      "day" : "2025-02-28"
+    },
+    {
+      "atMonths" : 49,
+      "birthDay" : "2024-01-31",
+      "day" : "2028-02-29"
+    },
+    {
+      "atMonths" : 12,
+      "birthDay" : "2024-02-29",
+      "day" : "2025-02-28"
+    },
+    {
+      "atMonths" : 48,
+      "birthDay" : "2024-02-29",
+      "day" : "2028-02-29"
+    },
+    {
+      "atMonths" : 1,
+      "birthDay" : "2025-03-31",
+      "day" : "2025-04-30"
+    },
+    {
+      "atMonths" : 6,
+      "birthDay" : "2025-03-31",
+      "day" : "2025-09-30"
+    }
+  ]
+}

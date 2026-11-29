@@ -1,0 +1,639 @@
+{
+  "addingDays" : [
+    {
+      "day" : "2024-12-31",
+      "days" : 1,
+      "result" : "2025-01-01"
+    },
+    {
+      "day" : "2024-02-28",
+      "days" : 1,
+      "result" : "2024-02-29"
+    },
+    {
+      "day" : "2025-03-01",
+      "days" : -1,
+      "result" : "2025-02-28"
+    },
+    {
+      "day" : "2100-02-28",
+      "days" : 1,
+      "result" : "2100-03-01"
+    },
+    {
+      "day" : "2000-02-28",
+      "days" : 1,
+      "result" : "2000-02-29"
+    },
+    {
+      "day" : "1970-01-01",
+      "days" : -1,
+      "result" : "1969-12-31"
+    },
+    {
+      "day" : "2001-01-01",
+      "days" : -1,
+      "result" : "2000-12-31"
+    },
+    {
+      "day" : "2025-06-15",
+      "days" : 0,
+      "result" : "2025-06-15"
+    },
+    {
+      "day" : "2025-01-01",
+      "days" : 365000,
+      "result" : "3024-05-04"
+    },
+    {
+      "day" : "2025-01-01",
+      "days" : -100000,
+      "result" : "1751-03-19"
+    }
+  ],
+  "addingMonths" : [
+    {
+      "day" : "2025-01-31",
+      "months" : 1,
+      "result" : "2025-02-28"
+    },
+    {
+      "day" : "2024-01-31",
+      "months" : 1,
+      "result" : "2024-02-29"
+    },
+    {
+      "day" : "2024-02-29",
+      "months" : 12,
+      "result" : "2025-02-28"
+    },
+    {
+      "day" : "2024-02-29",
+      "months" : 48,
+      "result" : "2028-02-29"
+    },
+    {
+      "day" : "2024-11-15",
+      "months" : 14,
+      "result" : "2026-01-15"
+    },
+    {
+      "day" : "2025-03-31",
+      "months" : -1,
+      "result" : "2025-02-28"
+    },
+    {
+      "day" : "1999-12-31",
+      "months" : 2,
+      "result" : "2000-02-29"
+    },
+    {
+      "day" : "2000-02-29",
+      "months" : 1200,
+      "result" : "2100-02-28"
+    },
+    {
+      "day" : "2025-01-31",
+      "months" : 1200,
+      "result" : "2125-01-31"
+    },
+    {
+      "day" : "0000-01-15",
+      "months" : -1,
+      "result" : "-0001-12-15"
+    },
+    {
+      "day" : "0000-06-30",
+      "months" : -7,
+      "result" : "-0001-11-30"
+    },
+    {
+      "day" : "0000-01-31",
+      "months" : -12,
+      "result" : "-0001-01-31"
+    },
+    {
+      "day" : "0000-01-31",
+      "months" : -13,
+      "result" : "-0002-12-31"
+    },
+    {
+      "day" : "-0001-12-31",
+      "months" : 1,
+      "result" : "0000-01-31"
+    },
+    {
+      "day" : "0001-03-31",
+      "months" : -13,
+      "result" : "0000-02-29"
+    },
+    {
+      "day" : "2025-01-15",
+      "months" : -24301,
+      "result" : "-0001-12-15"
+    },
+    {
+      "day" : "2025-05-31",
+      "months" : -24301,
+      "result" : "0000-04-30"
+    }
+  ],
+  "daysUntil" : [
+    {
+      "day" : "2025-06-15",
+      "days" : 0,
+      "later" : "2025-06-15"
+    },
+    {
+      "day" : "2025-06-15",
+      "days" : 1,
+      "later" : "2025-06-16"
+    },
+    {
+      "day" : "2025-06-15",
+      "days" : -1,
+      "later" : "2025-06-14"
+    },
+    {
+      "day" : "2025-06-15",
+      "days" : -366,
+      "later" : "2024-06-14"
+    },
+    {
+      "day" : "2024-02-28",
+      "days" : 2,
+      "later" : "2024-03-01"
+    },
+    {
+      "day" : "1969-12-30",
+      "days" : 3,
+      "later" : "1970-01-02"
+    },
+    {
+      "day" : "2100-02-28",
+      "days" : 1,
+      "later" : "2100-03-01"
+    },
+    {
+      "day" : "1583-01-01",
+      "days" : 161438,
+      "later" : "2025-01-01"
+    },
+    {
+      "day" : "1900-01-01",
+      "days" : 73049,
+      "later" : "2100-01-01"
+    }
+  ],
+  "instants" : [
+    {
+      "date" : "2025-03-14T11:30:00Z",
+      "day" : "2025-03-15",
+      "zone" : "Pacific/Auckland"
+    },
+    {
+      "date" : "2025-03-14T11:30:00Z",
+      "day" : "2025-03-14",
+      "zone" : "America/Los_Angeles"
+    },
+    {
+      "date" : "1969-12-31T23:59:59Z",
+      "day" : "1969-12-31",
+      "zone" : "UTC"
+    },
+    {
+      "date" : "1969-12-31T23:59:59Z",
+      "day" : "1970-01-01",
+      "zone" : "Asia/Tokyo"
+    },
+    {
+      "date" : "1960-06-15T03:00:00Z",
+      "day" : "1960-06-14",
+      "zone" : "America/New_York"
+    },
+    {
+      "date" : "2025-12-31T10:00:00Z",
+      "day" : "2026-01-01",
+      "zone" : "Pacific/Kiritimati"
+    },
+    {
+      "date" : "2025-12-31T10:00:00Z",
+      "day" : "2025-12-30",
+      "zone" : "Pacific/Pago_Pago"
+    },
+    {
+      "date" : "2025-09-07T03:59:59Z",
+      "day" : "2025-09-06",
+      "zone" : "America/Santiago"
+    },
+    {
+      "date" : "2025-09-07T04:00:00Z",
+      "day" : "2025-09-07",
+      "zone" : "America/Santiago"
+    },
+    {
+      "date" : "2025-11-02T03:59:59Z",
+      "day" : "2025-11-01",
+      "zone" : "America/Havana"
+    },
+    {
+      "date" : "2025-11-02T04:00:00Z",
+      "day" : "2025-11-02",
+      "zone" : "America/Havana"
+    },
+    {
+      "date" : "2025-11-02T04:59:59Z",
+      "day" : "2025-11-02",
+      "zone" : "America/Havana"
+    },
+    {
+      "date" : "2025-11-02T05:00:00Z",
+      "day" : "2025-11-02",
+      "zone" : "America/Havana"
+    },
+    {
+      "date" : "2011-12-30T09:59:59Z",
+      "day" : "2011-12-29",
+      "zone" : "Pacific/Apia"
+    },
+    {
+      "date" : "2011-12-30T10:00:00Z",
+      "day" : "2011-12-31",
+      "zone" : "Pacific/Apia"
+    },
+    {
+      "date" : "2025-06-30T18:14:59Z",
+      "day" : "2025-06-30",
+      "zone" : "Asia/Kathmandu"
+    },
+    {
+      "date" : "2025-06-30T18:15:00Z",
+      "day" : "2025-07-01",
+      "zone" : "Asia/Kathmandu"
+    },
+    {
+      "date" : "2001-01-01T00:00:00Z",
+      "day" : "2001-01-01",
+      "zone" : "UTC"
+    },
+    {
+      "date" : "1583-01-01T12:00:00Z",
+      "day" : "1583-01-01",
+      "zone" : "UTC"
+    }
+  ],
+  "monthsUntil" : [
+    {
+      "day" : "2025-01-31",
+      "later" : "2025-02-27",
+      "months" : 0
+    },
+    {
+      "day" : "2025-01-31",
+      "later" : "2025-02-28",
+      "months" : 1
+    },
+    {
+      "day" : "2025-01-31",
+      "later" : "2025-03-30",
+      "months" : 1
+    },
+    {
+      "day" : "2025-01-31",
+      "later" : "2025-03-31",
+      "months" : 2
+    },
+    {
+      "day" : "2025-01-31",
+      "later" : "2024-12-01",
+      "months" : 0
+    },
+    {
+      "day" : "2025-01-31",
+      "later" : "2025-01-31",
+      "months" : 0
+    },
+    {
+      "day" : "2024-02-29",
+      "later" : "2025-02-28",
+      "months" : 12
+    },
+    {
+      "day" : "2024-02-29",
+      "later" : "2025-03-01",
+      "months" : 12
+    },
+    {
+      "day" : "2024-02-29",
+      "later" : "2028-02-28",
+      "months" : 47
+    },
+    {
+      "day" : "2024-02-29",
+      "later" : "2028-02-29",
+      "months" : 48
+    },
+    {
+      "day" : "2024-01-31",
+      "later" : "2024-02-29",
+      "months" : 1
+    },
+    {
+      "day" : "2024-03-31",
+      "later" : "2024-04-30",
+      "months" : 1
+    },
+    {
+      "day" : "2024-03-31",
+      "later" : "2024-05-30",
+      "months" : 1
+    },
+    {
+      "day" : "2024-03-31",
+      "later" : "2024-05-31",
+      "months" : 2
+    },
+    {
+      "day" : "2000-02-29",
+      "later" : "2100-02-28",
+      "months" : 1200
+    },
+    {
+      "day" : "-0001-12-31",
+      "later" : "0000-02-29",
+      "months" : 2
+    },
+    {
+      "day" : "2025-06-15",
+      "later" : "2019-01-01",
+      "months" : 0
+    }
+  ],
+  "starts" : [
+    {
+      "day" : "2025-03-30",
+      "dayBefore" : "2025-03-29",
+      "dayOfStart" : "2025-03-30",
+      "start" : "2025-03-29T22:00:00Z",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "day" : "2025-09-07",
+      "dayBefore" : "2025-09-06",
+      "dayOfStart" : "2025-09-07",
+      "start" : "2025-09-07T04:00:00Z",
+      "zone" : "America/Santiago"
+    },
+    {
+      "day" : "2025-04-05",
+      "dayBefore" : "2025-04-04",
+      "dayOfStart" : "2025-04-05",
+      "start" : "2025-04-05T03:00:00Z",
+      "zone" : "America/Santiago"
+    },
+    {
+      "day" : "2025-04-06",
+      "dayBefore" : "2025-04-05",
+      "dayOfStart" : "2025-04-06",
+      "start" : "2025-04-06T04:00:00Z",
+      "zone" : "America/Santiago"
+    },
+    {
+      "day" : "2025-03-09",
+      "dayBefore" : "2025-03-08",
+      "dayOfStart" : "2025-03-09",
+      "start" : "2025-03-09T05:00:00Z",
+      "zone" : "America/Havana"
+    },
+    {
+      "day" : "2025-11-02",
+      "dayBefore" : "2025-11-01",
+      "dayOfStart" : "2025-11-02",
+      "start" : "2025-11-02T04:00:00Z",
+      "zone" : "America/Havana"
+    },
+    {
+      "day" : "2025-03-30",
+      "dayBefore" : "2025-03-29",
+      "dayOfStart" : "2025-03-30",
+      "start" : "2025-03-29T22:00:00Z",
+      "zone" : "Asia/Beirut"
+    },
+    {
+      "day" : "2025-10-26",
+      "dayBefore" : "2025-10-25",
+      "dayOfStart" : "2025-10-26",
+      "start" : "2025-10-25T22:00:00Z",
+      "zone" : "Asia/Beirut"
+    },
+    {
+      "day" : "2025-04-25",
+      "dayBefore" : "2025-04-24",
+      "dayOfStart" : "2025-04-25",
+      "start" : "2025-04-24T22:00:00Z",
+      "zone" : "Africa/Cairo"
+    },
+    {
+      "day" : "2025-10-31",
+      "dayBefore" : "2025-10-30",
+      "dayOfStart" : "2025-10-31",
+      "start" : "2025-10-30T22:00:00Z",
+      "zone" : "Africa/Cairo"
+    },
+    {
+      "day" : "2018-11-04",
+      "dayBefore" : "2018-11-03",
+      "dayOfStart" : "2018-11-04",
+      "start" : "2018-11-04T03:00:00Z",
+      "zone" : "America/Sao_Paulo"
+    },
+    {
+      "day" : "2019-02-17",
+      "dayBefore" : "2019-02-16",
+      "dayOfStart" : "2019-02-17",
+      "start" : "2019-02-17T03:00:00Z",
+      "zone" : "America/Sao_Paulo"
+    },
+    {
+      "day" : "2021-03-22",
+      "dayBefore" : "2021-03-21",
+      "dayOfStart" : "2021-03-22",
+      "start" : "2021-03-21T20:30:00Z",
+      "zone" : "Asia/Tehran"
+    },
+    {
+      "day" : "2023-10-01",
+      "dayBefore" : "2023-09-30",
+      "dayOfStart" : "2023-10-01",
+      "start" : "2023-10-01T04:00:00Z",
+      "zone" : "America/Asuncion"
+    },
+    {
+      "day" : "2011-12-30",
+      "dayBefore" : "2011-12-29",
+      "dayOfStart" : "2011-12-31",
+      "start" : "2011-12-30T10:00:00Z",
+      "zone" : "Pacific/Apia"
+    },
+    {
+      "day" : "2025-03-15",
+      "dayBefore" : "2025-03-14",
+      "dayOfStart" : "2025-03-15",
+      "start" : "2025-03-14T11:00:00Z",
+      "zone" : "Pacific/Auckland"
+    },
+    {
+      "day" : "2024-02-29",
+      "dayBefore" : "2024-02-28",
+      "dayOfStart" : "2024-02-29",
+      "start" : "2024-02-29T00:00:00Z",
+      "zone" : "UTC"
+    }
+  ],
+  "validity" : [
+    {
+      "day" : 28,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 2025
+    },
+    {
+      "day" : 29,
+      "isValid" : false,
+      "month" : 2,
+      "year" : 2025
+    },
+    {
+      "day" : 30,
+      "isValid" : false,
+      "month" : 2,
+      "year" : 2025
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 2024
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 2000
+    },
+    {
+      "day" : 29,
+      "isValid" : false,
+      "month" : 2,
+      "year" : 1900
+    },
+    {
+      "day" : 29,
+      "isValid" : false,
+      "month" : 2,
+      "year" : 2100
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 2400
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 1600
+    },
+    {
+      "day" : 29,
+      "isValid" : false,
+      "month" : 2,
+      "year" : 1500
+    },
+    {
+      "day" : 10,
+      "isValid" : true,
+      "month" : 10,
+      "year" : 1582
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : 0
+    },
+    {
+      "day" : 29,
+      "isValid" : true,
+      "month" : 2,
+      "year" : -4
+    },
+    {
+      "day" : 29,
+      "isValid" : false,
+      "month" : 2,
+      "year" : -100
+    },
+    {
+      "day" : 31,
+      "isValid" : true,
+      "month" : 12,
+      "year" : -1
+    },
+    {
+      "day" : 30,
+      "isValid" : true,
+      "month" : 4,
+      "year" : 2025
+    },
+    {
+      "day" : 31,
+      "isValid" : false,
+      "month" : 4,
+      "year" : 2025
+    },
+    {
+      "day" : 31,
+      "isValid" : true,
+      "month" : 1,
+      "year" : 2025
+    },
+    {
+      "day" : 32,
+      "isValid" : false,
+      "month" : 1,
+      "year" : 2025
+    },
+    {
+      "day" : 0,
+      "isValid" : false,
+      "month" : 1,
+      "year" : 2025
+    },
+    {
+      "day" : 1,
+      "isValid" : false,
+      "month" : 0,
+      "year" : 2025
+    },
+    {
+      "day" : 1,
+      "isValid" : false,
+      "month" : 13,
+      "year" : 2025
+    },
+    {
+      "day" : 31,
+      "isValid" : true,
+      "month" : 12,
+      "year" : 2025
+    },
+    {
+      "day" : -1,
+      "isValid" : false,
+      "month" : 6,
+      "year" : 2025
+    }
+  ]
+}

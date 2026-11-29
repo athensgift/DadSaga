@@ -8,6 +8,9 @@ import Testing
 struct ContractValidContentTests {
     /// Every folder of `contract/content/valid/`.
     static let cases = [
+        "no-titles",
+        "no-world-before-birth",
+        "open-ended-last-world",
         "text-of-one-space",
         "world-with-only-a-retired-quest"
     ]

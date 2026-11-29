@@ -1,0 +1,79 @@
+package app.dadsaga.domain
+
+/** A day the test knows exists. */
+internal fun day(
+    year: Int,
+    month: Int,
+    day: Int,
+): CalendarDay = checkNotNull(CalendarDay.of(year, month, day)) { "$year-$month-$day is no day" }
+
+/** A family every card is for. */
+internal val everyone = FamilyFacts(hasPartner = true, hasOlderSibling = true, hasYoungerSibling = true)
+
+internal val text = LocalizedText(el = "x", en = "x")
+
+internal fun quest(
+    id: String,
+    world: String,
+    minAge: Int = 0,
+    evergreen: Boolean = false,
+    onlyFor: Set<Audience> = emptySet(),
+    retired: Boolean = false,
+): Quest =
+    Quest(
+        id = id,
+        worldID = world,
+        title = text,
+        description = text,
+        skill = Skill.CARE,
+        xp = 25,
+        minAgeMonths = minAge,
+        isEvergreen = evergreen,
+        onlyFor = onlyFor,
+        isRetired = retired,
+    )
+
+internal fun boss(
+    id: String,
+    world: String = "w1",
+    minAge: Int = 0,
+    onlyFor: Set<Audience> = emptySet(),
+    evergreen: Boolean = false,
+): BossFight =
+    BossFight(
+        id = id,
+        worldID = world,
+        title = text,
+        intro = text,
+        guide = listOf(text),
+        badge = text,
+        skill = Skill.CARE,
+        xp = 100,
+        minAgeMonths = minAge,
+        onlyFor = onlyFor,
+        isEvergreen = evergreen,
+    )
+
+internal fun first(
+    id: String,
+    order: Int,
+    beforeBirth: Boolean = false,
+    retired: Boolean = false,
+): FirstMoment =
+    FirstMoment(
+        id = id,
+        order = order,
+        emoji = "✨",
+        title = text,
+        xp = 30,
+        companionTrait = null,
+        isBeforeBirth = beforeBirth,
+        isRetired = retired,
+    )
+
+/** A profile with a fixed id, as the Swift tests' test dad. */
+internal fun profile(
+    children: List<Child>,
+    hasPartner: Boolean = true,
+): PlayerProfile =
+    PlayerProfile(id = java.util.UUID(0, 1), children = children, heroClassID = "h", hasPartner = hasPartner)

@@ -56,4 +56,29 @@ class RawValueTests {
             DadAppearance(),
         )
     }
+
+    @Test
+    fun `given genders and skin tones, when listing them, then they are the Swift core's words, in its order`() {
+        assertEquals(listOf("boy", "girl"), Gender.entries.map { it.rawValue })
+        assertEquals(
+            listOf("light", "mediumLight", "medium", "mediumDark", "dark"),
+            SkinTone.entries.map { it.rawValue },
+        )
+    }
+
+    @Test
+    fun `given each skin tone, when finding the standard look, then brown hair for the lighter three, else black`() {
+        assertEquals(
+            listOf("brown", "brown", "brown", "black", "black"),
+            SkinTone.entries.map { DadAppearance.standard(it).hairColor.rawValue },
+        )
+        val dark =
+            PlayerProfile(
+                id = java.util.UUID(0, 1),
+                children = emptyList(),
+                heroClassID = "h",
+                dadSkinTone = SkinTone.DARK,
+            )
+        assertEquals(DadAppearance(hairColor = DadAppearance.HairColor.BLACK), dark.dadAppearance)
+    }
 }
