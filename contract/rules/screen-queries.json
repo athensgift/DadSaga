@@ -1,0 +1,1915 @@
+{
+  "sagas" : [
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 5,
+            "bossIDs" : [
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w1-nest",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w1-hum",
+              "q-w1-rock",
+              "q-w1-walk",
+              "q-w1-nap",
+              "q-w1-chores",
+              "q-w0-song",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest"
+            ],
+            "shownWorldID" : "w1-nest",
+            "situationalBossIDs" : [
+              "b-w1-early",
+              "b-w1-crew"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-14",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "UTC"
+        },
+        {
+          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "bossIDs" : [
+              "b-w0-wait",
+              "b-w0-plan"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 7,
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "currentWorldID" : "w0-dock",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w0-pack-a",
+              "q-w0-pack-b",
+              "q-w0-song",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock"
+            ],
+            "shownWorldID" : "w0-dock",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 12,
+            "bossIDs" : [
+
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 7,
+            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : true,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CE000000-0000-4000-8000-00000000000E",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w1-nest",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CF000000-0000-4000-8000-00000000000F",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w0-wait",
+              "b-w0-plan"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w0-pack-a",
+              "q-w0-pack-b",
+              "q-w0-song",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w0-dock",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w0-dock",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w1-hum",
+              "q-w1-rock",
+              "q-w1-walk",
+              "q-w1-nap",
+              "q-w1-chores",
+              "q-w0-song",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w1-nest",
+            "situationalBossIDs" : [
+              "b-w1-early",
+              "b-w1-crew"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w1-nest",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w2-trail",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w-unknown",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 7,
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "currentWorldID" : "w0-dock",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : true,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w2-crawl",
+              "q-w2-wait",
+              "q-w2-book",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w2-move",
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w2-trail",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 12,
+            "bossIDs" : [
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 7,
+            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : true,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w1-hum",
+              "q-w1-rock",
+              "q-w1-walk",
+              "q-w1-chores",
+              "q-w0-song",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w1-nest",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w1-nest",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "family",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2025-07-15",
+            "gender" : "girl",
+            "id" : "CA000000-0000-4000-8000-00000000000A",
+            "name" : "Ada",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "gender" : "boy",
+            "id" : "CB000000-0000-4000-8000-00000000000B",
+            "name" : "Ben",
+            "skinTone" : "mediumLight"
+          },
+          {
+            "birthDay" : "2025-01-15",
+            "gender" : "girl",
+            "id" : "CC000000-0000-4000-8000-00000000000C",
+            "name" : "Cleo",
+            "skinTone" : "dark"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w1-older",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-smile",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-pack-a",
+            "date" : "2026-01-10T22:00:00Z",
+            "id" : "00000000-0000-4000-8000-00000000050A",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : true,
+        "kept" : {
+          "seenTitleID" : "t-waiting",
+          "titleID" : "t-new"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+          {
+            "birthDay" : "2025-12-15",
+            "gender" : "boy",
+            "id" : "CE000000-0000-4000-8000-00000000000E",
+            "name" : "Rea",
+            "skinTone" : "mediumLight"
+          }
+        ]
+      },
+      "timeline" : [
+        "00000000-0000-4000-8000-00000000050A",
+        "00000000-0000-4000-8000-000000000509",
+        "00000000-0000-4000-8000-000000000508",
+        "00000000-0000-4000-8000-000000000507",
+        "00000000-0000-4000-8000-000000000503",
+        "00000000-0000-4000-8000-000000000502",
+        "00000000-0000-4000-8000-000000000501",
+        "00000000-0000-4000-8000-000000000500"
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : false,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-list",
+              "q-w1-hum"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w0-wait"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : false,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w0-pack-a",
+              "q-w0-pack-b",
+              "q-w0-list"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w0-dock",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "worldID" : "w0-dock",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "noPartner",
+      "saga" : {
+        "children" : [
+          {
+            "birthDay" : "2025-07-15",
+            "gender" : "girl",
+            "id" : "CA000000-0000-4000-8000-00000000000A",
+            "name" : "Ada",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w1-older",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-smile",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-pack-a",
+            "date" : "2026-01-10T22:00:00Z",
+            "id" : "00000000-0000-4000-8000-00000000050A",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : false,
+        "kept" : {
+          "seenTitleID" : "t-waiting",
+          "titleID" : "t-new"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      },
+      "timeline" : [
+        "00000000-0000-4000-8000-000000000509",
+        "00000000-0000-4000-8000-000000000508",
+        "00000000-0000-4000-8000-000000000507",
+        "00000000-0000-4000-8000-000000000503",
+        "00000000-0000-4000-8000-000000000502",
+        "00000000-0000-4000-8000-000000000501",
+        "00000000-0000-4000-8000-000000000500"
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "childless",
+      "saga" : {
+        "children" : [
+
+        ],
+        "events" : [
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T12:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000500",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w2-spoon",
+            "date" : "2026-01-10T13:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000501",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T14:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000502",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w1-early",
+            "date" : "2026-01-10T15:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000503",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CE000000-0000-4000-8000-00000000000E",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T16:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000504",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CF000000-0000-4000-8000-00000000000F",
+            "contentID" : "q-w1-hum",
+            "date" : "2026-01-10T17:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000505",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-unknown",
+            "date" : "2026-01-10T18:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000506",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "D0000000-0000-4000-8000-00000000000D",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "q-w1-older",
+            "date" : "2026-01-10T19:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000507",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "f-smile",
+            "date" : "2026-01-10T20:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000508",
+            "kind" : "first",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "contentID" : "b-w2-teeth",
+            "date" : "2026-01-10T21:00:00Z",
+            "id" : "00000000-0000-4000-8000-000000000509",
+            "kind" : "boss",
+            "photoIDs" : [
+
+            ]
+          },
+          {
+            "authorID" : "B0000000-0000-4000-8000-00000000000B",
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "contentID" : "q-w0-pack-a",
+            "date" : "2026-01-10T22:00:00Z",
+            "id" : "00000000-0000-4000-8000-00000000050A",
+            "kind" : "quest",
+            "photoIDs" : [
+
+            ]
+          }
+        ],
+        "hasPartner" : true,
+        "kept" : {
+          "seenTitleID" : "t-waiting",
+          "titleID" : "t-new"
+        },
+        "outfit" : {
+          "care" : {
+            "choice" : "hidden"
+          }
+        },
+        "playerID" : "D0000000-0000-4000-8000-00000000000D",
+        "removedChildren" : [
+
+        ]
+      },
+      "timeline" : [
+
+      ]
+    },
+    {
+      "homes" : [
+        {
+          "instant" : "2026-01-14T22:30:00Z",
+          "zone" : "Europe/Athens"
+        }
+      ],
+      "name" : "none",
+      "timeline" : [
+
+      ]
+    }
+  ]
+}

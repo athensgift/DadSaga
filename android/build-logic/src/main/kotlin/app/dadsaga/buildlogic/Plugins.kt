@@ -35,6 +35,8 @@ private fun Project.configureQuality() {
     extensions.configure(DetektExtension::class.java) {
         buildUponDefaultConfig.set(true)
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        // The plain `detekt` task reads `main` and `test` only: the test fixtures are code too (ADR-0087 §6).
+        source.from("src/testFixtures/kotlin")
     }
 }
 

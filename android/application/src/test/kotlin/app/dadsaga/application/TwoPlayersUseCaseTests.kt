@@ -13,6 +13,7 @@ import app.dadsaga.domain.WorldSpan
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.Duration
@@ -20,7 +21,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 /**
- * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's and 2.1b's use cases): two parents in one
+ * The Swift core's `TwoPlayersUseCaseTests` (only the tests of 2.1a's to 2.1c's use cases): two parents in one
  * family, what is the dad's own and what is the family's (ADR-0065 §3).
  */
 class TwoPlayersUseCaseTests {
@@ -47,6 +48,29 @@ class TwoPlayersUseCaseTests {
 
     private fun partners(kind: ProgressEvent.Kind) =
         event(kind, child.id, today - Duration.ofDays(1), authorID = partner)
+
+    private val home =
+        DefaultGetHomeOverviewUseCase(
+            content,
+            dad,
+            progress,
+            SpyOutfitRepository(),
+            InMemoryStanding(),
+        ) { ZoneOffset.UTC }
+
+    @Test
+    fun `given the partner's entries, when reading home, then the progress is the dad's and the firsts are all`() =
+        runTest {
+            progress.add(partners(ProgressEvent.Kind.First(first.id)))
+            progress.add(partners(ProgressEvent.Kind.Boss("b1")))
+            progress.add(partners(ProgressEvent.Kind.Quest("q1")))
+
+            val overview = checkNotNull(home.execute(null, null, today))
+
+            assertEquals(testDadsProgress(emptyList(), catalog), overview.progress)
+            assertTrue(overview.defeatedBossIDs.isEmpty())
+            assertEquals(setOf(first.id), overview.moments.capturedFirstIDs(child.id))
+        }
 
     @Test
     fun `given a first the partner captured, when the dad captures it, then it is already captured, none kept`() =

@@ -22,10 +22,15 @@ public struct ContractMismatch: Error, Equatable, CustomStringConvertible {
 
     public var description: String {
         let record = "DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract"
-        // Android's build reads the design tokens in place, so they are never pending (ADR-0086 §3).
-        let next = path == "contract/design-tokens.json"
-            ? "then commit it: Android's build generates its tokens from it (ADR-0086)."
-            : "then port the Kotlin or list the file in android/contract-pending.json (ADR-0083 §6)."
+        // Android's build reads the design tokens in place, and its smoke replays the bundled cards in place, so
+        // neither is ever pending (ADR-0086 §3, ADR-0084 §3).
+        let next = if path == "contract/design-tokens.json" {
+            "then commit it: Android's build generates its tokens from it (ADR-0086)."
+        } else if path.hasPrefix("contract/smoke/") {
+            "then commit it: Android reads the same cards, so it follows, and nothing is pending (ADR-0084 §3)."
+        } else {
+            "then port the Kotlin or list the file in android/contract-pending.json (ADR-0083 §6)."
+        }
         switch reason {
         case .notRecorded:
             return "\(path) isn't recorded. Record it (\(record)), \(next)"

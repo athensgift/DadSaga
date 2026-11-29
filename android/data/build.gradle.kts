@@ -17,4 +17,7 @@ dependencies {
     implementation(project(":application"))
     implementation(project(":domain"))
     implementation(libs.kotlinx.serialization.json)
+    // The Application doubles, for the replays that run the use cases (ADR-0087 §6).
+    testImplementation(testFixtures(project(":application")))
+    testImplementation(libs.kotlinx.coroutines.test)
 }

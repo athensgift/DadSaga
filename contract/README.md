@@ -27,6 +27,8 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/gear-rules.json` | `GearRules.ordered` and `GearRules.equipped` | `ContractGearRulesTests.recordedGear` (DataTests) |
 | `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
+| `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
+| `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
 | `design-tokens.json` | DesignSystem's tokens: the grounds, text, tints, photo label, hero and film colours, spacing, radii and font roles (ADR-0086). At the root, as an interface | `ContractDesignTokensTests.recordedTokens` (DesignSystemTests) |
 
@@ -91,7 +93,8 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
   "hidden" | "item", "id"?}`, a missing skill no choice. Titles and gear are named by their current ids.
 - **A reminder** is `{isEnabled, weekday, hour, minute, wasOffered}`, the weekday as above.
 - **A stored saga** is `{playerID, children, removedChildren, events}`; its hero, wardrobe and kept standing are read
-  by no rule recorded, and stay out. **An error of `SagaCopyRules`** is `{"code": …}`, the case's name.
+  by no rule recorded, and stay out, except in the screen queries' (below), which add `hasPartner`, `outfit` and
+  `kept`. **An error of `SagaCopyRules`** is `{"code": …}`, the case's name.
 - **A link** is `{kind, id?, eventID?, childID}`, `kind` being `quest`, `moment` or `child`; a missing link is a URL
   that is no link.
 
@@ -102,6 +105,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
 | `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
+| `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
 | `ContractDesignTokensTests.recordedTokens` | read by the build, not replayed: `:designsystem:generateDesignTokens` generates Android's values from it in every build, and `DSTintContrastTests`, `DSTextContrastTests` and `DSFilmContrastTests` run iOS's rules on them |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
@@ -274,6 +278,33 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   with LZFSE; Android's copy is its own format (ADR-0084 §4), and its 2.3a writes its limits down.
 - Photo ids are ASCII in every case: Swift's sets compare strings by canonical equivalence and Kotlin's by UTF-16
   units, and each format's reader refuses a photo id that isn't a UUID.
+
+## Screen queries
+- **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then
+  read by `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` as home and the timeline read it. Kotlin
+  seeds `:application`'s test fixtures with the same saga and runs its use cases of the same names.
+- **The shape:** `{"sagas": [{name, saga?, timeline, homes}]}`. A `saga` is `{playerID, hasPartner, children,
+  removedChildren, events, outfit, kept}`, a missing one no saga at all; the hero and the look are read by no query
+  and stay out. `timeline` is the entries' ids, newest first. A home is `{childID?, worldID?, instant, zone,
+  overview?}`, a missing `overview` home with no family. An overview is `{childID, today, ageMonths?, isBeyondContent,
+  currentWorldID?, reachedWorldIDs, shownWorldID?, isShowingCurrentWorld, isShowingWorldAhead, family, questIDs,
+  bossIDs, situationalBossIDs, defeatedBossIDs, capturedFirstIDs, totalXP, cardsDone, skills, titleID?, news?,
+  gearIDs, equippedGearIDs, worlds}`: `skills` is `[{skill, value}]`, the value as bits; `worlds` the map's counts,
+  `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending.
+- **The cards are picked by position** (`Tests/DataTests/ScreenQueriesContract.swift`): the worlds after birth; the
+  first quest not retired of the first two of them and of the world before birth; the second world's first boss that
+  isn't situational; the first situational boss; the first first after birth that isn't retired; the first former
+  quest id; the first two titles; and the first gear item. So a card renamed or added needs no recorder edit.
+- **The zone case:** at `2026-01-14T22:30:00Z` Athens is on 15 January and UTC on the 14th, a plain +2 offset far from
+  any clock change. Child A is born so that the day moves her from one world to the one before.
+- **Not recorded:** the film offer, until 4.1b adds `sagaOffer` to the encoder and the replay in one pull request; and
+  the rules underneath (the unlock rules, progress, moments, standing, gear, the timeline), which have goldens of
+  their own.
+- **A card change records `smoke/` again:** any change but its text (an id, an age, an audience, XP, a skill, a flag,
+  a world's span, a title or its gear, a card's place in its file); a change of text alone doesn't, since the file
+  holds no text. Kotlin reads the cards in place, so nothing is pending: record, commit, and Android follows. A card
+  change that leaves the content without what the recorder picks (a situational boss, a second title) fails it with
+  a `ContractValueError` that names it. `rules/` is on `catalog/` and is never recorded again for a card edit.
 
 ## Links
 - **The inputs are URIs by RFC 3986,** read with `URL(string:encodingInvalidCharacters: false)`. A string that isn't
