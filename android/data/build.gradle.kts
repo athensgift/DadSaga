@@ -1,5 +1,6 @@
 plugins {
     id("dadsaga.android-library")
+    id("dadsaga.contract-replay")
 }
 
 dependencies {

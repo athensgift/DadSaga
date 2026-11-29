@@ -106,7 +106,10 @@ A default kotlinx.serialization `Json` accepts a quoted integer, so the port nee
 or `null`).
 
 ## The pending list
-- **A recorded file with no replay yet is not "pending".** `android/contract-pending.json` is for a replay that
-  fails after a rule change whose Kotlin port is deferred (ADR-0083 §6): the pull request lists each such file there,
-  and the list blocks only Android's releases. The replay of what is here arrives with Android's port of the content.
+- **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
+  replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before
+  its Kotlin replay exists: the pull request lists each such file there, and the list blocks only Android's releases.
+  Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
+  a Kotlin test nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
+  lists it.
 - A pull request that changes a rule records again, and ports the Kotlin or lists the file.

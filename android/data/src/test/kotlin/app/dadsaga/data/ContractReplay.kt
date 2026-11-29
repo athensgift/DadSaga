@@ -1,0 +1,108 @@
+package app.dadsaga.data
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Assertions.fail
+import org.junit.jupiter.api.Assumptions
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.name
+import kotlin.io.path.readText
+
+/** `contract/`, found through the system properties the `dadsaga.contract-replay` convention sets on the tests. */
+internal object Contract {
+    val directory: Path = Path.of(property("dadsaga.contract.directory"))
+
+    /** `android/contract-pending.json`. */
+    val pendingList: Path = Path.of(property("dadsaga.contract.pending"))
+
+    fun file(path: String): Path = directory.resolve(path)
+
+    fun text(path: String): String = file(path).readText(Charsets.UTF_8)
+
+    /** Every file under `contract/`, by its path from there, sorted. Dot-files, such as Finder's, aren't its. */
+    fun files(): List<String> =
+        Files.walk(directory).use { paths ->
+            paths
+                .filter { it.isRegularFile() && !it.name.startsWith(".") }
+                .map { directory.relativize(it).joinToString("/") }
+                .toList()
+                .sorted()
+        }
+
+    private fun property(name: String): String =
+        System.getProperty(name) ?: error("$name is not set: the module must apply dadsaga.contract-replay.")
+}
+
+/**
+ * How a replay reads `android/contract-pending.json` (ADR-0083 §6). A golden is named as the list names it, by its
+ * path from the repository's root: `contract/content/catalog.json`. An invalid case is named by its
+ * `expected.json`, a valid one by its folder.
+ */
+internal object ContractReplay {
+    const val CATALOG = "contract/content/catalog.json"
+
+    /** The recorded files a Kotlin test replays, outside the cases. `ContractCoverageTests` reads it. */
+    val replayedFiles = setOf(CATALOG)
+
+    enum class Outcome { PASSED, FAILED, PENDING, NO_LONGER_PENDING }
+
+    /** The goldens the list names. */
+    fun pending(json: String = Contract.pendingList.readText(Charsets.UTF_8)): Set<String> =
+        Json
+            .parseToJsonElement(json)
+            .jsonArray
+            .map {
+                it.jsonObject
+                    .getValue("golden")
+                    .jsonPrimitive.content
+            }.toSet()
+
+    fun exists(golden: String): Boolean = Contract.directory.resolveSibling(golden).exists()
+
+    /**
+     * - a listed golden that fails is pending;
+     * - a listed golden that passes fails until it leaves the list;
+     * - an unlisted golden that fails fails.
+     */
+    fun outcome(
+        listed: Boolean,
+        failed: Boolean,
+    ): Outcome =
+        when {
+            listed && failed -> Outcome.PENDING
+            listed -> Outcome.NO_LONGER_PENDING
+            failed -> Outcome.FAILED
+            else -> Outcome.PASSED
+        }
+
+    /** Runs [replay] of [golden] and reads its result against the pending list. A pending replay shows as skipped. */
+    fun check(
+        golden: String,
+        pending: Set<String> = pending(),
+        replay: () -> Unit,
+    ) {
+        val failure = runCatching(replay).exceptionOrNull()
+        when (outcome(listed = golden in pending, failed = failure != null)) {
+            Outcome.PASSED -> {
+                Unit
+            }
+
+            Outcome.FAILED -> {
+                throw checkNotNull(failure)
+            }
+
+            Outcome.PENDING -> {
+                Assumptions.abort<Unit>("$golden is pending in contract-pending.json: ${failure?.message}")
+            }
+
+            Outcome.NO_LONGER_PENDING -> {
+                fail<Unit>("contract-pending.json lists $golden, and its replay passes: remove it from the list.")
+            }
+        }
+    }
+}
