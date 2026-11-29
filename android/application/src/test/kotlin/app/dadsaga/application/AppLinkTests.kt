@@ -37,6 +37,18 @@ class AppLinkTests {
             "dadsaga://quest/a/b?child=$id",
             "dadsaga://child/$id%00x",
             "dadsaga://quest/q1?child=$id%00",
+            "dadsaga://quest/q1/%CC%81?child=$id",
+            "dadsaga://quest/a/%CC%81b?child=$id",
         ).forEach { assertNull(AppLink.of(it), it) }
+    }
+
+    /** Kotlin only: a URL someone else built may hold raw characters; one outside the BMP is read whole. */
+    @Test
+    fun `given a raw character outside the BMP in a quest id, when parsing, then the id keeps it`() {
+        val rocket = String(Character.toChars(0x1F680))
+        assertEquals(
+            AppLink.Quest("q-$rocket", child),
+            AppLink.of("dadsaga://quest/q-$rocket?child=${child.uuidString}"),
+        )
     }
 }

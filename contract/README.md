@@ -100,7 +100,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -253,8 +253,12 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   next date is a week on.
 - **A time the clocks skip is the moment they jump** (Athens' Sunday 03:30 on 30 March 2025 is 04:00), never
   `ZonedDateTime.of`'s shift by the gap's length (04:30). Kotlin takes the transition's instant.
-- Neither side uses its platform's "next matching date": Foundation's `Calendar.nextDate` with `.nextTime` skips a
-  whole week at Lord Howe's half-hour change, and a repeating trigger drifts across clock changes (ADR-0024 §2).
+- **A time skipped at the end of a day is the jump, which reads the next day:** Nuuk's Saturday 23:30 on 29 March 2025
+  is Sunday 00:00, and the next note is six calendar days on. The scheduler's "a week whose note has arrived gets no
+  other" (ADR-0072 §3) keeps that to one note a week.
+- Neither side uses its platform's "next matching date": Foundation's `Calendar.nextDate` with `.nextTime` skipped a
+  whole week at some changes (Lord Howe's half hour, Nuuk, Chatham) and gave the next whole hour in a gap that doesn't
+  start on one (Chatham's 02:45 became 04:00, not 03:45); a repeating trigger drifts across clock changes (ADR-0024 §2).
 - The weekday is mapped to `DayOfWeek` in `Weekday.kt` alone; the first weekday changes no date, and every calendar
   system gives the Gregorian dates. The four notes ahead are the scheduler's, which comes with Android's 3.1a.
 
@@ -275,6 +279,8 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   one (a space, a raw `é`) is each platform's parser's, and isn't recorded.
 - Kotlin splits a URL by RFC 3986's Appendix B and decodes each part after splitting, as `URLComponents` does; never
   `java.net.URI` (RFC 2396, which decodes the query first), `URLDecoder` (a `+` as a space) or `android.net.Uri`.
+- **The path is split at every `/` scalar,** never by grapheme: Swift's `Character` split would keep a `/` followed
+  by a combining mark (`q1/%CC%81`) inside one part.
 - The scheme and host are compared as written: `DADSAGA://` and `//CHILD/` are no links. A user, a port and a fragment
   are ignored, empty path parts dropped, the first `child` item read.
 - **An id is read as `UUID(uuidString:)` reads one, in exactly 36 characters** (Kotlin's `uuidOrNull`): never

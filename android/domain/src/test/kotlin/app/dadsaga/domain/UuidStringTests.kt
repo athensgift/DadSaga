@@ -21,7 +21,7 @@ class UuidStringTests {
             "C100000-00000-4000-8000-000000000001",
             "${id}0",
             "$id\u0000",
-            "Ｃ" + id.drop(1),
+            "\uFF23" + id.drop(1),
             "",
         ).forEach { assertNull(uuidOrNull(it), it) }
     }

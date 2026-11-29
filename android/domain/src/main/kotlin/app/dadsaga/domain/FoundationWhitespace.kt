@@ -14,8 +14,8 @@ internal fun String.trimmingWhitespacesAndNewlines(): String = trim(::isFoundati
  */
 private fun isFoundationWhitespace(char: Char): Boolean =
     when (char) {
-        in '\u0009'..'\u000D', ' ', '\u0085', ' ', ' ', in ' '..'​', ' ', ' ',
-        ' ', ' ', '　',
+        in '\u0009'..'\u000D', '\u0020', '\u0085', '\u00A0', '\u1680', in '\u2000'..'\u200B', '\u2028', '\u2029',
+        '\u202F', '\u205F', '\u3000',
         -> true
 
         else -> false

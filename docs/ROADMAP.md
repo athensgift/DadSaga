@@ -207,8 +207,8 @@ the first TestFlight build.
       `:domain`, `AppLink` in `:application`; their goldens (each weekday numbered from Sunday, dates at their wall-clock
       time across clock changes in Athens, New York, Havana, Santiago and Lord Howe, what every copy of the saga must be
       whatever its format, each link written and read with the URL traps), replayed by `:data`'s `Contract…` suites.
-      On iOS, `nextDates` no longer skips a week at a half-hour clock change and `AppLink` no longer reads an id cut
-      at a NUL.
+      On iOS, `nextDates` no longer skips a week at some clock changes (Lord Howe, Nuuk, Chatham), and `AppLink` no
+      longer reads an id cut at a NUL or keeps a slash before a combining mark.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

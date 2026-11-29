@@ -74,7 +74,8 @@ enum AppLinkCases {
         .quest(id: "q-w1-rock", childID: child), .quest(id: "q-w0-first-aid", childID: child),
         .moment(eventID: event, childID: child), .child(child)
     ] + (sweep + [
-        "q-βόλτα", "q-€", "q-🚀", "q-\u{E9}", "q-e\u{301}", "", ".", "..", String(repeating: "q", count: 120)
+        "q-βόλτα", "q-€", "q-🚀", "q-\u{E9}", "q-e\u{301}", "\u{301}q", "q/\u{301}", "", ".", "..",
+        String(repeating: "q", count: 120)
     ]).map { .quest(id: $0, childID: child) }
 
     private static let upper = child.uuidString
@@ -116,6 +117,9 @@ enum AppLinkCases {
         "dadsaga://quest?child=\(upper)", "dadsaga://quest/?child=\(upper)", "dadsaga:///child/\(upper)",
         "dadsaga:child/\(upper)", "DADSAGA://child/\(upper)", "dadsaga://CHILD/\(upper)",
         "dadsaga://moment/q1?child=\(upper)", "dadsaga://child/\(upper)/\(upper)", "dadsaga://quest/%FF?child=\(upper)",
-        "dadsaga://quest/q1?child=%FF", "dadsaga://quest/q1?child=\(upper)%FF"
+        "dadsaga://quest/q1?child=%FF", "dadsaga://quest/q1?child=\(upper)%FF",
+        "dadsaga://quest/q1/%CC%81?child=\(upper)", "dadsaga://quest/a/%CC%81b?child=\(upper)",
+        "dadsaga://quest/%CC%81q?child=\(upper)", "dadsaga://quest/q1/%EF%B8%8F?child=\(upper)",
+        "dadsaga://quest/q1/%E2%80%8D?child=\(upper)", "dadsaga://quest/q1/%F0%9F%8F%BB?child=\(upper)"
     ]
 }

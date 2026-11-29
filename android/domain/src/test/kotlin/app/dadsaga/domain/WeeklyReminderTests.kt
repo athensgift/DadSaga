@@ -65,6 +65,16 @@ class WeeklyReminderTests {
     }
 
     @Test
+    fun `given Saturday 23_30 in Nuuk, when the clocks skip that hour, then the note is Sunday's first moment`() {
+        val reminder = WeeklyReminder.of(isEnabled = true, weekday = 7, hour = 23, minute = 30, wasOffered = true)
+        val dates = reminder.nextDates(Instant.parse("2025-03-20T12:00:00Z"), 3, calendar("America/Nuuk"))
+        assertEquals(
+            listOf("2025-03-23T01:30:00Z", "2025-03-30T01:00:00Z", "2025-04-06T00:30:00Z").map(Instant::parse),
+            dates,
+        )
+    }
+
+    @Test
     fun `given out-of-range values, when creating or changing, then they are clamped to a real day and time`() {
         val made = WeeklyReminder.of(isEnabled = true, weekday = 9, hour = 25, minute = -3, wasOffered = false)
         assertEquals(listOf(7, 23, 0), listOf(made.weekday, made.hour, made.minute))

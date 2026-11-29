@@ -57,12 +57,28 @@ struct ContractWeeklyReminderTests {
             let calendar = try ContractValues.calendar(zone: answer.run.zone, firstWeekday: answer.run.firstWeekday)
             let dates = try answer.dates.map(ContractValues.instant)
             for (earlier, later) in zip(dates, dates.dropFirst()) {
+                // A time skipped at the end of a day is the jump, which reads the next day (Nuuk): `skippedAtTheEndOfADay`.
+                guard !Self.isJump(earlier, calendar.timeZone), !Self.isJump(later, calendar.timeZone) else { continue }
                 let days = CalendarDay(earlier, in: calendar.timeZone).days(until: CalendarDay(later, in: calendar.timeZone))
                 #expect(days == 7, "\(answer.run.name) \(earlier) \(later)")
                 #expect(WeeklyQuest.week(containing: earlier, calendar: calendar)
                     != WeeklyQuest.week(containing: later, calendar: calendar), "\(answer.run.name) \(earlier)")
             }
         }
+    }
+
+    @Test("Given Saturday 23:30 in Nuuk, when the clocks skip Saturday's last hour, then that note is Sunday's first moment")
+    func skippedAtTheEndOfADay() throws {
+        let nuuk = try WeeklyReminderContract.recorded().dates.first { $0.run.name == "nuuk" && $0.run.reminder.minute == 30 }
+        // 29 March 2025, 23:00 at -02:00 is 30 March 00:00 at -01:00: the jump, 01:00Z.
+        #expect(nuuk?.dates.contains("2025-03-30T01:00:00Z") == true)
+    }
+
+    /// A jump that crosses midnight: the moment before it is on another day.
+    private static func isJump(_ date: Date, _ zone: TimeZone) -> Bool {
+        let before = date.addingTimeInterval(-1)
+        return zone.secondsFromGMT(for: before) != zone.secondsFromGMT(for: date)
+            && CalendarDay(before, in: zone) != CalendarDay(date, in: zone)
     }
 
     @Test("Given the runs across clock changes, when measuring the gaps, then some are not 7 × 24 hours")
@@ -78,6 +94,8 @@ struct ContractWeeklyReminderTests {
         }
     }
 
+    /// `nextDates` reads only the time zone, so this can't fail in Swift today; it pins the Kotlin port, which has
+    /// only the Gregorian calendar, and any later change.
     @Test("Given the calendars a phone may use, when finding dates, then they are the Gregorian ones")
     func everyCalendarIsGregorian() throws {
         for other in try WeeklyReminderContract.recorded().calendars {

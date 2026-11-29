@@ -42,7 +42,9 @@ public enum AppLink: Hashable, Sendable {
     public init?(url: URL) {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme == Self.scheme, let host = components.host else { return nil }
-        let parts = components.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        // Split by scalar, not by `Character`: a "/" followed by a combining mark is one grapheme, and still a slash.
+        let parts = components.path.unicodeScalars.split(separator: "/", omittingEmptySubsequences: true)
+            .map { String(String.UnicodeScalarView($0)) }
         guard parts.count == 1, let value = parts.first else { return nil }
         let child = components.queryItems?.first { $0.name == "child" }?.value.flatMap(Self.uuid)
         switch host {

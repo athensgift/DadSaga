@@ -78,7 +78,7 @@ class SagaCopyRulesTests {
         assertEquals(SagaCopyRuleError.DUPLICATE_CHILD, refused(saga(listOf(lena, twin))))
         assertEquals(SagaCopyRuleError.EMPTY_CHILD_NAME, refused(saga(listOf(Child(name = "  ", birthDay = null)))))
         // Foundation trims the zero width space; Kotlin's isBlank() doesn't.
-        assertEquals(SagaCopyRuleError.EMPTY_CHILD_NAME, refused(saga(listOf(Child(name = "​", birthDay = null)))))
+        assertEquals(SagaCopyRuleError.EMPTY_CHILD_NAME, refused(saga(listOf(Child(name = "\u200B", birthDay = null)))))
     }
 
     @Test

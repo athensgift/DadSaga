@@ -124,8 +124,10 @@ sealed interface AppLink {
                     bytes.write(digits.toInt(HEX_RADIX))
                     index += ESCAPE
                 } else {
-                    bytes.writeBytes(char.toString().toByteArray(Charsets.UTF_8))
-                    index += 1
+                    // By code point, so a character outside the BMP keeps both halves.
+                    val end = index + Character.charCount(text.codePointAt(index))
+                    bytes.writeBytes(text.substring(index, end).toByteArray(Charsets.UTF_8))
+                    index = end
                 }
             }
             val decoder =

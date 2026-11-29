@@ -45,7 +45,8 @@ data class WeeklyReminder private constructor(
         calendar: UserCalendar,
     ): List<Instant> {
         if (count <= 0) return emptyList()
-        val today = LocalDate.ofInstant(after, calendar.timeZone)
+        // Never `LocalDate.ofInstant`: API 34, above minSdk 33.
+        val today = after.atZone(calendar.timeZone).toLocalDate()
         var first = today.with(TemporalAdjusters.nextOrSame(Weekday.dayOfWeek(weekday)))
         if (due(first, calendar) <= after) first = first.plusDays(DAYS_IN_WEEK)
         return List(count) { week -> due(first.plusDays(DAYS_IN_WEEK * week), calendar) }

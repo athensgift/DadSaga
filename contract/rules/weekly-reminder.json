@@ -3761,6 +3761,72 @@
     },
     {
       "dates" : [
+        "2025-03-23T01:30:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:30:00Z",
+        "2025-04-13T00:30:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-20T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "nuuk",
+        "reminder" : {
+          "hour" : 23,
+          "isEnabled" : true,
+          "minute" : 30,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "America/Nuuk"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T01:00:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T00:00:00Z",
+        "2025-04-13T00:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-20T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "nuuk",
+        "reminder" : {
+          "hour" : 23,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 7
+        },
+        "zone" : "America/Nuuk"
+      }
+    },
+    {
+      "dates" : [
+        "2025-03-23T02:00:00Z",
+        "2025-03-30T01:00:00Z",
+        "2025-04-06T01:00:00Z",
+        "2025-04-13T01:00:00Z"
+      ],
+      "run" : {
+        "after" : "2025-03-20T12:00:00Z",
+        "count" : 4,
+        "firstWeekday" : 2,
+        "name" : "nuuk",
+        "reminder" : {
+          "hour" : 0,
+          "isEnabled" : true,
+          "minute" : 0,
+          "wasOffered" : false,
+          "weekday" : 1
+        },
+        "zone" : "America/Nuuk"
+      }
+    },
+    {
+      "dates" : [
         "2025-06-15T00:00:00Z",
         "2025-06-22T00:00:00Z",
         "2025-06-29T00:00:00Z",

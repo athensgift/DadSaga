@@ -26,7 +26,7 @@ enum WeeklyReminderCases {
 
     // MARK: Dates
 
-    static let runs: [Run] = everyWeekday + onTheDay + farZones + athens + newYork + havana + santiago + lordHowe
+    static let runs: [Run] = everyWeekday + onTheDay + farZones + athens + newYork + havana + santiago + lordHowe + nuuk
         + controls + years + counts + disabled + unitTests
 
     /// A reminder on `weekday` at `hour:minute`, on.
@@ -107,6 +107,12 @@ enum WeeklyReminderCases {
         run("lordHowe", at(1, 2, 0), "Australia/Lord_Howe", after: "2025-09-27T00:00:00Z"),
         run("lordHowe", at(1, 2, 15), "Australia/Lord_Howe", after: "2025-09-27T00:00:00Z")
     ]
+
+    /// A skipped hour at the end of a day: Saturday 23:00 → Sunday 00:00 on 29 March 2025. Saturday 23:30 that week
+    /// is the jump, which reads Sunday 00:00, and the next note is six calendar days on.
+    private static let nuuk = [at(7, 23, 30), at(7, 23, 0), at(1, 0, 0)].map {
+        run("nuuk", $0, "America/Nuuk", after: "2025-03-20T12:00:00Z")
+    }
 
     /// Zones with no clock change.
     private static let controls: [Run] = ["UTC", "Asia/Tokyo"].flatMap { zone in
