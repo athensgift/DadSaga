@@ -31,11 +31,7 @@ struct EventCase: Codable, Equatable {
     init(_ event: ProgressEvent) throws {
         id = event.id.uuidString
         authorID = event.authorID.uuidString
-        switch event.kind {
-        case .quest(let id): (kind, contentID) = ("quest", id)
-        case .boss(let id): (kind, contentID) = ("boss", id)
-        case .first(let id): (kind, contentID) = ("first", id)
-        }
+        (kind, contentID) = SagaCases.kind(event.kind)
         childID = event.childID.uuidString
         date = try ContractValues.instantText(event.date)
         note = event.note
@@ -65,9 +61,13 @@ enum SagaCases {
 
     static let dad = id("D0000000-0000-4000-8000-00000000000D")
     static let partner = id("B0000000-0000-4000-8000-00000000000B")
+    /// A player with no entries in any saga.
+    static let stranger = id("E0000000-0000-4000-8000-00000000000E")
     static let firstChild = id("C1000000-0000-4000-8000-000000000001")
     static let secondChild = id("C2000000-0000-4000-8000-000000000002")
     static let thirdChild = id("C3000000-0000-4000-8000-000000000003")
+    /// A child no saga has an entry for.
+    static let childWithNone = id("C9000000-0000-4000-8000-000000000009")
     static let noon = instant("2025-06-11T12:00:00Z")
 
     static func sagas() -> [Saga] {
@@ -204,7 +204,16 @@ enum SagaCases {
         return id
     }
 
-    private static func numbered(_ number: Int) -> UUID {
+    /// A kind as the goldens write it: `quest`, `boss` or `first`, and the content id as recorded.
+    static func kind(_ kind: ProgressEvent.Kind) -> (kind: String, contentID: String) {
+        switch kind {
+        case .quest(let id): ("quest", id)
+        case .boss(let id): ("boss", id)
+        case .first(let id): ("first", id)
+        }
+    }
+
+    static func numbered(_ number: Int) -> UUID {
         id(String(format: "00000000-0000-4000-8000-%012X", number))
     }
 

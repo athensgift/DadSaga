@@ -30,13 +30,11 @@ struct FamilyMomentsContract: Codable, Equatable {
 
     let sagas: [Saga]
 
-    static let childWithNone = SagaCases.id("C9000000-0000-4000-8000-000000000009")
-
     static func recorded() async throws -> FamilyMomentsContract {
         let catalog = try await ContractCatalog.load()
         return try FamilyMomentsContract(sagas: (SagaCases.sagas() + ownSagas).map { name, events in
             let moments = FamilyMoments(events: events, catalog: catalog)
-            let children = Set(events.map(\.childID)).sorted { $0.uuidString < $1.uuidString } + [childWithNone]
+            let children = Set(events.map(\.childID)).sorted { $0.uuidString < $1.uuidString } + [SagaCases.childWithNone]
             return Saga(
                 name: name,
                 events: try events.map(EventCase.init),

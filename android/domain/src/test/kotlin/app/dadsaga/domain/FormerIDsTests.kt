@@ -7,9 +7,9 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * The Swift core's `FormerIDsTests`, so far the parts on this PR's rules: `renamedFirstStaysAMoment`,
- * `weeklyQuestDoneUnderFormerID`, and the timeline lines of `renamedQuestKeepsItsXP` and `renamedBossCountsOnce`, where
- * [Timeline.countedEntries] stands for `DadProgress`. The rest joins with 1.4a and 2.1.
+ * The Swift core's `FormerIDsTests`: a renamed card keeps everything the dad recorded under its old id (ADR-0048 §5).
+ * `renamedWorldKeepsItsAnswer` joins with the film's occasions (4.1a), `unknownHeroShowsAsTheFirst` with
+ * `ContentCatalog.hero(for:)` (2.1).
  */
 class FormerIDsTests {
     private val anna = UUID.randomUUID()
@@ -19,23 +19,24 @@ class FormerIDsTests {
             quests = listOf(quest("q-new", world = "w1").copy(xp = 20, formerIDs = listOf("q-old"))),
             bosses = listOf(boss("b-new").copy(formerIDs = listOf("b-old"))),
             firsts = listOf(first("f-new", order = 1).copy(formerIDs = listOf("f-old"))),
+            gear =
+                listOf(
+                    // The renamed item first, so it isn't the slot's best: only its former id can choose it.
+                    GearItem("cloth", Skill.CARE, "burpCloth", text, formerIDs = listOf("rag")),
+                    GearItem("mug", Skill.CARE, "mug", text),
+                ),
         )
 
     @Test
-    fun `given a quest done before it was renamed, when listing the timeline, then it is under the current card`() {
-        val entry = Timeline.entries(listOf(event(ProgressEvent.Kind.Quest("q-old"), anna)), catalog).single()
+    fun `given a quest done before it was renamed, when counting, then its XP and the quest are still the dad's`() {
+        val events = listOf(event(ProgressEvent.Kind.Quest("q-old"), anna))
 
-        assertEquals(TimelineEntry.Kind.Quest(catalog.quests[0]), entry.kind)
-        assertEquals(
-            20,
-            Timeline
-                .countedEntries(
-                    listOf(event(ProgressEvent.Kind.Quest("q-old"), anna)),
-                    catalog,
-                ).sumOf {
-                    it.xp
-                },
-        )
+        val progress = progress(events, catalog)
+
+        assertEquals(20, progress.totalXP)
+        assertEquals(20, progress.skillXP[Skill.CARE])
+        assertEquals(mapOf("q-new" to 1), progress.questCompletions(anna))
+        assertEquals(TimelineEntry.Kind.Quest(catalog.quests[0]), Timeline.entries(events, catalog).single().kind)
     }
 
     @Test
@@ -43,8 +44,12 @@ class FormerIDsTests {
         val events =
             listOf(event(ProgressEvent.Kind.Boss("b-old"), anna, 1), event(ProgressEvent.Kind.Boss("b-new"), anna, 2))
 
+        val progress = progress(events, catalog)
+
+        assertEquals(100, progress.totalXP)
+        assertEquals(setOf("b-new"), progress.defeatedBossIDs(anna))
         assertEquals(2, Timeline.entries(events, catalog).size)
-        assertEquals(listOf(events[0].id), Timeline.countedEntries(events, catalog).map { it.id })
+        assertEquals(1, progress.cardsDone)
     }
 
     @Test
@@ -53,6 +58,14 @@ class FormerIDsTests {
 
         assertEquals(listOf("f-new"), moments.moments(anna).map { it.first.id })
         assertEquals(setOf("f-new"), moments.capturedFirstIDs(anna))
+    }
+
+    @Test
+    fun `given an item chosen before it was renamed, when dressing the hero, then it is still worn`() {
+        val worn = GearRules.equipped(catalog.gear, Outfit(mapOf(Skill.CARE to OutfitChoice.Item("rag"))))
+
+        assertEquals(listOf("mug"), GearRules.equipped(catalog.gear).map { it.id })
+        assertEquals(listOf("cloth"), worn.map { it.id })
     }
 
     @Test

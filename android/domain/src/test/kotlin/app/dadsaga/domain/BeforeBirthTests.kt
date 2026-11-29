@@ -8,10 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
-/**
- * The Swift core's `BeforeBirthTests` (ADR-0053), but what retired cards still count for (Timeline and DadProgress,
- * 1.3b and 1.4a) and the profile's validation (ProfileRules, 1.3b).
- */
+/** The Swift core's `BeforeBirthTests` (ADR-0053), but the profile's validation (`ProfileRulesTests`). */
 class BeforeBirthTests {
     private val today = day(2026, 11, 21)
     private val harbour = World("w0", 0, text, text, WorldSpan.BeforeBirth)
@@ -167,6 +164,22 @@ class BeforeBirthTests {
             assertFalse(quest.id in questIDs(world, age))
         }
         assertFalse("f-sleepover" in UnlockRules.firsts(catalog, age).map { it.id })
+    }
+
+    @Test
+    fun `given a retired quest and first done before, when counting, then the timeline, XP and map still count them`() {
+        val child = java.util.UUID.randomUUID()
+        val events =
+            listOf(
+                event(ProgressEvent.Kind.Quest("q-w1-tummy"), child),
+                event(ProgressEvent.Kind.First("f-sleepover"), child),
+            )
+
+        val progress = progress(events, catalog)
+
+        assertEquals(2, Timeline.entries(events, catalog).size)
+        assertEquals(55, progress.totalXP)
+        assertEquals(1, progress.progress(swamp, catalog, child).questsDone)
     }
 
     @Test

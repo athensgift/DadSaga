@@ -55,6 +55,10 @@ internal object ContractReplay {
     const val FAMILY_MOMENTS = "contract/rules/family-moments.json"
     const val PROFILE_RULES = "contract/rules/profile-rules.json"
     const val FAMILY_EDITS = "contract/rules/family-edits.json"
+    const val DAD_PROGRESS = "contract/rules/dad-progress.json"
+    const val SKILL_GROWTH = "contract/rules/skill-growth.json"
+    const val DAD_STANDING = "contract/rules/dad-standing.json"
+    const val GEAR_RULES = "contract/rules/gear-rules.json"
 
     /** The recorded files a Kotlin test replays, outside the cases. `ContractCoverageTests` reads it. */
     val replayedFiles =
@@ -70,6 +74,10 @@ internal object ContractReplay {
             FAMILY_MOMENTS,
             PROFILE_RULES,
             FAMILY_EDITS,
+            DAD_PROGRESS,
+            SKILL_GROWTH,
+            DAD_STANDING,
+            GEAR_RULES,
         )
 
     enum class Outcome { PASSED, FAILED, PENDING, NO_LONGER_PENDING }

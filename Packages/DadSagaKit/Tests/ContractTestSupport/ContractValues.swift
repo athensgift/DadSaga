@@ -47,6 +47,12 @@ public enum ContractValues {
         return String(repeating: "0", count: 16 - digits.count) + digits
     }
 
+    /// A fraction as the 16 lowercase hex digits of its IEEE 754 bits, compared exactly; never a decimal, which Swift
+    /// and Java write differently.
+    public static func fractionText(_ value: Double) -> String {
+        hashText(value.bitPattern)
+    }
+
     /// A time zone a golden names by its IANA identifier.
     public static func zone(_ identifier: String) throws -> TimeZone {
         guard let zone = TimeZone(identifier: identifier) else { throw ContractValueError(text: identifier) }

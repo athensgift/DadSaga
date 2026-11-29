@@ -21,6 +21,10 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/family-moments.json` | `FamilyMoments` over the same sagas and four of its own, one recorded in both orders | `ContractFamilyMomentsTests.recordedMoments` (DataTests) |
 | `rules/profile-rules.json` | `ProfileRules`: a profile at onboarding, a family edit against the family as it stands, the limit of four, and a hero edit | `ContractProfileRulesTests.recordedRules` (DomainTests) |
 | `rules/family-edits.json` | `FamilyEdit(shown:hasPartner:edited:hasPartner:)`, its `isEmpty`, and `applied(to:)` | `ContractFamilyEditTests.recordedEdits` (DomainTests) |
+| `rules/dad-progress.json` | `DadProgress(of:events:catalog:)` and `SkillGrowth.all`, for each parent and a stranger, over the timeline's sagas and four of its own | `ContractDadProgressTests.recordedProgress` (DataTests) |
+| `rules/skill-growth.json` | `SkillGrowth(skill:xp:curve:)`, its value as bits | `ContractSkillGrowthTests.recordedGrowth` (DomainTests) |
+| `rules/dad-standing.json` | `TitleRules.reached`, `KeptStanding.keeping`, `DadStanding(progress:catalog:kept:)` and `DadStanding.asOf`, on `catalog/` and `valid/no-titles` | `ContractDadStandingTests.recordedStanding` (DataTests) |
+| `rules/gear-rules.json` | `GearRules.ordered` and `GearRules.equipped` | `ContractGearRulesTests.recordedGear` (DataTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -59,7 +63,11 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **An instant** is ISO 8601 in UTC with whole seconds: `2025-09-07T04:00:00Z`. **A time zone** is its IANA identifier.
 - **A weekday** is a number, 1 = Sunday to 7 = Saturday, as Foundation counts (ADR-0084 §7).
 - **An age** is `ageMonths`; a missing key is before the birth. **A family** is its three facts, as booleans.
-- Fractions aren't in the format yet: Android's 1.4a decides how one is written.
+- **A fraction** is the 16 lowercase hex digits of its IEEE 754 binary64 bits (Swift's `bitPattern`, Kotlin's
+  `toRawBits()`), compared exactly: never a decimal, which Swift and Java write differently (`1e-05` against
+  `1.0E-5`). Kotlin pads the unsigned digits; `Long.toString(16)` would write a minus before a set sign bit.
+- **A dictionary** is an object keyed by its keys' raw values; a key with 0 is not a missing key.
+- **Whole numbers** in a golden fit in 32 bits, Kotlin's `Int`.
 - Ids of children and entries are uppercase UUID strings, as Swift writes them. A replay refuses one that isn't.
 - **A 64-bit hash** is 16 lowercase hex digits, the bits of Swift's `UInt64`.
 - **An event** is its id, author, kind (`quest`, `boss` or `first`), content id, child, instant, note and photo ids. A
@@ -74,6 +82,9 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
   case that passes writes its answer and no `error`; one that fails writes the `error` and no answer.
 - **A hero edit** writes each part it sets by raw value; a missing key leaves the stored value. `beard: "none"` is a
   part set, not a missing one.
+- **A kept standing** is `{titleID?, seenTitleID?}`; **a standing** `{titleID?, gearIDs, news?, seenAfterUndoID?,
+  titleToKeepID?}`, `news` being `{titleID, gearIDs}`; **an outfit** an object by skill, each `{"choice": "automatic" |
+  "hidden" | "item", "id"?}`, a missing skill no choice. Titles and gear are named by their current ids.
 
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
@@ -81,7 +92,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -209,6 +220,24 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **First and last.** Of a duplicated id in what "My family" showed, the first is compared; of two changes to one
   child, the last lands; of an id added twice, the first. Kotlin's `associateBy` keeps the last, so the first is kept by
   hand.
+
+## Progress, titles and gear
+- **A player's progress is from their own entries alone,** and is asked as that player's own phone asks it
+  (ADR-0065 §3.5): `DadProgress.of(player, …)`, never a bare author id. A first both parents captured counts for each
+  capturer once. The replay's player has no children, so a removed child's entries still count (ADR-0065 §4).
+- **A card's journal** is the last counted entry with a note or photos, `""` and a lone space included, under the
+  card's current id. A boss or a first counts once per child, the earlier, so its journal is that entry's: a later note
+  on the same boss isn't it.
+- **XP is summed in `Int` with `Math.addExact`,** which throws as Swift's `+` traps, so a total never wraps to a lower
+  title. A skill's growth divides as doubles over a `Long` sum, as Swift's `Int` is 64-bit.
+- **The title** is the highest order whose cards and XP are both reached, the first of equal orders (Swift's
+  `max(by:)`, Kotlin's `maxByOrNull`). A kept title the content doesn't know is never replaced and never asked to be;
+  a former id is kept as written.
+- **Two gear orders:** the hero's gear is by slot, then by the title that brings each (`GearRules.ordered`, stable);
+  a standing's `news` lists gear in title order.
+- **Not recorded:** an XP sum that overflows, since the two sides overflow at different sums: Kotlin's `Int` throws
+  past 2³¹ − 1, Swift's 64-bit `Int` traps past 2⁶³ − 1. Nor a skill's value at 1, which Swift reaches only past about
+  2⁵³ × `halfGrownXP` XP.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

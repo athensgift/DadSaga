@@ -5,10 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
-/**
- * The Swift core's `TimelineTests`. Where Swift asserts `DadProgress`, this asserts [Timeline.countedEntries], which it
- * reads; `DadProgress`'s own lines join with 1.4a.
- */
+/** The Swift core's `TimelineTests`. */
 class TimelineTests {
     private val anna = UUID.randomUUID()
     private val niko = UUID.randomUUID()
@@ -52,7 +49,7 @@ class TimelineTests {
 
         assertEquals(listOf(niko, anna, anna), entries.map { it.childID })
         assertEquals(listOf(testDad, testDad, testDad), entries.map { it.authorID })
-        assertEquals(2, Timeline.countedEntries(events, catalog).size)
+        assertEquals(2, progress(events, catalog).cardsDone)
     }
 
     @Test
@@ -62,7 +59,7 @@ class TimelineTests {
             listOf(event(ProgressEvent.Kind.Boss("same"), anna, 1), event(ProgressEvent.Kind.First("same"), anna, 2))
 
         assertEquals(listOf(30, 100), Timeline.entries(events, same).map { it.xp })
-        assertEquals(130, Timeline.countedEntries(events, same).sumOf { it.xp })
+        assertEquals(130, progress(events, same).totalXP)
     }
 
     @Test

@@ -198,6 +198,11 @@ the first TestFlight build.
     - ✅ 1.3c, the family's edits on Android: `FamilyEdit`, `ChildEdit`, `HeroEdit` and `ProfileRules` in `:domain`;
       their goldens in `contract/rules/` (names trimmed as Foundation trims them, which error wins, the limit of four on
       adding only, a child back to not born yet), replayed by `:data`'s `Contract…` suites.
+    - ✅ 1.4a, progress, titles and gear on Android: `DadProgress`, `SkillGrowth`, `TitleRules`, `KeptStanding`,
+      `DadStanding`, `GearRules` and `Outfit` in `:domain`; their goldens in `contract/rules/` (each parent's progress
+      from their own entries alone, a quest's last note and a boss's or a first's counted one, a skill's growth as exact
+      bits, every title's thresholds, a kept title that never goes down, gear by slot and by the title that brings it),
+      replayed by `:data`'s `Contract…` suites.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

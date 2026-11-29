@@ -54,7 +54,7 @@ class ContractWeeklyQuestTests {
 
     private fun rank(case: JsonObject): JsonObject {
         val rank = WeeklyQuest.rank(case.requireString("questID"), uuid(case.requireString("childID")))
-        return case.answered(listOf("childID", "questID"), "rank" to json(rank.toString(radix = 16).padStart(16, '0')))
+        return case.answered(listOf("childID", "questID"), "rank" to json(ContractValues.hexText(rank)))
     }
 
     private fun picks(
