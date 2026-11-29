@@ -173,6 +173,11 @@ It changes no accepted ADR. It says how four of them are written in Kotlin:
   Kotlin-only tests: a cancelled Undo, a cancelled deletion, and an Undo whose put-back fails too. The first two fail
   when their block runs outside `NonCancellable`, the third when the put-back isn't guarded (checked by taking each
   out).
+- **Built in 2.1c (2026-11-29):** `./gradlew check` and the Swift tests are green with the 23 ported query tests,
+  three Kotlin-only ones (the zone read on every call, no family before an unreadable catalog, a stored profile) and
+  both replays of `ContractScreenQueriesTests`. The zone test fails when the zone is read once, at construction
+  (checked by taking it out). `:data`'s unit tests take `:application`'s test fixtures as they are, and detekt reads
+  `src/testFixtures` once build-logic adds it (checked with a throwaway violation).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
