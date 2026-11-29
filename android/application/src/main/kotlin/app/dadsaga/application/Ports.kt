@@ -11,6 +11,7 @@ import app.dadsaga.domain.Preferences
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.StoredSaga
+import java.time.Instant
 import java.util.UUID
 
 // The ports the use cases depend on, implemented in the Data layer (ADR-0007). Each has only the members its callers
@@ -22,11 +23,19 @@ interface ContentRepository {
 }
 
 /**
- * Port for the log of things the dad has done. The game itself only ever adds events (ADR-0006); `delete` exists for
- * the dad correcting his own entries (ADR-0021).
+ * Port for the log of things the dad has done. The game itself only ever adds events (ADR-0006); `update` and
+ * `delete` exist for the dad correcting his own entries (ADR-0021).
  */
 interface ProgressRepository {
     suspend fun fetchEvents(): List<ProgressEvent>
+
+    /**
+     * The photo ids of every stored entry, those [fetchEvents] leaves out included (content the app no longer knows),
+     * whatever the child: a removed child's, and a child with no row. Read from the photo rows themselves, never
+     * through [fetchEvents]'s mapping. A photo not in it belongs to no entry (ADR-0048 §6). Throws when the store
+     * can't be read, never an empty set in its place.
+     */
+    suspend fun referencedPhotoIDs(): Set<String>
 
     suspend fun add(event: ProgressEvent)
 
@@ -36,6 +45,13 @@ interface ProgressRepository {
      * Returns whether it was added.
      */
     suspend fun addUnlessRecorded(event: ProgressEvent): Boolean
+
+    /**
+     * Sets the stored entry's date, note and photos to [event]'s where they differ; never its author, kind, content
+     * or child, and an equal value is never written (ADR-0065 §1). Throws `ProgressException(UnknownEvent)` if there
+     * is none (deleted meanwhile), so a caller that wrote photos for it can remove them again.
+     */
+    suspend fun update(event: ProgressEvent)
 
     /** Removes the stored entry; its photo files are the caller's. An id that isn't stored deletes nothing. */
     suspend fun delete(id: UUID)
@@ -86,14 +102,36 @@ interface ProfileRepository {
     suspend fun deleteForGood(childID: UUID): List<String>
 }
 
-/** Port for the photos of entries. They stay on the device (ADR-0004); only their id is stored with the entry. */
+/**
+ * Port for the photos of entries. They stay on the device (ADR-0004); only their id is stored with the entry. The
+ * photo folder is the store's alone (ADR-0087 §8).
+ */
 interface PhotoStore {
     /** Stores image data (any common format) and returns its id. */
     suspend fun save(imageData: ByteArray): String
 
     /** Never throws, as the Swift port's `delete` can't: a file it can't delete stays for the orphan sweep. */
     suspend fun delete(id: String)
+
+    /**
+     * Wipes every photo: the folder goes, whole. Only starting over uses this. Never throws (ADR-0087 §1): a file it
+     * leaves is named by nothing, and the next start over removes the folder (ADR-0030 §8).
+     */
+    suspend fun deleteAll()
+
+    /**
+     * Every photo file this store wrote, with when it was written: regular files straight in its folder, named
+     * `<UUID>.jpg`, the id being the name [save] gave. No folder yet is no photos; a folder that can't be listed
+     * throws, so a sweep that can't see the files deletes none (ADR-0048 §6).
+     */
+    suspend fun storedPhotos(): List<StoredPhoto>
 }
+
+/** A photo file and when it was written; [savedAt] is `null` when the date can't be read. */
+data class StoredPhoto(
+    val id: String,
+    val savedAt: Instant?,
+)
 
 /**
  * What the store keeps so a deletion never lowers the dad's title (ADR-0055 §3). The title only grows. The closed card
@@ -156,4 +194,11 @@ interface WholeSagaRepository {
      * the kept standing, read together. `null` when there is no profile.
      */
     suspend fun readAll(): StoredSaga?
+
+    /**
+     * Starting over: every row deleted in one write (ADR-0030 §8): the profile, every child (the removed ones too),
+     * every entry with its photo rows, the outfit and the kept standing. Throws, having deleted nothing, when the
+     * write fails.
+     */
+    suspend fun eraseAll()
 }

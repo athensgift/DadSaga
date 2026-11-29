@@ -30,6 +30,9 @@ sealed interface ProgressError {
     /** More than `ProgressEvent.PHOTO_LIMIT` photos on one entry. */
     data object TooManyPhotos : ProgressError
 
+    /** An edit kept a photo the entry doesn't have. */
+    data object UnknownPhoto : ProgressError
+
     /** Recording before onboarding: there is no player to be the entry's author. */
     data object NoProfile : ProgressError
 

@@ -23,12 +23,13 @@ import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.yield
 import java.time.Instant
 import java.util.UUID
 
 // The Swift core's test doubles and values (UseCaseTests, Authors+Testing, ProgressUseCaseTests, MomentUseCaseTests,
-// EntryPhotoUseCaseTests, ProfileUseCaseTests, OutfitUseCaseTests, SettingsUseCaseTests, RemovedChildUseCaseTests),
-// with only the members 2.1a's to 2.1d-i's ports have.
+// EntryPhotoUseCaseTests, ProfileUseCaseTests, OutfitUseCaseTests, SettingsUseCaseTests, RemovedChildUseCaseTests,
+// SweepOrphanPhotosUseCaseTests, ReminderTestDoubles), with only the members 2.1a's to 2.1d's ports have.
 // Test fixtures, so :data's replays run the use cases over them too (ADR-0087 §6). Plain classes: `runTest` runs on
 // one thread.
 
@@ -247,12 +248,68 @@ class StoredWholeSaga(
     private val saga: StoredSaga?,
 ) : WholeSagaRepository {
     override suspend fun readAll(): StoredSaga? = saga
+
+    override suspend fun eraseAll(): Unit = error("Not expected")
+}
+
+/** Counts the erases that reached the store, or fails every one, like a store that can't be written. */
+class SpyWholeSaga(
+    private val fails: Boolean = false,
+) : WholeSagaRepository {
+    class Failure : Exception()
+
+    var callCount = 0
+        private set
+
+    override suspend fun readAll(): StoredSaga? = null
+
+    override suspend fun eraseAll() {
+        if (fails) throw Failure()
+        callCount += 1
+    }
+}
+
+/** A profile store that can't be read, nor written. */
+class UnreadableProfiles : ProfileRepository {
+    class Failure : Exception()
+
+    override suspend fun fetchProfile(): PlayerProfile = throw Failure()
+
+    override suspend fun create(profile: PlayerProfile): Unit = throw Failure()
+
+    override suspend fun save(edit: FamilyEdit): Unit = throw Failure()
+
+    override suspend fun save(edit: HeroEdit): Unit = throw Failure()
+
+    override suspend fun bringBack(childID: UUID): Unit = throw Failure()
+
+    override suspend fun deleteForGood(childID: UUID): List<String> = throw Failure()
+}
+
+/** A progress store that can't be read, nor written. */
+class UnreadableProgress : ProgressRepository {
+    class Failure : Exception()
+
+    override suspend fun fetchEvents(): List<ProgressEvent> = throw Failure()
+
+    override suspend fun referencedPhotoIDs(): Set<String> = throw Failure()
+
+    override suspend fun add(event: ProgressEvent): Unit = throw Failure()
+
+    override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = throw Failure()
+
+    override suspend fun update(event: ProgressEvent): Unit = throw Failure()
+
+    override suspend fun delete(id: UUID): Unit = throw Failure()
 }
 
 class SpyProgressRepository : ProgressRepository {
     private val events = mutableListOf<ProgressEvent>()
 
     override suspend fun fetchEvents(): List<ProgressEvent> = events.toList()
+
+    /** As the store's photo rows: every entry's, whatever its kind. */
+    override suspend fun referencedPhotoIDs(): Set<String> = events.flatMap { it.photoIDs }.toSet()
 
     override suspend fun add(event: ProgressEvent) {
         events += event
@@ -269,6 +326,12 @@ class SpyProgressRepository : ProgressRepository {
         if (isRecorded) return false
         events += event
         return true
+    }
+
+    override suspend fun update(event: ProgressEvent) {
+        val index = events.indexOfFirst { it.id == event.id }
+        if (index < 0) throw ProgressException(ProgressError.UnknownEvent)
+        events[index] = event
     }
 
     private var deleteFails = false
@@ -291,9 +354,13 @@ class SpyProgressRepository : ProgressRepository {
 class LosesRace : ProgressRepository {
     override suspend fun fetchEvents(): List<ProgressEvent> = emptyList()
 
+    override suspend fun referencedPhotoIDs(): Set<String> = emptySet()
+
     override suspend fun add(event: ProgressEvent) = Unit
 
     override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = false
+
+    override suspend fun update(event: ProgressEvent) = Unit
 
     override suspend fun delete(id: UUID) = Unit
 }
@@ -306,11 +373,35 @@ class FailingUpdates(
 
     override suspend fun fetchEvents(): List<ProgressEvent> = base.fetchEvents()
 
+    override suspend fun referencedPhotoIDs(): Set<String> = base.referencedPhotoIDs()
+
     override suspend fun add(event: ProgressEvent): Unit = throw Failure()
 
     override suspend fun addUnlessRecorded(event: ProgressEvent): Boolean = throw Failure()
 
+    override suspend fun update(event: ProgressEvent): Unit = throw Failure()
+
     override suspend fun delete(id: UUID): Unit = throw Failure()
+}
+
+/** Finds the entry gone when updating it: deleted meanwhile, on another screen. */
+class DeletedBeforeUpdate(
+    private val base: ProgressRepository,
+) : ProgressRepository by base {
+    override suspend fun update(event: ProgressEvent) {
+        base.delete(event.id)
+        base.update(event)
+    }
+}
+
+/** Suspends before deleting through [base], as a store on disk does, so a deletion outside a block sees a cancel. */
+class YieldsBeforeDeletingEvents(
+    private val base: ProgressRepository,
+) : ProgressRepository by base {
+    override suspend fun delete(id: UUID) {
+        yield()
+        base.delete(id)
+    }
 }
 
 /** Writes through [base], then waits at [gate]: a store that has committed and is on its way back. */
@@ -319,6 +410,8 @@ class CommitsThenWaits(
     private val gate: CompletableDeferred<Unit>,
 ) : ProgressRepository {
     override suspend fun fetchEvents(): List<ProgressEvent> = base.fetchEvents()
+
+    override suspend fun referencedPhotoIDs(): Set<String> = base.referencedPhotoIDs()
 
     override suspend fun add(event: ProgressEvent) {
         base.add(event)
@@ -329,6 +422,11 @@ class CommitsThenWaits(
         val added = base.addUnlessRecorded(event)
         gate.await()
         return added
+    }
+
+    override suspend fun update(event: ProgressEvent) {
+        base.update(event)
+        gate.await()
     }
 
     override suspend fun delete(id: UUID) {
@@ -362,6 +460,49 @@ class SpyPhotoStore(
 
     override suspend fun delete(id: String) {
         files.remove(id)
+    }
+
+    override suspend fun deleteAll() {
+        files.clear()
+    }
+
+    /** Undated, as Swift's spy lists them: never swept. A suite that sweeps uses [DatedPhotoStore]. */
+    override suspend fun storedPhotos(): List<StoredPhoto> = files.keys.map { StoredPhoto(it, savedAt = null) }
+}
+
+/** Suspends before deleting each file through [base], as a store on disk does. */
+class YieldingPhotos(
+    private val base: PhotoStore,
+) : PhotoStore by base {
+    override suspend fun delete(id: String) {
+        yield()
+        base.delete(id)
+    }
+
+    override suspend fun deleteAll() {
+        yield()
+        base.deleteAll()
+    }
+}
+
+/** Photos with the date each file was written; `null` is a file whose date can't be read. */
+class DatedPhotoStore(
+    files: Map<String, Instant?>,
+) : PhotoStore {
+    private val files = files.toMutableMap()
+
+    val ids: List<String> get() = files.keys.sorted()
+
+    override suspend fun storedPhotos(): List<StoredPhoto> = files.map { StoredPhoto(it.key, it.value) }
+
+    override suspend fun save(imageData: ByteArray): String = ""
+
+    override suspend fun delete(id: String) {
+        files.remove(id)
+    }
+
+    override suspend fun deleteAll() {
+        files.clear()
     }
 }
 

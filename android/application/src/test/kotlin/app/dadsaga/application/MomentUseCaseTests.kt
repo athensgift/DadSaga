@@ -6,6 +6,7 @@ import app.dadsaga.domain.FirstMoment
 import app.dadsaga.domain.ProgressEvent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -15,8 +16,9 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * The Swift core's `MomentUseCaseTests` and its `+Days` (only the tests of 2.1a's and 2.1b's use cases): the day a
- * first can have (ADR-0053 §3, ADR-0078 §4), who it is offered to, and from which day.
+ * The Swift core's `MomentUseCaseTests` and its `+Days` (all but `getsPhoto`, which comes with 2.2b): capturing,
+ * editing and deleting a first, the day it can have (ADR-0053 §3, ADR-0078 §4), who it is offered to, and from which
+ * day.
  */
 class MomentUseCaseTests {
     private val first = FirstMoment("f-steps", 1, "👣", Stub.text, xp = 30, companionTrait = "walk")
@@ -36,15 +38,31 @@ class MomentUseCaseTests {
     private val photos = SpyPhotoStore()
     private val child = lena.id
 
-    private val capture =
-        DefaultCaptureMomentUseCase(
-            StubContentRepository(
-                ContentCatalog(emptyList(), emptyList(), emptyList(), listOf(first, picture, retired)),
-            ),
-            repository,
-            TheDad(listOf(lena, iris, coming)),
-            photos,
-        ) { ZoneOffset.UTC }
+    private val dad = TheDad(listOf(lena, iris, coming))
+    private val content =
+        StubContentRepository(ContentCatalog(emptyList(), emptyList(), emptyList(), listOf(first, picture, retired)))
+
+    private val capture = DefaultCaptureMomentUseCase(content, repository, dad, photos) { ZoneOffset.UTC }
+
+    private fun update(progress: ProgressRepository = repository) =
+        DefaultUpdateMomentUseCase(content, dad, progress, photos) { ZoneOffset.UTC }
+
+    /** A moment captured today, then given a note and photos the way the sheet's second step does. */
+    private suspend fun captured(
+        note: String? = null,
+        photos: List<ByteArray> = emptyList(),
+    ): ProgressEvent {
+        capture.execute(request(), today)
+        val moment = repository.fetchEvents().first()
+        update().execute(moment.id, moment.date, note, photos.map { EntryPhoto.Added(it) }, today)
+        return repository.fetchEvents().first()
+    }
+
+    private suspend fun editRefusal(
+        moment: ProgressEvent,
+        date: Instant,
+        note: String? = null,
+    ): MomentError = assertThrows<MomentException> { update().execute(moment.id, date, note, emptyList(), today) }.error
 
     private fun request(
         child: UUID = this.child,
@@ -74,6 +92,16 @@ class MomentUseCaseTests {
         }
 
     @Test
+    fun `given a captured first, when its second step adds a note and photos, then they are stored in order`() =
+        runTest {
+            val event = captured(note = "  Γέλασε! ", photos = listOf(bytes(1, 2, 3), bytes(4)))
+
+            assertEquals("Γέλασε!", event.note)
+            assertEquals(2, event.photoIDs.size)
+            assertEquals(listOf<Byte>(1, 2, 3), photos.stored[checkNotNull(event.coverPhotoID)])
+        }
+
+    @Test
     fun `given a first captured for this child, when capturing again, then it throws, and another child is fine`() =
         runTest {
             capture.execute(request(), today)
@@ -89,6 +117,125 @@ class MomentUseCaseTests {
             assertEquals(MomentError.DateInFuture, refusal(request(date = today + Duration.ofDays(1))))
             assertEquals(MomentError.UnknownFirst("nope"), refusal(request(firstID = "nope")))
             assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
+        }
+
+    @Test
+    fun `given a moment with a photo, when replacing it and changing date and note, then the old photo is deleted`() =
+        runTest {
+            val moment = captured(note = "πριν", photos = listOf(bytes(1)))
+            val yesterday = today - Duration.ofDays(1)
+
+            update().execute(moment.id, yesterday, "μετά", listOf(EntryPhoto.Added(bytes(2))), today)
+
+            val updated = repository.fetchEvents().first()
+            assertEquals(moment.id, updated.id)
+            assertEquals(moment.kind, updated.kind)
+            assertEquals(child, updated.childID)
+            assertEquals(yesterday, updated.date)
+            assertEquals("μετά", updated.note)
+            assertEquals(1, updated.photoIDs.size)
+            assertNotEquals(moment.photoIDs, updated.photoIDs)
+            assertEquals(mapOf(checkNotNull(updated.coverPhotoID) to listOf<Byte>(2)), photos.stored)
+        }
+
+    @Test
+    fun `given a moment captured by the dad, when he edits it, then it stays his`() =
+        runTest {
+            val moment = captured()
+            assertEquals(testDad, moment.authorID)
+
+            update().execute(moment.id, moment.date, "x", emptyList(), today)
+
+            val edited = repository.fetchEvents().first { it.id == moment.id }
+            assertEquals(testDad, edited.authorID)
+            assertEquals("x", edited.note)
+        }
+
+    @Test
+    fun `given saving fails, when replacing a moment's photo, then the new photo is removed and the old one stays`() =
+        runTest {
+            val moment = captured(photos = listOf(bytes(1)))
+
+            assertThrows<FailingUpdates.Failure> {
+                update(FailingUpdates(repository))
+                    .execute(moment.id, today, null, listOf(EntryPhoto.Added(bytes(2))), today)
+            }
+
+            assertEquals(mapOf(checkNotNull(moment.coverPhotoID) to listOf<Byte>(1)), photos.stored)
+        }
+
+    @Test
+    fun `given saving fails, when replacing an entry's photo from the journal, then no new photo is left behind`() =
+        runTest {
+            val moment = captured(photos = listOf(bytes(1)))
+            val sut = DefaultUpdateJournalUseCase(TheDad(), FailingUpdates(repository), photos)
+
+            assertThrows<FailingUpdates.Failure> { sut.execute(moment.id, "x", listOf(EntryPhoto.Added(bytes(2)))) }
+
+            assertEquals(mapOf(checkNotNull(moment.coverPhotoID) to listOf<Byte>(1)), photos.stored)
+        }
+
+    @Test
+    fun `given a moment with a photo, when keeping or removing the photo, then it stays or is deleted`() =
+        runTest {
+            val moment = captured(photos = listOf(bytes(1)))
+
+            update().execute(moment.id, today, null, moment.photoIDs.map { EntryPhoto.Kept(it) }, today)
+            assertEquals(moment.photoIDs, repository.fetchEvents().first().photoIDs)
+            assertEquals(1, photos.stored.size)
+
+            update().execute(moment.id, today, null, emptyList(), today)
+            assertEquals(emptyList<String>(), repository.fetchEvents().first().photoIDs)
+            assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
+        }
+
+    @Test
+    fun `given a quest's id, when updating it as a moment, then unknownMoment is thrown`() =
+        runTest {
+            val quest = event(ProgressEvent.Kind.Quest("q1"), UUID.randomUUID(), today)
+            repository.add(quest)
+
+            assertEquals(MomentError.UnknownMoment, editRefusal(quest, today))
+            assertEquals(1, repository.fetchEvents().size)
+        }
+
+    @Test
+    fun `given a captured moment, when moved to the day before the birth, then refused, to the birth day moved`() =
+        runTest {
+            val moment = captured()
+
+            assertEquals(MomentError.DateBeforeBirth, editRefusal(moment, birth - Duration.ofSeconds(1)))
+            assertEquals(listOf(moment), repository.fetchEvents())
+
+            update().execute(moment.id, birth, null, emptyList(), today)
+            assertEquals(listOf(birth), repository.fetchEvents().map { it.date })
+        }
+
+    @Test
+    fun `given a moment dated before the birth, when its note changes or it moves later, then kept, earlier no`() =
+        runTest {
+            val early = birth - Duration.ofDays(10)
+            val moment = event(ProgressEvent.Kind.First(first.id), child, early)
+            repository.add(moment)
+
+            update().execute(moment.id, early, "νωρίς", emptyList(), today)
+
+            val stored = repository.fetchEvents().first()
+            assertEquals(early, stored.date)
+            assertEquals("νωρίς", stored.note)
+            assertEquals(MomentError.DateBeforeBirth, editRefusal(moment, early - Duration.ofDays(1)))
+            update().execute(moment.id, early + Duration.ofDays(1), null, emptyList(), today)
+            assertEquals(listOf(early + Duration.ofDays(1)), repository.fetchEvents().map { it.date })
+        }
+
+    @Test
+    fun `given a captured moment, when moving it to a day after today, then it is refused and stays as it was`() =
+        runTest {
+            val moment = captured(note = "πριν")
+
+            assertEquals(MomentError.DateInFuture, editRefusal(moment, today + Duration.ofDays(1), "μετά"))
+
+            assertEquals(listOf(moment), repository.fetchEvents())
         }
 
     @Test
@@ -131,6 +278,17 @@ class MomentUseCaseTests {
 
     private fun delete() =
         DefaultDeleteEventUseCase(StubContentRepository(Stub.catalog), TheDad(), repository, InMemoryStanding(), photos)
+
+    @Test
+    fun `given a moment, when deleting it, then the event, its photo and its XP are gone`() =
+        runTest {
+            val moment = captured(photos = listOf(bytes(1)))
+
+            delete().execute(moment.id)
+
+            assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
+            assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
+        }
 
     @Test
     fun `given a quest, when deleting it, then the event and its XP are gone`() =

@@ -231,6 +231,10 @@ the first TestFlight build.
       `GetWardrobeUseCase`, `SetOutfitChoiceUseCase`, the preferences and `LoadContentCatalogUseCase` in `:application`,
       `Preferences` and `ContentCatalog.hero` in `:domain`, their Swift tests ported; a deletion for good that has
       started finishes (ADR-0087).
+    - ✅ 2.1d-ii, editing entries, starting over and the photo sweep on Android: `UpdateJournalUseCase` and
+      `UpdateMomentUseCase` with `EntryPhoto`, `StartOverUseCase` and `SweepOrphanPhotosUseCase` in `:application`,
+      their Swift tests ported; an edit or a start over that has started finishes; what start over and the sweep delete
+      and keep, written as the ports' contract for Room, the photo store and DataStore (ADR-0087 §8).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

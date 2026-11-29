@@ -76,8 +76,9 @@ internal class ProgressRecorder(
 
 /**
  * Stores new photos first, then the event; if a photo or the event can't be stored, every photo stored for it is
- * removed again so nothing is orphaned (ADR-0042 §1). A write that has started finishes, cancelled or not, so a store
- * that kept the entry never sees its photos deleted (ADR-0087 §4).
+ * removed again so nothing is orphaned. A removed photo is deleted only once the event no longer points to it
+ * (ADR-0042 §1). A write that has started finishes, cancelled or not, so a store that kept the entry never sees its
+ * photos deleted (ADR-0087 §4).
  */
 internal class EventRecorder(
     private val progressRepository: ProgressRepository,
@@ -119,6 +120,52 @@ internal class EventRecorder(
                 if (!added) delete(photoIDs)
             }
             event.takeIf { added }
+        }
+    }
+
+    /**
+     * Saves [event] with a new date, note and photos. Its id, its author, what it was and the child stay the same.
+     * Once the checks pass, the edit finishes, cancelled or not, so a store that saved the entry never sees its new
+     * photos deleted (ADR-0087 §4).
+     *
+     * @param photos every photo it keeps, in order. More than `ProgressEvent.PHOTO_LIMIT`, or a kept id the event
+     *   doesn't have (or keeps twice), throws before anything is written.
+     */
+    suspend fun update(
+        event: ProgressEvent,
+        date: Instant,
+        note: String?,
+        photos: List<EntryPhoto>,
+    ) {
+        if (photos.size > ProgressEvent.PHOTO_LIMIT) throw ProgressException(ProgressError.TooManyPhotos)
+        val keptIDs = photos.filterIsInstance<EntryPhoto.Kept>().map { it.id }
+        if (keptIDs.toSet().size != keptIDs.size || !event.photoIDs.containsAll(keptIDs)) {
+            throw ProgressException(ProgressError.UnknownPhoto)
+        }
+        withContext(NonCancellable) {
+            val addedIDs = mutableListOf<String>()
+            val photoIDs = mutableListOf<String>()
+            var updated = false
+            try {
+                for (photo in photos) {
+                    when (photo) {
+                        is EntryPhoto.Kept -> {
+                            photoIDs += photo.id
+                        }
+
+                        is EntryPhoto.Added -> {
+                            val id = photoStore.save(photo.data)
+                            addedIDs += id
+                            photoIDs += id
+                        }
+                    }
+                }
+                progressRepository.update(event.copy(date = date, note = note.trimmedOrNull(), photoIDs = photoIDs))
+                updated = true
+            } finally {
+                if (!updated) delete(addedIDs)
+            }
+            delete(event.photoIDs.filterNot { it in photoIDs })
         }
     }
 

@@ -41,7 +41,8 @@ class StandingUseCaseTests {
     private fun delete(
         progress: ProgressRepository,
         standing: StandingRepository,
-    ) = DefaultDeleteEventUseCase(content, TheDad(), progress, standing, photos)
+        photoStore: PhotoStore = photos,
+    ) = DefaultDeleteEventUseCase(content, TheDad(), progress, standing, photoStore)
 
     /** Undo, as home does it: of the entry the recording returned. */
     private suspend fun undo(
@@ -340,7 +341,8 @@ class StandingUseCaseTests {
 
     /**
      * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled on
-     * its way back must still see the entry and its photo deleted.
+     * its way back must still see the entry and its photo deleted. Both stores yield before they delete, as real ones
+     * suspend, so the entry's deletion outside the block would see the cancel.
      */
     @Test
     fun `given a deletion cancelled while its title is kept, when the store finishes, then the entry and photo go`() =
@@ -351,7 +353,11 @@ class StandingUseCaseTests {
             val gate = CompletableDeferred<Unit>()
             assertTrue(photos.stored.isNotEmpty())
 
-            val job = launch { delete(progress, KeepsThenWaits(standing, gate)).execute(checkNotNull(change.eventID)) }
+            val job =
+                launch {
+                    delete(YieldsBeforeDeletingEvents(progress), KeepsThenWaits(standing, gate), YieldingPhotos(photos))
+                        .execute(checkNotNull(change.eventID))
+                }
             runCurrent()
             job.cancel()
             gate.complete(Unit)

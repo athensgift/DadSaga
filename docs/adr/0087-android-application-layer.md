@@ -259,6 +259,15 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
   outside `TitleKeeper`'s block, and when only the photo loop does (checked by taking each out). Both its stores yield
   before deleting, as stores on disk suspend: a spy that never suspends sees no cancel, since a `withContext` on the
   same dispatcher returns normally to a cancelled caller.
+- **Built in 2.1d-ii (2026-11-29):** `./gradlew check` is green with the 27 ported edit, start-over and sweep tests
+  (start over's without the reminder's and the film's lines, which come with 3.1a and 4.1b) and three Kotlin-only ones:
+  a cancelled edit, a cancelled start over, and an orphan exactly a day old swept while one a second younger stays.
+  The cancelled edit fails when the edit runs outside `NonCancellable`, and when only the removed photos' deletion
+  does; the cancelled start over fails when it runs outside the block, and when only the photos' deletion does
+  (checked by taking each out). The cancelled edit runs over a photo store that deletes at once and one that yields
+  first, the cancelled start over over one that yields. 2.1b's cancelled deletion had the blind spot 2.1d-i found: it
+  passed with the entry's deletion moved out of `TitleKeeper`'s block. Its stores now yield before deleting, and it
+  fails then (checked).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.
