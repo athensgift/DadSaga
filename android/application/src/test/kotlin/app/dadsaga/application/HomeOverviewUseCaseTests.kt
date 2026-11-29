@@ -7,7 +7,6 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.GearItem
-import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Quest
@@ -195,7 +194,7 @@ class HomeOverviewUseCaseTests {
 
             assertEquals(listOf("g-cloth"), home().equippedGear.map { it.id })
 
-            outfit.outfit = Outfit(mapOf(Skill.CARE to OutfitChoice.Hidden))
+            outfit.setChoice(OutfitChoice.Hidden, Skill.CARE)
             assertTrue(home().equippedGear.isEmpty())
         }
 
@@ -300,10 +299,7 @@ class HomeOverviewUseCaseTests {
     @Test
     fun `Given no family and unreadable content, when reading home, then there is nothing to show, not an error`() =
         runTest {
-            val unreadable =
-                object : ContentRepository {
-                    override suspend fun fetchCatalog(): ContentCatalog = throw StubError()
-                }
+            val unreadable = StubContentRepository(Result.failure(StubError()))
             val sut = DefaultGetHomeOverviewUseCase(unreadable, profiles, progress, outfit, InMemoryStanding())
 
             assertNull(sut.execute(null, null, today))

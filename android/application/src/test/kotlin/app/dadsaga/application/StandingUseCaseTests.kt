@@ -377,20 +377,6 @@ class StandingUseCaseTests {
         }
     }
 
-    /** Keeps through [base], then waits at [gate]: a store that has committed the title and is on its way back. */
-    private class KeepsThenWaits(
-        private val base: InMemoryStanding,
-        private val gate: CompletableDeferred<Unit>,
-    ) : StandingRepository by base {
-        override suspend fun keep(
-            titleID: String,
-            catalog: ContentCatalog,
-        ) {
-            base.keep(titleID, catalog)
-            gate.await()
-        }
-    }
-
     companion object {
         /** Two titles: the first card of 20 XP brings the mug, the second the cloth. */
         val catalog =

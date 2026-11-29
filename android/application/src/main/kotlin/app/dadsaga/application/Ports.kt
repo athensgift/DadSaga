@@ -1,10 +1,15 @@
 package app.dadsaga.application
 
 import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.HeroEdit
 import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.Outfit
+import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.Preferences
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Skill
 import app.dadsaga.domain.StoredSaga
 import java.util.UUID
 
@@ -36,10 +41,49 @@ interface ProgressRepository {
     suspend fun delete(id: UUID)
 }
 
-/** Port for the player profile (the dad and his children) stored on the device. Implemented in the Data layer. */
+/**
+ * Port for the player profile (the dad and his children) stored on the device. Implemented in the Data layer. An edit
+ * says what changed, never the whole profile, so a field it doesn't name keeps what is stored (ADR-0065 §1, §4).
+ */
 interface ProfileRepository {
     /** `null` until onboarding has been completed. The family in order, and the children removed from it. */
     suspend fun fetchProfile(): PlayerProfile?
+
+    /**
+     * Onboarding: the one player and their children, in order, in one write. Throws
+     * `ProfileEditException(ProfileExists)` when a player is stored: one per phone (ADR-0065 §5); a restore goes
+     * through [WholeSagaRepository].
+     */
+    suspend fun create(profile: PlayerProfile)
+
+    /**
+     * What "My family" changed (ADR-0065 §4): a child or field the edit doesn't name stays as stored; a removed id
+     * marks that child removed, their row and entries kept; a removed child is never changed or added again, and an
+     * id the edit both adds and removes is not added; an added child goes after every stored one. Throws
+     * `ProfileEditException(NoProfile)` before onboarding, and, writing nothing, `ProfileValidationException` with
+     * `NoChildren` when the edit would leave no child and `TooManyChildren` when it adds a child past
+     * `PlayerProfile.MAX_CHILDREN`: both checked against the family as stored when the edit is written (ADR-0068 §3).
+     */
+    suspend fun save(edit: FamilyEdit)
+
+    /** Sets only the hero fields [edit] names. Throws `ProfileEditException(NoProfile)` before onboarding. */
+    suspend fun save(edit: HeroEdit)
+
+    /**
+     * Brings a removed child back into the family, in their place, with every entry (ADR-0065 §4). Throws, writing
+     * nothing, `ProfileEditException(NotRemoved)` when no removed child has this id, and
+     * `ProfileValidationException(TooManyChildren)` while the family holds `PlayerProfile.MAX_CHILDREN` or more:
+     * bringing back is adding, checked against the family as stored (ADR-0068 §3).
+     */
+    suspend fun bringBack(childID: UUID)
+
+    /**
+     * Deletes a removed child for good, with every entry with them, whoever recorded it, in one write (ADR-0065 §4).
+     * Returns those entries' photo ids, unknown kinds included, for the caller to delete the files. Throws
+     * `ProfileEditException(NotRemoved)`, writing nothing, when no removed child has this id: a child in the family is
+     * never deleted this way.
+     */
+    suspend fun deleteForGood(childID: UUID): List<String>
 }
 
 /** Port for the photos of entries. They stay on the device (ADR-0004); only their id is stored with the entry. */
@@ -79,6 +123,27 @@ interface StandingRepository {
 /** Port for the dad's wardrobe choices. */
 interface OutfitRepository {
     suspend fun fetchOutfit(): Outfit
+
+    /**
+     * Changes one slot and returns the whole outfit, in one step, so changes to two slots at once never undo each
+     * other. [OutfitChoice.Automatic] clears the slot.
+     */
+    suspend fun setChoice(
+        choice: OutfitChoice,
+        skill: Skill,
+    ): Outfit
+}
+
+/**
+ * Port for the dad's preferences. They belong to the phone, not to the saga, so starting over keeps them
+ * (ADR-0030 §3).
+ */
+interface PreferencesRepository {
+    /** [Preferences.DEFAULT]'s value for anything never saved, or that can't be read. Never throws (ADR-0087 §1). */
+    suspend fun fetch(): Preferences
+
+    /** Never throws: a save that fails is dropped, and the screen keeps the value it shows. */
+    suspend fun save(preferences: Preferences)
 }
 
 /**

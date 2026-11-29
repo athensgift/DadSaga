@@ -6,10 +6,15 @@ import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadProgress
+import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.HeroEdit
 import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.Outfit
+import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.Preferences
+import app.dadsaga.domain.ProfileRules
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Quest
 import app.dadsaga.domain.Skill
@@ -22,7 +27,8 @@ import java.time.Instant
 import java.util.UUID
 
 // The Swift core's test doubles and values (UseCaseTests, Authors+Testing, ProgressUseCaseTests, MomentUseCaseTests,
-// EntryPhotoUseCaseTests, ProfileUseCaseTests, OutfitUseCaseTests), with only the members 2.1a's to 2.1c's ports have.
+// EntryPhotoUseCaseTests, ProfileUseCaseTests, OutfitUseCaseTests, SettingsUseCaseTests, RemovedChildUseCaseTests),
+// with only the members 2.1a's to 2.1d-i's ports have.
 // Test fixtures, so :data's replays run the use cases over them too (ADR-0087 §6). Plain classes: `runTest` runs on
 // one thread.
 
@@ -106,10 +112,13 @@ object Stub {
     )
 }
 
+/** The content as given, or content that can't be read. */
 class StubContentRepository(
-    private val catalog: ContentCatalog,
+    private val result: Result<ContentCatalog>,
 ) : ContentRepository {
-    override suspend fun fetchCatalog(): ContentCatalog = catalog
+    constructor(catalog: ContentCatalog) : this(Result.success(catalog))
+
+    override suspend fun fetchCatalog(): ContentCatalog = result.getOrThrow()
 }
 
 /** The test dad, stored: the author of everything a recording use case records in a test. */
@@ -120,6 +129,16 @@ class TheDad(
     constructor(children: List<Child>) : this(profile(children))
 
     override suspend fun fetchProfile(): PlayerProfile = profile
+
+    override suspend fun create(profile: PlayerProfile) = Unit
+
+    override suspend fun save(edit: FamilyEdit) = Unit
+
+    override suspend fun save(edit: HeroEdit) = Unit
+
+    override suspend fun bringBack(childID: UUID) = Unit
+
+    override suspend fun deleteForGood(childID: UUID): List<String> = emptyList()
 }
 
 /** No profile stored, before onboarding, until a test seeds one. */
@@ -132,14 +151,95 @@ class SpyProfileRepository : ProfileRepository {
         this.profile = profile
     }
 
+    /** How many edits reached the store. */
+    var editCount = 0
+        private set
+
+    /** The photos of the entries deleted with the child, as the test sets them. */
+    var photosOfRemoved: List<String> = emptyList()
+
     override suspend fun fetchProfile(): PlayerProfile? = profile
+
+    override suspend fun create(profile: PlayerProfile) {
+        if (this.profile != null) throw ProfileEditException(ProfileEditError.ProfileExists)
+        this.profile = profile
+    }
+
+    override suspend fun save(edit: FamilyEdit) {
+        val stored = stored()
+        profile =
+            stored.copy(
+                removedChildren = stored.removedChildren + stored.children.filter { it.id in edit.removedIDs },
+                children = edit.appliedTo(stored.children),
+                hasPartner = edit.hasPartner ?: stored.hasPartner,
+            )
+        editCount += 1
+    }
+
+    override suspend fun save(edit: HeroEdit) {
+        profile = edit.appliedTo(stored())
+        editCount += 1
+    }
+
+    /**
+     * Back in the family's order is the store's business; here the child goes last. Refuses as the store does: only a
+     * removed child, and only while the family has room (ADR-0068 §3).
+     */
+    override suspend fun bringBack(childID: UUID) {
+        val stored = profile
+        val child =
+            stored?.removedChildren?.firstOrNull { it.id == childID }
+                ?: throw ProfileEditException(ProfileEditError.NotRemoved)
+        ProfileRules.checkSize(stored.children.size + 1, 1)
+        profile =
+            stored.copy(
+                removedChildren = stored.removedChildren.filter { it.id != childID },
+                children = stored.children + child,
+            )
+        editCount += 1
+    }
+
+    override suspend fun deleteForGood(childID: UUID): List<String> {
+        val stored = profile
+        if (stored == null || stored.removedChildren.none { it.id == childID }) {
+            throw ProfileEditException(ProfileEditError.NotRemoved)
+        }
+        profile = stored.copy(removedChildren = stored.removedChildren.filter { it.id != childID })
+        editCount += 1
+        return photosOfRemoved
+    }
+
+    private fun stored(): PlayerProfile = profile ?: throw ProfileEditException(ProfileEditError.NoProfile)
 }
 
 /** The dad's wardrobe choices, in memory. */
 class SpyOutfitRepository(
-    var outfit: Outfit = Outfit(),
+    outfit: Outfit = Outfit(),
 ) : OutfitRepository {
+    var outfit: Outfit = outfit
+        private set
+
     override suspend fun fetchOutfit(): Outfit = outfit
+
+    override suspend fun setChoice(
+        choice: OutfitChoice,
+        skill: Skill,
+    ): Outfit {
+        outfit =
+            Outfit(if (choice == OutfitChoice.Automatic) outfit.choices - skill else outfit.choices + (skill to choice))
+        return outfit
+    }
+}
+
+/** The dad's preferences, in memory: the defaults until a save. */
+class InMemoryPreferences : PreferencesRepository {
+    private var stored = Preferences.DEFAULT
+
+    override suspend fun fetch(): Preferences = stored
+
+    override suspend fun save(preferences: Preferences) {
+        stored = preferences
+    }
 }
 
 /** A saga as [WholeSagaRepository] reads it; writes are not expected. */
@@ -317,5 +417,19 @@ class InMemoryStanding(
 
     fun failKeeping() {
         failsToKeep = true
+    }
+}
+
+/** Keeps through [base], then waits at [gate]: a store that has committed the title and is on its way back. */
+class KeepsThenWaits(
+    private val base: InMemoryStanding,
+    private val gate: CompletableDeferred<Unit>,
+) : StandingRepository by base {
+    override suspend fun keep(
+        titleID: String,
+        catalog: ContentCatalog,
+    ) {
+        base.keep(titleID, catalog)
+        gate.await()
     }
 }
