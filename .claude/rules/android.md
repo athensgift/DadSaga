@@ -13,7 +13,8 @@ paths:
   module, build-logic's own tests, and the checks below.
 - Keep command output out of the context: always `-q`, filtered as above. Read `android/build/check.log` only when
   the filtered lines don't explain a failure.
-- One check while iterating: `./gradlew :build-logic:test`, `./gradlew :domain:test --tests '*WeeklyQuestTests'`,
+- One check while iterating: `./gradlew :build-logic:test`, `./gradlew :domain:test --tests '*ContentCatalogTests'`
+  for a pure module, `./gradlew :data:testDebugUnitTest --tests '*ContractCatalogTests'` for an Android one,
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
   module's own `check` doesn't). Run the whole `check` once before the PR.
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
@@ -34,6 +35,11 @@ paths:
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
   port: then one `{"golden": "contract/<path>", "pullRequest": <number>}` per failing golden. In CI, on an
   Android release branch and on its pull request into `develop`, a non-empty list fails `check`.
+- **The contract replay** (`contract/README.md`) is the `Contract…` suites in `android/data/src/test`, named as the
+  Swift suites they replay; a module that replays applies `dadsaga.contract-replay`. Each replay goes through
+  `ContractReplay.check`, which reads the pending list: a listed golden that fails shows as skipped, a listed one that
+  passes fails until it leaves the list, an unlisted one that fails fails. `ContractCoverageTests` fails on a file
+  under `contract/` that no Kotlin test replays and the list doesn't name.
 - **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
   run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
   lists.

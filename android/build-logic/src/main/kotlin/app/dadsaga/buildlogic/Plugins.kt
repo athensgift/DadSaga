@@ -12,6 +12,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
@@ -40,13 +41,22 @@ private fun Project.configureKotlin() {
     extensions.configure(KotlinProjectExtension::class.java) { jvmToolchain(JDK) }
 }
 
+/** JUnit 5 for every module's unit tests, at the catalog's version. Android modules run them on the JVM too. */
+private fun Project.configureTests() {
+    val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+    dependencies.add("testImplementation", dependencies.platform(catalog.findLibrary("junit-bom").get()))
+    dependencies.add("testImplementation", catalog.findLibrary("junit-jupiter").get())
+    dependencies.add("testRuntimeOnly", catalog.findLibrary("junit-platform-launcher").get())
+    tasks.withType(Test::class.java).configureEach { useJUnitPlatform() }
+}
+
 /** `:domain` and `:application`: Kotlin/JVM with no Android plugin, so no Android class can be imported. */
 class KotlinJvmModulePlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
             configureKotlin()
-            tasks.withType(Test::class.java).configureEach { useJUnitPlatform() }
+            configureTests()
             configureQuality()
         }
     }
@@ -62,6 +72,7 @@ class AndroidLibraryModulePlugin : Plugin<Project> {
                 defaultConfig.minSdk = MIN_SDK
             }
             configureKotlin()
+            configureTests()
             configureQuality()
         }
     }
@@ -78,6 +89,7 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                 defaultConfig.targetSdk = TARGET_SDK
             }
             configureKotlin()
+            configureTests()
             configureQuality()
             registerReleaseManifestCheck()
         }
@@ -105,6 +117,30 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                 }
             tasks.named("check") { dependsOn(check) }
         }
+    }
+}
+
+/**
+ * For a module whose tests replay the contract (ADR-0083 §6, ADR-0084 §3): `contract/` and the pending list are inputs
+ * of its tests, so a golden recorded again runs them again, and the tests find both by system property.
+ */
+class ContractReplayPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            val contract = rootProject.layout.projectDirectory.dir("../contract")
+            val pending = rootProject.layout.projectDirectory.file("contract-pending.json")
+            tasks.withType(Test::class.java).configureEach {
+                inputs.dir(contract).withPropertyName("contract").withPathSensitivity(PathSensitivity.RELATIVE)
+                inputs.file(pending).withPropertyName("contractPending").withPathSensitivity(PathSensitivity.NONE)
+                systemProperty(CONTRACT_DIRECTORY_PROPERTY, contract.asFile.canonicalPath)
+                systemProperty(CONTRACT_PENDING_PROPERTY, pending.asFile.canonicalPath)
+            }
+        }
+    }
+
+    companion object {
+        const val CONTRACT_DIRECTORY_PROPERTY = "dadsaga.contract.directory"
+        const val CONTRACT_PENDING_PROPERTY = "dadsaga.contract.pending"
     }
 }
 

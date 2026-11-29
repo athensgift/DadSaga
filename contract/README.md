@@ -105,8 +105,22 @@ A default kotlinx.serialization `Json` accepts a quoted integer, so the port nee
 `ignoreUnknownKeys` (the catalog has a key no reader knows) and nullable fields with defaults (a key may be missing
 or `null`).
 
+Below the values, the two parsers still differ. Each difference found so far makes one app's tests fail on the
+file, so neither app reads a card the other reads differently. What was tried on 2026-11-29, Swift's `JSONDecoder`
+against kotlinx serialization 1.13.0:
+- A key twice in one object: Swift keeps the first value, kotlinx the last. Android refuses the file
+  (`rejectDuplicateKeys`, which compares keys decoded), since otherwise both would load it and read different cards.
+- A trailing comma, or a UTF-8 byte-order mark at the start: Swift reads the file, Android refuses it.
+- A raw tab or newline inside a string, or a lone surrogate (`"\ud800"`): Android reads it, Swift refuses it.
+- A UTF-16 file: Swift detects the encoding and reads it, Android refuses it.
+- Bytes that aren't UTF-8: Android reads them as U+FFFD, Swift refuses the file.
+
 ## The pending list
-- **A recorded file with no replay yet is not "pending".** `android/contract-pending.json` is for a replay that
-  fails after a rule change whose Kotlin port is deferred (ADR-0083 §6): the pull request lists each such file there,
-  and the list blocks only Android's releases. The replay of what is here arrives with Android's port of the content.
+- **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
+  replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before
+  its Kotlin replay exists (no replay counts as a failing one; such an entry never passes, so it leaves the list when
+  its replay lands): the pull request lists each such file there, and the list blocks only Android's releases.
+  Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
+  a Kotlin test nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
+  lists it.
 - A pull request that changes a rule records again, and ports the Kotlin or lists the file.

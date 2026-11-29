@@ -53,5 +53,9 @@ gradlePlugin {
             id = "dadsaga.android-application"
             implementationClass = "app.dadsaga.buildlogic.AndroidApplicationModulePlugin"
         }
+        register("contractReplay") {
+            id = "dadsaga.contract-replay"
+            implementationClass = "app.dadsaga.buildlogic.ContractReplayPlugin"
+        }
     }
 }
