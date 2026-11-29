@@ -158,10 +158,11 @@ class StrictJsonTests {
     }
 
     @Test
-    fun `given a key twice in one object, when reading, then it is refused, nested or with an escape inside`() {
+    fun `given a key twice in one object, when reading, then it is refused, nested or escaped`() {
         refused { curves("""[{"skill": "care", "halfGrownXP": 1, "halfGrownXP": 2}]""") }
         refused { world(""", "ages": {"from": 0, "from": 1}""") }
         refused { curves("""[{"skill": "care", "halfGrownXP": 1, "a\"b": 1, "a\"b": 2}]""") }
+        refused { curves("""[{"skill": "care", "halfGrownXP": 1, "\u0068alfGrownXP": 2}]""") }
     }
 
     @Test

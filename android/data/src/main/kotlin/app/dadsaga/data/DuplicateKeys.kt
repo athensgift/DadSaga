@@ -1,12 +1,15 @@
 package app.dadsaga.data
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonPrimitive
+
 /**
  * Refuses an object that has the same key twice. Swift's `JSONDecoder` keeps the first value and kotlinx.serialization
  * the last, so both apps would load such a file and read different cards, with no test to tell. Refusing it here
  * makes the difference loud: Android's tests fail on the file (`contract/README.md`, `undecodable`).
  *
- * [text] is JSON that has already been parsed, so the scan only tracks strings and nesting. Keys are compared as
- * written, escapes and all.
+ * [text] must be JSON that has already been parsed: the scan only tracks strings and nesting. Keys are compared
+ * decoded, as both parsers compare them, so `"a"` and `"\u0061"` are the same key.
  */
 internal fun rejectDuplicateKeys(text: String) {
     DuplicateKeyScan(text).run()
@@ -39,9 +42,9 @@ private class DuplicateKeyScan(
             index += if (text[index] == '\\') 2 else 1
         }
         val keys = open.lastOrNull() ?: return
-        if (isKey() && !keys.add(text.substring(start, index))) {
-            throw JsonReadException("${text.substring(start, index)} appears twice in one object")
-        }
+        if (!isKey()) return
+        val key = Json.parseToJsonElement(text.substring(start - 1, index + 1)).jsonPrimitive.content
+        if (!keys.add(key)) throw JsonReadException("$key appears twice in one object")
     }
 
     private fun isKey(): Boolean {
