@@ -39,7 +39,8 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **Swift compares bytes** of what it encodes with the file.
 - **Kotlin compares parsed values. Key order and whitespace mean nothing; array order, value types and missing keys
   do.** So the layout of a recorded file is not part of the contract, only its values.
-- For the reader of a diff: keys are sorted by code point, and a set is written ascending by raw value.
+- A set is written as an array, ascending by raw value: Kotlin writes it in that order too.
+- For the reader of a diff: keys are sorted by code point.
 - Values are strings, whole numbers and booleans. A missing value is a missing key, never `null`.
 - Fractions aren't in the format yet: Android's 1.4a decides how one is written.
 - Ids of children and entries will be uppercase UUID strings, as Swift writes them, and days `yyyy-MM-dd`.
@@ -47,7 +48,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
 |---|---|
-| `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is, the one positive case |
+| `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
 
@@ -81,8 +82,10 @@ Kotlin needn't copy the order of Swift's checks, only these rules:
 - **Reading comes before validating.** An error of decoding or of a mapper (`undecodable`, `unknownSkill`,
   `unknownAudience`, `invalidWorldAges`, an unknown part in `unknownAppearanceOption`) is the answer whatever a
   validator check would have said.
+- **Ids and references come before everything that looks an item up.** `duplicateID` first, then `unknownWorld`,
+  then the other checks: a check that finds a card's world or a title's gear may rely on both.
 - **A world or title error names the first item, by `order`, that breaks the rule.** With ages `0–5` then `6–5`, the
-  second world is named.
+  second world is named. When a world before the last is open-ended, it is the world after it that isn't in a row.
 - `noWeeklyQuest` is only for a world that has quests of its own on offer: retired ones don't count, and a world with
   none is not refused by it.
 - `duplicateID` has `"id"`. For a look option it is `<part>.<id>`, and so is the item of its `emptyText`. For a skill

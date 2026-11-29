@@ -66,8 +66,10 @@ case('duplicateID.across-kinds', {'code': 'duplicateID', 'id': 'q-w0-list'},
      gear=[('"id": "g-flask"', '"id": "q-w0-list"', 1)], titles=[('"g-flask"', '"q-w0-list"', 1)])
 case('duplicateID.former-id', {'code': 'duplicateID', 'id': 'f-smile'},
      firsts=[('"formerIDs": ["f-turn"]', '"formerIDs": ["f-smile"]', 1)])
-case('duplicateID.former-id-twice', {'code': 'duplicateID', 'id': 'g-toy'},
-     gear=[('{ "id": "g-mug", "skill"', '{ "id": "g-mug", "formerIDs": ["g-toy"], "skill"', 1)])
+# A former id nothing refers to: a title names its gear by `g-toy`, so repeating that one would let a port that looks
+# gear up before it checks ids answer with another error.
+case('duplicateID.former-id-twice', {'code': 'duplicateID', 'id': 'h-brave'},
+     gear=[('{ "id": "g-mug", "skill"', '{ "id": "g-mug", "formerIDs": ["h-brave"], "skill"', 1)])
 case('duplicateID.skill-curve', {'code': 'duplicateID', 'id': 'care'},
      skills=[('{ "skill": "resilience", "halfGrownXP": 1000 }',
               '{ "skill": "resilience", "halfGrownXP": 1000 },\n  { "skill": "care", "halfGrownXP": 70 }', 1)])

@@ -5,7 +5,7 @@
     "title": { "el": "Πανάκι", "en": "Cloth" } },
   { "id": "g-duck", "formerIDs": ["g-toy"], "skill": "play", "look": "duck",
     "title": { "el": "Παπάκι", "en": "Duck" } },
-  { "id": "g-mug", "formerIDs": ["g-toy"], "skill": "patience", "look": "mug",
+  { "id": "g-mug", "formerIDs": ["h-brave"], "skill": "patience", "look": "mug",
     "title": { "el": "Κούπα", "en": "Mug" } },
   { "id": "g-flask", "skill": "patience", "look": "thermos",
     "title": { "el": "Θερμός", "en": "Flask" } }
