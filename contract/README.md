@@ -25,6 +25,9 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/skill-growth.json` | `SkillGrowth(skill:xp:curve:)`, its value as bits | `ContractSkillGrowthTests.recordedGrowth` (DomainTests) |
 | `rules/dad-standing.json` | `TitleRules.reached`, `KeptStanding.keeping`, `DadStanding(progress:catalog:kept:)` and `DadStanding.asOf`, on `catalog/` and `valid/no-titles` | `ContractDadStandingTests.recordedStanding` (DataTests) |
 | `rules/gear-rules.json` | `GearRules.ordered` and `GearRules.equipped` | `ContractGearRulesTests.recordedGear` (DataTests) |
+| `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
+| `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
+| `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -85,6 +88,11 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **A kept standing** is `{titleID?, seenTitleID?}`; **a standing** `{titleID?, gearIDs, news?, seenAfterUndoID?,
   titleToKeepID?}`, `news` being `{titleID, gearIDs}`; **an outfit** an object by skill, each `{"choice": "automatic" |
   "hidden" | "item", "id"?}`, a missing skill no choice. Titles and gear are named by their current ids.
+- **A reminder** is `{isEnabled, weekday, hour, minute, wasOffered}`, the weekday as above.
+- **A stored saga** is `{playerID, children, removedChildren, events}`; its hero, wardrobe and kept standing are read
+  by no rule recorded, and stay out. **An error of `SagaCopyRules`** is `{"code": …}`, the case's name.
+- **A link** is `{kind, id?, eventID?, childID}`, `kind` being `quest`, `moment` or `child`; a missing link is a URL
+  that is no link.
 
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
@@ -92,7 +100,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -238,6 +246,47 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **Not recorded:** an XP sum that overflows, since the two sides overflow at different sums: Kotlin's `Int` throws
   past 2³¹ − 1, Swift's 64-bit `Int` traps past 2⁶³ − 1. Nor a skill's value at 1, which Swift reaches only past about
   2⁵³ × `halfGrownXP` XP.
+
+## The weekly note
+- **Each date is found anew on its own day,** seven calendar days after the last, never 7 × 24 hours on: the first
+  moment that day the clock reads the reminder's time. Asked from between the two readings of a repeated time, the
+  next date is a week on.
+- **A time the clocks skip is the moment they jump** (Athens' Sunday 03:30 on 30 March 2025 is 04:00), never
+  `ZonedDateTime.of`'s shift by the gap's length (04:30). Kotlin takes the transition's instant.
+- **A time skipped at the end of a day is the jump, which reads the next day:** Nuuk's Saturday 23:30 on 29 March 2025
+  is Sunday 00:00, and the next note is six calendar days on: under a Sunday-first week, both in one week.
+- Neither side uses its platform's "next matching date": Foundation's `Calendar.nextDate` with `.nextTime` skipped a
+  whole week at some changes (Lord Howe's half hour, Nuuk, Chatham) and gave the next whole hour in a gap that doesn't
+  start on one (Chatham's 02:45 became 04:00, not 03:45); a repeating trigger drifts across clock changes (ADR-0024 §2).
+- The weekday is mapped to `DayOfWeek` in `Weekday.kt` alone; the first weekday changes no date, and every calendar
+  system gives the Gregorian dates. The four notes ahead are the scheduler's, which comes with Android's 3.1a.
+
+## A saga from a copy
+- **What every copy must be, whatever its format,** is `SagaCopyRules`: at least one child in the family, any number
+  from one; children's ids unique and names non-empty (trimmed as Foundation trims) across the family and the removed;
+  entries' ids unique; at most five photos an entry; no photo on two entries or twice on one. Checked in that order,
+  the first failing check is the error. Never checked: content ids, the hero, a birth day after today, an entry's
+  child or author, the entries' order.
+- **What each format checks for itself isn't here:** entry sizes, a photo's pixels, photo ids as UUIDs, the
+  manifest's counts, checksums, the format's kind and version, how dates are written. iOS's `.dadsaga` is Apple Archive
+  with LZFSE; Android's copy is its own format (ADR-0084 §4), and its 2.3a writes its limits down.
+- Photo ids are ASCII in every case: Swift's sets compare strings by canonical equivalence and Kotlin's by UTF-16
+  units, and each format's reader refuses a photo id that isn't a UUID.
+
+## Links
+- **The inputs are URIs by RFC 3986,** read with `URL(string:encodingInvalidCharacters: false)`. A string that isn't
+  one (a space, a raw `é`) is each platform's parser's, and isn't recorded.
+- Kotlin splits a URL by RFC 3986's Appendix B and decodes each part after splitting, as `URLComponents` does; never
+  `java.net.URI` (RFC 2396, which decodes the query first), `URLDecoder` (a `+` as a space) or `android.net.Uri`.
+- **The path is split at every `/` scalar,** never by grapheme: Swift's `Character` split would keep a `/` followed
+  by a combining mark (`q1/%CC%81`) inside one part.
+- The scheme and host are compared as written: `DADSAGA://` and `//CHILD/` are no links. A user, a port and a fragment
+  are ignored, empty path parts dropped, the first `child` item read.
+- **An id is read as `UUID(uuidString:)` reads one, in exactly 36 characters** (Kotlin's `uuidOrNull`): never
+  `UUID.fromString` alone, which takes `1-1-1-1-1`. `AppLink` checks the length itself, since `UUID(uuidString:)` stops
+  at a NUL.
+- **The URL Kotlin writes is Swift's to the byte:** the sweep of printable ASCII in `urls` shows which characters the
+  path keeps and which become `%XX`, in uppercase hex.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

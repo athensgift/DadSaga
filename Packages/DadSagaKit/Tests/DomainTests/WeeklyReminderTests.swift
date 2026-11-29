@@ -41,6 +41,27 @@ struct WeeklyReminderTests {
         #expect(dates == [17, 24, 31].map { Self.date(10, $0, 10, in: athens) } + [Self.date(11, 7, 10, in: athens)])
     }
 
+    @Test("Given Sunday 02:00 at Lord Howe, when the clocks skip from 02:00 to 02:30, then that week's note is at 02:30")
+    func acrossAHalfHourGap() {
+        let lordHowe = Self.calendar("Australia/Lord_Howe")
+        let reminder = WeeklyReminder(isEnabled: true, weekday: 1, hour: 2, minute: 0, wasOffered: true)
+        let saturday = Date(timeIntervalSince1970: 1_758_931_200) // 2025-09-27T00:00:00Z, Saturday 10:30 there
+        let dates = reminder.nextDates(after: saturday, count: 4, calendar: lordHowe)
+        let local = dates.map { lordHowe.dateComponents([.month, .day, .hour, .minute], from: $0) }
+        #expect(local.map { [$0.month, $0.day, $0.hour, $0.minute] } == [
+            [9, 28, 2, 0], [10, 5, 2, 30], [10, 12, 2, 0], [10, 19, 2, 0]
+        ])
+    }
+
+    @Test("Given Sunday 01:30 in New York, when asked between its two 01:30s, then the next is a week on")
+    func insideARepeatedHour() {
+        let newYork = Self.calendar("America/New_York")
+        let reminder = WeeklyReminder(isEnabled: true, weekday: 1, hour: 1, minute: 30, wasOffered: true)
+        let between = Date(timeIntervalSince1970: 1_762_063_200) // 2025-11-02T06:00:00Z, the second 01:00 there
+        let dates = reminder.nextDates(after: between, count: 1, calendar: newYork)
+        #expect(dates == [Date(timeIntervalSince1970: 1_762_669_800)]) // 2025-11-09T06:30:00Z, Sunday 01:30
+    }
+
     @Test("Given out-of-range values, when creating, then they are clamped to a real day and time")
     func clamps() {
         let reminder = WeeklyReminder(isEnabled: true, weekday: 9, hour: 25, minute: -3, wasOffered: false)

@@ -1,3 +1,4 @@
+import ContractDomainSupport
 import ContractTestSupport
 import Domain
 import Foundation

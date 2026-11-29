@@ -1,6 +1,7 @@
 import ContractCatalogSupport
 import ContractTestSupport
 @testable import Domain
+import ContractDomainSupport
 import Foundation
 
 /// `contract/rules/weekly-quest.json`: `WeeklyQuest`'s rank, pick and `isDone` on the fixture catalog (ADR-0072,

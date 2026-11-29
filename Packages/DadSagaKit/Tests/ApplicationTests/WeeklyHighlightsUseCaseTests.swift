@@ -239,6 +239,7 @@ struct AppLinkTests {
     func roundTrip() {
         let links: [AppLink] = [
             .quest(id: "q-w0-first-aid", childID: child),
+            .quest(id: "\u{301}q", childID: child),
             .moment(eventID: UUID(), childID: child),
             .child(child)
         ]
@@ -257,7 +258,11 @@ struct AppLinkTests {
             "dadsaga://moment/not-a-uuid?child=\(child.uuidString)",
             "dadsaga://child/123",
             "dadsaga://boss/b1?child=\(child.uuidString)",
-            "dadsaga://quest/a/b?child=\(child.uuidString)"
+            "dadsaga://quest/a/b?child=\(child.uuidString)",
+            "dadsaga://child/\(child.uuidString)%00x",
+            "dadsaga://quest/q1?child=\(child.uuidString)%00",
+            "dadsaga://quest/q1/%CC%81?child=\(child.uuidString)",
+            "dadsaga://quest/a/%CC%81b?child=\(child.uuidString)"
         ]
         for string in urls {
             let url = try #require(URL(string: string))

@@ -71,13 +71,23 @@ let package = Package(
             dependencies: ["Data", "Domain", "ContractTestSupport"],
             path: "Tests/ContractCatalogSupport"
         ),
+        // The Domain's values as the rule goldens write them, for every test target that records one. Not a test
+        // target, so any can import it; no product, so the app never builds it.
+        .target(
+            name: "ContractDomainSupport",
+            dependencies: ["Domain", "ContractTestSupport"],
+            path: "Tests/ContractDomainSupport"
+        ),
 
-        .testTarget(name: "DomainTests", dependencies: ["Domain", "ContractTestSupport"]),
+        .testTarget(name: "DomainTests", dependencies: ["Domain", "ContractTestSupport", "ContractDomainSupport"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
-        .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
+        .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain", "ContractTestSupport"]),
         .testTarget(
             name: "DataTests",
-            dependencies: ["Data", "Application", "Domain", "SagaMusic", "ContractTestSupport", "ContractCatalogSupport"],
+            dependencies: [
+                "Data", "Application", "Domain", "SagaMusic", "ContractTestSupport", "ContractCatalogSupport",
+                "ContractDomainSupport"
+            ],
             exclude: ["Fixtures"]
         ),
         .testTarget(
