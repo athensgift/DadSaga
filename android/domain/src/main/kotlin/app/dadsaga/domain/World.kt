@@ -20,6 +20,13 @@ data class World(
 
 /** The ages a world is for (ADR-0053 §2). */
 sealed interface WorldSpan {
+    /** Whether a child of this age has reached the world. */
+    fun isReached(age: ChildAge): Boolean =
+        when (this) {
+            BeforeBirth -> true
+            is Months -> age.months?.let { min <= it } ?: false
+        }
+
     /** The time before the birth. Reached at every age: the current world before the birth, a visited one after it. */
     data object BeforeBirth : WorldSpan
 

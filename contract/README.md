@@ -11,6 +11,11 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `content/invalid/<code>.<variant>/` | Content each validator must refuse: resource files laid over `catalog/`, and `expected.json`, the error | `Tools/ContractCases/make-cases.py` |
 | `content/valid/<name>/` | Content each validator must accept, laid over `catalog/` the same way | `Tools/ContractCases/make-cases.py` |
 | `content/catalog.json` | `catalog/` as the Swift core reads it, with every default filled in | `ContractCatalogTests.recordedCatalog` |
+| `rules/calendar-day.json` | `CalendarDay`: which days exist, the day of an instant, the start of a day, adding and counting days and months | `ContractCalendarDayTests.recordedDays` (DomainTests) |
+| `rules/child-age.json` | `Child.age(on:)` and `Child.day(atMonths:)` | `ContractChildAgeTests.recordedAges` (DomainTests) |
+| `rules/weeks.json` | `WeeklyQuest.week(containing:calendar:)` and `weekNumber(of:calendar:)` under every first weekday, and the same week under other calendar systems | `ContractWeeksTests.recordedWeeks` (DomainTests) |
+| `rules/family-facts.json` | `FamilyFacts(profile:child:)` | `ContractFamilyFactsTests.recordedFacts` (DomainTests) |
+| `rules/unlock-rules.json` | `UnlockRules` on `catalog/`, and on two valid cases laid over it | `ContractUnlockRulesTests.recordedRules` (DataTests, since the fixture loads through Data) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
@@ -42,8 +47,15 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - A set is written as an array, ascending by raw value: Kotlin writes it in that order too.
 - For the reader of a diff: keys are sorted by code point.
 - Values are strings, whole numbers and booleans. A missing value is a missing key, never `null`.
+- A rule golden holds its cases' inputs and the Swift core's answers side by side. Kotlin keeps no case list of its
+  own: it answers each case's inputs through `:domain` and compares the whole file, so a case added on the Swift side
+  is replayed with no Kotlin change.
+- **A day** is `yyyy-MM-dd`; a year below 0 is a minus and four digits (`-0001-12-15`), as `java.time` writes it.
+- **An instant** is ISO 8601 in UTC with whole seconds: `2025-09-07T04:00:00Z`. **A time zone** is its IANA identifier.
+- **A weekday** is a number, 1 = Sunday to 7 = Saturday, as Foundation counts (ADR-0084 §7).
+- **An age** is `ageMonths`; a missing key is before the birth. **A family** is its three facts, as booleans.
 - Fractions aren't in the format yet: Android's 1.4a decides how one is written.
-- Ids of children and entries will be uppercase UUID strings, as Swift writes them, and days `yyyy-MM-dd`.
+- Ids of children and entries are uppercase UUID strings, as Swift writes them.
 
 ## What Kotlin replays, and what is the fixture's own
 | Swift test | Kotlin does the same with |
@@ -51,6 +63,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules` | the `:domain` rule of the same name, answering each case of `rules/<name>.json`; the unlock rules on its own loader's fixture catalog |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
 - **The record's shape** is `Packages/DadSagaKit/Tests/DataTests/CatalogContract.swift`: its keys, which collections
@@ -70,7 +83,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **An invalid case has one defect,** so the error can't depend on the order of the checks. A case of several files
   still has one: the other files only keep it the only one (a second world before birth gets a quest and a boss).
 - **A valid case** is what a stricter port would wrongly refuse: a text of one space, a world whose only quest is
-  retired. Android's 1.3a adds more: an open-ended last world, no world before birth, no titles.
+  retired, an open-ended last world, no world before birth, no titles (a whole file: `titles.json` is `[]`).
 - **Making them:** `python3 Tools/ContractCases/make-cases.py` writes every case from the list it holds. Each edit
   says how many times its text must be in the catalog's file, so a catalog edit that moves it stops the run. A new
   case is then listed in `ContractInvalidContentTests` or `ContractValidContentTests`: a folder that isn't listed, or
@@ -114,6 +127,25 @@ against kotlinx serialization 1.13.0:
 - A raw tab or newline inside a string, or a lone surrogate (`"\ud800"`): Android reads it, Swift refuses it.
 - A UTF-16 file: Swift detects the encoding and reads it, Android refuses it.
 - Bytes that aren't UTF-8: Android reads them as U+FFFD, Swift refuses the file.
+
+## Dates, time zones and weeks
+The rule goldens of `rules/` pin where `java.time` and Foundation could part. What they leave out, and why:
+- **Nothing through a time zone before 1583.** Foundation's Gregorian calendar is Julian before 15 October 1582;
+  `java.time` is proleptic. Making a day, its start, and adding or counting days go through a time zone in Swift, so
+  their cases start at 1583-01-01. Adding and counting months is pure arithmetic on both sides, so those cases take any
+  year, below 0 too, where only floor division gives the right month.
+- **Only past clock changes.** The Mac, the CI image, the JDK and the phone carry different tzdata releases; past rules
+  don't move. Before 1970 only UTC, Asia/Tokyo and America/New_York, whose history every build of tzdata keeps.
+- **The first weekday is an input**, every one from 1 to 7. Which one a locale gives is the platform's data, and a JVM
+  test would check the JDK's (it reads `el` as `el-US`, a Sunday), not the phone's ICU (`el` → Greece, a Monday). The
+  locale's reader and its golden come with Android's calendar provider, checked against `android.icu`.
+- **One calendar system.** The app hands the rules the phone's calendar, which may be Buddhist, Persian, Hebrew and so
+  on. `weeks.json`'s `calendars` records that each gives the Gregorian week, so Android has only that one. If a
+  recording ever finds one that doesn't, the question is the Swift core's, not the port's.
+- **A week around a skipped day.** Samoa and Tokelau skipped 30 December 2011, Kiritimati 31 December 1994. Foundation
+  mishandles the week around such a day: one that ends a day late, over the next week's start, or one that doesn't
+  hold the date asked for. No such skip is ahead, so those weeks aren't recorded: only the weeks that start after it.
+  So no golden pins the floor in `weekNumber`: between two week starts the day count is a multiple of seven but there.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

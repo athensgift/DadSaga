@@ -72,7 +72,7 @@ let package = Package(
             path: "Tests/ContractCatalogSupport"
         ),
 
-        .testTarget(name: "DomainTests", dependencies: ["Domain"]),
+        .testTarget(name: "DomainTests", dependencies: ["Domain", "ContractTestSupport"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Domain"]),
         .testTarget(

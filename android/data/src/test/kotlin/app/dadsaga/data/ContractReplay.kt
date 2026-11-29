@@ -45,9 +45,14 @@ internal object Contract {
  */
 internal object ContractReplay {
     const val CATALOG = "contract/content/catalog.json"
+    const val CALENDAR_DAY = "contract/rules/calendar-day.json"
+    const val CHILD_AGE = "contract/rules/child-age.json"
+    const val WEEKS = "contract/rules/weeks.json"
+    const val FAMILY_FACTS = "contract/rules/family-facts.json"
+    const val UNLOCK_RULES = "contract/rules/unlock-rules.json"
 
     /** The recorded files a Kotlin test replays, outside the cases. `ContractCoverageTests` reads it. */
-    val replayedFiles = setOf(CATALOG)
+    val replayedFiles = setOf(CATALOG, CALENDAR_DAY, CHILD_AGE, WEEKS, FAMILY_FACTS, UNLOCK_RULES)
 
     enum class Outcome { PASSED, FAILED, PENDING, NO_LONGER_PENDING }
 

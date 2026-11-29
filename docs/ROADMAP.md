@@ -185,6 +185,11 @@ the first TestFlight build.
       `:domain`; the readers, mappers, `ContentDataError`, `ContentValidator` and the loader in `:data`, with the
       bundled JSON packaged in place; the `Contract…` suites replaying the recorded catalog and every case, the
       pending list read by the replay, and `ContractCoverageTests`; the Android section of both privacy pages.
+    - ✅ 1.3a, the date rules on Android: `CalendarDay`, `ChildAge`, `Child`, `PlayerProfile`, `FamilyFacts`,
+      `UnlockRules` and `WeeklyQuest`'s weeks in `:domain`; their goldens in `contract/rules/` (days across skipped and
+      doubled midnights, months before year 0, weeks under every first weekday and calendar system, who a card is for,
+      the cards on offer on the fixture catalog), replayed by `:data`'s `Contract…` suites; three more valid content
+      cases.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

@@ -63,6 +63,13 @@ data class DadAppearance(
     }
 
     companion object {
+        /** The look before the dad chooses one: brown hair for the three lighter skin tones, black for the rest. */
+        fun standard(skinTone: SkinTone): DadAppearance =
+            when (skinTone) {
+                SkinTone.LIGHT, SkinTone.MEDIUM_LIGHT, SkinTone.MEDIUM -> DadAppearance(hairColor = HairColor.BROWN)
+                SkinTone.MEDIUM_DARK, SkinTone.DARK -> DadAppearance(hairColor = HairColor.BLACK)
+            }
+
         /** Every option of [part], in the order the Domain knows them. The content must list exactly these. */
         fun optionIDs(part: Part): List<String> =
             when (part) {

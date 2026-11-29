@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** The words the content and the contract use, and their order: both are the Swift core's. */
+/** Android's own: the words the content and the contract use, and their order, both the Swift core's. */
 class RawValueTests {
     @Test
     fun `given the skills, when listing them, then they are the four words in the Swift core's order`() {
@@ -55,5 +55,30 @@ class RawValueTests {
             ),
             DadAppearance(),
         )
+    }
+
+    @Test
+    fun `given genders and skin tones, when listing them, then they are the Swift core's words, in its order`() {
+        assertEquals(listOf("boy", "girl"), Gender.entries.map { it.rawValue })
+        assertEquals(
+            listOf("light", "mediumLight", "medium", "mediumDark", "dark"),
+            SkinTone.entries.map { it.rawValue },
+        )
+    }
+
+    @Test
+    fun `given each skin tone, when finding the standard look, then brown hair for the lighter three, else black`() {
+        assertEquals(
+            listOf("brown", "brown", "brown", "black", "black"),
+            SkinTone.entries.map { DadAppearance.standard(it).hairColor.rawValue },
+        )
+        val dark =
+            PlayerProfile(
+                id = java.util.UUID(0, 1),
+                children = emptyList(),
+                heroClassID = "h",
+                dadSkinTone = SkinTone.DARK,
+            )
+        assertEquals(DadAppearance(hairColor = DadAppearance.HairColor.BLACK), dark.dadAppearance)
     }
 }

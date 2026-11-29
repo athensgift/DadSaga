@@ -1,0 +1,2789 @@
+{
+  "ages" : [
+    {
+      "aheadWorlds" : [
+        "w1-nest",
+        "w2-trail"
+      ],
+      "currentWorld" : "w0-dock",
+      "firsts" : [
+        "f-news",
+        "f-scan"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock"
+      ]
+    },
+    {
+      "ageMonths" : 0,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 1,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 2,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 3,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 4,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 6,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 8,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 9,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 10,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 11,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : true,
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "aheadWorlds" : [
+        "w1-nest",
+        "w2-trail"
+      ],
+      "currentWorld" : "w0-dock",
+      "firsts" : [
+        "f-news",
+        "f-scan"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/open-ended-last-world",
+      "reachedWorlds" : [
+        "w0-dock"
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/open-ended-last-world",
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 11,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/open-ended-last-world",
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/open-ended-last-world",
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "ageMonths" : 40,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/open-ended-last-world",
+      "reachedWorlds" : [
+        "w0-dock",
+        "w1-nest",
+        "w2-trail"
+      ]
+    },
+    {
+      "aheadWorlds" : [
+        "w1-nest",
+        "w2-trail"
+      ],
+      "firsts" : [
+        "f-news",
+        "f-scan"
+      ],
+      "isBeyondContent" : true,
+      "overlay" : "valid/no-world-before-birth",
+      "reachedWorlds" : [
+
+      ]
+    },
+    {
+      "ageMonths" : 0,
+      "aheadWorlds" : [
+        "w2-trail"
+      ],
+      "currentWorld" : "w1-nest",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : false,
+      "overlay" : "valid/no-world-before-birth",
+      "reachedWorlds" : [
+        "w1-nest"
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "aheadWorlds" : [
+
+      ],
+      "currentWorld" : "w2-trail",
+      "firsts" : [
+        "f-news",
+        "f-scan",
+        "f-smile",
+        "f-roll",
+        "f-word"
+      ],
+      "isBeyondContent" : true,
+      "overlay" : "valid/no-world-before-birth",
+      "reachedWorlds" : [
+        "w1-nest",
+        "w2-trail"
+      ]
+    }
+  ],
+  "firstDays" : [
+    {
+      "birthDay" : "2025-08-25",
+      "dates" : [
+        {
+          "canDate" : true,
+          "day" : "2020-01-01"
+        },
+        {
+          "canDate" : true,
+          "day" : "2025-11-25"
+        }
+      ],
+      "firstID" : "f-news",
+      "today" : "2025-11-25"
+    },
+    {
+      "birthDay" : "2025-08-25",
+      "dates" : [
+        {
+          "canDate" : true,
+          "day" : "2025-08-25"
+        },
+        {
+          "canDate" : false,
+          "day" : "2025-08-24"
+        },
+        {
+          "canDate" : true,
+          "current" : "2025-08-15",
+          "day" : "2025-08-15"
+        },
+        {
+          "canDate" : true,
+          "current" : "2025-08-15",
+          "day" : "2025-08-18"
+        },
+        {
+          "canDate" : false,
+          "current" : "2025-08-15",
+          "day" : "2025-08-14"
+        },
+        {
+          "canDate" : true,
+          "current" : "2025-09-01",
+          "day" : "2025-08-25"
+        },
+        {
+          "canDate" : false,
+          "current" : "2025-09-01",
+          "day" : "2025-08-24"
+        }
+      ],
+      "earliestDay" : "2025-08-25",
+      "firstID" : "f-smile",
+      "today" : "2025-11-25"
+    },
+    {
+      "dates" : [
+        {
+          "canDate" : true,
+          "day" : "2025-11-25"
+        },
+        {
+          "canDate" : false,
+          "day" : "2025-11-24"
+        }
+      ],
+      "earliestDay" : "2025-11-25",
+      "firstID" : "f-smile",
+      "today" : "2025-11-25"
+    },
+    {
+      "birthDay" : "2025-11-26",
+      "dates" : [
+        {
+          "canDate" : true,
+          "day" : "2025-11-25"
+        },
+        {
+          "canDate" : false,
+          "day" : "2025-11-24"
+        }
+      ],
+      "earliestDay" : "2025-11-25",
+      "firstID" : "f-smile",
+      "today" : "2025-11-25"
+    },
+    {
+      "birthDay" : "2025-08-25",
+      "dates" : [
+        {
+          "canDate" : true,
+          "day" : "2025-08-25"
+        },
+        {
+          "canDate" : false,
+          "day" : "2025-08-24"
+        }
+      ],
+      "earliestDay" : "2025-08-25",
+      "firstID" : "f-old",
+      "today" : "2025-11-25"
+    }
+  ],
+  "offered" : [
+    {
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list"
+      ]
+    },
+    {
+      "ageMonths" : 0,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-chores"
+      ]
+    },
+    {
+      "ageMonths" : 2,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights",
+        "b-w1-early"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-chores"
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w1-crew"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w1-nap",
+        "q-w1-chores"
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w1-crew",
+        "b-w2-teeth"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w1-nap",
+        "q-w1-chores",
+        "q-w2-spoon",
+        "q-w2-fall"
+      ]
+    },
+    {
+      "ageMonths" : 11,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w1-crew",
+        "b-w2-teeth",
+        "b-w2-move"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w1-nap",
+        "q-w1-chores",
+        "q-w2-spoon",
+        "q-w2-crawl",
+        "q-w2-wait",
+        "q-w2-fall",
+        "q-w2-book"
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w0-plan",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w1-crew",
+        "b-w2-teeth",
+        "b-w2-move"
+      ],
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-song",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w1-nap",
+        "q-w1-chores",
+        "q-w2-spoon",
+        "q-w2-crawl",
+        "q-w2-wait",
+        "q-w2-fall",
+        "q-w2-book"
+      ]
+    },
+    {
+      "bosses" : [
+        "b-w0-wait"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list"
+      ]
+    },
+    {
+      "ageMonths" : 0,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock"
+      ]
+    },
+    {
+      "ageMonths" : 2,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights",
+        "b-w1-early"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock"
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights",
+        "b-w1-early"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk"
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w2-teeth"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w2-spoon"
+      ]
+    },
+    {
+      "ageMonths" : 11,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w2-teeth",
+        "b-w2-move"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w2-spoon",
+        "q-w2-crawl",
+        "q-w2-wait",
+        "q-w2-book"
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "bosses" : [
+        "b-w0-wait",
+        "b-w1-nights",
+        "b-w1-early",
+        "b-w2-teeth",
+        "b-w2-move"
+      ],
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "quests" : [
+        "q-w1-hum",
+        "q-w0-pack-a",
+        "q-w0-pack-b",
+        "q-w0-list",
+        "q-w1-rock",
+        "q-w1-walk",
+        "q-w2-spoon",
+        "q-w2-crawl",
+        "q-w2-wait",
+        "q-w2-book"
+      ]
+    }
+  ],
+  "views" : [
+    {
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 0,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights"
+          ],
+          "quests" : [
+            "q-w1-rock",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 1,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 2,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 3,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 4,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 6,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-fall",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 8,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-fall",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 9,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 10,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 11,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 12,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-chores",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-fall",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : true,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait",
+            "b-w0-plan"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-song",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w0-song",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-fall",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : true,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early",
+            "b-w1-crew"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w1-nap",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w0-list",
+            "q-w1-hum",
+            "q-w1-nap"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-fall",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : true
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-fall",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 5,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w2-move",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w2-crawl",
+            "q-w2-wait",
+            "q-w2-book",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    },
+    {
+      "ageMonths" : 7,
+      "family" : {
+        "hasOlderSibling" : false,
+        "hasPartner" : false,
+        "hasYoungerSibling" : false
+      },
+      "worlds" : [
+        {
+          "bosses" : [
+            "b-w0-wait"
+          ],
+          "quests" : [
+            "q-w0-pack-a",
+            "q-w0-pack-b",
+            "q-w0-list"
+          ],
+          "worldID" : "w0-dock"
+        },
+        {
+          "bosses" : [
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w1-hum",
+            "q-w1-rock",
+            "q-w1-walk",
+            "q-w0-list"
+          ],
+          "worldID" : "w1-nest"
+        },
+        {
+          "bosses" : [
+            "b-w2-teeth",
+            "b-w1-nights",
+            "b-w1-early"
+          ],
+          "quests" : [
+            "q-w2-spoon",
+            "q-w0-list",
+            "q-w1-hum"
+          ],
+          "worldID" : "w2-trail"
+        }
+      ]
+    }
+  ]
+}

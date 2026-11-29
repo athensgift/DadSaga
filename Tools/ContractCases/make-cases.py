@@ -193,6 +193,18 @@ valid('world-with-only-a-retired-quest',
               ('"formerIDs": ["q-w1-older", "q-w1-oldest"], "worldID": "w1-nest"',
                '"formerIDs": ["q-w1-older", "q-w1-oldest"], "worldID": "w2-trail"', 1),
               ('"minAgeMonths": 2, "retired": true', '"minAgeMonths": 6, "retired": true', 1)])
+# The last world may be open-ended: no last month.
+valid('open-ended-last-world', worlds=[('"minAgeMonths": 6, "maxAgeMonths": 11,', '"minAgeMonths": 6,', 1)])
+# No world before birth: the content may start at birth. Its cards move to the first world, at 0 months.
+valid('no-world-before-birth',
+      worlds=[('''  { "id": "w0-dock", "formerIDs": ["w0-pier"], "order": 0, "beforeBirth": true,
+    "title": { "el": "Η Αποβάθρα", "en": "The Dock" },
+    "tagline": { "el": "Περιμένεις το πλοίο.", "en": "You wait for the ship." } },
+''', '', 1)],
+      quests=[('"worldID": "w0-dock"', '"worldID": "w1-nest"', 4)],
+      bosses=[('"worldID": "w0-dock"', '"worldID": "w1-nest"', 2)])
+# No titles at all: then no gear needs one. A string is the whole file.
+valid('no-titles', titles='[]\n')
 
 for kind in ('invalid', 'valid'):
     shutil.rmtree(os.path.join(root, 'content', kind), ignore_errors=True)
@@ -202,9 +214,13 @@ for kind, name, expected, files in cases:
     for resource, edits in files.items():
         with open(os.path.join(root, 'catalog', resource + '.json'), encoding='utf-8') as file:
             text = file.read()
-        for old, new, count in edits:
-            assert text.count(old) == count, (name, old, text.count(old))
-            text = text.replace(old, new)
+        # A string is the whole file; a list is edits to the catalog's.
+        if isinstance(edits, str):
+            text = edits
+        else:
+            for old, new, count in edits:
+                assert text.count(old) == count, (name, old, text.count(old))
+                text = text.replace(old, new)
         with open(os.path.join(folder, resource + '.json'), 'w', encoding='utf-8', newline='\n') as file:
             file.write(text)
     if expected is not None:
