@@ -100,3 +100,10 @@ fun ContentCatalog.canonical(kind: ProgressEvent.Kind): ProgressEvent.Kind? =
         is ProgressEvent.Kind.Boss -> boss(kind.id)?.let { ProgressEvent.Kind.Boss(it.id) }
         is ProgressEvent.Kind.First -> first(kind.id)?.let { ProgressEvent.Kind.First(it.id) }
     }
+
+/**
+ * The dad's hero. A stored id the content no longer knows shows as the first hero: no error and nothing to choose
+ * again (ADR-0006). The stored id changes only when the dad picks another hero. An extension, as [canonical] is.
+ */
+fun ContentCatalog.hero(profile: PlayerProfile): HeroClass? =
+    heroClass(profile.heroClassID) ?: heroClasses.firstOrNull()

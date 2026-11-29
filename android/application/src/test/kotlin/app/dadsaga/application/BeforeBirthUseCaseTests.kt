@@ -5,7 +5,10 @@ import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildAge
+import app.dadsaga.domain.ChildEdit
+import app.dadsaga.domain.ChildField
 import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.Quest
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.World
@@ -21,7 +24,7 @@ import java.time.ZoneOffset
 
 /**
  * The Swift core's `BeforeBirthUseCaseTests`, home's three: a child not born yet, a dad without a partner and the
- * bosses for when life changes (ADR-0053). The weekly quest's comes with 3.1a, the family update's with 2.1d.
+ * bosses for when life changes (ADR-0053). And the family update; the weekly quest's comes with 3.1a.
  */
 class BeforeBirthUseCaseTests {
     private val text = Stub.text
@@ -135,5 +138,24 @@ class BeforeBirthUseCaseTests {
 
             assertEquals(listOf("b-w1-fever"), overview.bosses.map { it.id })
             assertEquals(listOf("b-w1-move"), overview.situationalBosses.map { it.id })
+        }
+
+    @Test
+    fun `Given a child on the way, when saving a birth day and no partner, then the child is born, the answer kept`() =
+        runTest {
+            val coming = Child(name = "Μπέμπης", birthDay = null)
+            profiles.seed(profile(listOf(coming)).copy(heroClassID = "h"))
+            val born = coming.copy(birthDay = CalendarDay.of(today, ZoneOffset.UTC))
+
+            DefaultUpdateFamilyUseCase(profiles) { ZoneOffset.UTC }
+                .execute(
+                    FamilyEdit(changed = listOf(ChildEdit(born, setOf(ChildField.BIRTH_DAY))), hasPartner = false),
+                    today,
+                )
+
+            val profile = checkNotNull(profiles.fetchProfile())
+            assertEquals(listOf(coming.id), profile.children.map { it.id })
+            assertEquals(CalendarDay.of(today, ZoneOffset.UTC), profile.children.first().birthDay)
+            assertFalse(profile.hasPartner)
         }
 }
