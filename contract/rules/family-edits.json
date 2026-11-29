@@ -1334,6 +1334,82 @@
 
       ],
       "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : true,
+      "name" : "nameAsNFD",
+      "shown" : [
+        {
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "gender" : "boy",
+              "id" : "5E000000-0000-4000-8000-0000000000C5",
+              "name" : "Ίρις",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "gender"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "gender" : "boy",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "nameAsNFDAndGender",
+      "shown" : [
+        {
+          "gender" : "girl",
+          "id" : "5E000000-0000-4000-8000-0000000000C5",
+          "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
     }
   ]
 }

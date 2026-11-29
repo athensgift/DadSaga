@@ -29,7 +29,7 @@ struct ContractProfileRulesTests {
         #expect(rules.sizes.contains { $0.error == nil } && rules.heroEdits.contains { $0.error == nil })
     }
 
-    @Test("Given the names Kotlin's trim and Foundation trim apart, when validating, then Foundation's answer is recorded")
+    @Test("Given names where Kotlin's trim and Foundation part, when validating, then Foundation's answer is recorded")
     func namesFoundationTrims() throws {
         let profiles = try ProfileRulesContract.recorded().profiles
         func names(_ name: String) throws -> [String] {
@@ -45,19 +45,25 @@ struct ContractProfileRulesTests {
         #expect(try names("zeroWidthSpaceTrimmed") == ["Ίρις", "Ίρις"])
         #expect(try names("otherFormatCharactersKept")
             == ["Ίρις\u{FEFF}", "\u{180E}Ίρις", "\u{2060}Ίρις", "Ίρις\u{200C}"])
-        let blank = try #require(profiles.first { $0.name == "onlyNextLine" })
-        #expect(blank.error?.code == "emptyChildName")
+        #expect(try names("combiningMarkAfterASpace") == ["Ίρις \u{301}"])
+        #expect(try names("everyListedCharacterAround") == ["Ίρις", "Ίρις"])
+        for name in ["onlyNextLine", "onlyAZeroWidthSpace"] {
+            #expect(profiles.first { $0.name == name }?.error?.code == "emptyChildName", "\(name)")
+        }
     }
 
     /// The list contract/README.md states and Android's `ProfileRules` trims by: if Foundation's set ever changes,
     /// this fails before a golden drifts.
-    @Test("Given every Unicode scalar, when Foundation trims a name, then exactly the README's list is dropped")
+    @Test("Given every Unicode scalar, when the rules trim a name, then exactly the README's list is dropped")
     func foundationsWhitespaceList() {
+        // Through the rule itself, so the list is the one `ProfileRules` trims by, not only Foundation's.
+        let today = ProfileRulesContract.today
         let trimmed = (0...0x10FFFF).compactMap(Unicode.Scalar.init).filter { scalar in
             var name = String.UnicodeScalarView()
             name.append("a")
             name.append(scalar)
-            return String(name).trimmingCharacters(in: .whitespacesAndNewlines) == "a"
+            let edit = FamilyEdit(added: [Child(name: String(name), birthDay: nil)])
+            return (try? ProfileRules.validated(edit, for: [], on: today))?.added.first?.name == "a"
         }
         let expected = Array(0x09...0x0D) + [0x20, 0x85, 0xA0, 0x1680] + Array(0x2000...0x200B)
             + [0x2028, 0x2029, 0x202F, 0x205F, 0x3000]

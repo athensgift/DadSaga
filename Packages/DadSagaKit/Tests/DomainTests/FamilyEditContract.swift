@@ -72,8 +72,8 @@ struct EditCase: Codable, Equatable {
     }
 }
 
-/// The children the two goldens are made of: fixed ids whose first digit is a letter or a digit by turns, so an
-/// order by Java's `UUID.compareTo` would differ from the string's.
+/// The children the two goldens are made of: fixed ids whose top bit is set and clear by turns (`F1`, `0A`, `8B`…), so
+/// an order by Java's `UUID.compareTo`, which compares signed halves, would differ from the string's.
 enum ContractChildren {
     private static let prefixes = ["F1", "0A", "8B", "3C", "D4", "5E", "A6", "17", "C8", "29"]
 
@@ -141,7 +141,7 @@ struct FamilyEditContract: Codable, Equatable {
     // swiftlint:disable large_tuple
     /// Every case of `FamilyEditTests`; reordered only (no change: "My family" never reorders); every field of one
     /// child; a child removed and a new one of the same name added; a duplicated id in `shown`, the first kept, in
-    /// both orders; one new child listed twice.
+    /// both orders; one new child listed twice; a name as NFC shown and as NFD saved.
     private static func differenceCases() throws -> [(String, [Child], Bool, [Child], Bool)] {
         let lena = try ContractChildren.kid(1, "Λένα", born: "2025-03-01", gender: .girl, skinTone: .light)
         let nikos = try ContractChildren.kid(2, "Νίκος", born: nil, gender: .boy, skinTone: .mediumLight)
@@ -154,6 +154,11 @@ struct FamilyEditContract: Codable, Equatable {
         toned.gender = .girl
         toned.skinTone = .dark
         let everything = Child(id: lena.id, name: "Ελένη", birthDay: .day(2025, 4, 2), gender: .boy, skinTone: .dark)
+        let irisNFC = try ContractChildren.kid(5, "\u{38A}ρις", born: nil)
+        var irisNFD = irisNFC
+        irisNFD.name = "\u{399}\u{301}ρις"
+        var regenderedNFD = irisNFD
+        regenderedNFD.gender = .boy
         let lenaAgain = try ContractChildren.kid(4, "Λένα", born: "2025-03-01", gender: .girl, skinTone: .light)
         return [
             ("nothingChanged", [lena, nikos], true, [lena, nikos], true),
@@ -170,7 +175,10 @@ struct FamilyEditContract: Codable, Equatable {
             ("duplicateInShownSameAsSecond", [lena, renamed(lena, "Ελένη")], true, [renamed(lena, "Ελένη")], true),
             ("newChildTwice", [lena], true, [lena, iris, iris], true),
             ("everyoneRemoved", [lena, nikos], true, [], true),
-            ("fromEmpty", [], true, [iris], true)
+            ("fromEmpty", [], true, [iris], true),
+            // Swift's `!=` compares by canonical equivalence: a name as NFC and as NFD is one name, no change.
+            ("nameAsNFD", [irisNFC], true, [irisNFD], true),
+            ("nameAsNFDAndGender", [irisNFC], true, [regenderedNFD], true)
         ]
     }
 

@@ -1,5 +1,6 @@
 package app.dadsaga.domain
 
+import java.text.Normalizer
 import java.util.UUID
 
 /** A child's field a family edit can change (ADR-0065 §4). Not the order: "My family" never reorders. */
@@ -78,13 +79,24 @@ data class FamilyEdit(
             )
         }
 
+        /**
+         * Swift's `==` on `String`: canonical equivalence, so a name as NFC and as NFD is one name and not a change
+         * (contract/README.md, "Names"). Kotlin's `==` compares UTF-16 units.
+         */
+        private fun sameText(
+            lhs: String,
+            rhs: String,
+        ): Boolean =
+            lhs == rhs ||
+                Normalizer.normalize(lhs, Normalizer.Form.NFD) == Normalizer.normalize(rhs, Normalizer.Form.NFD)
+
         private fun changedFields(
             before: Child,
             child: Child,
         ): ChildEdit? {
             val fields =
                 buildSet {
-                    if (child.name != before.name) add(ChildField.NAME)
+                    if (!sameText(child.name, before.name)) add(ChildField.NAME)
                     if (child.birthDay != before.birthDay) add(ChildField.BIRTH_DAY)
                     if (child.gender != before.gender) add(ChildField.GENDER)
                     if (child.skinTone != before.skinTone) add(ChildField.SKIN_TONE)

@@ -192,10 +192,17 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   U+3000. The zero width space U+200B is in it; U+180E, U+FEFF and the other format characters aren't.
   `ContractProfileRulesTests` sweeps every scalar and fails if Foundation's list ever changes.
 - Kotlin trims with a predicate of its own over that list, never `trim()` (which also drops U+001C–U+001F and keeps
-  U+0085 and U+200B), Java's `strip()` (which keeps U+00A0, U+2007 and U+202F) or Java's `String.trim()` (which drops
+  U+0085 and U+200B), Java's `strip()` (which keeps U+00A0, U+2007, U+202F, U+0085 and U+200B, and drops U+001C–U+001F) or Java's `String.trim()` (which drops
   everything up to U+0020 and nothing past it). Every character in the list is in the BMP, so a `Char` is enough.
 - So a name of only U+001F is a name on both sides, and a combining mark after a trailing space keeps the space: the
   trim goes by scalar, not by grapheme. `profile-rules.json` records each.
+- **A name compared** is compared as Swift compares strings, by canonical equivalence: a name shown as NFC and saved
+  as NFD is not a change. Kotlin compares the NFD forms; its `==` alone compares UTF-16 units. A name stored is never
+  normalised, on either side.
+- **Every child of an edit is checked before the edit is applied,** so a blank rename of a child no longer there, or a
+  blank name on an added id already there, is still refused.
+- **A hero is checked by its current id;** a former id is refused (`ContentCatalog`'s lookups honour former ids, the
+  rule doesn't).
 - **Which error wins** is the Swift core's order: each added child, then each changed one, a name before its day; then
   no children; then the limit; then the hero. The limit refuses only a write that adds a child (ADR-0065 §4).
 - **First and last.** Of a duplicated id in what "My family" showed, the first is compared; of two changes to one

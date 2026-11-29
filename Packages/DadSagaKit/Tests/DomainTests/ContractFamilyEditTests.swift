@@ -22,6 +22,13 @@ struct ContractFamilyEditTests {
         #expect(other.edit.changed.map(\.fields) == [["name"]])
     }
 
+    @Test("Given a name shown as NFC and saved as NFD, when finding the edit, then the name is not a change")
+    func canonicallyEquivalentNames() throws {
+        let differences = try FamilyEditContract.recorded().differences
+        #expect(differences.first { $0.name == "nameAsNFD" }?.isEmpty == true)
+        #expect(differences.first { $0.name == "nameAsNFDAndGender" }?.edit.changed.map(\.fields) == [["gender"]])
+    }
+
     @Test("Given the differences, when reading them, then every field, an empty edit and a partner answer are there")
     func differencesCoverEachPart() throws {
         let edits = try FamilyEditContract.recorded().differences.map(\.edit)

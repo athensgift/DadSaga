@@ -138,10 +138,30 @@ struct ProfileRulesContract: Codable, Equatable {
         return (error as? ProfileValidationError).map(ErrorCase.init) ?? ErrorCase(code: "notAProfileError", id: "\(error)")
     }
 
-    // MARK: Profiles
+}
+
+// MARK: The cases
+
+extension ProfileRulesContract {
 
     private static func kid(_ number: Int, _ name: String = "Λένα", born: String? = "2025-03-01") throws -> Child {
         try ContractChildren.kid(number, name, born: born)
+    }
+
+    /// Foundation's list (contract/README.md, "Names"), in two halves.
+    private static let listedFirst = "\u{9}\u{A}\u{B}\u{C}\u{D}\u{20}\u{85}\u{A0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}"
+    private static let listedSecond = "\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}"
+        + "\u{200B}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}"
+
+    /// A child for each of `characters`, with it before and after the name.
+    private static func neighbours(_ characters: String...) throws -> [Child] {
+        try characters.enumerated().map { index, character in try kid(index + 1, character + "Ίρις" + character) }
+    }
+
+    private static func renamedBlank(_ child: Child) -> Child {
+        var child = child
+        child.name = "\t"
+        return child
     }
 
     private static func children(_ count: Int, from first: Int = 1) throws -> [Child] {
@@ -168,9 +188,15 @@ struct ProfileRulesContract: Codable, Equatable {
              "h-bold"),
             ("onlyAZeroWidthSpace", [try kid(1, "\u{200B}")], "h-bold"),
             ("combiningMarkAfterASpace", [try kid(1, "Ίρις \u{301}")], "h-bold"),
-            ("everyWhitespaceAround",
-             [try kid(1, "\u{9}\u{A}\u{B}\u{C}\u{D}\u{20}\u{85}\u{1680}\u{2000}\u{200A}\u{205F}Ίρις \u{2028}\u{2029}")],
+            // Every character of the list, before and after a name; and every neighbour of one, which is kept.
+            ("everyListedCharacterAround",
+             [try kid(1, listedFirst + "Ίρις" + listedSecond), try kid(2, listedSecond + "Ίρις" + listedFirst)],
              "h-bold"),
+            ("neighboursKept1", try neighbours("\u{8}", "\u{E}", "\u{84}", "\u{86}"), "h-bold"),
+            ("neighboursKept2", try neighbours("\u{9F}", "\u{A1}", "\u{167F}", "\u{1681}"), "h-bold"),
+            ("neighboursKept3", try neighbours("\u{1FFF}", "\u{200C}", "\u{200D}", "\u{2027}"), "h-bold"),
+            ("neighboursKept4", try neighbours("\u{202A}", "\u{202E}", "\u{2030}", "\u{205E}"), "h-bold"),
+            ("neighboursKept5", try neighbours("\u{2060}", "\u{2FFF}", "\u{3001}"), "h-bold"),
             ("onlyAControlCharacter", [try kid(1, "\u{1F}")], "h-bold"),
             ("onlySpaces", [try kid(1, "   ")], "h-bold"),
             ("onlyNextLine", [try kid(1, "\u{85}")], "h-bold"),
@@ -256,7 +282,13 @@ struct ProfileRulesContract: Codable, Equatable {
                         changed: [ChildEdit(child: blank, fields: [.name])])),
             ("changedFutureAfterAddedBlank", one,
              FamilyEdit(added: [try kid(9, " ")], changed: [ChildEdit(child: future, fields: [.birthDay])])),
-            ("blankAddedPastFour", four, FamilyEdit(added: [try kid(9, " ")]))
+            ("blankAddedPastFour", four, FamilyEdit(added: [try kid(9, " ")])),
+            // Checked before they are applied, so an edit that won't land is still refused.
+            ("blankRenameOfAChildGone", one,
+             FamilyEdit(changed: [ChildEdit(child: try kid(7, " "), fields: [.name])])),
+            ("futureDayOfAChildGone", one,
+             FamilyEdit(changed: [ChildEdit(child: try kid(7, born: "2026-12-01"), fields: [.birthDay])])),
+            ("blankNameOnAnAddedIDAlreadyThere", four, FamilyEdit(added: [renamedBlank(four[1])]))
         ]
     }
     // swiftlint:enable large_tuple function_body_length

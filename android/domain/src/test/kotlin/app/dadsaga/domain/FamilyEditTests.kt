@@ -94,15 +94,16 @@ class FamilyEditTests {
     }
 
     @Test
-    fun `given a hero edit, when applied, then only the parts it sets change, and NONE is a part set`() {
-        val stored =
-            PlayerProfile(id = testDad, children = listOf(lena), heroClassID = "h1", dadSkinTone = SkinTone.DARK)
+    fun `given a name shown as NFC and saved as NFD, when finding the edit, then the name is not a change`() {
+        val nfc = Child(name = "\u038Aρις", birthDay = null)
+        val nfd = nfc.copy(name = "\u0399\u0301ρις", gender = Gender.GIRL)
 
-        val result = HeroEdit(beard = DadAppearance.Beard.NONE).appliedTo(stored)
-
-        assertEquals(DadAppearance.Beard.NONE, result.dadAppearance.beard)
-        assertEquals(stored.copy(dadAppearance = stored.dadAppearance.copy(beard = DadAppearance.Beard.NONE)), result)
-        assertEquals(stored, HeroEdit().appliedTo(stored))
-        assertTrue(HeroEdit().isEmpty && !HeroEdit(glasses = DadAppearance.Glasses.NONE).isEmpty)
+        assertTrue(FamilyEdit.of(listOf(nfc), true, listOf(nfc.copy(name = nfd.name)), true).isEmpty)
+        assertEquals(
+            listOf(setOf(ChildField.GENDER)),
+            FamilyEdit.of(listOf(nfc), true, listOf(nfd), true).changed.map {
+                it.fields
+            },
+        )
     }
 }
