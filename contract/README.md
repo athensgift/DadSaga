@@ -108,7 +108,8 @@ or `null`).
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
   replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before
-  its Kotlin replay exists: the pull request lists each such file there, and the list blocks only Android's releases.
+  its Kotlin replay exists (no replay counts as a failing one; such an entry never passes, so it leaves the list when
+  its replay lands): the pull request lists each such file there, and the list blocks only Android's releases.
   Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
   a Kotlin test nor listed, so a pull request on the Swift side that records a new golden without its Kotlin replay
   lists it.
