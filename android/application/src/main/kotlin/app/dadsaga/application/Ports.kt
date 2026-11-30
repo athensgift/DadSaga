@@ -113,7 +113,7 @@ interface PhotoStore {
     /**
      * A JPEG copy whose longest side is at most [maxPixelSize], decoded straight from the file so the full photo never
      * sits in memory: the stored file itself when it is no larger (ADR-0042 §1). `null` if there is no photo with that
-     * id or it can't be read. Never throws (ADR-0087 §1).
+     * id, it can't be read, or [maxPixelSize] is below 1. Never throws (ADR-0087 §1).
      */
     suspend fun thumbnail(
         id: String,

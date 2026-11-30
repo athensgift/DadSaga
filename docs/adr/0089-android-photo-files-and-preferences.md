@@ -82,7 +82,7 @@ decide. Those stay as they are; iOS doesn't change.
 ### 3. Written whole
 - The JPEG is written to `<id>.jpg.part` in the folder and forced to disk. It is then renamed to `<id>.jpg` with
   `ATOMIC_MOVE`, and the folder is forced too, so a power cut just after a save can't keep the entry's committed row
-  and lose its photo. A folder that can't be forced fails nothing: the photo is already whole in place. A write that
+  and lose its photo (the very first save makes the folder, whose own entry in `filesDir` isn't forced). A folder that can't be forced fails nothing: the photo is already whole in place. A write that
   fails deletes its `.part`.
 - **The sweep never sees a half-written photo:** it lists only `<UUID>.jpg`. A `.part` left by a process killed
   mid-write is kept, as ADR-0048 §6 keeps any other file. The next start over removes it with the folder.
@@ -130,7 +130,7 @@ decide. Those stay as they are; iOS doesn't change.
   - a stored photo's header and its thumbnail;
   - the folder sits in the app's `filesDir`.
 - **Run by hand** on the emulator, `./gradlew :data:connectedDebugAndroidTest`, before a pull request that changes the
-  codec or the libraries it reads. CI has no emulator. `check` compiles them, so they never rot.
+  codec, `PixelSize` or the store's save path. CI has no emulator. `check` compiles them, so they never rot.
 - **No Robolectric** (Rejected).
 
 ### 7. Preferences in Preferences DataStore

@@ -18,7 +18,7 @@ paths:
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
   module's own `check` doesn't). Run the whole `check` once before the PR.
 - The photo codec's instrumented tests (ADR-0089 §6): `check` only compiles them. A pull request that changes
-  `AndroidPhotoCodec` or a library it reads also runs `./gradlew :data:connectedDebugAndroidTest -q` with `spike36`
+  `AndroidPhotoCodec`, `PixelSize` or `FilePhotoStore`'s save path also runs `./gradlew :data:connectedDebugAndroidTest -q` with `spike36`
   booted (below), and its description gives the result.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
   on a failure, `names.json` with a name suggested for every key that has none is in
