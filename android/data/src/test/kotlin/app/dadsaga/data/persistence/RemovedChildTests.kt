@@ -1,0 +1,256 @@
+package app.dadsaga.data.persistence
+
+import app.dadsaga.application.DefaultBringBackChildUseCase
+import app.dadsaga.application.DefaultDeleteChildForGoodUseCase
+import app.dadsaga.application.DefaultGetHomeOverviewUseCase
+import app.dadsaga.application.DefaultGetTimelineUseCase
+import app.dadsaga.application.DefaultUpdateFamilyUseCase
+import app.dadsaga.application.HomeOverview
+import app.dadsaga.application.ProfileEditError
+import app.dadsaga.application.ProfileEditException
+import app.dadsaga.application.SpyPhotoStore
+import app.dadsaga.application.StubContentRepository
+import app.dadsaga.application.bytes
+import app.dadsaga.application.day
+import app.dadsaga.data.BundledContentLoader
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildEdit
+import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.Gender
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.ProfileValidationError
+import app.dadsaga.domain.ProfileValidationException
+import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Skill
+import app.dadsaga.domain.SkinTone
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+
+/**
+ * The Swift core's `RemovedChildTests` that need no copy (ADR-0065 §4): the use cases over the store, the bundled
+ * content and a photo store in memory. Removing and bringing back change no one's standing; deleting for good takes the
+ * child's entries and keeps the title. The copy's four tests come with the copy (2.3b).
+ */
+class RemovedChildTests {
+    @TempDir
+    lateinit var directory: File
+
+    private val store: LocalStore by lazy { LocalStore.at(storeFile(directory)) }
+    private val photos = SpyPhotoStore()
+    private val content = StubContentRepository(BundledContentLoader.load())
+
+    /** Swift's `Date(timeIntervalSinceReferenceDate: 815_000_000)`. */
+    private val madeAt = Instant.ofEpochSecond(978_307_200L + 815_000_000L)
+    private val utc = { ZoneOffset.UTC }
+
+    private val dadID = UUID.randomUUID()
+    private val partnerID = UUID.randomUUID()
+    private val lena =
+        Child(name = "Λένα 🌟", birthDay = day(2023, 11, 14), gender = Gender.GIRL, skinTone = SkinTone.MEDIUM)
+    private val unborn = Child(name = "Μπέμπης", birthDay = null, gender = Gender.BOY, skinTone = SkinTone.DARK)
+    private val removed = Child(name = "Ίρις", birthDay = day(2022, 3, 1))
+
+    private fun dads(
+        kind: ProgressEvent.Kind,
+        childID: UUID,
+        date: Instant,
+        photoIDs: List<String> = emptyList(),
+    ) = ProgressEvent(authorID = dadID, kind = kind, childID = childID, date = date, photoIDs = photoIDs)
+
+    private suspend fun home(childID: UUID?): HomeOverview? =
+        DefaultGetHomeOverviewUseCase(content, store.profiles, store.progress, store.outfit, store.standing, utc)
+            .execute(childID, null, madeAt)
+
+    private suspend fun timeline() = DefaultGetTimelineUseCase(content, store.wholeSaga).execute()
+
+    private val updateFamily get() = DefaultUpdateFamilyUseCase(store.profiles, utc)
+
+    private val deleteForGood
+        get() = DefaultDeleteChildForGoodUseCase(content, store.profiles, store.progress, store.standing, photos)
+
+    private data class Standing(
+        val totalXP: Int,
+        val cardsDone: Int,
+        val titleID: String?,
+        val skillXP: Map<Skill, Int>,
+    )
+
+    private suspend fun standing(): Standing {
+        val home = checkNotNull(home(null))
+        return Standing(
+            totalXP = home.progress.totalXP,
+            cardsDone = home.progress.cardsDone,
+            titleID = home.standing.title?.id,
+            skillXP = Skill.entries.associateWith { home.progress.skillXP[it] ?: 0 },
+        )
+    }
+
+    private suspend fun remove(child: Child) = updateFamily.execute(FamilyEdit(removedIDs = setOf(child.id)), madeAt)
+
+    /**
+     * The dad, Λένα and the one not born yet; the dad's two quests with Λένα bring "t-apprentice-dad" (2 cards, 65 XP),
+     * one with a photo. Returns that photo's id.
+     */
+    private suspend fun family(): String {
+        store.profiles.create(PlayerProfile(id = dadID, children = listOf(lena, unborn), heroClassID = "h-chef"))
+        val photo = photos.save(bytes(1, 2, 3))
+        store.progress.add(
+            dads(ProgressEvent.Kind.Quest("q-w0-appointment"), lena.id, madeAt.minusSeconds(3_000), listOf(photo)),
+        )
+        store.progress.add(dads(ProgressEvent.Kind.Quest("q-w0-birth-partner"), lena.id, madeAt.minusSeconds(2_000)))
+        return photo
+    }
+
+    @Test
+    fun `given four children and a removed one, when the family is renamed and saved, then the removed row stays`() =
+        runTest {
+            store.profiles.create(
+                PlayerProfile(
+                    id = dadID,
+                    children = listOf(lena, unborn),
+                    heroClassID = "h-chef",
+                    removedChildren = listOf(removed),
+                ),
+            )
+            store.progress.add(
+                ProgressEvent(
+                    authorID = partnerID,
+                    kind = ProgressEvent.Kind.First("f-smile"),
+                    childID = removed.id,
+                    date = madeAt.minusSeconds(4_000),
+                ),
+            )
+            val family =
+                mutableListOf(
+                    lena,
+                    unborn,
+                    Child(name = "Γιάννης", birthDay = null),
+                    Child(name = "Μαρία", birthDay = null),
+                )
+            updateFamily.execute(FamilyEdit(added = family.takeLast(2)), madeAt)
+            family[0] = family[0].copy(name = "Λενιώ")
+
+            updateFamily.execute(FamilyEdit(changed = listOf(ChildEdit(family[0], setOf(ChildField.NAME)))), madeAt)
+
+            val saga = checkNotNull(store.wholeSaga.readAll())
+            assertEquals(family.map { it.name }, saga.profile.children.map { it.name })
+            assertEquals(listOf(removed), saga.profile.removedChildren)
+            assertTrue(saga.events.any { it.childID == removed.id })
+        }
+
+    @Test
+    fun `given a child with entries, when removed and brought back, then no standing changes, they return in place`() =
+        runTest {
+            family()
+            val before = standing()
+
+            remove(lena)
+            val removedStanding = standing()
+            val profile = checkNotNull(store.profiles.fetchProfile())
+            val timeline = timeline()
+            val homeChild = home(lena.id)?.child?.id
+            DefaultBringBackChildUseCase(store.profiles).execute(lena.id)
+            val back = checkNotNull(store.profiles.fetchProfile())
+
+            assertEquals("t-apprentice-dad", before.titleID)
+            assertEquals(before, removedStanding)
+            assertEquals(listOf(unborn.id), profile.children.map { it.id })
+            assertEquals(listOf(lena.id), profile.removedChildren.map { it.id })
+            assertEquals(unborn.id, homeChild)
+            assertTrue(timeline.isEmpty())
+            assertEquals(before, standing())
+            assertEquals(listOf(lena.id, unborn.id), back.children.map { it.id })
+            assertTrue(back.removedChildren.isEmpty())
+            assertEquals(2, timeline().size)
+        }
+
+    @Test
+    fun `given four in the family and a removed child, when bringing them back, then refused and nothing written`() =
+        runTest {
+            family()
+            remove(lena)
+            val others = listOf("Γιάννης", "Μαρία", "Άρης").map { Child(name = it, birthDay = null) }
+            updateFamily.execute(FamilyEdit(added = others), madeAt)
+
+            val thrown =
+                assertThrows<ProfileValidationException> {
+                    DefaultBringBackChildUseCase(
+                        store.profiles,
+                    ).execute(lena.id)
+                }
+
+            assertEquals(ProfileValidationError.TooManyChildren, thrown.error)
+            val profile = checkNotNull(store.profiles.fetchProfile())
+            assertEquals(4, profile.children.size)
+            assertEquals(listOf(lena.id), profile.removedChildren.map { it.id })
+        }
+
+    @Test
+    fun `given a title from a removed child's entries, when deleted for good, then their XP goes, the title stays`() =
+        runTest {
+            val photo = family()
+            store.progress.add(
+                ProgressEvent(
+                    authorID = partnerID,
+                    kind = ProgressEvent.Kind.First("f-smile"),
+                    childID = lena.id,
+                    date = madeAt,
+                ),
+            )
+            val keptPhoto = photos.save(bytes(4, 5, 6))
+            val other =
+                dads(ProgressEvent.Kind.Quest("q-w0-go-bag"), unborn.id, madeAt.minusSeconds(1_000), listOf(keptPhoto))
+            store.progress.add(other)
+            remove(lena)
+
+            deleteForGood.execute(lena.id, madeAt)
+
+            val after = standing()
+            assertEquals(20, after.totalXP)
+            assertEquals("t-apprentice-dad", after.titleID)
+            assertEquals(listOf(other.id), store.progress.fetchEvents().map { it.id })
+            assertTrue(
+                store.profiles
+                    .fetchProfile()
+                    ?.removedChildren
+                    ?.isEmpty() == true,
+            )
+            assertEquals(
+                listOf(unborn.id),
+                store.profiles
+                    .fetchProfile()
+                    ?.children
+                    ?.map { it.id },
+            )
+            assertEquals(setOf(keptPhoto), photos.stored.keys)
+            assertEquals(setOf(keptPhoto), store.progress.referencedPhotoIDs())
+            assertTrue(photo !in photos.stored)
+        }
+
+    @Test
+    fun `given a child in the family or an unknown id, when deleting for good, then notRemoved, nothing written`() =
+        runTest {
+            val photo = family()
+            val before = checkNotNull(store.wholeSaga.readAll())
+
+            val inFamily = assertThrows<ProfileEditException> { deleteForGood.execute(lena.id, madeAt) }
+            val direct = assertThrows<ProfileEditException> { store.profiles.deleteForGood(lena.id) }
+            val unknown = assertThrows<ProfileEditException> { deleteForGood.execute(UUID.randomUUID(), madeAt) }
+
+            assertEquals(
+                List(3) { ProfileEditError.NotRemoved },
+                listOf(inFamily.error, direct.error, unknown.error),
+            )
+            assertEquals(before, store.wholeSaga.readAll())
+            assertTrue(photo in photos.stored)
+        }
+}

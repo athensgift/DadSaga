@@ -1,7 +1,17 @@
 package app.dadsaga.data.persistence
 
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.dadsaga.application.day
+import app.dadsaga.application.testDad
+import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildEdit
+import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.DadAppearance
+import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.HeroEdit
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.SkinTone
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -13,12 +23,16 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
 
 /**
  * The Swift core's `StoreVersioningTests` that have an Android twin, and Android's own: a store that can't be opened
@@ -29,19 +43,7 @@ class StoreVersioningTests {
     @TempDir
     lateinit var directory: File
 
-    private val storeFile: File get() = directory.resolve("databases/DadSaga.db")
-
-    /** A connection the app never makes, for rows and versions its code can't write. */
-    private fun <T> raw(block: (SQLiteConnection) -> T): T {
-        val connection = BundledSQLiteDriver().open(storeFile.path)
-        try {
-            return block(connection)
-        } finally {
-            connection.close()
-        }
-    }
-
-    private fun SQLiteConnection.run(sql: String) = prepare(sql).use { it.step() }
+    private val storeFile: File get() = storeFile(directory)
 
     private fun SQLiteConnection.text(sql: String): String =
         prepare(sql).use { statement ->
@@ -57,13 +59,14 @@ class StoreVersioningTests {
         runTest {
             val folder = storeFile.parentFile
             folder.writeText("not a folder")
-            val connection = StoreConnection(storeFile)
+            val store = TestStore(storeFile)
 
-            assertThrows<Exception> { connection.database() }
+            assertThrows<Exception> { store.store.profiles.fetchProfile() }
             assertEquals("not a folder", folder.readText())
 
             folder.delete()
-            connection.database().close()
+            assertNull(store.store.profiles.fetchProfile())
+            store.connection.database().close()
         }
 
     @Test
@@ -83,7 +86,7 @@ class StoreVersioningTests {
     fun `given a store from a newer version, when opening, then it throws and the file is unchanged`() =
         runTest {
             storeMadeByTheApp()
-            raw { it.run("PRAGMA user_version = 2") }
+            raw(storeFile) { it.run("PRAGMA user_version = 2") }
             val before = storeFile.readBytes()
             val driver = CountingDriver()
 
@@ -98,7 +101,7 @@ class StoreVersioningTests {
     fun `given a version 1 store with another identity, when opening, then it throws and the file is unchanged`() =
         runTest {
             storeMadeByTheApp()
-            raw { it.run("UPDATE room_master_table SET identity_hash = 'earlier'") }
+            raw(storeFile) { it.run("UPDATE room_master_table SET identity_hash = 'earlier'") }
             val before = storeFile.readBytes()
             val driver = CountingDriver()
 
@@ -176,9 +179,166 @@ class StoreVersioningTests {
                     .getValue("identityHash")
                     .jsonPrimitive.content
 
-            val stored = raw { it.text("SELECT identity_hash FROM room_master_table") }
+            val stored = raw(storeFile) { it.text("SELECT identity_hash FROM room_master_table") }
 
             assertEquals(committed, stored)
+        }
+
+    private fun store() = LocalStore.at(storeFile)
+
+    @Test
+    fun `given a removed child, when an edit renames, removes or re-adds them, then their row stays as it was`() =
+        runTest {
+            val lena = Child(name = "Λένα", birthDay = day(2020, 1, 1))
+            val iris = Child(name = "Ίρις", birthDay = null)
+            val store = store()
+            store.profiles.create(
+                PlayerProfile(
+                    id = testDad,
+                    children = listOf(lena),
+                    heroClassID = "chef",
+                    removedChildren = listOf(iris),
+                ),
+            )
+            val renamed = iris.copy(name = "Άλλη")
+
+            store.profiles.save(FamilyEdit(changed = listOf(ChildEdit(renamed, setOf(ChildField.NAME)))))
+            store.profiles.save(FamilyEdit(removedIDs = setOf(iris.id)))
+            store.profiles.save(FamilyEdit(added = listOf(renamed)))
+
+            assertEquals(listOf(lena), store.profiles.fetchProfile()?.children)
+            assertEquals(
+                listOf(iris),
+                store.wholeSaga
+                    .readAll()
+                    ?.profile
+                    ?.removedChildren,
+            )
+            assertEquals(2L, raw(storeFile) { it.long("SELECT COUNT(*) FROM child") })
+        }
+
+    @Test
+    fun `given a dad onboarded, when his hero and family are edited and reopened, then his id is the first`() =
+        runTest {
+            val id = UUID.randomUUID()
+            val lena = Child(name = "Λένα", birthDay = day(2020, 1, 1))
+            store().profiles.create(PlayerProfile(id = id, children = listOf(lena), heroClassID = "chef"))
+            store().profiles.save(HeroEdit(heroClassID = "h-cool", dadSkinTone = SkinTone.DARK))
+            store().profiles.save(FamilyEdit(added = listOf(Child(name = "Νίκος", birthDay = null))))
+
+            val reopened = checkNotNull(store().profiles.fetchProfile())
+
+            assertEquals(id, reopened.id)
+            assertEquals("h-cool", reopened.heroClassID)
+            assertEquals(2, reopened.children.size)
+        }
+
+    @Test
+    fun `given a family, when a child is renamed, one removed and one added, then it reads so, the removed apart`() =
+        runTest {
+            val store = store()
+            val lena = Child(name = "Λένα", birthDay = day(2020, 1, 1))
+            val nikos = Child(name = "Νίκος", birthDay = day(2020, 1, 1))
+            store.profiles.create(PlayerProfile(id = testDad, children = listOf(lena, nikos), heroClassID = "chef"))
+            val renamed = lena.copy(name = "Ελένη")
+            val anna = Child(name = "Άννα", birthDay = CalendarDay.of(Instant.now(), ZoneOffset.UTC))
+
+            store.profiles.save(
+                FamilyEdit(
+                    added = listOf(anna),
+                    removedIDs = setOf(nikos.id),
+                    changed = listOf(ChildEdit(renamed, setOf(ChildField.NAME))),
+                ),
+            )
+
+            assertEquals(
+                PlayerProfile(
+                    id = testDad,
+                    children = listOf(renamed, anna),
+                    heroClassID = "chef",
+                    removedChildren = listOf(nikos),
+                ),
+                store.profiles.fetchProfile(),
+            )
+        }
+
+    @Test
+    fun `given a child not born yet, when saved with a birth day, then the same child reads back born on it`() =
+        runTest {
+            val baby = Child(name = "Μπέμπης", birthDay = null)
+            store().profiles.create(PlayerProfile(id = testDad, children = listOf(baby), heroClassID = "chef"))
+            val born = baby.copy(birthDay = day(2026, 11, 1))
+
+            store().profiles.save(FamilyEdit(changed = listOf(ChildEdit(born, setOf(ChildField.BIRTH_DAY)))))
+
+            val children = store().profiles.fetchProfile()?.children
+            assertEquals(listOf(born), children)
+            assertEquals(baby.id, children?.first()?.id)
+        }
+
+    @Test
+    fun `given a born child, when the family is saved without a birth day, then the child reads back not born yet`() =
+        runTest {
+            val lena = Child(name = "Λένα", birthDay = day(2025, 6, 2))
+            store().profiles.create(PlayerProfile(id = testDad, children = listOf(lena), heroClassID = "chef"))
+            val unborn = lena.copy(birthDay = null)
+
+            store().profiles.save(FamilyEdit(changed = listOf(ChildEdit(unborn, setOf(ChildField.BIRTH_DAY)))))
+
+            val child =
+                store()
+                    .profiles
+                    .fetchProfile()
+                    ?.children
+                    ?.first()
+            assertEquals(lena.id, child?.id)
+            assertEquals(false, child?.isBorn)
+        }
+
+    @Test
+    fun `given a saved dad, when his look and partner answer change, then the new ones come back after a reopen`() =
+        runTest {
+            val lena = Child(name = "Λένα", birthDay = day(2025, 6, 2))
+            val dad =
+                PlayerProfile(
+                    id = testDad,
+                    children = listOf(lena),
+                    heroClassID = "chef",
+                    dadSkinTone = SkinTone.MEDIUM,
+                )
+            store().profiles.create(dad)
+            val look =
+                DadAppearance(
+                    hair = DadAppearance.Hair.CURLY,
+                    hairColor = DadAppearance.HairColor.GREY,
+                    beard = DadAppearance.Beard.NONE,
+                    glasses = DadAppearance.Glasses.ROUND,
+                )
+
+            store().profiles.save(
+                HeroEdit(hair = look.hair, hairColor = look.hairColor, beard = look.beard, glasses = look.glasses),
+            )
+            store().profiles.save(FamilyEdit(hasPartner = !dad.hasPartner))
+
+            assertEquals(dad.copy(dadAppearance = look, hasPartner = !dad.hasPartner), store().profiles.fetchProfile())
+        }
+
+    /**
+     * Kotlin only: two children at one position come in Swift's order of their ids, the uppercase `uuidString`s, never
+     * `UUID.compareTo`'s, which compares signed longs and orders these two the other way round.
+     */
+    @Test
+    fun `given two children at one position, when reading the family, then they come in Swift's order of their ids`() =
+        runTest {
+            val high = Child(id = UUID.fromString("80000000-0000-4000-8000-000000000000"), name = "Α", birthDay = null)
+            val low = Child(id = UUID.fromString("0FFFFFFF-0000-4000-8000-000000000000"), name = "Β", birthDay = null)
+            store().profiles.create(PlayerProfile(id = testDad, children = listOf(high, low), heroClassID = "chef"))
+            raw(storeFile) { it.run("UPDATE child SET position = 0") }
+
+            val children = store().profiles.fetchProfile()?.children
+
+            assertTrue(high.id < low.id)
+            assertEquals(listOf(low, high), children)
         }
 
     private companion object {
