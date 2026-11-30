@@ -12,6 +12,7 @@ import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -21,8 +22,9 @@ import java.time.Instant
 
 /**
  * The Swift core's `FailedSaveTests`: a write that fails leaves nothing behind (ADR-0048 §1, ADR-0088 §3). Swift's
- * read-only store is a trigger here that refuses one statement after the write's first, so what is tested is that
- * the transaction rolls back what it had written.
+ * read-only store is a trigger here that refuses one statement. In a write of several statements it refuses a later
+ * one, so what is tested is that the transaction rolls back what it had written; a write of one statement (bringing
+ * back, the hero, the outfit, deleting an entry) shows the throw and the stored rows unchanged.
  */
 class FailedSaveTests {
     @TempDir
@@ -74,6 +76,23 @@ class FailedSaveTests {
             assertEquals(listOf(child), profile.children)
             assertEquals(listOf(removed), profile.removedChildren)
             assertEquals(listOf(theirs), store.progress.fetchEvents())
+        }
+
+    /** Kotlin only: a profile row left without its children would stop onboarding for good (`ProfileExists`). */
+    @Test
+    fun `given an empty store, when onboarding fails writing the children, then no profile is stored`() =
+        runTest {
+            val test = TestStore(storeFile(directory))
+            test.refuseWrites("child", "INSERT")
+
+            assertThrows<Exception> {
+                test.store.profiles.create(
+                    PlayerProfile(id = testDad, children = listOf(child), heroClassID = "h-chef"),
+                )
+            }
+
+            assertNull(test.store.profiles.fetchProfile())
+            assertEquals(0L, raw(test.file) { it.long("SELECT COUNT(*) FROM profile") })
         }
 
     @Test

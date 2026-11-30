@@ -24,6 +24,7 @@ import app.dadsaga.domain.ProfileValidationException
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
+import app.dadsaga.domain.Timeline
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -37,8 +38,10 @@ import java.util.UUID
 
 /**
  * The Swift core's `RemovedChildTests` that need no copy (ADR-0065 §4): the use cases over the store, the bundled
- * content and a photo store in memory. Removing and bringing back change no one's standing; deleting for good takes the
- * child's entries and keeps the title. The copy's four tests come with the copy (2.3b).
+ * content and a photo store in memory. A removed child is on no screen and in none of the family's counts, the dad's
+ * entries with them still count; removing and bringing back change no one's standing; deleting for good takes the
+ * child's entries and keeps the title. The two that copy the saga again come with the copy (2.3b); the two Swift seeds
+ * by importing a copy are seeded here by `create`, which writes the same rows.
  */
 class RemovedChildTests {
     @TempDir
@@ -109,6 +112,78 @@ class RemovedChildTests {
         store.progress.add(dads(ProgressEvent.Kind.Quest("q-w0-birth-partner"), lena.id, madeAt.minusSeconds(2_000)))
         return photo
     }
+
+    /**
+     * Swift's `fill` without the copy: Λένα and the one not born yet, a removed child, the dad's quest, boss and first
+     * with Λένα and a quest with the other child, and the partner's first with the removed child.
+     */
+    private suspend fun sagaWithARemovedChild() {
+        store.profiles.create(
+            PlayerProfile(
+                id = dadID,
+                children = listOf(lena, unborn),
+                heroClassID = "h-chef",
+                removedChildren = listOf(removed),
+            ),
+        )
+        listOf(
+            dads(ProgressEvent.Kind.Quest("q-w2-car-seat"), lena.id, madeAt.minusSeconds(9_000)),
+            dads(ProgressEvent.Kind.Boss("b-w1-first-fever"), lena.id, madeAt.minusSeconds(8_000)),
+            dads(ProgressEvent.Kind.Quest("q-w1-tummy-time"), lena.id, madeAt.minusSeconds(7_000)),
+            dads(ProgressEvent.Kind.First("f-steps"), lena.id, madeAt.minusSeconds(6_000)),
+            dads(ProgressEvent.Kind.Quest("q-from-the-future"), unborn.id, madeAt.minusSeconds(5_000)),
+            ProgressEvent(
+                authorID = partnerID,
+                kind = ProgressEvent.Kind.First("f-smile"),
+                childID = removed.id,
+                date = madeAt.minusSeconds(4_000),
+            ),
+        ).forEach { store.progress.add(it) }
+    }
+
+    @Test
+    fun `given a removed child, when reading the family, home and the timeline, then they leave them out`() =
+        runTest {
+            sagaWithARemovedChild()
+
+            assertEquals(
+                listOf(lena.id, unborn.id),
+                store.profiles
+                    .fetchProfile()
+                    ?.children
+                    ?.map { it.id },
+            )
+            assertEquals(
+                listOf(removed),
+                store.wholeSaga
+                    .readAll()
+                    ?.profile
+                    ?.removedChildren,
+            )
+            assertEquals(lena.id, home(removed.id)?.child?.id)
+            val timeline = timeline()
+            assertTrue(timeline.isNotEmpty())
+            assertTrue(timeline.none { it.childID == removed.id })
+        }
+
+    @Test
+    fun `given a removed child, when reading home, then the dad's entries with them count, the partner's don't`() =
+        runTest {
+            sagaWithARemovedChild()
+            val catalog = content.fetchCatalog()
+            val fever = dads(ProgressEvent.Kind.Boss("b-w1-first-fever"), removed.id, madeAt.minusSeconds(3_000))
+            val before = checkNotNull(home(null)).progress
+
+            store.progress.add(fever)
+            val after = checkNotNull(home(null)).progress
+
+            assertTrue(after.totalXP > before.totalXP)
+            assertEquals(setOf("b-w1-first-fever"), after.defeatedBossIDs(removed.id))
+            // Every card in the timeline but the partner's first with the removed child.
+            val listed = Timeline.entries(store.progress.fetchEvents(), catalog)
+            assertTrue(listed.any { it.authorID == partnerID })
+            assertEquals(listed.size - 1, after.cardsDone)
+        }
 
     @Test
     fun `given four children and a removed one, when the family is renamed and saved, then the removed row stays`() =

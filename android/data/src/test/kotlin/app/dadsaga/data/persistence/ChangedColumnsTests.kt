@@ -137,6 +137,11 @@ class ChangedColumnsTests {
                     ?.removedChildren
                     ?.map { it.name },
             )
+            // Removed again: the mark is already set, so nothing is written.
+            assertEquals(
+                emptyList<RowWrite>(),
+                test.writes { test.store.profiles.save(FamilyEdit(removedIDs = setOf(lena.id))) },
+            )
         }
 
     @Test
@@ -174,17 +179,46 @@ class ChangedColumnsTests {
             var photoIDs = emptyList<String>()
             val written = test.writes { photoIDs = test.store.profiles.deleteForGood(lena.id) }
 
+            // Swift's one child and one entry; the entry's one photo row goes with it.
             assertEquals(
-                setOf(RowWrite("child", "delete"), RowWrite("event", "delete"), RowWrite("event_photo", "delete")),
-                written.toSet(),
+                listOf(RowWrite("child", "delete"), RowWrite("event", "delete"), RowWrite("event_photo", "delete")),
+                written.sortedBy { it.table },
             )
-            assertTrue(written.all { it.op == "delete" })
             assertEquals(entry.photoIDs, photoIDs)
+            assertEquals(
+                listOf(nikos.id),
+                test.store.profiles
+                    .fetchProfile()
+                    ?.children
+                    ?.map { it.id },
+            )
             assertEquals(
                 listOf(nikos.id),
                 test.store.progress
                     .fetchEvents()
                     .map { it.childID },
+            )
+        }
+
+    /** Swift's `beardListsOnlyTheBeard` at row level: one profile row, the partner answer and the titles kept. */
+    @Test
+    fun `given the dad's look, when only the beard changes, then one update of the profile row and nothing else`() =
+        runTest {
+            val (test, _) = onboarded()
+            test.store.profiles.save(FamilyEdit(hasPartner = false))
+            test.store.standing.keep("t1", threeTitles)
+
+            val written = test.writes { test.store.profiles.save(HeroEdit(beard = DadAppearance.Beard.SHORT)) }
+
+            assertEquals(listOf(RowWrite("profile", "update")), written)
+            val profile = test.store.profiles.fetchProfile()
+            assertEquals(look.copy(beard = DadAppearance.Beard.SHORT), profile?.dadAppearance)
+            assertEquals(false, profile?.hasPartner)
+            assertEquals(
+                "t1",
+                test.store.standing
+                    .fetchKept()
+                    .titleID,
             )
         }
 
@@ -421,7 +455,10 @@ class ChangedColumnsTests {
         }
 
     private companion object {
-        /** Enough runs that a check outside the write fails at least once (checked, ADR-0088's verification). */
+        /**
+         * Enough runs that a check read before the write, with a `yield` between them, fails at least once (checked,
+         * ADR-0088's verification).
+         */
         const val RACES = 50
     }
 }

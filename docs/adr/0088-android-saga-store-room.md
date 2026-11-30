@@ -216,12 +216,15 @@ Kotlin-only ones, and `HostSqliteTests`.
   segment at `2**14`). ADR-0084 §9's `android-release-build` job doesn't exist yet: until it does, a change to
   `androidx.sqlite` or Room repeats this check by hand.
 
-Built in 2.2a-ii (2026-11-30): `./gradlew check` is green with 62 of the Swift store tests ported (`LocalStoreTests`,
-`StoreVersioningTests`, `ChangedColumnsTests`, `FailedSaveTests`, `TitlesStoreTests`, `StoredBirthDayTests`,
-`OrphanPhotoSweepTests`' store test, and `RemovedChildTests`' five that need no copy) and four Kotlin-only ones. The
-committed schema didn't change: DAOs don't move the identity hash.
-- A failed write is made by a SQL trigger that refuses one statement after the write's first, so what is tested is the
-  rollback. `failedEraseKeepsTheSaga` fails with `eraseAll`'s deletes taken out of `withWriteTransaction` (checked).
+Built in 2.2a-ii (2026-11-30): `./gradlew check` is green with 65 of the Swift store tests ported (`LocalStoreTests`,
+`StoreVersioningTests`, `ChangedColumnsTests` with its beard test at row level, `FailedSaveTests`, `TitlesStoreTests`,
+`StoredBirthDayTests`, `OrphanPhotoSweepTests`' store test, and `RemovedChildTests`' seven that copy nothing) and six
+Kotlin-only ones. Not ported: `unknownFolderThrows` (no App Group), the name and birth-day column lists (Room writes
+whole rows), the sweep over files (2.2b) and `RemovedChildTests`' two that copy the saga again (2.3b). The committed
+schema didn't change: DAOs don't move the identity hash.
+- A failed write is made by a SQL trigger that refuses one statement. In a write of several statements it refuses a
+  later one, so what is tested is the rollback; a write of one statement shows the throw and the rows unchanged.
+  `failedEraseKeepsTheSaga` fails with `eraseAll`'s deletes taken out of `withWriteTransaction` (checked).
 - The two-removals test fails, two children removed at once with none left, when the family's no-child check is read
   in a transaction of its own before the write (with a `yield` between them, so the race shows in 50 runs), and passes
   with the check back in the write (checked).

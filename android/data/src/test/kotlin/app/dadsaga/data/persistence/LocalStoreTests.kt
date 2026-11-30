@@ -439,6 +439,19 @@ class LocalStoreTests {
         assertNull(record.toDomain(emptyList()))
     }
 
+    /** Kotlin only: a primary key gives each id one row, so adding an id again throws and replaces nothing. */
+    @Test
+    fun `given a stored entry, when an entry with its id is added again, then it throws and the first stays`() =
+        runTest {
+            val sut = store().progress
+            val stored = entry(ProgressEvent.Kind.Quest("q1"), note = "πρώτο")
+            sut.add(stored)
+
+            assertThrows<Exception> { sut.add(stored.copy(note = "δεύτερο")) }
+
+            assertEquals(listOf(stored), sut.fetchEvents())
+        }
+
     /** Kotlin only: the date is stored whole, as its second and its nanosecond. */
     @Test
     fun `given an entry dated to the nanosecond, when read back, then its date is the one written`() =

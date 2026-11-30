@@ -240,7 +240,7 @@ the first TestFlight build.
       privacy pages and `data-safety.md` (ADR-0088).
     - ✅ 2.2a-ii, the saga's repositories on Android: the five Room repositories and `LocalStore`, every call one
       transaction on one connection, every rule a write keeps checked in it and a failed write rolled back whole; the
-      Swift store tests ported (ADR-0088).
+      Swift store tests that have an Android twin ported (ADR-0088).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
