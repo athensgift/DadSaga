@@ -25,6 +25,12 @@ class HostSqliteTests {
     }
 
     @Test
+    fun `given a host, when finding the tests' SQLite in the jar, then the path is its folder and file`() {
+        assertEquals("natives/linux_x64/libsqliteJni.so", HostSqlite.pathInJar("Linux", "amd64"))
+        assertEquals("natives/osx_arm64/libsqliteJni.dylib", HostSqlite.pathInJar("Mac OS X", "aarch64"))
+    }
+
+    @Test
     fun `given an Intel Mac or another system, when finding the tests' SQLite, then it is refused with a message`() {
         assertThrows<GradleException> { HostSqlite.folder("Mac OS X", "x86_64") }
         assertThrows<GradleException> { HostSqlite.folder("Windows 11", "amd64") }

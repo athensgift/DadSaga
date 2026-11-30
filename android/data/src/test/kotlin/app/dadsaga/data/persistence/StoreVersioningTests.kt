@@ -2,8 +2,11 @@ package app.dadsaga.data.persistence
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -11,6 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
@@ -81,10 +85,12 @@ class StoreVersioningTests {
             storeMadeByTheApp()
             raw { it.run("PRAGMA user_version = 2") }
             val before = storeFile.readBytes()
+            val driver = CountingDriver()
 
-            assertThrows<IllegalStateException> { StoreConnection(storeFile).database() }
+            assertThrows<IllegalStateException> { StoreConnection(storeFile, driver).database() }
 
             assertArrayEquals(before, storeFile.readBytes())
+            assertEquals(0, driver.openConnections)
         }
 
     /** Kotlin only: a phone that ran an earlier `develop` build is refused until DadSaga is reinstalled. */
@@ -94,10 +100,50 @@ class StoreVersioningTests {
             storeMadeByTheApp()
             raw { it.run("UPDATE room_master_table SET identity_hash = 'earlier'") }
             val before = storeFile.readBytes()
+            val driver = CountingDriver()
 
-            assertThrows<IllegalStateException> { StoreConnection(storeFile).database() }
+            assertThrows<IllegalStateException> { StoreConnection(storeFile, driver).database() }
 
             assertArrayEquals(before, storeFile.readBytes())
+            assertEquals(0, driver.openConnections)
+        }
+
+    /**
+     * Kotlin only: an open whose caller is cancelled halfway finishes and is kept, so no connection is left on the file
+     * outside the store, and the next call gets that database.
+     */
+    @Test
+    fun `given an open whose caller is cancelled, when the next call comes, then it gets the one database opened`() =
+        runTest {
+            val driver = CountingDriver()
+            val connection = StoreConnection(storeFile, driver)
+            lateinit var caller: Job
+            driver.onOpen = { caller.cancel() }
+            caller = launch(Dispatchers.Default, start = CoroutineStart.LAZY) { connection.database() }
+
+            caller.start()
+            caller.join()
+            driver.onOpen = {}
+            val database = connection.database()
+
+            assertTrue(caller.isCancelled)
+            assertEquals(1, driver.openConnections)
+            database.close()
+            assertEquals(0, driver.openConnections)
+        }
+
+    /**
+     * Kotlin only: the rollback journal, never write-ahead logging (ADR-0088 §3, Rejected): bytes 18 and 19 of
+     * SQLite's header are 1 for it, 2 for WAL.
+     */
+    @Test
+    fun `given a new store, when it opens, then it keeps the rollback journal`() =
+        runTest {
+            storeMadeByTheApp()
+
+            val header = storeFile.readBytes()
+
+            assertEquals(listOf<Byte>(1, 1), listOf(header[18], header[19]))
         }
 
     /** Kotlin only: the lock around the open. */

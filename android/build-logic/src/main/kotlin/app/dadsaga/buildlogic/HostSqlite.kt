@@ -12,6 +12,15 @@ object HostSqlite {
     const val PATH_PROPERTY = "androidx.sqlite.driver.bundled.path"
     const val NAME_PROPERTY = "androidx.sqlite.driver.bundled.name"
 
+    /**
+     * The library's path in the jar for the machine Gradle runs on, which also runs the tests' JVM (the toolchain's
+     * JDK is the host's).
+     */
+    fun pathInJar(
+        osName: String = System.getProperty("os.name"),
+        osArch: String = System.getProperty("os.arch"),
+    ): String = "natives/${folder(osName, osArch)}/${fileName(osName)}"
+
     /** `linux_x64`, `linux_arm64` or `osx_arm64`: the hosts CI and the Mac run on, and the jar has. */
     fun folder(
         osName: String,
@@ -28,7 +37,7 @@ object HostSqlite {
         return "${os}_$arch"
     }
 
-    fun fileName(osName: String): String =
+    fun fileName(osName: String = System.getProperty("os.name")): String =
         when (os(osName)) {
             "osx" -> "libsqliteJni.dylib"
             else -> "libsqliteJni.so"

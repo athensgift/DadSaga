@@ -6,6 +6,7 @@ import androidx.room3.useReaderConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -20,13 +21,24 @@ import java.nio.file.Files
 internal class StoreConnection(
     /** `Context.getDatabasePath(…)` in the app; a temporary folder's file in the tests. */
     private val file: File,
+    /**
+     * Always the bundled driver, or the tests' wrapper of it that counts connections; never `AndroidSQLiteDriver`,
+     * whose error handler deletes a store it finds corrupt (ADR-0088 §2).
+     */
     private val driver: SQLiteDriver = BundledSQLiteDriver(),
 ) {
     private val mutex = Mutex()
     private var opened: DadSagaDatabase? = null
 
-    /** Under the lock, so two callers never open the store twice. */
-    suspend fun database(): DadSagaDatabase = mutex.withLock { opened ?: open().also { opened = it } }
+    /**
+     * Under the lock, so two callers never open the store twice. An open that has started finishes, and is kept, even
+     * if its caller is cancelled (as a write that has started does, ADR-0087 §4): Room's pool loses a connection it
+     * opened for a caller cancelled before it got it, and that connection would stay open on the file.
+     */
+    suspend fun database(): DadSagaDatabase =
+        mutex.withLock {
+            withContext(NonCancellable) { opened ?: open().also { opened = it } }
+        }
 
     private suspend fun open(): DadSagaDatabase {
         withContext(Dispatchers.IO) { Files.createDirectories(file.toPath().toAbsolutePath().parent) }
@@ -46,7 +58,8 @@ internal class StoreConnection(
             }
             isOpen = true
         } finally {
-            if (!isOpen) database.close()
+            // Off the caller's thread, which may be the main one.
+            if (!isOpen) withContext(Dispatchers.IO) { database.close() }
         }
         return database
     }

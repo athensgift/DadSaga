@@ -81,8 +81,8 @@ stay as they are; iOS doesn't change.
 - **A throw anywhere in the block rolls the whole write back** (Android's `saveAllOrNothing`, ADR-0048 §1). The checks
   throw the use cases' exceptions (ADR-0087 §8).
 - **A read of more than one statement is one `withReadTransaction`**, so it never sees half a write.
-- **A write that changes nothing writes nothing:** a row is updated only when a value in it differs (ADR-0065 §1, as
-  the ports say).
+- **A write that changes nothing writes nothing:** a row is updated only when a value in it differs, as the ports say
+  (`ProgressRepository.update`).
 - No `Mutex`, lock or dispatcher of our own around the database: Room's one writer connection is the queue. Room's
   query context is `Dispatchers.IO` (ADR-0087 §2). Nothing starts another coroutine inside a transaction.
 
@@ -95,6 +95,9 @@ stay as they are; iOS doesn't change.
 - **If any step throws,** it closes what it built, keeps nothing and throws the error unchanged; the next call tries
   again. It never calls `fallbackToDestructiveMigration…` or `allowDataLossOnRecovery`, and never deletes, renames or
   moves a file.
+- **An open that has started finishes, and is kept,** even when its caller is cancelled (`NonCancellable`, as a write
+  that has started finishes, ADR-0087 §4). Room 3.0.3's pool loses a connection it opened for a caller cancelled before
+  it got it, and that connection would stay open on the file; the next call gets the database opened.
 - **No reason kinds.** The Swift `StoreConnection` has none, and the calm screen has one message. Every repository
   member throws what the open threw. 2.5a's root shows the calm screen for any throw of its first read; only `null`
   opens onboarding. The root logs it.
@@ -187,20 +190,28 @@ Read on 2026-11-29 and 2026-11-30:
   https://github.com/google/ksp/releases, https://developer.android.com/build/migrate-to-built-in-kotlin,
   https://developer.android.com/build/releases/agp-9-6-0-release-notes
 
-Built in 2.2a-i (2026-11-30): `./gradlew check` is green with `StoreVersioningTests`' two ported tests and four
+Built in 2.2a-i (2026-11-30): `./gradlew check` is green with `StoreVersioningTests`' two ported tests and six
 Kotlin-only ones, and `HostSqliteTests`.
+- The refused opens leave no connection open, counted through a test driver that wraps the bundled one. Room closes
+  the connection of an open that throws itself; `StoreConnection` closes the `RoomDatabase` it built, on
+  `Dispatchers.IO`.
+- Without `NonCancellable` around the open, the cancellation test leaves one connection open on the file (Room's pool,
+  above).
 - KSP 2.3.14 and the Room plugin run under AGP 9.5.3's built-in Kotlin; `Room.databaseBuilder<DadSagaDatabase>(name)`
   needs no `Context` and no `@ConstructedBy`. ktlint and detekt don't read KSP's output.
 - The schema is `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`.
 - The tests' SQLite came by §8's first way: the driver's Android classes, with `sqlite-bundled-jvm`'s host library
-  (`linux_x64`, `linux_arm64` or `osx_arm64`; the jar has no Intel Mac build).
+  (`linux_x64`, `linux_arm64` or `osx_arm64`; the jar has no Intel Mac build), found when the tests run, so a build
+  that runs none works on any machine. `dadsaga.room` holds `androidx.sqlite:sqlite-bundled` strictly at the catalog's
+  version, so a Room that asks for another fails to resolve instead of leaving the tests on another SQLite.
 - With `fallbackToDestructiveMigration(true)` added, the newer-version test fails (the store is wiped); the
   other-identity test still passes, because Room refuses a version 1 store with another identity hash whatever the
   fallback. The fallback was then taken out.
 - The release build's merged manifest is empty: Room 3's `MultiInstanceInvalidationService` is removed in `:app`
   (lint's `MissingClass` is ignored on that line, since Room is `:data`'s dependency).
 - In a local release build, `libsqliteJni.so` is 16 KB-aligned in all four ABIs (`zipalign -c -P 16`, and every `LOAD`
-  segment at `2**14`).
+  segment at `2**14`). ADR-0084 §9's `android-release-build` job doesn't exist yet: until it does, a change to
+  `androidx.sqlite` or Room repeats this check by hand.
 
 ## Consequences
 - **On Android, a saga that can't be opened stays on the phone** and the app says so calmly; nothing recreates it.

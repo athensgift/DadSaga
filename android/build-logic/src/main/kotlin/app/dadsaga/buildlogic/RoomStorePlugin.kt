@@ -24,35 +24,39 @@ class RoomStorePlugin : Plugin<Project> {
             dependencies.add("implementation", catalog.findLibrary("room-runtime").get())
             dependencies.add("implementation", catalog.findLibrary("sqlite-bundled").get())
             dependencies.add("ksp", catalog.findLibrary("room-compiler").get())
+            // The tests load the catalog's SQLite: a Room that asks for another fails to resolve rather than leave the
+            // app on one SQLite and the tests on another.
+            val sqliteVersion = catalog.findVersion("sqlite").get().requiredVersion
+            dependencies.constraints.add("implementation", "androidx.sqlite:sqlite-bundled") {
+                version { strictly(sqliteVersion) }
+                because("the unit tests run the host build of this SQLite (ADR-0088 §8)")
+            }
 
-            // Only the host's library, out of the JVM jar: the Android classes the tests run are the app's own.
-            val osName = System.getProperty("os.name")
-            val osArch = System.getProperty("os.arch")
-            val fileName = HostSqlite.fileName(osName)
-            val folder = HostSqlite.folder(osName, osArch)
+            // Only the host's library, out of the JVM jar: the Android classes the tests run are the app's own. The
+            // host is read when the tests run, so a build that runs none works on any machine.
             val hostJar =
                 configurations
                     .detachedConfiguration(
                         dependencies.create(catalog.findLibrary("sqlite-bundled-jvm").get().get()),
                     ).apply { isTransitive = false }
+            val hostDirectory = layout.buildDirectory.dir("hostSqlite")
             val hostSqlite =
                 tasks.register("hostSqlite", Sync::class.java) {
                     description = "Copies SQLite's library for this machine out of sqlite-bundled-jvm, for the tests."
                     from({ hostJar.map { zipTree(it) } }) {
-                        include("natives/$folder/$fileName")
+                        include { it.path == HostSqlite.pathInJar() }
                         eachFile { path = name }
                         includeEmptyDirs = false
                     }
-                    into(layout.buildDirectory.dir("hostSqlite"))
+                    into(hostDirectory)
                 }
-            val hostDirectory = layout.buildDirectory.dir("hostSqlite")
             tasks.withType(Test::class.java).configureEach {
                 dependsOn(hostSqlite)
                 val committedSchemas = inputs.files(fileTree(schemas))
                 committedSchemas.withPropertyName("roomSchemas").withPathSensitivity(PathSensitivity.RELATIVE)
                 systemProperty(HostSqlite.PATH_PROPERTY, hostDirectory.get().asFile.path)
-                systemProperty(HostSqlite.NAME_PROPERTY, fileName)
                 systemProperty(SCHEMAS_PROPERTY, schemas.asFile.path)
+                doFirst { systemProperty(HostSqlite.NAME_PROPERTY, HostSqlite.fileName()) }
             }
         }
     }
