@@ -31,6 +31,14 @@ class HostSqliteTests {
     }
 
     @Test
+    fun `given androidx sqlite resolved at another version than the catalog's, when checking, then those are named`() {
+        val resolved = setOf("sqlite:2.8.0", "sqlite-bundled:2.8.0", "sqlite-framework:2.7.1")
+
+        assertEquals(listOf("sqlite-bundled:2.8.0", "sqlite:2.8.0"), SqliteVersions.mismatches("2.7.1", resolved))
+        assertEquals(emptyList<String>(), SqliteVersions.mismatches("2.8.0", setOf("sqlite:2.8.0")))
+    }
+
+    @Test
     fun `given an Intel Mac or another system, when finding the tests' SQLite, then it is refused with a message`() {
         assertThrows<GradleException> { HostSqlite.folder("Mac OS X", "x86_64") }
         assertThrows<GradleException> { HostSqlite.folder("Windows 11", "amd64") }
