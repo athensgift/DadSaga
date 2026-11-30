@@ -4,7 +4,9 @@
 "`FilePhotoStore`, DataStore, the sweep, `data-extraction-rules`"). The plan is `android-2.2b-plan.md`, in the owner's
 planning notes, outside this repository.
 
-It changes one accepted ADR and one proposed:
+It changes two accepted ADRs and one proposed:
+- **ADR-0083 §4:** what freezes with the first Play production release gains the photo folder's name, the photo
+  files' names, the preferences file's name and its two keys (§8).
 - **ADR-0084 §9:** `android-tests` runs the JVM tests. The platform's image code, which the JVM can't run, is checked
   by instrumented tests on the emulator, run by hand before a pull request that changes it (§6). No Robolectric.
 - **ADR-0085, Deferred:** the read-back of every string through Android's resources no longer waits for Robolectric
@@ -79,7 +81,9 @@ decide. Those stay as they are; iOS doesn't change.
 
 ### 3. Written whole
 - The JPEG is written to `<id>.jpg.part` in the folder and forced to disk. It is then renamed to `<id>.jpg` with
-  `ATOMIC_MOVE`. A write that fails deletes its `.part`.
+  `ATOMIC_MOVE`, and the folder is forced too, so a power cut just after a save can't keep the entry's committed row
+  and lose its photo. A folder that can't be forced fails nothing: the photo is already whole in place. A write that
+  fails deletes its `.part`.
 - **The sweep never sees a half-written photo:** it lists only `<UUID>.jpg`. A `.part` left by a process killed
   mid-write is kept, as ADR-0048 §6 keeps any other file. The next start over removes it with the folder.
 
@@ -87,7 +91,8 @@ decide. Those stay as they are; iOS doesn't change.
 - **`thumbnail(id, maxPixelSize)`**, new on the port with Swift's signature, for `GetPhotoUseCase`. It returns:
   - the stored file as it is, when its header's longest side is at most `maxPixelSize` (ADR-0042 §1);
   - otherwise a JPEG decoded straight from the file at that size;
-  - `null` for a missing file or one that can't be read.
+  - `null` for a missing file, one that can't be read, or a size below 1 px, which Android's decoder refuses by
+    throwing.
 
   It never throws.
 - **`storedPhotos`** reads the folder with `java.nio`:
@@ -150,8 +155,9 @@ decide. Those stay as they are; iOS doesn't change.
 - **Start over doesn't touch the file** (ADR-0030 §8, ADR-0087 §8).
 
 ### 8. What freezes
-From Android's first Play production release, the folder's name, the file names and the two keys change only with a
-migration, as the Room schema does (ADR-0083 §4). Until then they change in place.
+From Android's first Play production release, the photo folder's name (`MomentPhotos`), the photo files' names
+(`<UUID>.jpg`), the preferences file's path (`datastore/preferences.preferences_pb`) and its two keys change only with
+a migration, as the Room schema does (ADR-0083 §4, which this adds to). Until then they change in place.
 
 ## Rejected
 - **Robolectric for the codec** (§6). It would bring a second test runner (JUnit 4) into `android-tests`, and a host
@@ -177,7 +183,7 @@ migration, as the Room schema does (ADR-0083 §4). Until then they change in pla
 
 ## Verification status
 Built in 2.2b (2026-11-30):
-- `./gradlew check` is green with 16 ported Swift tests and 7 Kotlin-only ones on the host JVM; the five instrumented
+- `./gradlew check` is green with 16 ported Swift tests and 11 Kotlin-only ones on the host JVM; the five instrumented
   tests in `AndroidPhotoCodecTests` pass on `spike36` (API 36), run by hand.
 - DataStore's Android classes (`datastore-*-android`) run on the host JVM as they are: no JVM variants substituted.
 - `PreferenceDataStoreFactory.create(…, produceFile)` compiles without a deprecation warning.
@@ -188,8 +194,9 @@ Built in 2.2b (2026-11-30):
   one as "not an image" before making a source; a stored JPEG carries no orientation tag at all.
 - Each guard fails its test when broken (checked): without `ReplaceFileCorruptionHandler` the damaged-file test fails;
   a typed get instead of `asMap()` and `as?` fails the other-type test; `File.listFiles()` with its `null` read as `[]`
-  fails `unknownFolderCantList`; without `setTargetSize` A1, A2 and A4 fail; `BitmapFactory.decodeByteArray` instead
-  of `ImageDecoder` fails A1 (sideways).
+  fails the port of `unknownFolderCantList`; without `setTargetSize` the turned-photo, large-PNG and thumbnail tests of
+  `AndroidPhotoCodecTests` fail; `BitmapFactory.decodeByteArray` instead of `ImageDecoder` fails the turned-photo test
+  (sideways).
 
 Read on 2026-11-30:
 - `ImageDecoder`, `BitmapFactory.Options` and `Bitmap`:
@@ -217,9 +224,10 @@ Read on 2026-11-30:
   over.
 - **The stored copy carries no location or camera details,** and the privacy pages can say so.
 - **A damaged preferences file costs the dad his two choices,** never the saga or an error.
-- **The app carries DataStore, Okio and atomicfu,** listed on both privacy pages and in `docs/play/data-safety.md`.
+- **The app carries DataStore, Okio and atomicfu.** `docs/play/data-safety.md` lists each; both privacy pages name
+  DataStore and count Okio and atomicfu among "the small helper libraries these need".
   `datastore-core` may carry a small native library for files shared between processes, which the app doesn't use.
 - **Android code that only the platform can run** has a tested path now: instrumented tests on the emulator, by
-  hand. The strings' read-back (2.5a) is the next to use it. A pull request that changes the codec runs them, and
-  `reviewer-android` asks for their result.
+  hand. The strings' read-back (2.5a) is the next to use it. A pull request that changes the codec runs them
+  (`.claude/rules/android.md`), and its description gives the result.
 - `reviewer-android` reads 2.2b's photo store against §1–§4 and ADR-0087 §8.

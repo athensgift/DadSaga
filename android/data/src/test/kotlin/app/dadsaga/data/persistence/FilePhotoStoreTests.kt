@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
+import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
@@ -199,5 +201,49 @@ class FilePhotoStoreTests {
 
             assertEquals(uuidOrNull(id)?.uuidString, id)
             assertEquals(listOf("$id.jpg"), folder.listDirectoryEntries().map { it.name })
+        }
+
+    /** Kotlin only: no photo is at most 0 px, and Android's decoder refuses such a size by throwing (ADR-0087 §1). */
+    @Test
+    fun `given a size below one pixel, when asking for a thumbnail, then nothing and no throw`() =
+        runTest {
+            val sut = store()
+            val id = sut.save(FakePhotoCodec.image())
+
+            assertNull(sut.thumbnail(id, 0))
+            assertNull(sut.thumbnail(id, -1))
+        }
+
+    /** Kotlin only: a file that fails while it is read gives no thumbnail, never a throw (ADR-0087 §1). */
+    @Test
+    fun `given a photo whose file fails while read, when asking for a thumbnail, then nothing`() =
+        runTest {
+            val failing =
+                object : PhotoCodec by FakePhotoCodec() {
+                    override fun longestSide(file: Path): Int? = throw IOException("unreadable")
+                }
+            val sut = store(failing)
+            val id = sut.save(FakePhotoCodec.image())
+
+            assertNull(sut.thumbnail(id, 300))
+        }
+
+    /** Kotlin only: start over removes the folder whole, and never follows a link out of it (ADR-0089 §4). */
+    @Test
+    fun `given a temporary file, a subfolder and a link out, when deleting all, then only the folder goes`() =
+        runTest {
+            val sut = store()
+            sut.save(FakePhotoCodec.image())
+            folder.resolve("${UUID.randomUUID().uuidString}.jpg.part").writeBytes(FakePhotoCodec.JPEG)
+            Files.createDirectory(folder.resolve("inner")).resolve("kept.txt").writeText("inner")
+            val outside = Files.createDirectory(directory.resolve("outside"))
+            val keep = outside.resolve("keep.jpg")
+            keep.writeBytes(FakePhotoCodec.JPEG)
+            Files.createSymbolicLink(folder.resolve("link"), outside)
+
+            sut.deleteAll()
+
+            assertFalse(Files.exists(folder, LinkOption.NOFOLLOW_LINKS))
+            assertTrue(Files.exists(keep))
         }
 }

@@ -33,11 +33,12 @@ internal data class PixelSize(
 ) {
     /** This size, or smaller in proportion so its longest side is [maxPixelSize]: never larger, never under 1 px. */
     fun fitting(maxPixelSize: Int): PixelSize {
+        val limit = maxPixelSize.coerceAtLeast(1)
         val longest = max(width, height)
-        if (longest <= maxPixelSize) return this
-        val scale = maxPixelSize.toDouble() / longest
+        if (longest <= limit) return this
+        val scale = limit.toDouble() / longest
 
-        fun side(length: Int) = if (length == longest) maxPixelSize else (length * scale).roundToInt().coerceAtLeast(1)
+        fun side(length: Int) = if (length == longest) limit else (length * scale).roundToInt().coerceAtLeast(1)
         return PixelSize(side(width), side(height))
     }
 }

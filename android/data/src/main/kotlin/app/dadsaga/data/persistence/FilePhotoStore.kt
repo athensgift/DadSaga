@@ -49,7 +49,8 @@ class FilePhotoStore internal constructor(
         maxPixelSize: Int,
     ): ByteArray? =
         withContext(Dispatchers.IO) {
-            val file = fileOf(id)?.takeIf { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
+            // No photo fits in less than a pixel, and Android's decoder throws on such a size.
+            val file = fileOf(id)?.takeIf { maxPixelSize >= 1 && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
             try {
                 file?.let {
                     val side = codec.longestSide(it)
@@ -130,6 +131,19 @@ class FilePhotoStore internal constructor(
             moved = true
         } finally {
             if (!moved) deleteQuietly(part)
+        }
+        forceQuietly(folder)
+    }
+
+    /**
+     * The folder's entry for the rename, forced too: its entry's row is committed to disk, so its photo is (ADR-0089
+     * §3). The photo is already whole in place, so a folder that can't be forced fails nothing.
+     */
+    private fun forceQuietly(directory: Path) {
+        try {
+            FileChannel.open(directory, StandardOpenOption.READ).use { it.force(true) }
+        } catch (_: IOException) {
+            // A file system that can't open a folder this way; the rename stands.
         }
     }
 

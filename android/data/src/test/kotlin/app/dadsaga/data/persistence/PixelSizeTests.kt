@@ -14,4 +14,10 @@ class PixelSizeTests {
         assertEquals(PixelSize(2048, 1), PixelSize(5000, 1).fitting(2048))
         assertEquals(PixelSize(300, 300), PixelSize(1000, 1000).fitting(300))
     }
+
+    @Test
+    fun `given a limit below one pixel, when fitting, then every side is one pixel`() {
+        assertEquals(PixelSize(1, 1), PixelSize(800, 400).fitting(0))
+        assertEquals(PixelSize(1, 1), PixelSize(400, 800).fitting(-5))
+    }
 }
