@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         No permission and no component yet: each arrives with the pull request that needs it, together with its line
@@ -10,6 +11,16 @@
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:label="@string/app_name" />
+        android:label="@string/app_name">
+
+        <!--
+            Room's, for a database shared across processes. Nothing enables it, so it isn't in the app (ADR-0088 §9).
+            Room is :data's own dependency, so lint can't see the class from here.
+        -->
+        <service
+            android:name="androidx.room3.MultiInstanceInvalidationService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+    </application>
 
 </manifest>

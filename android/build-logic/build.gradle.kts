@@ -22,6 +22,8 @@ dependencies {
     implementation(libs.kotlin.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
+    implementation(libs.ksp.gradle.plugin)
+    implementation(libs.room.gradle.plugin)
 
     testImplementation(gradleTestKit())
     testImplementation(platform(libs.junit.bom))
@@ -68,6 +70,10 @@ gradlePlugin {
         register("designTokens") {
             id = "dadsaga.design-tokens"
             implementationClass = "app.dadsaga.buildlogic.DesignTokensPlugin"
+        }
+        register("room") {
+            id = "dadsaga.room"
+            implementationClass = "app.dadsaga.buildlogic.RoomStorePlugin"
         }
         register("contractReplay") {
             id = "dadsaga.contract-replay"
