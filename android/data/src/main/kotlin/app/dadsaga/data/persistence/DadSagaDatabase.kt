@@ -18,4 +18,12 @@ import androidx.room3.RoomDatabase
     version = 1,
     exportSchema = true,
 )
-internal abstract class DadSagaDatabase : RoomDatabase()
+internal abstract class DadSagaDatabase : RoomDatabase() {
+    abstract fun profileDao(): ProfileDao
+
+    abstract fun progressDao(): ProgressDao
+
+    abstract fun eventPhotoDao(): EventPhotoDao
+
+    abstract fun outfitDao(): OutfitDao
+}
