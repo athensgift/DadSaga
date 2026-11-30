@@ -1,5 +1,6 @@
 package app.dadsaga.data
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -38,6 +39,8 @@ internal class JsonFields(
 
     fun optionalInt(key: String): Int? = optional(key)?.int(key)
 
+    fun bool(key: String): Boolean = required(key).bool(key)
+
     fun optionalBool(key: String): Boolean? = optional(key)?.bool(key)
 
     fun strings(key: String): List<String> = required(key).array(key).map { it.string(key) }
@@ -66,7 +69,20 @@ internal class JsonFields(
     companion object {
         /** A content file: a list of objects. */
         fun list(element: JsonElement): List<JsonFields> = element.array("the file").map { it.fields("the file") }
+
+        /** A file that is one object, such as a copy's `saga.json`. */
+        fun of(element: JsonElement): JsonFields = element.fields("the file")
     }
+}
+
+/**
+ * [text] parsed, every value in it JSON ([strict]) and no key twice in one object ([rejectDuplicateKeys]). Throws
+ * kotlinx.serialization's `SerializationException` for text that isn't JSON, and [JsonReadException] for the rest.
+ */
+internal fun parseStrictJson(text: String): JsonElement {
+    val element = Json.parseToJsonElement(text)
+    rejectDuplicateKeys(text)
+    return element.strict()
 }
 
 private val jsonNumber = Regex("""-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?""")

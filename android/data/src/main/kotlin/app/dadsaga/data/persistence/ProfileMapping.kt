@@ -1,6 +1,7 @@
 package app.dadsaga.data.persistence
 
-import app.dadsaga.domain.CalendarDay
+import app.dadsaga.data.calendarDayText
+import app.dadsaga.data.readCalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
@@ -11,8 +12,6 @@ import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.uuidString
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
 
 // The Swift store's `ProfileRecord` mapping (ADR-0088 §5): the profile row and the child rows to and from the Domain.
 
@@ -87,7 +86,7 @@ internal fun childRecord(
     ChildRecord(
         id = child.id.uuidString,
         name = child.name,
-        birthDay = child.birthDay?.let(::storedDay),
+        birthDay = child.birthDay?.let(::calendarDayText),
         gender = child.gender.rawValue,
         skinTone = child.skinTone.rawValue,
         position = position,
@@ -105,7 +104,7 @@ internal fun ChildRecord.applying(edit: ChildEdit): ChildRecord {
     val child = edit.child
     return copy(
         name = if (ChildField.NAME in edit.fields) child.name else name,
-        birthDay = if (ChildField.BIRTH_DAY in edit.fields) child.birthDay?.let(::storedDay) else birthDay,
+        birthDay = if (ChildField.BIRTH_DAY in edit.fields) child.birthDay?.let(::calendarDayText) else birthDay,
         gender = if (ChildField.GENDER in edit.fields) child.gender.rawValue else gender,
         skinTone = if (ChildField.SKIN_TONE in edit.fields) child.skinTone.rawValue else skinTone,
     )
@@ -119,22 +118,11 @@ internal fun ChildRecord.toDomain(): Child =
     Child(
         id = storedID(id),
         name = name,
-        birthDay = birthDay?.let { readDay(it) ?: throw StoredDataException(StoredDataError.UnreadableBirthDay(id)) },
+        birthDay =
+            birthDay?.let { readCalendarDay(it) ?: throw StoredDataException(StoredDataError.UnreadableBirthDay(id)) },
         gender = Gender.entries.firstOrNull { it.rawValue == gender } ?: Gender.BOY,
         skinTone = SkinTone.entries.firstOrNull { it.rawValue == skinTone } ?: SkinTone.MEDIUM_LIGHT,
     )
-
-/** `yyyy-MM-dd` on the Gregorian calendar. */
-private fun storedDay(day: CalendarDay): String = LocalDate.of(day.year, day.month, day.day).toString()
-
-/** ISO's strict reading, so `2024-02-30` is no day. */
-private fun readDay(text: String): CalendarDay? =
-    try {
-        val date = LocalDate.parse(text)
-        CalendarDay.of(date.year, date.monthValue, date.dayOfMonth)
-    } catch (_: DateTimeParseException) {
-        null
-    }
 
 /**
  * The profile, with every child row in position order (then by id), split into the family and the children removed

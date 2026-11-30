@@ -16,6 +16,10 @@ android {
         resources.srcDir(rootProject.file("../Packages/DadSagaKit/Sources/Data/Resources"))
         resources.filter.include("*.json")
     }
+    // The copy's fixture, also read on the emulator by the copy's instrumented tests (ADR-0090 §9).
+    sourceSets.named("androidTest") {
+        resources.srcDir("src/test/resources")
+    }
 }
 
 dependencies {
