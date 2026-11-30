@@ -30,9 +30,10 @@ internal class SagaCopyZipWriter(
      * them. [progress] goes from 0 to 1 as the photos are written.
      *
      * Throws [SagaCopyException] with `Failed` for a copy its reader would refuse (ADR-0090 §4): a saga
-     * [SagaCopyRules] refuses, a photo id that isn't a UUID, a birth day format 1 can't name, or an entry past its
-     * limit. An I/O error of [output], whatever [photo] throws, and a cancellation pass through unchanged; what was
-     * written by then is no copy.
+     * [SagaCopyRules] refuses, a photo id that isn't a UUID, a birth day format 1 can't name, text that isn't Unicode
+     * (a lone surrogate), an entry past its limit, or a JSON entry past its values' limit. An I/O error of [output],
+     * whatever [photo] throws, and a cancellation pass through unchanged; what was written by then is no copy, and
+     * nothing more is written after it.
      */
     suspend fun write(
         copy: SagaCopy,
@@ -55,14 +56,14 @@ internal class SagaCopyZipWriter(
         } catch (_: JsonReadException) {
             fail("saga.json is past its values' limit")
         }
-        val zip = ZipOutputStream(Unclosed(output))
+        val zip = CopyZipOutputStream(Unclosed(output))
         var written = false
         try {
             writeEntries(copy, zip, manifest, saga, photo, progress)
             written = true
         } finally {
-            // Ends the Deflater on a failure too; what was written by then is no copy.
-            if (!written) runCatching { zip.close() }
+            // Ends the Deflater on a failure too, writing nothing more: what was written by then is no copy.
+            if (!written) zip.endWithoutFinishing()
         }
         progress(1.0)
     }
@@ -144,6 +145,13 @@ internal class SagaCopyZipWriter(
         }
 
     private fun fail(detail: String): Nothing = throw SagaCopyException(SagaCopyError.Failed, detail)
+
+    /** A ZIP writer whose Deflater can be ended without writing the ZIP's end. */
+    private class CopyZipOutputStream(
+        output: OutputStream,
+    ) : ZipOutputStream(output) {
+        fun endWithoutFinishing() = def.end()
+    }
 
     /** Closing the ZIP writes its end and flushes, but leaves the caller's stream open. */
     private class Unclosed(

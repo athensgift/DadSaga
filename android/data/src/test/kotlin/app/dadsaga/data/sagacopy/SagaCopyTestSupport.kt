@@ -243,6 +243,18 @@ internal object CopyFiles {
             ).digest(bytes)
             .joinToString("") { String.format(java.util.Locale.ROOT, "%02x", it) }
 
+    /** Where the local header of the entry named [name] starts. */
+    fun localHeader(
+        file: ByteArray,
+        name: String,
+    ): Int {
+        val bytes = name.toByteArray(Charsets.UTF_8)
+        return (0 until file.size - 30 - bytes.size).first { at ->
+            file[at] == 0x50.toByte() && file[at + 1] == 0x4B.toByte() && file[at + 2] == 3.toByte() &&
+                file[at + 3] == 4.toByte() && bytes.indices.all { file[at + 30 + it] == bytes[it] }
+        }
+    }
+
     /** Where the photos end: the first central-directory header. */
     fun centralDirectory(file: ByteArray): Int =
         (0 until file.size - 3).first {

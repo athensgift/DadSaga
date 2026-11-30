@@ -237,12 +237,64 @@ class SagaCopyDamagedFilesTests {
         assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
     }
 
+    /** A saga that reads but for an ignored key of zeros: exactly at the limit it opens, one value past it doesn't. */
     @Test
-    fun `given a saga of more values than its limit, when reading it, then it is damaged before its tree is built`() {
+    fun `given a saga one value past its limit, when reading it, then it is damaged, and at its limit it opens`() {
+        fun withZeros(count: Int): ByteArray {
+            val entries = CopyFiles.entries()
+            entries.replace(SagaCopyFormat.SAGA_PATH) {
+                "{\"zeros\":[" + List(count) { "0" }.joinToString(",") + "]," +
+                    it.drop(1)
+            }
+            return CopyFiles.zip(entries)
+        }
+        val saga = CopyFiles.entries()[2].bytes.toString(Charsets.UTF_8)
+        // Its colon, the array, the commas between the zeros and the one after them: count + 2 values more.
+        val atLimit = SagaCopyFormat.JSON_VALUE_LIMIT - SagaCopyV1Json.valueCount(saga) - 2
+
+        readCopy(withZeros(atLimit))
+        assertRefused(withZeros(atLimit + 1), SagaCopyError.Damaged)
+    }
+
+    @Test
+    fun `given a note full of commas, colons and brackets, when reading it, then none of them counts as a value`() {
+        val note = "\\\",:[{".repeat(SagaCopyFormat.JSON_VALUE_LIMIT / 4)
+        val fixture = SagaCopyFixture.copy
+        val events =
+            fixture.saga.events.mapIndexed { index, event ->
+                if (index ==
+                    1
+                ) {
+                    event.copy(note = note)
+                } else {
+                    event
+                }
+            }
+
+        val read = readCopy(CopyFiles.written(fixture.copy(saga = fixture.saga.copy(events = events))))
+
+        assertEquals(
+            note,
+            read.copy.saga.events[1]
+                .note,
+        )
+    }
+
+    @Test
+    fun `given a saga nested a thousand deep, when reading it, then it is damaged`() {
         val entries = CopyFiles.entries()
-        val at = entries.index(SagaCopyFormat.SAGA_PATH)
-        val wide = "[" + "0,".repeat(SagaCopyFormat.SAGA_LIMIT / 2 - 2) + "0]"
-        entries[at] = entries[at].copy(bytes = wide.toByteArray())
+        entries.replace(SagaCopyFormat.SAGA_PATH) {
+            "{\"deep\":" + "[".repeat(1000) + "]".repeat(1000) + "," +
+                it.drop(1)
+        }
+
+        assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
+    }
+
+    @Test
+    fun `given a note with an escaped lone surrogate, when reading it, then it is damaged, as the writer refuses it`() {
+        val entries = CopyFiles.entries()
+        entries.replace(SagaCopyFormat.SAGA_PATH) { it.replace("\"note\":\"Χαμογέλασε\"", "\"note\":\"a\\ud83d\"") }
 
         assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
     }
@@ -256,6 +308,8 @@ class SagaCopyDamagedFilesTests {
         val entries = CopyFiles.entries()
         entries[0] = entries[0].copy(stored = false)
         assertRefused(CopyFiles.zip(entries), SagaCopyError.NotACopy)
+        // The method alone, everything else as written.
+        assertRefused(file.copyOf().also { it[8] = 8 }, SagaCopyError.NotACopy)
     }
 
     @Test

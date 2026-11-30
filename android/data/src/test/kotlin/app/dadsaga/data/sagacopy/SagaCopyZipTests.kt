@@ -226,6 +226,62 @@ class SagaCopyZipTests {
         assertEquals(listOf(0.25, 0.5, 0.75, 1.0), read)
     }
 
+    /** `ZipInputStream` takes an `EOFException` at a header for the end of the file; the input's own isn't. */
+    @Test
+    fun `given the input failing with an EOFException at an entry's header, when reading, then it passes through`() {
+        val file = CopyFiles.written()
+        // The second photo's header: the entry before it is stored, so nothing has read ahead of it.
+        val header = CopyFiles.localHeader(file, "photos/${SagaCopyFixture.photoIDs[1]}.jpg")
+        val failure = java.io.EOFException("unplugged")
+        val input =
+            object : InputStream() {
+                private var position = 0
+
+                override fun read(): Int = if (position < header) file[position++].toInt() and 0xFF else throw failure
+
+                override fun read(
+                    b: ByteArray,
+                    off: Int,
+                    len: Int,
+                ): Int {
+                    if (position >= header) throw failure
+                    val count = minOf(len, header - position)
+                    file.copyInto(b, off, position, position + count)
+                    position += count
+                    return count
+                }
+            }
+
+        val thrown = assertThrows<java.io.EOFException> { runBlocking { SagaCopyZipReader.read(input, { "X" }, {}) } }
+
+        assertSame(failure, thrown)
+    }
+
+    @Test
+    fun `given the photo source failing, when writing, then nothing more is written after it`() {
+        val out = ByteArrayOutputStream()
+        var asked = 0
+
+        assertThrows<IOException> {
+            runBlocking {
+                SagaCopyZipWriter(SagaCopyFixture.APP).write(
+                    SagaCopyFixture.copy,
+                    out,
+                    { if (asked++ == 1) throw IOException("gone") else SagaCopyFixture.photo(it) },
+                    {},
+                )
+            }
+        }
+
+        val file = out.toByteArray()
+        val centralDirectory =
+            (0 until file.size - 3).any {
+                file[it] == 0x50.toByte() && file[it + 1] == 0x4B.toByte() &&
+                    file[it + 2] == 1.toByte()
+            }
+        assertFalse(centralDirectory, "a central directory was written after the failure")
+    }
+
     @Test
     fun `given the input failing, when reading, then its error passes through unchanged`() {
         val file = CopyFiles.written()

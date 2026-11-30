@@ -279,14 +279,19 @@ internal object SagaCopyV1Json {
                 .decode(ByteBuffer.wrap(bytes))
                 .toString()
         checkValueCount(text)
-        return parseStrictJson(text)
+        return parseStrictJson(text).also(::checkUnicode)
+    }
+
+    /** Throws [JsonReadException] when [text] holds more than [SagaCopyFormat.JSON_VALUE_LIMIT] values. */
+    fun checkValueCount(text: String) {
+        if (valueCount(text) > SagaCopyFormat.JSON_VALUE_LIMIT) throw JsonReadException("more than its values' limit")
     }
 
     /**
-     * Throws [JsonReadException] when [text] holds more than [SagaCopyFormat.JSON_VALUE_LIMIT] values. Counted outside
-     * strings: every container, and every value after a `,` or `:`, so a key counts as one too.
+     * How many values [text] holds, an upper bound on its tree: counted outside strings, every container, and every
+     * value after a `,` or `:`, so a key counts as one too.
      */
-    fun checkValueCount(text: String) {
+    fun valueCount(text: String): Int {
         var count = 1
         var inString = false
         var index = 0
@@ -304,8 +309,41 @@ internal object SagaCopyV1Json {
                     ',', ':', '[', '{' -> count++
                 }
             }
-            if (count > SagaCopyFormat.JSON_VALUE_LIMIT) throw JsonReadException("more than its values' limit")
             index++
+        }
+        return count
+    }
+
+    /**
+     * Throws [JsonReadException] for a key or string holding a lone surrogate, which an escape such as `\ud83d` gives
+     * and the writer refuses: a copy that restores must export again (ADR-0090 §4).
+     */
+    private fun checkUnicode(element: JsonElement) {
+        when (element) {
+            is JsonObject -> {
+                element.forEach { (key, value) ->
+                    checkUnicode(key)
+                    checkUnicode(value)
+                }
+            }
+
+            is JsonArray -> {
+                element.forEach(::checkUnicode)
+            }
+
+            is JsonPrimitive -> {
+                if (element.isString) checkUnicode(element.content)
+            }
+        }
+    }
+
+    private fun checkUnicode(text: String) {
+        var index = 0
+        while (index < text.length) {
+            val char = text[index]
+            val paired = index + 1 < text.length && char.isHighSurrogate() && text[index + 1].isLowSurrogate()
+            if (char.isSurrogate() && !paired) throw JsonReadException("a lone surrogate")
+            index += if (paired) 2 else 1
         }
     }
 
