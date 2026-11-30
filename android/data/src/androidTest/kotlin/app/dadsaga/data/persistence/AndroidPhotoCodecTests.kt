@@ -1,0 +1,135 @@
+package app.dadsaga.data.persistence
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.media.ExifInterface
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.file.Files
+
+/**
+ * The photo codec's half of the Swift core's `FilePhotoStoreTests`, and what only Android's image classes can show: a
+ * photo stored upright, fitted, and without its location (ADR-0089 §5, §6). Run by hand on the emulator:
+ * `./gradlew :data:connectedDebugAndroidTest`.
+ */
+@RunWith(AndroidJUnit4::class)
+class AndroidPhotoCodecTests {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /** A [width]×[height] picture, its left half red and its right half blue. */
+    private fun picture(
+        width: Int,
+        height: Int,
+        format: Bitmap.CompressFormat,
+    ): ByteArray {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawRect(0f, 0f, width / 2f, height.toFloat(), Paint().apply { color = Color.RED })
+        canvas.drawRect(width / 2f, 0f, width.toFloat(), height.toFloat(), Paint().apply { color = Color.BLUE })
+        val out = ByteArrayOutputStream()
+        bitmap.compress(format, 95, out)
+        bitmap.recycle()
+        return out.toByteArray()
+    }
+
+    private fun bounds(data: ByteArray) =
+        BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+            BitmapFactory.decodeByteArray(data, 0, data.size, this)
+        }
+
+    private fun file(
+        name: String,
+        data: ByteArray,
+    ): File = File(context.cacheDir, name).apply { writeBytes(data) }
+
+    @Test
+    fun givenAPhotoWhoseExifTurnsItAQuarter_whenStored_thenItIsUprightFittedAndWithoutItsLocation() {
+        val photo = file("turned.jpg", picture(400, 200, Bitmap.CompressFormat.JPEG))
+        ExifInterface(photo.path).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
+            setAttribute(ExifInterface.TAG_GPS_LATITUDE, "37/1,58/1,0/1")
+            setAttribute(ExifInterface.TAG_GPS_LATITUDE_REF, "N")
+            saveAttributes()
+        }
+        assertNotNull(ExifInterface(photo.path).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(photo.readBytes(), 100))
+
+        val options = bounds(stored)
+        assertEquals("image/jpeg", options.outMimeType)
+        assertEquals(50, options.outWidth)
+        assertEquals(100, options.outHeight)
+        val bitmap = BitmapFactory.decodeByteArray(stored, 0, stored.size)
+        assertTrue("red at the top", isRed(bitmap.getPixel(25, 10)))
+        assertTrue("blue at the bottom", isBlue(bitmap.getPixel(25, 90)))
+        val exif = ExifInterface(ByteArrayInputStream(stored))
+        assertNull(exif.getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+        // No tag at all (undefined) or "normal": nothing turns the upright pixels again.
+        val orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
+        assertTrue(orientation in setOf(ExifInterface.ORIENTATION_UNDEFINED, ExifInterface.ORIENTATION_NORMAL))
+    }
+
+    @Test
+    fun givenALargePng_whenStored_thenAJpegNoLargerThanTheLimit() {
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(picture(800, 400, Bitmap.CompressFormat.PNG), 200))
+
+        val options = bounds(stored)
+        assertEquals(200, options.outWidth)
+        assertEquals(100, options.outHeight)
+        assertEquals(0xFF.toByte(), stored[0])
+        assertEquals(0xD8.toByte(), stored[1])
+    }
+
+    @Test
+    fun givenDataThatIsNotAnImage_whenStored_thenNothing() {
+        assertNull(AndroidPhotoCodec.jpeg("not an image".toByteArray(), 200))
+        assertNull(AndroidPhotoCodec.jpeg(ByteArray(0), 200))
+    }
+
+    @Test
+    fun givenAStoredPhoto_whenReadingItsHeaderAndItsThumbnail_thenItsSizeAndAFittedCopy() {
+        val photo = file("large.jpg", picture(1200, 900, Bitmap.CompressFormat.JPEG)).toPath()
+        val text = file("notes.txt", "notes".toByteArray()).toPath()
+
+        assertEquals(1200, AndroidPhotoCodec.longestSide(photo))
+        val thumbnail = requireNotNull(AndroidPhotoCodec.jpeg(photo, 300))
+        val options = bounds(thumbnail)
+        assertEquals(300, options.outWidth)
+        assertEquals(225, options.outHeight)
+        assertNull(AndroidPhotoCodec.longestSide(text))
+        assertNull(AndroidPhotoCodec.jpeg(text, 300))
+    }
+
+    @Test
+    fun givenThePhotosOfEntries_whenOneIsSaved_thenItIsInTheAppsFilesFolder() =
+        runBlocking {
+            val sut = FilePhotoStore.moments(context.filesDir)
+            sut.deleteAll()
+
+            val id = sut.save(picture(300, 200, Bitmap.CompressFormat.JPEG))
+
+            val expected = File(context.filesDir, "${FilePhotoStore.FOLDER_NAME}/$id.jpg").toPath()
+            assertTrue(Files.isRegularFile(expected))
+            assertEquals(listOf(id), sut.storedPhotos().map { it.id })
+            sut.deleteAll()
+            assertTrue(Files.notExists(expected.parent))
+        }
+
+    private fun isRed(pixel: Int) = Color.red(pixel) > 200 && Color.blue(pixel) < 60
+
+    private fun isBlue(pixel: Int) = Color.blue(pixel) > 200 && Color.red(pixel) < 60
+}

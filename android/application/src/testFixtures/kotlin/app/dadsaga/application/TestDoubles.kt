@@ -458,6 +458,12 @@ class SpyPhotoStore(
         return id
     }
 
+    /** Swift's spy: the size asked for, then the photo's bytes. */
+    override suspend fun thumbnail(
+        id: String,
+        maxPixelSize: Int,
+    ): ByteArray? = files[id]?.let { "thumb$maxPixelSize:".toByteArray() + it }
+
     override suspend fun delete(id: String) {
         files.remove(id)
     }
@@ -496,6 +502,11 @@ class DatedPhotoStore(
     override suspend fun storedPhotos(): List<StoredPhoto> = files.map { StoredPhoto(it.key, it.value) }
 
     override suspend fun save(imageData: ByteArray): String = ""
+
+    override suspend fun thumbnail(
+        id: String,
+        maxPixelSize: Int,
+    ): ByteArray? = null
 
     override suspend fun delete(id: String) {
         files.remove(id)
