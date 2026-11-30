@@ -202,9 +202,11 @@ Kotlin-only ones, and `HostSqliteTests`.
 - The schema is `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`.
 - The tests' SQLite came by §8's first way: the driver's Android classes, with `sqlite-bundled-jvm`'s host library
   (`linux_x64`, `linux_arm64` or `osx_arm64`; the jar has no Intel Mac build), found when the tests run, so a build
-  that runs none works on any machine. `dadsaga.room`'s `checkSqliteVersion…` (in `check`, and before the tests)
-  fails when any resolved `androidx.sqlite` artifact isn't at the catalog's version; androidx moves the group together,
-  so a Room that needs a newer SQLite fails it until the catalog follows (checked with the catalog at 2.7.0).
+  that runs none works on any machine. Two checks in `check` fail when a resolved `androidx.sqlite` artifact isn't at
+  the catalog's version: `:data:checkSqliteVersionDebug` on the tests' classpath (also before the tests) and
+  `:app:checkSqliteVersion` on what the release build ships. androidx moves the group together, so a library that needs
+  a newer SQLite fails them until the catalog follows (checked with the catalog at 2.7.0, and with another module asking
+  for 2.8.0-alpha04).
 - With `fallbackToDestructiveMigration(true)` added, the newer-version test fails (the store is wiped); the
   other-identity test still passes, because Room refuses a version 1 store with another identity hash whatever the
   fallback. The fallback was then taken out.

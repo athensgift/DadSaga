@@ -119,6 +119,26 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                     )
                 }
             tasks.named("check") { dependsOn(check) }
+
+            // The SQLite the release build ships is the one the store's tests run (ADR-0088 §8).
+            val sqliteVersion =
+                extensions
+                    .getByType(VersionCatalogsExtension::class.java)
+                    .named("libs")
+                    .findVersion("sqlite")
+                    .get()
+                    .requiredVersion
+            val sqliteCheck =
+                tasks.register("checkSqliteVersion", CheckSqliteVersion::class.java) {
+                    group = "verification"
+                    description = "Checks that every androidx.sqlite artifact the release build ships is the catalog's."
+                    expected.set(sqliteVersion)
+                    resolved.set(
+                        variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
+                            .map { SqliteVersions.resolved(it) },
+                    )
+                }
+            tasks.named("check") { dependsOn(sqliteCheck) }
         }
     }
 }
