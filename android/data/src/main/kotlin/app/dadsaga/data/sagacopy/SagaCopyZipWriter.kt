@@ -2,6 +2,7 @@ package app.dadsaga.data.sagacopy
 
 import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
+import app.dadsaga.data.JsonReadException
 import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.SagaCopyRuleException
 import app.dadsaga.domain.SagaCopyRules
@@ -10,6 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.FilterOutputStream
 import java.io.OutputStream
+import java.nio.charset.CharacterCodingException
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.zip.CRC32
@@ -45,8 +47,34 @@ internal class SagaCopyZipWriter(
                 SagaCopyV1Json.saga(copy)
             } catch (_: SagaCopyNameException) {
                 fail("a value format 1 can't name")
+            } catch (_: CharacterCodingException) {
+                fail("text that isn't Unicode")
             }
+        try {
+            SagaCopyV1Json.checkValueCount(saga.toString(Charsets.UTF_8))
+        } catch (_: JsonReadException) {
+            fail("saga.json is past its values' limit")
+        }
         val zip = ZipOutputStream(Unclosed(output))
+        var written = false
+        try {
+            writeEntries(copy, zip, manifest, saga, photo, progress)
+            written = true
+        } finally {
+            // Ends the Deflater on a failure too; what was written by then is no copy.
+            if (!written) runCatching { zip.close() }
+        }
+        progress(1.0)
+    }
+
+    private suspend fun writeEntries(
+        copy: SagaCopy,
+        zip: ZipOutputStream,
+        manifest: ByteArray,
+        saga: ByteArray,
+        photo: suspend (id: String) -> ByteArray,
+        progress: (Double) -> Unit,
+    ) {
         val sha256 = mutableMapOf<String, String>()
 
         fun add(
@@ -85,7 +113,6 @@ internal class SagaCopyZipWriter(
         )
         // The central directory, so any unzip tool opens the file; the output stays open.
         zip.close()
-        progress(1.0)
     }
 
     private fun checkWritable(copy: SagaCopy) {

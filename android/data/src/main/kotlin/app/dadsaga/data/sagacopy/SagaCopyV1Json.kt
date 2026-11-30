@@ -21,6 +21,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.nio.ByteBuffer
+import java.nio.CharBuffer
 import java.nio.charset.CodingErrorAction
 import java.time.Instant
 import java.time.format.DateTimeParseException
@@ -265,7 +266,10 @@ internal object SagaCopyV1Json {
 
     private fun read(bytes: ByteArray): JsonFields = JsonFields.of(parse(bytes))
 
-    /** UTF-8 only: a byte that isn't throws, never a replacement character. */
+    /**
+     * UTF-8 only: a byte that isn't throws, never a replacement character. Past [SagaCopyFormat.JSON_VALUE_LIMIT]
+     * values it throws before any tree is built.
+     */
     private fun parse(bytes: ByteArray): JsonElement {
         val text =
             Charsets.UTF_8
@@ -274,11 +278,48 @@ internal object SagaCopyV1Json {
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(bytes))
                 .toString()
+        checkValueCount(text)
         return parseStrictJson(text)
     }
 
-    private fun encode(vararg fields: Pair<String, JsonElement?>): ByteArray =
-        Json.encodeToString(JsonElement.serializer(), jsonObject(*fields)).toByteArray(Charsets.UTF_8)
+    /**
+     * Throws [JsonReadException] when [text] holds more than [SagaCopyFormat.JSON_VALUE_LIMIT] values. Counted outside
+     * strings: every container, and every value after a `,` or `:`, so a key counts as one too.
+     */
+    fun checkValueCount(text: String) {
+        var count = 1
+        var inString = false
+        var index = 0
+        while (index < text.length) {
+            val char = text[index]
+            if (inString) {
+                if (char == '\\') {
+                    index++
+                } else if (char == '"') {
+                    inString = false
+                }
+            } else {
+                when (char) {
+                    '"' -> inString = true
+                    ',', ':', '[', '{' -> count++
+                }
+            }
+            if (count > SagaCopyFormat.JSON_VALUE_LIMIT) throw JsonReadException("more than its values' limit")
+            index++
+        }
+    }
+
+    /** UTF-8, a lone surrogate throwing rather than becoming `?`. */
+    private fun encode(vararg fields: Pair<String, JsonElement?>): ByteArray {
+        val text = Json.encodeToString(JsonElement.serializer(), jsonObject(*fields))
+        val bytes =
+            Charsets.UTF_8
+                .newEncoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .encode(CharBuffer.wrap(text))
+        return ByteArray(bytes.remaining()).also(bytes::get)
+    }
 
     /** Keys sorted, absent values left out. */
     private fun jsonObject(vararg fields: Pair<String, JsonElement?>): JsonObject =

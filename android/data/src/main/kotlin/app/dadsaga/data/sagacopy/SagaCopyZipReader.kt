@@ -43,7 +43,8 @@ internal object SagaCopyZipReader {
             CopyStart.CUT_SHORT -> refuse(SagaCopyError.Incomplete)
             CopyStart.OTHER -> refuse(SagaCopyError.NotACopy)
         }
-        return Reading(ZipInputStream(head), source).read(adopt, progress)
+        // Closing it ends its Inflater; the caller's stream stays open, since the tracker never closes it.
+        return ZipInputStream(head).use { zip -> Reading(zip, source).read(adopt, progress) }
     }
 
     private class Reading(
@@ -68,13 +69,15 @@ internal object SagaCopyZipReader {
             val newIDs = mutableMapOf<String, String>()
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val (entry, bytes) = next(SagaCopyFormat.PHOTO_LIMIT)
+                val (entry, bytes) = next(maxOf(SagaCopyFormat.PHOTO_LIMIT, SagaCopyFormat.CHECKSUMS_LIMIT))
                 if (entry.name == SagaCopyFormat.CHECKSUMS_PATH) {
+                    if (bytes.size > SagaCopyFormat.CHECKSUMS_LIMIT) refuse(SagaCopyError.Damaged)
                     end(bytes, allPhotosRead = newIDs.size == expected.size)
                     break
                 }
                 val id = SagaCopyFormat.photoID(entry.name)
-                // Only a photo the saga names, once, and stored: never inflated.
+                // Only a photo the saga names, once, within its limit, and stored: never inflated.
+                if (bytes.size > SagaCopyFormat.PHOTO_LIMIT) refuse(SagaCopyError.Damaged)
                 if (id == null || id !in expected || id in newIDs) refuse(SagaCopyError.Damaged)
                 if (entry.method != ZipEntry.STORED) refuse(SagaCopyError.Damaged)
                 newIDs[id] = adopt(bytes)
@@ -122,7 +125,7 @@ internal object SagaCopyZipReader {
                 refuse(SagaCopyError.Damaged)
             }
             // A file cut inside its central directory still opens: everything it holds arrived and matched.
-            if (zipStep { zip.nextEntry } != null) refuse(SagaCopyError.Damaged)
+            if (nextEntry() != null) refuse(SagaCopyError.Damaged)
         }
 
         /**
@@ -130,9 +133,7 @@ internal object SagaCopyZipReader {
          */
         private suspend fun next(limit: Int): Pair<ZipEntry, ByteArray> {
             currentCoroutineContext().ensureActive()
-            val entry =
-                zipStep { zip.nextEntry }
-                    ?: refuse(if (source.ended) SagaCopyError.Incomplete else SagaCopyError.Damaged)
+            val entry = nextEntry() ?: refuse(if (source.ended) SagaCopyError.Incomplete else SagaCopyError.Damaged)
             val read =
                 zipStep {
                     try {
@@ -144,6 +145,12 @@ internal object SagaCopyZipReader {
             if (sha256.put(entry.name, read.sha256) != null) refuse(SagaCopyError.Damaged)
             return entry to read.bytes
         }
+
+        /**
+         * The next entry, or none. `ZipInputStream` takes an `EOFException` at a header for the end, so an I/O error
+         * of the input itself is thrown here even then.
+         */
+        private fun nextEntry(): ZipEntry? = zipStep { zip.nextEntry }.also { source.failure?.let { throw it } }
 
         /**
          * A failure of the ZIP layer: `Incomplete` once it asked for bytes past the end of the input, `Damaged`

@@ -162,6 +162,32 @@ class SagaCopyZipTests {
     }
 
     @Test
+    fun `given a saga of more values than the reader takes, when writing, then it fails`() {
+        val fixture = SagaCopyFixture.copy
+        val event = fixture.saga.events[1]
+        val events = List(30_000) { event.copy(id = java.util.UUID.randomUUID()) }
+
+        assertWriteFails(fixture.copy(saga = fixture.saga.copy(events = events)))
+    }
+
+    @Test
+    fun `given a note with a lone surrogate, when writing, then it fails rather than write a question mark`() {
+        val fixture = SagaCopyFixture.copy
+        val events =
+            fixture.saga.events.mapIndexed { index, event ->
+                if (index ==
+                    1
+                ) {
+                    event.copy(note = "a\uD83D")
+                } else {
+                    event
+                }
+            }
+
+        assertWriteFails(fixture.copy(saga = fixture.saga.copy(events = events)))
+    }
+
+    @Test
     fun `given the photo source failing, when writing, then its error passes through unchanged`() {
         val failure = IOException("disk")
 

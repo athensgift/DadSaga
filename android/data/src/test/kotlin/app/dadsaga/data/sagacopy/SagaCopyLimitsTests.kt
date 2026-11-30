@@ -1,8 +1,14 @@
 package app.dadsaga.data.sagacopy
 
 import app.dadsaga.application.SagaCopyError
+import app.dadsaga.application.SagaCopyException
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 
 /**
  * The Swift core's `SagaCopyLimitsTests`: each entry of a copy is refused past its own limit (ADR-0090 §4). Android's
@@ -39,8 +45,21 @@ class SagaCopyLimitsTests {
         val entries = CopyFiles.entries()
         val photo = entries.firstPhoto()
         entries[photo] = entries[photo].copy(bytes = entries[photo].bytes + ByteArray(SagaCopyFormat.PHOTO_LIMIT))
+        val file = CopyFiles.zip(entries)
+        var read = 0L
+        val input =
+            object : FilterInputStream(ByteArrayInputStream(file)) {
+                override fun read(
+                    b: ByteArray,
+                    off: Int,
+                    len: Int,
+                ): Int = super.read(b, off, len).also { if (it > 0) read += it }
+            }
 
-        assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
+        val thrown = assertThrows<SagaCopyException> { runBlocking { SagaCopyZipReader.read(input, { "X" }, {}) } }
+
+        assertEquals(SagaCopyError.Damaged, thrown.error)
+        assertTrue(read < SagaCopyFormat.PHOTO_LIMIT / 2, "$read bytes read")
     }
 
     @Test

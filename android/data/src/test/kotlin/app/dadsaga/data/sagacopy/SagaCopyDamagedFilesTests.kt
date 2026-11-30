@@ -35,14 +35,15 @@ import java.util.UUID
  * key; "unique columns" is SwiftData's, iOS only.
  */
 class SagaCopyDamagedFilesTests {
-    @ParameterizedTest
-    @ValueSource(doubles = [0.002, 0.3, 0.6, 0.9, 0.999])
-    fun `given a copy cut short anywhere before its end, when reading it, then it isn't whole`(fraction: Double) {
+    /** Every length, so the cuts inside the deflated manifest and saga, where the inflater reads ahead, are in. */
+    @Test
+    fun `given a copy cut short anywhere before its end, when reading it, then it isn't whole`() {
         val file = CopyFiles.written()
-        val end = CopyFiles.centralDirectory(file)
 
         // Photos adopted before the cut are 2.3b's to delete.
-        assertRefused(file.copyOf(maxOf(4, (end * fraction).toInt())), SagaCopyError.Incomplete, noPhoto = false)
+        for (length in 1 until CopyFiles.centralDirectory(file)) {
+            assertRefused(file.copyOf(length), SagaCopyError.Incomplete, noPhoto = false)
+        }
     }
 
     @Test
@@ -237,6 +238,27 @@ class SagaCopyDamagedFilesTests {
     }
 
     @Test
+    fun `given a saga of more values than its limit, when reading it, then it is damaged before its tree is built`() {
+        val entries = CopyFiles.entries()
+        val at = entries.index(SagaCopyFormat.SAGA_PATH)
+        val wide = "[" + "0,".repeat(SagaCopyFormat.SAGA_LIMIT / 2 - 2) + "0]"
+        entries[at] = entries[at].copy(bytes = wide.toByteArray())
+
+        assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
+    }
+
+    @Test
+    fun `given a mimetype with a data descriptor, encrypted or deflated, when reading it, then it is not a copy`() {
+        val file = CopyFiles.written()
+        for (flag in listOf(0x08, 0x01)) {
+            assertRefused(file.copyOf().also { it[6] = (it[6].toInt() or flag).toByte() }, SagaCopyError.NotACopy)
+        }
+        val entries = CopyFiles.entries()
+        entries[0] = entries[0].copy(stored = false)
+        assertRefused(CopyFiles.zip(entries), SagaCopyError.NotACopy)
+    }
+
+    @Test
     fun `given a copy whose children are all removed, when reading it, then it is damaged`() {
         val entries = CopyFiles.entries()
         entries.replace(SagaCopyFormat.SAGA_PATH) { it.replace("\"removed\":false", "\"removed\":true") }
@@ -245,9 +267,10 @@ class SagaCopyDamagedFilesTests {
     }
 
     @Test
-    fun `given a photo id that isn't a UUID, when reading it, then it is damaged`() {
+    fun `given a photo id that isn't a UUID, when reading it, then it is damaged before any photo is handed on`() {
         val entries = CopyFiles.entries()
-        entries.replace(SagaCopyFormat.SAGA_PATH) { it.replace(SagaCopyFixture.photoIDs[0], "photo-one") }
+        // The last photo's, so the first photos' entries can't be what refuses it.
+        entries.replace(SagaCopyFormat.SAGA_PATH) { it.replace(SagaCopyFixture.photoIDs[2], "photo-three") }
 
         assertRefused(CopyFiles.zip(entries), SagaCopyError.Damaged)
     }

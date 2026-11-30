@@ -9,8 +9,8 @@ import java.io.File
  * The Swift core's `SagaCopyV1FixtureTests`: every later version reads format 1 (ADR-0090 §8). The file in
  * `src/test/resources/sagacopy/v1` was written by the build that changed format 1 last. Until the first Play
  * production release format 1 changes in place, and the pull request that changes it records the file again:
- * `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests'`. From that
- * release it is never recorded again.
+ * `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
+ * From that release it is never recorded again.
  */
 class SagaCopyV1FixtureTests {
     @Test

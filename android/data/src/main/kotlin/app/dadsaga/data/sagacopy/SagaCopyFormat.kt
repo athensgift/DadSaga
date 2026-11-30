@@ -38,6 +38,13 @@ internal object SagaCopyFormat {
     const val PHOTO_LIMIT = 16 * MIB
     const val CHECKSUMS_LIMIT = 16 * MIB
 
+    /**
+     * The most values (each key, each element and each container) one JSON entry may hold: the bytes alone don't bound
+     * what its tree costs, and 16 MiB of `[0,0,…]` is 8 million values (ADR-0090 §4). A saga of 15,000 entries, each
+     * with a photo, holds about 270,000.
+     */
+    const val JSON_VALUE_LIMIT = 400_000
+
     val mediaTypeBytes: ByteArray = MEDIA_TYPE.toByteArray(Charsets.US_ASCII)
 
     fun photoPath(id: String): String = PHOTO_FOLDER + id + PHOTO_EXTENSION

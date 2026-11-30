@@ -29,7 +29,8 @@ internal class EntryBytes private constructor(
             limit: Int,
         ): EntryBytes {
             if (entry.size > limit) throw EntryTooLargeException(entry.name)
-            val out = ByteArrayOutputStream(minOf(limit, BUFFER))
+            // Sized from the header when it gives one, so a large photo isn't held twice while the buffer grows.
+            val out = ByteArrayOutputStream(if (entry.size >= 0) entry.size.toInt() + 1 else minOf(limit, BUFFER))
             val buffer = ByteArray(BUFFER)
             var total = 0L
             while (true) {
