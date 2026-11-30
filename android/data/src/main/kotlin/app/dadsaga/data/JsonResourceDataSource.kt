@@ -1,7 +1,6 @@
 package app.dadsaga.data
 
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import java.io.InputStream
 
 /**
@@ -34,9 +33,7 @@ class JsonResourceDataSource internal constructor(
         read: (JsonFields) -> T,
     ): List<T>? =
         try {
-            val element = Json.parseToJsonElement(text)
-            rejectDuplicateKeys(text)
-            JsonFields.list(element.strict()).map(read)
+            JsonFields.list(parseStrictJson(text)).map(read)
         } catch (_: SerializationException) {
             null
         } catch (_: JsonReadException) {

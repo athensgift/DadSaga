@@ -1,0 +1,51 @@
+package app.dadsaga.data.sagacopy
+
+import app.dadsaga.domain.uuidOrNull
+
+/**
+ * The file Android's copy of the saga is (ADR-0090): a ZIP whose entries come in this order: `mimetype` (stored),
+ * `manifest.json`, `saga.json`, one stored `photos/<id>.jpg` per photo, `checksums.json`.
+ *
+ * Until the first Play production release format 1 changes in place; from then on it is frozen, and a change to what a
+ * copy holds is a new version (ADR-0090 §8).
+ */
+internal object SagaCopyFormat {
+    /** The first entry's content, so the file's first bytes say what it is (ADR-0090 §2). */
+    const val MEDIA_TYPE = "application/vnd.dadsaga.android-copy+zip"
+
+    /** What the manifest calls itself. Not iOS's `app.dadsaga.saga-copy`: the two formats share nothing. */
+    const val KIND = "app.dadsaga.android-copy"
+
+    /** The version this build writes, and the newest it reads. */
+    const val CURRENT_VERSION = 1
+
+    const val MIMETYPE_PATH = "mimetype"
+    const val MANIFEST_PATH = "manifest.json"
+    const val SAGA_PATH = "saga.json"
+    const val CHECKSUMS_PATH = "checksums.json"
+    private const val PHOTO_FOLDER = "photos/"
+    private const val PHOTO_EXTENSION = ".jpg"
+
+    private const val KIB = 1024
+    private const val MIB = 1024 * KIB
+
+    /**
+     * Each entry is refused past its own limit, by the size its header gives and by the bytes actually read: a copy
+     * can't make the app hold more than one entry's limit. The writer refuses the same (ADR-0090 §4).
+     */
+    const val MANIFEST_LIMIT = 64 * KIB
+    const val SAGA_LIMIT = 16 * MIB
+    const val PHOTO_LIMIT = 16 * MIB
+    const val CHECKSUMS_LIMIT = 16 * MIB
+
+    val mediaTypeBytes: ByteArray = MEDIA_TYPE.toByteArray(Charsets.US_ASCII)
+
+    fun photoPath(id: String): String = PHOTO_FOLDER + id + PHOTO_EXTENSION
+
+    /** The photo id in [path], only for `photos/<UUID>.jpg`: never a folder, `..` or anything else. */
+    fun photoID(path: String): String? {
+        if (!path.startsWith(PHOTO_FOLDER) || !path.endsWith(PHOTO_EXTENSION)) return null
+        val id = path.substring(PHOTO_FOLDER.length, path.length - PHOTO_EXTENSION.length)
+        return id.takeIf { uuidOrNull(it) != null }
+    }
+}

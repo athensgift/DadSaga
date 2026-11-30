@@ -17,9 +17,12 @@ paths:
   for a pure module, `./gradlew :data:testDebugUnitTest --tests '*ContractCatalogTests'` for an Android one,
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
   module's own `check` doesn't). Run the whole `check` once before the PR.
-- The photo codec's instrumented tests (ADR-0089 §6): `check` only compiles them. A pull request that changes
-  `AndroidPhotoCodec`, `PixelSize` or `FilePhotoStore`'s save path also runs `./gradlew :data:connectedDebugAndroidTest -q` with `spike36`
+- The instrumented tests of the photo codec and the copy's ZIP (ADR-0089 §6, ADR-0090 §9): `check` only compiles
+  them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save path, or the copy's
+  writer, reader or format (`data/sagacopy`) also runs `./gradlew :data:connectedDebugAndroidTest -q` with `spike36`
   booted (below), and its description gives the result.
+- The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
+  records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
   on a failure, `names.json` with a name suggested for every key that has none is in
   `android/localization/build/tmp/generateStrings/names-suggested.json`).
