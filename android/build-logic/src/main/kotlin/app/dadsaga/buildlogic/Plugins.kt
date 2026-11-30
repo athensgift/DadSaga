@@ -35,8 +35,9 @@ private fun Project.configureQuality() {
     extensions.configure(DetektExtension::class.java) {
         buildUponDefaultConfig.set(true)
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-        // The plain `detekt` task reads `main` and `test` only: the test fixtures are code too (ADR-0087 §6).
-        source.from("src/testFixtures/kotlin")
+        // The plain `detekt` task reads `main` and `test` only: the test fixtures are code too (ADR-0087 §6), and so
+        // are the instrumented tests (ADR-0089 §6).
+        source.from("src/testFixtures/kotlin", "src/androidTest/kotlin")
     }
 }
 
@@ -271,6 +272,9 @@ class RootPlugin : Plugin<Project> {
                 dependsOn(stringResources, ":localization:generateStrings", ":app:processReleaseResources")
                 // The design tokens, generated from the contract (ADR-0086).
                 dependsOn(":designsystem:generateDesignTokens")
+                // The photo codec's instrumented tests run by hand on the emulator; CI compiles them so they never rot
+                // (ADR-0089 §6).
+                dependsOn(":data:compileDebugAndroidTestKotlin")
             }
         }
     }

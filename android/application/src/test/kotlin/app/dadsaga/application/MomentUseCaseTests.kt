@@ -16,9 +16,8 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * The Swift core's `MomentUseCaseTests` and its `+Days` (all but `getsPhoto`, which comes with 2.2b): capturing,
- * editing and deleting a first, the day it can have (ADR-0053 §3, ADR-0078 §4), who it is offered to, and from which
- * day.
+ * The Swift core's `MomentUseCaseTests` and its `+Days`: capturing, editing and deleting a first, the day it can have
+ * (ADR-0053 §3, ADR-0078 §4), who it is offered to, from which day, and an entry's photo at the size it is shown.
  */
 class MomentUseCaseTests {
     private val first = FirstMoment("f-steps", 1, "👣", Stub.text, xp = 30, companionTrait = "walk")
@@ -310,5 +309,14 @@ class MomentUseCaseTests {
 
             assertEquals(ProgressError.UnknownEvent, thrown.error)
             assertEquals(1, repository.fetchEvents().size)
+        }
+
+    @Test
+    fun `given a stored photo, when getting it for a small frame, then a thumbnail of that size is returned`() =
+        runTest {
+            val id = photos.save(byteArrayOf(7))
+            val sut = DefaultGetPhotoUseCase(photos)
+            assertEquals("thumb192:".toByteArray().toList() + 7.toByte(), sut.execute(id, 192)?.toList())
+            assertNull(sut.execute("missing", 192))
         }
 }

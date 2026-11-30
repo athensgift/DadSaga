@@ -1,5 +1,6 @@
 package app.dadsaga.data.persistence
 
+import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
 import app.dadsaga.application.day
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.Child
@@ -13,11 +14,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
- * The Swift core's `OrphanPhotoSweepTests` against the store (ADR-0048 §6). The sweep over the photo files comes with
- * `FilePhotoStore` (2.2b).
+ * The Swift core's `OrphanPhotoSweepTests` against the store and the photo files (ADR-0048 §6).
  */
 class OrphanPhotoSweepTests {
     @TempDir
@@ -62,5 +63,35 @@ class OrphanPhotoSweepTests {
 
             assertEquals(3, reopened.progress.fetchEvents().size)
             assertEquals(setOf("a", "b", "c", "d"), reopened.progress.referencedPhotoIDs())
+        }
+
+    @Test
+    fun `given a start over cut short, when the app launches two days later, then only the new photo stays`() =
+        runTest {
+            val child = Child(name = "Λένα", birthDay = day(2023, 11, 14))
+            val store = LocalStore.at(file)
+            val photos = FilePhotoStore(directory.toPath().resolve("Photos"), FakePhotoCodec())
+
+            fun quest(photo: String) =
+                ProgressEvent(
+                    authorID = testDad,
+                    kind = ProgressEvent.Kind.Quest("q1"),
+                    childID = child.id,
+                    date = Instant.now(),
+                    photoIDs = listOf(photo),
+                )
+            val old = photos.save(FakePhotoCodec.image())
+            store.profiles.create(PlayerProfile(id = testDad, children = listOf(child), heroClassID = "h-chef"))
+            store.progress.add(quest(old))
+            store.wholeSaga.eraseAll()
+            store.profiles.create(PlayerProfile(id = testDad, children = listOf(child), heroClassID = "h-chef"))
+            val new = photos.save(FakePhotoCodec.image())
+            store.progress.add(quest(new))
+            val sut = DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos)
+
+            val deleted = sut.execute(Instant.now().plus(2, ChronoUnit.DAYS))
+
+            assertEquals(1, deleted)
+            assertEquals(listOf(new), photos.storedPhotos().map { it.id })
         }
 }

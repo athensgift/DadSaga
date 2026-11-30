@@ -110,6 +110,16 @@ interface PhotoStore {
     /** Stores image data (any common format) and returns its id. */
     suspend fun save(imageData: ByteArray): String
 
+    /**
+     * A JPEG copy whose longest side is at most [maxPixelSize], decoded straight from the file so the full photo never
+     * sits in memory: the stored file itself when it is no larger (ADR-0042 §1). `null` if there is no photo with that
+     * id, it can't be read, or [maxPixelSize] is below 1. Never throws (ADR-0087 §1).
+     */
+    suspend fun thumbnail(
+        id: String,
+        maxPixelSize: Int,
+    ): ByteArray?
+
     /** Never throws, as the Swift port's `delete` can't: a file it can't delete stays for the orphan sweep. */
     suspend fun delete(id: String)
 
@@ -131,7 +141,12 @@ interface PhotoStore {
 data class StoredPhoto(
     val id: String,
     val savedAt: Instant?,
-)
+) {
+    companion object {
+        /** The longest side of a stored photo, in pixels (ADR-0016). Asking for this size gives the file as it is. */
+        const val LONGEST_SIDE = 2048
+    }
+}
 
 /**
  * What the store keeps so a deletion never lowers the dad's title (ADR-0055 §3). The title only grows. The closed card

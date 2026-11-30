@@ -63,3 +63,22 @@ class DefaultUpdateMomentUseCase(
 
     private fun refuse(error: MomentError): Nothing = throw MomentException(error)
 }
+
+/** An entry's photo, decoded only as large as it is shown, so a small row never holds a full photo in memory. */
+fun interface GetPhotoUseCase {
+    /** @param maxPixelSize the longest side, in pixels, the photo is shown at. */
+    suspend fun execute(
+        id: String,
+        maxPixelSize: Int,
+    ): ByteArray?
+}
+
+/** A JPEG, not a decoded image: `:application` can't name `Bitmap`, and Swift returns `Data?`. */
+class DefaultGetPhotoUseCase(
+    private val photoStore: PhotoStore,
+) : GetPhotoUseCase {
+    override suspend fun execute(
+        id: String,
+        maxPixelSize: Int,
+    ): ByteArray? = photoStore.thumbnail(id, maxPixelSize)
+}
