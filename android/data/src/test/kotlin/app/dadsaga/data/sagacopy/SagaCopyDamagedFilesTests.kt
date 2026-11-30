@@ -271,6 +271,8 @@ class SagaCopyDamagedFilesTests {
                 }
             }
 
+        // An escaped quote doesn't end the string: counted as one, the note would leave its commas outside.
+        assertEquals(1, SagaCopyV1Json.valueCount("\"a\\\",:[{\""))
         val read = readCopy(CopyFiles.written(fixture.copy(saga = fixture.saga.copy(events = events))))
 
         assertEquals(

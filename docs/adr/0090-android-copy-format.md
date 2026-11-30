@@ -125,8 +125,8 @@ The same meaning as iOS's format 1 (ADR-0057 §3, ADR-0065 §5):
   - **The bytes alone don't bound a JSON tree:** 16 MiB of `[0,0,…]` is 8 million values, which held more than a
     256 MiB heap in review. So each JSON entry may hold at most 400,000 values (every key, element and container),
     counted outside strings before any tree is built. A saga of 15,000 entries, each with a photo, holds about 270,000.
-    This, not the bytes, is what caps a copy now: about 18,000 to 25,000 entries, where 16 MiB would hold about
-    55,000. A dad who records one a day takes fifty years to reach it.
+    For entries with short notes this, not the bytes, is what caps a copy: about 18,000 to 25,000 entries. A dad who
+    records one a day takes fifty years to reach it.
 - **The writer refuses what its reader would** (ADR-0057 §6), as `Failed`:
   - an entry past its limit, or a JSON entry past its values' limit;
   - text that isn't Unicode (a lone surrogate), never written as `?`; the reader refuses one escaped as `\ud83d` too,
@@ -259,7 +259,7 @@ Built in 2.3a (2026-11-30). Google's pages read that day:
 Checked:
 - on the JVM, in `check`: every refusal of §5 has its test; the writer's `mimetype` has no extra field and its bytes
   don't change with the time zone; the bomb test reads exactly one byte past the limit;
-- on `spike36` (Android 16), by hand: `SagaCopyZipDeviceTests`, 5 of 5.
+- on `spike36` (Android 16), by hand: `SagaCopyZipDeviceTests`, 5 of 5;
 - in review, on the JVM: a `saga.json` of 5,000 entries (4 MB) goes through the strict parse in 30–85 ms.
 
 Still to check: the same on the emulator.
