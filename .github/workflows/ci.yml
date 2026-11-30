@@ -190,6 +190,11 @@ jobs:
         working-directory: android
         run: ./gradlew check
 
+      # Room writes its schema into android/data/schemas as it builds (ADR-0088 §6): a file that differs from the
+      # commit, or a new one, is an entity changed without its schema.
+      - name: Exported schema committed
+        run: git diff --exit-code -- android/data/schemas && test -z "$(git status --porcelain -- android/data/schemas)"
+
   # What only a release build compiles: the `#else` of `#if DEBUG`, and the optimised build (ADR-0051). Not on a PR,
   # which it would only slow down: after every merge into develop, and on pushes to iOS's release and hotfix branches
   # (ADR-0062, ADR-0083 §5). It is not a required check, so it may have an `if:`.

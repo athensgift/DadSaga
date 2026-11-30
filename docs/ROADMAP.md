@@ -235,6 +235,9 @@ the first TestFlight build.
       `UpdateMomentUseCase` with `EntryPhoto`, `StartOverUseCase` and `SweepOrphanPhotosUseCase` in `:application`,
       their Swift tests ported; an edit or a start over that has started finishes; what start over and the sweep delete
       and keep, written as the ports' contract for Room, the photo store and DataStore (ADR-0087 §8).
+    - ✅ 2.2a-i, the saga's database on Android: Room 3 on the bundled SQLite in `:data`, schema v1 exported and
+      committed, `StoreConnection`, which opens on first use and refuses a store it can't open without touching it; the
+      privacy pages and `data-safety.md` (ADR-0088).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

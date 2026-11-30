@@ -3,7 +3,7 @@
 The answers DadSaga for Android gives in the Play Console's Data safety form, and the reasons for them. It is one of
 Android's two privacy declarations; the other is `android/app/manifest-allowlist.txt` (ADR-0083 §7, ADR-0084 §6).
 
-**Status:** version 2, with Android PR 2.1a (the recording use cases). Nothing is published: there is no Play
+**Status:** version 3, with Android PR 2.2a-i (the saga's database). Nothing is published: there is no Play
 listing yet, and these answers apply from Android 1.0.
 
 A pull request that changes what the Android app stores, asks for or links changes this file, the allow-list and both
@@ -43,14 +43,14 @@ All of it runs in `android-tests`, on every pull request and push; `develop` req
 ## What the app handles today
 | | |
 |---|---|
-| Stored on the device | Nothing. The cards ship inside the app, as files of the app itself, and are read-only |
+| Stored on the device | The saga's database, `DadSaga.db` in the app's private databases folder, made the first time the app opens it; no screen does yet, so nothing is stored. From Android 1.0 it holds the hero and his look, the children (removed ones until deleted for good), the partner answer, every entry with its date, note and photo ids, the wardrobe, the titles kept, and the random ids that tell them apart. Only DadSaga can open it; cloud backup excludes it (`data_extraction_rules.xml`, the `database` domain). The cards ship inside the app, as files of the app itself, and are read-only |
 | Permissions | None |
-| Components (activities, services, receivers, providers) | None |
-| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing. `kotlinx-serialization-json` with its `kotlinx-serialization-core` (JetBrains, Apache-2.0), which parses the bundled cards on the device: no permission, no manifest entry and no network code. `kotlinx-coroutines-core` (JetBrains, Apache-2.0), which the app's own code runs on and which handles no data of its own: no permission, no manifest entry and no network code |
+| Components (activities, services, receivers, providers) | None. Room's `MultiInstanceInvalidationService` is removed in `:app`'s manifest (ADR-0088 §9) |
+| Libraries in the app | The Kotlin standard library (`kotlin-stdlib`, with JetBrains' `annotations`), which the build adds to every Kotlin app. It stores and sends nothing. `kotlinx-serialization-json` with its `kotlinx-serialization-core` (JetBrains, Apache-2.0), which parses the bundled cards on the device: no permission, no manifest entry and no network code. `kotlinx-coroutines-core` (JetBrains, Apache-2.0), which the app's own code runs on and which handles no data of its own, with `kotlinx-coroutines-android`: no permission, no manifest entry and no network code. Room 3.0.3 (`androidx.room3:room3-runtime` with `room3-common`, Google, Apache-2.0) and androidx.sqlite 2.7.1 (`sqlite`, `sqlite-bundled`, `sqlite-async`, `sqlite-framework`, Google, Apache-2.0), which keep the saga in a SQLite database in the app's private storage, with SQLite's own native library: no permission, no component (Room's one service is removed) and no network code. They bring `androidx.annotation`, `annotation-experimental`, `androidx.collection` and `jspecify`, which are annotations and collections: no data, no manifest entry |
 | Sent off the device | Nothing |
 
 The libraries are what `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` lists, as read on
-2026-11-29.
+2026-11-30.
 
 ## Log
 | PR | What changed | Allow-list | Privacy pages |
@@ -58,6 +58,7 @@ The libraries are what `./gradlew :app:dependencies --configuration releaseRunti
 | 1.1, the skeleton | This file; the manifest check; cloud backup off | Empty | Not changed: the app stores nothing, asks for no permission and has no component; its one library is the Kotlin standard library, which handles no data. The Android section of both pages arrives with the first PR that adds a stored field, a library of its own, a permission or a component, saying from which version it applies |
 | 1.2b, the content | The cards packaged as read-only files of the app; `kotlinx-serialization-json` 1.13.0 with `kotlinx-serialization-core`, which parses them | Empty: the library is a jar with no manifest | Both changed: a section "DadSaga for Android" that separates what holds from Android 1.0 from what today's build does, and promises 1.0's stored data before it reaches Google Play. Before 1.0: what 1.0 stores, its export through the share sheet, and Play's crash reports (Android vitals), as the iPhone part has "Information from Apple" |
 | 2.1a, the recording use cases | `kotlinx-coroutines-core` 1.11.0, so that a save that has started finishes (ADR-0087) | Empty: a jar with no manifest | Both changed: the Android section names two libraries |
+| 2.2a-i, the saga's database | Room 3.0.3 and androidx.sqlite 2.7.1 with the bundled SQLite; the database file in the app's private storage, out of cloud backup; nothing opens it yet (ADR-0088) | Empty: Room's service is removed in `:app`'s manifest | Both changed: what the database holds from Android 1.0, where it lives, that only DadSaga opens it, and the two libraries |
 
 ## To check in the Console
 When the listing is created: that the form's questions still read as above, and that an app declaring no collected data
