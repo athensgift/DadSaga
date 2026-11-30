@@ -29,8 +29,8 @@ import java.time.Instant
 
 /**
  * The Swift core's `ChangedColumnsTests` at row level (ADR-0065 §1, §4; ADR-0088 §3): a write touches only the rows
- * whose values move, and a write of equal values runs no statement. Room writes whole rows, so the column lists of
- * Swift's three column tests have no twin here.
+ * whose values move, and a write of equal values runs no statement. Room writes whole rows, so Swift's name and
+ * birth-day column lists have no twin here; its beard test is one at row level.
  */
 class ChangedColumnsTests {
     @TempDir

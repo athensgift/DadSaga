@@ -220,8 +220,8 @@ Built in 2.2a-ii (2026-11-30): `./gradlew check` is green with 65 of the Swift s
 `StoreVersioningTests`, `ChangedColumnsTests` with its beard test at row level, `FailedSaveTests`, `TitlesStoreTests`,
 `StoredBirthDayTests`, `OrphanPhotoSweepTests`' store test, and `RemovedChildTests`' seven that copy nothing) and six
 Kotlin-only ones. Not ported: `unknownFolderThrows` (no App Group), the name and birth-day column lists (Room writes
-whole rows), the sweep over files (2.2b) and `RemovedChildTests`' two that copy the saga again (2.3b). The committed
-schema didn't change: DAOs don't move the identity hash.
+whole rows), the sweep over files (2.2b), and `RemovedChildTests`' two that copy the saga again and the restore
+preview's child names (2.3b). The committed schema didn't change: DAOs don't move the identity hash.
 - A failed write is made by a SQL trigger that refuses one statement. In a write of several statements it refuses a
   later one, so what is tested is the rollback; a write of one statement shows the throw and the rows unchanged.
   `failedEraseKeepsTheSaga` fails with `eraseAll`'s deletes taken out of `withWriteTransaction` (checked).

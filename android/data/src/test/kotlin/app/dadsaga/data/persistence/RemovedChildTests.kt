@@ -40,8 +40,9 @@ import java.util.UUID
  * The Swift core's `RemovedChildTests` that need no copy (ADR-0065 §4): the use cases over the store, the bundled
  * content and a photo store in memory. A removed child is on no screen and in none of the family's counts, the dad's
  * entries with them still count; removing and bringing back change no one's standing; deleting for good takes the
- * child's entries and keeps the title. The two that copy the saga again come with the copy (2.3b); the two Swift seeds
- * by importing a copy are seeded here by `create`, which writes the same rows.
+ * child's entries and keeps the title. The two that copy the saga again come with the copy (2.3b), as does the check
+ * that the restore's preview names no removed child; the three Swift seeds by importing a copy are seeded here by
+ * `create`, which writes the same rows.
  */
 class RemovedChildTests {
     @TempDir
