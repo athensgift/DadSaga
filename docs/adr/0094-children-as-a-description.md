@@ -225,8 +225,9 @@ Apple's and Google's pages were read on 2026-12-01. 2.4c-i was built on 2026-12-
   empty.
 - **The probes on `spike36`,** all passing: the baby's dummy and star, a toddler's shoes, the dark bib, the TalkBack
   node; a raised trigger cheering, still cheering just before 450 ms and back at rest after, on the test's clock; a
-  first composition with a raised trigger not cheering; a tap cheering the dad for 450 ms, with no action for TalkBack. The cheer is probed by the shadow, not the hands: in the rest pose, a cheering child's hands sit
-  behind the head and hair, on iOS as on Android (the reference set's cheering children show it).
+  first composition with a raised trigger not cheering; a tap cheering the dad for 450 ms, with no action for
+  TalkBack. The cheer is probed by the shadow, not the hands: in the rest pose, a cheering child's hands sit behind the
+  head and hair, on iOS as on Android (the reference set's cheering children show it).
 - **The showcase** draws the reference set from the debug build's assets, read in place from
   `contract/hero-art/reference/` by `:app`. Every figure is drawn through `HeroArtReference`, in `:heroart`'s debug
   source set, which reaches the internal builders, so a cheering one is held still rather than cheering for 450 ms; a
