@@ -204,7 +204,10 @@ private fun ReferenceSet() {
     Text("Reference set: iOS | Android", style = DSFont.title.style, color = DSColor.textPrimary)
     for (figure in HeroArtReference.figures) {
         val image =
-            remember(figure.file) { assets.open(figure.file).use { BitmapFactory.decodeStream(it).asImageBitmap() } }
+            remember(figure.file) {
+                val bitmap = assets.open(figure.file).use(BitmapFactory::decodeStream)
+                checkNotNull(bitmap) { "Not a PNG: ${figure.file}" }.asImageBitmap()
+            }
         val height = REFERENCE_HEIGHT.dp
         val width = height * figure.aspectRatio.toFloat()
         Text(figure.file, style = DSFont.caption.style, color = DSColor.textSecondary)

@@ -13,10 +13,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dadsaga.designsystem.ColorPair
@@ -119,12 +117,7 @@ class ChildAvatarDeviceTests {
     @Test
     fun givenARaisedTrigger_whenTheClockRuns_thenTheKidCheersAtOnceAndIsBackAtRest450msLater() {
         // The raised hands are behind the head, as on iOS; the shadow narrows from 40 to 26 and shows the cheer.
-        // The shadow's edge, clear of the shoes.
-        val shadowEdge =
-            ArtVector(
-                ChildFigureArt.CANVAS.width / 2 + SHADOW_EDGE_X,
-                ChildFigureArt.CANVAS.height / 2 + 54,
-            )
+        val shadowEdge = shadowEdge()
         var trigger by mutableIntStateOf(0)
         rule.mainClock.autoAdvance = false
         draw(ChildStage.KID) { trigger }
@@ -139,10 +132,30 @@ class ChildAvatarDeviceTests {
         rule.waitForIdle()
         assertEquals("cheering, the shadow is narrow", ground, capture().at(shadowEdge, ChildFigureArt.CANVAS))
 
-        rule.mainClock.advanceTimeBy(CHEER_MILLIS)
+        rule.mainClock.advanceTimeBy(CHEER_MILLIS - MARGIN_MILLIS)
+        assertEquals("still cheering", ground, capture().at(shadowEdge, ChildFigureArt.CANVAS))
+
+        rule.mainClock.advanceTimeBy(MARGIN_MILLIS)
         rule.mainClock.advanceTimeByFrame()
         assertNotEquals("back at rest", ground, capture().at(shadowEdge, ChildFigureArt.CANVAS))
     }
+
+    @Test
+    fun givenAChildFirstComposedWithARaisedTrigger_whenTheClockRuns_thenItDoesNotCheer() {
+        rule.mainClock.autoAdvance = false
+        draw(ChildStage.KID) { 3 }
+        repeat(FRAMES) { rule.mainClock.advanceTimeByFrame() }
+        rule.waitForIdle()
+        val pixels = capture()
+        assertNotEquals("the shadow is wide", pixels[0, 0], pixels.at(shadowEdge(), ChildFigureArt.CANVAS))
+    }
+
+    /** The shadow's edge: inside the shadow at rest (40 wide), outside it cheering (26), clear of the shoes. */
+    private fun shadowEdge() =
+        ArtVector(
+            ChildFigureArt.CANVAS.width / 2 + SHADOW_EDGE_X,
+            ChildFigureArt.CANVAS.height / 2 + 54,
+        )
 
     @Test
     fun givenADescription_whenTalkBackReadsTheChild_thenItIsOneImageWithNoAction() {
@@ -164,43 +177,14 @@ class ChildAvatarDeviceTests {
             .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
     }
 
-    @Test
-    fun givenTheDad_whenTapped_thenHeCheersWithoutAnActionForTalkBack() {
-        val node =
-            HeroFigureArt.figure(
-                HeroStyle.HERO,
-                SKIN,
-                HeroFeatures.STANDARD,
-                HeroEquipment(),
-                HeroPose.REST,
-                true,
-            )
-        val hand = at(node, listOf("body", "arm.right", "hand", "palm"))
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            DadSagaTheme(darkTheme = false, increasedContrast = false) {
-                HeroAvatar(HeroStyle.HERO, Modifier.testTag(TAG), size = SIZE, skin = SKIN, contentDescription = "Dad")
-            }
-        }
-        rule.onNodeWithTag(TAG).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
-        rule.onNodeWithTag(TAG).performTouchInput { click() }
-        rule.mainClock.advanceTimeByFrame()
-        rule.mainClock.advanceTimeByFrame()
-        rule.waitForIdle()
-        assertColor(capture(), hand, HeroFigureArt.CANVAS, SKIN.basePair)
-    }
-
-    private fun at(
-        node: ArtNode,
-        path: List<String>,
-    ) = node.at(path, HeroFigureArt.CANVAS)
-
     private companion object {
         const val TAG = "child"
         const val DESCRIPTION = "Ελένη"
         val SKIN = AvatarSkin.MEDIUM
         val SIZE = 320.dp
         const val CHEER_MILLIS = 450L
+        const val MARGIN_MILLIS = 50L
+        const val FRAMES = 3
         const val LIGHTER = 0.1f
         const val SHADOW_EDGE_X = 17.5
 

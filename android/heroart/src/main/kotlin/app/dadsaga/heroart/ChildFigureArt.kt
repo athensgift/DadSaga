@@ -350,27 +350,7 @@ private class ChildBody(
                         ),
                     )
                 }.toMutableList()
-        if (stage == ChildStage.BABY && ChildTrait.SMILE !in traits && ChildTrait.TOOTH !in traits) {
-            parts +=
-                group(
-                    "dummy",
-                    listOf(
-                        shape("shield", ArtShape.Ellipse, 12.0, 7.0, solid(ink(HeroInk.TEAL))),
-                        shape("ring", ArtShape.Circle, 4.0, 4.0, solid(ink(HeroInk.HIGHLIGHT))),
-                    ),
-                    y = 11.0,
-                )
-        } else {
-            parts +=
-                shape(
-                    "mouth",
-                    ArtShape.Mouth(if (isCheering) 1.0 else 0.0),
-                    9.0,
-                    6.0,
-                    solid(ink(HeroInk.INK, 0.85)),
-                    y = 10.0,
-                )
-        }
+        parts += mouth()
         // Above the mouth.
         if (ChildTrait.TOOTH in traits) {
             parts +=
@@ -378,6 +358,28 @@ private class ChildBody(
         }
         return group("face", parts, y = headCentre)
     }
+
+    /** The dummy on a baby without a smile or a tooth, else the mouth. */
+    private fun mouth(): ArtNode =
+        if (stage == ChildStage.BABY && ChildTrait.SMILE !in traits && ChildTrait.TOOTH !in traits) {
+            group(
+                "dummy",
+                listOf(
+                    shape("shield", ArtShape.Ellipse, 12.0, 7.0, solid(ink(HeroInk.TEAL))),
+                    shape("ring", ArtShape.Circle, 4.0, 4.0, solid(ink(HeroInk.HIGHLIGHT))),
+                ),
+                y = 11.0,
+            )
+        } else {
+            shape(
+                "mouth",
+                ArtShape.Mouth(if (isCheering) 1.0 else 0.0),
+                9.0,
+                6.0,
+                solid(ink(HeroInk.INK, 0.85)),
+                y = 10.0,
+            )
+        }
 
     // Accessories
 

@@ -8,12 +8,15 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dadsaga.designsystem.ColorPair
@@ -155,6 +158,39 @@ class HeroAvatarDeviceTests {
     }
 
     @Test
+    fun givenSuperDad_whenTapped_thenHeCheersFor450msWithoutAnActionForTalkBack() {
+        val hand = figure(HeroStyle.HERO, isCheering = true).at(listOf("body", "arm.right", "hand", "palm"))
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                HeroAvatar(
+                    HeroStyle.HERO,
+                    Modifier.testTag(TAG),
+                    size = SIZE,
+                    skin = AvatarSkin.MEDIUM_LIGHT,
+                    contentDescription = DESCRIPTION,
+                )
+            }
+        }
+        rule.mainClock.advanceTimeByFrame()
+        rule.onNodeWithTag(TAG).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        val atRest = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+        assertEquals("at rest, the hand isn't raised", atRest[0, 0], atRest.at(hand))
+
+        rule.onNodeWithTag(TAG).performTouchInput { click() }
+        // A frame for the tap to start the cheer, one to draw it.
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        rule.waitForIdle()
+        assertColor(rule.onNodeWithTag(TAG).captureToImage().toPixelMap(), hand, AvatarSkin.MEDIUM_LIGHT.basePair)
+
+        rule.mainClock.advanceTimeBy(CHEER_MILLIS)
+        rule.mainClock.advanceTimeByFrame()
+        val after = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+        assertEquals("back at rest", after[0, 0], after.at(hand))
+    }
+
+    @Test
     fun givenADescription_whenTalkBackReadsTheAvatar_thenItIsOneImage() {
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
@@ -205,6 +241,7 @@ class HeroAvatarDeviceTests {
 
     private companion object {
         const val TAG = "hero"
+        const val CHEER_MILLIS = 450L
         const val SMALL_TAG = "hero.small"
         const val DESCRIPTION = "Super Dad"
         val SIZE = 320.dp

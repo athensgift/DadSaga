@@ -25,7 +25,7 @@ paths:
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,
-  `HeroAvatar` or its builders, with `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7).
+  its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;

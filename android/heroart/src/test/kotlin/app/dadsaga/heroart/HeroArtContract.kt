@@ -202,16 +202,12 @@ internal object HeroArtContract {
                 "text" -> ArtColor.Ref.TextSecondary.also { require(name == "text.secondary") { name } }
                 else -> error("Not a colour: $text")
             }
-        require(
-            words.size ==
-                if (ref is ArtColor.Ref.Skin ||
-                    ref is ArtColor.Ref.Clothes
-                ) {
-                    3
-                } else {
-                    2
-                },
-        ) { "Not a colour: $text" }
+        val parts =
+            when (ref) {
+                is ArtColor.Ref.Skin, is ArtColor.Ref.Clothes -> 3
+                else -> 2
+            }
+        require(words.size == parts) { "Not a colour: $text" }
         return ArtColor(ref, opacity ?: 1.0)
     }
 

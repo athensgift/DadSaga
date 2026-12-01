@@ -18,11 +18,11 @@ enum class ChildStage {
     ;
 
     /** A garment's colour and its shade. */
-    enum class Clothes { BASE, SHADE }
+    internal enum class Clothes { BASE, SHADE }
 
     /** HeroArt's own colours, recorded in `contract/hero-art/palette.json` (ADR-0094 §2). */
     @Suppress("MagicNumber") // iOS's colours, verbatim; the palette replay checks each.
-    fun clothesPair(part: Clothes): ColorPair =
+    internal fun clothesPair(part: Clothes): ColorPair =
         when (this) {
             BABY -> {
                 when (part) {

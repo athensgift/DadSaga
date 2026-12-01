@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber") // iOS's reference inputs, verbatim: medals counted as `ReferenceSet.swift` counts them.
+
 package app.dadsaga.heroart
 
 import androidx.compose.foundation.layout.size
@@ -56,6 +58,7 @@ object HeroArtReference {
     private const val LIGHT = false
     private const val DARK = true
 
+    @Suppress("LongMethod") // iOS's table, entry for entry.
     private fun dads(): List<Figure> =
         listOf(
             dad(

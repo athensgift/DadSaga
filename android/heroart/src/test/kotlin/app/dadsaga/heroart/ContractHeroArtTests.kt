@@ -183,21 +183,12 @@ class ContractHeroArtTests {
         fun color(rgb: Int) = JsonPrimitive(String.format(Locale.ROOT, "#%06X", rgb))
 
         fun pair(pair: ColorPair) = JsonObject(mapOf("light" to color(pair.light), "dark" to color(pair.dark)))
+
+        fun clothes(stage: ChildStage) =
+            JsonObject(ChildStage.Clothes.entries.associate { swiftName(it) to pair(stage.clothesPair(it)) })
         return JsonObject(
             mapOf(
-                "clothes" to
-                    JsonObject(
-                        ChildStage.entries.associate { stage ->
-                            swiftName(stage) to
-                                JsonObject(
-                                    ChildStage.Clothes.entries.associate {
-                                        swiftName(
-                                            it,
-                                        ) to pair(stage.clothesPair(it))
-                                    },
-                                )
-                        },
-                    ),
+                "clothes" to JsonObject(ChildStage.entries.associate { swiftName(it) to clothes(it) }),
                 "skin" to
                     JsonObject(
                         AvatarSkin.entries.associate { tone ->

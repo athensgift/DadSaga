@@ -83,18 +83,20 @@ class ChildFigureArtTests {
 
     @Test
     fun `given every child, trait and pose, when described, then the nodes follow the renderer's rules`() {
-        for (stage in ChildStage.entries) {
-            for (gender in ChildGender.entries) {
-                for (traits in listOf(emptySet(), ChildTrait.entries.toSet())) {
-                    for (pose in listOf(HeroPose.REST, HIGH)) {
-                        for (isCheering in listOf(false, true)) {
-                            val tree = child(stage, gender, traits, pose, isCheering)
-                            tree.all().forEach { checkRules("$stage $gender $traits $pose $isCheering", it) }
+        val figures =
+            ChildStage.entries.flatMap { stage ->
+                ChildGender.entries.flatMap { gender ->
+                    listOf(emptySet(), ChildTrait.entries.toSet()).flatMap { traits ->
+                        listOf(HeroPose.REST, HIGH).flatMap { pose ->
+                            listOf(false, true).map { isCheering ->
+                                "$stage $gender $traits $pose $isCheering" to
+                                    child(stage, gender, traits, pose, isCheering)
+                            }
                         }
                     }
                 }
             }
-        }
+        for ((name, tree) in figures) tree.all().forEach { checkRules(name, it) }
     }
 
     private fun checkRules(
