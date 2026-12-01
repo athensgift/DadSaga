@@ -1,6 +1,7 @@
 package app.dadsaga.heroart.art
 
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildStage
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroInk
 
@@ -23,6 +24,12 @@ internal data class ArtColor(
             val color: HeroFeatures.HairColor,
         ) : Ref
 
+        /** A child's garment, by age stage (ADR-0094 §2). */
+        data class Clothes(
+            val stage: ChildStage,
+            val part: ChildStage.Clothes,
+        ) : Ref
+
         /** The steam over a hot drink. */
         data object TextSecondary : Ref
     }
@@ -42,5 +49,10 @@ internal fun hair(
     color: HeroFeatures.HairColor,
     opacity: Double = 1.0,
 ): ArtColor = ArtColor(ArtColor.Ref.Hair(color), opacity)
+
+internal fun clothes(
+    stage: ChildStage,
+    part: ChildStage.Clothes,
+): ArtColor = ArtColor(ArtColor.Ref.Clothes(stage, part))
 
 internal fun textSecondary(opacity: Double): ArtColor = ArtColor(ArtColor.Ref.TextSecondary, opacity)

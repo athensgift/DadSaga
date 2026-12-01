@@ -145,8 +145,6 @@ internal object HeroArtContract {
             ArtShape.Capsule,
             ArtShape.Ellipse,
             ArtShape.Circle,
-            ArtShape.TopHalfEllipse,
-            ArtShape.BottomHalfEllipse,
             ArtShape.Shield,
             ArtShape.CrestLetter,
             ArtShape.Sparkle,
@@ -172,6 +170,11 @@ internal object HeroArtContract {
                 ArtShape.Mouth(arguments.single())
             }
 
+            "ellipseArc" -> {
+                require(arguments.size == 2) { "Not a shape: $text" }
+                ArtShape.EllipseArc(arguments[0], arguments[1])
+            }
+
             "unevenRoundedRectangle" -> {
                 require(arguments.size == 4) { "Not a shape: $text" }
                 ArtShape.UnevenRoundedRectangle(arguments[0], arguments[1], arguments[2], arguments[3])
@@ -183,7 +186,10 @@ internal object HeroArtContract {
         }
     }
 
-    /** `ink.<token>`, `skin.<tone>.base|shade`, `hair.<colour>` or `text.secondary`, with `@<opacity>` unless 1. */
+    /**
+     * `ink.<token>`, `skin.<tone>.base|shade`, `hair.<colour>`, `clothes.<stage>.base|shade` or `text.secondary`, with
+     * `@<opacity>` unless 1.
+     */
     fun color(text: String): ArtColor {
         val (name, opacity) = text.split('@').let { it[0] to it.getOrNull(1)?.let(::decimal) }
         val words = name.split('.')
@@ -192,10 +198,16 @@ internal object HeroArtContract {
                 "ink" -> ArtColor.Ref.Ink(entry(words[1]))
                 "skin" -> ArtColor.Ref.Skin(entry(words[1]), entry(words[2]))
                 "hair" -> ArtColor.Ref.Hair(entry(words[1]))
+                "clothes" -> ArtColor.Ref.Clothes(entry(words[1]), entry(words[2]))
                 "text" -> ArtColor.Ref.TextSecondary.also { require(name == "text.secondary") { name } }
                 else -> error("Not a colour: $text")
             }
-        require(words.size == if (ref is ArtColor.Ref.Skin) 3 else 2) { "Not a colour: $text" }
+        val parts =
+            when (ref) {
+                is ArtColor.Ref.Skin, is ArtColor.Ref.Clothes -> 3
+                else -> 2
+            }
+        require(words.size == parts) { "Not a colour: $text" }
         return ArtColor(ref, opacity ?: 1.0)
     }
 

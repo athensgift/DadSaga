@@ -89,7 +89,7 @@ private fun hoodie(style: HeroStyle): List<ArtNode> =
         // Headphones resting around the neck.
         shape(
             "headphones",
-            ArtShape.BottomHalfEllipse,
+            ArtShape.EllipseArc(0.0, 0.5),
             30.0,
             12.0,
             ArtPaint.Stroke(ink(HeroInk.INK), ArtStroke(3.0)),

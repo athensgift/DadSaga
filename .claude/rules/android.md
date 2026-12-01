@@ -25,7 +25,8 @@ paths:
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,
-  `HeroAvatar` or its builders, with `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7).
+  its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
+  `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
@@ -87,9 +88,11 @@ paths:
   adb wait-for-device
   ```
 - Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
-- There is no screen yet. The debug build's showcase draws the heroes, then the design system (ADR-0092 §7,
-  ADR-0093 §7): `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. iOS's images of the same
-  heroes are in `/Volumes/LionDisk/Projects/DadSaga-planning/hero-pixels/after/`. Dark:
+- There is no screen yet. The debug build's showcase draws the heroes, the children, the reference set, then the
+  design system (ADR-0092 §7, ADR-0093 §7, ADR-0094 §5):
+  `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. The reference set puts each of iOS's 20
+  PNGs in `contract/hero-art/reference/` beside Android's drawing of the same figure, each on its own appearance's
+  ground, to be compared by eye. Dark:
   `adb shell cmd uimode night yes` (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back).
   Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its
   language come with its first screen (2.5a).

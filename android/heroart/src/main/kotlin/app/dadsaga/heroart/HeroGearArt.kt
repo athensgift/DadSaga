@@ -78,7 +78,7 @@ private fun capAndShades(glow: Double): ArtNode {
         listOf(
             shape(
                 "dome",
-                ArtShape.TopHalfEllipse,
+                ArtShape.EllipseArc(0.5, 1.0),
                 45.0,
                 30.0,
                 gradient(ink(HeroInk.PURPLE), ink(HeroInk.PURPLE_SHADE)),
@@ -164,7 +164,7 @@ private fun hardHat(): ArtNode =
         listOf(
             shape(
                 "dome",
-                ArtShape.TopHalfEllipse,
+                ArtShape.EllipseArc(0.5, 1.0),
                 46.0,
                 34.0,
                 gradient(ink(HeroInk.GOLD), ink(HeroInk.ORANGE)),

@@ -279,7 +279,10 @@ the first TestFlight build.
       `ellipseArc` for the trimmed ellipses, the clothes in `palette.json`, the bow as two triangles;
       `contract/hero-art/geometry/children.json` (10 children) pending for Android, and the reference set, 20 PNGs from
       `Tools/LaunchLogo` (ADR-0094).
-    - 2.4c-ii, the children drawn on Android, still, cheering through a trigger; the reference set in the showcase.
+    - ✅ 2.4c-ii, the children drawn on Android: `ChildFigureArt` ported, `ChildAvatar` still, at rest; both avatars
+      cheer through a trigger for 450 ms, as iOS under Reduce Motion, and the dad when tapped; `ellipseArc` for the
+      halves, the clothes in the palette, Material's `star`; `children.json` replayed to the bit, the pending list
+      empty; the reference set drawn in the showcase beside iOS's PNGs (ADR-0094).
     - 2.4d, the animations on Android: the idle clock, the cheer's spring, the growing in, the outline drawn once.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6

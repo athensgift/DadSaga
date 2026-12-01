@@ -152,7 +152,7 @@ private fun hairOnTop(features: HeroFeatures): ArtNode {
             group(
                 "hair",
                 listOf(
-                    shape("dome", ArtShape.TopHalfEllipse, 42.0, 26.0, solid(hair(color)), y = -39.0),
+                    shape("dome", ArtShape.EllipseArc(0.5, 1.0), 42.0, 26.0, solid(hair(color)), y = -39.0),
                     shape("sideburn.left", ArtShape.Capsule, 5.0, 11.0, solid(hair(color)), x = -19.0, y = -34.0),
                     shape("sideburn.right", ArtShape.Capsule, 5.0, 11.0, solid(hair(color)), x = 19.0, y = -34.0),
                 ),

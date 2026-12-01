@@ -34,7 +34,7 @@ internal object HeroShapePaths {
             ArtShape.Sparkle -> Sparkle.elements(rect)
 
             ArtShape.Rectangle, is ArtShape.RoundedRectangle, is ArtShape.UnevenRoundedRectangle, ArtShape.Capsule,
-            ArtShape.Ellipse, ArtShape.Circle, ArtShape.TopHalfEllipse, ArtShape.BottomHalfEllipse,
+            ArtShape.Ellipse, ArtShape.Circle, is ArtShape.EllipseArc,
             -> null
         }
 

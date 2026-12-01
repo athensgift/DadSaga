@@ -25,8 +25,9 @@ import org.junit.jupiter.api.Test
 import java.util.Locale
 
 /**
- * Replays `contract/hero-art/` (ADR-0093 §4), which iOS's suite of the same name records: the dad's description over
- * 13 figures, the custom shapes' paths, and HeroArt's own colours. The numbers compare by bits.
+ * Replays `contract/hero-art/` (ADR-0093 §4, ADR-0094 §3), which iOS's suite of the same name records: the dad's
+ * description over 13 figures, the children's over 10, the custom shapes' paths, and HeroArt's own colours. The numbers
+ * compare by bits.
  */
 class ContractHeroArtTests {
     @Test
@@ -50,6 +51,35 @@ class ContractHeroArtTests {
                 val described = HeroArtContract.normalised(HeroArtContract.node(figure.getValue("figure").jsonObject))
                 assertNull(HeroArtContract.firstDifference(described, built)?.let { "$name › $it" })
                 // Whatever field the walk doesn't name.
+                assertEquals(described, built, name)
+            }
+        }
+    }
+
+    @Test
+    fun `given the 10 children, when described, then the description is the one recorded`() {
+        ContractReplay.check(ContractReplay.HERO_ART_CHILDREN) {
+            val recorded = Contract.json("hero-art/geometry/children.json")
+            assertEquals(setOf("metrics", "figures"), recorded.keys)
+            val metrics = recorded.getValue("metrics").jsonObject
+            HeroArtContract.requireStrings(metrics, setOf("canvas", "groundInset"))
+            val canvas = HeroArtContract.numbers(metrics.requireString("canvas"), 2)
+            assertEquals(
+                listOf(
+                    ChildFigureArt.CANVAS.width,
+                    ChildFigureArt.CANVAS.height,
+                    ChildFigureArt.GROUND_INSET,
+                ).map(::bits),
+                (canvas + decimal(metrics.requireString("groundInset"))).map(::bits),
+            )
+            val figures = recorded.cases("figures")
+            assertEquals(10, figures.size)
+            figures.forEachIndexed { index, figure ->
+                assertEquals(setOf("name", "inputs", "figure"), figure.keys)
+                val name = "child ${index + 1} (${figure.requireString("name")})"
+                val built = HeroArtContract.normalised(child(figure.getValue("inputs").jsonObject))
+                val described = HeroArtContract.normalised(HeroArtContract.node(figure.getValue("figure").jsonObject))
+                assertNull(HeroArtContract.firstDifference(described, built)?.let { "$name › $it" })
                 assertEquals(described, built, name)
             }
         }
@@ -99,9 +129,7 @@ class ContractHeroArtTests {
     private fun figure(inputs: JsonObject): ArtNode {
         assertEquals(setOf("style", "skin", "features", "items", "medals", "pose", "isCheering"), inputs.keys)
         val features = inputs.getValue("features").jsonObject
-        val pose = inputs.getValue("pose").jsonObject
         HeroArtContract.requireStrings(features, setOf("hair", "hairColor", "beard", "glasses"))
-        HeroArtContract.requireStrings(pose, setOf("bob", "breath", "eyeScale", "look", "sway", "glow", "pump"))
         return HeroFigureArt.figure(
             style = entry(inputs.requireString("style")),
             skin = entry(inputs.requireString("skin")),
@@ -117,17 +145,36 @@ class ContractHeroArtTests {
                     items = inputs.getValue("items").jsonArray.map { entry<HeroItem>(it.jsonPrimitive.content) },
                     medals = inputs.requireInt("medals"),
                 ),
-            pose =
-                HeroPose(
-                    bob = decimal(pose.requireString("bob")),
-                    breath = decimal(pose.requireString("breath")),
-                    eyeScale = decimal(pose.requireString("eyeScale")),
-                    look = decimal(pose.requireString("look")),
-                    sway = decimal(pose.requireString("sway")),
-                    glow = decimal(pose.requireString("glow")),
-                    pump = decimal(pose.requireString("pump")),
-                ),
+            pose = pose(inputs.getValue("pose").jsonObject),
             isCheering = inputs.bool("isCheering"),
+        )
+    }
+
+    /** A child's inputs as the golden writes them, traits in Swift's order. */
+    private fun child(inputs: JsonObject): ArtNode {
+        assertEquals(setOf("stage", "gender", "skin", "traits", "pose", "isCheering"), inputs.keys)
+        val traits = inputs.getValue("traits").jsonArray.map { entry<ChildTrait>(it.jsonPrimitive.content) }
+        assertEquals(traits.sorted(), traits, "traits in Swift's order")
+        return ChildFigureArt.figure(
+            stage = entry(inputs.requireString("stage")),
+            gender = entry(inputs.requireString("gender")),
+            skin = entry(inputs.requireString("skin")),
+            traits = traits.toSet(),
+            pose = pose(inputs.getValue("pose").jsonObject),
+            isCheering = inputs.bool("isCheering"),
+        )
+    }
+
+    private fun pose(pose: JsonObject): HeroPose {
+        HeroArtContract.requireStrings(pose, setOf("bob", "breath", "eyeScale", "look", "sway", "glow", "pump"))
+        return HeroPose(
+            bob = decimal(pose.requireString("bob")),
+            breath = decimal(pose.requireString("breath")),
+            eyeScale = decimal(pose.requireString("eyeScale")),
+            look = decimal(pose.requireString("look")),
+            sway = decimal(pose.requireString("sway")),
+            glow = decimal(pose.requireString("glow")),
+            pump = decimal(pose.requireString("pump")),
         )
     }
 
@@ -136,8 +183,12 @@ class ContractHeroArtTests {
         fun color(rgb: Int) = JsonPrimitive(String.format(Locale.ROOT, "#%06X", rgb))
 
         fun pair(pair: ColorPair) = JsonObject(mapOf("light" to color(pair.light), "dark" to color(pair.dark)))
+
+        fun clothes(stage: ChildStage) =
+            JsonObject(ChildStage.Clothes.entries.associate { swiftName(it) to pair(stage.clothesPair(it)) })
         return JsonObject(
             mapOf(
+                "clothes" to JsonObject(ChildStage.entries.associate { swiftName(it) to clothes(it) }),
                 "skin" to
                     JsonObject(
                         AvatarSkin.entries.associate { tone ->

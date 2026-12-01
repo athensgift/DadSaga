@@ -1,10 +1,13 @@
 package app.dadsaga.showcase
 
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,12 +23,15 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.AdaptiveStack
@@ -42,15 +49,20 @@ import app.dadsaga.designsystem.QuestCardStyle
 import app.dadsaga.designsystem.R
 import app.dadsaga.designsystem.style
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildAvatar
+import app.dadsaga.heroart.ChildGender
+import app.dadsaga.heroart.ChildStage
+import app.dadsaga.heroart.HeroArtReference
 import app.dadsaga.heroart.HeroAvatar
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 
 /**
- * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the heroes (ADR-0093 §7), the shared
- * components, the tints, the grounds with their text and a sheet on the theme. The sample texts are literals here, as
- * iOS's `#Preview` texts are, and never ship.
+ * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the heroes (ADR-0093 §7), the
+ * children and the reference set beside iOS's images of it (ADR-0094 §5), the shared components, the tints, the
+ * grounds with their text and a sheet on the theme. The sample texts are literals here, as iOS's `#Preview` texts are,
+ * and never ship.
  */
 class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +88,8 @@ private fun ShowcaseScreen() {
     ) {
         Text("DadSaga", style = DSFont.largeTitle.style, color = DSColor.textPrimary)
         Heroes()
+        Children()
+        ReferenceSet()
         Cards(onOpen = { sheetOpen = true })
         Layouts()
         Tints()
@@ -153,6 +167,60 @@ private fun Heroes() {
         HeroStyle.entries.forEach { HeroAvatar(it, size = 56.dp) }
     }
 }
+
+/**
+ * iOS's "Children" preview: every stage, a row per gender, standing on one ground line. Tapping a row raises its
+ * trigger, and each child cheers for 450 ms.
+ */
+@Composable
+private fun Children() {
+    Text("Children", style = DSFont.title.style, color = DSColor.textPrimary)
+    for (gender in ChildGender.entries) {
+        var cheers by remember { mutableIntStateOf(0) }
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier.clickable(onClickLabel = "Cheer") { cheers += 1 },
+        ) {
+            ChildStage.entries.forEach { stage ->
+                ChildAvatar(
+                    stage,
+                    gender,
+                    if (gender == ChildGender.BOY) AvatarSkin.MEDIUM else AvatarSkin.MEDIUM_DARK,
+                    size = 100.dp,
+                    cheerTrigger = cheers,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The reference set (ADR-0094 §5): iOS's PNG on the left, Android's drawing on the right, each on its appearance's
+ * ground, to be compared by eye.
+ */
+@Composable
+private fun ReferenceSet() {
+    val assets = LocalContext.current.assets
+    Text("Reference set: iOS | Android", style = DSFont.title.style, color = DSColor.textPrimary)
+    for (figure in HeroArtReference.figures) {
+        val image =
+            remember(figure.file) {
+                val bitmap = assets.open(figure.file).use(BitmapFactory::decodeStream)
+                checkNotNull(bitmap) { "Not a PNG: ${figure.file}" }.asImageBitmap()
+            }
+        val height = REFERENCE_HEIGHT.dp
+        val width = height * figure.aspectRatio.toFloat()
+        Text(figure.file, style = DSFont.caption.style, color = DSColor.textSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+            Image(image, contentDescription = null, modifier = Modifier.size(width, height))
+            DadSagaTheme(darkTheme = figure.isDark) {
+                Column(Modifier.background(DSColor.background)) { figure.draw(height) }
+            }
+        }
+    }
+}
+
+private const val REFERENCE_HEIGHT = 160
 
 /** Three a row, as iOS's previews. */
 @Composable

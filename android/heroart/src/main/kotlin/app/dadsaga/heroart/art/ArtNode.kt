@@ -54,11 +54,16 @@ internal sealed interface ArtShape {
     /** Inscribed in the shorter side, centred. */
     data object Circle : ArtShape
 
-    /** The top half of an ellipse, its chord closing it: a dome. A gradient spans the whole ellipse's frame. */
-    data object TopHalfEllipse : ArtShape
-
-    /** The bottom half of an ellipse, stroked and open. */
-    data object BottomHalfEllipse : ArtShape
+    /**
+     * The arc of the ellipse between two fractions of a turn, from its rightmost point clockwise on screen: iOS's
+     * `Ellipse().trim(from:to:)` (ADR-0094 §2). Filled, its chord closes it (the top half, 0.5 to 1, is a dome);
+     * stroked, it is open. A gradient spans the whole ellipse's frame. Fractions other than quarter turns only on a
+     * square frame, where an arc by angle and a trim along the outline agree.
+     */
+    data class EllipseArc(
+        val start: Double,
+        val end: Double,
+    ) : ArtShape
 
     /** `topRatio` is the top edge's width against the bottom's: 0 is a triangle. */
     data class Trapezoid(
