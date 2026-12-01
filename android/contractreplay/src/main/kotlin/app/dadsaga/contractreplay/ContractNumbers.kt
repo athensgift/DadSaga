@@ -6,7 +6,10 @@ object ContractNumbers {
      * 64 bits as 16 lowercase hex digits, zero-padded. Never `Long.toString(16)`, which writes a minus before a set
      * sign bit.
      */
-    fun hexText(bits: ULong): String = bits.toString(radix = 16).padStart(16, '0')
+    fun hexText(bits: ULong): String = bits.toString(radix = HEX).padStart(HEX, '0')
+
+    /** The radix, and the digits 64 bits take in it. */
+    private const val HEX = 16
 
     /**
      * A fraction as the 16 hex digits of its IEEE 754 bits, compared exactly; never a decimal, which Java and Swift

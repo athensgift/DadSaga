@@ -317,8 +317,12 @@ Apple's and Google's pages were read on 2026-12-01. 2.4b-i was built on 2026-12-
 - **The goldens:** `dad.json` is 8,505 lines (310 KB), `shapes.json` 196 and `palette.json` 91; a second run leaves
   them unchanged.
 
+2.4b-ii was built on 2026-12-01:
+- **The replay:** Kotlin's builders make the 13 figures, the 18 paths and the palette to the bit on the first run;
+  `contract-pending.json` is empty again. Summing the body's offset as `12 + (bob + hover)` fails figure 13's "low"
+  pose by one ulp, so the replay sees a reordered sum.
+
 To check:
-- the 2.4b-ii replay of the three files;
 - the instrumented probes on `spike36`;
 - `ui-check-android` against iOS's images of the same figures;
 - the per-frame cost on iOS (not measured in 2.4b-i);
