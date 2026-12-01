@@ -1,9 +1,12 @@
 package app.dadsaga.data
 
+import app.dadsaga.contractreplay.Contract
+import app.dadsaga.contractreplay.ContractReplay
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
@@ -22,6 +25,14 @@ class ContractCatalogTests {
 
             assertNull(firstDifference(parsed(Contract.text("content/catalog.json")), replayed))
         }
+    }
+
+    @Test
+    fun `given the contract, when listing its files, then the fixture catalog and the cases are found`() {
+        val files = Contract.files()
+
+        assertTrue(ContractCatalog.resources.all { "catalog/$it.json" in files }, files.toString())
+        assertTrue(files.any { it.startsWith("content/invalid/") } && files.any { it.startsWith("content/valid/") })
     }
 
     @Test

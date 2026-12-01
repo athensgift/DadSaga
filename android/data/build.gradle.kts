@@ -32,6 +32,8 @@ dependencies {
     implementation(libs.datastore.preferences.core)
     // The Application doubles, for the replays that run the use cases (ADR-0087 §6).
     testImplementation(testFixtures(project(":application")))
+    // The contract's harness (ADR-0093 §6).
+    testImplementation(project(":contractreplay"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

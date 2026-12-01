@@ -1,4 +1,4 @@
-package app.dadsaga.data
+package app.dadsaga.contractreplay
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -13,37 +13,12 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 import kotlin.io.path.readText
 
-/** `contract/`, found through the system properties the `dadsaga.contract-replay` convention sets on the tests. */
-internal object Contract {
-    val directory: Path = Path.of(property("dadsaga.contract.directory"))
-
-    /** `android/contract-pending.json`. */
-    val pendingList: Path = Path.of(property("dadsaga.contract.pending"))
-
-    fun file(path: String): Path = directory.resolve(path)
-
-    fun text(path: String): String = file(path).readText(Charsets.UTF_8)
-
-    /** Every file under `contract/`, by its path from there, sorted. Dot-files, such as Finder's, aren't its. */
-    fun files(): List<String> =
-        Files.walk(directory).use { paths ->
-            paths
-                .filter { it.isRegularFile() && !it.name.startsWith(".") }
-                .map { directory.relativize(it).joinToString("/") }
-                .toList()
-                .sorted()
-        }
-
-    private fun property(name: String): String =
-        System.getProperty(name) ?: error("$name is not set: the module must apply dadsaga.contract-replay.")
-}
-
 /**
  * How a replay reads `android/contract-pending.json` (ADR-0083 §6). A golden is named as the list names it, by its
  * path from the repository's root: `contract/content/catalog.json`. An invalid case is named by its
  * `expected.json`, a valid one by its folder.
  */
-internal object ContractReplay {
+object ContractReplay {
     const val CATALOG = "contract/content/catalog.json"
     const val CALENDAR_DAY = "contract/rules/calendar-day.json"
     const val CHILD_AGE = "contract/rules/child-age.json"
@@ -64,6 +39,9 @@ internal object ContractReplay {
     const val SCREEN_QUERIES = "contract/rules/screen-queries.json"
     const val SMOKE_SCREEN_QUERIES = "contract/smoke/screen-queries.json"
     const val LINKS = "contract/links.json"
+    const val HERO_ART_DAD = "contract/hero-art/geometry/dad.json"
+    const val HERO_ART_SHAPES = "contract/hero-art/geometry/shapes.json"
+    const val HERO_ART_PALETTE = "contract/hero-art/palette.json"
 
     /**
      * Read by `:designsystem:generateDesignTokens` in every build, not replayed by a test, so never pending: a build
@@ -72,7 +50,10 @@ internal object ContractReplay {
     const val DESIGN_TOKENS = "contract/design-tokens.json"
     val readByTheBuild = setOf(DESIGN_TOKENS)
 
-    /** The recorded files a Kotlin test replays, outside the cases. `ContractCoverageTests` reads it. */
+    /**
+     * The recorded files a Kotlin test replays, outside the cases: `:data`'s and `:heroart`'s `Contract…` suites.
+     * `ContractCoverageTests` reads it.
+     */
     val replayedFiles =
         setOf(
             CATALOG,
@@ -95,6 +76,9 @@ internal object ContractReplay {
             SCREEN_QUERIES,
             SMOKE_SCREEN_QUERIES,
             LINKS,
+            HERO_ART_DAD,
+            HERO_ART_SHAPES,
+            HERO_ART_PALETTE,
         )
 
     enum class Outcome { PASSED, FAILED, PENDING, NO_LONGER_PENDING }

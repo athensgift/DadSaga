@@ -11,20 +11,35 @@ enum class ModuleKind { PURE, ANDROID_LIBRARY, APPLICATION, NONE }
  * listed here. A new module, or a new arrow between two, is a change to this table.
  */
 object ModuleRules {
+    /**
+     * [mayTestWith] are the modules this one's tests may use, and only its tests (`test…`, `androidTest…`,
+     * `testFixtures…`). A [testSupport] module is test code itself (ADR-0093 §6): pure, its main code may use the
+     * test libraries and kotlinx-serialization's JSON.
+     */
     data class Module(
         val kind: ModuleKind,
         val mayDependOn: Set<String>,
+        val mayTestWith: Set<String> = emptySet(),
+        val testSupport: Boolean = false,
     )
 
     val modules: Map<String, Module> =
         mapOf(
             ":domain" to Module(ModuleKind.PURE, emptySet()),
             ":application" to Module(ModuleKind.PURE, setOf(":domain")),
-            ":data" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain")),
+            ":data" to
+                Module(
+                    ModuleKind.ANDROID_LIBRARY,
+                    setOf(":application", ":domain"),
+                    mayTestWith = setOf(CONTRACT_REPLAY),
+                ),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             // The twin of iOS's Localization target: the generated strings only (ADR-0085 §2).
             ":localization" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
-            ":heroart" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":designsystem")),
+            ":heroart" to
+                Module(ModuleKind.ANDROID_LIBRARY, setOf(":designsystem"), mayTestWith = setOf(CONTRACT_REPLAY)),
+            // The contract's harness, iOS's ContractTestSupport (ADR-0093 §6).
+            CONTRACT_REPLAY to Module(ModuleKind.PURE, emptySet(), testSupport = true),
             ":filmkit" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             ":presentation" to
                 Module(
@@ -50,6 +65,8 @@ object ModuleRules {
                 ),
         )
 
+    const val CONTRACT_REPLAY = ":contractreplay"
+
     val pureMainLibraries: Set<String> =
         setOf(
             "org.jetbrains.kotlin:kotlin-stdlib",
@@ -65,6 +82,13 @@ object ModuleRules {
                 "org.junit.jupiter:junit-jupiter",
                 "org.junit.platform:junit-platform-launcher",
             )
+
+    /** What a test-support module's main code may use: it is test code. */
+    val testSupportLibraries: Set<String> = pureTestLibraries + "org.jetbrains.kotlinx:kotlinx-serialization-json"
+
+    /** A configuration that only tests compile or run with. */
+    fun isTestConfiguration(configuration: String): Boolean =
+        configuration.startsWith("test") || configuration.startsWith("androidTest")
 
     fun violations(
         module: String,
@@ -91,12 +115,20 @@ object ModuleRules {
     ): String? =
         when (dependency) {
             is DeclaredDependency.OnProject -> {
+                val allowed =
+                    dependency.path in rule.mayDependOn ||
+                        (dependency.path in rule.mayTestWith && isTestConfiguration(dependency.configuration))
                 "$module may not depend on ${dependency.path} (${dependency.configuration})."
-                    .takeIf { dependency.path !in rule.mayDependOn }
+                    .takeUnless { allowed }
             }
 
             is DeclaredDependency.OnLibrary -> {
-                val allowed = if (dependency.test) pureTestLibraries else pureMainLibraries
+                val allowed =
+                    when {
+                        rule.testSupport -> testSupportLibraries
+                        dependency.test -> pureTestLibraries
+                        else -> pureMainLibraries
+                    }
                 "$module is pure Kotlin/JVM and may not use ${dependency.module} (${dependency.configuration})."
                     .takeIf { rule.kind == ModuleKind.PURE && dependency.module !in allowed }
             }

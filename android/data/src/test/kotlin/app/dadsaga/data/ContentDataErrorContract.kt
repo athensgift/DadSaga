@@ -1,5 +1,7 @@
 package app.dadsaga.data
 
+import app.dadsaga.contractreplay.Contract
+
 /**
  * The error as an `expected.json` of `contract/content/invalid/` names it: `code` is the name of the Swift core's
  * case, then its labels (`id` for `duplicateID`, `resource` for `missingResource`), as the Swift core's
