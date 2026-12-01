@@ -63,3 +63,10 @@ internal suspend fun DadSagaDatabase.readEvents(): List<ProgressEvent> {
     val photos = eventPhotoDao().all().groupBy({ it.eventID }, { it.photoID })
     return progressDao().events().mapNotNull { it.toDomain(photos[it.id].orEmpty()) }
 }
+
+/** The entry's row, then its photo rows; inside the caller's write transaction. */
+internal suspend fun DadSagaDatabase.insertEvent(event: ProgressEvent) {
+    val row = eventRecord(event)
+    progressDao().insert(row)
+    eventPhotoDao().insert(photoRows(row.id, event.photoIDs))
+}

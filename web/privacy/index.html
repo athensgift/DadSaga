@@ -26,7 +26,7 @@
 
   <main class="wrap doc">
     <h1>Privacy policy</h1>
-    <p class="meta">Last updated: 30 November 2026</p>
+    <p class="meta">Last updated: 1 December 2026</p>
 
     <p><strong>In short: DadSaga does not collect any personal data.</strong> There is no account, no server and no analytics. What you enter in the app stays on your iPhone unless you export it yourself, and we never see it.</p>
 
@@ -99,6 +99,7 @@
       <li>Its data is left out of Google's cloud backup. When you set up a new phone by copying from the old one, Android may copy it too; the way we support is exporting it yourself.</li>
     </ul>
     <p>The build as it is today has the database for your saga, a folder for your photos and a small file for your settings, but no screen uses them yet, so it stores nothing. From Android 1.0 that database will hold what the iPhone app's own database holds: your hero and look, your children (and those you removed, until you delete them for good), whether you have a partner, your entries with their dates and notes, which photos belong to each, your wardrobe, the titles you keep, and the random ids that tell them apart. The photos you add to your entries will be kept in that folder as copies the app makes, at most 2048 pixels on their longest side and without the original's details, such as where it was taken. Your appearance and haptics preferences will be kept in the settings file; Start over deletes the photos with the rest of your saga and keeps those two preferences. Besides the Kotlin language's standard library it has five libraries: kotlinx.serialization and kotlinx.coroutines by JetBrains, which only read the cards that ship inside the app and run the app's own code; Google's Room and SQLite libraries for Android, which keep the database on your phone; and Google's DataStore, which keeps the settings file. The small helper libraries these need hold no data of their own. None of them sends anything.</p>
+    <p>From Android 1.0 you can also export your saga as one file and import it again, on this phone or another Android phone. The file holds your family and hero, your title and wardrobe, and every entry with its notes and photos. It has no password: anyone who has it can open it, so keep it where you'd keep your photos. It waits in the app's private cache until you save or send it with Android's share sheet, and is deleted when you make another, after an import, or the next time DadSaga starts; Android may also clear it sooner when space runs low. Importing reads only the file you pick and replaces the saga on the phone. A copy made on an iPhone can't be imported on Android, nor the other way round. Export and import use only Android's own tools for files, no library. The build as it is today has the code for this, but no screen uses it yet.</p>
 
     <h2>Changes</h2>
     <p>If the app ever starts handling data differently, for example to sync through your own iCloud, we will update this page before that version is released, and change the date above.</p>

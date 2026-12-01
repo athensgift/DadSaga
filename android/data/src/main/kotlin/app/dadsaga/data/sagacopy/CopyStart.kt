@@ -3,10 +3,13 @@ package app.dadsaga.data.sagacopy
 import java.io.InputStream
 import java.io.PushbackInputStream
 
-/** What a file's first bytes say it is (ADR-0090 §5.1). 2.3b adds iOS's copy, an LZFSE stream that starts `pbz`. */
+/** What a file's first bytes say it is (ADR-0090 §5.1, ADR-0091 §4). */
 internal enum class CopyStart {
     /** A ZIP whose first entry is a stored `mimetype` holding exactly [SagaCopyFormat.MEDIA_TYPE]. */
     ANDROID_COPY,
+
+    /** iOS's copy: an LZFSE stream, which starts `pbz` (ADR-0057 §3). The two apps' copies don't cross (ADR-0084). */
+    IPHONE_COPY,
 
     /** The file ends inside that first entry, everything before agreeing with it: a copy cut short. */
     CUT_SHORT,
@@ -30,6 +33,7 @@ internal enum class CopyStart {
         private const val SHORT = 2
         private const val INT = 4
         private val signature = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
+        private val lzfse = "pbz".toByteArray(Charsets.US_ASCII)
         private val name = SagaCopyFormat.MIMETYPE_PATH.toByteArray(Charsets.US_ASCII)
         private val type = SagaCopyFormat.mediaTypeBytes
 
@@ -38,8 +42,9 @@ internal enum class CopyStart {
 
         /**
          * Reads the first local header by hand, then gives back every byte it read to [head], so the ZIP reader starts
-         * from the file's first byte: the signature, method `STORED` with no data descriptor and no encryption, the
-         * name `mimetype`, its extra field skipped, and content that is exactly the type, its sizes saying so.
+         * from the file's first byte. An LZFSE stream is iOS's copy. Otherwise, what makes Android's: the signature,
+         * method `STORED` with no data descriptor and no encryption, the name `mimetype`, its extra field skipped, and
+         * content that is exactly the type, its sizes saying so.
          */
         fun of(head: PushbackInputStream): CopyStart {
             val read = mutableListOf<ByteArray>()
@@ -56,6 +61,7 @@ internal enum class CopyStart {
             read: MutableList<ByteArray>,
         ): CopyStart {
             val header = head.readNBytes(HEADER).also(read::add)
+            if (header.startsWith(lzfse)) return IPHONE_COPY
             val agreeing = header.startsWith(signature.copyOf(minOf(header.size, signature.size)))
             if (header.isEmpty() || !agreeing || !headerAgrees(header)) return OTHER
             if (header.size < HEADER) return CUT_SHORT

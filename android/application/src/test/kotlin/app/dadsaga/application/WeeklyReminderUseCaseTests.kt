@@ -82,5 +82,7 @@ class WeeklyReminderUseCaseTests {
             base.eraseAll()
             gate.await()
         }
+
+        override suspend fun replaceAll(saga: StoredSaga): Unit = error("Not expected")
     }
 }

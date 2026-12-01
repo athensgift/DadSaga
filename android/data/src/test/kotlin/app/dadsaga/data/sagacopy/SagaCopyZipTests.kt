@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.PushbackInputStream
 import java.util.TimeZone
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -358,5 +359,28 @@ class SagaCopyZipTests {
         assertRefused(byteArrayOf(0x50, 0x4B, 0x05, 0x06), SagaCopyError.NotACopy)
         val other = file.copyOf(60).also { it[45] = 'x'.code.toByte() }
         assertRefused(other, SagaCopyError.NotACopy)
+    }
+
+    @Test
+    fun `given a file starting pbz, when reading its start, then an iPhone's copy, every byte given back`() {
+        for (file in listOf("pbz".toByteArray(), "pbze".toByteArray() + ByteArray(100) { it.toByte() })) {
+            val head = PushbackInputStream(ByteArrayInputStream(file), CopyStart.MOST_READ)
+
+            assertEquals(CopyStart.IPHONE_COPY, CopyStart.of(head))
+            assertArrayEquals(file, head.readAllBytes())
+        }
+    }
+
+    @Test
+    fun `given an Android copy or less than pbz, when reading its start, then neither is taken for an iPhone's`() {
+        val copy = CopyFiles.written()
+        val head = PushbackInputStream(ByteArrayInputStream(copy), CopyStart.MOST_READ)
+
+        assertEquals(CopyStart.ANDROID_COPY, CopyStart.of(head))
+        assertArrayEquals(copy, head.readAllBytes())
+        assertEquals(
+            CopyStart.OTHER,
+            CopyStart.of(PushbackInputStream(ByteArrayInputStream("pb".toByteArray()), CopyStart.MOST_READ)),
+        )
     }
 }

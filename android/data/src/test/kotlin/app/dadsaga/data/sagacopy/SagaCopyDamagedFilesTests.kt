@@ -30,9 +30,9 @@ import java.util.UUID
 
 /**
  * The Swift core's `SagaCopyDamagedFilesTests`, where they test the file: files that aren't whole copies, and the
- * format's own rules, refused before any photo is handed on (ADR-0090 §5). Not ported: the two `adopt` tests and "a
- * file that isn't there" come with the copy's file (2.3b); "from before ids and authors" is here as every required
- * key; "unique columns" is SwiftData's, iOS only.
+ * format's own rules, refused before any photo is handed on (ADR-0090 §5). "A file that isn't there" is in
+ * `SagaCopyRefusedFilesTests`, the two `adopt` tests in `FilePhotoStoreTests`; "from before ids and authors" is here
+ * as every required key; "unique columns" is SwiftData's, iOS only.
  */
 class SagaCopyDamagedFilesTests {
     /** Every length, so the cuts inside the deflated manifest and saga, where the inflater reads ahead, are in. */
@@ -40,7 +40,7 @@ class SagaCopyDamagedFilesTests {
     fun `given a copy cut short anywhere before its end, when reading it, then it isn't whole`() {
         val file = CopyFiles.written()
 
-        // Photos adopted before the cut are 2.3b's to delete.
+        // Photos adopted before the cut are the use case's to delete (`SagaCopyRefusedFilesTests`).
         for (length in 1 until CopyFiles.centralDirectory(file)) {
             assertRefused(file.copyOf(length), SagaCopyError.Incomplete, noPhoto = false)
         }

@@ -31,7 +31,15 @@ internal class FakePhotoCodec(
         return if (bytes.startsWith(JPEG)) "thumb$maxPixelSize:".toByteArray() + bytes else null
     }
 
-    override fun longestSide(file: Path): Int? = if (Files.readAllBytes(file).startsWith(JPEG)) side else null
+    /** A JPEG for what starts with `jpeg:`, another kind of image for what starts with `image`, both of [side]. */
+    override fun header(data: ByteArray): ImageHeader? =
+        when {
+            data.startsWith(JPEG) -> ImageHeader(isJpeg = true, longestSide = side)
+            data.startsWith(IMAGE) -> ImageHeader(isJpeg = false, longestSide = side)
+            else -> null
+        }
+
+    override fun header(file: Path): ImageHeader? = header(Files.readAllBytes(file))
 
     companion object {
         private val IMAGE = "image".toByteArray()

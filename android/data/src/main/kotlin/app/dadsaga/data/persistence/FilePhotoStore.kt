@@ -2,20 +2,21 @@ package app.dadsaga.data.persistence
 
 import app.dadsaga.application.PhotoStore
 import app.dadsaga.application.StoredPhoto
+import app.dadsaga.data.deleteQuietly
+import app.dadsaga.data.deleteTreeQuietly
 import app.dadsaga.domain.uuidOrNull
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
-import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.BasicFileAttributes
@@ -53,7 +54,7 @@ class FilePhotoStore internal constructor(
             val file = fileOf(id)?.takeIf { maxPixelSize >= 1 && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
             try {
                 file?.let {
-                    val side = codec.longestSide(it)
+                    val side = codec.header(it)?.longestSide
                     if (side != null && side <= maxPixelSize) Files.readAllBytes(it) else codec.jpeg(it, maxPixelSize)
                 }
             } catch (_: IOException) {
@@ -71,15 +72,12 @@ class FilePhotoStore internal constructor(
         }
     }
 
-    /** Walks the folder without following links, deleting what it can; a file it leaves is named by nothing. */
+    /**
+     * Walks the folder without following links, deleting what it can; a file it leaves is named by nothing, and the
+     * next start over removes it (ADR-0030 §8).
+     */
     override suspend fun deleteAll() {
-        withContext(Dispatchers.IO) {
-            try {
-                Files.walkFileTree(folder, Eraser)
-            } catch (_: IOException) {
-                // The next start over removes what is left (ADR-0030 §8).
-            }
-        }
+        withContext(Dispatchers.IO) { deleteTreeQuietly(folder) }
     }
 
     override suspend fun storedPhotos(): List<StoredPhoto> =
@@ -94,6 +92,48 @@ class FilePhotoStore internal constructor(
             // partial list (ADR-0048 §6).
             entries.mapNotNull(::storedPhoto)
         }
+
+    override suspend fun storedData(id: String): ByteArray =
+        withContext(Dispatchers.IO) {
+            val file = fileOf(id) ?: throw NoSuchFileException(id)
+            Files.readAllBytes(file)
+        }
+
+    /**
+     * The bytes stored as they are, never decoded or encoded again (ADR-0091 §3): the header is read first, and
+     * anything [isAdoptable] refuses leaves nothing behind, not even the folder. Written as [save] writes, so the file
+     * is whole or absent and dated now, which keeps it from the sweep for a day.
+     */
+    override suspend fun adopt(jpeg: ByteArray): String =
+        withContext(Dispatchers.IO) {
+            if (!isAdoptable(codec.header(jpeg))) throw PhotoFileException(PhotoFileError.NotAnImage)
+            val id = UUID.randomUUID().uuidString
+            Files.createDirectories(folder)
+            writeWhole(jpeg, folder.resolve("$id$EXTENSION"))
+            id
+        }
+
+    /** A photo's header read per file; one that can't be read isn't readable. A cancel stops between files. */
+    override suspend fun readablePhotos(among: Set<String>): Set<String> {
+        val listed = storedPhotos().map { it.id }.filter { it in among }
+        return withContext(Dispatchers.IO) {
+            listed
+                .filter { id ->
+                    ensureActive()
+                    val header =
+                        try {
+                            fileOf(id)?.let(codec::header)
+                        } catch (_: IOException) {
+                            null
+                        }
+                    isAdoptable(header)
+                }.toSet()
+        }
+    }
+
+    /** A JPEG no larger than a copy may bring: what [adopt] takes, so what a copy carries comes back. */
+    private fun isAdoptable(header: ImageHeader?): Boolean =
+        header != null && header.isJpeg && header.longestSide in 1..StoredPhoto.ADOPTED_LONGEST_SIDE
 
     /** `<UUID>.jpg`, a regular file, its id the name as written; its date read with its kind, or it's left out. */
     private fun storedPhoto(path: Path): StoredPhoto? {
@@ -147,30 +187,6 @@ class FilePhotoStore internal constructor(
         }
     }
 
-    private object Eraser : SimpleFileVisitor<Path>() {
-        override fun visitFile(
-            file: Path,
-            attrs: BasicFileAttributes,
-        ): FileVisitResult {
-            deleteQuietly(file)
-            return FileVisitResult.CONTINUE
-        }
-
-        // A missing folder ends here, as does an entry that can't be read: the walk goes on.
-        override fun visitFileFailed(
-            file: Path,
-            exc: IOException,
-        ): FileVisitResult = FileVisitResult.CONTINUE
-
-        override fun postVisitDirectory(
-            dir: Path,
-            exc: IOException?,
-        ): FileVisitResult {
-            deleteQuietly(dir)
-            return FileVisitResult.CONTINUE
-        }
-    }
-
     companion object {
         const val FOLDER_NAME = "MomentPhotos"
         private const val EXTENSION = ".jpg"
@@ -179,13 +195,5 @@ class FilePhotoStore internal constructor(
         /** The photos of entries, in `filesDir/MomentPhotos`: app-private, the `file` domain cloud backup excludes. */
         fun moments(filesDir: File): FilePhotoStore =
             FilePhotoStore(filesDir.toPath().resolve(FOLDER_NAME), AndroidPhotoCodec)
-
-        private fun deleteQuietly(path: Path) {
-            try {
-                Files.deleteIfExists(path)
-            } catch (_: IOException) {
-                // Named by nothing; the next start over or the sweep's next run finds it.
-            }
-        }
     }
 }

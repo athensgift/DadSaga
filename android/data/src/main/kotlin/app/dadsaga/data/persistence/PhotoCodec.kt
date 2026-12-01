@@ -22,9 +22,18 @@ internal interface PhotoCodec {
         maxPixelSize: Int,
     ): ByteArray?
 
-    /** The longest side of the image in [file], read from its header without decoding; `null` when it can't be read. */
-    fun longestSide(file: Path): Int?
+    /** What the header of the image in [data] says, read without decoding it; `null` when it can't be read. */
+    fun header(data: ByteArray): ImageHeader?
+
+    /** The same for the image in [file]. */
+    fun header(file: Path): ImageHeader?
 }
+
+/** What an image's header says: whether it is a JPEG, and its longest side in pixels (at least 1). */
+internal data class ImageHeader(
+    val isJpeg: Boolean,
+    val longestSide: Int,
+)
 
 /** A size in pixels. */
 internal data class PixelSize(
