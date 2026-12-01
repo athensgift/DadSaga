@@ -2,6 +2,8 @@ package app.dadsaga.heroart
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
+import app.dadsaga.heroart.art.ART_SYMBOLS
 import app.dadsaga.heroart.art.ArtBounds
 import app.dadsaga.heroart.art.ArtContent
 import app.dadsaga.heroart.art.ArtEffect
@@ -17,9 +19,13 @@ import app.dadsaga.heroart.art.shape
 import app.dadsaga.heroart.art.solid
 import app.dadsaga.heroart.art.toMatrix
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** What the Compose renderer computes before it draws: its matrix and the effects' layer bounds (ADR-0093 §5). */
+/**
+ * What the Compose renderer computes before it draws (ADR-0093 §5): its matrix, the effects' layer bounds, the symbols
+ * it knows and the avatar's metrics.
+ */
 class ArtRendererTests {
     private val leaf = shape("leaf", ArtShape.Rectangle, 10.0, 4.0, solid(ink(HeroInk.INK)))
 
@@ -69,6 +75,36 @@ class ArtRendererTests {
     fun givenAnEmptyGroup_whenBounded_thenItIsEmpty() {
         assertEquals(Rect.Zero, ArtBounds.of(ArtNode("empty", ArtContent.Group(emptyList()))))
     }
+
+    @Test
+    fun givenEveryStyleCheeringOrNotWithEveryItem_whenItsSymbolsAreListed_thenTheRendererDrawsEachOne() {
+        val names =
+            HeroStyle.entries.flatMap { style ->
+                listOf(false, true).flatMap { isCheering ->
+                    val figure =
+                        HeroFigureArt.figure(
+                            style,
+                            AvatarSkin.MEDIUM,
+                            HeroFeatures(glasses = HeroFeatures.Glasses.ROUND),
+                            HeroEquipment(HeroItem.entries.toList(), medals = 4),
+                            HeroPose.REST,
+                            isCheering,
+                        )
+                    symbols(figure) + HeroItem.entries.flatMap { symbols(HeroItemArt.item(it)) }
+                }
+            }
+        assertTrue(names.isNotEmpty())
+        assertEquals(emptySet<String>(), names.toSet() - ART_SYMBOLS.keys)
+    }
+
+    @Test
+    fun givenAnAvatar200High_whenItsGroundIsTaken_thenItIs11Over160OfIt() {
+        assertEquals(13.75f, HeroAvatarDefaults.groundInset(200.dp).value, EPSILON)
+        assertEquals(110.0 / 160.0, HeroAvatarDefaults.ASPECT_RATIO)
+    }
+
+    private fun symbols(node: ArtNode): List<String> =
+        listOfNotNull((node.content as? ArtContent.Symbol)?.name) + node.children.flatMap(::symbols)
 
     private companion object {
         const val EPSILON = 1e-4f

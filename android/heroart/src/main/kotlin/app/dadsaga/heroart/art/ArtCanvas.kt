@@ -2,7 +2,7 @@ package app.dadsaga.heroart.art
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -32,9 +33,9 @@ import kotlin.math.ceil
 import app.dadsaga.designsystem.R as DesignSystemR
 
 /**
- * Draws [node] on one Compose canvas (ADR-0093 §5), its design canvas of [canvas] scaled to the composable's height
- * about the top left, the root's centre at the canvas's centre. Every node goes through `ArtView`'s order: content,
- * clip, opacity, effects, then the scale, rotation and offset of [ArtTransform].
+ * Draws [node] on one Compose canvas (ADR-0093 §5), its design canvas of [canvas] scaled to the composable's height,
+ * the root's centre at the composable's centre. Every node goes through `ArtView`'s order: content, clip, opacity,
+ * effects, then the scale, rotation and offset of [ArtTransform].
  */
 @Composable
 internal fun ArtCanvas(
@@ -45,31 +46,49 @@ internal fun ArtCanvas(
     val colors = DSColor
     val palette = remember(colors) { ArtPalette { colors.pair(it) } }
     val textSecondary = colors.textSecondary
-    val symbols =
-        mapOf(
-            "bolt.fill" to painterResource(R.drawable.symbol_bolt_fill),
-            "lightbulb.fill" to painterResource(DesignSystemR.drawable.symbol_lightbulb_fill),
-        )
+    val symbols = buildMap { for ((name, drawable) in ART_SYMBOLS) put(name, painterResource(drawable)) }
     val glowLayers = rememberGlowLayers(node)
     Canvas(modifier) {
         val pixelsPerUnit = size.height / canvas.height.toFloat()
-        val drawing = ArtDrawing(palette, textSecondary, symbols, glowLayers, pixelsPerUnit)
-        scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero) {
-            translate((canvas.width / 2).toFloat(), (canvas.height / 2).toFloat()) {
+        val drawing = ArtDrawing(palette, textSecondary, symbols, glowLayers.layers, pixelsPerUnit)
+        // Centred, as iOS's frame centres the figure, whatever width the composable is given.
+        translate(size.width / 2, size.height / 2) {
+            scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero) {
                 with(drawing) { drawNode(node, ROOT) }
             }
         }
     }
 }
 
-/** One graphics layer per glowing node, keyed by its path, released with the composable. */
+/** The symbols the builders name, iOS's SF Symbols, as the Material Symbols drawn for them (ADR-0092 §5). */
+internal val ART_SYMBOLS: Map<String, Int> =
+    mapOf(
+        "bolt.fill" to R.drawable.symbol_bolt_fill,
+        "lightbulb.fill" to DesignSystemR.drawable.symbol_lightbulb_fill,
+    )
+
+/** One graphics layer per glowing node, keyed by its path. */
 @Composable
-private fun rememberGlowLayers(node: ArtNode): Map<String, GraphicsLayer> {
+private fun rememberGlowLayers(node: ArtNode): GlowLayers {
     val paths = glowPaths(node, ROOT)
     val graphics = LocalGraphicsContext.current
-    val layers = remember(paths) { paths.associateWith { graphics.createGraphicsLayer() } }
-    DisposableEffect(layers) { onDispose { layers.values.forEach(graphics::releaseGraphicsLayer) } }
-    return layers
+    return remember(paths, graphics) { GlowLayers(graphics, paths) }
+}
+
+/** Released when forgotten or abandoned, as `rememberGraphicsLayer` releases its own. */
+private class GlowLayers(
+    private val graphics: GraphicsContext,
+    paths: List<String>,
+) : RememberObserver {
+    val layers: Map<String, GraphicsLayer> = paths.associateWith { graphics.createGraphicsLayer() }
+
+    override fun onRemembered() = Unit
+
+    override fun onForgotten() = release()
+
+    override fun onAbandoned() = release()
+
+    private fun release() = layers.values.forEach(graphics::releaseGraphicsLayer)
 }
 
 private fun glowPaths(
@@ -94,7 +113,7 @@ private class ArtDrawing(
     private val textSecondary: Color,
     private val symbols: Map<String, Painter>,
     private val glowLayers: Map<String, GraphicsLayer>,
-    /** Device pixels per design unit, for the glow's offscreen layer. */
+    /** Device pixels per design unit at the root, for the glow's offscreen layer and the symbols' rasters. */
     private val pixelsPerUnit: Float,
 ) {
     fun color(color: ArtColor): Color {
@@ -201,20 +220,21 @@ private class ArtDrawing(
         }
     }
 
-    /** A Material Symbol in a square a little larger than the point size, as an SF Symbol's glyph fills its font. */
+    /**
+     * A Material Symbol in a square larger than the point size, as an SF Symbol's glyph fills its font. Drawn at the
+     * device's resolution: a vector painter rasterizes at the size it is given, in the scope's units.
+     */
     private fun DrawScope.drawSymbol(
         symbol: ArtContent.Symbol,
         opacity: Float,
     ) {
-        val painter = symbols[symbol.name] ?: return
-        val side = (symbol.pointSize * SYMBOL_BOX).toFloat()
-        translate(-side / 2, -side / 2) {
-            with(painter) {
-                draw(
-                    Size(side, side),
-                    alpha = opacity,
-                    colorFilter = ColorFilter.tint(color(symbol.color)),
-                )
+        val painter = symbols.getValue(symbol.name)
+        val side = (symbol.pointSize * SYMBOL_BOX).toFloat() * pixelsPerUnit
+        scale(1 / pixelsPerUnit, 1 / pixelsPerUnit, pivot = Offset.Zero) {
+            translate(-side / 2, -side / 2) {
+                with(painter) {
+                    draw(Size(side, side), alpha = opacity, colorFilter = ColorFilter.tint(color(symbol.color)))
+                }
             }
         }
     }

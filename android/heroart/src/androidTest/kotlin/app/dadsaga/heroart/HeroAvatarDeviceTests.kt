@@ -122,8 +122,14 @@ class HeroAvatarDeviceTests {
         val art = listOf("body", "arm.left", "hand", "held", "leftHandItem", "art")
         val pixels = capture { Figure(HeroStyle.FIXER, items = items) }
         val glow = pixels.at(node.at(art, GLOW_POINT))
-        assertTrue("the glow's alpha is ${glow.alpha}", glow.alpha > 0f)
+        assertTrue("the glow covers the ground: $glow", glow != pixels[0, 0])
         assertTrue("the glow is gold: $glow", glow.red > glow.blue)
+        // On the outline's ring, ink at 0.75 over the glow: darker than the glow beside it.
+        val ring = pixels.at(node.at(art, OUTLINE_POINT))
+        assertTrue(
+            "the ring $ring is darker than the glow $glow",
+            ring.red + ring.green + ring.blue < glow.red + glow.green + glow.blue - 1f,
+        )
         assertColor(pixels, node.at(art + "body"), HeroInk.STEEL.pair, tolerance = GRADIENT_TOLERANCE)
     }
 
@@ -242,6 +248,9 @@ class HeroAvatarDeviceTests {
 
         /** Left of the thermos (9 wide) and its 0.7 outline, inside its glow, in the item's frame. */
         val GLOW_POINT = ArtVector(-6.7, 1.0)
+
+        /** Halfway across the thermos's 0.7 outline, left of its body, in the item's frame. */
+        val OUTLINE_POINT = ArtVector(-4.85, 1.0)
 
         /** On the rim's stroke, 13 across, in the rim's frame. */
         val RIM_EDGE = ArtVector(-6.5, 0.0)

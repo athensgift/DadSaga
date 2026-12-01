@@ -33,14 +33,10 @@ internal fun DrawScope.drawLeaf(
         val paint = leaf.paint
         val path =
             if (paint is ArtPaint.StrokeBorder && leaf.shape.isInsettable) {
-                shapePath(
-                    leaf.shape,
-                    frame.deflate((paint.stroke.width / 2).toFloat()),
-                    radiusInset =
-                        paint.stroke.width / 2,
-                )
+                val inset = paint.stroke.width / 2
+                shapePath(leaf.shape, frame.deflate(inset.toFloat()), isFilled = false, radiusInset = inset)
             } else {
-                shapePath(leaf.shape, frame)
+                shapePath(leaf.shape, frame, isFilled = paint is ArtPaint.Fill)
             }
         drawPath(path, brush(paint, frame, color), alpha = opacity, style = style(paint))
     }
@@ -60,7 +56,7 @@ internal fun DrawScope.drawLeaf(
         }
 
         is ArtClip.Shape -> {
-            clipPath(shapePath(clip.shape, frame), block = draw)
+            clipPath(shapePath(clip.shape, frame, isFilled = true), block = draw)
         }
     }
 }
@@ -92,6 +88,7 @@ private val ArtShape.isInsettable: Boolean
 private fun shapePath(
     shape: ArtShape,
     rect: Rect,
+    isFilled: Boolean,
     radiusInset: Double = 0.0,
 ): Path {
     val path = Path()
@@ -131,9 +128,10 @@ private fun shapePath(
             path.addOval(Rect(rect.center, half))
         }
 
-        // The dome: the top half, its chord closing it.
+        // The dome: filled, its chord closes it; stroked, it stays open, as iOS's trimmed ellipse.
         ArtShape.TopHalfEllipse -> {
-            path.apply { addArc(rect, HALF_TURN, HALF_TURN) }.close()
+            path.addArc(rect, HALF_TURN, HALF_TURN)
+            if (isFilled) path.close()
         }
 
         // Stroked and open.

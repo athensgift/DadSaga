@@ -194,14 +194,18 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   - `HeroPose`'s values and rest pose (its clock comes in 2.4c);
   - the builders, and the custom shapes as pure `ShapePath`s, computed in `Double` as iOS computes them; `Float`
     only when drawn.
-- **One Compose `Canvas` per figure.** `drawArt` walks the tree:
+- **One Compose `Canvas` per figure,** `ArtCanvas`, which walks the tree, the figure centred in it:
   - each node's matrix comes from one pure `ArtTransform`, which the tests use too;
-  - shapes draw with `drawRect`, `drawRoundRect`, `drawOval`, `drawArc` and `drawPath`;
+  - every shape is a Compose `Path` drawn with `drawPath`: rectangles and ellipses added to it, the half ellipses as
+    arcs, the custom shapes from their `ShapePath`;
   - gradients are `Brush.verticalGradient` over the leaf's frame, and a strokeBorder is inset by half its width;
-  - `outline` is four nested `saveLayer`s, each tinted `SrcIn` with the shadow's colour, chained as SwiftUI chains
-    them;
-  - `glow` is a `GraphicsLayer` with a `BlurEffect` (API 31), since `BlurMaskFilter` isn't hardware-accelerated;
-  - symbols are the drawables' painters, tinted.
+  - `outline` is SwiftUI's four chained shadows: each level draws what the levels before it drew, shifted, in a
+    `saveLayer` tinted `SrcIn` with the shadow's colour, beneath it (15 layers and 16 draws of the content);
+  - `glow` is a `GraphicsLayer` with a `BlurEffect` (API 31), since `BlurMaskFilter` isn't hardware-accelerated,
+    blurred over 1.5 times the radius and drawn twice, matched by eye to SwiftUI's shadow;
+  - symbols are the drawables' painters, tinted, at the device's resolution, in a box 1.6 times the point size,
+    matched by eye to the SF Symbols' glyphs. `ART_SYMBOLS` names the drawables, and a test checks every symbol the
+    builders use is there.
 - **`HeroAvatar(style, modifier, size = 200.dp, skin, features, items, medals, contentDescription)`** draws the dad
   still, at rest. `HeroAvatarDefaults` holds iOS's aspect ratio and ground inset. The avatar is one Image node when
   given a description, and none otherwise.
@@ -293,6 +297,8 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
 
 ## Deferred
 - **2.4c:**
+  - the outline's cost once the dad animates: its content recorded once in a `GraphicsLayer` and each shadow level a
+    layer drawing the one before twice, instead of 16 walks of the content per frame;
   - the children;
   - `HeroPose(time:)` with its tests;
   - the cheer, the reference PNGs;

@@ -58,8 +58,8 @@ fun HeroAvatar(
 
 /** iOS's `HeroAvatar.aspectRatio` and `groundInset(forSize:)`. */
 object HeroAvatarDefaults {
-    /** The avatar's width against its height. */
-    const val ASPECT_RATIO = 110.0 / 160.0
+    /** The avatar's width against its height: the design canvas's. */
+    val ASPECT_RATIO: Double = HeroFigureArt.CANVAS.width / HeroFigureArt.CANVAS.height
 
     /** Between the bottom of an avatar [size] high and the ground it stands on. */
     fun groundInset(size: Dp): Dp = size * (HeroFigureArt.GROUND_INSET / HeroFigureArt.CANVAS.height).toFloat()
