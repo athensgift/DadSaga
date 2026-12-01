@@ -102,7 +102,8 @@ fun CardTitle(
         }
 
         else -> {
-            Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+            // iOS's HStack(spacing: s) { title; Spacer(minLength: 0); badge } keeps `s` on both sides of the spacer.
+            Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((DSSpacing.s * 2).dp)) {
                 TitleText(title, Modifier.weight(1f).alignByBaseline())
                 BadgeText(badge, tint, Modifier.alignByBaseline(), singleLine = true)
             }

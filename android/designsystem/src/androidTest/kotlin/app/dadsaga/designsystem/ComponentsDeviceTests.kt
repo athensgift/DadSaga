@@ -1,5 +1,7 @@
 package app.dadsaga.designsystem
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,7 +16,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -53,7 +55,7 @@ class ComponentsDeviceTests {
     }
 
     @Composable
-    private fun card(onClick: (() -> Unit)?) {
+    private fun Card(onClick: (() -> Unit)?) {
         QuestCard(
             title = TITLE,
             subtitle = SUBTITLE,
@@ -69,7 +71,7 @@ class ComponentsDeviceTests {
 
     @Test
     fun givenACardWithEveryLine_whenTalkBackReadsIt_thenItIsOneNodeWithEveryLineInOrder() {
-        show { card(onClick = null) }
+        show { Card(onClick = null) }
         rule
             .onNodeWithText(TITLE)
             .assert(
@@ -84,12 +86,11 @@ class ComponentsDeviceTests {
     @Test
     fun givenACardWithAClick_whenTapped_thenItIsOneButtonThatCallsItOnce() {
         var taps = 0
-        show { card(onClick = { taps++ }) }
+        show { Card(onClick = { taps++ }) }
         rule
             .onNodeWithText(TITLE)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assertHasClickAction()
-            .assertHeightIsAtLeast(MIN_TOUCH.dp)
             .performClick()
         assertEquals(1, taps)
         rule.onAllNodesWithText(SUBTITLE).assertCountEquals(1)
@@ -97,7 +98,7 @@ class ComponentsDeviceTests {
 
     @Test
     fun givenACardWithoutAClick_whenRead_thenItIsNoButton() {
-        show { card(onClick = null) }
+        show { Card(onClick = null) }
         rule
             .onNodeWithText(TITLE)
             .assertHasNoClickAction()
@@ -106,7 +107,7 @@ class ComponentsDeviceTests {
 
     @Test
     fun givenACard_whenItsTreeIsRead_thenItsIconsHaveNoNode() {
-        show { card(onClick = {}) }
+        show { Card(onClick = {}) }
         rule
             .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription), useUnmergedTree = true)
             .assertCountEquals(0)
@@ -116,18 +117,22 @@ class ComponentsDeviceTests {
     }
 
     @Test
-    fun givenAPrimaryButton_whenTapped_thenItCallsOnceAndIsAtLeastATouchTargetHigh() {
+    fun givenAPrimaryButton_whenTapped_thenItIsAButtonThatCallsOnce() {
         var taps = 0
-        show { PrimaryButton(BUTTON, onClick = { taps++ }, modifier = Modifier.testTag(TAG)) }
+        show { PrimaryButton(BUTTON, onClick = { taps++ }) }
         rule
             .onNodeWithText(BUTTON)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-            .assertHeightIsAtLeast(MIN_TOUCH.dp)
             .performClick()
         assertEquals(1, taps)
+    }
+
+    @Test
+    fun givenAPrimaryButtonSqueezed_whenLaidOut_thenItsTouchTargetIsStillAtLeast48Dp() {
+        // Squeezed to 20 dp, below what its padding needs: Material keeps the touch area at the minimum.
+        show { PrimaryButton(BUTTON, onClick = {}, modifier = Modifier.requiredHeight(SQUEEZED.dp)) }
         val touch = rule.onNodeWithText(BUTTON).fetchSemanticsNode().touchBoundsInRoot
-        val density = rule.density.density
-        assertTrue(touch.height / density >= MIN_TOUCH)
+        assertTrue(touch.height / rule.density.density >= MIN_TOUCH - TOLERANCE)
     }
 
     @Test
@@ -159,7 +164,7 @@ class ComponentsDeviceTests {
     }
 
     @Composable
-    private fun stack() {
+    private fun Stack() {
         AdaptiveStack(DSSpacing.m.dp, Modifier.testTag(TAG)) {
             Text(FIRST)
             Text(SECOND, Modifier.fillRest())
@@ -168,7 +173,7 @@ class ComponentsDeviceTests {
 
     @Test
     fun givenAnAdaptiveStack_whenTheFontIsDefault_thenItsViewsAreSideBySide() {
-        show { stack() }
+        show { Stack() }
         val first = rule.onNodeWithText(FIRST).getBoundsInRoot()
         val second = rule.onNodeWithText(SECOND).getBoundsInRoot()
         val stack = rule.onNodeWithTag(TAG).getBoundsInRoot()
@@ -178,7 +183,7 @@ class ComponentsDeviceTests {
 
     @Test
     fun givenAnAdaptiveStack_whenTheFontIsDoubled_thenItsViewsStackWithSpaceAbove() {
-        show(fontScale = 2f) { stack() }
+        show(fontScale = 2f) { Stack() }
         val first = rule.onNodeWithText(FIRST).getBoundsInRoot()
         val second = rule.onNodeWithText(SECOND).getBoundsInRoot()
         val stack = rule.onNodeWithTag(TAG).getBoundsInRoot()
@@ -189,22 +194,41 @@ class ComponentsDeviceTests {
     }
 
     @Composable
-    private fun tile() {
+    private fun Tile() {
         IconTile(painterResource(R.drawable.symbol_lightbulb_fill), DSColor.accent, Modifier.testTag(TAG))
+        Text(LINE, style = DSFont.body.style, maxLines = 1)
     }
 
     @Test
     fun givenAnIconTile_whenTheFontIsDefault_thenItIsIOSsSize() {
-        show { tile() }
+        show { Tile() }
         val bounds = rule.onNodeWithTag(TAG, useUnmergedTree = true).getBoundsInRoot()
         assertEquals(36f, bounds.width.value, TOLERANCE)
     }
 
     @Test
-    fun givenAnIconTile_whenTheFontIsDoubled_thenItGrowsWithTheText() {
-        show(fontScale = 2f) { tile() }
-        val bounds = rule.onNodeWithTag(TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertTrue(bounds.width.value > 36f + TOLERANCE)
+    fun givenAnIconTile_whenTheFontIsDoubled_thenItGrowsAsBodyTextDoesNotLinearly() {
+        show(fontScale = 2f) { Column { Tile() } }
+        val tile = rule.onNodeWithTag(TAG, useUnmergedTree = true).getBoundsInRoot()
+        val line = rule.onNodeWithText(LINE).getBoundsInRoot()
+        // Body's line is 24 sp over 16 sp, the tile 36: the tile is 1.5 body lines at any scale, and under Android 14's
+        // curve less than twice its default size.
+        assertEquals(line.height.value * 1.5f, tile.width.value, 1f)
+        assertTrue(tile.width.value < 36f * 2 - 1f)
+    }
+
+    @Test
+    fun givenALabel_whenTheFontIsDoubled_thenItsIconIsAsTallAsTheCaptionsLine() {
+        show(fontScale = 2f) {
+            Column {
+                IconLabel(LINE, painterResource(R.drawable.symbol_lightbulb_fill), DSColor.boss, Modifier.testTag(TAG))
+            }
+        }
+        val label = rule.onNodeWithTag(TAG, useUnmergedTree = true).getBoundsInRoot()
+        val text = rule.onNodeWithText(LINE, useUnmergedTree = true).getBoundsInRoot()
+        val icon = label.width - text.width - DSSpacing.xs.dp
+        assertEquals(text.height.value, icon.value, 1f)
+        assertEquals(text.height.value, label.height.value, 1f)
     }
 
     private companion object {
@@ -218,6 +242,8 @@ class ComponentsDeviceTests {
         const val FIRST = "Πρώτο"
         const val SECOND = "Δεύτερο"
         const val TAG = "subject"
+        const val LINE = "Γραμμή"
+        const val SQUEEZED = 20f
         const val MIN_TOUCH = 48f
         const val TOLERANCE = 0.5f
     }

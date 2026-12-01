@@ -183,7 +183,7 @@ In `:designsystem`, under iOS's names:
   button whose ripple keeps to the card's corners. iOS wraps the card in a plain `Button`; on Android the card owns the
   click so its shape clips the ripple.
 - `IconTile(icon: Painter, tint, modifier)`: 36 dp scaled as body text scales, the icon in `onTint`, no TalkBack node.
-- `CardTitle(title, tint, modifier, badge)` and `AdaptiveStack(modifier, verticalAlignment, spacing, content)`, whose
+- `CardTitle(title, tint, modifier, badge)` and `AdaptiveStack(spacing, modifier, verticalAlignment, content)`, whose
   scope's `Modifier.fillRest()` is the row's weight or the column's full width.
 - **The accessibility text sizes on Android are a font scale of 1.5 or more:** the first step past iOS's largest
   standard size (xxxLarge, about 135 %). One pure function decides it for both.
@@ -291,8 +291,8 @@ Built in 2.4a-i (2026-12-01):
   reviews' fixes, light and dark again, with no action bar. `getContrast()` follows the system: the secondary text
   measured #58585D and #98989F at contrast 0, and #48484A and #C7C7CC at contrast 1, light and dark.
 
-To check on this pull request: its `android-tests` run is the first on CI against `android-37.1`, with no install
-step (the runner image carries it).
+On #151, the first `android-tests` run against `android-37.1` passed with no install step (the runner image carries
+it).
 
 Decided with 2.4a-ii's plan (2026-12-01), within §3–§6; Compose's sources on `androidx-main` read the same day:
 - **The theme's content colour:** `DadSagaTheme` also provides `LocalContentColor` as `DSText.primary`. Outside a
@@ -311,7 +311,7 @@ Decided with 2.4a-ii's plan (2026-12-01), within §3–§6; Compose's sources on
   library would reach the app's debug build.
 
 Built in 2.4a-ii (2026-12-01):
-- The instrumented suite (`ComponentsDeviceTests`, `DadSagaThemeDeviceTests`, 17 tests) passes on `spike36`, the test
+- The instrumented suite (`ComponentsDeviceTests`, `DadSagaThemeDeviceTests`, 19 tests) passes on `spike36`, the test
   manifest on `androidTestImplementation`. The raised contrast is tested through `DadSagaTheme`'s parameter; the
   system setting reaching it was measured by `ui-check-android` in 2.4a-i.
 - The release build's runtime classpath and merged manifest are unchanged: the test libraries are the library's
