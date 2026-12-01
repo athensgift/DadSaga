@@ -222,7 +222,8 @@ private class ArtDrawing(
 
     /**
      * A Material Symbol in a square larger than the point size, as an SF Symbol's glyph fills its font. Drawn at the
-     * device's resolution: a vector painter rasterizes at the size it is given, in the scope's units.
+     * root's resolution (an ancestor's own scale aside): a vector painter rasterizes at the size it is given,
+     * in the scope's units.
      */
     private fun DrawScope.drawSymbol(
         symbol: ArtContent.Symbol,

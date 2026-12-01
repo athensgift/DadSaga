@@ -77,7 +77,7 @@ class ArtRendererTests {
     }
 
     @Test
-    fun givenEveryStyleCheeringOrNotWithEveryItem_whenItsSymbolsAreListed_thenTheRendererDrawsEachOne() {
+    fun givenEveryStyleCheeringOrNotWithEveryItem_whenItsSymbolsAreListed_thenTheRendererDrawsExactlyThose() {
         val names =
             HeroStyle.entries.flatMap { style ->
                 listOf(false, true).flatMap { isCheering ->
@@ -94,7 +94,7 @@ class ArtRendererTests {
                 }
             }
         assertTrue(names.isNotEmpty())
-        assertEquals(emptySet<String>(), names.toSet() - ART_SYMBOLS.keys)
+        assertEquals(ART_SYMBOLS.keys, names.toSet())
     }
 
     @Test

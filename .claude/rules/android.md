@@ -91,5 +91,5 @@ paths:
   ADR-0093 §7): `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. iOS's images of the same
   heroes are in `/Volumes/LionDisk/Projects/DadSaga-planning/hero-pixels/after/`. Dark:
   `adb shell cmd uimode night yes` (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back).
-  Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its language come with its
-  first screen (2.5a).
+  Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its
+  language come with its first screen (2.5a).
