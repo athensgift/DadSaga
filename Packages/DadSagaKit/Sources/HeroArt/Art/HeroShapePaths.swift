@@ -12,8 +12,7 @@ enum HeroShapePaths {
         case .crestLetter: crestLetter(in: rect)
         case .mouth(let openness): mouth(openness: openness, in: rect)
         case .sparkle: Sparkle.elements(in: rect)
-        case .rectangle, .roundedRectangle, .unevenRoundedRectangle, .capsule, .ellipse, .circle, .topHalfEllipse,
-             .bottomHalfEllipse: nil
+        case .rectangle, .roundedRectangle, .unevenRoundedRectangle, .capsule, .ellipse, .circle, .ellipseArc: nil
         }
     }
 

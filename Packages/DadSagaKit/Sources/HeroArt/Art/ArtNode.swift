@@ -34,10 +34,11 @@ enum ArtShape: Equatable, Sendable {
     case capsule, ellipse
     /// Inscribed in the shorter side, centred.
     case circle
-    /// The top half of an ellipse, its chord closing it: a dome. A gradient spans the whole ellipse's frame.
-    case topHalfEllipse
-    /// The bottom half of an ellipse, stroked and open.
-    case bottomHalfEllipse
+    /// The arc of the ellipse between two fractions of a turn, from its rightmost point clockwise on screen: SwiftUI's
+    /// `Ellipse().trim(from:to:)`. Filled, its chord closes it (the top half, `0.5` to `1`, is a dome); stroked, it is
+    /// open. A gradient spans the whole ellipse's frame. Fractions other than quarter turns only on a square frame,
+    /// where an arc by angle and a trim along the outline agree.
+    case ellipseArc(start: Double, end: Double)
     case trapezoid(topRatio: Double)
     case shield, crestLetter
     case mouth(openness: Double)
@@ -60,8 +61,8 @@ enum ArtFill: Equatable, Sendable {
     case gradient(top: ArtColor, bottom: ArtColor)
 }
 
-/// A stroke is centred on the outline; a strokeBorder lies inside it, and is drawn only on the rectangles and the
-/// circle, the shapes that can be inset.
+/// A stroke is centred on the outline; a strokeBorder lies inside it on the shapes that can be inset (the rectangles,
+/// the capsule, the ellipse and the circle), and is drawn as a stroke on the others.
 enum ArtPaint: Equatable, Sendable {
     case fill(ArtFill)
     case stroke(ArtColor, ArtStroke)

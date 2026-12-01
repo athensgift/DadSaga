@@ -26,8 +26,8 @@ struct LaunchFamily: View {
                 .frame(width: heroHeight * HeroAvatar.aspectRatio, height: heroHeight)
                 .opacity(showsHero ? 1 : 0)
                 .zIndex(1)
-            ChildFigure(stage: .baby, gender: .boy, traits: .smile, pose: .rest, isCheering: childCheers)
-                .environment(\.avatarSkin, .mediumLight)
+            ChildFigure(stage: .baby, gender: .boy, skin: .mediumLight, traits: .smile, pose: .rest,
+                        isCheering: childCheers)
                 .scaleEffect(childHeight / ChildFigure.designSize.height)
                 .frame(width: childHeight * ChildAvatar.aspectRatio, height: childHeight)
                 .padding(
@@ -154,7 +154,8 @@ func writeWebFamily(scheme: ColorScheme, name: String) {
     }
 }
 
-/// The launch screen (ADR-0025) and the website (ADR-0031, ADR-0040) show the same family, so one run writes both.
+/// The launch screen (ADR-0025) and the website (ADR-0031, ADR-0040) show the same family, so one run writes both,
+/// and the hero art's reference set (ADR-0094) with them.
 let launchImages = "App/Resources/Assets.xcassets/LaunchLogo.imageset"
 /// One rendering pass per launch appearance: the asset name suffix and the colour scheme to draw in.
 let appearances: [(name: String, scheme: ColorScheme)] = [("light", .light), ("dark", .dark)]
@@ -166,6 +167,7 @@ for entry in appearances {
                 write(image, to: "\(launchImages)/LaunchLogo-\(entry.name)@\(scale)x.png")
             }
             writeWebFamily(scheme: entry.scheme, name: entry.name)
+            ReferenceSet.write(scheme: entry.scheme)
             if entry.scheme == .light {
                 // 1200×630, the size link previews expect, on the light background (`DSColor.background`).
                 let figures = renderFamily(heroHeight: 340, scale: 4, scheme: .light)

@@ -88,7 +88,7 @@ extension HeroFigureArt {
         switch features.hair {
         case .short, .long:
             return .group("hair", [
-                .shape("dome", .topHalfEllipse, 42, 26, .solid(.hair(hair)), y: -39),
+                .shape("dome", .ellipseArc(start: 0.5, end: 1), 42, 26, .solid(.hair(hair)), y: -39),
                 .shape("sideburn.left", .capsule, 5, 11, .solid(.hair(hair)), x: -19, y: -34),
                 .shape("sideburn.right", .capsule, 5, 11, .solid(.hair(hair)), x: 19, y: -34)
             ])

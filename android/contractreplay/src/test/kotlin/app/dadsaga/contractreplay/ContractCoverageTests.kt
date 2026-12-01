@@ -11,9 +11,15 @@ import org.junit.jupiter.api.Test
 class ContractCoverageTests {
     private val pending = ContractReplay.pending()
 
-    /** The inputs written by hand, and the cases, which the two case suites list from the folders themselves. */
+    /**
+     * The inputs written by hand, the cases, which the two case suites list from the folders themselves, and, counted
+     * with them, the hero art's reference images, checked by eye against the showcase (ADR-0094): only PNGs, so a
+     * golden written there by mistake still needs a replay.
+     */
     private fun isInputOrCase(file: String): Boolean =
-        file == "README.md" || listOf("catalog/", "content/invalid/", "content/valid/").any { file.startsWith(it) }
+        file == "README.md" ||
+            (file.startsWith("hero-art/reference/") && file.endsWith(".png")) ||
+            listOf("catalog/", "content/invalid/", "content/valid/").any { file.startsWith(it) }
 
     @Test
     fun `given the contract's files, when listing them, then each is an input, a case, replayed, built or pending`() {

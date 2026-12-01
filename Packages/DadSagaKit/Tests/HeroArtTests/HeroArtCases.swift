@@ -105,4 +105,58 @@ enum HeroArtCases {
         ]
         return drawn.flatMap { shape, rect in [(shape, rect), (shape, odd)] }
     }()
+
+    /// A child of the golden (ADR-0094).
+    struct Child {
+        let stage: ChildAvatar.Stage
+        let gender: ChildAvatar.Gender
+        let skin: AvatarSkin
+        let traits: [String]
+        let poseName: String
+        let pose: HeroPose
+        let isCheering: Bool
+
+        static let traitNames: [(String, ChildAvatar.Traits)] = [
+            ("smile", .smile), ("tooth", .tooth), ("walks", .walks), ("partyHat", .partyHat)
+        ]
+
+        var traitSet: ChildAvatar.Traits {
+            ChildAvatar.Traits(Self.traitNames.filter { traits.contains($0.0) }.map(\.1))
+        }
+
+        var name: String {
+            "\(stage)-\(gender)-\(poseName)" + (isCheering ? "-cheering" : "") + traits.map { "+\($0)" }.joined()
+        }
+
+        var node: ArtNode {
+            ChildFigureArt.figure(
+                stage: stage, gender: gender, skin: skin, traits: traitSet, pose: pose, isCheering: isCheering
+            )
+        }
+    }
+
+    private static func child(
+        _ stage: ChildAvatar.Stage, _ gender: ChildAvatar.Gender, _ skin: AvatarSkin, _ traits: [String],
+        _ pose: String, cheering: Bool = false
+    ) -> Child {
+        let poses = ["rest": rest, "high": high, "low": low]
+        return Child(stage: stage, gender: gender, skin: skin, traits: traits, poseName: pose,
+                     pose: poses[pose] ?? rest, isCheering: cheering)
+    }
+
+    /// Every stage and gender, each trait, every skin tone twice, each stage cheering once, a walking baby.
+    static let children: [Child] = [
+        // The dummy.
+        child(.baby, .boy, .mediumLight, [], "rest"),
+        child(.baby, .girl, .dark, ["smile"], "high"),
+        child(.baby, .boy, .medium, ["tooth", "partyHat"], "low", cheering: true),
+        // A baby who walks stands as a toddler.
+        child(.baby, .girl, .light, ["walks"], "high"),
+        child(.toddler, .boy, .mediumDark, ["partyHat"], "high", cheering: true),
+        child(.toddler, .girl, .light, [], "low"),
+        child(.preschooler, .boy, .dark, [], "rest"),
+        child(.preschooler, .girl, .mediumLight, ["partyHat"], "high", cheering: true),
+        child(.kid, .boy, .medium, [], "low", cheering: true),
+        child(.kid, .girl, .mediumDark, ["tooth", "partyHat"], "high")
+    ]
 }

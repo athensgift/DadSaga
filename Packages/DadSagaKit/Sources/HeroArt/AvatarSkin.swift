@@ -38,9 +38,6 @@ public enum AvatarSkin: CaseIterable, Sendable {
 
     public var base: Color { color(.base) }
 
-    /// Ears, nose and neck.
-    var shade: Color { color(.shade) }
-
     /// The hair colour that comes with this tone: the children's, and a `HeroAvatar` drawn without features
     /// (ADR-0044).
     var naturalHair: HeroFeatures.HairColor {
@@ -50,9 +47,6 @@ public enum AvatarSkin: CaseIterable, Sendable {
         }
     }
 
-    /// Hair and brows of the children.
-    var hair: Color { naturalHair.color }
-
     private static let colors: [AvatarSkin: [Part: Color]] = Dictionary(uniqueKeysWithValues: allCases.map { skin in
         (skin, Dictionary(uniqueKeysWithValues: Part.allCases.map { part in (part, Color(skin.pair(part))) }))
     })
@@ -61,9 +55,4 @@ public enum AvatarSkin: CaseIterable, Sendable {
     func color(_ part: Part) -> Color {
         Self.colors[self]?[part] ?? Color(pair(part))
     }
-}
-
-extension EnvironmentValues {
-    /// Set by each child avatar for the parts it draws, until the children are a description too (2.4c).
-    @Entry var avatarSkin: AvatarSkin = .mediumLight
 }
