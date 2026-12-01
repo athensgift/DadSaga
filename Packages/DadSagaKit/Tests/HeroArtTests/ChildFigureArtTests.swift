@@ -6,18 +6,19 @@ import Testing
 struct ChildFigureArtTests {
     private func child(
         _ stage: ChildAvatar.Stage, _ gender: ChildAvatar.Gender = .boy, traits: ChildAvatar.Traits = [],
-        isCheering: Bool = false
+        pose: HeroPose = .rest, isCheering: Bool = false
     ) -> ArtNode {
         ChildFigureArt.figure(
-            stage: stage, gender: gender, skin: .medium, traits: traits, pose: .rest, isCheering: isCheering
+            stage: stage, gender: gender, skin: .medium, traits: traits, pose: pose, isCheering: isCheering
         )
     }
 
-    @Test("Given a baby who walks, when drawn, then the baby stands on legs with shoes, as a toddler")
+    @Test("Given a baby who walks, when drawn mid-bob, then the baby stands and bobs on legs with shoes, as a toddler")
     func walkingBabyStands() {
-        let walking = child(.baby, traits: .walks)
+        let walking = child(.baby, traits: .walks, pose: HeroArtCases.high)
         #expect(walking.node(at: ["child", "legs", "shoe.left"]) != nil)
-        #expect(walking == child(.toddler, traits: .walks))
+        #expect(walking == child(.toddler, traits: .walks, pose: HeroArtCases.high))
+        #expect(walking.child("child")?.offset != child(.baby, pose: HeroArtCases.high).child("child")?.offset)
         #expect(child(.baby).node(at: ["child", "legs", "shoe.left"]) == nil)
     }
 

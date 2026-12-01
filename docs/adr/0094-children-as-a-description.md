@@ -81,11 +81,11 @@
   - `AvatarSkin.shade` and `AvatarSkin.hair`, as colours;
   - every `DSColor.hero…` accessor but `heroInk` and `heroHighlight`. `design-tokens.json` doesn't change: `DSHeroInk`
     holds the values.
-- `ChildHair.swift` keeps the hair's builders, as the dad's part files keep theirs.
+- `ChildHair.swift` goes: the hair's builders are in `ChildFigureArt.swift` with the rest of the child.
 
 ### 2. What the model gains, and loses
 - **`ellipseArc(start, end)` replaces `topHalfEllipse` and `bottomHalfEllipse`:** the ellipse filling the frame, from
-  `from` to `to`, fractions of a turn from its rightmost point, clockwise on screen.
+  `start` to `end`, `0 ≤ start < end ≤ 1`, fractions of a turn from its rightmost point, clockwise on screen.
   - Filled, its chord closes it; stroked, it stays open. A gradient spans the whole frame.
   - iOS draws `Ellipse().trim(from:to:)`. Android draws `addArc(frame, from × 360, (to − from) × 360)`, closed when
     filled.
@@ -110,7 +110,7 @@
 - **The 10 figures** cover every stage with each gender, and every trait: the dummy without smile or tooth, a tooth on a
   baby and on a kid, a baby who walks, the party hat on each stage. They also cover every skin tone and the three poses,
   with each stage cheering once.
-- The file is about 2,500 lines.
+- The file is 3,092 lines.
 
 ### 4. Android draws the children still
 - **`:heroart` gains:**
@@ -225,5 +225,5 @@ To check in 2.4c-ii: the probes on `spike36`, and the showcase against the refer
 ## Consequences
 - **Every figure HeroArt draws is a description:** one renderer per platform, and goldens for both.
 - **iOS loses about 470 lines of views** and gains about 350 of builders. `ChildAvatar`'s API is unchanged.
-- **The contract gains `children.json`,** about 2,500 lines, and 20 PNGs, about 0.6 MB.
+- **The contract gains `children.json`,** 3,092 lines, and 20 PNGs, 852 KB.
 - **Android's home (2.6a) can place the whole family,** still until 2.4d.

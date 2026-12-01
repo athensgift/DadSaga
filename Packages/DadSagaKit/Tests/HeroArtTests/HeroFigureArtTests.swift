@@ -60,6 +60,9 @@ struct HeroFigureArtTests {
                 // ArtView applies two effects at most.
                 #expect(node.effects.count <= ArtView.maximumEffects, "\(name) › \(node.part)")
                 // An arc other than quarter turns only on a square frame, where trimming and an arc by angle agree.
+                if case let .shape(.ellipseArc(start, end), _, _) = node.content {
+                    #expect(0 <= start && start < end && end <= 1, "\(name) › \(node.part)")
+                }
                 if case let .shape(.ellipseArc(start, end), size, _) = node.content,
                    [start, end].contains(where: { ($0 * 4).rounded() != $0 * 4 }) {
                     #expect(size.width == size.height, "\(name) › \(node.part)")

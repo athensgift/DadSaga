@@ -934,7 +934,7 @@
                 ],
                 "offset" : "-16.0 -29.0",
                 "part" : "arm.left",
-                "rotation" : "-10.0 0.0 -11.0"
+                "rotation" : "-12.4 0.0 -11.0"
               },
               {
                 "children" : [
@@ -962,7 +962,7 @@
                 ],
                 "offset" : "16.0 -29.0",
                 "part" : "arm.right",
-                "rotation" : "10.0 0.0 -11.0"
+                "rotation" : "12.4 0.0 -11.0"
               },
               {
                 "children" : [
@@ -1029,7 +1029,7 @@
                       },
                       {
                         "fill" : "ink.highlight",
-                        "offset" : "1.0 -1.5",
+                        "offset" : "1.6 -1.5",
                         "part" : "glint",
                         "shape" : "circle",
                         "size" : "2.0 2.0"
@@ -1055,7 +1055,7 @@
                       },
                       {
                         "fill" : "ink.highlight",
-                        "offset" : "1.0 -1.5",
+                        "offset" : "1.6 -1.5",
                         "part" : "glint",
                         "shape" : "circle",
                         "size" : "2.0 2.0"
@@ -1122,10 +1122,10 @@
                 ],
                 "offset" : "19.0 -21.5",
                 "part" : "teddy",
-                "rotation" : "-10.0 0.0 0.0"
+                "rotation" : "-6.0 0.0 0.0"
               }
             ],
-            "offset" : "0.0 54.0",
+            "offset" : "0.0 55.5",
             "part" : "child",
             "scale" : "0.7 0.7 0.0 0.0"
           }
@@ -1136,13 +1136,13 @@
         "gender" : "girl",
         "isCheering" : false,
         "pose" : {
-          "bob" : "0.0",
-          "breath" : "1.0",
+          "bob" : "2.5",
+          "breath" : "1.02",
           "eyeScale" : "1.0",
-          "glow" : "0.5",
-          "look" : "0.0",
-          "pump" : "0.0",
-          "sway" : "0.0"
+          "glow" : "1.0",
+          "look" : "1.2",
+          "pump" : "1.0",
+          "sway" : "4.0"
         },
         "skin" : "light",
         "stage" : "baby",
@@ -1150,7 +1150,7 @@
           "walks"
         ]
       },
-      "name" : "baby-girl-rest+walks"
+      "name" : "baby-girl-high+walks"
     },
     {
       "figure" : {

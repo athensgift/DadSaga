@@ -151,7 +151,7 @@ enum HeroArtCases {
         child(.baby, .girl, .dark, ["smile"], "high"),
         child(.baby, .boy, .medium, ["tooth", "partyHat"], "low", cheering: true),
         // A baby who walks stands as a toddler.
-        child(.baby, .girl, .light, ["walks"], "rest"),
+        child(.baby, .girl, .light, ["walks"], "high"),
         child(.toddler, .boy, .mediumDark, ["partyHat"], "high", cheering: true),
         child(.toddler, .girl, .light, [], "low"),
         child(.preschooler, .boy, .dark, [], "rest"),

@@ -355,11 +355,13 @@ builders must make to the bit.
 
 ### What a node means
 - **Coordinates** are the figure's design units, y down; the canvas is 110 × 160 for the dad and 80 × 120 for a child
-  (`metrics.canvas`), and the root node's centre is the canvas's centre. A node's centre sits at its parent's centre plus its `offset`.
+  (`metrics.canvas`), and the root node's centre is the canvas's centre. A node's centre sits at its parent's centre
+  plus its `offset`.
 - **The ground** is `metrics.groundInset` (11 for the dad, 6 for a child) above the canvas's bottom: the figure stands
   on it. An avatar drawn `size` high is the canvas scaled by `size / 160` (`size / 120`), so its ground is
   `size × 11 / 160` (`size × 6 / 120`) above the bottom of its frame. Every child stage stands on the same ground:
-  its body is one group scaled about the ground point.
+  its body is one group scaled about its centre, which is the ground point at rest and moves with the bob and the
+  cheer's hop.
 - **Each node is drawn in one order,** `ArtView`'s:
   1. the content in its frame: a shape filling its `size`, a symbol, a text, or the children back to front;
   2. the clip, on the content only: the effects drawn later spread beyond it;
@@ -370,18 +372,21 @@ builders must make to the bit.
 - **Children** are drawn in order, back to front. `part` is unique among siblings.
 - **Opacity and clip** are on leaves only. A clip `rect` is in the leaf's frame, its origin at the frame's top left; a
   clip shape fills the frame.
-- **Effects** act on the node drawn as one layer, in order, two at most: `outline` is four hard shadows, +width and −width
-  horizontally, then vertically, each in the colour at the alpha of what is drawn so far; `glow` is one soft shadow.
-- **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `ellipseArc <from> <to>` is the
-  ellipse's arc between two fractions of a turn, measured from its rightmost point clockwise on screen (SwiftUI's
-  `Ellipse().trim(from:to:)`, Compose's `addArc` from `from × 360°` sweeping `(to − from) × 360°`), filled with its
-  chord closing it or stroked and open; `ellipseArc 0.5 1.0` is a dome. Fractions other than quarter turns are only
-  used on a square frame, where a trim along the outline and an arc by angle agree. A corner radius never exceeds half the shorter side;
-  iOS draws corners continuous, Android circular.
+- **Effects** act on the node drawn as one layer, in order, two at most: `outline` is four hard shadows, +width and
+  −width horizontally, then vertically, each in the colour at the alpha of what is drawn so far; `glow` is one soft shadow.
+- **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `ellipseArc <start> <end>` is
+  the ellipse's arc between two fractions of a turn, `0 ≤ start < end ≤ 1`, measured from its rightmost point
+  clockwise on screen (SwiftUI's `Ellipse().trim(from:to:)`, Compose's `addArc` from `start × 360°` sweeping
+  `(end − start) × 360°`), filled with its chord closing it or stroked and open; `ellipseArc 0.5 1.0` is a dome.
+  Fractions other than quarter turns are only used on a square frame, where a trim along the outline and an arc by
+  angle agree to well under a pixel (iOS trims along Bézier curves). A corner radius never exceeds half the shorter
+  side; iOS draws corners continuous, Android circular.
 - **Paints:** a gradient is vertical, top colour then bottom, over the leaf's frame, not its visible outline. A
   `stroke` is centred on the outline, a `strokeBorder` lies inside it: as SwiftUI's `inset(by: width / 2)` then
   `stroke`, the frame is inset by half the width on each side and a corner radius loses half the width, never going
-  below 0 (a capsule and a circle stay a capsule and a circle in the smaller frame).
+  below 0 (a capsule and a circle stay a capsule and a circle in the smaller frame). Only the rectangles, the capsule,
+  the ellipse and the circle can be inset: on `ellipseArc` and the custom shapes a `strokeBorder` is drawn as a
+  `stroke`, as `ArtView` draws it (no golden asks for one).
 - **Symbols** are named as on iOS (`bolt.fill`, `lightbulb.fill`), at a point size.
 
 ### The grammar
@@ -399,7 +404,7 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 | `offset` | `"-9.0 40.0"` |
 | `rotation` | `"8.0 0.0 -16.0"` (degrees, pivot x, pivot y) |
 | `scale` | `"1.0 0.1 0.0 0.0"` (x, y, pivot x, pivot y) |
-| `shape` | `rectangle`, `roundedRectangle 5.0`, `unevenRoundedRectangle 4.0 3.0 3.0 4.0` (top leading, bottom leading, bottom trailing, top trailing), `capsule`, `ellipse`, `circle`, `ellipseArc 0.1 0.8` (from, to), `trapezoid 0.55`, `shield`, `crestLetter`, `mouth 1.0`, `sparkle` |
+| `shape` | `rectangle`, `roundedRectangle 5.0`, `unevenRoundedRectangle 4.0 3.0 3.0 4.0` (top leading, bottom leading, bottom trailing, top trailing), `capsule`, `ellipse`, `circle`, `ellipseArc 0.1 0.8` (start, end), `trapezoid 0.55`, `shield`, `crestLetter`, `mouth 1.0`, `sparkle` |
 | `fill` | one colour, `"ink.ink@0.15"`, or a gradient's top and bottom, `"ink.gold ink.orange"` |
 | `stroke`, `strokeBorder` | `"ink.ink 1.8"`; the cap and join after the width unless both are the defaults (butt, miter): `"ink.highlight 2.2 round round"`; then `dash` and its lengths, if any |
 | `clip` | `"rect 0.0 0.0 40.0 10.0"` (x, y, width, height), or a shape |
@@ -424,8 +429,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   stores `Float`, sees them; Kotlin's `ShapePath` computes them in `Double` too and rounds only to draw. Compose takes
   the control points first: `quadraticTo(control, to)` and `cubicTo(c1, c2, to)`.
 - **The palette** is `{skin: {<tone>: {base, shade}}, hair: {<colour>}, naturalHair: {<tone>: <colour>}, styleTint:
-  {<style>: <ink>}, clothes: {<stage>: {base, shade}}}`, each colour a pair `{light, dark}` of `#RRGGBB`; a style's tint is a `heroInk` name, without
-  `ink.`.
+  {<style>: <ink>}, clothes: {<stage>: {base, shade}}}`, each colour a pair `{light, dark}` of `#RRGGBB`; a style's
+  tint is a `heroInk` name, without `ink.`.
 
 ### Numbers as decimal text
 - **A number here is Swift's `description` of the `Double`,** the shortest text that reads back to the same bits:
@@ -454,7 +459,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   unit, on `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
   `child-NN-<stage>-<gender>-<rest|cheer>-<light|dark>.png`. Android's showcase draws the same figures, captioned
   with these names, to be compared by eye (ADR-0084 §3).
-- They are drawn again only with an art change: renders vary by a pixel from run to run.
+- They are drawn again only with an art change: renders vary by a pixel from run to run, so an image that changed
+  without an art change is restored, not committed, as `web/assets/og.png` is.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a
