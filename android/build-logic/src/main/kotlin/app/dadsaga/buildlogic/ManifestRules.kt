@@ -22,9 +22,10 @@ private fun Element.androidAttribute(name: String): String? =
     getAttributeNS(ANDROID_NAMESPACE, name).takeIf { hasAttributeNS(ANDROID_NAMESPACE, name) }
 
 /**
- * What the merged manifest of the release build may hold (ADR-0083 §7, ADR-0084 §6): only the permissions, components
- * and package queries in the allow-list, never the internet permission and never a Google service. Its backup is the
- * app's own rules file and nothing else (ADR-0084 §4).
+ * What the merged manifest of the release build may hold (ADR-0083 §7, ADR-0084 §6, ADR-0092 §2): only the
+ * permissions, components, package queries, start-up initializers and system libraries (`<uses-library>`,
+ * `<uses-native-library>`) in the allow-list, never the internet permission and never a Google service. Its backup is
+ * the app's own rules file and nothing else (ADR-0084 §4).
  */
 object ManifestRules {
     const val INTERNET = "android.permission.INTERNET"
@@ -110,13 +111,45 @@ object ManifestRules {
     private fun entry(element: Element): String? {
         val name = element.androidAttribute("name") ?: return null
         return when (element.tagName) {
-            in permissionTags -> "permission $name"
-            in componentTags -> "${element.tagName} $name exported=${element.androidAttribute("exported") == "true"}"
-            "permission" -> "defines-permission $name"
-            "package", "action" -> "queries $name".takeIf { element.isInside("queries") }
-            else -> null
+            in permissionTags -> {
+                "permission $name"
+            }
+
+            in componentTags -> {
+                "${element.tagName} $name exported=${element.androidAttribute("exported") == "true"}"
+            }
+
+            "permission" -> {
+                "defines-permission $name"
+            }
+
+            "package", "action" -> {
+                "queries $name".takeIf { element.isInside("queries") }
+            }
+
+            "meta-data" -> {
+                "initializer $name".takeIf { element.isStartupInitializer() }
+            }
+
+            "uses-library", "uses-native-library" -> {
+                "${element.tagName} $name required=${element.androidAttribute("required") != "false"}"
+            }
+
+            else -> {
+                null
+            }
         }
     }
+
+    /** Code a library runs at start-up: a `<meta-data>` valued `androidx.startup` inside its provider (ADR-0092 §2). */
+    private fun Element.isStartupInitializer(): Boolean {
+        val provider = parentNode as? Element ?: return false
+        return androidAttribute("value") == STARTUP && provider.tagName == "provider" &&
+            provider.androidAttribute("name") == STARTUP_PROVIDER
+    }
+
+    private const val STARTUP = "androidx.startup"
+    private const val STARTUP_PROVIDER = "androidx.startup.InitializationProvider"
 
     private fun Element.isInside(tag: String): Boolean =
         generateSequence(parentNode) { it.parentNode }.any { it.nodeName == tag }

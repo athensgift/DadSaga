@@ -8,3 +8,8 @@ complexity:
   # the order the checks run in.
   TooManyFunctions:
     ignorePrivate: true
+
+naming:
+  # Composables are named as types, as Compose's own are (ADR-0092).
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']

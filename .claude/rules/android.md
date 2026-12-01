@@ -4,7 +4,7 @@ paths:
 ---
 # Android: commands (Done = green)
 ```bash
-# JAVA_HOME (Temurin 21) and ANDROID_HOME (API 36):
+# JAVA_HOME (Temurin 21) and ANDROID_HOME (platforms android-36 and android-37.1):
 . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh
 (cd android && mkdir -p build && ./gradlew check -q > build/check.log 2>&1; code=$?
   grep -E "^e: |^w: |^/.*\.kts?:[0-9]+|FAILED|^> |^    |tests completed" build/check.log; exit $code)
@@ -31,16 +31,23 @@ paths:
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
   diff.
 - The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and
-  the emulator. Don't download another copy. Gradle comes from the wrapper.
+  the emulator. Don't download another copy. Gradle comes from the wrapper. Every module compiles against
+  `platforms;android-37.1`, which Compose 1.13 requires (ADR-0092 §1); a new SDK package goes into that SDK with its
+  own `sdkmanager`.
+
+- **Compose** (ADR-0092 §1, kept by review, not the build): a module that draws applies `dadsaga.compose`, which
+  brings the Compose BOM; it names Compose's artifacts without versions. No `material-icons`, `ui-tooling` or
+  Robolectric: icons are Material Symbols drawables, and components are drawn in the debug build's showcase.
 
 ## Rules the build checks
 - **The dependency rule by module** (ADR-0007, ADR-0084 §2) is `ModuleRules.kt` in `android/build-logic`. `:domain` and
   `:application` are pure Kotlin/JVM: no Android plugin, and no library off that file's two lists. A new module or a new
   arrow between two changes that table, and `settings.gradle.kts` with it.
 - **The merged manifest** (ADR-0083 §7, ADR-0084 §6): `:app:checkMergedManifest` reads the release build's. A new
-  permission or component fails it until it has a line in `android/app/manifest-allowlist.txt`, and that line comes
-  with `docs/play/data-safety.md` and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new
-  stored field or library. Nothing allows `INTERNET` or a Google service.
+  permission, component, `androidx.startup` initializer, `<uses-library>` or `<uses-native-library>` fails it until it
+  has a line in `android/app/manifest-allowlist.txt` (ADR-0092 §2), and that line comes with `docs/play/data-safety.md`
+  and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing
+  allows `INTERNET` or a Google service.
 - **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
   `<device-transfer>` section; the same task checks it.
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
@@ -74,5 +81,8 @@ paths:
   adb wait-for-device
   ```
 - Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
-- There is no screen yet. The commands to launch the app and to set its language arrive here with the first screen
-  (Phase 2); until then `ui-check-android` has nothing to draw.
+- There is no screen yet. The debug build's showcase draws the design system (ADR-0092 §7):
+  `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. Dark: `adb shell cmd uimode night yes`
+  (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back). Raised contrast: Settings →
+  Accessibility → Color and motion → Contrast. The commands to launch the app and set its language come with its
+  first screen (2.5a).

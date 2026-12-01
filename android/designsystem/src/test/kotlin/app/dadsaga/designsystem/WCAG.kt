@@ -3,7 +3,6 @@ package app.dadsaga.designsystem
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /** WCAG 2.2 contrast, from 0xRRGGBB values: `WCAG.swift`'s expressions, in the same order. */
 object WCAG {
@@ -19,19 +18,12 @@ object WCAG {
         return (lighter + 0.05) / (darker + 0.05)
     }
 
-    /**
-     * [top] at [opacity] over [over]. Each channel rounds half away from zero, as Swift's `.rounded()`: `roundToInt`
-     * rounds half up, which is the same for channels, never below 0; never `kotlin.math.round`, which rounds half to
-     * even.
-     */
+    /** The theme's own blend (`Appearance.kt`), so the tests measure what the app draws. */
     fun blend(
         top: Int,
         over: Int,
         opacity: Double,
-    ): Int {
-        val mixed = channels(top).zip(channels(over)).map { (a, b) -> (a * opacity + b * (1 - opacity)).roundToInt() }
-        return mixed[0] shl 16 or (mixed[1] shl 8) or mixed[2]
-    }
+    ): Int = app.dadsaga.designsystem.blend(top, over, opacity)
 
     private fun luminance(rgb: Int): Double {
         val linear =

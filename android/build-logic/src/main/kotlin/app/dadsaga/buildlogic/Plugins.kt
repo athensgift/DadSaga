@@ -2,6 +2,7 @@ package app.dadsaga.buildlogic
 
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
@@ -22,6 +23,10 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 /** ADR-0084 §2. Google requires a target of API 36 of new apps and updates. */
 private const val MIN_SDK = 33
 private const val TARGET_SDK = 36
+
+/** What the code compiles against, apart from the target: Compose 1.13 requires 37.1 (ADR-0092 §1). */
+private const val COMPILE_SDK = 37
+private const val COMPILE_SDK_MINOR = 1
 private const val JDK = 21
 
 /** ktlint and detekt, on every module, under its `check`. */
@@ -36,8 +41,8 @@ private fun Project.configureQuality() {
         buildUponDefaultConfig.set(true)
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
         // The plain `detekt` task reads `main` and `test` only: the test fixtures are code too (ADR-0087 §6), and so
-        // are the instrumented tests (ADR-0089 §6).
-        source.from("src/testFixtures/kotlin", "src/androidTest/kotlin")
+        // are the instrumented tests (ADR-0089 §6) and the debug build's showcase (ADR-0092 §7).
+        source.from("src/testFixtures/kotlin", "src/androidTest/kotlin", "src/debug/kotlin")
     }
 }
 
@@ -72,7 +77,7 @@ class AndroidLibraryModulePlugin : Plugin<Project> {
             pluginManager.apply("com.android.library")
             extensions.configure(LibraryExtension::class.java) {
                 namespace = "app.dadsaga.${target.name}"
-                compileSdk = TARGET_SDK
+                compileSdk { version = release(COMPILE_SDK) { minorApiLevel = COMPILE_SDK_MINOR } }
                 defaultConfig.minSdk = MIN_SDK
             }
             configureKotlin()
@@ -88,7 +93,7 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
             pluginManager.apply("com.android.application")
             extensions.configure(ApplicationExtension::class.java) {
                 namespace = "app.dadsaga"
-                compileSdk = TARGET_SDK
+                compileSdk { version = release(COMPILE_SDK) { minorApiLevel = COMPILE_SDK_MINOR } }
                 defaultConfig.minSdk = MIN_SDK
                 defaultConfig.targetSdk = TARGET_SDK
             }
@@ -213,6 +218,30 @@ class DesignTokensPlugin : Plugin<Project> {
                     checkNotNull(variant.sources.kotlin) { "$path has no Kotlin sources to add the tokens to." }
                 kotlin.addGeneratedSourceDirectory(generate, GenerateDesignTokens::outputDirectory)
             }
+        }
+    }
+}
+
+/**
+ * A module that draws with Compose (ADR-0092 §1): the Compose compiler at Kotlin's version, `buildFeatures.compose`,
+ * and the Compose BOM, so the module names its artifacts without versions.
+ */
+class ComposeModulePlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+            // After the module's Android plugin, whichever order the build file names them in.
+            listOf("com.android.library", "com.android.application").forEach { android ->
+                pluginManager.withPlugin(android) {
+                    extensions.configure(CommonExtension::class.java) { buildFeatures.compose = true }
+                }
+            }
+            val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+            // On `api` where the module has one, so a module that exposes Compose's types gives their versions to its
+            // users too; every other classpath (debug, test, androidTest) extends it.
+            val bom = dependencies.platform(catalog.findLibrary("compose-bom").get())
+            pluginManager.withPlugin("com.android.library") { dependencies.add("api", bom) }
+            pluginManager.withPlugin("com.android.application") { dependencies.add("implementation", bom) }
         }
     }
 }

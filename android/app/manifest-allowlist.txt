@@ -6,7 +6,17 @@
 #   defines-permission <name>            a <permission> the app declares
 #   activity|activity-alias|service|receiver|provider <class> exported=<true|false>
 #   queries <package or intent action>   another app this one may see
+#   initializer <class>                  code a library runs at start-up, through androidx.startup's provider
+#   uses-library|uses-native-library <name> required=<true|false>   a library of the phone's system loaded into the app
 #
 # A pull request that adds a line also changes docs/play/data-safety.md and both privacy pages (web/privacy,
 # web/el/privacy). No line can allow android.permission.INTERNET or a name under com.google.android.gms,
 # com.google.firebase, com.google.mlkit or com.google.android.play.core.
+
+# Compose's start-up (ADR-0092 §2). emoji2's initializer, the profile installer's receiver and androidx.core's
+# permission are removed in the app's manifest.
+provider androidx.startup.InitializationProvider exported=false   # runs the two initializers below, in the app's own process
+initializer androidx.lifecycle.ProcessLifecycleInitializer         # follows the app's own activities
+initializer androidx.profileinstaller.ProfileInstallerInitializer  # copies the app's own code profile to Android's runtime, on the phone
+uses-library androidx.window.extensions required=false             # the phone's window library, optional; the fold postures read it after 1.0
+uses-library androidx.window.sidecar required=false                # its older form, optional

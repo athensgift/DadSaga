@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        The design system's showcase, in the debug build only (ADR-0092 §7): checkMergedManifest reads the release
+        build, which never has it. The launcher's until the app has its own Activity (2.5a).
+    -->
+    <application>
+        <activity
+            android:name="app.dadsaga.showcase.ShowcaseActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DadSaga.Showcase">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
