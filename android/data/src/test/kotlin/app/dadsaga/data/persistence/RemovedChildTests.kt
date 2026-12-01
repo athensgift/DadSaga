@@ -4,8 +4,12 @@ import app.dadsaga.application.DefaultBringBackChildUseCase
 import app.dadsaga.application.DefaultDeleteChildForGoodUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
+import app.dadsaga.application.DefaultMakeSagaCopyUseCase
+import app.dadsaga.application.DefaultRestoreSagaUseCase
 import app.dadsaga.application.DefaultUpdateFamilyUseCase
 import app.dadsaga.application.HomeOverview
+import app.dadsaga.application.PhotoStore
+import app.dadsaga.application.PickedFile
 import app.dadsaga.application.ProfileEditError
 import app.dadsaga.application.ProfileEditException
 import app.dadsaga.application.SpyPhotoStore
@@ -13,6 +17,10 @@ import app.dadsaga.application.StubContentRepository
 import app.dadsaga.application.bytes
 import app.dadsaga.application.day
 import app.dadsaga.data.BundledContentLoader
+import app.dadsaga.data.sagacopy.SagaCopyFormat
+import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.data.sagacopy.fileOpener
+import app.dadsaga.data.sagacopy.picked
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
@@ -37,12 +45,12 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * The Swift core's `RemovedChildTests` that need no copy (ADR-0065 §4): the use cases over the store, the bundled
- * content and a photo store in memory. A removed child is on no screen and in none of the family's counts, the dad's
- * entries with them still count; removing and bringing back change no one's standing; deleting for good takes the
- * child's entries and keeps the title. The two that copy the saga again come with the copy (2.3b), as does the check
- * that the restore's preview names no removed child; the three Swift seeds by importing a copy are seeded here by
- * `create`, which writes the same rows.
+ * The Swift core's `RemovedChildTests` (ADR-0065 §4): the use cases over the store, the bundled content, a photo store
+ * in memory and real copy files. A removed child is on no screen, not even the restore's question, and in none of the
+ * family's counts, the dad's entries with them still count; removing and bringing back change no one's standing;
+ * deleting for good takes the child's entries and keeps the title; a copy carries a removed child as removed, and
+ * none once deleted for good. The three Swift seeds by importing a copy are seeded here by `create`, which writes the
+ * same rows.
  */
 class RemovedChildTests {
     @TempDir
@@ -96,6 +104,37 @@ class RemovedChildTests {
             titleID = home.standing.title?.id,
             skillXP = Skill.entries.associateWith { home.progress.skillXP[it] ?: 0 },
         )
+    }
+
+    /** A phone's copies, in their own folder under [name]. */
+    private fun files(name: String) =
+        ZipSagaCopyFiles(directory.toPath().resolve("$name/${SagaCopyFormat.FOLDER_NAME}"), "test", utc, fileOpener)
+
+    /** A copy of [store]'s saga, as the file the dad would pick. */
+    private suspend fun copyOf(
+        store: LocalStore,
+        photos: PhotoStore,
+        name: String,
+    ): PickedFile = DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, files(name)).execute(madeAt) {}.file.picked()
+
+    /** A phone that imported a copy, and the names its restore asked about. */
+    private class Imported(
+        val store: LocalStore,
+        val photos: PhotoStore,
+        val childNames: List<String>,
+    )
+
+    /** [file] opened and restored on a new phone named [name]. */
+    private suspend fun imported(
+        file: PickedFile,
+        name: String,
+    ): Imported {
+        val other = LocalStore.at(storeFile(directory.resolve(name)))
+        val otherPhotos = SpyPhotoStore()
+        val restore = DefaultRestoreSagaUseCase(other.wholeSaga, other.progress, otherPhotos, files(name))
+        val opened = restore.open(file) {}
+        restore.restore(opened, madeAt)
+        return Imported(other, otherPhotos, opened.childNames)
     }
 
     private suspend fun remove(child: Child) = updateFamily.execute(FamilyEdit(removedIDs = setOf(child.id)), madeAt)
@@ -328,5 +367,64 @@ class RemovedChildTests {
             )
             assertEquals(before, store.wholeSaga.readAll())
             assertTrue(photo in photos.stored)
+        }
+
+    // Copies (ADR-0057, ADR-0091)
+
+    @Test
+    fun `given a copy with a removed child, when it is opened, then the restore's question names only the family`() =
+        runTest {
+            sagaWithARemovedChild()
+
+            val new = imported(copyOf(store, photos, "this"), "new")
+
+            assertEquals(listOf(lena.name, unborn.name), new.childNames)
+            assertEquals(
+                listOf(removed),
+                new.store.wholeSaga
+                    .readAll()
+                    ?.profile
+                    ?.removedChildren,
+            )
+        }
+
+    @Test
+    fun `given an imported removed child, when a copy is made again and read, then it carries them, still removed`() =
+        runTest {
+            sagaWithARemovedChild()
+            val original = checkNotNull(store.wholeSaga.readAll())
+            val new = imported(copyOf(store, photos, "this"), "new")
+
+            val other = imported(copyOf(new.store, new.photos, "new"), "other")
+
+            val again = checkNotNull(other.store.wholeSaga.readAll())
+            assertEquals(listOf(removed), again.profile.removedChildren)
+            assertEquals(original.profile.children, again.profile.children)
+            assertEquals(original.events.map { it.authorID }, again.events.map { it.authorID })
+        }
+
+    @Test
+    fun `given a removed child, when a copy is made, then it carries them removed, deleted for good, not at all`() =
+        runTest {
+            family()
+            remove(lena)
+
+            val first = imported(copyOf(store, photos, "this"), "first")
+            deleteForGood.execute(lena.id, madeAt)
+            val second = imported(copyOf(store, photos, "this"), "second")
+
+            assertEquals(
+                listOf(lena.id),
+                first.store.profiles
+                    .fetchProfile()
+                    ?.removedChildren
+                    ?.map { it.id },
+            )
+            assertEquals(1, first.photos.storedPhotos().size)
+            val afterDeletion = checkNotNull(second.store.wholeSaga.readAll())
+            assertTrue(afterDeletion.profile.removedChildren.isEmpty())
+            assertEquals(listOf(unborn.id), afterDeletion.profile.children.map { it.id })
+            assertTrue(afterDeletion.events.isEmpty())
+            assertTrue(second.photos.storedPhotos().isEmpty())
         }
 }

@@ -250,6 +250,8 @@ class StoredWholeSaga(
     override suspend fun readAll(): StoredSaga? = saga
 
     override suspend fun eraseAll(): Unit = error("Not expected")
+
+    override suspend fun replaceAll(saga: StoredSaga): Unit = error("Not expected")
 }
 
 /** Counts the erases that reached the store, or fails every one, like a store that can't be written. */
@@ -267,6 +269,8 @@ class SpyWholeSaga(
         if (fails) throw Failure()
         callCount += 1
     }
+
+    override suspend fun replaceAll(saga: StoredSaga): Unit = error("Not expected")
 }
 
 /** A profile store that can't be read, nor written. */
@@ -474,6 +478,28 @@ class SpyPhotoStore(
 
     /** Undated, as Swift's spy lists them: never swept. A suite that sweeps uses [DatedPhotoStore]. */
     override suspend fun storedPhotos(): List<StoredPhoto> = files.keys.map { StoredPhoto(it, savedAt = null) }
+
+    private val damaged = mutableSetOf<String>()
+
+    /** The file stays, but can no longer be read as a photo. */
+    fun damage(id: String) {
+        damaged += id
+    }
+
+    override suspend fun storedData(id: String): ByteArray = files[id]?.copyOf() ?: throw Failure()
+
+    /** Kept exactly as given, as the store keeps an adopted JPEG. */
+    override suspend fun adopt(jpeg: ByteArray): String {
+        val id = UUID.randomUUID().uuidString
+        files[id] = jpeg.copyOf()
+        return id
+    }
+
+    override suspend fun readablePhotos(among: Set<String>): Set<String> =
+        among
+            .filter {
+                it in files && it !in damaged
+            }.toSet()
 }
 
 /** Suspends before deleting each file through [base], as a store on disk does. */
@@ -515,6 +541,12 @@ class DatedPhotoStore(
     override suspend fun deleteAll() {
         files.clear()
     }
+
+    override suspend fun storedData(id: String): ByteArray = error("Not expected")
+
+    override suspend fun adopt(jpeg: ByteArray): String = error("Not expected")
+
+    override suspend fun readablePhotos(among: Set<String>): Set<String> = error("Not expected")
 }
 
 /** Swift's `StubError.boom`: a write that fails. */

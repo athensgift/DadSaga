@@ -26,19 +26,39 @@ internal class RoomWholeSagaRepository(
         }
     }
 
-    /** Every row, the profile last, with the kept standing on it. */
     override suspend fun eraseAll() {
         val database = connection.database()
+        database.withWriteTransaction { database.deleteEveryRow() }
+    }
+
+    /**
+     * Every row deleted, then [saga]'s inserted, as onboarding and recording insert them, in one transaction: a failure
+     * anywhere rolls the whole of it back (ADR-0057 §7, ADR-0091 §6). The profile keeps the saga's id and kept
+     * standing.
+     */
+    override suspend fun replaceAll(saga: StoredSaga) {
+        val database = connection.database()
         val profiles = database.profileDao()
-        val progress = database.progressDao()
-        val photos = database.eventPhotoDao()
         val outfit = database.outfitDao()
         database.withWriteTransaction {
-            photos.deleteAll()
-            progress.deleteAllEvents()
-            profiles.deleteAllChildren()
-            outfit.deleteAll()
-            profiles.deleteProfile()
+            database.deleteEveryRow()
+            profiles.insert(
+                profileRecord(saga.profile).copy(heldTitleID = saga.kept.titleID, seenTitleID = saga.kept.seenTitleID),
+            )
+            profiles.insert(familyRows(saga.profile))
+            for (event in saga.events) database.insertEvent(event)
+            for ((skill, choice) in saga.outfit.choices) {
+                OutfitCoding.encode(choice)?.let { outfit.insert(OutfitRecord(skill.rawValue, it)) }
+            }
         }
+    }
+
+    /** Every row, the profile last, with the kept standing on it; inside the caller's write transaction. */
+    private suspend fun DadSagaDatabase.deleteEveryRow() {
+        eventPhotoDao().deleteAll()
+        progressDao().deleteAllEvents()
+        profileDao().deleteAllChildren()
+        outfitDao().deleteAll()
+        profileDao().deleteProfile()
     }
 }

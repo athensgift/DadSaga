@@ -1,6 +1,8 @@
 package app.dadsaga.data.sagacopy
 
 import app.dadsaga.domain.uuidOrNull
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * The file Android's copy of the saga is (ADR-0090): a ZIP whose entries come in this order: `mimetype` (stored),
@@ -44,6 +46,18 @@ internal object SagaCopyFormat {
      * with a photo, holds about 270,000.
      */
     const val JSON_VALUE_LIMIT = 400_000
+
+    /** The folder in the app's cache the copy is written to, which no backup or device transfer carries. */
+    const val FOLDER_NAME = "SagaCopies"
+
+    /** Android's own: iOS's importer greys the file out, and file managers don't offer to extract it (ADR-0091). */
+    const val FILE_EXTENSION = "dadsaga-android"
+
+    /** `DadSaga 2026-12-01.dadsaga-android`: the day the copy was made, on the phone's calendar. */
+    fun fileName(
+        madeAt: Instant,
+        zone: ZoneId,
+    ): String = "DadSaga ${madeAt.atZone(zone).toLocalDate()}.$FILE_EXTENSION"
 
     val mediaTypeBytes: ByteArray = MEDIA_TYPE.toByteArray(Charsets.US_ASCII)
 

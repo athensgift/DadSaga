@@ -5,11 +5,13 @@ import app.dadsaga.application.testDad
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.HeroEdit
+import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
+import app.dadsaga.domain.StoredSaga
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.time.Instant
+import java.util.UUID
 
 /**
  * The Swift core's `FailedSaveTests`: a write that fails leaves nothing behind (ADR-0048 §1, ADR-0088 §3). Swift's
@@ -201,5 +204,58 @@ class FailedSaveTests {
                     ?.children,
             )
             assertEquals(Outfit(mapOf(Skill.PLAY to OutfitChoice.Hidden)), test.store.outfit.fetchOutfit())
+        }
+
+    /** Kotlin only: a restore whose photo rows, all but last, are refused rolls back every row (ADR-0091 §6). */
+    @Test
+    fun `given a stored saga, when replacing it fails on a photo row, then every row is as it was`() =
+        runTest {
+            val test = storedSaga(listOf(entry(note = "Πρώτα")))
+            val before = test.store.wholeSaga.readAll()
+            val other = Child(name = "Νίκος", birthDay = null)
+            val copy =
+                StoredSaga(
+                    profile = PlayerProfile(id = UUID.randomUUID(), children = listOf(other), heroClassID = "h-coach"),
+                    events = listOf(entry(photoID = "photo-b").copy(childID = other.id)),
+                    outfit = Outfit(mapOf(Skill.CARE to OutfitChoice.Item("g-mug"))),
+                    kept = KeptStanding(titleID = "t1"),
+                )
+            test.refuseWrites("event_photo", "INSERT")
+
+            assertThrows<Exception> { test.store.wholeSaga.replaceAll(copy) }
+
+            assertEquals(before, test.store.wholeSaga.readAll())
+        }
+
+    /** Kotlin only: a restore at onboarding, with nothing stored yet (ADR-0091 §6). */
+    @Test
+    fun `given an empty store, when a saga replaces it, then it is read back whole`() =
+        runTest {
+            val test = TestStore(storeFile(directory))
+            val removed = Child(name = "Ίρις", birthDay = day(2022, 3, 1))
+            val saga =
+                StoredSaga(
+                    profile =
+                        PlayerProfile(
+                            id = testDad,
+                            children = listOf(child),
+                            heroClassID = "h-chef",
+                            removedChildren = listOf(removed),
+                        ),
+                    events =
+                        listOf(
+                            entry(note = "Πρώτα"),
+                            entry(ProgressEvent.Kind.First("f-smile"), photoID = "photo-b").copy(childID = removed.id),
+                        ),
+                    outfit =
+                        Outfit(
+                            mapOf(Skill.PLAY to OutfitChoice.Hidden, Skill.CARE to OutfitChoice.Item("g-mug")),
+                        ),
+                    kept = KeptStanding(titleID = "t1", seenTitleID = "t0"),
+                )
+
+            test.store.wholeSaga.replaceAll(saga)
+
+            assertEquals(saga, test.store.wholeSaga.readAll())
         }
 }

@@ -22,8 +22,9 @@ import java.util.zip.ZipInputStream
  * Reads Android's copy of the saga front to back, once, checking each entry as it comes (ADR-0090 §5). It writes no
  * file and never turns an entry's name into a path: each photo goes, as bytes, to the caller's `adopt`.
  *
- * Throws [SagaCopyException] with `NotACopy`, `NewerFormat`, `Damaged` or `Incomplete`. An I/O error of [read]'s input
- * itself, whatever `adopt` throws, and a cancellation pass through unchanged. [read] never closes its input.
+ * Throws [SagaCopyException] with `NotACopy`, `MadeOnIPhone`, `NewerFormat`, `Damaged` or `Incomplete`. An I/O error
+ * of [read]'s input itself, whatever `adopt` throws, and a cancellation pass through unchanged, for the class that owns
+ * the file to map ([ZipSagaCopyFiles]). [read] never closes its input.
  */
 internal object SagaCopyZipReader {
     /**
@@ -40,6 +41,7 @@ internal object SagaCopyZipReader {
         val head = PushbackInputStream(source, CopyStart.MOST_READ)
         when (CopyStart.of(head)) {
             CopyStart.ANDROID_COPY -> Unit
+            CopyStart.IPHONE_COPY -> refuse(SagaCopyError.MadeOnIPhone)
             CopyStart.CUT_SHORT -> refuse(SagaCopyError.Incomplete)
             CopyStart.OTHER -> refuse(SagaCopyError.NotACopy)
         }

@@ -16,6 +16,7 @@ import kotlin.math.max
 internal object AndroidPhotoCodec : PhotoCodec {
     /** ADR-0084 §4; Swift writes 0.82. */
     private const val JPEG_QUALITY = 82
+    private const val JPEG_TYPE = "image/jpeg"
 
     override fun jpeg(
         data: ByteArray,
@@ -29,11 +30,17 @@ internal object AndroidPhotoCodec : PhotoCodec {
         maxPixelSize: Int,
     ): ByteArray? = encode(ImageDecoder.createSource(file.toFile()), maxPixelSize)
 
-    override fun longestSide(file: Path): Int? {
+    override fun header(data: ByteArray): ImageHeader? =
+        if (data.isEmpty()) null else header { BitmapFactory.decodeByteArray(data, 0, data.size, it) }
+
+    override fun header(file: Path): ImageHeader? = header { BitmapFactory.decodeFile(file.toString(), it) }
+
+    /** Bounds only, nothing decoded. A quarter turn in the EXIF never changes the longest side. */
+    private fun header(decode: (BitmapFactory.Options) -> Unit): ImageHeader? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.toString(), options)
-        // Stored photos carry no EXIF, and a quarter turn never changes the longest side anyway.
-        return if (options.outWidth > 0 && options.outHeight > 0) max(options.outWidth, options.outHeight) else null
+        decode(options)
+        if (options.outWidth < 1 || options.outHeight < 1) return null
+        return ImageHeader(options.outMimeType == JPEG_TYPE, max(options.outWidth, options.outHeight))
     }
 
     private fun encode(

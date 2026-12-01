@@ -249,6 +249,10 @@ the first TestFlight build.
       `saga.json`, the photos stored and SHA-256 checksums last; read front to back, every entry held to its limit by
       the bytes read, names compared exactly, nothing extracted; the writer refuses what the reader would; the Swift
       copy tests that test the file ported, an Android-only fixture, and the ZIP checked on the emulator (ADR-0090).
+    - ✅ 2.3b, a copy made and restored on Android: `MakeSagaCopyUseCase` and `RestoreSagaUseCase`, the copy written to
+      the app's cache as `.dadsaga-android`, the picked file read where it is, its photos adopted byte for byte, the
+      saga replaced in one Room write, a cancel never leaving half a restore; an iPhone's copy refused calmly by its
+      first bytes; the privacy pages and `data-safety.md` (ADR-0091).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

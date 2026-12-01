@@ -30,7 +30,7 @@ internal class RoomProgressRepository(
     /** The entry's row, then its photo rows; an id already stored throws, never replaces. */
     override suspend fun add(event: ProgressEvent) {
         val database = connection.database()
-        database.withWriteTransaction { database.insert(event) }
+        database.withWriteTransaction { database.insertEvent(event) }
     }
 
     /**
@@ -48,7 +48,7 @@ internal class RoomProgressRepository(
                     event.childID.uuidString,
                     author,
                 )
-            if (!recorded) database.insert(event)
+            if (!recorded) database.insertEvent(event)
             !recorded
         }
     }
@@ -75,13 +75,6 @@ internal class RoomProgressRepository(
         val database = connection.database()
         val progress = database.progressDao()
         database.withWriteTransaction { progress.delete(id.uuidString) }
-    }
-
-    /** The entry's row, then its photo rows. */
-    private suspend fun DadSagaDatabase.insert(event: ProgressEvent) {
-        val row = eventRecord(event)
-        progressDao().insert(row)
-        eventPhotoDao().insert(photoRows(row.id, event.photoIDs))
     }
 
     private fun ProgressEventRecord.dated(date: Instant) = copy(dateSecond = date.epochSecond, dateNano = date.nano)

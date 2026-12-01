@@ -22,7 +22,8 @@ import java.nio.file.Files
 
 /**
  * The photo codec's half of the Swift core's `FilePhotoStoreTests`, and what only Android's image classes can show: a
- * photo stored upright, fitted, and without its location (ADR-0089 §5, §6). Run by hand on the emulator:
+ * photo stored upright, fitted, and without its location, and the headers a copy's photos are checked by (ADR-0089 §5,
+ * §6, ADR-0091 §5). Run by hand on the emulator:
  * `./gradlew :data:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -105,12 +106,12 @@ class AndroidPhotoCodecTests {
         val photo = file("large.jpg", picture(1200, 900, Bitmap.CompressFormat.JPEG)).toPath()
         val text = file("notes.txt", "notes".toByteArray()).toPath()
 
-        assertEquals(1200, AndroidPhotoCodec.longestSide(photo))
+        assertEquals(1200, AndroidPhotoCodec.header(photo)?.longestSide)
         val thumbnail = requireNotNull(AndroidPhotoCodec.jpeg(photo, 300))
         val options = bounds(thumbnail)
         assertEquals(300, options.outWidth)
         assertEquals(225, options.outHeight)
-        assertNull(AndroidPhotoCodec.longestSide(text))
+        assertNull(AndroidPhotoCodec.header(text))
         assertNull(AndroidPhotoCodec.jpeg(text, 300))
     }
 
@@ -128,6 +129,39 @@ class AndroidPhotoCodecTests {
             sut.deleteAll()
             assertTrue(Files.notExists(expected.parent))
         }
+
+    @Test
+    fun givenAStoredJpeg_whenReadingItsHeaderAsBytesAndAsAFile_thenAJpegWithItsLongestSide() =
+        runBlocking {
+            val sut = FilePhotoStore(context.cacheDir.toPath().resolve("headers"), AndroidPhotoCodec)
+            sut.deleteAll()
+            val id = sut.save(picture(900, 1600, Bitmap.CompressFormat.JPEG))
+            val stored = sut.storedData(id)
+
+            assertEquals(ImageHeader(isJpeg = true, longestSide = 1600), AndroidPhotoCodec.header(stored))
+            assertEquals(
+                ImageHeader(isJpeg = true, longestSide = 1600),
+                AndroidPhotoCodec.header(file("stored.jpg", stored).toPath()),
+            )
+            sut.deleteAll()
+        }
+
+    @Test
+    fun givenAPng_whenReadingItsHeader_thenItIsNoJpeg() {
+        val png = picture(300, 200, Bitmap.CompressFormat.PNG)
+
+        assertEquals(ImageHeader(isJpeg = false, longestSide = 300), AndroidPhotoCodec.header(png))
+        assertEquals(
+            ImageHeader(isJpeg = false, longestSide = 300),
+            AndroidPhotoCodec.header(file("photo.png", png).toPath()),
+        )
+    }
+
+    @Test
+    fun givenDataThatIsNotAnImage_whenReadingItsHeader_thenNothing() {
+        assertNull(AndroidPhotoCodec.header("not an image".toByteArray()))
+        assertNull(AndroidPhotoCodec.header(ByteArray(0)))
+    }
 
     private fun isRed(pixel: Int) = Color.red(pixel) > 200 && Color.blue(pixel) < 60
 

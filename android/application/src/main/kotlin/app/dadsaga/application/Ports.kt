@@ -9,8 +9,10 @@ import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.Preferences
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.StoredSaga
+import java.io.File
 import java.time.Instant
 import java.util.UUID
 
@@ -135,6 +137,26 @@ interface PhotoStore {
      * throws, so a sweep that can't see the files deletes none (ADR-0048 §6).
      */
     suspend fun storedPhotos(): List<StoredPhoto>
+
+    /**
+     * The stored file's bytes, as they are: what a copy carries (ADR-0057 §6). Throws when there is no photo with that
+     * id or it can't be read.
+     */
+    suspend fun storedData(id: String): ByteArray
+
+    /**
+     * Stores a photo read from a copy as it is, never decoded or encoded again, and returns its new id (ADR-0057 §7).
+     * Only a JPEG of at most [StoredPhoto.ADOPTED_LONGEST_SIDE] px a side is taken: anything else throws, storing
+     * nothing.
+     */
+    suspend fun adopt(jpeg: ByteArray): String
+
+    /**
+     * Those of [among] whose file is there and is a photo [adopt] would take: what a copy can carry, so one damaged
+     * photo never makes a copy that can't be opened (ADR-0075). Throws when the folder can't be listed, and
+     * `CancellationException` when cancelled, never a partial answer.
+     */
+    suspend fun readablePhotos(among: Set<String>): Set<String>
 }
 
 /** A photo file and when it was written; [savedAt] is `null` when the date can't be read. */
@@ -145,6 +167,9 @@ data class StoredPhoto(
     companion object {
         /** The longest side of a stored photo, in pixels (ADR-0016). Asking for this size gives the file as it is. */
         const val LONGEST_SIDE = 2048
+
+        /** The longest side of a photo a copy may bring, in pixels, as on iOS (ADR-0091 §5). */
+        const val ADOPTED_LONGEST_SIDE = 8192
     }
 }
 
@@ -216,4 +241,50 @@ interface WholeSagaRepository {
      * write fails.
      */
     suspend fun eraseAll()
+
+    /**
+     * A restore (ADR-0057 §7): every row deleted and [saga]'s inserted in one write, the profile's id and kept standing
+     * being the saga's. Throws, having changed nothing, when the write fails.
+     */
+    suspend fun replaceAll(saga: StoredSaga)
 }
+
+/** Port for the file a copy of the saga lives in (ADR-0057 §3, ADR-0090): writing it and reading it back. */
+interface SagaCopyFiles {
+    /**
+     * Writes [copy] to a new file in the app's cache, in place of any copy made before. [photo] gives each photo's
+     * stored bytes as the file needs them, so only one photo is in memory at a time. Leaves no file when it throws,
+     * cancelled included.
+     */
+    suspend fun write(
+        copy: SagaCopy,
+        photo: suspend (id: String) -> ByteArray,
+        progress: (Double) -> Unit,
+    ): MadeSagaCopy
+
+    /**
+     * Reads [file], which the dad picked. Each photo goes to [adopt] as it is read, which stores it and returns its new
+     * id; the copy comes back pointing at those ids. A file that isn't a copy, is a newer format or holds a saga the
+     * rules refuse throws before any photo is adopted. Throws `SagaCopyException`, or `CancellationException`.
+     */
+    suspend fun read(
+        file: PickedFile,
+        adopt: suspend (photo: ByteArray) -> String,
+        progress: (Double) -> Unit,
+    ): SagaCopy
+
+    /** Deletes every file [write] left in the cache. Never throws. */
+    suspend fun discardTemporaryFiles()
+}
+
+/** A file the dad picked, by the text of its Uri, so this layer stays plain Kotlin; only Data opens it. */
+@JvmInline
+value class PickedFile(
+    val uri: String,
+)
+
+/** A copy written and ready to be saved or sent. */
+data class MadeSagaCopy(
+    val file: File,
+    val byteCount: Long,
+)

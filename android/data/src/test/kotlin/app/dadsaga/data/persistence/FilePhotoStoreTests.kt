@@ -2,6 +2,9 @@ package app.dadsaga.data.persistence
 
 import app.dadsaga.domain.uuidOrNull
 import app.dadsaga.domain.uuidString
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,9 +30,8 @@ import kotlin.io.path.writeText
 
 /**
  * The Swift core's `FilePhotoStoreTests`, the store's half, over real files in a temporary folder with a codec that has
- * no graphics; the codec's half runs on the emulator (`AndroidPhotoCodecTests`). Not ported: `readablePhotos` and
- * `readableWithoutFolder` come with their first caller (2.3b); `place…` and `noFileForAMissingPhoto` are sync's, iOS
- * only (ADR-0084 §8).
+ * no graphics; the codec's half runs on the emulator (`AndroidPhotoCodecTests`). `SagaCopyDamagedFilesTests`' two
+ * `adopt` tests are here. Not ported: `place…` and `noFileForAMissingPhoto` are sync's, iOS only (ADR-0084 §8).
  */
 class FilePhotoStoreTests {
     @TempDir
@@ -180,6 +182,7 @@ class FilePhotoStoreTests {
 
             assertEquals(listOf(saved), sut.storedPhotos().map { it.id })
             assertNull(sut.thumbnail(link.name.removeSuffix(".jpg"), 4096))
+            assertThrows<IOException> { sut.storedData(link.name.removeSuffix(".jpg")) }
         }
 
     /** Kotlin only: an id is the name as written, so the sweep deletes the very file it listed (ADR-0087 §8). */
@@ -220,7 +223,7 @@ class FilePhotoStoreTests {
         runTest {
             val failing =
                 object : PhotoCodec by FakePhotoCodec() {
-                    override fun longestSide(file: Path): Int? = throw IOException("unreadable")
+                    override fun header(file: Path): ImageHeader? = throw IOException("unreadable")
                 }
             val sut = store(failing)
             val id = sut.save(FakePhotoCodec.image())
@@ -245,5 +248,121 @@ class FilePhotoStoreTests {
 
             assertFalse(Files.exists(folder, LinkOption.NOFOLLOW_LINKS))
             assertTrue(Files.exists(keep))
+        }
+
+    // What a copy carries and brings (ADR-0091 §5)
+
+    @Test
+    fun `given saved, damaged, empty, missing and PNG files, when asking which can be read, then only the photo`() =
+        runTest {
+            val sut = store(maxPixelSize = 200)
+            val whole = sut.save(FakePhotoCodec.image())
+            val ids = List(4) { UUID.randomUUID().uuidString }
+            val (damaged, empty, png) = ids
+            val missing = ids[3]
+            folder.resolve("$damaged.jpg").writeText("not a photo")
+            folder.resolve("$empty.jpg").writeBytes(ByteArray(0))
+            folder.resolve("$png.jpg").writeBytes(FakePhotoCodec.image("png"))
+
+            val readable = sut.readablePhotos(setOf(whole, damaged, empty, missing, png, "../$whole"))
+
+            assertEquals(setOf(whole), readable)
+        }
+
+    @Test
+    fun `given no usable folder for the photos, when asking which can be read, then it throws`() =
+        runTest {
+            blockFolder()
+
+            assertThrows<Exception> { store().readablePhotos(setOf(UUID.randomUUID().uuidString)) }
+        }
+
+    @Test
+    fun `given no photo saved yet, when asking which can be read, then none`() =
+        runTest {
+            assertEquals(emptySet<String>(), store().readablePhotos(setOf(UUID.randomUUID().uuidString)))
+        }
+
+    /** Kotlin only: a photo larger than a copy may bring, or not a JPEG, isn't one a copy carries (ADR-0075). */
+    @Test
+    fun `given a photo of 8193 px, when asking which can be read, then none, and at 8192 px it can`() =
+        runTest {
+            val id = store().save(FakePhotoCodec.image())
+
+            assertEquals(emptySet<String>(), store(FakePhotoCodec(side = 8193)).readablePhotos(setOf(id)))
+            assertEquals(setOf(id), store(FakePhotoCodec(side = 8192)).readablePhotos(setOf(id)))
+        }
+
+    /** Kotlin only: a cancel stops between files, never with part of the answer (ADR-0091 §5). */
+    @Test
+    fun `given photos being checked, when cancelled after the first, then it is cancelled and reads no other`() =
+        runTest {
+            var headers = 0
+            var onHeader: () -> Unit = {}
+            val counting =
+                object : PhotoCodec by FakePhotoCodec() {
+                    override fun header(file: Path): ImageHeader? {
+                        headers += 1
+                        onHeader()
+                        return ImageHeader(isJpeg = true, longestSide = 100)
+                    }
+                }
+            val sut = store(counting)
+            val ids = List(3) { sut.save(FakePhotoCodec.image("$it")) }.toSet()
+            val checking = async(start = CoroutineStart.LAZY) { sut.readablePhotos(ids) }
+            onHeader = { checking.cancel() }
+
+            assertThrows<CancellationException> { checking.await() }
+
+            assertEquals(1, headers)
+        }
+
+    @Test
+    fun `given a JPEG from a copy, when adopting it, then its bytes are kept under a new id, dated now`() =
+        runTest {
+            val codec = FakePhotoCodec()
+            val sut = store(codec)
+            val jpeg = FakePhotoCodec.JPEG + "from a copy".toByteArray()
+
+            val id = sut.adopt(jpeg)
+            val again = sut.adopt(jpeg)
+
+            assertArrayEquals(jpeg, sut.storedData(id))
+            assertArrayEquals(jpeg, folder.resolve("$id.jpg").readBytes())
+            assertEquals(emptyList<Int>(), codec.sizesAsked)
+            assertEquals(uuidOrNull(id)?.uuidString, id)
+            assertTrue(id != again)
+            assertEquals(setOf("$id.jpg", "$again.jpg"), folder.listDirectoryEntries().map { it.name }.toSet())
+            val saved = sut.storedPhotos().first { it.id == id }.savedAt
+            assertTrue(Duration.between(saved, Instant.now()).abs() < Duration.ofSeconds(60))
+        }
+
+    @Test
+    fun `given a PNG, data that isn't an image or a JPEG over 8192 px, when adopting it, then refused and no folder`() =
+        runTest {
+            for ((codec, data) in listOf(
+                FakePhotoCodec() to FakePhotoCodec.image("png"),
+                FakePhotoCodec() to "not a photo".toByteArray(),
+                FakePhotoCodec() to ByteArray(0),
+                FakePhotoCodec(side = 8193) to FakePhotoCodec.JPEG,
+            )) {
+                val thrown = assertThrows<PhotoFileException> { store(codec).adopt(data) }
+
+                assertEquals(PhotoFileError.NotAnImage, thrown.error)
+                assertFalse(Files.exists(folder))
+            }
+            assertNotNull(store(FakePhotoCodec(side = 8192)).adopt(FakePhotoCodec.JPEG))
+        }
+
+    @Test
+    fun `given a stored photo, when reading its data, then its bytes, and a missing or non-UUID id throws`() =
+        runTest {
+            val sut = store()
+            val id = sut.save(FakePhotoCodec.image())
+            directory.resolve("outside.jpg").writeBytes(FakePhotoCodec.JPEG)
+
+            assertArrayEquals(FakePhotoCodec.JPEG + FakePhotoCodec.image(), sut.storedData(id))
+            assertThrows<IOException> { sut.storedData(UUID.randomUUID().uuidString) }
+            assertThrows<IOException> { sut.storedData("../outside") }
         }
 }
