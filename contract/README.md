@@ -370,6 +370,10 @@ builders must make to the bit.
   5. the scale, then the rotation, then the offset. Pivots are measured from the node's centre. Positive degrees turn
      clockwise on screen.
 - **Children** are drawn in order, back to front. `part` is unique among siblings.
+- **The cheer changes numbers only:** a figure's cheering description has its resting one's tree, the same parts in
+  the same order, the same kinds of content, shape and paint and the same colour references; only numbers differ.
+  iOS's spring animates each number through SwiftUI's modifiers; Android's blends the two descriptions number by
+  number (ADR-0095), and its tests hold every figure to the rule.
 - **Opacity and clip** are on leaves only. A clip `rect` is in the leaf's frame, its origin at the frame's top left; a
   clip shape fills the frame.
 - **Effects** act on the node drawn as one layer, in order, two at most: `outline` is four hard shadows, +width and
@@ -448,7 +452,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   a shaved head, the shades over glasses and Smart Dad's glasses without the choice, Strong Dad's wider arm holding
   the mug, two items in one slot.
 - **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the
-  eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded.
+  eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded;
+  Kotlin's port has tests of its own (ADR-0095).
 - **The 10 children** hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
   twice, each stage cheering once and a baby who walks, in the same three poses.
 - **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a.

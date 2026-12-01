@@ -1,6 +1,7 @@
 package app.dadsaga.heroart
 
 import app.dadsaga.heroart.art.ArtContent
+import app.dadsaga.heroart.art.ArtLerp
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtTransform
 import app.dadsaga.heroart.art.ArtVector
@@ -57,6 +58,21 @@ class HeroFigureArtTests {
                 .node("body", "shoulderItem", "art")
 
         assertTrue(worn?.children.orEmpty().any { it.part.startsWith("fringe") }, worn.toString())
+    }
+
+    @Test
+    fun `given every style with every item and pose, when cheering instead of resting, then only numbers differ`() {
+        val poses = listOf(HeroPose.REST, HeroPose.at(1.3))
+        for (style in HeroStyle.entries) {
+            for (tier in HeroItem.Tier.entries) {
+                val items = HeroItem.entries.filter { it.tier == tier }
+                for (pose in poses) {
+                    val resting = figure(style, items = items, medals = 6, pose = pose)
+                    val cheering = figure(style, items = items, medals = 6, pose = pose, isCheering = true)
+                    assertTrue(ArtLerp.differsOnlyInNumbers(resting, cheering), "$style $tier $pose")
+                }
+            }
+        }
     }
 
     @Test

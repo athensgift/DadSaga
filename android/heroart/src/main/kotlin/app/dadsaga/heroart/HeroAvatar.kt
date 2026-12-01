@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -13,11 +14,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.dadsaga.heroart.art.ArtCanvas
+import kotlin.time.Duration
 
 /**
- * The player's hero, drawn in code from the same description iOS draws (ADR-0093 §5): iOS's `HeroAvatar`, still, at
- * rest. It cheers as iOS does under Reduce Motion (ADR-0094 §4): the cheering figure at once, for 450 ms, when
- * [cheerTrigger] rises or the dad is tapped. The idle, the cheer's spring and the growing in come with 2.4d.
+ * The player's hero, drawn in code from the same description iOS draws (ADR-0093 §5): iOS's `HeroAvatar`. He idles,
+ * grows in the first time he appears, and springs into a cheer for 450 ms when [cheerTrigger] rises or he is tapped
+ * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in.
  *
  * @param size the avatar's height; its width is [HeroAvatarDefaults.ASPECT_RATIO] of it.
  * @param features the dad's hair, beard and glasses; `null` is the standard look, with the hair colour of [skin].
@@ -39,21 +41,23 @@ fun HeroAvatar(
     cheerTrigger: Int = 0,
     contentDescription: String? = null,
 ) {
-    val cheer = rememberCheer(cheerTrigger)
-    HeroFigure(
-        style = style,
-        skin = skin,
-        features = features ?: HeroFeatures(hairColor = skin.naturalHair),
-        equipment = HeroEquipment(items, medals),
-        pose = HeroPose.REST,
-        isCheering = cheer.isCheering,
-        modifier =
-            modifier
-                .then(imageSemantics(contentDescription))
-                // As iOS's tap: it adds no semantics, so TalkBack reads one image with no action.
-                .pointerInput(cheer) { detectTapGestures { cheer.tapped() } }
-                .size(width = size * HeroAvatarDefaults.ASPECT_RATIO.toFloat(), height = size),
-    )
+    val motion = rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO)
+    val looks = features ?: HeroFeatures(hairColor = skin.naturalHair)
+    val equipment = HeroEquipment(items, medals)
+    ArtCanvas(
+        HeroFigureArt.CANVAS,
+        modifier
+            .then(imageSemantics(contentDescription))
+            // As iOS's tap: it adds no semantics, so TalkBack reads one image with no action. Before the growing in's
+            // layer, so the whole frame is its target whatever the scale.
+            .pointerInput(motion.cheer) { detectTapGestures { motion.cheer.tapped() } }
+            .size(width = size * HeroAvatarDefaults.ASPECT_RATIO.toFloat(), height = size)
+            .grownIn(motion.grow, TransformOrigin.Center),
+    ) {
+        avatarFrame(motion.clock.pose(lead = 0.0), motion.cheer.progress.value) { pose, isCheering ->
+            HeroFigureArt.figure(style, skin, looks, equipment, pose, isCheering)
+        }
+    }
 }
 
 /** iOS's `HeroAvatar.aspectRatio` and `groundInset(forSize:)`. */
@@ -65,7 +69,7 @@ object HeroAvatarDefaults {
     fun groundInset(size: Dp): Dp = size * (HeroFigureArt.GROUND_INSET / HeroFigureArt.CANVAS.height).toFloat()
 }
 
-/** The whole character on its design canvas, drawn from its description, scaled to the modifier's height. */
+/** The whole character still on its design canvas, scaled to the modifier's height: the reference set's. */
 @Suppress("LongParameterList") // The figure's inputs, as the builders take them.
 @Composable
 internal fun HeroFigure(
@@ -81,7 +85,7 @@ internal fun HeroFigure(
         remember(style, skin, features, equipment, pose, isCheering) {
             HeroFigureArt.figure(style, skin, features, equipment, pose, isCheering)
         }
-    ArtCanvas(node, HeroFigureArt.CANVAS, modifier)
+    ArtCanvas(HeroFigureArt.CANVAS, modifier) { node }
 }
 
 /** One image node TalkBack reads as [contentDescription]; none when it is `null`. */

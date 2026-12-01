@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -33,28 +34,35 @@ import kotlin.math.ceil
 import app.dadsaga.designsystem.R as DesignSystemR
 
 /**
- * Draws [node] on one Compose canvas (ADR-0093 §5), its design canvas of [canvas] scaled to the composable's height,
- * the root's centre at the composable's centre. Every node goes through `ArtView`'s order: content, clip, opacity,
- * effects, then the scale, rotation and offset of [ArtTransform].
+ * Draws the description [node] makes on one Compose canvas (ADR-0093 §5), its design canvas of [canvas] scaled to the
+ * composable's height, the root's centre at the composable's centre. Every node goes through `ArtView`'s order:
+ * content, clip, opacity, effects, then the scale, rotation and offset of [ArtTransform].
+ *
+ * [node] is called in the draw phase, so the clock and springs it reads redraw the canvas without recomposing it
+ * (ADR-0095 §2). A node with effects is kept in an offscreen layer across frames and drawn again only when it changes:
+ * the outline drawn once (ADR-0095 §5).
  */
 @Composable
 internal fun ArtCanvas(
-    node: ArtNode,
     canvas: ArtSize,
     modifier: Modifier = Modifier,
+    node: () -> ArtNode,
 ) {
     val colors = DSColor
     val palette = remember(colors) { ArtPalette { colors.pair(it) } }
     val textSecondary = colors.textSecondary
     val symbols = buildMap { for ((name, drawable) in ART_SYMBOLS) put(name, painterResource(drawable)) }
-    val glowLayers = rememberGlowLayers(node)
+    val graphics = LocalGraphicsContext.current
+    val layers = remember(graphics) { EffectLayers(graphics) }
     Canvas(modifier) {
+        val root = node()
         val pixelsPerUnit = size.height / canvas.height.toFloat()
-        val drawing = ArtDrawing(palette, textSecondary, symbols, glowLayers.layers, pixelsPerUnit)
+        layers.keepOnly(effectPaths(root, ROOT))
+        val drawing = ArtDrawing(palette, textSecondary, symbols, layers, pixelsPerUnit)
         // Centred, as iOS's frame centres the figure, whatever width the composable is given.
         translate(size.width / 2, size.height / 2) {
             scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero) {
-                with(drawing) { drawNode(node, ROOT) }
+                with(drawing) { drawNode(root, ROOT) }
             }
         }
     }
@@ -68,37 +76,71 @@ internal val ART_SYMBOLS: Map<String, Int> =
         "star.fill" to R.drawable.symbol_star_fill,
     )
 
-/** One graphics layer per glowing node, keyed by its path. */
-@Composable
-private fun rememberGlowLayers(node: ArtNode): GlowLayers {
-    val paths = glowPaths(node, ROOT)
-    val graphics = LocalGraphicsContext.current
-    return remember(paths, graphics) { GlowLayers(graphics, paths) }
-}
-
-/** Released when forgotten or abandoned, as `rememberGraphicsLayer` releases its own. */
-private class GlowLayers(
+/**
+ * The graphics layers of the nodes with effects, by path, kept across frames: each node's whole drawing with its
+ * effects, offscreen, recorded again only when what it draws changes, and its glow's layer. Released when their path
+ * goes, and all of them when forgotten or abandoned, as `rememberGraphicsLayer` releases its own.
+ */
+private class EffectLayers(
     private val graphics: GraphicsContext,
-    paths: List<String>,
 ) : RememberObserver {
-    val layers: Map<String, GraphicsLayer> = paths.associateWith { graphics.createGraphicsLayer() }
+    class Entry(
+        val drawn: GraphicsLayer,
+        val glow: GraphicsLayer,
+    ) {
+        /** What [drawn] holds: the node without its transform, and what the frame resolved it with. */
+        var key: Any? = null
+    }
+
+    private val entries = mutableMapOf<String, Entry>()
+
+    fun entry(path: String): Entry =
+        entries.getOrPut(path) {
+            Entry(
+                drawn = graphics.createGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen },
+                glow = graphics.createGraphicsLayer(),
+            )
+        }
+
+    /** Releases the layers of every path but [paths]: a cached node's descendants keep theirs. */
+    fun keepOnly(paths: Set<String>) {
+        val gone = entries.keys - paths
+        for (path in gone) entries.remove(path)?.let(::release)
+    }
 
     override fun onRemembered() = Unit
 
-    override fun onForgotten() = release()
+    override fun onForgotten() = releaseAll()
 
-    override fun onAbandoned() = release()
+    override fun onAbandoned() = releaseAll()
 
-    private fun release() = layers.values.forEach(graphics::releaseGraphicsLayer)
+    private fun releaseAll() {
+        entries.values.forEach(::release)
+        entries.clear()
+    }
+
+    private fun release(entry: Entry) {
+        graphics.releaseGraphicsLayer(entry.drawn)
+        graphics.releaseGraphicsLayer(entry.glow)
+    }
 }
 
-private fun glowPaths(
+private fun effectPaths(
     node: ArtNode,
     parent: String,
-): List<String> {
-    val path = "$parent/${node.part}"
-    val own = if (node.effects.any { it is ArtEffect.Glow }) listOf(path) else emptyList()
-    return own + node.children.flatMap { glowPaths(it, path) }
+): Set<String> {
+    val paths = mutableSetOf<String>()
+
+    fun walk(
+        node: ArtNode,
+        parent: String,
+    ) {
+        val path = "$parent/${node.part}"
+        if (node.effects.isNotEmpty()) paths += path
+        node.children.forEach { walk(it, path) }
+    }
+    walk(node, parent)
+    return paths
 }
 
 private const val ROOT = ""
@@ -113,7 +155,7 @@ private class ArtDrawing(
     private val palette: ArtPalette,
     private val textSecondary: Color,
     private val symbols: Map<String, Painter>,
-    private val glowLayers: Map<String, GraphicsLayer>,
+    private val layers: EffectLayers,
     /** Device pixels per design unit at the root, for the glow's offscreen layer and the symbols' rasters. */
     private val pixelsPerUnit: Float,
 ) {
@@ -135,8 +177,37 @@ private class ArtDrawing(
     ) {
         val path = "$parent/${node.part}"
         withTransform({ transform(ArtTransform.of(node).toMatrix()) }) {
-            drawEffects(node, path, node.effects.size)
+            if (node.effects.isEmpty()) drawContent(node, path) else drawKept(node, path)
         }
+    }
+
+    /**
+     * The node with its effects through its kept layer, recorded at the root's resolution over the effects' reach,
+     * again only when the node (but for its transform) or the frame's appearance or scale changes.
+     */
+    private fun DrawScope.drawKept(
+        node: ArtNode,
+        path: String,
+    ) {
+        val bounds = ArtBounds.of(node).inflate(ArtBounds.margin(node.effects))
+        val scale = pixelsPerUnit
+        val size = IntSize(ceil(bounds.width * scale).toInt(), ceil(bounds.height * scale).toInt())
+        if (size.width <= 0 || size.height <= 0) return
+        val entry = layers.entry(path)
+        val key =
+            listOf(node.copy(scale = null, rotation = null, offset = ArtVector.ZERO), palette, textSecondary, scale)
+        if (entry.key != key) {
+            entry.drawn.record(size) {
+                scale(scale, scale, pivot = Offset.Zero) {
+                    translate(-bounds.left, -bounds.top) { drawEffects(node, path, node.effects.size, entry.glow) }
+                }
+            }
+            entry.key = key
+        }
+        withTransform({
+            translate(bounds.left, bounds.top)
+            scale(1 / scale, 1 / scale, pivot = Offset.Zero)
+        }) { drawLayer(entry.drawn) }
     }
 
     /** The node with its first [count] effects, each acting on what the ones before it drew. */
@@ -144,16 +215,17 @@ private class ArtDrawing(
         node: ArtNode,
         path: String,
         count: Int,
+        glowLayer: GraphicsLayer,
     ) {
         if (count == 0) {
             drawContent(node, path)
             return
         }
-        val inner: DrawScope.() -> Unit = { drawEffects(node, path, count - 1) }
+        val inner: DrawScope.() -> Unit = { drawEffects(node, path, count - 1, glowLayer) }
         val bounds = ArtBounds.of(node).inflate(ArtBounds.margin(node.effects.take(count)))
         when (val effect = node.effects[count - 1]) {
             is ArtEffect.Outline -> outlined(effect, bounds, OUTLINE_SHIFTS.size, inner)
-            is ArtEffect.Glow -> glowing(effect, bounds, glowLayers.getValue(path), inner)
+            is ArtEffect.Glow -> glowing(effect, bounds, glowLayer, inner)
         }
     }
 
