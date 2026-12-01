@@ -174,6 +174,73 @@ class ManifestRulesTests {
         assertEquals(emptyList<String>(), ManifestRules.violations(merged, allowList))
     }
 
+    private val startup =
+        """
+        <provider android:name="androidx.startup.InitializationProvider" android:exported="false"
+            android:authorities="app.dadsaga.androidx-startup">
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+        </provider>
+        <uses-library android:name="androidx.window.extensions" android:required="false"/>
+        <uses-library android:name="androidx.window.sidecar"/>
+        """
+
+    @Test
+    fun `given start-up initializers and system libraries, when checked, then each needs its line (ADR-0092)`() {
+        val violations = ManifestRules.violations(manifest(application = startup), "")
+
+        assertEquals(
+            listOf(
+                "initializer androidx.lifecycle.ProcessLifecycleInitializer",
+                "provider androidx.startup.InitializationProvider exported=false",
+                "uses-library androidx.window.extensions required=false",
+                "uses-library androidx.window.sidecar required=true",
+            ),
+            violations.map { it.substringAfter('"').substringBefore('"') },
+        )
+    }
+
+    @Test
+    fun `given listed initializers and system libraries, when checked, then nothing is reported`() {
+        val allowList =
+            """
+            provider androidx.startup.InitializationProvider exported=false
+            initializer androidx.lifecycle.ProcessLifecycleInitializer
+            uses-library androidx.window.extensions required=false
+            uses-library androidx.window.sidecar required=true
+            """.trimIndent()
+
+        assertEquals(emptyList<String>(), ManifestRules.violations(manifest(application = startup), allowList))
+    }
+
+    @Test
+    fun `given an initializer removed from the manifest, when its line stays, then it is reported as stale`() {
+        val allowList = "initializer androidx.emoji2.text.EmojiCompatInitializer"
+
+        val violations = ManifestRules.violations(manifest(), allowList)
+
+        assertEquals(1, violations.size)
+        assertTrue(violations.single().contains("no longer has it"))
+    }
+
+    @Test
+    fun `given meta-data that is not a start-up initializer, when checked, then it needs no line`() {
+        val merged =
+            manifest(
+                application =
+                    """
+                    <activity android:name="app.dadsaga.MainActivity" android:exported="false">
+                        <meta-data android:name="some.Key" android:value="androidx.startup"/>
+                    </activity>
+                    <meta-data android:name="other.Key" android:value="x"/>
+                    """,
+            )
+
+        assertEquals(
+            emptyList<String>(),
+            ManifestRules.violations(merged, "activity app.dadsaga.MainActivity exported=false"),
+        )
+    }
+
     @Test
     fun `given another file as the data extraction rules, when checked, then it is reported`() {
         val violations =

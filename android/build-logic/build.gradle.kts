@@ -20,6 +20,7 @@ detekt {
 dependencies {
     implementation(libs.android.gradle.plugin)
     implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.compose.compiler.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
     implementation(libs.ksp.gradle.plugin)
@@ -70,6 +71,10 @@ gradlePlugin {
         register("designTokens") {
             id = "dadsaga.design-tokens"
             implementationClass = "app.dadsaga.buildlogic.DesignTokensPlugin"
+        }
+        register("compose") {
+            id = "dadsaga.compose"
+            implementationClass = "app.dadsaga.buildlogic.ComposeModulePlugin"
         }
         register("room") {
             id = "dadsaga.room"

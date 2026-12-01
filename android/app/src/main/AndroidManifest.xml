@@ -3,11 +3,19 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        No permission and no component yet: each arrives with the pull request that needs it, together with its line
-        in manifest-allowlist.txt (ADR-0083 §7).
+        Each permission and component arrives with the pull request that needs it, together with its line in
+        manifest-allowlist.txt (ADR-0083 §7). What the libraries bring is decided here, one entry at a time (ADR-0092 §2).
         allowBackup stays true so that a device-to-device transfer still works; data_extraction_rules.xml keeps
         everything out of cloud backup (ADR-0084 §4).
     -->
+    <!-- androidx.core's, for receivers below API 33; minSdk is 33 (ADR-0092 §2). -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,6 +28,25 @@
         <service
             android:name="androidx.room3.MultiInstanceInvalidationService"
             tools:ignore="MissingClass"
+            tools:node="remove" />
+
+        <!--
+            androidx.startup's provider stays, with lifecycle-process's and the profile installer's initializers. emoji2's
+            would ask another app, usually Google Play services, for an emoji font: emoji draw with the phone's own
+            (ADR-0092 §2).
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+
+        <!-- The profile installer's exported receiver, for benchmarks and adb only (ADR-0092 §2). -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
             tools:node="remove" />
     </application>
 

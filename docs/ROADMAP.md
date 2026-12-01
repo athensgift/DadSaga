@@ -253,6 +253,11 @@ the first TestFlight build.
       the app's cache as `.dadsaga-android`, the picked file read where it is, its photos adopted byte for byte, the
       saga replaced in one Room write, a cancel never leaving half a restore; an iPhone's copy refused calmly by its
       first bytes; the privacy pages and `data-safety.md` (ADR-0091).
+    - ✅ 2.4a-i, Compose and the theme on Android: the Compose BOM and Material 3 through `dadsaga.compose`,
+      compileSdk 37.1; `DadSagaTheme` with every Material colour role from the tokens, each pair under the contrast rule
+      in all four appearances, Material's type scale and Increase Contrast; emoji2's font request and the exported
+      profile receiver removed, the allow-list listing start-up initializers and system libraries; a showcase in the
+      debug build; the privacy pages and `data-safety.md` (ADR-0092). The shared components come with 2.4a-ii.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
