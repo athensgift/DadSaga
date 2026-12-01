@@ -18,6 +18,7 @@ import app.dadsaga.domain.Skill
 import app.dadsaga.domain.StoredSaga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
@@ -360,6 +361,31 @@ class SagaCopyFilesTests {
             assertEquals(1, phone.copyFiles().count { Files.isDirectory(it) })
 
             writing.cancel()
+
+            assertThrows<CancellationException> { writing.await() }
+            assertEquals(emptyList<Path>(), phone.copyFiles())
+        }
+
+    /**
+     * Kotlin only: a cancel that lands as the write ends, its whole copy written, deletes that copy too (ADR-0091 §7).
+     * The writer checks for no cancel after its last progress, so cancelling there lands it every time.
+     */
+    @Test
+    fun `given a copy whose write is ending, when it is cancelled at its last step, then no folder is left`() =
+        runTest {
+            val phone = bench.phone("phone")
+            val copy = copyOf(emptyList())
+            val caller = Job()
+            val writing =
+                async(caller) {
+                    phone.files.write(copy, photo = { error("no photo") }, progress = {
+                        if (it ==
+                            1.0
+                        ) {
+                            caller.cancel()
+                        }
+                    })
+                }
 
             assertThrows<CancellationException> { writing.await() }
             assertEquals(emptyList<Path>(), phone.copyFiles())

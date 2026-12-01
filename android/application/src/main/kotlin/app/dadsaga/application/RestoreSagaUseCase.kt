@@ -24,6 +24,7 @@ interface RestoreSagaUseCase {
     /**
      * Replaces the saga with [opened], then deletes the old saga's photos. When the replace throws, nothing has changed
      * and [opened] is discarded. Once the replace has started it is seen through, cancelled or not (ADR-0087 §4).
+     * A restore cancelled while it waits for a discard or another restore to finish leaves the photos to the sweep.
      */
     suspend fun restore(
         opened: OpenedSagaCopy,
@@ -91,6 +92,7 @@ class DefaultRestoreSagaUseCase(
     /**
      * Restores and discards take turns: a discard that read the old saga's photos while a restore committed would
      * delete the photos the restored saga points to (ADR-0091 §7).
+     * The turns hold within one instance, so the container hands out one (2.5a).
      */
     private val turns = Mutex()
 

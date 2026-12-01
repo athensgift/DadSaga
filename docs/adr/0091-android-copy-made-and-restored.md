@@ -199,14 +199,15 @@ copy. Those stay as they are; iOS doesn't change.
   How it ends:
   - a cancellation and a `SagaCopyException` pass through, and anything else is `Failed` with its cause;
   - there is no `NonCancellable` around it: the file is temporary, and `write` deletes it, outside its own IO block and
-    in `NonCancellable`, so a cancel that lands as the write ends drops no whole copy in the cache.
+    in `NonCancellable`, so a cancel that lands as the write ends leaves no whole copy in the cache.
 - **Opening a copy:**
   - each `adopt` runs in its own `withContext(NonCancellable)` and records its id, so a photo whose file was written is
     always on the list;
   - on any failure or cancellation the adopted photos are deleted, in `NonCancellable`.
 - **Restoring an opened copy:**
   - **Before the commit:** its checks stay cancellable: every adopted photo is still stored, then the old photo ids are
-    read. A failure or a cancel before the commit discards the adopted photos.
+    read. A failure or a cancel before the commit discards the adopted photos; a restore cancelled while it waits for
+    its turn (below) leaves them to the sweep.
   - **The commit and after:** `replaceAll`, then the deletion of the old photos, run in one `NonCancellable` block. 4.1b
     puts the film answers in between, and 3.1a the reminders.
   - **A failed `replaceAll`** discards the adopted photos and is `Failed`.
@@ -289,6 +290,7 @@ file younger than a day.
 - **4.1b:** the film answers, in a copy and on a restore.
 - **3.1a:** the reminders renewed after a restore.
 - **2.5a:** the deletion at start (`discardCopies()` when the app starts).
+- **2.5a:** the container hands out one `DefaultRestoreSagaUseCase`, since its turns hold within one instance.
 - **2.9b:**
   - the screens;
   - the picker opened with `*/*`, so an iPhone's copy can be picked and refused in calm words;
@@ -319,6 +321,9 @@ Checked:
 - on `spike36` (Android 16), by hand: `:data:connectedDebugAndroidTest`, 16 of 16 (`AndroidPhotoCodecTests` 8 with the
   headers, `BitmapFactory` reporting `image/jpeg` for the store's JPEGs; `SagaCopyFilesDeviceTests` 3;
   `SagaCopyZipDeviceTests` 5).
+- the turns: a discard while a restore waits to commit keeps the restored saga's photos (removing the discard's lock
+  fails that test); a provider's `IllegalArgumentException` and `IllegalStateException` on open are `Unreadable`; a
+  cancel landing as the write ends, from its last progress, leaves no copy (it fails on the cleanup of 981d79e).
 - `/dev/full`: an app can't open it (`FileNotFoundException`, `EACCES (Permission denied)`), so that test was dropped.
   The full-disk check rests on the JVM tests and libcore's `ErrnoException` source.
 

@@ -182,6 +182,7 @@ class FilePhotoStoreTests {
 
             assertEquals(listOf(saved), sut.storedPhotos().map { it.id })
             assertNull(sut.thumbnail(link.name.removeSuffix(".jpg"), 4096))
+            assertThrows<IOException> { sut.storedData(link.name.removeSuffix(".jpg")) }
         }
 
     /** Kotlin only: an id is the name as written, so the sweep deletes the very file it listed (ADR-0087 §8). */

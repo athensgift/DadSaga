@@ -64,7 +64,7 @@ class ZipSagaCopyFiles internal constructor(
             throw if (isDiskFull(error)) SagaCopyException(SagaCopyError.NotEnoughSpace, cause = error) else error
         } finally {
             // Outside the write's own context: a cancel that lands as it ends drops a whole copy, which goes too.
-            if (!returned) withContext(NonCancellable + Dispatchers.IO) { deleteTreeQuietly(place) }
+            if (!returned) withContext(NonCancellable) { withContext(Dispatchers.IO) { deleteTreeQuietly(place) } }
         }
     }
 
