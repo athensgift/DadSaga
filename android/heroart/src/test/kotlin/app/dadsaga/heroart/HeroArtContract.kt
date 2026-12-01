@@ -86,7 +86,7 @@ internal object HeroArtContract {
         ) {
             "Not all strings: $json"
         }
-        require(listOf("children", "symbol", "shape").count { it in json } == 1) { "Not one kind of node: $json" }
+        require(listOf("children", "symbol", "shape", "text").count { it in json } == 1) { "Not one kind of node: $json" }
         require(("shape" in json) == ("size" in json)) { "A shape without its size, or a size without a shape: $json" }
         val offset = json.string("offset")?.let { numbers(it, 2) }
         return ArtNode(
