@@ -76,7 +76,7 @@ private val ArtShape.isInsettable: Boolean
             ArtShape.Ellipse, ArtShape.Circle,
             -> true
 
-            ArtShape.TopHalfEllipse, ArtShape.BottomHalfEllipse, is ArtShape.Trapezoid, ArtShape.Shield,
+            is ArtShape.EllipseArc, is ArtShape.Trapezoid, ArtShape.Shield,
             ArtShape.CrestLetter, is ArtShape.Mouth, ArtShape.Sparkle,
             -> false
         }
@@ -128,15 +128,10 @@ private fun shapePath(
             path.addOval(Rect(rect.center, half))
         }
 
-        // The dome: filled, its chord closes it; stroked, it stays open, as iOS's trimmed ellipse.
-        ArtShape.TopHalfEllipse -> {
-            path.addArc(rect, HALF_TURN, HALF_TURN)
+        // Filled, its chord closes it; stroked, it stays open, as iOS's trimmed ellipse.
+        is ArtShape.EllipseArc -> {
+            path.addArc(rect, (shape.start * FULL_TURN).toFloat(), ((shape.end - shape.start) * FULL_TURN).toFloat())
             if (isFilled) path.close()
-        }
-
-        // Stroked and open.
-        ArtShape.BottomHalfEllipse -> {
-            path.addArc(rect, 0f, HALF_TURN)
         }
 
         is ArtShape.Trapezoid, ArtShape.Shield, ArtShape.CrestLetter, is ArtShape.Mouth, ArtShape.Sparkle -> {
@@ -210,5 +205,5 @@ private val ArtStroke.compose: Stroke
                 },
         )
 
-private const val HALF_TURN = 180f
+private const val FULL_TURN = 360.0
 private const val MITER_LIMIT = 10f

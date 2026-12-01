@@ -77,22 +77,50 @@ class ArtRendererTests {
     }
 
     @Test
-    fun givenEveryStyleCheeringOrNotWithEveryItem_whenItsSymbolsAreListed_thenTheRendererDrawsExactlyThose() {
-        val names =
-            HeroStyle.entries.flatMap { style ->
-                listOf(false, true).flatMap { isCheering ->
-                    val figure =
-                        HeroFigureArt.figure(
-                            style,
-                            AvatarSkin.MEDIUM,
-                            HeroFeatures(glasses = HeroFeatures.Glasses.ROUND),
-                            HeroEquipment(HeroItem.entries.toList(), medals = 4),
-                            HeroPose.REST,
-                            isCheering,
-                        )
-                    symbols(figure) + HeroItem.entries.flatMap { symbols(HeroItemArt.item(it)) }
+    fun givenEveryStyleAndChildCheeringOrNotWithEveryItem_whenItsSymbolsAreListed_thenTheRendererDrawsExactlyThose() {
+        val children =
+            ChildStage.entries.flatMap { stage ->
+                ChildGender.entries.flatMap { gender ->
+                    listOf(false, true).flatMap { isCheering ->
+                        symbols(
+                            ChildFigureArt.figure(
+                                stage,
+                                gender,
+                                AvatarSkin.MEDIUM,
+                                ChildTrait.entries.toSet(),
+                                HeroPose.REST,
+                                isCheering,
+                            ),
+                        ) +
+                            symbols(
+                                ChildFigureArt.figure(
+                                    stage,
+                                    gender,
+                                    AvatarSkin.MEDIUM,
+                                    emptySet(),
+                                    HeroPose.REST,
+                                    isCheering,
+                                ),
+                            )
+                    }
                 }
             }
+        val names =
+            children +
+                HeroStyle.entries.flatMap { style ->
+                    listOf(false, true).flatMap { isCheering ->
+                        val figure =
+                            HeroFigureArt.figure(
+                                style,
+                                AvatarSkin.MEDIUM,
+                                HeroFeatures(glasses = HeroFeatures.Glasses.ROUND),
+                                HeroEquipment(HeroItem.entries.toList(), medals = 4),
+                                HeroPose.REST,
+                                isCheering,
+                            )
+                        symbols(figure) + HeroItem.entries.flatMap { symbols(HeroItemArt.item(it)) }
+                    }
+                }
         assertTrue(names.isNotEmpty())
         assertEquals(ART_SYMBOLS.keys, names.toSet())
     }
@@ -101,6 +129,12 @@ class ArtRendererTests {
     fun givenAnAvatar200High_whenItsGroundIsTaken_thenItIs11Over160OfIt() {
         assertEquals(13.75f, HeroAvatarDefaults.groundInset(200.dp).value, EPSILON)
         assertEquals(110.0 / 160.0, HeroAvatarDefaults.ASPECT_RATIO)
+    }
+
+    @Test
+    fun givenAChild120High_whenItsGroundIsTaken_thenItIs6Over120OfIt() {
+        assertEquals(6f, ChildAvatarDefaults.groundInset(120.dp).value, EPSILON)
+        assertEquals(80.0 / 120.0, ChildAvatarDefaults.ASPECT_RATIO)
     }
 
     private fun symbols(node: ArtNode): List<String> =

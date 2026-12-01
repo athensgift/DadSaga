@@ -65,6 +65,7 @@ internal val ART_SYMBOLS: Map<String, Int> =
     mapOf(
         "bolt.fill" to R.drawable.symbol_bolt_fill,
         "lightbulb.fill" to DesignSystemR.drawable.symbol_lightbulb_fill,
+        "star.fill" to R.drawable.symbol_star_fill,
     )
 
 /** One graphics layer per glowing node, keyed by its path. */
@@ -122,6 +123,7 @@ private class ArtDrawing(
                 is ArtColor.Ref.Ink -> palette.pair(ref.ink.pair)
                 is ArtColor.Ref.Skin -> palette.pair(ref.skin.pair(ref.part))
                 is ArtColor.Ref.Hair -> palette.pair(ref.color.pair)
+                is ArtColor.Ref.Clothes -> palette.pair(ref.stage.clothesPair(ref.part))
                 ArtColor.Ref.TextSecondary -> textSecondary
             }
         return base.copy(alpha = base.alpha * color.opacity.toFloat())

@@ -26,7 +26,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.math.abs
 
 /**
  * The renderer's pixels at points the model gives, through the same [ArtTransform] it draws with (ADR-0093 §7), and
@@ -36,6 +35,21 @@ import kotlin.math.abs
 class HeroAvatarDeviceTests {
     @get:Rule
     val rule = createComposeRule()
+
+    private fun assertColor(
+        pixels: PixelMap,
+        point: ArtVector,
+        pair: ColorPair,
+        dark: Boolean = false,
+        tolerance: Int = TOLERANCE,
+    ) = assertColor(pixels, point, HeroFigureArt.CANVAS, pair, dark, tolerance)
+
+    private fun PixelMap.at(point: ArtVector) = at(point, HeroFigureArt.CANVAS)
+
+    private fun ArtNode.at(
+        path: List<String>,
+        point: ArtVector = ArtVector.ZERO,
+    ) = at(path, HeroFigureArt.CANVAS, point)
 
     private fun capture(
         dark: Boolean = false,
@@ -189,52 +203,15 @@ class HeroAvatarDeviceTests {
         return rows.last() - rows.first() + 1
     }
 
-    /** The pixel at [point], in the canvas's design units from its top left. */
-    private fun PixelMap.at(point: ArtVector) =
-        this[
-            (point.x * height / HeroFigureArt.CANVAS.height).toInt(),
-            (point.y * height / HeroFigureArt.CANVAS.height).toInt(),
-        ]
-
-    private fun assertColor(
-        pixels: PixelMap,
-        point: ArtVector,
-        pair: ColorPair,
-        dark: Boolean = false,
-        tolerance: Int = TOLERANCE,
-    ) {
-        val pixel = pixels.at(point)
-        val expected = if (dark) pair.dark else pair.light
-        val channels =
-            listOf(
-                pixel.red to (expected shr RED_SHIFT),
-                pixel.green to (expected shr GREEN_SHIFT),
-                pixel.blue to expected,
-            )
-        for ((actual, rgb) in channels) {
-            val wanted = rgb and CHANNEL
-            assertTrue(
-                "at $point: $pixel, not #${Integer.toHexString(expected)}",
-                abs((actual * CHANNEL).toInt() - wanted) <= tolerance,
-            )
-        }
-        assertEquals(1f, pixel.alpha, ALPHA_TOLERANCE)
-    }
-
     private companion object {
         const val TAG = "hero"
         const val SMALL_TAG = "hero.small"
         const val DESCRIPTION = "Super Dad"
         val SIZE = 320.dp
         val SMALL = 100.dp
-        const val TOLERANCE = 8
         const val GRADIENT_TOLERANCE = 40
-        const val ALPHA_TOLERANCE = 0.02f
         const val ASPECT_TOLERANCE = 0.02
         const val SCALE_TOLERANCE = 0.05
-        const val RED_SHIFT = 16
-        const val GREEN_SHIFT = 8
-        const val CHANNEL = 0xFF
 
         /** Between the brows, in the head's frame. */
         const val FOREHEAD_Y = -33.0
@@ -255,17 +232,4 @@ class HeroAvatarDeviceTests {
         /** On the rim's stroke, 13 across, in the rim's frame. */
         val RIM_EDGE = ArtVector(-6.5, 0.0)
     }
-}
-
-/** Where [point], in the frame of the node at [path] below this one, sits on the canvas, from its top left. */
-private fun ArtNode.at(
-    path: List<String>,
-    point: ArtVector = ArtVector.ZERO,
-): ArtVector {
-    val chain = path.runningFold(this) { node, part -> node.children.single { it.part == part } }
-    val placed = chain.foldRight(point) { node, inner -> ArtTransform.of(node).apply(inner) }
-    return ArtVector(
-        placed.x + HeroFigureArt.CANVAS.width / 2,
-        placed.y + HeroFigureArt.CANVAS.height / 2,
-    )
 }

@@ -11,6 +11,8 @@ android {
         versionName = "0.1.0"
         versionCode = 1
     }
+    // The hero art's reference set, read in place by the debug build's showcase (ADR-0094 §5); the release has none.
+    sourceSets.getByName("debug").assets.srcDir(rootDir.resolve("../contract/hero-art/reference"))
 }
 
 dependencies {
