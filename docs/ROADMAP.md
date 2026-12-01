@@ -267,7 +267,7 @@ the first TestFlight build.
       drawing close to before (sub-point shifts only); `ContractHeroArtTests` in a new `HeroArtTests` target records
       `contract/hero-art/` (13 figures, the custom shapes' paths, HeroArt's palette), pending for Android (ADR-0093).
     - ✅ 2.4b-ii, the dad's description in Kotlin: `:heroart`'s model, palette and builders, line for line in `Double`,
-      `ShapePath` and `Sparkle` in `:designsystem`; `ContractHeroArtTests` replays `contract/hero-art/` on the JVM to
+      the `ShapePath` elements and `Sparkle`'s outline in `:designsystem`; `ContractHeroArtTests` replays `contract/hero-art/` on the JVM to
       the bit, its pending entries gone; the contract's harness moved from `:data`'s tests to the test-only
       `:contractreplay` module (ADR-0093).
   - The fold postures on Android, after Android 1.0.

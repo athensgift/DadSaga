@@ -73,11 +73,13 @@ class HeroFigureArtTests {
             HeroStyle.entries.flatMap { style ->
                 HeroFeatures.Hair.entries.flatMap { hair ->
                     listOf(false, true).map { isCheering ->
+                        // Each slot wears its last item: the legendary ones when cheering, the standard ones at rest.
+                        val items = HeroItem.entries.filter { (it.tier == HeroItem.Tier.LEGENDARY) == isCheering }
                         "$style $hair cheering=$isCheering" to
                             figure(
                                 style,
                                 HeroFeatures(hair = hair, glasses = HeroFeatures.Glasses.ROUND),
-                                items = HeroItem.entries,
+                                items = items,
                                 medals = 6,
                                 isCheering = isCheering,
                                 pose = poses[hair.ordinal % poses.size],

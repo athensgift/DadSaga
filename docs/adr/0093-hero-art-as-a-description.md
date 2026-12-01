@@ -318,9 +318,11 @@ Apple's and Google's pages were read on 2026-12-01. 2.4b-i was built on 2026-12-
   them unchanged.
 
 2.4b-ii was built on 2026-12-01:
-- **The replay:** Kotlin's builders make the 13 figures, the 18 paths and the palette to the bit on the first run;
-  `contract-pending.json` is empty again. Summing the body's offset as `12 + (bob + hover)` fails figure 13's "low"
-  pose by one ulp, so the replay sees a reordered sum.
+- **The replay:** Kotlin's builders make the 13 figures and the 18 paths to the bit, and the palette's values, on the
+  first run; `contract-pending.json` is empty again. Summing the body's offset as `12 + (bob + hover)` fails figure
+  13's "low" pose by two ulps, so the replay sees a reordered sum.
+- **Against §9:** `Sparkle`'s outline came in 2.4b-ii, since `shapes.json` holds sparkle cases; its drawing, and
+  `ShapePath`'s Compose `Path`, come with 2.4b-iii, where they are used.
 
 To check:
 - the instrumented probes on `spike36`;

@@ -16,8 +16,9 @@ paths:
 - One check while iterating: `./gradlew :build-logic:test`, `./gradlew :domain:test --tests '*ContentCatalogTests'`
   for a pure module, `./gradlew :data:testDebugUnitTest --tests '*ContractCatalogTests'` for an Android one,
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
-  module's own `check` doesn't), `./gradlew :heroart:testDebugUnitTest --tests '*ContractHeroArtTests'`. Run the
-  whole `check` once before the PR.
+  module's own `check` doesn't), `./gradlew :heroart:testDebugUnitTest --tests '*ContractHeroArtTests'` for the hero
+  art's replay, `./gradlew :contractreplay:test` for the pending list and the coverage. Run the whole `check` once
+  before the PR.
 - The instrumented tests of the photo codec and the copy (ADR-0089 §6, ADR-0090 §9, ADR-0091 §8): `check` only
   compiles them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
   anything in `data/sagacopy` (the copy's writer, reader, format or file) also runs

@@ -33,7 +33,9 @@ class ContractHeroArtTests {
     fun `given the 13 figures, when described, then the description is the one recorded`() {
         ContractReplay.check(ContractReplay.HERO_ART_DAD) {
             val recorded = Contract.json("hero-art/geometry/dad.json")
+            assertEquals(setOf("metrics", "figures"), recorded.keys)
             val metrics = recorded.getValue("metrics").jsonObject
+            HeroArtContract.requireStrings(metrics, setOf("canvas", "groundInset"))
             val canvas = HeroArtContract.numbers(metrics.requireString("canvas"), 2)
             assertEquals(
                 listOf(HeroFigureArt.CANVAS.width, HeroFigureArt.CANVAS.height, HeroFigureArt.GROUND_INSET).map(::bits),
@@ -42,10 +44,13 @@ class ContractHeroArtTests {
             val figures = recorded.cases("figures")
             assertEquals(13, figures.size)
             figures.forEachIndexed { index, figure ->
+                assertEquals(setOf("name", "inputs", "figure"), figure.keys)
                 val name = "figure ${index + 1} (${figure.requireString("name")})"
                 val built = HeroArtContract.normalised(figure(figure.getValue("inputs").jsonObject))
                 val described = HeroArtContract.normalised(HeroArtContract.node(figure.getValue("figure").jsonObject))
                 assertNull(HeroArtContract.firstDifference(described, built)?.let { "$name › $it" })
+                // Whatever field the walk doesn't name.
+                assertEquals(described, built, name)
             }
         }
     }
@@ -56,6 +61,7 @@ class ContractHeroArtTests {
             val shapes = Contract.json("hero-art/geometry/shapes.json").cases("shapes")
             assertEquals(18, shapes.size)
             shapes.forEach { case ->
+                assertEquals(setOf("shape", "rect", "path"), case.keys)
                 val shape = HeroArtContract.shape(case.requireString("shape"))
                 val rect = HeroArtContract.rect(case.requireString("rect"))
                 val recorded =
@@ -80,6 +86,10 @@ class ContractHeroArtTests {
     @Test
     fun `given two numbers equal but for their sign bit, when compared as the replay compares, then they differ`() {
         assertNotEquals(ArtVector(-0.0, 1.0), ArtVector(0.0, 1.0))
+    }
+
+    @Test
+    fun `given Swift's text of an inexact product, when read, then it is the product Kotlin computes`() {
         assertEquals(ArtVector(decimal("-9.450000000000001"), 1.0), ArtVector(-9.0 * 1.05, 1.0))
     }
 
@@ -87,8 +97,11 @@ class ContractHeroArtTests {
 
     /** A figure's inputs as the golden writes them, built as `HeroFigure` asks for it. */
     private fun figure(inputs: JsonObject): ArtNode {
+        assertEquals(setOf("style", "skin", "features", "items", "medals", "pose", "isCheering"), inputs.keys)
         val features = inputs.getValue("features").jsonObject
         val pose = inputs.getValue("pose").jsonObject
+        HeroArtContract.requireStrings(features, setOf("hair", "hairColor", "beard", "glasses"))
+        HeroArtContract.requireStrings(pose, setOf("bob", "breath", "eyeScale", "look", "sway", "glow", "pump"))
         return HeroFigureArt.figure(
             style = entry(inputs.requireString("style")),
             skin = entry(inputs.requireString("skin")),

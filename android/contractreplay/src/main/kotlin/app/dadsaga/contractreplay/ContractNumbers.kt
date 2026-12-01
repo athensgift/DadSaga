@@ -22,7 +22,7 @@ object ContractNumbers {
 
     /**
      * The hero art's geometry (ADR-0093 §4): Swift's shortest decimal text of a `Double`, which reads back to the
-     * same bits. `toDouble` rounds correctly; the pattern refuses what Java reads and Swift never writes (`NaN`,
+     * same bits. `toDouble` rounds correctly; the pattern refuses the forms Java reads that aren't decimals (`NaN`,
      * `Infinity`, hex, a `d` or `f` suffix, spaces), so the parse is the bits Swift had. Kotlin never writes one.
      */
     fun decimal(text: String): Double {

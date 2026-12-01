@@ -20,6 +20,7 @@ import app.dadsaga.heroart.art.ArtSize
 import app.dadsaga.heroart.art.ArtStroke
 import app.dadsaga.heroart.art.ArtVector
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -49,7 +50,44 @@ internal object HeroArtContract {
     ): List<Double> =
         text.split(' ').map(::decimal).also { require(it.size == count) { "Not $count numbers: \"$text\"" } }
 
+    /** A node's fields: each a string but `effects` and `children`. A field the grammar lacks fails the replay. */
+    private val nodeFields =
+        setOf(
+            "part",
+            "size",
+            "offset",
+            "rotation",
+            "scale",
+            "shape",
+            "fill",
+            "stroke",
+            "strokeBorder",
+            "clip",
+            "opacity",
+            "effects",
+            "symbol",
+            "text",
+            "children",
+        )
+
+    /** The object's keys are exactly [keys], each a string, so a field iOS adds can't pass unread. */
+    fun requireStrings(
+        json: JsonObject,
+        keys: Set<String>,
+    ) {
+        require(json.keys == keys) { "Fields ${json.keys}, not $keys" }
+        require(json.values.all { it is JsonPrimitive && it.isString }) { "Not all strings: $json" }
+    }
+
     fun node(json: JsonObject): ArtNode {
+        require(json.keys.all { it in nodeFields }) { "Fields the grammar lacks: ${json.keys - nodeFields}" }
+        require(
+            json.filterKeys { it != "effects" && it != "children" }.values.all { it is JsonPrimitive && it.isString },
+        ) {
+            "Not all strings: $json"
+        }
+        require(listOf("children", "symbol", "shape").count { it in json } == 1) { "Not one kind of node: $json" }
+        require(("shape" in json) == ("size" in json)) { "A shape without its size, or a size without a shape: $json" }
         val offset = json.string("offset")?.let { numbers(it, 2) }
         return ArtNode(
             part = json.requireString("part"),
@@ -208,6 +246,7 @@ internal object HeroArtContract {
     /** `move x y`, `line x y`, `quad <to> <control>`, `cubic <to> <control 1> <control 2>`, `close`. */
     fun pathElement(text: String): ShapePathElement {
         val words = text.split(' ')
+        require(words.size % 2 == 1) { "Not a path element: $text" }
         val points =
             words
                 .drop(1)
