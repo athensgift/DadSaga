@@ -257,7 +257,11 @@ the first TestFlight build.
       compileSdk 37.1; `DadSagaTheme` with every Material colour role from the tokens, each pair under the contrast rule
       in all four appearances, Material's type scale and Increase Contrast; emoji2's font request and the exported
       profile receiver removed, the allow-list listing start-up initializers and system libraries; a showcase in the
-      debug build; the privacy pages and `data-safety.md` (ADR-0092). The shared components come with 2.4a-ii.
+      debug build; the privacy pages and `data-safety.md` (ADR-0092).
+    - ✅ 2.4a-ii, the shared components on Android: iOS's `PrimaryButton`, `QuestCard`, `IconTile`, `CardTitle` and
+      `AdaptiveStack`, rows stacking from a font scale of 1.5, icons growing with the text beside them; QuestCard's two
+      Material Symbols as drawables; the components in the showcase, and an instrumented suite on the emulator for
+      their TalkBack nodes, touch targets, font scales and the raised contrast (ADR-0092).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

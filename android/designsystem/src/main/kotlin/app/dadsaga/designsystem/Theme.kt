@@ -2,6 +2,7 @@ package app.dadsaga.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -132,6 +133,10 @@ fun DadSagaTheme(
     val colorScheme = remember(appearance) { appearance.colorScheme() }
     val colors = remember(appearance) { DSColors.of(appearance) }
     CompositionLocalProvider(LocalDSColors provides colors) {
-        MaterialTheme(colorScheme = colorScheme, content = content)
+        MaterialTheme(colorScheme = colorScheme) {
+            // Outside a Surface, Material's content colour is black, and a ripple takes it: a pressed card would
+            // darken in dark mode too. Primary text is what DadSaga draws on its grounds.
+            CompositionLocalProvider(LocalContentColor provides colors.textPrimary, content = content)
+        }
     }
 }

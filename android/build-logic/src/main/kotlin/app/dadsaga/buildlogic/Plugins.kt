@@ -302,8 +302,8 @@ class RootPlugin : Plugin<Project> {
                 // The design tokens, generated from the contract (ADR-0086).
                 dependsOn(":designsystem:generateDesignTokens")
                 // The photo codec's instrumented tests run by hand on the emulator; CI compiles them so they never rot
-                // (ADR-0089 §6).
-                dependsOn(":data:compileDebugAndroidTestKotlin")
+                // (ADR-0089 §6). So are the design system's components' (ADR-0092 §6).
+                dependsOn(":data:compileDebugAndroidTestKotlin", ":designsystem:compileDebugAndroidTestKotlin")
             }
         }
     }

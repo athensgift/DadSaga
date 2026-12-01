@@ -242,10 +242,13 @@ class FailedSaveTests {
                             heroClassID = "h-chef",
                             removedChildren = listOf(removed),
                         ),
+                    // The store reads events by date, then id: the second a second later, so the order expected is
+                    // the one the store keeps, never the one two random ids happen to give.
                     events =
                         listOf(
                             entry(note = "Πρώτα"),
-                            entry(ProgressEvent.Kind.First("f-smile"), photoID = "photo-b").copy(childID = removed.id),
+                            entry(ProgressEvent.Kind.First("f-smile"), photoID = "photo-b")
+                                .let { it.copy(childID = removed.id, date = it.date.plusSeconds(1)) },
                         ),
                     outfit =
                         Outfit(
