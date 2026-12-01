@@ -230,12 +230,18 @@ class ComposeModulePlugin : Plugin<Project> {
     override fun apply(target: Project) {
         target.run {
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-            extensions.configure(CommonExtension::class.java) { buildFeatures.compose = true }
-            val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
-            val bom = dependencies.platform(catalog.findLibrary("compose-bom").get())
-            listOf("implementation", "debugImplementation", "androidTestImplementation").forEach {
-                dependencies.add(it, bom)
+            // After the module's Android plugin, whichever order the build file names them in.
+            listOf("com.android.library", "com.android.application").forEach { android ->
+                pluginManager.withPlugin(android) {
+                    extensions.configure(CommonExtension::class.java) { buildFeatures.compose = true }
+                }
             }
+            val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+            // On `api` where the module has one, so a module that exposes Compose's types gives their versions to its
+            // users too; every other classpath (debug, test, androidTest) extends it.
+            val bom = dependencies.platform(catalog.findLibrary("compose-bom").get())
+            pluginManager.withPlugin("com.android.library") { dependencies.add("api", bom) }
+            pluginManager.withPlugin("com.android.application") { dependencies.add("implementation", bom) }
         }
     }
 }

@@ -54,13 +54,13 @@ enum class DSColorRole {
 
 /** This role's value in [appearance], as 0xRRGGBB: ADR-0092 §3's table, and no other number. */
 @Suppress("CyclomaticComplexMethod") // One branch per group of roles: the table, in one place.
-fun DSColorRole.rgb(appearance: DSAppearance): Int =
+internal fun DSColorRole.rgb(appearance: DSAppearance): Int =
     when (this) {
-        DSColorRole.BACKGROUND, DSColorRole.SURFACE_DIM -> {
+        DSColorRole.BACKGROUND, DSColorRole.SURFACE, DSColorRole.SURFACE_DIM, DSColorRole.SURFACE_TINT -> {
             DSGround.background.resolve(appearance)
         }
 
-        DSColorRole.SURFACE, DSColorRole.SURFACE_VARIANT, DSColorRole.SURFACE_BRIGHT, DSColorRole.SURFACE_TINT,
+        DSColorRole.SURFACE_VARIANT, DSColorRole.SURFACE_BRIGHT,
         DSColorRole.SURFACE_CONTAINER_LOWEST, DSColorRole.SURFACE_CONTAINER_LOW, DSColorRole.SURFACE_CONTAINER,
         DSColorRole.SURFACE_CONTAINER_HIGH, DSColorRole.SURFACE_CONTAINER_HIGHEST,
         -> {
@@ -123,7 +123,7 @@ private const val SCRIM = 0x000000
  * Which role is drawn on which (ADR-0092 §6): every role is in a pair or in [drawnAgainstNothing], and the tests hold
  * each pair to its rule in all four appearances.
  */
-object DSColorRolePairs {
+internal object DSColorRolePairs {
     private val grounds =
         listOf(
             DSColorRole.BACKGROUND,
@@ -180,7 +180,7 @@ object DSColorRolePairs {
     /** (outline, ground), at 3:1, as WCAG's non-text contrast. */
     val graphics: List<Pair<DSColorRole, DSColorRole>> = grounds.map { DSColorRole.OUTLINE to it }
 
-    /** Drawn over other colours or not at all: the scrim, the tint for elevation, and the divider until one is drawn. */
+    /** Drawn over other colours or not at all: the scrim, the elevation tint, and the divider until one is drawn. */
     val drawnAgainstNothing: Set<DSColorRole> =
         setOf(DSColorRole.SCRIM, DSColorRole.SURFACE_TINT, DSColorRole.OUTLINE_VARIANT)
 }

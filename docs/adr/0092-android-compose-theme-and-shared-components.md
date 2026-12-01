@@ -4,10 +4,12 @@
 "DesignSystem: shared components alone (cards, rows, buttons, sheets' chrome), on the 1.5b theme"). The plan is
 `2.4a-plan.md`, in the owner's side-session notes, outside this repository. The owner split the row in two
 (2026-12-01): **2.4a-i** brings the libraries, the manifest, the privacy changes, the theme and the showcase (§1–§3,
-§6's JVM tests, §7, §8); **2.4a-ii** brings the components (§4, §5) and the instrumented suite (§6).
+§6's JVM tests of the theme, §7, §8); **2.4a-ii** brings the components (§4, §5), the 1.5 font-scale threshold and its
+test, the test-only libraries and the instrumented suite (§6).
 
 It answers ADR-0086's "Deferred → Android PR 2.4a" and changes:
 - **ADR-0086:**
+  - §6: Compose arrives with the theme and the showcase (2.4a-i), ahead of the components (2.4a-ii).
   - §5: corners are circular, not smoothed; the contrast level is read as §5 says, through one composable.
   - Deferred, 2.4a: decided here (§1–§6). `Components.swift`'s sizes don't join the token file (§4).
   - Every Material colour role is a token or a tint washed over a ground at `washOpacity`; no new number (§3).
@@ -95,13 +97,17 @@ It answers ADR-0086's "Deferred → Android PR 2.4a" and changes:
     version, as `junit-bom` is for JUnit.
   - `org.jetbrains.kotlin:compose-compiler-gradle-plugin` **2.4.21**, the catalog's `kotlin` version, on build-logic's
     classpath.
-  - `androidx.activity:activity-compose` **1.13.0**, for the debug showcase only (§7); 2.5a's Activity makes it
-    `implementation`.
-  - In tests only: `androidx.compose.ui:ui-test-junit4` and `ui-test-manifest` from the BOM, with AndroidX Test's runner
-    and `ext.junit` already in the catalog.
+  - `androidx.activity:activity-compose` **1.13.0**, named for the debug showcase (§7). Material 3 already brings
+    `activity` and `activity-compose` 1.8.2 into the release build, so the debug build runs 1.13.0 and the release
+    build 1.8.2 until 2.5a's Activity makes it `implementation`, which moves the release build to 1.13.0 (a line in
+    `data-safety.md` then).
+  - In tests only, from 2.4a-ii: `androidx.compose.ui:ui-test-junit4` and `ui-test-manifest` from the BOM, with
+    AndroidX Test's runner and `ext.junit` already in the catalog.
   - **Not added:** `material-icons-core` or `-extended` (§5); `ui-tooling` and `ui-tooling-preview` (§6).
 - **`dadsaga.compose`**, a convention plugin, applies `org.jetbrains.kotlin.plugin.compose`, turns on
-  `buildFeatures.compose` and adds the BOM to `implementation`, `debugImplementation` and `androidTestImplementation`.
+  `buildFeatures.compose` and adds the BOM to a library's `api` (an application's `implementation`), which every
+  other classpath extends. `:designsystem` exposes `compose-ui` and `material3` as `api`, since its theme returns their
+  types; `DSColor` read outside `DadSagaTheme` fails at once rather than drawing light colours.
   A module names the artifacts it uses. 2.4a applies it to `:designsystem` and `:app`; `:heroart` (2.4b),
   `:presentation` (2.5a) and `:widget` (3.3b) apply it with their first composable.
 - **compileSdk 37.1** for every Android module, as Compose 1.13 requires: `COMPILE_SDK` in build-logic, apart from
@@ -117,7 +123,7 @@ then holds, as read.
 | `provider androidx.startup.InitializationProvider exported=false` | `startup-runtime`, through emoji2, lifecycle-process and profileinstaller | **Kept.** Not exported; it runs the initializers kept below, in the app's own process |
 | `initializer androidx.emoji2.text.EmojiCompatInitializer` | emoji2 | **Removed** (`tools:node="remove"` on its `<meta-data>`). It would ask another app, usually Google Play services, for an emoji font. Emoji draw with the phone's own font. The library stays: Compose's text calls it, and it does nothing unconfigured |
 | `initializer androidx.lifecycle.ProcessLifecycleInitializer` | lifecycle-process | **Kept.** It watches the app's own activities |
-| `initializer androidx.profileinstaller.ProfileInstallerInitializer` | profileinstaller | **Kept.** It copies the app's own compiled-code profile from the APK to Android's runtime, on the phone |
+| `initializer androidx.profileinstaller.ProfileInstallerInitializer` | profileinstaller | **Kept.** It copies the app's own compiled-code profile from the APK to Android's runtime, on the phone, and keeps two small marker files in the app's `filesDir` (`profileinstaller_profileWrittenFor_lastUpdateTime.dat`, `profileInstalled`) that record only when the app was installed and whether the profile was written |
 | `receiver androidx.profileinstaller.ProfileInstallReceiver exported=true` | profileinstaller | **Removed.** An exported component, there only for benchmarks and `adb` |
 | `defines-permission` and `permission app.dadsaga.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | core | **Removed.** `core` uses it only below API 33, and minSdk is 33; it would also show on the Play listing's permissions |
 | `uses-library androidx.window.extensions required=false`, `uses-library androidx.window.sidecar required=false` | window | **Kept.** The phone's own window libraries, optional; the fold postures (after 1.0) read them |
@@ -205,10 +211,9 @@ In `:designsystem`, under iOS's names:
   - `DSColorRoleContrastTests`: each text role on each ground role it is drawn on, at 4.5:1, and `outline` on the
     grounds at 3:1, in all four appearances. Every role is in a pair or listed as drawn against nothing (`scrim`,
     `surfaceTint`, `outlineVariant` until the divider).
-  - `DSColorSchemeTests`: the `ColorScheme` built for each appearance holds each role's value. If Material's classes
-    don't load on the host JVM, this one moves to the instrumented suite.
-  - `DSTypographyTests` (ADR-0086 §5's table, the weights) and `DSTextSizeTests` (the 1.5 threshold, and the contrast
-    level above 0).
+  - `DSThemeTests` (2.4a-i): the `ColorScheme` built for each appearance holds each role's value; ADR-0086 §5's type
+    table and the weights; the contrast level above 0. Material's classes load on the host JVM.
+  - The 1.5 font-scale threshold's test comes with the components (2.4a-ii).
   - The WCAG suites from 1.5b, unchanged. The wash's blend moves into main as the one implementation, and the tests'
     helper calls it.
 - **Instrumented, in `:designsystem/src/androidTest`,** run by hand on `spike36` before a pull request that changes
@@ -222,7 +227,8 @@ In `:designsystem`, under iOS's names:
 
 ### 7. A showcase in the debug build only
 - **`ShowcaseActivity`** in `:app/src/debug`, with its manifest entry in `:app/src/debug/AndroidManifest.xml`
-  (exported, with a launcher filter until 2.5a's Activity exists). It draws every component in light, dark, Greek and
+  (exported, with a launcher filter until 2.5a's Activity exists), on a debug-only window theme: the platform's
+  `Theme.DeviceDefault.DayNight` with no action bar, no AppCompat. It draws every component in light, dark, Greek and
   English sample text, a Material sheet with the theme's chrome, and the grounds with their text, under `DadSagaTheme`.
 - **The release build never has it.** `checkMergedManifest` reads the release variant's merged manifest, which no debug
   source set reaches. The sample texts are literals in the debug source set, as iOS's `#Preview` texts are, and never
@@ -236,11 +242,12 @@ In `:designsystem`, under iOS's names:
   as `:app:dependencies --configuration releaseRuntimeClasspath` lists them, and its log row. The answers don't change:
   nothing is collected or shared.
 - Both privacy pages, in their Android section: the screens are drawn with Google's Jetpack Compose and Material 3,
-  with the small AndroidX libraries they bring; none stores or sends anything; the emoji-font request to another app is
-  turned off; the code profile is written on the phone and says nothing about the dad.
+  with the small AndroidX libraries they bring; none sends anything; the profile installer keeps two small files that
+  record only when the app was installed, and nothing about the dad; the emoji-font request to another app is turned
+  off.
 
 ## Rejected
-- **BOM 2026.09.00 (Compose 1.12.1, Material 3 1.4.0)**, older than two weeks by far: it also needs compileSdk 37, and
+- **BOM 2026.09.00 (Compose 1.12.1, Material 3 1.4.0)**, it also needs compileSdk 37, and
   Compose's lifecycle lint checks need 1.13 on AGP 9.5. The newer BOM costs a short wait, not a workaround.
 - **Explicit versions per Compose artifact:** about ten that must move together, which the BOM pins as one.
 - **`material-icons-core` or `-extended`:** unmaintained, the older look, and slower builds, by Google's own page.
@@ -280,13 +287,16 @@ Built in 2.4a-i (2026-12-01):
   nothing else.
 - `lightColorScheme`, `darkColorScheme` and `Typography()` load on the host JVM: `DSThemeTests` runs there, and
   `DSColorRoleContrastTests` passes in all four appearances.
+- `ui-check-android` drew the showcase on `spike36`: light, dark, a font scale of 2, the sheet open, and the raised
+  contrast.
+- This pull request's `android-tests` run is the first on CI against `android-37.1`, with no install step: the runner
+  image carries it, and AGP downloads a missing platform with the licences the image has accepted.
 
-To check in 2.4a-ii: the instrumented suite on `spike36`; `getContrast()` there with the system's contrast raised; CI's
-image still carrying `android-37.1`.
+To check in 2.4a-ii: the instrumented suite on `spike36`.
 
 ## Consequences
 - **Android has its look:** iOS's grounds, text and tints in every Material role, measured by the same rules, and the
-  four components iOS shares, in iOS's names.
+  five components iOS shares, in iOS's names.
 - **The app carries Compose and Material 3** and their AndroidX libraries; `data-safety.md` and both pages say so. The
   release manifest gains one provider, two initializers and two optional system libraries, each on the allow-list;
   everything else Compose brings is removed by name.

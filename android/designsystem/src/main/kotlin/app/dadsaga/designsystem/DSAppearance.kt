@@ -18,7 +18,7 @@ data class DSAppearance(
 fun ColorPair.resolve(appearance: DSAppearance): Int = if (appearance.isDark) dark else light
 
 /** Secondary text: its Increase Contrast value while the system's contrast is raised (ADR-0086 §5). */
-fun secondaryText(appearance: DSAppearance): Int =
+internal fun secondaryText(appearance: DSAppearance): Int =
     (if (appearance.isIncreasedContrast) DSText.secondaryIncreased else DSText.secondary).resolve(appearance)
 
 /**
@@ -26,7 +26,7 @@ fun secondaryText(appearance: DSAppearance): Int =
  * `roundToInt` rounds half up, the same for channels, never below 0; never `kotlin.math.round`, which rounds half to
  * even (ADR-0086 §4).
  */
-fun blend(
+internal fun blend(
     top: Int,
     over: Int,
     opacity: Double,
@@ -36,7 +36,7 @@ fun blend(
 }
 
 /** [tint] washed over the surface ground at `DSTint.washOpacity`: the containers' colour (ADR-0092 §3). */
-fun wash(
+internal fun wash(
     tint: ColorPair,
     appearance: DSAppearance,
 ): Int = blend(tint.resolve(appearance), DSGround.surface.resolve(appearance), DSTint.washOpacity)

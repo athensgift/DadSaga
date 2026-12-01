@@ -35,6 +35,10 @@ paths:
   `platforms;android-37.1`, which Compose 1.13 requires (ADR-0092 §1); a new SDK package goes into that SDK with its
   own `sdkmanager`.
 
+- **Compose** (ADR-0092 §1, kept by review, not the build): a module that draws applies `dadsaga.compose`, which
+  brings the Compose BOM; it names Compose's artifacts without versions. No `material-icons`, `ui-tooling` or
+  Robolectric: icons are Material Symbols drawables, and components are drawn in the debug build's showcase.
+
 ## Rules the build checks
 - **The dependency rule by module** (ADR-0007, ADR-0084 §2) is `ModuleRules.kt` in `android/build-logic`. `:domain` and
   `:application` are pure Kotlin/JVM: no Android plugin, and no library off that file's two lists. A new module or a new
@@ -42,7 +46,8 @@ paths:
 - **The merged manifest** (ADR-0083 §7, ADR-0084 §6): `:app:checkMergedManifest` reads the release build's. A new
   permission, component, `androidx.startup` initializer or `<uses-library>` fails it until it has a line in
   `android/app/manifest-allowlist.txt` (ADR-0092 §2), and that line comes with `docs/play/data-safety.md` and both
-  privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing allows `INTERNET` or a Google service.
+  privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing
+  allows `INTERNET` or a Google service.
 - **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
   `<device-transfer>` section; the same task checks it.
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
@@ -62,9 +67,6 @@ paths:
   the rest in its build directory from `contract/design-tokens.json`, which a Swift test records; nothing is
   hand-written or committed. A new group or fixed field fails the build until the generator knows it. Its tests run
   iOS's contrast rules again, light and dark.
-- **Compose** (ADR-0092 §1): a module that draws applies `dadsaga.compose`, which brings the Compose BOM; it names
-  Compose's artifacts without versions. No `material-icons`, `ui-tooling` or Robolectric: icons are Material Symbols
-  drawables, and components are drawn in the debug build's showcase.
 - **Versions** are exact, in `android/gradle/libs.versions.toml`; the wrapper carries Gradle's SHA-256. To move Gradle,
   run `./gradlew wrapper --gradle-version <v> --gradle-distribution-sha256-sum <sha>` with the checksum gradle.org
   lists.
@@ -82,5 +84,5 @@ paths:
 - There is no screen yet. The debug build's showcase draws the design system (ADR-0092 §7):
   `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. Dark: `adb shell cmd uimode night yes`
   (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back). Raised contrast: Settings →
-  Accessibility → Color and motion → Contrast. The commands to launch the app and set its language come with its first
-  screen (2.5a).
+  Accessibility → Color and motion → Contrast. The commands to launch the app and set its language come with its
+  first screen (2.5a).

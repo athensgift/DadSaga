@@ -28,6 +28,39 @@ class DSThemeTests {
     }
 
     @Test
+    fun `given ADR-0092's table, when each role resolves, then it is the token the table names`() {
+        for (appearance in DSAppearance.all) {
+            fun pair(p: ColorPair) = p.resolve(appearance)
+            val secondary =
+                pair(if (appearance.isIncreasedContrast) DSText.secondaryIncreased else DSText.secondary)
+            val accentWash = WCAG.blend(pair(DSTint.accent), pair(DSGround.surface), DSTint.washOpacity)
+            val expected =
+                mapOf(
+                    "BACKGROUND SURFACE SURFACE_DIM SURFACE_TINT" to pair(DSGround.background),
+                    "SURFACE_VARIANT SURFACE_BRIGHT SURFACE_CONTAINER_LOWEST SURFACE_CONTAINER_LOW SURFACE_CONTAINER " +
+                        "SURFACE_CONTAINER_HIGH SURFACE_CONTAINER_HIGHEST INVERSE_ON_SURFACE" to pair(DSGround.surface),
+                    "ON_BACKGROUND ON_SURFACE INVERSE_SURFACE" to pair(DSText.primary),
+                    "ON_SURFACE_VARIANT OUTLINE OUTLINE_VARIANT" to secondary,
+                    "PRIMARY SECONDARY TERTIARY ON_PRIMARY_CONTAINER ON_SECONDARY_CONTAINER ON_TERTIARY_CONTAINER " +
+                        "ON_PRIMARY_FIXED ON_PRIMARY_FIXED_VARIANT ON_SECONDARY_FIXED ON_SECONDARY_FIXED_VARIANT " +
+                        "ON_TERTIARY_FIXED ON_TERTIARY_FIXED_VARIANT" to pair(DSTint.accent),
+                    "ON_PRIMARY ON_SECONDARY ON_TERTIARY ON_ERROR" to pair(DSTint.onTint),
+                    "PRIMARY_CONTAINER SECONDARY_CONTAINER TERTIARY_CONTAINER PRIMARY_FIXED PRIMARY_FIXED_DIM " +
+                        "SECONDARY_FIXED SECONDARY_FIXED_DIM TERTIARY_FIXED TERTIARY_FIXED_DIM" to accentWash,
+                    "ERROR ON_ERROR_CONTAINER" to pair(DSTint.boss),
+                    "ERROR_CONTAINER" to WCAG.blend(pair(DSTint.boss), pair(DSGround.surface), DSTint.washOpacity),
+                    "INVERSE_PRIMARY" to DSTint.accent.resolve(appearance.copy(isDark = !appearance.isDark)),
+                    "SCRIM" to 0x000000,
+                ).flatMap { (roles, rgb) -> roles.split(" ").map { DSColorRole.valueOf(it) to rgb } }
+            assertEquals(DSColorRole.entries.toSet(), expected.map { it.first }.toSet(), "every role once")
+            assertEquals(expected.size, DSColorRole.entries.size, "no role twice")
+            for ((role, rgb) in expected) {
+                assertEquals(hex(rgb), hex(role.rgb(appearance)), "$role in $appearance")
+            }
+        }
+    }
+
+    @Test
     fun `given iOS's text styles, when mapped, then each takes ADR-0086's Material role`() {
         val expected =
             mapOf(
@@ -71,6 +104,7 @@ class DSThemeTests {
         assertTrue(isIncreased(1f))
     }
 
+    @Suppress("CyclomaticComplexMethod") // One branch per role: the scheme's 48 getters, named once.
     private fun ColorScheme.color(role: DSColorRole): Color =
         when (role) {
             DSColorRole.PRIMARY -> primary

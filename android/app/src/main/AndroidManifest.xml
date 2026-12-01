@@ -33,11 +33,13 @@
         <!--
             androidx.startup's provider stays, with lifecycle-process's and the profile installer's initializers. emoji2's
             would ask another app, usually Google Play services, for an emoji font: emoji draw with the phone's own
-            (ADR-0092 §2).
+            (ADR-0092 §2). The libraries reach the app at run time only, so lint can't see their classes from here;
+            the library's own entry sets exported="false", which the merged manifest keeps.
         -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
+            tools:ignore="MissingClass,ExportedContentProvider"
             tools:node="merge">
             <meta-data
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"
@@ -47,6 +49,7 @@
         <!-- The profile installer's exported receiver, for benchmarks and adb only (ADR-0092 §2). -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
             tools:node="remove" />
     </application>
 

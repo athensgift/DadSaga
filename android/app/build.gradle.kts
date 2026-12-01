@@ -27,5 +27,4 @@ dependencies {
     // The debug build's showcase (ADR-0092 §7); the release build never has it.
     debugImplementation(libs.androidx.activity.compose)
     debugImplementation(libs.compose.foundation)
-    debugImplementation(libs.compose.material3)
 }

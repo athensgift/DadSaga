@@ -14,13 +14,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /** An opaque 0xRRGGBB as a Compose colour. */
-fun composeColor(rgb: Int): Color = Color(OPAQUE or rgb)
+internal fun composeColor(rgb: Int): Color = Color(OPAQUE or rgb)
 
 private const val OPAQUE = 0xFF shl 24
 
 /** Material's colour scheme for [this] appearance, every role from [DSColorRole.rgb] (ADR-0092 §3). */
 @Suppress("LongMethod") // The 48 roles, named once.
-fun DSAppearance.colorScheme(): ColorScheme {
+internal fun DSAppearance.colorScheme(): ColorScheme {
     fun c(role: DSColorRole) = composeColor(role.rgb(this))
     val base = if (isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
@@ -91,7 +91,7 @@ class DSColors(
     val onPhoto: Color,
 ) {
     companion object {
-        fun of(appearance: DSAppearance): DSColors =
+        internal fun of(appearance: DSAppearance): DSColors =
             DSColors(
                 background = composeColor(DSGround.background.resolve(appearance)),
                 surface = composeColor(DSGround.surface.resolve(appearance)),
@@ -109,7 +109,8 @@ class DSColors(
     }
 }
 
-private val LocalDSColors = staticCompositionLocalOf { DSColors.of(DSAppearance(isDark = false, false)) }
+// No default: a component drawn outside DadSagaTheme fails at once rather than in light colours.
+private val LocalDSColors = staticCompositionLocalOf<DSColors> { error("DSColor is read outside DadSagaTheme.") }
 
 /** The theme's DadSaga colours, as iOS's `DSColor`. */
 val DSColor: DSColors

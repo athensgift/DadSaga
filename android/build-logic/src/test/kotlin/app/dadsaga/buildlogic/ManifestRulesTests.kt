@@ -182,6 +182,7 @@ class ManifestRulesTests {
         </provider>
         <uses-library android:name="androidx.window.extensions" android:required="false"/>
         <uses-library android:name="androidx.window.sidecar"/>
+        <uses-native-library android:name="libOpenCL.so" android:required="false"/>
         """
 
     @Test
@@ -194,6 +195,7 @@ class ManifestRulesTests {
                 "provider androidx.startup.InitializationProvider exported=false",
                 "uses-library androidx.window.extensions required=false",
                 "uses-library androidx.window.sidecar required=true",
+                "uses-native-library libOpenCL.so required=false",
             ),
             violations.map { it.substringAfter('"').substringBefore('"') },
         )
@@ -207,6 +209,7 @@ class ManifestRulesTests {
             initializer androidx.lifecycle.ProcessLifecycleInitializer
             uses-library androidx.window.extensions required=false
             uses-library androidx.window.sidecar required=true
+            uses-native-library libOpenCL.so required=false
             """.trimIndent()
 
         assertEquals(emptyList<String>(), ManifestRules.violations(manifest(application = startup), allowList))

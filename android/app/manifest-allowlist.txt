@@ -7,7 +7,7 @@
 #   activity|activity-alias|service|receiver|provider <class> exported=<true|false>
 #   queries <package or intent action>   another app this one may see
 #   initializer <class>                  code a library runs at start-up, through androidx.startup's provider
-#   uses-library <name> required=<true|false>   a library of the phone's system loaded into the app
+#   uses-library|uses-native-library <name> required=<true|false>   a library of the phone's system loaded into the app
 #
 # A pull request that adds a line also changes docs/play/data-safety.md and both privacy pages (web/privacy,
 # web/el/privacy). No line can allow android.permission.INTERNET or a name under com.google.android.gms,

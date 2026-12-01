@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
 /** `UiModeManager.getContrast()` is in [-1, 1], 0 the default: above it, the contrast is raised (ADR-0086 §5). */
-fun isIncreased(contrast: Float): Boolean = contrast > 0f
+internal fun isIncreased(contrast: Float): Boolean = contrast > 0f
 
 /**
  * Whether the system's contrast is raised, followed while composed. API 34 has the setting; API 33 has none, so the

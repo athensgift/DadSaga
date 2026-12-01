@@ -8,7 +8,8 @@
     <application>
         <activity
             android:name="app.dadsaga.showcase.ShowcaseActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.DadSaga.Showcase">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
