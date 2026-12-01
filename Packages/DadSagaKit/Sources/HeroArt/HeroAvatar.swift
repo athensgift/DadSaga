@@ -49,13 +49,13 @@ public struct HeroAvatar: View {
         TimelineView(.animation(paused: reduceMotion || isStill)) { context in
             HeroFigure(
                 style: style,
+                skin: skin,
+                features: features,
+                equipment: equipment,
                 pose: reduceMotion || isStill ? .rest : HeroPose(time: context.date.timeIntervalSinceReferenceDate),
                 isCheering: isCheering
             )
         }
-        .environment(\.avatarSkin, skin)
-        .environment(\.heroFeatures, features)
-        .environment(\.heroEquipment, equipment)
         .scaleEffect(size / HeroFigure.designSize.height)
         .frame(width: size * HeroFigure.designSize.width / HeroFigure.designSize.height, height: size)
         .scaleEffect(hasAppeared || isStill ? 1 : 0.6)
@@ -75,7 +75,7 @@ public struct HeroAvatar: View {
 
     /// Space between the bottom of the avatar's frame and the ground it stands on, for an avatar of height `size`.
     public static func groundInset(forSize size: CGFloat) -> CGFloat {
-        size * 11 / HeroFigure.designSize.height
+        size * HeroFigureArt.groundInset / HeroFigure.designSize.height
     }
 
     private func cheer() {
@@ -92,76 +92,80 @@ public struct HeroAvatar: View {
 
 extension HeroAvatar.Style {
     /// The colour the rest of the UI uses for this hero (selection, highlights).
-    public var tint: Color {
+    public var tint: Color { tintInk.color }
+
+    /// `tint`'s ink, recorded in `contract/hero-art/palette.json`.
+    var tintInk: HeroInk {
         switch self {
-        case .hero: DSColor.heroTeal
-        case .cool: DSColor.heroPurple
-        case .strong: DSColor.heroOrange
-        case .smart: DSColor.heroGreen
-        case .chef: DSColor.heroGold
-        case .fixer: DSColor.heroBlue
+        case .hero: .teal
+        case .cool: .purple
+        case .strong: .orange
+        case .smart: .green
+        case .chef: .gold
+        case .fixer: .blue
         }
     }
 
     /// Main garment: top and bottom of its gradient.
-    var fabric: LinearGradient {
+    var fabric: ArtPaint {
         switch self {
-        case .hero: heroGradient(DSColor.heroTeal, DSColor.heroTealShade)
-        case .cool: heroGradient(DSColor.heroPurple, DSColor.heroPurpleShade)
-        case .strong, .fixer: heroGradient(DSColor.heroOrange, DSColor.heroCapeShade)
-        case .smart: heroGradient(DSColor.heroGreen, DSColor.heroGreenShade)
-        case .chef: heroGradient(DSColor.heroChef, DSColor.heroChefShade)
+        case .hero: .gradient(.ink(.teal), .ink(.tealShade))
+        case .cool: .gradient(.ink(.purple), .ink(.purpleShade))
+        case .strong, .fixer: .gradient(.ink(.orange), .ink(.capeShade))
+        case .smart: .gradient(.ink(.green), .ink(.greenShade))
+        case .chef: .gradient(.ink(.chef), .ink(.chefShade))
         }
     }
 
-    func sleeve(_ skin: AvatarSkin) -> LinearGradient {
+    func sleeve(_ skin: AvatarSkin) -> ArtPaint {
         switch self {
-        case .strong: skin.gradient
-        case .smart: heroGradient(DSColor.heroChef, DSColor.heroChefShade)
+        case .strong: .gradient(.skin(skin, .base), .skin(skin, .shade))
+        case .smart: .gradient(.ink(.chef), .ink(.chefShade))
         default: fabric
         }
     }
 
     /// Glove, wristband, watch or cuff at the wrist.
-    var cuff: Color {
+    var cuff: ArtColor {
         switch self {
-        case .hero: DSColor.heroGold
-        case .cool: DSColor.heroPurpleShade
-        case .strong: DSColor.heroInk
-        case .smart: DSColor.heroSteel
-        case .chef: DSColor.heroChefShade
-        case .fixer: DSColor.heroLeather
+        case .hero: .ink(.gold)
+        case .cool: .ink(.purpleShade)
+        case .strong: .ink(.ink)
+        case .smart: .ink(.steel)
+        case .chef: .ink(.chefShade)
+        case .fixer: .ink(.leather)
         }
     }
 
-    var trousers: Color {
+    var trousers: ArtColor {
         switch self {
-        case .hero: DSColor.heroTealShade
-        case .fixer: DSColor.heroNavyShade
-        default: DSColor.heroCloth
+        case .hero: .ink(.tealShade)
+        case .fixer: .ink(.navyShade)
+        default: .ink(.cloth)
         }
     }
 
-    var shoes: Color {
+    var shoes: ArtColor {
         switch self {
-        case .hero: DSColor.heroGold
-        case .cool: DSColor.heroHighlight
-        default: DSColor.heroLeather
+        case .hero: .ink(.gold)
+        case .cool: .ink(.highlight)
+        default: .ink(.leather)
         }
     }
 
     /// Strong Dad is broader than the others.
-    var armWidth: CGFloat { self == .strong ? 14 : 11 }
-    var shoulderOffset: CGFloat { self == .strong ? 28 : 25 }
+    var armWidth: Double { self == .strong ? 14 : 11 }
+    var shoulderOffset: Double { self == .strong ? 28 : 25 }
 }
 
-/// Time-driven idle animation values.
-struct HeroPose {
-    var bob: CGFloat = 0
-    var breath: CGFloat = 1
-    var eyeScale: CGFloat = 1
+/// Time-driven idle animation values. The poses are the description's inputs; the clock that makes them is the
+/// animation's, and isn't recorded (ADR-0093 §4).
+struct HeroPose: Equatable, Sendable {
+    var bob: Double = 0
+    var breath: Double = 1
+    var eyeScale: Double = 1
     /// Horizontal pupil offset: the hero glances left and right.
-    var look: CGFloat = 0
+    var look: Double = 0
     var sway: Double = 0
     var glow: Double = 0.5
     /// 0...1, repeating: Strong Dad's dumbbell lift.
@@ -182,65 +186,30 @@ struct HeroPose {
     }
 }
 
-/// The whole character on a fixed design canvas. `HeroAvatar` scales it to the requested size.
-/// Parts are positioned from the canvas centre and layered back to front.
+/// The whole character on a fixed design canvas, drawn from its description. `HeroAvatar` scales it to the requested
+/// size.
 struct HeroFigure: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    static let designSize = CGSize(width: 110, height: 160)
+    static let designSize = CGSize(width: HeroFigureArt.canvas.width, height: HeroFigureArt.canvas.height)
 
     let style: HeroAvatar.Style
+    let skin: AvatarSkin
+    let features: HeroFeatures
+    let equipment: HeroEquipment
     let pose: HeroPose
     let isCheering: Bool
-    @Environment(\.heroEquipment) private var equipment
-    @Environment(\.heroFeatures) private var features
-
-    /// Super Dad hovers above the ground instead of standing on it.
-    private var hover: CGFloat { style == .hero ? pose.bob - 6 : 0 }
-
-    private var rightArmAngle: Double {
-        switch style {
-        case .hero: isCheering ? -150 : -12
-        case .strong: -12 - 45 * pose.pump
-        default: -12
-        }
-    }
 
     var body: some View {
-        ZStack {
-            Ellipse()
-                .fill(DSColor.heroInk.opacity(0.15))
-                .frame(width: isCheering || style == .hero ? 42 : 58, height: 10)
-                .offset(y: 69)
-            if let item = equipment.item(in: .ground) {
-                HeroGroundItem(item: item, glow: pose.glow)
-            }
-            ZStack {
-                HeroBackGear(style: style, sway: pose.sway)
-                HeroLegs(style: style)
-                HeroTorso(style: style, breath: pose.breath)
-                if let item = equipment.item(in: .hip) {
-                    HeroHipItem(item: item, glow: pose.glow)
-                }
-                HeroMedals(count: equipment.medals)
-                HeroArm(style: style, isRight: false, angle: isCheering ? 150 : 8 + pose.sway, sway: pose.sway)
-                    .offset(x: -style.shoulderOffset, y: 14)
-                HeroArm(style: style, isRight: true, angle: rightArmAngle, sway: pose.sway)
-                    .offset(x: style.shoulderOffset, y: 14)
-                if let item = equipment.item(in: .shoulder) {
-                    HeroShoulderItem(item: item, glow: pose.glow)
-                }
-                HeroHead(pose: pose, isCheering: isCheering, glasses: style.wornGlasses(features.glasses))
-                HeroHeadgear(style: style, pose: pose)
-            }
-            .offset(y: 12 + pose.bob + hover + (isCheering ? -18 : 0))
-        }
+        ArtView(node: HeroFigureArt.figure(
+            style: style, skin: skin, features: features, equipment: equipment, pose: pose, isCheering: isCheering
+        ))
         .frame(width: Self.designSize.width, height: Self.designSize.height)
         // With Reduce Motion the cheer shows at once, without the bounce.
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.45), value: isCheering)
     }
 }
 
-/// Top-to-bottom shading used to give flat shapes some volume.
+/// Top-to-bottom shading used to give flat shapes some volume. The children's, until they are a description (2.4c).
 func heroGradient(_ top: Color, _ bottom: Color) -> LinearGradient {
     LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
 }

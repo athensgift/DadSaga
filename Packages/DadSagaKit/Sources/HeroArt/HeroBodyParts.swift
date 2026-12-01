@@ -1,230 +1,181 @@
-import DesignSystem
-import SwiftUI
+import Foundation
 
-// The parts every dad shares: legs, arms and head. Coordinates are in `HeroFigure`'s design canvas.
+// The parts every dad shares: legs, arms and head. Coordinates are in the figure's design canvas.
 
-struct HeroLegs: View {
-    let style: HeroAvatar.Style
-
-    var body: some View {
-        ForEach([-9.0, 9.0], id: \.self) { side in
-            RoundedRectangle(cornerRadius: 5)
-                .fill(style.trousers)
-                .frame(width: 13, height: 22)
-                .offset(x: side, y: 40)
-            RoundedRectangle(cornerRadius: 4)
-                .fill(style.shoes)
-                .frame(width: 17, height: 11)
-                .offset(x: side * 1.15, y: 51.5)
-            Capsule()
-                .fill(style.cuff)
-                .frame(width: 15, height: 4)
-                .offset(x: side * 1.05, y: 46.5)
-            Capsule()
-                .fill(DSColor.heroInk)
-                .frame(width: 18, height: 3)
-                .offset(x: side * 1.15, y: 56.5)
-        }
+extension HeroFigureArt {
+    /// Left leg first.
+    static func legs(style: HeroAvatar.Style) -> ArtNode {
+        let sides: [(name: String, side: Double)] = [("left", -9), ("right", 9)]
+        return .group("legs", sides.flatMap { name, side in
+            [
+                .shape("trouser.\(name)", .roundedRectangle(cornerRadius: 5), 13, 22, .solid(style.trousers),
+                       x: side, y: 40),
+                .shape("shoe.\(name)", .roundedRectangle(cornerRadius: 4), 17, 11, .solid(style.shoes),
+                       x: side * 1.15, y: 51.5),
+                .shape("cuff.\(name)", .capsule, 15, 4, .solid(style.cuff), x: side * 1.05, y: 46.5),
+                .shape("sole.\(name)", .capsule, 18, 3, .solid(.ink(.ink)), x: side * 1.15, y: 56.5)
+            ]
+        })
     }
-}
 
-struct HeroArm: View {
-    let style: HeroAvatar.Style
-    let isRight: Bool
-    let angle: Double
-    let sway: Double
-    @Environment(\.avatarSkin) private var skin
-    @Environment(\.heroEquipment) private var equipment
-
-    var body: some View {
-        VStack(spacing: -3) {
-            Capsule()
-                .fill(style.sleeve(skin))
-                .frame(width: style.armWidth, height: 22)
-            Capsule()
-                .fill(style.cuff)
-                .frame(width: style.armWidth + 1, height: 6)
-            Circle()
-                .fill(skin.base)
-                .frame(width: 10, height: 10)
-                .overlay {
-                    // Counter-rotated so whatever he holds stays upright while the arm moves.
-                    if isRight {
-                        HeroHeldItem(style: style, sway: sway)
-                            .rotationEffect(.degrees(-angle))
-                    } else if let item = equipment.item(in: .leftHand) {
-                        HeroLeftHandItem(item: item, glow: 0.5 + sway / 8)
-                            .rotationEffect(.degrees(-angle))
-                    }
-                }
+    /// An arm turned by `angle` about its shoulder. What the hand holds is counter-rotated, so it stays upright while
+    /// the arm moves.
+    static func arm( // swiftlint:disable:this function_parameter_count
+        style: HeroAvatar.Style, isRight: Bool, angle: Double, sway: Double, equipment: HeroEquipment, skin: AvatarSkin
+    ) -> ArtNode {
+        let held: ArtNode? = if isRight {
+            heldItem(style: style, sway: sway)
+        } else {
+            equipment.item(in: .leftHand).map { leftHandItem($0, glow: 0.5 + sway / 8) }
         }
-        .rotationEffect(.degrees(angle), anchor: .top)
+        let hand = ArtNode.group(
+            "hand",
+            [
+                .shape("palm", .circle, 10, 10, .solid(.skin(skin, .base))),
+                held.map { .group("held", [$0], rotation: .degrees(-angle)) }
+            ].compactMap { $0 },
+            // Was a `VStack(spacing: -3)` of the sleeve (22 high), the cuff (6) and the hand (10): 32 high, so the
+            // sleeve's centre is 5 above the stack's, the cuff's 6 below and the hand's 11 below.
+            y: 11
+        )
+        return .group(
+            isRight ? "arm.right" : "arm.left",
+            [
+                .shape("sleeve", .capsule, style.armWidth, 22, style.sleeve(skin), y: -5),
+                .shape("cuff", .capsule, style.armWidth + 1, 6, .solid(style.cuff), y: 6),
+                hand
+            ],
+            x: isRight ? style.shoulderOffset : -style.shoulderOffset, y: 14,
+            // Anchored at the top of the 32-high stack.
+            rotation: .degrees(angle, y: -16)
+        )
     }
-}
 
-struct HeroHead: View {
-    let pose: HeroPose
-    let isCheering: Bool
-    /// What the dad wears over his eyes once his archetype has had its say (`Style.wornGlasses`).
-    let glasses: HeroFeatures.Glasses
-    @Environment(\.avatarSkin) private var skin
-    @Environment(\.heroFeatures) private var features
-
-    private var hairColor: Color { features.hairColor.color }
-
-    var body: some View {
-        ZStack {
-            if features.hair == .long { longHairBehind }
-            ForEach([-20.0, 20.0], id: \.self) { side in
-                Circle().fill(skin.shade).frame(width: 8, height: 8).offset(x: side, y: -23)
-            }
-            Circle().fill(skin.base).frame(width: 40, height: 40)
-                .offset(y: -24)
-            hair
-            ForEach([-13.0, 13.0], id: \.self) { side in
-                Circle().fill(DSColor.heroBlush.opacity(0.55)).frame(width: 7, height: 7).offset(x: side, y: -22.5)
-            }
-            beard
-            ForEach([-8.0, 8.0], id: \.self) { side in
-                eye.offset(x: side, y: -28)
-                Capsule()
-                    .fill(hairColor)
-                    .frame(width: 9, height: 2.5)
-                    .rotationEffect(.degrees(side < 0 ? 8 : -8))
-                    .offset(x: side, y: isCheering ? -36.5 : -35)
-            }
-            Ellipse().fill(skin.shade).frame(width: 6, height: 5).offset(y: -23.5)
-            if glasses == .round { roundGlasses }
+    /// The head, with the dad's own features. `glasses` is what he wears once his archetype has had its say
+    /// (`Style.wornGlasses`).
+    static func head(
+        pose: HeroPose, isCheering: Bool, glasses: HeroFeatures.Glasses, features: HeroFeatures, skin: AvatarSkin
+    ) -> ArtNode {
+        let hair = features.hairColor
+        let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
+        var parts: [ArtNode] = []
+        if features.hair == .long { parts.append(longHairBehind(hair)) }
+        parts += sides.map { name, side in
+            .shape("ear.\(name)", .circle, 8, 8, .solid(.skin(skin, .shade)), x: side * 20, y: -23)
         }
+        parts.append(.shape("face", .circle, 40, 40, .solid(.skin(skin, .base)), y: -24))
+        parts.append(hairOnTop(features))
+        parts += sides.map { name, side in
+            .shape("blush.\(name)", .circle, 7, 7, .solid(.ink(.blush, 0.55)), x: side * 13, y: -22.5)
+        }
+        parts.append(beard(features, isCheering: isCheering))
+        parts += sides.flatMap { name, side in
+            [
+                eye(pose: pose).placed("eye.\(name)", x: side * 8, y: -28),
+                .shape("brow.\(name)", .capsule, 9, 2.5, .solid(.hair(hair)), x: side * 8, y: isCheering ? -36.5 : -35,
+                       rotation: .degrees(side < 0 ? 8 : -8))
+            ]
+        }
+        parts.append(.shape("nose", .ellipse, 6, 5, .solid(.skin(skin, .shade)), y: -23.5))
+        if glasses == .round { parts.append(roundGlasses()) }
+        return .group("head", parts)
     }
 
     // MARK: Hair
 
-    @ViewBuilder private var hair: some View {
+    private static func hairOnTop(_ features: HeroFeatures) -> ArtNode {
+        let hair = features.hairColor
         switch features.hair {
-        case .short, .long: shortHair
-        case .curly: curlyHair
-        case .shaved: shavedHair
-        }
-    }
-
-    private var shortHair: some View {
-        ZStack {
-            Ellipse()
-                .trim(from: 0.5, to: 1)
-                .fill(hairColor)
-                .frame(width: 42, height: 26)
-                .offset(y: -39)
-            ForEach([-19.0, 19.0], id: \.self) { side in
-                Capsule().fill(hairColor).frame(width: 5, height: 11).offset(x: side, y: -34)
-            }
-        }
-    }
-
-    private var curlyHair: some View {
-        ZStack {
-            ForEach(Self.curls, id: \.width) { curl in
-                Circle().fill(hairColor).frame(width: 14, height: 14).offset(curl)
-            }
-            ForEach([-19.5, 19.5], id: \.self) { side in
-                Circle().fill(hairColor).frame(width: 7, height: 7).offset(x: side, y: -32)
-            }
-        }
-    }
-
-    /// Where the curls sit along the top of the head.
-    private static let curls = [
-        CGSize(width: -15, height: -37), CGSize(width: -7.5, height: -41.5), CGSize(width: 0, height: -43),
-        CGSize(width: 7.5, height: -41.5), CGSize(width: 15, height: -37)
-    ]
-
-    /// No hair to speak of: a faint shadow of it and a highlight on the scalp. The shadow is the top of the head itself,
-    /// so it never stands out above the scalp.
-    private var shavedHair: some View {
-        ZStack {
-            Circle()
-                .fill(hairColor.opacity(0.22))
-                .frame(width: 40, height: 40)
-                .mask(alignment: .top) { Rectangle().frame(height: 10) }
-                .offset(y: -24)
-            Capsule()
-                .fill(DSColor.heroHighlight.opacity(0.45))
-                .frame(width: 10, height: 3)
-                .rotationEffect(.degrees(-18))
-                .offset(x: -7, y: -41)
+        case .short, .long:
+            return .group("hair", [
+                .shape("dome", .topHalfEllipse, 42, 26, .solid(.hair(hair)), y: -39),
+                .shape("sideburn.left", .capsule, 5, 11, .solid(.hair(hair)), x: -19, y: -34),
+                .shape("sideburn.right", .capsule, 5, 11, .solid(.hair(hair)), x: 19, y: -34)
+            ])
+        case .curly:
+            // Where the curls sit along the top of the head.
+            let curls: [(x: Double, y: Double)] = [(-15, -37), (-7.5, -41.5), (0, -43), (7.5, -41.5), (15, -37)]
+            return .group("hair", curls.enumerated().map { index, curl in
+                .shape("curl.\(index)", .circle, 14, 14, .solid(.hair(hair)), x: curl.x, y: curl.y)
+            } + [
+                .shape("curl.left", .circle, 7, 7, .solid(.hair(hair)), x: -19.5, y: -32),
+                .shape("curl.right", .circle, 7, 7, .solid(.hair(hair)), x: 19.5, y: -32)
+            ])
+        case .shaved:
+            // No hair to speak of: a faint shadow of it and a highlight on the scalp. The shadow is the top of the
+            // head itself, so it never stands out above the scalp.
+            return .group("hair", [
+                .shape("shadow", .circle, 40, 40, .solid(.hair(hair, 0.22)), y: -24,
+                       clip: .rect(x: 0, y: 0, width: 40, height: 10)),
+                .shape("shine", .capsule, 10, 3, .solid(.ink(.highlight, 0.45)), x: -7, y: -41,
+                       rotation: .degrees(-18))
+            ])
         }
     }
 
     /// Down to the jaw on both sides of the face, behind the head, so it shows under every hat.
-    private var longHairBehind: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(heroGradient(hairColor, hairColor.opacity(0.9)))
-            .frame(width: 48, height: 36)
-            .offset(y: -28)
+    private static func longHairBehind(_ hair: HeroFeatures.HairColor) -> ArtNode {
+        .shape("hair.back", .roundedRectangle(cornerRadius: 12), 48, 36, .gradient(.hair(hair), .hair(hair, 0.9)),
+               y: -28)
     }
 
     // MARK: Face
 
-    private var eye: some View {
-        ZStack {
-            Ellipse().fill(DSColor.heroHighlight).frame(width: 9, height: 10)
-            Circle().fill(DSColor.heroInk).frame(width: 5.5, height: 5.5).offset(x: pose.look)
-            Circle().fill(DSColor.heroHighlight).frame(width: 1.8, height: 1.8).offset(x: pose.look + 1.2, y: -1.2)
+    private static func eye(pose: HeroPose) -> ArtNode {
+        .group(
+            "eye",
+            [
+                .shape("white", .ellipse, 9, 10, .solid(.ink(.highlight))),
+                .shape("pupil", .circle, 5.5, 5.5, .solid(.ink(.ink)), x: pose.look),
+                .shape("glint", .circle, 1.8, 1.8, .solid(.ink(.highlight)), x: pose.look + 1.2, y: -1.2)
+            ],
+            scale: ArtScale(x: 1, y: pose.eyeScale)
+        )
+    }
+
+    private static func roundGlasses() -> ArtNode {
+        .group("glasses", [
+            .shape("rim.left", .circle, 13, 13, .stroke(.ink(.ink), ArtStroke(width: 1.8)), x: -8, y: -28),
+            .shape("rim.right", .circle, 13, 13, .stroke(.ink(.ink), ArtStroke(width: 1.8)), x: 8, y: -28),
+            .shape("bridge", .rectangle, 4, 1.8, .solid(.ink(.ink)), y: -28)
+        ])
+    }
+
+    private static func beard(_ features: HeroFeatures, isCheering: Bool) -> ArtNode {
+        let hair = features.hairColor
+        var parts: [ArtNode] = []
+        switch features.beard {
+        case .full:
+            parts.append(jaw(hair, height: 18))
+            parts.append(.shape("moustache", .capsule, 19, 6, .solid(.hair(hair)), y: -20))
+        case .short:
+            // Up to the top of the smile (y -17), so the whole smile sits on the beard.
+            parts.append(jaw(hair, height: 14))
+            parts.append(.shape("moustache", .capsule, 15, 4, .solid(.hair(hair)), y: -19.5))
+        case .none:
+            break
         }
-        .scaleEffect(x: 1, y: pose.eyeScale)
+        parts.append(mouth(isCheering: isCheering, hasBeard: features.beard != .none))
+        return .group("beard", parts)
     }
 
-    private var roundGlasses: some View {
-        ZStack {
-            ForEach([-8.0, 8.0], id: \.self) { side in
-                Circle().stroke(DSColor.heroInk, lineWidth: 1.8).frame(width: 13, height: 13).offset(x: side, y: -28)
-            }
-            Rectangle().fill(DSColor.heroInk).frame(width: 4, height: 1.8).offset(y: -28)
-        }
+    /// The bottom of the face, `height` high, in the hair's colour.
+    private static func jaw(_ hair: HeroFeatures.HairColor, height: Double) -> ArtNode {
+        .shape("jaw", .circle, 40, 40, .gradient(.hair(hair), .hair(hair, 0.85)), y: -24,
+               clip: .rect(x: 0, y: 40 - height, width: 40, height: height))
     }
 
-    private var beard: some View {
-        ZStack {
-            switch features.beard {
-            case .full:
-                jaw(height: 18)
-                Capsule().fill(hairColor).frame(width: 19, height: 6).offset(y: -20)
-            case .short:
-                // Up to the top of the smile (y -17), so the whole smile sits on the beard.
-                jaw(height: 14)
-                Capsule().fill(hairColor).frame(width: 15, height: 4).offset(y: -19.5)
-            case .none:
-                EmptyView()
-            }
-            mouth
-        }
-    }
-
-    private func jaw(height: CGFloat) -> some View {
-        Circle()
-            .fill(heroGradient(hairColor, hairColor.opacity(0.85)))
-            .frame(width: 40, height: 40)
-            .mask(alignment: .bottom) { Rectangle().frame(height: height) }
-            .offset(y: -24)
-    }
-
-    private var mouth: some View {
-        HeroMouth(openness: isCheering ? 1 : 0)
-            .fill(DSColor.heroHighlight)
-            .overlay {
-                HeroMouth(openness: isCheering ? 1 : 0)
-                    .fill(DSColor.heroInk)
-                    .scaleEffect(0.62, anchor: .top)
-                    .offset(y: 1.2)
-                    .opacity(isCheering ? 1 : 0)
-            }
-            .overlay {
-                // Without a beard behind it, a white smile needs an outline to read on skin.
-                if features.beard == .none {
-                    HeroMouth(openness: isCheering ? 1 : 0).stroke(DSColor.heroInk, lineWidth: 1)
-                }
-            }
-            .frame(width: 12, height: 9)
-            .offset(y: features.beard == .none ? -14 : -12.5)
+    /// The inner mouth is always there, transparent at rest, so the cheer's spring fades it in.
+    private static func mouth(isCheering: Bool, hasBeard: Bool) -> ArtNode {
+        let shape = ArtShape.mouth(openness: isCheering ? 1 : 0)
+        var parts: [ArtNode] = [
+            .shape("lips", shape, 12, 9, .solid(.ink(.highlight))),
+            // Scaled about the top of the 12 × 9 mouth.
+            .shape("inner", shape, 12, 9, .solid(.ink(.ink)), y: 1.2, scale: ArtScale(x: 0.62, y: 0.62,
+                   pivot: ArtVector(x: 0, y: -4.5)), opacity: isCheering ? 1 : 0)
+        ]
+        // Without a beard behind it, a white smile needs an outline to read on skin.
+        if !hasBeard { parts.append(.shape("outline", shape, 12, 9, .stroke(.ink(.ink), ArtStroke(width: 1)))) }
+        return .group("mouth", parts, y: hasBeard ? -12.5 : -14)
     }
 }

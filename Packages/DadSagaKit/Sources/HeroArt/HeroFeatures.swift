@@ -26,16 +26,21 @@ public struct HeroFeatures: Equatable, Sendable {
 
 extension HeroFeatures.HairColor {
     /// Hair, brows and beard. Fixed art colours, like the skin tones: black and brown are the two the avatars always
-    /// had; blond, red and grey read on all five skin tones.
-    var color: Color {
+    /// had; blond, red and grey read on all five skin tones. Recorded in `contract/hero-art/palette.json`.
+    var pair: ColorPair {
         switch self {
-        case .black: Color(light: 0x2B1E17, dark: 0x3A2A20)
-        case .brown: DSColor.heroBeard
-        case .blond: Color(light: 0xC08F45, dark: 0xD0A055)
-        case .red: Color(light: 0xA0482A, dark: 0xB5573A)
-        case .grey: Color(light: 0x8C8C92, dark: 0xA3A3A9)
+        case .black: ColorPair(light: 0x2B1E17, dark: 0x3A2A20)
+        case .brown: HeroInk.beard.pair
+        case .blond: ColorPair(light: 0xC08F45, dark: 0xD0A055)
+        case .red: ColorPair(light: 0xA0482A, dark: 0xB5573A)
+        case .grey: ColorPair(light: 0x8C8C92, dark: 0xA3A3A9)
         }
     }
+
+    private static let colors = Dictionary(uniqueKeysWithValues: allCases.map { ($0, Color($0.pair)) })
+
+    /// Made once per colour, so a frame's colour compares equal to the last.
+    var color: Color { Self.colors[self] ?? Color(pair) }
 }
 
 extension HeroAvatar.Style {
@@ -48,9 +53,4 @@ extension HeroAvatar.Style {
         default: choice
         }
     }
-}
-
-extension EnvironmentValues {
-    /// Set by `HeroAvatar` for the parts it draws.
-    @Entry var heroFeatures = HeroFeatures.standard
 }

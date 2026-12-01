@@ -17,7 +17,7 @@ swiftlint --strict
 xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme DadSaga \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```
-- Green tests: exit status 0 and eight "Test run with" lines, one per test target, all passed.
+- Green tests: exit status 0 and nine "Test run with" lines, one per test target, all passed.
 - Keep command output out of the context: `xcodebuild` always with `-quiet`, tests filtered to failures and the summary
   as above. Read the full log only when the filtered one doesn't explain a failure.
 - One suite: `swift test --build-system swiftbuild --filter DeepLinkTests` (from `Packages/DadSagaKit`).

@@ -1,0 +1,91 @@
+{
+  "hair" : {
+    "black" : {
+      "dark" : "#3A2A20",
+      "light" : "#2B1E17"
+    },
+    "blond" : {
+      "dark" : "#D0A055",
+      "light" : "#C08F45"
+    },
+    "brown" : {
+      "dark" : "#7A5238",
+      "light" : "#5B3A29"
+    },
+    "grey" : {
+      "dark" : "#A3A3A9",
+      "light" : "#8C8C92"
+    },
+    "red" : {
+      "dark" : "#B5573A",
+      "light" : "#A0482A"
+    }
+  },
+  "naturalHair" : {
+    "dark" : "black",
+    "light" : "brown",
+    "medium" : "brown",
+    "mediumDark" : "black",
+    "mediumLight" : "brown"
+  },
+  "skin" : {
+    "dark" : {
+      "base" : {
+        "dark" : "#6B4431",
+        "light" : "#6B4431"
+      },
+      "shade" : {
+        "dark" : "#543322",
+        "light" : "#543322"
+      }
+    },
+    "light" : {
+      "base" : {
+        "dark" : "#F7DCC4",
+        "light" : "#F7DCC4"
+      },
+      "shade" : {
+        "dark" : "#E8C0A0",
+        "light" : "#E8C0A0"
+      }
+    },
+    "medium" : {
+      "base" : {
+        "dark" : "#DBA77E",
+        "light" : "#DBA77E"
+      },
+      "shade" : {
+        "dark" : "#C48C62",
+        "light" : "#C48C62"
+      }
+    },
+    "mediumDark" : {
+      "base" : {
+        "dark" : "#A9714A",
+        "light" : "#A9714A"
+      },
+      "shade" : {
+        "dark" : "#8E5A37",
+        "light" : "#8E5A37"
+      }
+    },
+    "mediumLight" : {
+      "base" : {
+        "dark" : "#F2C9A0",
+        "light" : "#F2C9A0"
+      },
+      "shade" : {
+        "dark" : "#DFAE84",
+        "light" : "#DFAE84"
+      }
+    }
+  },
+  "styleTint" : {
+    "chef" : "gold",
+    "cool" : "purple",
+    "fixer" : "blue",
+    "hero" : "teal",
+    "smart" : "green",
+    "strong" : "orange"
+  }
+}

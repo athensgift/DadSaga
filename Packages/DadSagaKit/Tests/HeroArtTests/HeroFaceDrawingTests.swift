@@ -50,8 +50,10 @@ struct HeroFaceDrawingTests {
 
         @MainActor
         init(features: HeroFeatures) throws {
-            let view = HeroHead(pose: .rest, isCheering: false, glasses: .none)
-                .environment(\.heroFeatures, features)
+            let head = HeroFigureArt.head(
+                pose: .rest, isCheering: false, glasses: .none, features: features, skin: .mediumLight
+            )
+            let view = ArtView(node: head)
                 .offset(y: 24)
                 .frame(width: HeroFaceDrawingTests.canvas, height: HeroFaceDrawingTests.canvas)
             let renderer = ImageRenderer(content: view)

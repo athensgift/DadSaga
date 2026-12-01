@@ -1,152 +1,109 @@
-import DesignSystem
-import SwiftUI
+import Foundation
 
-/// The torso, dressed for each dad archetype.
-struct HeroTorso: View {
-    let style: HeroAvatar.Style
-    let breath: CGFloat
-    @Environment(\.avatarSkin) private var skin
+// The torso, dressed for each dad archetype.
 
-    var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(skin.shade)
-                .frame(width: 12, height: 8)
-                .offset(y: -6)
-            outfit
-                .scaleEffect(breath)
+extension HeroFigureArt {
+    /// The neck, then the outfit, which breathes about its centre.
+    static func torso(style: HeroAvatar.Style, breath: Double, skin: AvatarSkin) -> ArtNode {
+        let outfit: [ArtNode] = switch style {
+        case .hero: superSuit(style)
+        case .cool: hoodie(style)
+        case .strong: tankTop(style, skin: skin)
+        case .smart: vestAndTie(style)
+        case .chef: chefJacket(style)
+        case .fixer: overalls(style)
         }
+        return .group("torso", [
+            .shape("neck", .rectangle, 12, 8, .solid(.skin(skin, .shade)), y: -6),
+            .group("outfit", outfit, scale: ArtScale(x: breath, y: breath))
+        ])
     }
 
-    @ViewBuilder private var outfit: some View {
-        switch style {
-        case .hero: superSuit
-        case .cool: hoodie
-        case .strong: tankTop
-        case .smart: vestAndTie
-        case .chef: chefJacket
-        case .fixer: overalls
-        }
+    /// An original crest (a gold shield with "D" for Dad), not any existing superhero's logo (ADR-0033). The letter
+    /// is drawn, not text: a letter would be read and measured as text although it is part of the art.
+    private static func superSuit(_ style: HeroAvatar.Style) -> [ArtNode] {
+        [
+            base(style),
+            .group("crest", [
+                .shape("shield", .shield, 21, 21, .gradient(.ink(.gold), .ink(.orange))),
+                .shape("shield.edge", .shield, 21, 21, .stroke(.ink(.highlight), ArtStroke(width: 1.5))),
+                .shape("letter", .crestLetter, 7, 8,
+                       .stroke(.ink(.highlight), ArtStroke(width: 2.2, cap: .round, join: .round)), y: -1.5)
+            ], y: 8),
+            .shape("belt", .capsule, 40, 5, .solid(.ink(.gold)), y: 25)
+        ]
     }
 
-    /// An original crest (a gold shield with "D" for Dad), not any existing superhero's logo (ADR-0033).
-    private var superSuit: some View {
-        ZStack {
-            base(style.fabric)
-            HeroShieldShape()
-                .fill(heroGradient(DSColor.heroGold, DSColor.heroOrange))
-                .overlay { HeroShieldShape().stroke(DSColor.heroHighlight, lineWidth: 1.5) }
-                .overlay {
-                    // Drawn, not text: a letter would be read and measured as text although it is part of the art.
-                    HeroCrestLetter()
-                        .stroke(DSColor.heroHighlight, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                        .frame(width: 7, height: 8)
-                        .offset(y: -1.5)
-                }
-                .frame(width: 21, height: 21)
-                .offset(y: 8)
-            Capsule().fill(DSColor.heroGold).frame(width: 40, height: 5).offset(y: 25)
-        }
-    }
-
-    private var hoodie: some View {
-        ZStack {
-            base(style.fabric)
-            RoundedRectangle(cornerRadius: 4).fill(DSColor.heroPurpleShade).frame(width: 24, height: 9).offset(y: 23)
-            Ellipse().fill(DSColor.heroPurpleShade).frame(width: 34, height: 12).offset(y: -2)
-            ForEach([-4.0, 4.0], id: \.self) { side in
-                Capsule().fill(DSColor.heroHighlight).frame(width: 1.5, height: 11).offset(x: side, y: 7)
-            }
+    private static func hoodie(_ style: HeroAvatar.Style) -> [ArtNode] {
+        [
+            base(style),
+            .shape("pocket", .roundedRectangle(cornerRadius: 4), 24, 9, .solid(.ink(.purpleShade)), y: 23),
+            .shape("hood", .ellipse, 34, 12, .solid(.ink(.purpleShade)), y: -2),
+            .shape("string.left", .capsule, 1.5, 11, .solid(.ink(.highlight)), x: -4, y: 7),
+            .shape("string.right", .capsule, 1.5, 11, .solid(.ink(.highlight)), x: 4, y: 7),
             // Headphones resting around the neck.
-            Ellipse()
-                .trim(from: 0, to: 0.5)
-                .stroke(DSColor.heroInk, lineWidth: 3)
-                .frame(width: 30, height: 12)
-                .offset(y: -4)
-            ForEach([-15.0, 15.0], id: \.self) { side in
-                RoundedRectangle(cornerRadius: 3).fill(DSColor.heroInk).frame(width: 7, height: 10).offset(x: side, y: -3)
+            .shape("headphones", .bottomHalfEllipse, 30, 12, .stroke(.ink(.ink), ArtStroke(width: 3)), y: -4),
+            .shape("earcup.left", .roundedRectangle(cornerRadius: 3), 7, 10, .solid(.ink(.ink)), x: -15, y: -3),
+            .shape("earcup.right", .roundedRectangle(cornerRadius: 3), 7, 10, .solid(.ink(.ink)), x: 15, y: -3)
+        ]
+    }
+
+    private static func tankTop(_ style: HeroAvatar.Style, skin: AvatarSkin) -> [ArtNode] {
+        [
+            .shape("chest", .roundedRectangle(cornerRadius: 14), 46, 40, .gradient(.skin(skin, .base), .skin(skin, .shade)),
+                   y: 14),
+            .shape("tank", .trapezoid(topRatio: 0.5), 42, 37, style.fabric, y: 15.5,
+                   clip: .shape(.roundedRectangle(cornerRadius: 8))),
+            ArtNode(part: "bolt", content: .symbol("bolt.fill", pointSize: 11, color: .ink(.gold)),
+                    offset: ArtVector(x: 0, y: 14))
+        ]
+    }
+
+    private static func vestAndTie(_ style: HeroAvatar.Style) -> [ArtNode] {
+        [
+            base(style),
+            .shape("shirt", .trapezoid(topRatio: 0), 18, 20, .solid(.ink(.chef)), y: 4, rotation: .degrees(180)),
+            .shape("tie", .capsule, 4.5, 15, .solid(.ink(.orange)), y: 5),
+            .shape("knot", .circle, 6, 6, .solid(.ink(.capeShade)), y: -3),
+            .shape("button.0", .circle, 2.8, 2.8, .solid(.ink(.gold)), y: 19),
+            .shape("button.1", .circle, 2.8, 2.8, .solid(.ink(.gold)), y: 26),
+            .shape("pocket", .roundedRectangle(cornerRadius: 1), 8, 7, .solid(.ink(.greenShade)), x: 12, y: 12),
+            .shape("pen", .capsule, 2, 8, .solid(.ink(.blue)), x: 12, y: 8)
+        ]
+    }
+
+    private static func chefJacket(_ style: HeroAvatar.Style) -> [ArtNode] {
+        let buttons: [ArtNode] = [("left", -6.0), ("right", 6.0)].flatMap { name, side in
+            [8.0, 16.0, 24.0].enumerated().map { index, height in
+                .shape("button.\(name).\(index)", .circle, 2.8, 2.8, .solid(.ink(.cloth)), x: side, y: height)
             }
         }
+        return [
+            base(style),
+            .shape("seam", .roundedRectangle(cornerRadius: 13), 40, 40, .stroke(.ink(.chefShade), ArtStroke(width: 1)),
+                   y: 14)
+        ] + buttons + [
+            .shape("scarf", .trapezoid(topRatio: 0), 18, 11, .gradient(.ink(.orange), .ink(.capeShade)), y: -0.5,
+                   rotation: .degrees(180))
+        ]
     }
 
-    private var tankTop: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 14)
-                .fill(skin.gradient)
-                .frame(width: 46, height: 40)
-                .offset(y: 14)
-            HeroTrapezoid(topRatio: 0.5)
-                .fill(style.fabric)
-                .frame(width: 42, height: 37)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .offset(y: 15.5)
-            Image(systemName: "bolt.fill")
-                .font(.system(size: 11))
-                .foregroundStyle(DSColor.heroGold)
-                .offset(y: 14)
+    private static func overalls(_ style: HeroAvatar.Style) -> [ArtNode] {
+        let straps: [ArtNode] = [("left", -9.0), ("right", 9.0)].flatMap { name, side in
+            [
+                .shape("strap.\(name)", .capsule, 5, 18, .solid(.ink(.blue)), x: side, y: 2),
+                .shape("buckle.\(name)", .circle, 3.5, 3.5, .solid(.ink(.gold)), x: side, y: 9)
+            ]
         }
+        return [base(style)] + straps + [
+            .shape("bib", .roundedRectangle(cornerRadius: 4), 30, 25, .gradient(.ink(.blue), .ink(.navyShade)), y: 21.5),
+            .shape("pocket", .roundedRectangle(cornerRadius: 2), 13, 8, .solid(.ink(.navyShade)), y: 16),
+            .shape("belt", .rectangle, 40, 5, .solid(.ink(.leather)), y: 29),
+            .shape("pouch", .roundedRectangle(cornerRadius: 2), 9, 10, .solid(.ink(.wood)), x: -13, y: 32)
+        ]
     }
 
-    private var vestAndTie: some View {
-        ZStack {
-            base(style.fabric)
-            HeroTrapezoid(topRatio: 0)
-                .fill(DSColor.heroChef)
-                .frame(width: 18, height: 20)
-                .rotationEffect(.degrees(180))
-                .offset(y: 4)
-            Capsule().fill(DSColor.heroOrange).frame(width: 4.5, height: 15).offset(y: 5)
-            Circle().fill(DSColor.heroCapeShade).frame(width: 6, height: 6).offset(y: -3)
-            ForEach([19.0, 26.0], id: \.self) { height in
-                Circle().fill(DSColor.heroGold).frame(width: 2.8, height: 2.8).offset(y: height)
-            }
-            RoundedRectangle(cornerRadius: 1).fill(DSColor.heroGreenShade).frame(width: 8, height: 7).offset(x: 12, y: 12)
-            Capsule().fill(DSColor.heroBlue).frame(width: 2, height: 8).offset(x: 12, y: 8)
-        }
-    }
-
-    private var chefJacket: some View {
-        ZStack {
-            base(style.fabric)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 13).stroke(DSColor.heroChefShade, lineWidth: 1)
-                        .frame(width: 40, height: 40)
-                        .offset(y: 14)
-                }
-            ForEach([-6.0, 6.0], id: \.self) { side in
-                ForEach([8.0, 16.0, 24.0], id: \.self) { height in
-                    Circle().fill(DSColor.heroCloth).frame(width: 2.8, height: 2.8).offset(x: side, y: height)
-                }
-            }
-            HeroTrapezoid(topRatio: 0)
-                .fill(heroGradient(DSColor.heroOrange, DSColor.heroCapeShade))
-                .frame(width: 18, height: 11)
-                .rotationEffect(.degrees(180))
-                .offset(y: -0.5)
-        }
-    }
-
-    private var overalls: some View {
-        ZStack {
-            base(style.fabric)
-            ForEach([-9.0, 9.0], id: \.self) { side in
-                Capsule().fill(DSColor.heroBlue).frame(width: 5, height: 18).offset(x: side, y: 2)
-                Circle().fill(DSColor.heroGold).frame(width: 3.5, height: 3.5).offset(x: side, y: 9)
-            }
-            RoundedRectangle(cornerRadius: 4)
-                .fill(heroGradient(DSColor.heroBlue, DSColor.heroNavyShade))
-                .frame(width: 30, height: 25)
-                .offset(y: 21.5)
-            RoundedRectangle(cornerRadius: 2).fill(DSColor.heroNavyShade).frame(width: 13, height: 8).offset(y: 16)
-            Rectangle().fill(DSColor.heroLeather).frame(width: 40, height: 5).offset(y: 29)
-            RoundedRectangle(cornerRadius: 2).fill(DSColor.heroWood).frame(width: 9, height: 10).offset(x: -13, y: 32)
-        }
-    }
-
-    private func base(_ fill: LinearGradient) -> some View {
-        RoundedRectangle(cornerRadius: 13)
-            .fill(fill)
-            .frame(width: 40, height: 40)
-            .offset(y: 14)
+    private static func base(_ style: HeroAvatar.Style) -> ArtNode {
+        .shape("garment", .roundedRectangle(cornerRadius: 13), 40, 40, style.fabric, y: 14)
     }
 }
