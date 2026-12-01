@@ -324,9 +324,15 @@ Apple's and Google's pages were read on 2026-12-01. 2.4b-i was built on 2026-12-
 - **Against §9:** `Sparkle`'s outline came in 2.4b-ii, since `shapes.json` holds sparkle cases; its drawing, and
   `ShapePath`'s Compose `Path`, come with 2.4b-iii, where they are used.
 
+2.4b-iii was built on 2026-12-01:
+- **The probes:** `HeroAvatarDeviceTests`' 8 tests pass on `spike36`. The capture holds the window's ground, so
+  "transparent" is read as the corner's colour.
+- **By eye,** `ui-check-android` against iOS's images, light and dark: the same drawing, nothing missing, misplaced,
+  reordered or recoloured. Two things were tuned by eye: a Material Symbol is drawn in a box 1.6 times its point size,
+  and the glow is blurred over 1.5 times its radius and drawn twice, as SwiftUI's shadow blooms wider and stronger
+  than one Compose blur of the same radius.
+
 To check:
-- the instrumented probes on `spike36`;
-- `ui-check-android` against iOS's images of the same figures;
 - the per-frame cost on iOS (not measured in 2.4b-i);
 - the cheer's spring between rest and cheer, by tapping in `ui-check`: the pixel tool sees no animation.
 

@@ -270,6 +270,10 @@ the first TestFlight build.
       the `ShapePath` elements and `Sparkle`'s outline in `:designsystem`; `ContractHeroArtTests` replays
       `contract/hero-art/` on the JVM to the bit, its pending entries gone; the contract's harness moved from `:data`'s
       tests to the test-only `:contractreplay` module (ADR-0093).
+    - ✅ 2.4b-iii, the dad drawn on Android: one Compose `Canvas` walks the `ArtNode` tree through `ArtTransform`, the
+      outline as four tinted layers and the glow as a blurred graphics layer; `HeroAvatar` still, at rest, one image
+      node for TalkBack; `DSColor.pair`, `ShapePath`'s Compose `Path` and Material's `bolt`; the heroes in the showcase,
+      and an instrumented suite probing the pixels at points the model gives (ADR-0093).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
