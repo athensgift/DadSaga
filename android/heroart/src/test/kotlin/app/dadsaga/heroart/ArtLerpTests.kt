@@ -1,13 +1,17 @@
 package app.dadsaga.heroart
 
+import app.dadsaga.heroart.art.ArtClip
 import app.dadsaga.heroart.art.ArtContent
 import app.dadsaga.heroart.art.ArtEffect
 import app.dadsaga.heroart.art.ArtLerp
 import app.dadsaga.heroart.art.ArtNode
+import app.dadsaga.heroart.art.ArtPaint
 import app.dadsaga.heroart.art.ArtScale
 import app.dadsaga.heroart.art.ArtShape
+import app.dadsaga.heroart.art.ArtStroke
 import app.dadsaga.heroart.art.ArtVector
 import app.dadsaga.heroart.art.degrees
+import app.dadsaga.heroart.art.gradient
 import app.dadsaga.heroart.art.group
 import app.dadsaga.heroart.art.ink
 import app.dadsaga.heroart.art.shape
@@ -118,6 +122,57 @@ class ArtLerpTests {
         val to = leaf().copy(effects = listOf(ArtEffect.Outline(3.0, ink(HeroInk.INK))))
 
         assertEquals(ArtEffect.Outline(2.0, ink(HeroInk.INK)), ArtLerp.between(from, to, 0.5).effects.single())
+    }
+
+    @Test
+    fun `given every other number, when blended halfway, then each is halfway in its own field`() {
+        fun node(k: Double) =
+            ArtNode(
+                part = "n",
+                content =
+                    ArtContent.Group(
+                        listOf(
+                            shape(
+                                part = "corners",
+                                shape = ArtShape.UnevenRoundedRectangle(k, 2 * k, 3 * k, 4 * k),
+                                width = 10.0,
+                                height = 10.0,
+                                paint = gradient(ink(HeroInk.INK, 0.2 * k), ink(HeroInk.GOLD, 0.1 * k)),
+                                clip = ArtClip.Rect(k, 2 * k, 3 * k, 4 * k),
+                            ),
+                            shape(
+                                part = "stroke",
+                                shape = ArtShape.EllipseArc(0.1 * k, 0.5 * k),
+                                width = 10.0,
+                                height = 10.0,
+                                paint = ArtPaint.Stroke(ink(HeroInk.INK), ArtStroke(k)),
+                            ),
+                            ArtNode("symbol", ArtContent.Symbol("star.fill", 10 * k, ink(HeroInk.GOLD))),
+                        ),
+                    ),
+                scale = if (k == 0.0) null else ArtScale(2.0, 2.0, ArtVector(4.0, 0.0)),
+                effects = listOf(ArtEffect.Glow(ink(HeroInk.GOLD), 2 * k)),
+            )
+
+        val half = ArtLerp.between(node(0.0), node(2.0), 0.5)
+
+        assertEquals(node(1.0).content, half.content)
+        assertEquals(ArtEffect.Glow(ink(HeroInk.GOLD), 2.0), half.effects.single())
+        // From no scale, the identity's: 1 × 1 about the centre.
+        assertEquals(ArtScale(1.5, 1.5, ArtVector(2.0, 0.0)), half.scale)
+    }
+
+    @Test
+    fun `given the spring back's undershoot, when blended below 0, then opacity, size and an arc stop at their ends`() {
+        val from = leaf(opacity = 0.0, width = 1.0, shape = ArtShape.EllipseArc(0.0, 0.5))
+        val to = leaf(opacity = 1.0, width = 5.0, shape = ArtShape.EllipseArc(0.5, 1.0))
+
+        val under = ArtLerp.between(from, to, -0.5)
+
+        assertEquals(0.0, under.opacity)
+        val content = under.content as ArtContent.Shape
+        assertEquals(0.0, content.size.width)
+        assertEquals(ArtShape.EllipseArc(0.0, 0.25), content.shape)
     }
 
     @Test

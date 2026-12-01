@@ -61,17 +61,23 @@ class HeroFigureArtTests {
     }
 
     @Test
-    fun `given every style with every item and pose, when cheering instead of resting, then only numbers differ`() {
+    fun `given every style, look, item and pose, when cheering instead of resting, then only numbers differ`() {
         val poses = listOf(HeroPose.REST, HeroPose.at(1.3))
-        for (style in HeroStyle.entries) {
-            for (tier in HeroItem.Tier.entries) {
-                val items = HeroItem.entries.filter { it.tier == tier }
-                for (pose in poses) {
-                    val resting = figure(style, items = items, medals = 6, pose = pose)
-                    val cheering = figure(style, items = items, medals = 6, pose = pose, isCheering = true)
-                    assertTrue(ArtLerp.differsOnlyInNumbers(resting, cheering), "$style $tier $pose")
-                }
+        val looks =
+            HeroFeatures.Beard.entries.flatMap { beard ->
+                HeroFeatures.Glasses.entries.map { HeroFeatures(beard = beard, glasses = it) }
             }
+        // One item at a time: the equipment wears one per slot, so a whole tier would hide most of them.
+        val equipment = listOf(emptyList<HeroItem>()) + HeroItem.entries.map { listOf(it) }
+        val cases =
+            HeroStyle.entries.flatMap { style ->
+                looks.flatMap { look -> equipment.flatMap { items -> poses.map { Triple(style, look, items) to it } } }
+            }
+        for ((case, pose) in cases) {
+            val (style, look, items) = case
+            val resting = figure(style, look, items, medals = 6, pose = pose)
+            val cheering = figure(style, look, items, medals = 6, isCheering = true, pose = pose)
+            assertTrue(ArtLerp.differsOnlyInNumbers(resting, cheering), "$style $look $items $pose")
         }
     }
 

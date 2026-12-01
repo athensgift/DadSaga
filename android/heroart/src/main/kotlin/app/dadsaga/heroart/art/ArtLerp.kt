@@ -2,7 +2,8 @@ package app.dadsaga.heroart.art
 
 /**
  * Two descriptions of one figure blended number by number (ADR-0095 §3): how the cheer springs, as SwiftUI animates
- * every modifier `ArtView` applies by the spring's progress. Pure.
+ * every modifier `ArtView` applies by the spring's progress. Pure. It blends a few numbers iOS doesn't animate (the
+ * trapezoid's ratio, whose shape has no `animatableData`); the cheer changes none of them.
  *
  * Every number goes `a × (1 − f) + b × f`, so `f` 0 and 1 give the ends exactly and beyond them it extrapolates (the
  * spring's overshoot). Opacities stay in 0…1; sizes, widths and radii at 0 or above; an arc's fractions in 0…1. A

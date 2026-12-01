@@ -93,7 +93,7 @@ internal class GrowIn(
 }
 
 @Composable
-internal fun rememberGrowIn(delay: Duration): GrowIn {
+internal fun rememberGrowIn(after: Duration): GrowIn {
     // Saved, so a fold, a rotation or a return to the screen doesn't grow it again: iOS's view keeps its state.
     var hasGrown by rememberSaveable { mutableStateOf(false) }
     val grow = remember { GrowIn(hasGrown) }
@@ -103,7 +103,7 @@ internal fun rememberGrowIn(delay: Duration): GrowIn {
             if (animationsAreOff()) {
                 grow.progress.snapTo(1f)
             } else {
-                delay(delay)
+                delay(after)
                 grow.progress.animateTo(1f, AvatarSprings.GROW)
             }
         }
