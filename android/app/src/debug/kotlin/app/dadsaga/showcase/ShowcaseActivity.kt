@@ -60,8 +60,9 @@ import app.dadsaga.heroart.HeroStyle
 
 /**
  * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the heroes (ADR-0093 §7), the
- * children and the reference set beside iOS's images of it (ADR-0094 §5), the shared components, the tints, the grounds with their text and a sheet on the theme. The sample texts are literals here, as
- * iOS's `#Preview` texts are, and never ship.
+ * children and the reference set beside iOS's images of it (ADR-0094 §5), the shared components, the tints, the
+ * grounds with their text and a sheet on the theme. The sample texts are literals here, as iOS's `#Preview` texts are,
+ * and never ship.
  */
 class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -168,8 +169,8 @@ private fun Heroes() {
 }
 
 /**
- * iOS's "Children" preview: every stage, a row per gender, standing on one ground line. Tapping a row raises its trigger,
- * and each child cheers for 450 ms.
+ * iOS's "Children" preview: every stage, a row per gender, standing on one ground line. Tapping a row raises its
+ * trigger, and each child cheers for 450 ms.
  */
 @Composable
 private fun Children() {
