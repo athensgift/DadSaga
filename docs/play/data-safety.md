@@ -3,8 +3,9 @@
 The answers DadSaga for Android gives in the Play Console's Data safety form, and the reasons for them. It is one of
 Android's two privacy declarations; the other is `android/app/manifest-allowlist.txt` (ADR-0083 §7, ADR-0084 §6).
 
-**Status:** version 6, with Android PR 2.4a-i (Compose and the theme). Nothing is published: there is no Play listing
-yet, and these answers apply from Android 1.0.
+**Status:** version 6, with Android PR 2.4a-i (Compose and the theme). The app exists in the Play Console
+(2026-12-01) and its listing's text is in `docs/play/listing/`, but nothing is published; these answers apply from
+Android 1.0.
 
 A pull request that changes what the Android app stores, asks for or links changes this file, the allow-list and both
 privacy pages (`web/privacy`, `web/el/privacy`) together, and adds a row to the log below.
@@ -64,5 +65,5 @@ The libraries are what `./gradlew :app:dependencies --configuration releaseRunti
 | 2.4a-i, Compose and the theme | Jetpack Compose 1.13.0 and Material 3 1.5.0 from the Compose BOM, with the AndroidX libraries they bring; the theme; a showcase in the debug build only; the profile installer's two marker files in the app's files folder (ADR-0092) | Five lines: the `androidx.startup` provider, the lifecycle-process and profile-installer initializers, and the phone's two optional window libraries; emoji2's initializer, the profile installer's exported receiver and `core`'s own permission removed. `ManifestRules` also lists initializers, `<uses-library>` and `<uses-native-library>` from now on | Both changed: the screens will be drawn with Compose and Material 3, which send nothing; the two start-up libraries, which say nothing about the dad, and the profile installer's two small files; the emoji-font request to another app turned off |
 
 ## To check in the Console
-When the listing is created: that the form's questions still read as above, and that an app declaring no collected data
+Before Android 1.0's production release: that the form's questions still read as above, and that an app declaring no collected data
 is asked nothing more.

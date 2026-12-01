@@ -16,7 +16,7 @@ DadSaga
 An RPG for new dads and dads-to-be: real-life quests, calm guides, the firsts.
 ```
 
-## Full description (4000): 2632
+## Full description (4000): 2733
 
 ```text
 An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the campaign.
@@ -59,5 +59,5 @@ No account, no sign-up, no ads, no tracking, no analytics. DadSaga doesn't use t
 
 No in-app purchases.
 
-The guides are general information, not medical advice. For the pregnancy, the birth and your child's health, ask your midwife or doctor.
+DadSaga is not a medical device and does not diagnose, treat, cure or prevent any medical condition. The guides are general information, not medical advice. For the pregnancy, the birth and your child's health, ask your midwife or doctor.
 ```

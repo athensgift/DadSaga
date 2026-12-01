@@ -17,7 +17,7 @@ Play counts characters, not bytes, so a Greek letter counts as one. Each file wr
 | --- | --- | --- | --- | --- |
 | App name | 30 | 7 | 7 | Grow users → Store presence → Store listings → Default store listing → App details |
 | Short description | 80 | 78 | 77 | The same page; the first lines a visitor sees under the screenshots |
-| Full description | 4000 | 2632 | 3058 | The same page |
+| Full description | 4000 | 2733 | 3188 | The same page |
 
 The Greek text goes in the same page's "Manage translations" → "Add your own translation text" → Greek (el-GR).
 
@@ -44,20 +44,28 @@ Not in these files:
   ([ADR-0061](../../adr/0061-map-and-settings-tabs-and-every-world-open.md)). Calm wording, and the guides called
   general information, not medical advice. The same card, world and title names, and the same sentences where they
   fit, as `docs/appstore/` and the site.
+- **Google's health disclaimer** (ADR-0084 §6, Play's Health Content and Services policy): a health app that isn't a
+  regulated device says in its description that it "is not a medical device and does not diagnose, treat, cure, or
+  prevent any medical condition", and reminds users to ask a healthcare professional. Both descriptions end with it, in
+  the cards' calm words, next to the midwife or doctor.
 - **Only what Android 1.0 does** ([ADR-0084](../../adr/0084-android-native-client.md)):
   - no iPhone, iCloud or co-op: co-op is iOS only and comes after Android 1.0 (§8);
   - no internet permission and cloud backup off (ADR-0004 as ADR-0084 changes it), so the text says the saga stays on
     the phone and out of cloud backup, and promises export and import as the way to a new phone; a copy moves only
     between Android phones (ADR-0057 as ADR-0084 changes it), so the text says "a new Android phone";
-  - the widget (Glance), the weekly reminder, the per-app language and TalkBack, from Android Phases 3 and 2;
+  - the widget (Glance), the weekly reminder, the per-app language and TalkBack (§7);
   - no in-app purchases: the coffee tip comes after 1.0.
 
 ## Before pasting
 
 The text describes Android 1.0 as `docs/ROADMAP.md` plans it, before it is built. Check these against the build that
 goes to production, and change the text here first if one doesn't hold:
-- **The film.** The film spike decides whether it is in Android 1.0 (ADR-0084 §1). If it isn't, the paragraph "Your
-  saga, kept and made into a film" in both files keeps only the Timeline, and the short descriptions stay as they are.
+- **The film.** The film spike decides whether it is in Android 1.0 (ADR-0084 §1). If it isn't, the section "Your
+  saga, kept and made into a film" in both files loses the film from its heading and its text and keeps only the
+  Timeline; the short descriptions stay as they are.
 - **The widget and the weekly reminder** are in the release.
 - **Accessibility:** every screen works with large fonts and TalkBack, and the avatars and the film's photos stay still
   with animations off.
+- **The disclaimer** still fits the Health apps category chosen in App content.
+- **"No in-app purchases."** holds only until the coffee tip ships after 1.0: that release removes the sentence in both
+  files and redoes the content rating's questions.
