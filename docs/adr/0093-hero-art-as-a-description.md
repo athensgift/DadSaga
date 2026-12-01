@@ -68,7 +68,8 @@ side-session notes, outside this repository. It changes:
 
 ### 1. One description, one renderer per platform
 - **`ArtNode`**, in `HeroArt`, Foundation only, `Sendable` and `Equatable`: a tree in the figure's design units.
-  - A leaf is a shape with its size and one paint, or a symbol.
+  - A leaf is a shape with its size and one paint, a symbol, or a text (the wardrobe's block letters, detailed
+    icons only, never in the golden).
   - A group holds its children in drawing order.
   - Every node has a `part` name unique among its siblings, and may have a `scale`, a `rotation` and an `offset`. A
     leaf may also have an opacity and a clip. A node may carry effects.
@@ -85,7 +86,9 @@ side-session notes, outside this repository. It changes:
   - These go: the views that placed shapes (`HeroLegs` … `HeroItemSteam`), the `heroOutline` and `heroTier`
     modifiers, and the environment values `heroFeatures` and `heroEquipment`.
   - The custom shapes stay `Shape`s, and the renderer uses them: `HeroTrapezoid`, `HeroShieldShape`,
-    `HeroCrestLetter`, `HeroMouth`, and DesignSystem's `Sparkle`.
+    `HeroCrestLetter`, `HeroMouth`, and DesignSystem's `Sparkle`. Their outlines are pure `Double` maths
+    (`HeroShapePaths`, `Sparkle.elements(in:)`, as DesignSystem's `ShapePathElement`s), which the `Shape`s turn
+    into a `Path` and the recorder writes as they are: `Path` stores `Float`, so it is never recorded.
 - **The public API doesn't change:** `HeroAvatar`, `HeroAvatar.Style` and its tint, `HeroFeatures`, `HeroItem`,
   `HeroItemIcon`, `AvatarSkin`.
 - **The children stay views until 2.4c,** which moves them to the same model.
@@ -96,9 +99,15 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   is 110 × 160.
 - **Transforms** apply the scale, then the rotation, then the offset. Pivots are measured from the node's centre.
   Positive degrees turn clockwise on screen.
+- **Each node is drawn in one order,** `ArtView`'s:
+  1. the content in its frame (a shape filling its size, a symbol, a text, or the children back to front);
+  2. the clip, on the content only: effects drawn later spread beyond it;
+  3. the opacity, before the effects, so the shadows take the faded alpha;
+  4. the effects, in the node's own frame, so inside its scale, rotation and offset: they turn and scale with it;
+  5. the scale, then the rotation, then the offset.
 - **Opacity is on leaves only,** since SwiftUI's container opacity applies to each child anyway. **A clip is on a leaf
   only:** a rectangle in its frame, or a shape filling it.
-- **Effects** act on the node drawn as one layer, in order:
+- **Effects** act on the node drawn as one layer, in order, two at most:
   - `outline(width, colour)`: four hard shadows chained as today's `heroOutline` chains them (+width and −width
     horizontally, then vertically), each taking the colour at the alpha of what is drawn so far.
   - `glow(colour, radius)`: one soft shadow.
@@ -114,6 +123,8 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   - A fill is one colour, or a vertical gradient (top colour, bottom colour) spanning the leaf's frame, not its
     visible outline.
   - A stroke is centred on the outline; a strokeBorder lies inside it. Either has a width, a cap, a join and dashes.
+    A strokeBorder is SwiftUI's `inset(by: width / 2)` then `stroke`: the frame inset by half the width on each side,
+    and a corner radius less half the width, never below 0.
 - **Symbols** are named as on iOS (`bolt.fill`, `lightbulb.fill`), at a point size. Android draws the Material Symbols
   drawable of that name (ADR-0092 §5), sized by eye against iOS.
 
@@ -134,13 +145,14 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   - They are art, ported like the drawing: a change records the palette, and ports it or lists it as pending.
 
 ### 4. The goldens
-- **Recorded by `ContractHeroArtTests`,** in a new test target `HeroArtTests` (`HeroArt` and `ContractTestSupport`).
+- **Recorded by `ContractHeroArtTests`,** in a new test target `HeroArtTests` (`HeroArt`, `DesignSystem` and
+  `ContractTestSupport`).
   The suite is `.serialized`, with one writer per file:
 
   | File | Holds | Writer |
   |---|---|---|
   | `contract/hero-art/geometry/dad.json` | 13 figures: each one's inputs (style, skin, look, items, medals, pose, cheering) and its description; the canvas and the ground inset | `recordedDad` |
-  | `contract/hero-art/geometry/shapes.json` | the custom shapes' path elements as SwiftUI's `Path.forEach` gives them, each in two rectangles | `recordedShapes` |
+  | `contract/hero-art/geometry/shapes.json` | the custom shapes' path elements in `Double`, as `HeroShapePaths` and `Sparkle.elements(in:)` compute them before `Path` rounds them to `Float`, each in two rectangles | `recordedShapes` |
   | `contract/hero-art/palette.json` | §3's colours | `recordedPalette` |
 
 - **The 13 figures** cover:
@@ -180,7 +192,8 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   - the model, `HeroInk`, `AvatarSkin`, `HeroFeatures`, `HeroItem` and `HeroEquipment`;
   - `HeroStyle`, iOS's `HeroAvatar.Style`, with its palette, tint and worn glasses;
   - `HeroPose`'s values and rest pose (its clock comes in 2.4c);
-  - the builders, and the custom shapes as pure `ShapePath`s.
+  - the builders, and the custom shapes as pure `ShapePath`s, computed in `Double` as iOS computes them; `Float`
+    only when drawn.
 - **One Compose `Canvas` per figure.** `drawArt` walks the tree:
   - each node's matrix comes from one pure `ArtTransform`, which the tests use too;
   - shapes draw with `drawRect`, `drawRoundRect`, `drawOval`, `drawArc` and `drawPath`;
@@ -193,7 +206,8 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   still, at rest. `HeroAvatarDefaults` holds iOS's aspect ratio and ground inset. The avatar is one Image node when
   given a description, and none otherwise.
 - **`:designsystem` gains:**
-  - `ShapePath` (move, line, quad, cubic, close, and its Compose `Path`);
+  - `ShapePath` (move, line, quad, cubic, close, in `Double`, and its Compose `Path`), mirroring iOS's
+    `ShapePathElement`;
   - iOS's `Sparkle` as a `ShapePath`;
   - `DSColor.pair(ColorPair)`, a pair in the theme's appearance, as iOS's `Color(pair)` adapts by itself.
 - **No library, permission, manifest entry or stored field** is added, so the privacy pages and `data-safety.md`

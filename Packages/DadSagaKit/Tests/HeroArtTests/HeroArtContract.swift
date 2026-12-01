@@ -211,47 +211,30 @@ struct ShapesContract: Encodable {
 
     let shapes: [Shape]
 
-    @MainActor
-    init(_ cases: [(shape: ArtShape, rect: CGRect)]) throws {
+    init(_ cases: [(shape: ArtShape, rect: ShapeRect)]) throws {
         shapes = try cases.map { shape, rect in
-            try Shape(
+            guard let elements = HeroShapePaths.elements(of: shape, in: rect) else {
+                throw ContractValueError(text: try HeroArtText.shape(shape))
+            }
+            return try Shape(
                 shape: HeroArtText.shape(shape),
-                rect: HeroArtText.numbers(rect.minX, rect.minY, rect.width, rect.height),
-                path: Self.elements(of: Self.path(shape, in: rect))
+                rect: HeroArtText.numbers(rect.x, rect.y, rect.width, rect.height),
+                path: elements.map(Self.text)
             )
         }
     }
 
-    /// The custom shapes as `ArtView` draws them.
-    static func path(_ shape: ArtShape, in rect: CGRect) throws -> Path {
-        switch shape {
-        case .trapezoid(let topRatio): HeroTrapezoid(topRatio: topRatio).path(in: rect)
-        case .shield: HeroShieldShape().path(in: rect)
-        case .crestLetter: HeroCrestLetter().path(in: rect)
-        case .mouth(let openness): HeroMouth(openness: openness).path(in: rect)
-        case .sparkle: Sparkle().path(in: rect)
-        default: throw ContractValueError(text: try HeroArtText.shape(shape))
+    /// `move x y`, `line x y`, `quad <to> <control>`, `cubic <to> <control 1> <control 2>`, `close`: the `Double`
+    /// elements, before `Path` rounds them to `Float`.
+    static func text(_ element: ShapePathElement) throws -> String {
+        switch element {
+        case .move(let point): try "move \(HeroArtText.numbers(point.x, point.y))"
+        case .line(let point): try "line \(HeroArtText.numbers(point.x, point.y))"
+        case let .quad(end, control): try "quad \(HeroArtText.numbers(end.x, end.y, control.x, control.y))"
+        case let .cubic(end, control1, control2):
+            try "cubic \(HeroArtText.numbers(end.x, end.y, control1.x, control1.y, control2.x, control2.y))"
+        case .close: "close"
         }
-    }
-
-    /// `move x y`, `line x y`, `quad <to> <control>`, `curve <to> <control 1> <control 2>`, `close`, as
-    /// `Path.forEach` gives them.
-    static func elements(of path: Path) throws -> [String] {
-        var elements: [Result<String, Error>] = []
-        path.forEach { element in
-            elements.append(Result {
-                switch element {
-                case .move(let point): try "move \(HeroArtText.numbers(point.x, point.y))"
-                case .line(let point): try "line \(HeroArtText.numbers(point.x, point.y))"
-                case let .quadCurve(end, control):
-                    try "quad \(HeroArtText.numbers(end.x, end.y, control.x, control.y))"
-                case let .curve(end, control1, control2):
-                    try "curve \(HeroArtText.numbers(end.x, end.y, control1.x, control1.y, control2.x, control2.y))"
-                case .closeSubpath: "close"
-                }
-            })
-        }
-        return try elements.map { try $0.get() }
     }
 }
 

@@ -178,56 +178,29 @@ extension HeroFigureArt {
     }
 }
 
-// MARK: - Shapes
+// MARK: - Shapes (their outlines are `HeroShapePaths`')
 
-/// A symmetric trapezoid. `topRatio` is the top edge's width relative to the bottom: 0 gives a triangle.
 struct HeroTrapezoid: Shape {
     let topRatio: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        let inset = rect.width * (1 - topRatio) / 2
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        Path(HeroShapePaths.trapezoid(topRatio: topRatio, in: ShapeRect(rect)))
     }
 }
 
-/// A crest: flat top, sides curving into a point at the bottom.
 struct HeroShieldShape: Shape {
     func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY * 0.8))
-        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.maxY * 0.8))
-        path.closeSubpath()
-        return path
+        Path(HeroShapePaths.shield(in: ShapeRect(rect)))
     }
 }
 
-/// The "D" on Super Dad's crest: a straight back and a round belly.
 struct HeroCrestLetter: Shape {
     func path(in rect: CGRect) -> Path {
-        let bend = rect.minX + rect.width * 0.4
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: bend, y: rect.minY))
-        path.addCurve(
-            to: CGPoint(x: bend, y: rect.maxY),
-            control1: CGPoint(x: rect.maxX + rect.width * 0.15, y: rect.minY),
-            control2: CGPoint(x: rect.maxX + rect.width * 0.15, y: rect.maxY)
-        )
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        Path(HeroShapePaths.crestLetter(in: ShapeRect(rect)))
     }
 }
 
-/// The mouth as one shape, so it can morph: a thin smile at `openness` 0, a wide open grin at 1.
+/// Animatable, so the smile morphs into the grin.
 struct HeroMouth: Shape {
     var openness: CGFloat
 
@@ -237,13 +210,6 @@ struct HeroMouth: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let upperDip = 4 * (1 - openness)
-        let lowerDip = 8 + 9 * openness
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.minY + upperDip))
-        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.minY + lowerDip))
-        path.closeSubpath()
-        return path
+        Path(HeroShapePaths.mouth(openness: openness, in: ShapeRect(rect)))
     }
 }

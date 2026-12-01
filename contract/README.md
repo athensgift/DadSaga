@@ -74,7 +74,9 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **An age** is `ageMonths`; a missing key is before the birth. **A family** is its three facts, as booleans.
 - **A fraction** is the 16 lowercase hex digits of its IEEE 754 binary64 bits (Swift's `bitPattern`, Kotlin's
   `toRawBits()`), compared exactly: never a decimal, which Swift and Java write differently (`1e-05` against
-  `1.0E-5`). Kotlin pads the unsigned digits; `Long.toString(16)` would write a minus before a set sign bit.
+  `1.0E-5`). Kotlin pads the unsigned digits; `Long.toString(16)` would write a minus before a set sign bit. The
+  one exception is the hero art's geometry, which writes Swift's shortest decimal text, parsed and compared by bits
+  ("Hero art", below).
 - **A dictionary** is an object keyed by its keys' raw values; a key with 0 is not a missing key.
 - **Whole numbers** in a golden fit in 32 bits, Kotlin's `Int`.
 - Ids of children and entries are uppercase UUID strings, as Swift writes them. A replay refuses one that isn't.
@@ -347,26 +349,38 @@ The dad as a description (ADR-0093): `HeroArt`'s builders make a tree of `ArtNod
 draws. `dad.json` holds that tree for 13 figures, which Kotlin's builders must make to the bit.
 
 ### What a node means
-- **Coordinates** are the figure's design units, y down; the canvas is 110 × 160. A node's centre sits at its
-  parent's centre plus its `offset`.
-- **Transforms** apply the scale, then the rotation, then the offset. Pivots are measured from the node's centre.
-  Positive degrees turn clockwise on screen.
+- **Coordinates** are the figure's design units, y down; the canvas is 110 × 160 (`metrics.canvas`), and the root
+  node's centre is the canvas's centre. A node's centre sits at its parent's centre plus its `offset`.
+- **The ground** is `metrics.groundInset` (11) above the canvas's bottom: the dad stands on it. An avatar drawn `size`
+  high is the canvas scaled by `size / 160`, so its ground is `size × 11 / 160` above the bottom of its frame.
+- **Each node is drawn in one order,** `ArtView`'s:
+  1. the content in its frame: a shape filling its `size`, a symbol, a text, or the children back to front;
+  2. the clip, on the content only: the effects drawn later spread beyond it;
+  3. the opacity, before the effects, so the shadows take the faded alpha;
+  4. the effects, in the node's own frame, so inside its scale, rotation and offset: they turn and scale with it;
+  5. the scale, then the rotation, then the offset. Pivots are measured from the node's centre. Positive degrees turn
+     clockwise on screen.
 - **Children** are drawn in order, back to front. `part` is unique among siblings.
 - **Opacity and clip** are on leaves only. A clip `rect` is in the leaf's frame, its origin at the frame's top left; a
   clip shape fills the frame.
-- **Effects** act on the node drawn as one layer, in order: `outline` is four hard shadows, +width and −width
+- **Effects** act on the node drawn as one layer, in order, two at most: `outline` is four hard shadows, +width and −width
   horizontally, then vertically, each in the colour at the alpha of what is drawn so far; `glow` is one soft shadow.
 - **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `topHalfEllipse` is filled with
   its chord closing it, `bottomHalfEllipse` stroked and open. A corner radius never exceeds half the shorter side;
   iOS draws corners continuous, Android circular.
 - **Paints:** a gradient is vertical, top colour then bottom, over the leaf's frame, not its visible outline. A
-  `stroke` is centred on the outline, a `strokeBorder` lies inside it.
+  `stroke` is centred on the outline, a `strokeBorder` lies inside it: as SwiftUI's `inset(by: width / 2)` then
+  `stroke`, the frame is inset by half the width on each side and a corner radius loses half the width, never going
+  below 0 (a capsule and a circle stay a capsule and a circle in the smaller frame).
 - **Symbols** are named as on iOS (`bolt.fill`, `lightbulb.fill`), at a point size.
 
 ### The grammar
+`dad.json` is `{metrics: {canvas, groundInset}, figures: [...]}`; `shapes.json` is `{shapes: [...]}`.
+
 A node is one object whose fields are strings, plus `effects` (an array of strings) and `children` (an array of
-nodes). A missing field is the identity or nothing: an offset of 0, no rotation (0 degrees), a scale of 1, an
-opacity of 1; ±0 alike.
+nodes). **A node is a group exactly when it has `children`,** which may be `[]`; a leaf has `size` and `shape` with
+one paint, or `symbol`, or `text`. A missing field is the identity or nothing: an offset of 0, a rotation of 0
+degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 
 | Field | Text |
 |---|---|
@@ -382,6 +396,7 @@ opacity of 1; ±0 alike.
 | `opacity` | `"0.0"` |
 | `effects` | `["outline 0.7 ink.ink@0.75", "glow ink.gold@0.675 3.5"]` (`glow <colour> <radius>`) |
 | `symbol` | `"bolt.fill 11.0 ink.gold"` (name, point size, colour) |
+| `text` | `"A 5.5 ink.highlight"` (the text, point size, colour; black, rounded): the wardrobe's block letters, in no golden yet |
 
 - **A colour** is `ink.<token>` (the `heroInk` names of `design-tokens.json`), `skin.<tone>.base` or
   `skin.<tone>.shade`, `hair.<colour>` or `text.secondary`, with `@<opacity>` only when the opacity isn't 1. The
@@ -389,11 +404,15 @@ opacity of 1; ±0 alike.
 - **A figure** is `{name, inputs, figure}`. `inputs` is `{style, skin, features: {hair, hairColor, beard, glasses},
   items, medals, pose: {bob, breath, eyeScale, look, sway, glow, pump}, isCheering}`, names being Swift's case names
   and the pose's numbers decimal text. `metrics` holds the `canvas` and the `groundInset`.
-- **A path** (`shapes.json`) is `{shape, rect, path}`: `rect` is `x y width height`; `path` is the elements as
-  SwiftUI's `Path.forEach` gives them: `move x y`, `line x y`, `quad <to x> <to y> <control x> <control y>`, `curve
-  <to x> <to y> <c1 x> <c1 y> <c2 x> <c2 y>`, `close`. Compose's `quadraticTo` takes the control point first.
+- **A path** (`shapes.json`) is `{shape, rect, path}`: `rect` is `x y width height`; `path` is the elements
+  `HeroShapePaths` and `Sparkle.elements(in:)` compute in `Double`: `move x y`, `line x y`, `quad <to x> <to y>
+  <control x> <control y>`, `cubic <to x> <to y> <c1 x> <c1 y> <c2 x> <c2 y>`, `close`. In the rect, `maxX` is
+  `x + width` and `midX` is `x + width / 2`, and likewise down. They are recorded before SwiftUI's `Path`, which
+  stores `Float`, sees them; Kotlin's `ShapePath` computes them in `Double` too and rounds only to draw. Compose takes
+  the control points first: `quadraticTo(control, to)` and `cubicTo(c1, c2, to)`.
 - **The palette** is `{skin: {<tone>: {base, shade}}, hair: {<colour>}, naturalHair: {<tone>: <colour>}, styleTint:
-  {<style>: <ink>}}`, each colour a pair `{light, dark}` of `#RRGGBB`.
+  {<style>: <ink>}}`, each colour a pair `{light, dark}` of `#RRGGBB`; a style's tint is a `heroInk` name, without
+  `ink.`.
 
 ### Numbers as decimal text
 - **A number here is Swift's `description` of the `Double`,** the shortest text that reads back to the same bits:

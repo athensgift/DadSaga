@@ -44,16 +44,21 @@ struct HeroFigureArtTests {
         #expect(medals.children.map(\.part) == ["medal.0", "medal.1", "medal.2", "medal.3"])
     }
 
-    @Test("Given every recorded figure, when described, then sibling parts are unique and only leaves have an opacity or a clip")
+    @Test("Given every recorded figure and every wardrobe icon, when described, then the nodes follow ArtView's rules")
     func everyNodeFollowsTheRules() {
-        for figure in HeroArtCases.figures {
-            for node in figure.node.all {
+        let trees = HeroArtCases.figures.map { ($0.name, $0.node) }
+            + HeroItem.allCases.map { ("icon \($0)", HeroItemArt.icon($0)) }
+        for (name, tree) in trees {
+            for node in tree.all {
+                // Sibling parts unique, since ArtView keys children by them.
                 let parts = node.children.map(\.part)
-                #expect(Set(parts).count == parts.count, "\(figure.name) › \(node.part): \(parts)")
+                #expect(Set(parts).count == parts.count, "\(name) › \(node.part): \(parts)")
+                // Opacity and clip on leaves only.
                 if case .group = node.content {
-                    #expect(node.opacity == 1 && node.clip == nil, "\(figure.name) › \(node.part)")
+                    #expect(node.opacity == 1 && node.clip == nil, "\(name) › \(node.part)")
                 }
-                #expect(node.effects.count <= 2, "\(figure.name) › \(node.part)")
+                // ArtView applies two effects at most.
+                #expect(node.effects.count <= ArtView.maximumEffects, "\(name) › \(node.part)")
             }
         }
     }

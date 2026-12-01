@@ -1,4 +1,4 @@
-import CoreGraphics
+import DesignSystem
 @testable import HeroArt
 
 /// The figures and shapes `ContractHeroArtTests` records (ADR-0093 §4). Together the figures hold every level of every
@@ -90,18 +90,18 @@ enum HeroArtCases {
     ]
 
     /// Each custom shape in the rectangle it is drawn in, and in one with an origin off zero and odd sides.
-    static let shapes: [(shape: ArtShape, rect: CGRect)] = {
-        let odd = CGRect(x: 1.5, y: 2.25, width: 13.5, height: 9.25)
-        let drawn: [(ArtShape, CGRect)] = [
-            (.trapezoid(topRatio: 0), CGRect(x: 0, y: 0, width: 18, height: 20)),
-            (.trapezoid(topRatio: 0.5), CGRect(x: 0, y: 0, width: 42, height: 37)),
-            (.trapezoid(topRatio: 0.55), CGRect(x: 0, y: 0, width: 62, height: 58)),
-            (.shield, CGRect(x: 0, y: 0, width: 21, height: 21)),
-            (.crestLetter, CGRect(x: 0, y: 0, width: 7, height: 8)),
-            (.mouth(openness: 0), CGRect(x: 0, y: 0, width: 12, height: 9)),
-            (.mouth(openness: 0.35), CGRect(x: 0, y: 0, width: 12, height: 9)),
-            (.mouth(openness: 1), CGRect(x: 0, y: 0, width: 12, height: 9)),
-            (.sparkle, CGRect(x: 0, y: 0, width: 5, height: 5))
+    static let shapes: [(shape: ArtShape, rect: ShapeRect)] = {
+        let odd = ShapeRect(x: 1.5, y: 2.25, width: 13.5, height: 9.25)
+        let drawn: [(ArtShape, ShapeRect)] = [
+            (.trapezoid(topRatio: 0), ShapeRect(x: 0, y: 0, width: 18, height: 20)),
+            (.trapezoid(topRatio: 0.5), ShapeRect(x: 0, y: 0, width: 42, height: 37)),
+            (.trapezoid(topRatio: 0.55), ShapeRect(x: 0, y: 0, width: 62, height: 58)),
+            (.shield, ShapeRect(x: 0, y: 0, width: 21, height: 21)),
+            (.crestLetter, ShapeRect(x: 0, y: 0, width: 7, height: 8)),
+            (.mouth(openness: 0), ShapeRect(x: 0, y: 0, width: 12, height: 9)),
+            (.mouth(openness: 0.35), ShapeRect(x: 0, y: 0, width: 12, height: 9)),
+            (.mouth(openness: 1), ShapeRect(x: 0, y: 0, width: 12, height: 9)),
+            (.sparkle, ShapeRect(x: 0, y: 0, width: 5, height: 5))
         ]
         return drawn.flatMap { shape, rect in [(shape, rect), (shape, odd)] }
     }()

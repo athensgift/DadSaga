@@ -6,7 +6,15 @@ import SwiftUI
 /// from frame to frame and SwiftUI animates between poses:
 /// content and frame → clip → opacity → effects → scale → rotation → offset.
 struct ArtView: View {
+    /// The effects one node may carry: the chain has that many slots.
+    static let maximumEffects = 2
+
     let node: ArtNode
+
+    init(node: ArtNode) {
+        assert(node.effects.count <= Self.maximumEffects, "\(node.part) has more effects than ArtView draws")
+        self.node = node
+    }
 
     var body: some View {
         let scale = node.scale ?? ArtScale(x: 1, y: 1)

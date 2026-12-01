@@ -53,13 +53,13 @@ public enum AvatarSkin: CaseIterable, Sendable {
     /// Hair and brows of the children.
     var hair: Color { naturalHair.color }
 
-    private static let colors = Dictionary(uniqueKeysWithValues: allCases.flatMap { skin in
-        Part.allCases.map { part in ("\(skin).\(part)", Color(skin.pair(part))) }
+    private static let colors: [AvatarSkin: [Part: Color]] = Dictionary(uniqueKeysWithValues: allCases.map { skin in
+        (skin, Dictionary(uniqueKeysWithValues: Part.allCases.map { part in (part, Color(skin.pair(part))) }))
     })
 
     /// Made once per tone and part, so a frame's colour compares equal to the last.
     func color(_ part: Part) -> Color {
-        Self.colors["\(self).\(part)"] ?? Color(pair(part))
+        Self.colors[self]?[part] ?? Color(pair(part))
     }
 }
 
