@@ -191,7 +191,7 @@ One PR, 2.4d. No library, permission, manifest entry or stored field is added, s
 ## Verification status
 Apple's and Google's pages were read on 2026-12-02. Built and checked on 2026-12-02:
 - the JVM tests, and the replay unchanged;
-- the instrumented suite on `spike36`: 42 tests, the three moving ones among them;
+- `:heroart`'s instrumented suite on `spike36`: 21 tests, the three moving ones among them;
 - the frame times on `spike36`, a debug build, the family idling: about 31 frames a second, each frame's total time
   (from its vsync to its completion, the queueing included) 89 ms at the median. The
   emulator's own graphics take most of it (issuing the draw commands 27 ms, the swap 21 ms); the UI thread takes
