@@ -1,0 +1,152 @@
+package app.dadsaga.designsystem
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+
+/**
+ * The app's main call to action: full width, filled with the accent (iOS's `PrimaryButton`). Material's button gives
+ * the label `onTint` while enabled and the system's disabled colours when not, and a touch target of at least 48 dp.
+ */
+@Composable
+fun PrimaryButton(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        contentPadding = PaddingValues(horizontal = DSSpacing.l.dp, vertical = DSSpacing.m.dp),
+    ) {
+        Text(title, style = DSFont.headline.style, textAlign = TextAlign.Center)
+    }
+}
+
+/** A quest's or a boss fight's look on a [QuestCard]. */
+enum class QuestCardStyle {
+    QUEST,
+    BOSS,
+    ;
+
+    /** The tile's fill and the badge's and hint's colour. */
+    val tint: Color
+        @Composable
+        @ReadOnlyComposable
+        get() =
+            when (this) {
+                QUEST -> DSColor.accent
+                BOSS -> DSColor.boss
+            }
+}
+
+/**
+ * A row for a quest, boss fight or legendary moment: icon tile, text, and a badge (iOS's `QuestCard`). TalkBack reads
+ * it as one node; with [onClick] it is a button, its ripple kept to the card's corners.
+ *
+ * @param icon the tile's symbol, also drawn beside [skill].
+ * @param footnote an optional "done" line under the text, e.g. how many times a quest was completed.
+ * @param hint an optional marker that there is more inside, e.g. the title of a tip.
+ * @param skill the skill the card feeds, shown with the icon, e.g. "Care".
+ */
+@Suppress("LongParameterList") // iOS's QuestCard, parameter for parameter (ADR-0092 §4).
+@Composable
+fun QuestCard(
+    title: String,
+    subtitle: String,
+    icon: Painter,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    badge: String? = null,
+    style: QuestCardStyle = QuestCardStyle.QUEST,
+    footnote: String? = null,
+    hint: String? = null,
+    skill: String? = null,
+) {
+    val card = modifier.fillMaxWidth().clip(DSShape.card).background(DSColor.surface)
+    val node =
+        if (onClick != null) {
+            card.clickable(role = Role.Button, onClick = onClick)
+        } else {
+            card.semantics(mergeDescendants = true) {}
+        }
+    val tint = style.tint
+    AdaptiveStack(DSSpacing.m.dp, node.padding(DSSpacing.m.dp), verticalAlignment = Alignment.Top) {
+        IconTile(icon, tint)
+        Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
+            CardTitle(title, tint, badge = badge)
+            Text(subtitle, style = DSFont.subheadline.style, color = DSColor.textSecondary)
+            val line = Modifier.padding(top = DSSpacing.xs.dp)
+            skill?.let { IconLabel(it, icon, DSColor.textSecondary, line) }
+            hint?.let { IconLabel(it, painterResource(R.drawable.symbol_lightbulb_fill), tint, line) }
+            footnote?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp, line) }
+        }
+    }
+}
+
+/**
+ * iOS's `Label` in a caption: an icon as tall as the text's line, then the text, the icon on the first line when the
+ * text wraps. Internal until a second component or screen needs it (ADR-0092 §4).
+ */
+@Composable
+internal fun IconLabel(
+    text: String,
+    icon: Painter,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp), verticalAlignment = Alignment.Top) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(DSFont.caption.lineHeight()), tint = color)
+        Text(text, style = DSFont.caption.style, color = color)
+    }
+}
+
+/**
+ * A card's symbol on a tinted square, growing as body text grows so the symbol stays inside it (iOS's `IconTile`).
+ * Decorative: no TalkBack node, since the card's text says the same. Filled flat, without iOS's gradient (ADR-0092 §4).
+ */
+@Composable
+fun IconTile(
+    icon: Painter,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier.size(scaled(ICON_TILE_SIZE, DSFont.body)).background(tint, DSShape.tile),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(DSFont.tileSymbol.lineHeight()),
+            tint = DSColor.onTint,
+        )
+    }
+}
+
+/** `Components.swift`'s `@ScaledMetric(relativeTo: .body)` tile, in dp at the default font size (ADR-0092 §4). */
+private const val ICON_TILE_SIZE = 36
