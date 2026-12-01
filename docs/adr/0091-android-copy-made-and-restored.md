@@ -137,7 +137,7 @@ copy. Those stay as they are; iOS doesn't change.
 
   | What fails | Error |
   |---|---|
-  | Opening: `FileNotFoundException`, another `IOException`, `null`, `SecurityException` | `Unreadable` |
+  | Opening: `FileNotFoundException`, another `IOException`, `null`, `SecurityException` or another unchecked exception a provider sends across Binder | `Unreadable` |
   | The input while it is read, which the reader passes through raw | `Unreadable` |
   | `adopt` refusing the data (`PhotoFileException(NotAnImage)`) | `Damaged`: DadSaga never wrote it |
   | `adopt` on a full disk (§4) | `NotEnoughSpace` |
@@ -198,7 +198,8 @@ copy. Those stay as they are; iOS doesn't change.
 
   How it ends:
   - a cancellation and a `SagaCopyException` pass through, and anything else is `Failed` with its cause;
-  - there is no `NonCancellable`: the file is temporary, and `write` deletes it.
+  - there is no `NonCancellable` around it: the file is temporary, and `write` deletes it, outside its own IO block and
+    in `NonCancellable`, so a cancel that lands as the write ends drops no whole copy in the cache.
 - **Opening a copy:**
   - each `adopt` runs in its own `withContext(NonCancellable)` and records its id, so a photo whose file was written is
     always on the list;
@@ -209,6 +210,8 @@ copy. Those stay as they are; iOS doesn't change.
   - **The commit and after:** `replaceAll`, then the deletion of the old photos, run in one `NonCancellable` block. 4.1b
     puts the film answers in between, and 3.1a the reminders.
   - **A failed `replaceAll`** discards the adopted photos and is `Failed`.
+- **Restores and discards take turns** on one `Mutex`: a discard that read the old saga's photos while a restore
+  committed would delete the photos the restored saga points to. A discard waits for a restore under way.
 - **Discarding an opened copy:**
   - runs in `NonCancellable`;
   - deletes only the adopted photos the saga doesn't point to;
@@ -249,7 +252,9 @@ file younger than a day.
   - that an import reads only the file the dad picks and replaces the saga;
   - that copies don't move between an iPhone and an Android phone.
 - **The allow-list doesn't change.**
-  - `java.util.zip`, `MessageDigest`, `BitmapFactory` and `ContentResolver` are the platform's.
+  - `java.util.zip`, `MessageDigest`, `BitmapFactory` and `ContentResolver` are the platform's, and the copy's text goes
+    through `kotlinx-serialization-json`, already listed: no new library. The pages widen what that library does, from
+    the cards to the cards and the copy's text.
   - There is no new component. The `FileProvider` that shares the copy comes with 2.9b, which changes all three again.
 - **Data safety stays "No".** A copy the dad sends is a transfer he starts.
 
@@ -283,12 +288,14 @@ file younger than a day.
 ## Deferred
 - **4.1b:** the film answers, in a copy and on a restore.
 - **3.1a:** the reminders renewed after a restore.
-- **2.5a:** the deletion at start.
+- **2.5a:** the deletion at start (`discardCopies()` when the app starts).
 - **2.9b:**
   - the screens;
   - the picker opened with `*/*`, so an iPhone's copy can be picked and refused in calm words;
   - `ACTION_SEND` with the `FileProvider`'s `cache-path` for `SagaCopies/`;
-  - the messages, `MadeOnIPhone`'s in Android's own catalog because it names the iPhone (ADR-0085).
+  - the messages, `MadeOnIPhone`'s in Android's own catalog because it names the iPhone (ADR-0085);
+  - `discardCopies()` after an import, restored or discarded;
+  - the support pages saying a copy doesn't move between an iPhone and an Android phone (ADR-0084 §6).
 - **Opening a copy with DadSaga directly** (ADR-0084, Deferred).
 
 ## Verification status

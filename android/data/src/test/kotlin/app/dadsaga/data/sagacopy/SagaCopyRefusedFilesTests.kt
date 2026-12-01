@@ -85,7 +85,14 @@ class SagaCopyRefusedFilesTests {
     @Test
     fun `given a file the provider won't open, when importing it, then it can't be read`() =
         runTest {
-            val failures = listOf(FileNotFoundException("gone"), SecurityException("no grant"), IOException("x"))
+            val failures =
+                listOf(
+                    FileNotFoundException("gone"),
+                    SecurityException("no grant"),
+                    IOException("x"),
+                    IllegalArgumentException("bad uri"),
+                    IllegalStateException("provider gone"),
+                )
             for ((run, failure) in failures.withIndex()) {
                 val (file, target) = CopyBench(root.resolve("run$run")).copyAndTarget(opener = { throw failure })
 

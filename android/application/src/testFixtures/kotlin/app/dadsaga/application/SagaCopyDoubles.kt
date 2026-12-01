@@ -141,3 +141,14 @@ class ReferencesAfter(
         return base.referencedPhotoIDs()
     }
 }
+
+/** Waits at [gate], then replaces through [base]: a restore that hasn't committed yet. */
+class WaitsThenReplaces(
+    private val base: MemorySaga,
+    private val gate: CompletableDeferred<Unit>,
+) : WholeSagaRepository by base {
+    override suspend fun replaceAll(saga: StoredSaga) {
+        gate.await()
+        base.replaceAll(saga)
+    }
+}

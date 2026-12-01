@@ -17,8 +17,8 @@ paths:
   for a pure module, `./gradlew :data:testDebugUnitTest --tests '*ContractCatalogTests'` for an Android one,
   `./gradlew :app:checkMergedManifest`, `./gradlew :domain:checkModuleDependencies` (the root `check` runs it, a
   module's own `check` doesn't). Run the whole `check` once before the PR.
-- The instrumented tests of the photo codec and the copy's ZIP (ADR-0089 §6, ADR-0090 §9): `check` only compiles
-  them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
+- The instrumented tests of the photo codec and the copy (ADR-0089 §6, ADR-0090 §9, ADR-0091 §8): `check` only
+  compiles them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
   anything in `data/sagacopy` (the copy's writer, reader, format or file) also runs
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release

@@ -3,7 +3,7 @@ package app.dadsaga.data.sagacopy
 import java.io.InputStream
 import java.io.PushbackInputStream
 
-/** What a file's first bytes say it is (ADR-0090 §5.1, ADR-0091 §4). */
+/** What a file's first bytes say it is (ADR-0090 §5.1, ADR-0091 §3). */
 internal enum class CopyStart {
     /** A ZIP whose first entry is a stored `mimetype` holding exactly [SagaCopyFormat.MEDIA_TYPE]. */
     ANDROID_COPY,

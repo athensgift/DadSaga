@@ -19,7 +19,10 @@ interface MakeSagaCopyUseCase {
         progress: (Double) -> Unit,
     ): MadeSagaCopy
 
-    /** Deletes the copies made so far, once they have been saved or sent, and what a stopped copy left. */
+    /**
+     * Deletes the copies made so far and what a stopped copy left: at the app's start and after an import, never when
+     * the share sheet closes, since the app it was sent to may still be reading it (ADR-0091 §2).
+     */
     suspend fun discardCopies()
 }
 

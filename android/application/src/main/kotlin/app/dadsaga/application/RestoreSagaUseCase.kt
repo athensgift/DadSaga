@@ -2,6 +2,8 @@ package app.dadsaga.application
 
 import app.dadsaga.domain.SagaCopy
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Instant
 
@@ -28,7 +30,10 @@ interface RestoreSagaUseCase {
         date: Instant,
     )
 
-    /** The dad said no: deletes the photos [open] stored. */
+    /**
+     * The dad said no: deletes the photos [open] stored that the saga doesn't point to. It waits for a restore of the
+     * same copy that is under way, so it never takes photos from a saga just restored.
+     */
     suspend fun discard(opened: OpenedSagaCopy)
 }
 
@@ -84,6 +89,12 @@ class DefaultRestoreSagaUseCase(
     }
 
     /**
+     * Restores and discards take turns: a discard that read the old saga's photos while a restore committed would
+     * delete the photos the restored saga points to (ADR-0091 §7).
+     */
+    private val turns = Mutex()
+
+    /**
      * The replace is the commit. An opened copy whose photos are gone (it was discarded) is refused before it. What
      * follows only tidies up and can't fail; a kill before it is done leaves at worst old photos for the sweep.
      */
@@ -91,40 +102,58 @@ class DefaultRestoreSagaUseCase(
         opened: OpenedSagaCopy,
         date: Instant,
     ) {
-        val oldPhotoIDs =
-            discardingOnFailure(opened) {
-                val stored = photoStore.storedPhotos().map { it.id }.toSet()
-                if (!stored.containsAll(opened.adoptedPhotoIDs)) throw SagaCopyException(SagaCopyError.Failed)
-                progressRepository.referencedPhotoIDs()
+        turns.withLock {
+            val oldPhotoIDs =
+                discardingOnFailure(opened) {
+                    val stored = photoStore.storedPhotos().map { it.id }.toSet()
+                    if (!stored.containsAll(opened.adoptedPhotoIDs)) throw SagaCopyException(SagaCopyError.Failed)
+                    progressRepository.referencedPhotoIDs()
+                }
+            withContext(NonCancellable) {
+                discardingOnFailure(opened) { wholeSaga.replaceAll(opened.copy.saga) }
+                delete(oldPhotoIDs - opened.adoptedPhotoIDs.toSet())
+                // 4.1b: the film's answers are replaced by the copy's. 3.1a: the reminders follow the restored family
+                // from `date`, and the notes shown for the old one go.
             }
-        withContext(NonCancellable) {
-            discardingOnFailure(opened) { wholeSaga.replaceAll(opened.copy.saga) }
-            delete(oldPhotoIDs - opened.adoptedPhotoIDs.toSet())
-            // 4.1b: the film's answers are replaced by the copy's. 3.1a: the reminders follow the restored family
-            // from `date`, and the notes shown for the old one go.
         }
     }
 
-    /** [step], or, when it throws, [opened] discarded and the error mapped: the saga is then as it was. */
+    /**
+     * [step], or, when it fails, [opened] discarded in `finally` (ADR-0087 §4) and the error mapped: the saga is then
+     * as it was. Called holding [turns].
+     */
     @Suppress("TooGenericExceptionCaught") // As in `open`.
     private suspend fun <T> discardingOnFailure(
         opened: OpenedSagaCopy,
         step: suspend () -> T,
-    ): T =
+    ): T {
+        var done = false
         try {
-            step()
+            return step().also { done = true }
         } catch (error: Exception) {
-            discard(opened)
             throw error.asSagaCopyFailure()
+        } finally {
+            if (!done) discardHoldingTurn(opened)
         }
+    }
+
+    override suspend fun discard(opened: OpenedSagaCopy) {
+        withContext(NonCancellable) { turns.withLock { discardHoldingTurn(opened) } }
+    }
 
     /**
      * Never a photo the saga points to: after a restore, the adopted photos are the saga's own. When the entries can't
      * be read, nothing is deleted, and the sweep finds the orphans later (ADR-0048 §6).
      */
-    override suspend fun discard(opened: OpenedSagaCopy) {
+    @Suppress("TooGenericExceptionCaught") // Whatever stops the read, nothing is deleted.
+    private suspend fun discardHoldingTurn(opened: OpenedSagaCopy) {
         withContext(NonCancellable) {
-            val referenced = runCatching { progressRepository.referencedPhotoIDs() }.getOrNull() ?: return@withContext
+            val referenced =
+                try {
+                    progressRepository.referencedPhotoIDs()
+                } catch (_: Exception) {
+                    return@withContext
+                }
             delete(opened.adoptedPhotoIDs.filterNot { it in referenced })
         }
     }

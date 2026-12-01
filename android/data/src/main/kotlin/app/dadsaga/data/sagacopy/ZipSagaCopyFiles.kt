@@ -7,10 +7,12 @@ import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.data.deleteTreeQuietly
+import app.dadsaga.data.persistence.PhotoFileError
 import app.dadsaga.data.persistence.PhotoFileException
 import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -46,28 +48,31 @@ class ZipSagaCopyFiles internal constructor(
         copy: SagaCopy,
         photo: suspend (id: String) -> ByteArray,
         progress: (Double) -> Unit,
-    ): MadeSagaCopy =
-        withContext(Dispatchers.IO) {
-            deleteTreeQuietly(folder)
-            val place = folder.resolve(UUID.randomUUID().uuidString)
-            var made: MadeSagaCopy? = null
-            try {
+    ): MadeSagaCopy {
+        val place = folder.resolve(UUID.randomUUID().uuidString)
+        var returned = false
+        try {
+            return withContext(Dispatchers.IO) {
+                deleteTreeQuietly(folder)
                 Files.createDirectories(place)
                 val file = place.resolve(SagaCopyFormat.fileName(copy.madeAt, zone()))
                 val output = Files.newOutputStream(file, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
                 BufferedOutputStream(output).use { SagaCopyZipWriter(app).write(copy, it, photo, progress) }
-                MadeSagaCopy(file.toFile(), Files.size(file)).also { made = it }
-            } catch (error: IOException) {
-                throw if (isDiskFull(error)) SagaCopyException(SagaCopyError.NotEnoughSpace, cause = error) else error
-            } finally {
-                if (made == null) deleteTreeQuietly(place)
-            }
+                MadeSagaCopy(file.toFile(), Files.size(file))
+            }.also { returned = true }
+        } catch (error: IOException) {
+            throw if (isDiskFull(error)) SagaCopyException(SagaCopyError.NotEnoughSpace, cause = error) else error
+        } finally {
+            // Outside the write's own context: a cancel that lands as it ends drops a whole copy, which goes too.
+            if (!returned) withContext(NonCancellable + Dispatchers.IO) { deleteTreeQuietly(place) }
         }
+    }
 
     /**
      * Opened, then read once, front to back: a file that can't be opened, or whose input fails on the way, is
      * `Unreadable`. What [adopt] throws is mapped where it is called, so it is never taken for the input's failure.
      */
+    @Suppress("TooGenericExceptionCaught") // A provider may throw any unchecked exception from `openInputStream`.
     override suspend fun read(
         file: PickedFile,
         adopt: suspend (photo: ByteArray) -> String,
@@ -79,7 +84,8 @@ class ZipSagaCopyFiles internal constructor(
                     opener.open(file)
                 } catch (error: IOException) {
                     throw unreadable(error)
-                } catch (error: SecurityException) {
+                } catch (error: RuntimeException) {
+                    // A provider's refusal: `SecurityException`, or another unchecked one sent across Binder.
                     throw unreadable(error)
                 }
             try {
@@ -108,7 +114,11 @@ class ZipSagaCopyFiles internal constructor(
         } catch (error: SagaCopyException) {
             throw error
         } catch (error: PhotoFileException) {
-            throw SagaCopyException(SagaCopyError.Damaged, cause = error)
+            val failure =
+                when (error.error) {
+                    PhotoFileError.NotAnImage -> SagaCopyError.Damaged
+                }
+            throw SagaCopyException(failure, cause = error)
         } catch (error: Exception) {
             val failure = if (isDiskFull(error)) SagaCopyError.NotEnoughSpace else SagaCopyError.Failed
             throw SagaCopyException(failure, cause = error)

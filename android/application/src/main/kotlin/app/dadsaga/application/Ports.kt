@@ -168,7 +168,7 @@ data class StoredPhoto(
         /** The longest side of a stored photo, in pixels (ADR-0016). Asking for this size gives the file as it is. */
         const val LONGEST_SIDE = 2048
 
-        /** The longest side of a photo a copy may bring, in pixels, as on iOS (ADR-0091 §3). */
+        /** The longest side of a photo a copy may bring, in pixels, as on iOS (ADR-0091 §5). */
         const val ADOPTED_LONGEST_SIDE = 8192
     }
 }

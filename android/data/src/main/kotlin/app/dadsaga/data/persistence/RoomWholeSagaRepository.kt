@@ -33,7 +33,7 @@ internal class RoomWholeSagaRepository(
 
     /**
      * Every row deleted, then [saga]'s inserted, as onboarding and recording insert them, in one transaction: a failure
-     * anywhere rolls the whole of it back (ADR-0057 §7, ADR-0091 §3). The profile keeps the saga's id and kept
+     * anywhere rolls the whole of it back (ADR-0057 §7, ADR-0091 §6). The profile keeps the saga's id and kept
      * standing.
      */
     override suspend fun replaceAll(saga: StoredSaga) {

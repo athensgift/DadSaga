@@ -95,12 +95,13 @@ class FilePhotoStore internal constructor(
 
     override suspend fun storedData(id: String): ByteArray =
         withContext(Dispatchers.IO) {
-            val file = fileOf(id) ?: throw NoSuchFileException(id)
-            Files.readAllBytes(file)
+            // A regular file, never through a link, as the listing sees them.
+            val file = fileOf(id)?.takeIf { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
+            Files.readAllBytes(file ?: throw NoSuchFileException(id))
         }
 
     /**
-     * The bytes stored as they are, never decoded or encoded again (ADR-0091 §3): the header is read first, and
+     * The bytes stored as they are, never decoded or encoded again (ADR-0091 §5): the header is read first, and
      * anything [isAdoptable] refuses leaves nothing behind, not even the folder. Written as [save] writes, so the file
      * is whole or absent and dated now, which keeps it from the sweep for a day.
      */

@@ -408,4 +408,26 @@ class SagaCopyUseCaseTests {
             assertEquals(listOf(nikos), store.saga?.children)
             assertEquals(opened.adoptedPhotoIDs.toSet(), photos.stored.keys)
         }
+
+    @Test
+    fun `Given a restore about to commit, when the copy is discarded meanwhile, then the saga keeps its photos`() =
+        runTest {
+            val photos = SpyPhotoStore()
+            val old = photos.save("old".encodeToByteArray())
+            val store = MemorySaga(saga(lena, listOf(listOf(old))))
+            val gate = CompletableDeferred<Unit>()
+            val sut = DefaultRestoreSagaUseCase(WaitsThenReplaces(store, gate), store, photos, nikosFile())
+            val opened = sut.open(picked) {}
+            val confirming = launch { sut.restore(opened, today) }
+            runCurrent()
+            val discarding = launch { sut.discard(opened) }
+            runCurrent()
+
+            gate.complete(Unit)
+            confirming.join()
+            discarding.join()
+
+            assertEquals(listOf(nikos), store.saga?.children)
+            assertEquals(checkNotNull(store.saga).photoIDs.toSet(), photos.stored.keys)
+        }
 }

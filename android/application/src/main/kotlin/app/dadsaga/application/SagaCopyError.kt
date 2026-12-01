@@ -28,6 +28,7 @@ sealed interface SagaCopyError {
     /** The file couldn't be opened or read to its end, for example a cloud file while offline. */
     data object Unreadable : SagaCopyError
 
+    /** The phone's storage filled while the copy was written or its photos stored. */
     data object NotEnoughSpace : SagaCopyError
 
     /** Something else failed. */
