@@ -194,14 +194,18 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
   - `HeroPose`'s values and rest pose (its clock comes in 2.4c);
   - the builders, and the custom shapes as pure `ShapePath`s, computed in `Double` as iOS computes them; `Float`
     only when drawn.
-- **One Compose `Canvas` per figure.** `drawArt` walks the tree:
+- **One Compose `Canvas` per figure,** `ArtCanvas`, which walks the tree, the figure centred in it:
   - each node's matrix comes from one pure `ArtTransform`, which the tests use too;
-  - shapes draw with `drawRect`, `drawRoundRect`, `drawOval`, `drawArc` and `drawPath`;
+  - every shape is a Compose `Path` drawn with `drawPath`: rectangles and ellipses added to it, the half ellipses as
+    arcs, the custom shapes from their `ShapePath`;
   - gradients are `Brush.verticalGradient` over the leaf's frame, and a strokeBorder is inset by half its width;
-  - `outline` is four nested `saveLayer`s, each tinted `SrcIn` with the shadow's colour, chained as SwiftUI chains
-    them;
-  - `glow` is a `GraphicsLayer` with a `BlurEffect` (API 31), since `BlurMaskFilter` isn't hardware-accelerated;
-  - symbols are the drawables' painters, tinted.
+  - `outline` is SwiftUI's four chained shadows: each level draws what the levels before it drew, shifted, in a
+    `saveLayer` tinted `SrcIn` with the shadow's colour, beneath it (15 layers and 16 draws of the content);
+  - `glow` is a `GraphicsLayer` with a `BlurEffect` (API 31), since `BlurMaskFilter` isn't hardware-accelerated,
+    blurred over 1.5 times the radius and drawn twice, matched by eye to SwiftUI's shadow;
+  - symbols are the drawables' painters, tinted, at the device's resolution, in a box 1.6 times the point size,
+    matched by eye to the SF Symbols' glyphs. `ART_SYMBOLS` names the drawables, and a test checks every symbol the
+    builders use is there.
 - **`HeroAvatar(style, modifier, size = 200.dp, skin, features, items, medals, contentDescription)`** draws the dad
   still, at rest. `HeroAvatarDefaults` holds iOS's aspect ratio and ground inset. The avatar is one Image node when
   given a description, and none otherwise.
@@ -293,6 +297,8 @@ Both renderers follow these rules; the contract README's "Hero art" section is t
 
 ## Deferred
 - **2.4c:**
+  - the outline's cost once the dad animates: its content recorded once in a `GraphicsLayer` and each shadow level a
+    layer drawing the one before twice, instead of 16 walks of the content per frame;
   - the children;
   - `HeroPose(time:)` with its tests;
   - the cheer, the reference PNGs;
@@ -324,9 +330,15 @@ Apple's and Google's pages were read on 2026-12-01. 2.4b-i was built on 2026-12-
 - **Against §9:** `Sparkle`'s outline came in 2.4b-ii, since `shapes.json` holds sparkle cases; its drawing, and
   `ShapePath`'s Compose `Path`, come with 2.4b-iii, where they are used.
 
+2.4b-iii was built on 2026-12-01:
+- **The probes:** `HeroAvatarDeviceTests`' 8 tests pass on `spike36`. The capture holds the window's ground, so
+  "transparent" is read as the corner's colour.
+- **By eye,** `ui-check-android` against iOS's images, light and dark: the same drawing, nothing missing, misplaced,
+  reordered or recoloured. Two things were tuned by eye: a Material Symbol is drawn in a box 1.6 times its point size,
+  and the glow is blurred over 1.5 times its radius and drawn twice, as SwiftUI's shadow blooms wider and stronger
+  than one Compose blur of the same radius.
+
 To check:
-- the instrumented probes on `spike36`;
-- `ui-check-android` against iOS's images of the same figures;
 - the per-frame cost on iOS (not measured in 2.4b-i);
 - the cheer's spring between rest and cheer, by tapping in `ui-check`: the pixel tool sees no animation.
 

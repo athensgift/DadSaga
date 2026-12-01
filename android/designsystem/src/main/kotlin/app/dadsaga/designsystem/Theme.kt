@@ -90,7 +90,11 @@ class DSColors(
     val onTint: Color,
     val photoLabelGround: Color,
     val onPhoto: Color,
+    private val appearance: DSAppearance,
 ) {
+    /** [pair] in the theme's appearance, as iOS's `Color(pair)` adapts by itself: the hero's inks (ADR-0093 §5). */
+    fun pair(pair: ColorPair): Color = composeColor(pair.resolve(appearance))
+
     companion object {
         internal fun of(appearance: DSAppearance): DSColors =
             DSColors(
@@ -106,6 +110,7 @@ class DSColors(
                 photoLabelGround =
                     composeColor(DSPhotoLabel.ground).copy(alpha = DSPhotoLabel.groundOpacity.toFloat()),
                 onPhoto = composeColor(DSPhotoLabel.text),
+                appearance = appearance,
             )
     }
 }

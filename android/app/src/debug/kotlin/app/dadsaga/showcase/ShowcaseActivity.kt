@@ -41,11 +41,16 @@ import app.dadsaga.designsystem.QuestCard
 import app.dadsaga.designsystem.QuestCardStyle
 import app.dadsaga.designsystem.R
 import app.dadsaga.designsystem.style
+import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.HeroAvatar
+import app.dadsaga.heroart.HeroFeatures
+import app.dadsaga.heroart.HeroItem
+import app.dadsaga.heroart.HeroStyle
 
 /**
- * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the shared components, the tints, the
- * grounds with their text and a sheet on the theme. The sample texts are literals here, as iOS's `#Preview` texts are,
- * and never ship.
+ * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the heroes (ADR-0093 §7), the shared
+ * components, the tints, the grounds with their text and a sheet on the theme. The sample texts are literals here, as
+ * iOS's `#Preview` texts are, and never ship.
  */
 class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,6 +75,7 @@ private fun ShowcaseScreen() {
         verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
     ) {
         Text("DadSaga", style = DSFont.largeTitle.style, color = DSColor.textPrimary)
+        Heroes()
         Cards(onOpen = { sheetOpen = true })
         Layouts()
         Tints()
@@ -93,6 +99,75 @@ private fun ShowcaseScreen() {
         }
     }
 }
+
+/**
+ * The dad drawn from his description (ADR-0093 §7): the six styles at rest, iOS's "Looks" preview on medium skin, the
+ * standard and the legendary gear, and the six styles small.
+ */
+@Composable
+private fun Heroes() {
+    val looks =
+        listOf(
+            HeroFeatures.STANDARD,
+            HeroFeatures(
+                HeroFeatures.Hair.CURLY,
+                HeroFeatures.HairColor.RED,
+                HeroFeatures.Beard.SHORT,
+                HeroFeatures.Glasses.ROUND,
+            ),
+            HeroFeatures(HeroFeatures.Hair.LONG, HeroFeatures.HairColor.BLOND, HeroFeatures.Beard.NONE),
+            HeroFeatures(
+                HeroFeatures.Hair.SHAVED,
+                HeroFeatures.HairColor.GREY,
+                HeroFeatures.Beard.FULL,
+                HeroFeatures.Glasses.ROUND,
+            ),
+            HeroFeatures(
+                HeroFeatures.Hair.SHORT,
+                HeroFeatures.HairColor.BLACK,
+                HeroFeatures.Beard.NONE,
+                HeroFeatures.Glasses.ROUND,
+            ),
+            HeroFeatures(HeroFeatures.Hair.CURLY, HeroFeatures.HairColor.BROWN, HeroFeatures.Beard.FULL),
+        )
+    Text("Heroes", style = DSFont.title.style, color = DSColor.textPrimary)
+    HeroGrid(HeroStyle.entries) { HeroAvatar(it, size = 120.dp) }
+    HeroGrid(HeroStyle.entries.zip(looks)) { (style, look) ->
+        HeroAvatar(style, size = 120.dp, skin = AvatarSkin.MEDIUM, features = look)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp)) {
+        HeroAvatar(
+            HeroStyle.STRONG,
+            size = 160.dp,
+            items = HeroItem.entries.filter { it.tier == HeroItem.Tier.STANDARD },
+            medals = 2,
+        )
+        HeroAvatar(
+            HeroStyle.FIXER,
+            size = 160.dp,
+            items = HeroItem.entries.filter { it.tier == HeroItem.Tier.LEGENDARY },
+            medals = 4,
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+        HeroStyle.entries.forEach { HeroAvatar(it, size = 56.dp) }
+    }
+}
+
+/** Three a row, as iOS's previews. */
+@Composable
+private fun <T> HeroGrid(
+    values: List<T>,
+    hero: @Composable (T) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+        values.chunked(HEROES_PER_ROW).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp)) { row.forEach { hero(it) } }
+        }
+    }
+}
+
+private const val HEROES_PER_ROW = 3
 
 /** iOS's `#Preview("Components")` pair, and an English card with a long title. */
 @Composable
