@@ -4,14 +4,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.dadsaga.heroart.art.ArtCanvas
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * A child companion, drawn from the same description iOS draws (ADR-0094 §4): iOS's `ChildAvatar`, still, at rest. It
- * cheers as iOS does under Reduce Motion: the cheering figure at once, for 450 ms. The idle and the cheer's spring come
- * with 2.4d.
+ * A child companion, drawn from the same description iOS draws (ADR-0094 §4): iOS's `ChildAvatar`. It idles 0.7 s
+ * ahead of the dad, grows in from its feet 100 ms after appearing, and springs into a cheer for 450 ms when
+ * [cheerTrigger] rises (ADR-0095). With the system's animations off it stands at rest, cheers at once and doesn't grow
+ * in.
  *
  * Every stage is drawn on the same canvas with its feet on the same ground line, so children of different ages standing
  * side by side keep their real height difference.
@@ -33,19 +36,40 @@ fun ChildAvatar(
     traits: Set<ChildTrait> = emptySet(),
     contentDescription: String? = null,
 ) {
-    val cheer = rememberCheer(cheerTrigger)
-    val isCheering = cheer.isCheering
-    val node =
-        remember(stage, gender, skin, traits, isCheering) {
-            ChildFigureArt.figure(stage, gender, skin, traits, HeroPose.REST, isCheering)
-        }
+    val motion = rememberAvatarMotion(cheerTrigger, growDelay = GROW_DELAY)
     ArtCanvas(
-        node,
         ChildFigureArt.CANVAS,
         modifier
             .then(imageSemantics(contentDescription))
-            .size(width = size * ChildAvatarDefaults.ASPECT_RATIO.toFloat(), height = size),
-    )
+            .size(width = size * ChildAvatarDefaults.ASPECT_RATIO.toFloat(), height = size)
+            .grownIn(motion.grow, TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)),
+    ) {
+        avatarFrame(motion.clock.pose(lead = CHILD_LEAD_SECONDS), motion.cheer.progress.value) { pose, isCheering ->
+            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering)
+        }
+    }
+}
+
+/** iOS's `.delay(0.1)` on the child's growing in. */
+private val GROW_DELAY = 100.milliseconds
+
+/** The child still, on its design canvas, scaled to the modifier's height: the reference set's and the probes'. */
+@Suppress("LongParameterList") // The figure's inputs, as the builders take them.
+@Composable
+internal fun ChildFigure(
+    stage: ChildStage,
+    gender: ChildGender,
+    skin: AvatarSkin,
+    traits: Set<ChildTrait>,
+    pose: HeroPose,
+    isCheering: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val node =
+        remember(stage, gender, skin, traits, pose, isCheering) {
+            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering)
+        }
+    ArtCanvas(ChildFigureArt.CANVAS, modifier) { node }
 }
 
 /** iOS's `ChildAvatar.aspectRatio` and `groundInset(forSize:)`. */

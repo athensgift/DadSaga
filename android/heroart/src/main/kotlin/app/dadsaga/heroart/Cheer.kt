@@ -1,13 +1,11 @@
 package app.dadsaga.heroart
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,12 +45,16 @@ internal class CheerRule(
     }
 
     companion object {
-        /** How long a cheer shows: iOS's, under Reduce Motion. */
+        /** How long a cheer shows, before it springs back: iOS's. */
         val DURATION = 450.milliseconds
     }
 }
 
-/** The cheer's state for one avatar: shows for [CheerRule.DURATION], then the avatar is back at rest. */
+/**
+ * The cheer's state for one avatar: [progress] springs to 1 when a cheer starts and back to 0 after
+ * [CheerRule.DURATION], from where it is and with its velocity, as SwiftUI's successor spring (ADR-0095 §3). With the
+ * system's animations off the spring ends on its next frame: the cheering figure at once, for 450 ms.
+ */
 @Stable
 internal class CheerState(
     initialTrigger: Int,
@@ -60,8 +62,8 @@ internal class CheerState(
 ) {
     private val rule = CheerRule(initialTrigger)
 
-    var isCheering by mutableStateOf(false)
-        private set
+    /** 0 at rest, 1 cheering; past either while the spring overshoots. */
+    val progress = Animatable(0f, visibilityThreshold = AvatarSprings.VISIBILITY)
 
     fun triggered(trigger: Int) = show(rule.triggered(trigger))
 
@@ -69,13 +71,14 @@ internal class CheerState(
 
     private fun show(starts: Boolean) {
         if (!starts) return
-        isCheering = true
         scope.launch {
+            launch { progress.animateTo(1f, AvatarSprings.CHEER) }
             try {
                 delay(CheerRule.DURATION)
             } finally {
                 rule.ended()
-                isCheering = false
+                // A cancelled scope (the avatar left) launches nothing.
+                scope.launch { progress.animateTo(0f, AvatarSprings.CHEER) }
             }
         }
     }

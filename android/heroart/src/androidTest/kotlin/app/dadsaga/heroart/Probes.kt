@@ -1,6 +1,10 @@
 package app.dadsaga.heroart
 
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import app.dadsaga.designsystem.ColorPair
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtSize
@@ -63,3 +67,12 @@ internal fun ArtNode.at(
     val placed = chain.foldRight(point) { node, inner -> ArtTransform.of(node).apply(inner) }
     return ArtVector(placed.x + canvas.width / 2, placed.y + canvas.height / 2)
 }
+
+/** The system's animations off, as "Remove animations" sets them (ADR-0095 §1). */
+private object AnimationsOff : MotionDurationScale {
+    override val scaleFactor = 0f
+}
+
+/** A rule whose effects see the animations off: the avatars stand still, cheer at once and don't grow in. */
+internal fun stillComposeRule(): ComposeContentTestRule =
+    createComposeRule(ComposeUiTestConfig(effectContext = AnimationsOff))

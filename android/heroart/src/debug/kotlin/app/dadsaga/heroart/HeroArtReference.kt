@@ -279,21 +279,14 @@ object HeroArtReference {
                 isDark = child.isDark,
                 aspectRatio = ChildAvatarDefaults.ASPECT_RATIO,
             ) { height ->
-                val node =
-                    remember(child) {
-                        ChildFigureArt.figure(
-                            child.stage,
-                            child.gender,
-                            child.skin,
-                            child.traits,
-                            HeroPose.REST,
-                            child.cheers,
-                        )
-                    }
-                ArtCanvas(
-                    node,
-                    ChildFigureArt.CANVAS,
-                    Modifier.size(height * ChildAvatarDefaults.ASPECT_RATIO.toFloat(), height),
+                ChildFigure(
+                    stage = child.stage,
+                    gender = child.gender,
+                    skin = child.skin,
+                    traits = child.traits,
+                    pose = HeroPose.REST,
+                    isCheering = child.cheers,
+                    modifier = Modifier.size(height * ChildAvatarDefaults.ASPECT_RATIO.toFloat(), height),
                 )
             }
         }

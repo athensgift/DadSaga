@@ -88,11 +88,13 @@ paths:
   adb wait-for-device
   ```
 - Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
-- There is no screen yet. The debug build's showcase draws the heroes, the children, the reference set, then the
-  design system (ADR-0092 §7, ADR-0093 §7, ADR-0094 §5):
+- There is no screen yet. The debug build's showcase draws the family moving, the heroes, the children, the reference
+  set, then the design system (ADR-0092 §7, ADR-0093 §7, ADR-0094 §5, ADR-0095):
   `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. The reference set puts each of iOS's 20
   PNGs in `contract/hero-art/reference/` beside Android's drawing of the same figure, each on its own appearance's
   ground, to be compared by eye. Dark:
   `adb shell cmd uimode night yes` (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back).
+  Animations off ("Remove animations"): `adb shell settings put global animator_duration_scale 0` (`1` back); the
+  avatars stand still (ADR-0095).
   Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its
   language come with its first screen (2.5a).

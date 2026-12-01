@@ -1,6 +1,7 @@
 package app.dadsaga.heroart
 
 import app.dadsaga.heroart.art.ArtContent
+import app.dadsaga.heroart.art.ArtLerp
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtShape
 import app.dadsaga.heroart.art.ArtVector
@@ -59,6 +60,21 @@ class ChildFigureArtTests {
                 val pivot = checkNotNull(cheering.node("child", arm)?.rotation).pivot
                 val shoulder = cheering.point("child", arm, local = pivot)
                 assertTrue(hand.y < shoulder.y, "$stage $arm: hand $hand, shoulder $shoulder")
+            }
+        }
+    }
+
+    @Test
+    fun `given every child, trait and pose, when cheering instead of resting, then only numbers differ`() {
+        for (stage in ChildStage.entries) {
+            for (gender in ChildGender.entries) {
+                for (traits in listOf(emptySet(), ChildTrait.entries.toSet())) {
+                    for (pose in listOf(HeroPose.REST, HIGH)) {
+                        val resting = child(stage, gender, traits, pose, isCheering = false)
+                        val cheering = child(stage, gender, traits, pose, isCheering = true)
+                        assertTrue(ArtLerp.differsOnlyInNumbers(resting, cheering), "$stage $gender $traits $pose")
+                    }
+                }
             }
         }
     }

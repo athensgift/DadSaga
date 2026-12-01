@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,13 +28,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The children's pixels at points the model gives, the cheer on the test's clock, and the TalkBack node (ADR-0094 §6).
+ * The children's pixels at points the model gives, the cheer on the test's clock, and the TalkBack node (ADR-0094 §6),
+ * with the system's animations off: still, at rest (ADR-0095 §1). [AvatarMotionDeviceTests] has them moving.
  * Run by hand on the emulator: `./gradlew :heroart:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class ChildAvatarDeviceTests {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = stillComposeRule()
 
     private fun capture(): PixelMap = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
 
@@ -141,6 +141,18 @@ class ChildAvatarDeviceTests {
     }
 
     @Test
+    fun givenAnimationsOff_whenTheClockRuns_thenTheChildStandsStill() {
+        rule.mainClock.autoAdvance = false
+        draw(ChildStage.KID)
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        val first = capture()
+        rule.mainClock.advanceTimeBy(STILL_MILLIS)
+        val later = capture()
+        assertTrue("the same pixels", first.buffer.contentEquals(later.buffer))
+    }
+
+    @Test
     fun givenAChildFirstComposedWithARaisedTrigger_whenTheClockRuns_thenItDoesNotCheer() {
         rule.mainClock.autoAdvance = false
         draw(ChildStage.KID) { 3 }
@@ -185,6 +197,7 @@ class ChildAvatarDeviceTests {
         const val CHEER_MILLIS = 450L
         const val MARGIN_MILLIS = 50L
         const val FRAMES = 3
+        const val STILL_MILLIS = 1500L
         const val LIGHTER = 0.1f
         const val SHADOW_EDGE_X = 17.5
 

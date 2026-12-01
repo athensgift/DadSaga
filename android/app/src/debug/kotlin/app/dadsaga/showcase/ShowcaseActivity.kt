@@ -10,14 +10,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -50,19 +51,21 @@ import app.dadsaga.designsystem.R
 import app.dadsaga.designsystem.style
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildAvatar
+import app.dadsaga.heroart.ChildAvatarDefaults
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.ChildStage
 import app.dadsaga.heroart.HeroArtReference
 import app.dadsaga.heroart.HeroAvatar
+import app.dadsaga.heroart.HeroAvatarDefaults
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 
 /**
- * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the heroes (ADR-0093 §7), the
- * children and the reference set beside iOS's images of it (ADR-0094 §5), the shared components, the tints, the
- * grounds with their text and a sheet on the theme. The sample texts are literals here, as iOS's `#Preview` texts are,
- * and never ship.
+ * The design system drawn on the emulator, in the debug build only (ADR-0092 §7): the family moving (ADR-0095),
+ * the heroes (ADR-0093 §7), the children and the reference set beside iOS's images of it (ADR-0094 §5), the shared
+ * components, the tints, the grounds with their text and a sheet on the theme. The sample texts are literals here, as
+ * iOS's `#Preview` texts are, and never ship.
  */
 class ShowcaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,25 +79,30 @@ class ShowcaseActivity : ComponentActivity() {
 @Composable
 private fun ShowcaseScreen() {
     var sheetOpen by remember { mutableStateOf(false) }
-    Column(
+    // Lazy, so only what is on screen is composed and only it moves, as on a real screen (ADR-0095).
+    LazyColumn(
         modifier =
             Modifier
                 .fillMaxSize()
                 .background(DSColor.background)
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(DSSpacing.m.dp),
+                .safeDrawingPadding(),
+        contentPadding = PaddingValues(DSSpacing.m.dp),
         verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
     ) {
-        Text("DadSaga", style = DSFont.largeTitle.style, color = DSColor.textPrimary)
-        Heroes()
-        Children()
-        ReferenceSet()
-        Cards(onOpen = { sheetOpen = true })
-        Layouts()
-        Tints()
-        PrimaryButton("Άνοιξε το φύλλο", onClick = { sheetOpen = true })
-        PrimaryButton("Disabled", onClick = {}, enabled = false)
+        item { Text("DadSaga", style = DSFont.largeTitle.style, color = DSColor.textPrimary) }
+        item { Section { Family() } }
+        item { Section { Heroes() } }
+        item { Section { Children() } }
+        item { Section { ReferenceSet() } }
+        item { Section { Cards(onOpen = { sheetOpen = true }) } }
+        item { Section { Layouts() } }
+        item { Section { Tints() } }
+        item {
+            Section {
+                PrimaryButton("Άνοιξε το φύλλο", onClick = { sheetOpen = true })
+                PrimaryButton("Disabled", onClick = {}, enabled = false)
+            }
+        }
     }
     if (sheetOpen) {
         ModalBottomSheet(onDismissRequest = { sheetOpen = false }) {
@@ -112,6 +120,44 @@ private fun ShowcaseScreen() {
             }
         }
     }
+}
+
+/** One item of the list, its parts stacked as the screen's column stacked them. */
+@Composable
+private fun Section(content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp)) { content() }
+}
+
+/**
+ * The family moving (ADR-0095): Super Dad and a child of each stage on one ground line, idling in step, the children
+ * 0.7 s ahead. "Cheer" raises one trigger for all of them, and the dad cheers on a tap too.
+ */
+@Composable
+private fun Family() {
+    var cheers by remember { mutableIntStateOf(0) }
+    val dadSize = 160.dp
+    val childSize = 100.dp
+    Text("Family", style = DSFont.title.style, color = DSColor.textPrimary)
+    Row(verticalAlignment = Alignment.Bottom) {
+        // Each lifted by its own ground inset, so every pair of feet stands on the same line.
+        HeroAvatar(
+            HeroStyle.HERO,
+            Modifier.offset(y = HeroAvatarDefaults.groundInset(dadSize)),
+            size = dadSize,
+            cheerTrigger = cheers,
+        )
+        ChildStage.entries.forEach { stage ->
+            ChildAvatar(
+                stage,
+                ChildGender.GIRL,
+                AvatarSkin.MEDIUM,
+                Modifier.offset(y = ChildAvatarDefaults.groundInset(childSize)),
+                size = childSize,
+                cheerTrigger = cheers,
+            )
+        }
+    }
+    PrimaryButton("Cheer", onClick = { cheers += 1 })
 }
 
 /**
@@ -170,7 +216,7 @@ private fun Heroes() {
 
 /**
  * iOS's "Children" preview: every stage, a row per gender, standing on one ground line. Tapping a row raises its
- * trigger, and each child cheers for 450 ms.
+ * trigger, and each child springs into a cheer for 450 ms.
  */
 @Composable
 private fun Children() {

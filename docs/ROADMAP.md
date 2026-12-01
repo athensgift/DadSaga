@@ -283,7 +283,10 @@ the first TestFlight build.
       cheer through a trigger for 450 ms, as iOS under Reduce Motion, and the dad when tapped; `ellipseArc` for the
       halves, the clothes in the palette, Material's `star`; `children.json` replayed to the bit, the pending list
       empty; the reference set drawn in the showcase beside iOS's PNGs (ADR-0094).
-    - 2.4d, the animations on Android: the idle clock, the cheer's spring, the growing in, the outline drawn once.
+    - ✅ 2.4d, the animations on Android: `HeroPose(time:)` on Compose's frame clock, the avatars in step, a child
+      0.7 s ahead; the cheer's spring between the resting and cheering descriptions, number by number; the growing in,
+      once per avatar; all still when the system's animations are off; a node with outline or glow kept in an
+      offscreen layer, recorded again only when it changes; the family in the showcase (ADR-0095).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

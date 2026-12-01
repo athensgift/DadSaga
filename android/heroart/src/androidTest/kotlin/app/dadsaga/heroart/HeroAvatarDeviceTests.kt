@@ -3,6 +3,9 @@ package app.dadsaga.heroart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,7 +17,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -37,7 +39,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class HeroAvatarDeviceTests {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = stillComposeRule()
 
     private fun assertColor(
         pixels: PixelMap,
@@ -239,9 +241,46 @@ class HeroAvatarDeviceTests {
         return rows.last() - rows.first() + 1
     }
 
+    @Test
+    fun givenAnimationsOff_whenTheClockRuns_thenSuperDadWithLegendaryGearStandsStill() {
+        val items = HeroItem.entries.filter { it.tier == HeroItem.Tier.LEGENDARY }
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                HeroAvatar(HeroStyle.HERO, Modifier.testTag(TAG), size = SIZE, items = items)
+            }
+        }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        val first = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+        rule.mainClock.advanceTimeBy(STILL_MILLIS)
+        val later = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+        assertTrue("the same pixels", first.buffer.contentEquals(later.buffer))
+    }
+
+    @Test
+    fun givenAnOutlinedItem_whenTheThemeTurnsDark_thenItsKeptLayerIsDrawnAgainInTheDarkValue() {
+        val items = listOf(HeroItem.THERMOS)
+        val body =
+            figure(HeroStyle.FIXER, items = items)
+                .at(listOf("body", "arm.left", "hand", "held", "leftHandItem", "art", "body"))
+        var dark by mutableStateOf(false)
+        rule.setContent {
+            DadSagaTheme(darkTheme = dark, increasedContrast = false) { Figure(HeroStyle.FIXER, items = items) }
+        }
+        assertColor(capture(), body, HeroInk.STEEL.pair, tolerance = GRADIENT_TOLERANCE)
+
+        dark = true
+        rule.waitForIdle()
+        assertColor(capture(), body, HeroInk.STEEL.pair, dark = true, tolerance = GRADIENT_TOLERANCE)
+    }
+
+    private fun capture(): PixelMap = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+
     private companion object {
         const val TAG = "hero"
         const val CHEER_MILLIS = 450L
+        const val STILL_MILLIS = 1500L
         const val SMALL_TAG = "hero.small"
         const val DESCRIPTION = "Super Dad"
         val SIZE = 320.dp
