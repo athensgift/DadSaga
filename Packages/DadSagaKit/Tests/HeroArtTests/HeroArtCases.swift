@@ -1,0 +1,108 @@
+import CoreGraphics
+@testable import HeroArt
+
+/// The figures and shapes `ContractHeroArtTests` records (ADR-0093 §4). Together the figures hold every level of every
+/// input, each style cheering once, and the pairs the code ties together.
+enum HeroArtCases {
+    struct Figure {
+        let style: HeroAvatar.Style
+        let skin: AvatarSkin
+        let features: HeroFeatures
+        let items: [HeroItem]
+        let medals: Int
+        let poseName: String
+        let pose: HeroPose
+        let isCheering: Bool
+
+        var name: String {
+            "\(style)-\(features.hair)-\(poseName)" + (isCheering ? "-cheering" : "")
+        }
+
+        var equipment: HeroEquipment { HeroEquipment(items: items, medals: medals) }
+
+        var node: ArtNode {
+            HeroFigureArt.figure(
+                style: style, skin: skin, features: features, equipment: equipment, pose: pose, isCheering: isCheering
+            )
+        }
+    }
+
+    static let rest = HeroPose.rest
+    /// The top of every idle wave.
+    static let high = pose(bob: 2.5, breath: 1.02, eyeScale: 1, look: 1.2, sway: 4, glow: 1, pump: 1)
+    /// Decimals no binary fraction holds, with the eyes mid-blink: they pin the order of every sum to the bit.
+    static let low = pose(bob: -1.7, breath: 0.987, eyeScale: 0.1, look: -0.9, sway: -3.3, glow: 0.15, pump: 0.35)
+
+    // swiftlint:disable:next function_parameter_count
+    private static func pose(
+        bob: Double, breath: Double, eyeScale: Double, look: Double, sway: Double, glow: Double, pump: Double
+    ) -> HeroPose {
+        var pose = HeroPose.rest
+        pose.bob = bob
+        pose.breath = breath
+        pose.eyeScale = eyeScale
+        pose.look = look
+        pose.sway = sway
+        pose.glow = glow
+        pose.pump = pump
+        return pose
+    }
+
+    // One row of the table below.
+    // swiftlint:disable:next function_parameter_count
+    private static func figure(
+        _ style: HeroAvatar.Style, _ hair: HeroFeatures.Hair, _ color: HeroFeatures.HairColor,
+        _ beard: HeroFeatures.Beard, _ glasses: HeroFeatures.Glasses, _ skin: AvatarSkin, _ items: [HeroItem],
+        _ medals: Int, _ pose: String, cheering: Bool = false
+    ) -> Figure {
+        let poses = ["rest": rest, "high": high, "low": low]
+        return Figure(
+            style: style, skin: skin,
+            features: HeroFeatures(hair: hair, hairColor: color, beard: beard, glasses: glasses),
+            items: items, medals: medals, poseName: pose, pose: poses[pose] ?? rest, isCheering: cheering
+        )
+    }
+
+    static let figures: [Figure] = [
+        figure(.hero, .short, .brown, .full, .none, .mediumLight, [], 0, "rest"),
+        // Cool Dad's shades over his own glasses.
+        figure(.cool, .curly, .black, .short, .round, .dark, [.burpCloth], 1, "rest"),
+        // Strong Dad's wide arm, holding the mug and pumping.
+        figure(.strong, .long, .blond, .none, .none, .light, [.mug], 2, "high"),
+        // Smart Dad's glasses, without the choice.
+        figure(.smart, .shaved, .grey, .full, .none, .medium, [.duck], 3, "low"),
+        figure(.chef, .short, .red, .none, .round, .mediumDark, [.diaperBag], 4, "rest"),
+        // Every legendary item, and medals above four.
+        figure(.fixer, .curly, .brown, .short, .round, .mediumLight, [.burpClothGold, .thermos, .blocks, .megaBag], 6,
+               "high"),
+        // A shaved Super Dad: no quiff.
+        figure(.hero, .shaved, .grey, .short, .round, .medium, [.thermos], 0, "high", cheering: true),
+        figure(.cool, .long, .red, .full, .none, .light, [.blocks], 2, "low", cheering: true),
+        figure(.strong, .short, .black, .short, .round, .dark, [.burpCloth, .mug, .duck, .diaperBag], 3, "low",
+               cheering: true),
+        // Two items in one slot: the last is worn.
+        figure(.smart, .curly, .blond, .none, .none, .mediumDark, [.burpCloth, .burpClothGold, .megaBag], 1, "rest",
+               cheering: true),
+        figure(.chef, .long, .brown, .short, .none, .medium, [.mug], 0, "high", cheering: true),
+        figure(.fixer, .shaved, .black, .none, .round, .light, [.duck, .diaperBag], 5, "rest", cheering: true),
+        // A long-haired Super Dad.
+        figure(.hero, .long, .blond, .none, .none, .dark, [], 1, "low")
+    ]
+
+    /// Each custom shape in the rectangle it is drawn in, and in one with an origin off zero and odd sides.
+    static let shapes: [(shape: ArtShape, rect: CGRect)] = {
+        let odd = CGRect(x: 1.5, y: 2.25, width: 13.5, height: 9.25)
+        let drawn: [(ArtShape, CGRect)] = [
+            (.trapezoid(topRatio: 0), CGRect(x: 0, y: 0, width: 18, height: 20)),
+            (.trapezoid(topRatio: 0.5), CGRect(x: 0, y: 0, width: 42, height: 37)),
+            (.trapezoid(topRatio: 0.55), CGRect(x: 0, y: 0, width: 62, height: 58)),
+            (.shield, CGRect(x: 0, y: 0, width: 21, height: 21)),
+            (.crestLetter, CGRect(x: 0, y: 0, width: 7, height: 8)),
+            (.mouth(openness: 0), CGRect(x: 0, y: 0, width: 12, height: 9)),
+            (.mouth(openness: 0.35), CGRect(x: 0, y: 0, width: 12, height: 9)),
+            (.mouth(openness: 1), CGRect(x: 0, y: 0, width: 12, height: 9)),
+            (.sparkle, CGRect(x: 0, y: 0, width: 5, height: 5))
+        ]
+        return drawn.flatMap { shape, rect in [(shape, rect), (shape, odd)] }
+    }()
+}

@@ -130,6 +130,12 @@ package enum DSText {
 package struct ColorPair: Hashable, Sendable {
     package let light: UInt32
     package let dark: UInt32
+
+    /// Public to the package, so HeroArt's own art colours are pairs too (ADR-0093 §3).
+    package init(light: UInt32, dark: UInt32) {
+        self.light = light
+        self.dark = dark
+    }
 }
 
 /// The interface tints. Each one is text, a fill and the ground for `onTint`, so in each mode it reaches 4.5:1

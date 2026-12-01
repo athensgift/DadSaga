@@ -30,6 +30,9 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
+| `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 13 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
+| `hero-art/geometry/shapes.json` | The custom shapes' paths (trapezoid, shield, crest letter, mouth, sparkle), each in the rectangle it is drawn in and in an odd one | `ContractHeroArtTests.recordedShapes` (HeroArtTests) |
+| `hero-art/palette.json` | HeroArt's own colours: the skin tones' base and shade, the hair colours, each tone's natural hair and each style's tint | `ContractHeroArtTests.recordedPalette` (HeroArtTests) |
 | `design-tokens.json` | DesignSystem's tokens: the grounds, text, tints, photo label, hero and film colours, spacing, radii and font roles (ADR-0086). At the root, as an interface | `ContractDesignTokensTests.recordedTokens` (DesignSystemTests) |
 
 ## Nothing here is edited by hand, except the inputs
@@ -106,6 +109,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
 | `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
 | `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
+| `ContractHeroArtTests.recordedDad`, `.recordedShapes`, `.recordedPalette` | pending (2.4b-ii): `:heroart`'s builders, `ShapePath`s and palette, through `:contractreplay` |
 | `ContractDesignTokensTests.recordedTokens` | read by the build, not replayed: `:designsystem:generateDesignTokens` generates Android's values from it in every build, and `DSTintContrastTests`, `DSTextContrastTests` and `DSFilmContrastTests` run iOS's rules on them |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
@@ -337,6 +341,79 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   change on iOS records it in the same pull request, and `android-tests` regenerates on it.
 - A new token gets its line in `Tests/DesignSystemTests/DesignTokensContract.swift`; each token enum in
   `Tokens.swift` and `FilmTokens.swift` says so.
+
+## Hero art
+The dad as a description (ADR-0093): `HeroArt`'s builders make a tree of `ArtNode`s that each platform's renderer
+draws. `dad.json` holds that tree for 13 figures, which Kotlin's builders must make to the bit.
+
+### What a node means
+- **Coordinates** are the figure's design units, y down; the canvas is 110 × 160. A node's centre sits at its
+  parent's centre plus its `offset`.
+- **Transforms** apply the scale, then the rotation, then the offset. Pivots are measured from the node's centre.
+  Positive degrees turn clockwise on screen.
+- **Children** are drawn in order, back to front. `part` is unique among siblings.
+- **Opacity and clip** are on leaves only. A clip `rect` is in the leaf's frame, its origin at the frame's top left; a
+  clip shape fills the frame.
+- **Effects** act on the node drawn as one layer, in order: `outline` is four hard shadows, +width and −width
+  horizontally, then vertically, each in the colour at the alpha of what is drawn so far; `glow` is one soft shadow.
+- **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `topHalfEllipse` is filled with
+  its chord closing it, `bottomHalfEllipse` stroked and open. A corner radius never exceeds half the shorter side;
+  iOS draws corners continuous, Android circular.
+- **Paints:** a gradient is vertical, top colour then bottom, over the leaf's frame, not its visible outline. A
+  `stroke` is centred on the outline, a `strokeBorder` lies inside it.
+- **Symbols** are named as on iOS (`bolt.fill`, `lightbulb.fill`), at a point size.
+
+### The grammar
+A node is one object whose fields are strings, plus `effects` (an array of strings) and `children` (an array of
+nodes). A missing field is the identity or nothing: an offset of 0, no rotation (0 degrees), a scale of 1, an
+opacity of 1; ±0 alike.
+
+| Field | Text |
+|---|---|
+| `part` | its name |
+| `size` | `"13.0 22.0"` (width, height) |
+| `offset` | `"-9.0 40.0"` |
+| `rotation` | `"8.0 0.0 -16.0"` (degrees, pivot x, pivot y) |
+| `scale` | `"1.0 0.1 0.0 0.0"` (x, y, pivot x, pivot y) |
+| `shape` | `rectangle`, `roundedRectangle 5.0`, `unevenRoundedRectangle 4.0 3.0 3.0 4.0` (top leading, bottom leading, bottom trailing, top trailing), `capsule`, `ellipse`, `circle`, `topHalfEllipse`, `bottomHalfEllipse`, `trapezoid 0.55`, `shield`, `crestLetter`, `mouth 1.0`, `sparkle` |
+| `fill` | one colour, `"ink.ink@0.15"`, or a gradient's top and bottom, `"ink.gold ink.orange"` |
+| `stroke`, `strokeBorder` | `"ink.ink 1.8"`; the cap and join after the width unless both are the defaults (butt, miter): `"ink.highlight 2.2 round round"`; then `dash` and its lengths, if any |
+| `clip` | `"rect 0.0 0.0 40.0 10.0"` (x, y, width, height), or a shape |
+| `opacity` | `"0.0"` |
+| `effects` | `["outline 0.7 ink.ink@0.75", "glow ink.gold@0.675 3.5"]` (`glow <colour> <radius>`) |
+| `symbol` | `"bolt.fill 11.0 ink.gold"` (name, point size, colour) |
+
+- **A colour** is `ink.<token>` (the `heroInk` names of `design-tokens.json`), `skin.<tone>.base` or
+  `skin.<tone>.shade`, `hair.<colour>` or `text.secondary`, with `@<opacity>` only when the opacity isn't 1. The
+  renderer resolves it in the current appearance; `palette.json` holds the skin and hair values.
+- **A figure** is `{name, inputs, figure}`. `inputs` is `{style, skin, features: {hair, hairColor, beard, glasses},
+  items, medals, pose: {bob, breath, eyeScale, look, sway, glow, pump}, isCheering}`, names being Swift's case names
+  and the pose's numbers decimal text. `metrics` holds the `canvas` and the `groundInset`.
+- **A path** (`shapes.json`) is `{shape, rect, path}`: `rect` is `x y width height`; `path` is the elements as
+  SwiftUI's `Path.forEach` gives them: `move x y`, `line x y`, `quad <to x> <to y> <control x> <control y>`, `curve
+  <to x> <to y> <c1 x> <c1 y> <c2 x> <c2 y>`, `close`. Compose's `quadraticTo` takes the control point first.
+- **The palette** is `{skin: {<tone>: {base, shade}}, hair: {<colour>}, naturalHair: {<tone>: <colour>}, styleTint:
+  {<style>: <ink>}}`, each colour a pair `{light, dark}` of `#RRGGBB`.
+
+### Numbers as decimal text
+- **A number here is Swift's `description` of the `Double`,** the shortest text that reads back to the same bits:
+  `-10.35`, `-9.450000000000001`. The recorder refuses one that isn't finite or doesn't read back
+  (`ContractValues.decimalText`). Kotlin parses it with `toDouble()`, which rounds correctly, and compares bits.
+- **Why not hex, as the rest of the contract writes fractions:** an art change's diff is read by a reviewer, and
+  `-9.0 40.0` reads where `c022000000000000 4044000000000000` doesn't. A decimal parsed on both sides is as exact as
+  hex. Kotlin never writes one, so the two platforms' ways of writing numbers (`1e-05` against `1.0E-5`) never meet.
+- **Only +, −, × and ÷ on recorded inputs** reach the golden, which IEEE 754 rounds the same on both sides. Kotlin keeps
+  Swift's order and parentheses: the "low" pose's inexact decimals catch a reordered sum or a fused multiply-add.
+
+### The cases
+- **The 13 figures** hold every style twice (Super Dad three times), each style cheering once, every hair, hair colour,
+  beard, glasses choice, skin tone and item, and 0 to 6 medals; the pairs the code ties together: Super Dad's quiff and
+  a shaved head, the shades over glasses and Smart Dad's glasses without the choice, Strong Dad's wider arm holding
+  the mug, two items in one slot.
+- **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the
+  eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded.
+- **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a; the
+  children, which come with 2.4c.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

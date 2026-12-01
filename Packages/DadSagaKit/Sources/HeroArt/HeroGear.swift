@@ -3,208 +3,178 @@ import SwiftUI
 
 // What makes each dad recognisable: what he wears on his head, on his back and holds in his hand.
 
-struct HeroHeadgear: View {
-    let style: HeroAvatar.Style
-    let pose: HeroPose
-    @Environment(\.heroFeatures) private var features
-
-    var body: some View {
+extension HeroFigureArt {
+    static func headgear(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> ArtNode? {
         switch style {
-        case .hero: if features.hair != .shaved { quiff }
-        case .cool: capAndShades
-        case .strong: headband
-        case .smart: idea
-        case .chef: toque
-        case .fixer: hardHat
+        case .hero: features.hair == .shaved ? nil : quiff(features.hairColor, sway: pose.sway)
+        case .cool: capAndShades(glow: pose.glow)
+        case .strong: headband(sway: pose.sway)
+        case .smart: idea(glow: pose.glow)
+        case .chef: toque(sway: pose.sway)
+        case .fixer: hardHat()
         }
     }
 
-    private var quiff: some View {
-        Ellipse()
-            .fill(features.hairColor.color)
-            .frame(width: 20, height: 11)
-            .rotationEffect(.degrees(-18 + pose.sway * 0.5))
-            .offset(x: 5, y: -51)
+    private static func quiff(_ hair: HeroFeatures.HairColor, sway: Double) -> ArtNode {
+        .shape("quiff", .ellipse, 20, 11, .solid(.hair(hair)), x: 5, y: -51, rotation: .degrees(-18 + sway * 0.5))
     }
 
-    private var capAndShades: some View {
-        ZStack {
-            dome(heroGradient(DSColor.heroPurple, DSColor.heroPurpleShade), width: 45, height: 30).offset(y: -40)
-            Capsule().fill(DSColor.heroPurpleShade).frame(width: 46, height: 4).offset(y: -40)
-            Circle().fill(DSColor.heroHighlight).frame(width: 4, height: 4).offset(y: -54)
-            ForEach([-8.0, 8.0], id: \.self) { side in
-                RoundedRectangle(cornerRadius: 3.5)
-                    .fill(DSColor.heroInk)
-                    .frame(width: 13, height: 10)
-                    .overlay(alignment: .topLeading) {
-                        Capsule()
-                            .fill(DSColor.heroHighlight.opacity(0.35 + 0.3 * pose.glow))
-                            .frame(width: 5, height: 1.5)
-                            .rotationEffect(.degrees(-30))
-                            .offset(x: 2, y: 3)
-                    }
-                    .offset(x: side, y: -28)
-            }
-            Rectangle().fill(DSColor.heroInk).frame(width: 6, height: 2).offset(y: -30)
+    private static func capAndShades(glow: Double) -> ArtNode {
+        let lenses: [ArtNode] = [("left", -8.0), ("right", 8.0)].map { name, side in
+            .group("lens.\(name)", [
+                .shape("lens", .roundedRectangle(cornerRadius: 3.5), 13, 10, .solid(.ink(.ink))),
+                // Was the lens's `overlay(alignment: .topLeading)`: the 5 × 1.5 glint's centre at (-4, -4.25) from
+                // the 13 × 10 lens's, then offset by (2, 3).
+                .shape("glint", .capsule, 5, 1.5, .solid(.ink(.highlight, 0.35 + 0.3 * glow)), x: -2, y: -1.25,
+                       rotation: .degrees(-30))
+            ], x: side, y: -28)
         }
+        return .group("cap", [
+            .shape("dome", .topHalfEllipse, 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
+            .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
+            .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
+        ] + lenses + [
+            .shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)
+        ])
     }
 
-    private var headband: some View {
-        ZStack {
-            ForEach([-12.0, 14.0], id: \.self) { tilt in
-                Capsule()
-                    .fill(DSColor.heroGold)
-                    .frame(width: 4, height: 13)
-                    .rotationEffect(.degrees(tilt + pose.sway * 2), anchor: .top)
-                    .offset(x: -22, y: -33)
-            }
-            Capsule().fill(DSColor.heroGold).frame(width: 44, height: 6).offset(y: -39)
+    private static func headband(sway: Double) -> ArtNode {
+        let tails: [ArtNode] = [-12.0, 14.0].enumerated().map { index, tilt in
+            // Anchored at the top of the 4 × 13 tail.
+            .shape("tail.\(index)", .capsule, 4, 13, .solid(.ink(.gold)), x: -22, y: -33,
+                   rotation: .degrees(tilt + sway * 2, y: -6.5))
         }
+        return .group("headband", tails + [.shape("band", .capsule, 44, 6, .solid(.ink(.gold)), y: -39)])
     }
 
-    /// Smart Dad's glasses are on his face (`HeroHead`); the bulb is his own.
-    private var idea: some View {
-        Image(systemName: "lightbulb.fill")
-            .font(.system(size: 15))
-            .foregroundStyle(DSColor.heroGold)
-            .opacity(0.35 + 0.65 * pose.glow)
-            .shadow(color: DSColor.heroGold.opacity(0.8 * pose.glow), radius: 6 * pose.glow)
-            .offset(y: -66)
+    /// Smart Dad's glasses are on his face (`head`); the bulb is his own.
+    private static func idea(glow: Double) -> ArtNode {
+        ArtNode(
+            part: "bulb", content: .symbol("lightbulb.fill", pointSize: 15, color: .ink(.gold)),
+            offset: ArtVector(x: 0, y: -66), opacity: 0.35 + 0.65 * glow,
+            effects: [.glow(color: .ink(.gold, 0.8 * glow), radius: 6 * glow)]
+        )
     }
 
-    private var toque: some View {
-        ZStack {
-            ForEach([-11.0, 0.0, 11.0], id: \.self) { side in
-                Circle()
-                    .fill(heroGradient(DSColor.heroChef, DSColor.heroChefShade))
-                    .frame(width: 19, height: 19)
-                    .offset(x: side, y: side == 0 ? -61 : -57)
-            }
-            RoundedRectangle(cornerRadius: 3)
-                .fill(heroGradient(DSColor.heroChef, DSColor.heroChefShade))
-                .overlay { RoundedRectangle(cornerRadius: 3).stroke(DSColor.heroChefShade, lineWidth: 1) }
-                .frame(width: 36, height: 13)
-                .offset(y: -45)
+    private static func toque(sway: Double) -> ArtNode {
+        let puffs: [ArtNode] = [("left", -11.0), ("middle", 0.0), ("right", 11.0)].map { name, side in
+            .shape("puff.\(name)", .circle, 19, 19, .gradient(.ink(.chef), .ink(.chefShade)), x: side,
+                   y: side == 0 ? -61 : -57)
         }
-        .rotationEffect(.degrees(pose.sway * 0.4), anchor: .bottom)
+        return .group(
+            "toque",
+            puffs + [
+                .shape("band", .roundedRectangle(cornerRadius: 3), 36, 13, .gradient(.ink(.chef), .ink(.chefShade)),
+                       y: -45),
+                .shape("band.edge", .roundedRectangle(cornerRadius: 3), 36, 13,
+                       .stroke(.ink(.chefShade), ArtStroke(width: 1)), y: -45)
+            ],
+            // Was anchored at the bottom of the toque's stack, 36 × 19 (the widest and tallest of its parts, centred),
+            // so 9.5 below its centre: not the band's bottom edge.
+            rotation: .degrees(sway * 0.4, y: 9.5)
+        )
     }
 
-    private var hardHat: some View {
-        ZStack {
-            dome(heroGradient(DSColor.heroGold, DSColor.heroOrange), width: 46, height: 34).offset(y: -40)
-            RoundedRectangle(cornerRadius: 2).fill(DSColor.heroHighlight.opacity(0.45)).frame(width: 5, height: 14).offset(y: -49)
-            Capsule().fill(DSColor.heroGold).frame(width: 53, height: 5).offset(y: -39.5)
-        }
+    private static func hardHat() -> ArtNode {
+        .group("hardHat", [
+            .shape("dome", .topHalfEllipse, 46, 34, .gradient(.ink(.gold), .ink(.orange)), y: -40),
+            .shape("shine", .roundedRectangle(cornerRadius: 2), 5, 14, .solid(.ink(.highlight, 0.45)), y: -49),
+            .shape("brim", .capsule, 53, 5, .solid(.ink(.gold)), y: -39.5)
+        ])
     }
 
-    /// Top half of an ellipse: a cap or helmet sitting on the head.
-    private func dome(_ fill: LinearGradient, width: CGFloat, height: CGFloat) -> some View {
-        Ellipse()
-            .trim(from: 0.5, to: 1)
-            .fill(fill)
-            .frame(width: width, height: height)
-    }
-}
-
-/// Drawn behind the body. Only Super Dad wears a cape.
-struct HeroBackGear: View {
-    let style: HeroAvatar.Style
-    let sway: Double
-
-    var body: some View {
-        if style == .hero {
-            HeroTrapezoid(topRatio: 0.55)
-                .fill(heroGradient(DSColor.heroGold, DSColor.heroOrange))
-                .frame(width: 62, height: 58)
-                .rotationEffect(.degrees(sway * 1.4), anchor: .top)
-                .offset(y: 25)
-        }
-    }
-}
-
-/// What the dad holds in his right hand, laid out around the hand's centre.
-struct HeroHeldItem: View {
-    let style: HeroAvatar.Style
-    let sway: Double
-
-    var body: some View {
-        ZStack { item }
-            .frame(width: 10, height: 10)
+    /// Drawn behind the body. Only Super Dad wears a cape, anchored at the top of its 62 × 58 frame.
+    static func backGear(style: HeroAvatar.Style, sway: Double) -> ArtNode? {
+        guard style == .hero else { return nil }
+        return .shape("cape", .trapezoid(topRatio: 0.55), 62, 58, .gradient(.ink(.gold), .ink(.orange)), y: 25,
+                      rotation: .degrees(sway * 1.4, y: -29))
     }
 
-    @ViewBuilder private var item: some View {
+    /// What the dad holds in his right hand, laid out around the hand's centre.
+    static func heldItem(style: HeroAvatar.Style, sway: Double) -> ArtNode? {
         switch style {
-        case .hero: EmptyView()
-        case .cool: skateboard
-        case .strong: dumbbell
-        case .smart: book
-        case .chef: spatula
-        case .fixer: wrench
+        case .hero: nil
+        case .cool: skateboard(sway: sway)
+        case .strong: dumbbell()
+        case .smart: book(sway: sway)
+        case .chef: spatula(sway: sway)
+        case .fixer: wrench(sway: sway)
         }
     }
 
-    private var skateboard: some View {
-        ZStack {
-            ForEach([-17.0, 17.0], id: \.self) { height in
-                Circle().fill(DSColor.heroInk).frame(width: 6, height: 6).offset(x: 6, y: height)
-            }
-            Capsule().fill(heroGradient(DSColor.heroWood, DSColor.heroLeather)).frame(width: 10, height: 50)
-            Capsule().fill(DSColor.heroGold).frame(width: 2.5, height: 34)
-        }
-        .rotationEffect(.degrees(4 + sway * 0.3), anchor: .bottom)
-        .offset(x: 5, y: 7)
+    private static func skateboard(sway: Double) -> ArtNode {
+        .group(
+            "skateboard",
+            [
+                .shape("wheel.top", .circle, 6, 6, .solid(.ink(.ink)), x: 6, y: -17),
+                .shape("wheel.bottom", .circle, 6, 6, .solid(.ink(.ink)), x: 6, y: 17),
+                .shape("deck", .capsule, 10, 50, .gradient(.ink(.wood), .ink(.leather))),
+                .shape("stripe", .capsule, 2.5, 34, .solid(.ink(.gold)))
+            ],
+            x: 5, y: 7,
+            // Anchored at the bottom of the 10 × 50 board.
+            rotation: .degrees(4 + sway * 0.3, y: 25)
+        )
     }
 
-    private var dumbbell: some View {
-        HStack(spacing: 0) {
-            RoundedRectangle(cornerRadius: 2).fill(DSColor.heroInk).frame(width: 7, height: 15)
-            Rectangle().fill(DSColor.heroSteel).frame(width: 12, height: 4)
-            RoundedRectangle(cornerRadius: 2).fill(DSColor.heroInk).frame(width: 7, height: 15)
-        }
+    /// Was an `HStack(spacing: 0)` of 7, 12 and 7: 26 wide.
+    private static func dumbbell() -> ArtNode {
+        .group("dumbbell", [
+            .shape("weight.left", .roundedRectangle(cornerRadius: 2), 7, 15, .solid(.ink(.ink)), x: -9.5),
+            .shape("bar", .rectangle, 12, 4, .solid(.ink(.steel))),
+            .shape("weight.right", .roundedRectangle(cornerRadius: 2), 7, 15, .solid(.ink(.ink)), x: 9.5)
+        ])
     }
 
-    private var book: some View {
-        RoundedRectangle(cornerRadius: 2)
-            .fill(heroGradient(DSColor.heroBlue, DSColor.heroNavyShade))
-            .frame(width: 16, height: 20)
-            .overlay(alignment: .trailing) {
-                Rectangle().fill(DSColor.heroChef).frame(width: 2.5, height: 17).padding(.trailing, 1)
-            }
-            .overlay { Capsule().fill(DSColor.heroGold).frame(width: 7, height: 2).offset(x: -1.5, y: -4) }
-            .rotationEffect(.degrees(sway * 0.5))
-            .offset(x: 3, y: 3)
+    private static func book(sway: Double) -> ArtNode {
+        .group(
+            "book",
+            [
+                .shape("cover", .roundedRectangle(cornerRadius: 2), 16, 20, .gradient(.ink(.blue), .ink(.navyShade))),
+                // Was an `overlay(alignment: .trailing)` padded by 1 on the trailing side: 8 − 1 − 1.25 from the
+                // 16-wide cover's centre.
+                .shape("pages", .rectangle, 2.5, 17, .solid(.ink(.chef)), x: 5.75),
+                .shape("label", .capsule, 7, 2, .solid(.ink(.gold)), x: -1.5, y: -4)
+            ],
+            x: 3, y: 3,
+            rotation: .degrees(sway * 0.5)
+        )
     }
 
-    private var spatula: some View {
-        VStack(spacing: -1) {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(heroGradient(DSColor.heroSteel, DSColor.heroSteelShade))
-                .frame(width: 12, height: 14)
-                .overlay {
-                    HStack(spacing: 2.5) {
-                        ForEach(0..<2, id: \.self) { _ in
-                            Capsule().fill(DSColor.heroInk.opacity(0.35)).frame(width: 1.5, height: 8)
-                        }
-                    }
-                }
-            Capsule().fill(DSColor.heroWood).frame(width: 3.5, height: 26)
-        }
-        .rotationEffect(.degrees(8 + sway * 1.5), anchor: .bottom)
-        .offset(y: -14)
+    /// Was a `VStack(spacing: -1)` of the head (12 × 14) and the handle (3.5 × 26): 39 high, anchored at the bottom.
+    private static func spatula(sway: Double) -> ArtNode {
+        .group(
+            "spatula",
+            [
+                .group("blade", [
+                    .shape("plate", .roundedRectangle(cornerRadius: 2), 12, 14,
+                           .gradient(.ink(.steel), .ink(.steelShade))),
+                    // Was an `HStack(spacing: 2.5)` of two 1.5-wide slots.
+                    .shape("slot.left", .capsule, 1.5, 8, .solid(.ink(.ink, 0.35)), x: -2),
+                    .shape("slot.right", .capsule, 1.5, 8, .solid(.ink(.ink, 0.35)), x: 2)
+                ], y: -12.5),
+                .shape("handle", .capsule, 3.5, 26, .solid(.ink(.wood)), y: 6.5)
+            ],
+            y: -14,
+            rotation: .degrees(8 + sway * 1.5, y: 19.5)
+        )
     }
 
-    private var wrench: some View {
-        VStack(spacing: -3) {
-            Circle()
-                .fill(heroGradient(DSColor.heroSteel, DSColor.heroSteelShade))
-                .frame(width: 14, height: 14)
-                .overlay(alignment: .top) { Rectangle().fill(DSColor.heroInk.opacity(0.55)).frame(width: 5, height: 7) }
-            Capsule()
-                .fill(heroGradient(DSColor.heroSteel, DSColor.heroSteelShade))
-                .frame(width: 5, height: 26)
-        }
-        .rotationEffect(.degrees(8 + sway * 1.5), anchor: .bottom)
-        .offset(y: -14)
+    /// Was a `VStack(spacing: -3)` of the head (14) and the handle (5 × 26): 37 high, anchored at the bottom.
+    private static func wrench(sway: Double) -> ArtNode {
+        .group(
+            "wrench",
+            [
+                .group("head", [
+                    .shape("head", .circle, 14, 14, .gradient(.ink(.steel), .ink(.steelShade))),
+                    // Was an `overlay(alignment: .top)`: the 5 × 7 jaw's centre 3.5 below the head's top.
+                    .shape("jaw", .rectangle, 5, 7, .solid(.ink(.ink, 0.55)), y: -3.5)
+                ], y: -11.5),
+                .shape("handle", .capsule, 5, 26, .gradient(.ink(.steel), .ink(.steelShade)), y: 5.5)
+            ],
+            y: -14,
+            rotation: .degrees(8 + sway * 1.5, y: 18.5)
+        )
     }
 }
 

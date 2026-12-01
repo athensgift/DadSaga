@@ -262,6 +262,10 @@ the first TestFlight build.
       `AdaptiveStack`, rows stacking from a font scale of 1.5, icons growing with the text beside them; QuestCard's two
       Material Symbols as drawables; the components in the showcase, and an instrumented suite on the emulator for
       their TalkBack nodes, touch targets, font scales and the raised contrast (ADR-0092).
+    - ✅ 2.4b-i, the dad as a description on iOS: `HeroArt`'s builders make an `ArtNode` tree that one SwiftUI
+      `ArtView` draws, the old part views and the `heroFeatures` and `heroEquipment` environment values gone, iOS
+      drawing close to before (sub-point shifts only); `ContractHeroArtTests` in a new `HeroArtTests` target records
+      `contract/hero-art/` (13 figures, the custom shapes' paths, HeroArt's palette), pending for Android (ADR-0093).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

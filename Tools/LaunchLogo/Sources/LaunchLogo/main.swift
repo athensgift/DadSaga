@@ -18,8 +18,10 @@ struct LaunchFamily: View {
     var body: some View {
         let childHeight = heroHeight * 0.62
         HStack(alignment: .bottom, spacing: -heroHeight * 0.24) {
-            HeroFigure(style: .hero, pose: .rest, isCheering: heroCheers)
-                .environment(\.avatarSkin, .mediumLight)
+            HeroFigure(
+                style: .hero, skin: .mediumLight, features: .standard, equipment: HeroEquipment(), pose: .rest,
+                isCheering: heroCheers
+            )
                 .scaleEffect(heroHeight / HeroFigure.designSize.height)
                 .frame(width: heroHeight * HeroAvatar.aspectRatio, height: heroHeight)
                 .opacity(showsHero ? 1 : 0)

@@ -53,6 +53,18 @@ public enum ContractValues {
         hashText(value.bitPattern)
     }
 
+    /// A number as Swift's shortest decimal text, which reads back to the same bits: `-10.35`, `0.30000000000000004`.
+    /// Only the hero art's geometry writes numbers so, for a reviewer to read an art change's diff (ADR-0093 §4); the
+    /// rest of the contract writes fractions as hex (`fractionText`). Throws unless the number is finite and its text
+    /// reads back to its bits.
+    public static func decimalText(_ value: Double) throws -> String {
+        let text = value.description
+        guard value.isFinite, Double(text)?.bitPattern == value.bitPattern else {
+            throw ContractValueError(text: text)
+        }
+        return text
+    }
+
     /// An opaque sRGB colour as `#RRGGBB`, six uppercase hex digits, zero-padded. A value past `0xFFFFFF` throws.
     public static func colorText(_ rgb: UInt32) throws -> String {
         guard rgb <= 0xFFFFFF else { throw ContractValueError(text: String(rgb, radix: 16)) }
