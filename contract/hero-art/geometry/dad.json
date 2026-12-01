@@ -237,7 +237,7 @@
                         "fill" : "hair.brown",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -551,7 +551,7 @@
                       {
                         "offset" : "0.0 -4.0",
                         "part" : "headphones",
-                        "shape" : "bottomHalfEllipse",
+                        "shape" : "ellipseArc 0.0 0.5",
                         "size" : "30.0 12.0",
                         "stroke" : "ink.ink 3.0"
                       },
@@ -965,7 +965,7 @@
                     "fill" : "ink.purple ink.purpleShade",
                     "offset" : "0.0 -40.0",
                     "part" : "dome",
-                    "shape" : "topHalfEllipse",
+                    "shape" : "ellipseArc 0.5 1.0",
                     "size" : "45.0 30.0"
                   },
                   {
@@ -1429,7 +1429,7 @@
                         "fill" : "hair.blond",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -2719,7 +2719,7 @@
                         "fill" : "hair.red",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -3928,7 +3928,7 @@
                     "fill" : "ink.gold ink.orange",
                     "offset" : "0.0 -40.0",
                     "part" : "dome",
-                    "shape" : "topHalfEllipse",
+                    "shape" : "ellipseArc 0.5 1.0",
                     "size" : "46.0 34.0"
                   },
                   {
@@ -4711,7 +4711,7 @@
                       {
                         "offset" : "0.0 -4.0",
                         "part" : "headphones",
-                        "shape" : "bottomHalfEllipse",
+                        "shape" : "ellipseArc 0.0 0.5",
                         "size" : "30.0 12.0",
                         "stroke" : "ink.ink 3.0"
                       },
@@ -4932,7 +4932,7 @@
                         "fill" : "hair.red",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -5092,7 +5092,7 @@
                     "fill" : "ink.purple ink.purpleShade",
                     "offset" : "0.0 -40.0",
                     "part" : "dome",
-                    "shape" : "topHalfEllipse",
+                    "shape" : "ellipseArc 0.5 1.0",
                     "size" : "45.0 30.0"
                   },
                   {
@@ -5726,7 +5726,7 @@
                         "fill" : "hair.black",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -7089,7 +7089,7 @@
                         "fill" : "hair.brown",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {
@@ -7986,7 +7986,7 @@
                     "fill" : "ink.gold ink.orange",
                     "offset" : "0.0 -40.0",
                     "part" : "dome",
-                    "shape" : "topHalfEllipse",
+                    "shape" : "ellipseArc 0.5 1.0",
                     "size" : "46.0 34.0"
                   },
                   {
@@ -8310,7 +8310,7 @@
                         "fill" : "hair.blond",
                         "offset" : "0.0 -39.0",
                         "part" : "dome",
-                        "shape" : "topHalfEllipse",
+                        "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 26.0"
                       },
                       {

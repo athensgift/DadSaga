@@ -44,9 +44,9 @@ struct HeroFigureArtTests {
         #expect(medals.children.map(\.part) == ["medal.0", "medal.1", "medal.2", "medal.3"])
     }
 
-    @Test("Given every recorded figure and every wardrobe icon, when described, then the nodes follow ArtView's rules")
+    @Test("Given every recorded figure, child and wardrobe icon, when described, then the nodes follow ArtView's rules")
     func everyNodeFollowsTheRules() {
-        let trees = HeroArtCases.figures.map { ($0.name, $0.node) }
+        let trees = HeroArtCases.figures.map { ($0.name, $0.node) } + HeroArtCases.children.map { ($0.name, $0.node) }
             + HeroItem.allCases.map { ("icon \($0)", HeroItemArt.icon($0)) }
         for (name, tree) in trees {
             for node in tree.all {
@@ -59,6 +59,11 @@ struct HeroFigureArtTests {
                 }
                 // ArtView applies two effects at most.
                 #expect(node.effects.count <= ArtView.maximumEffects, "\(name) › \(node.part)")
+                // An arc other than quarter turns only on a square frame, where trimming and an arc by angle agree.
+                if case let .shape(.ellipseArc(start, end), size, _) = node.content,
+                   [start, end].contains(where: { ($0 * 4).rounded() != $0 * 4 }) {
+                    #expect(size.width == size.height, "\(name) › \(node.part)")
+                }
             }
         }
     }

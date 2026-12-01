@@ -65,12 +65,14 @@ enum HeroArtText {
         try values.map(ContractValues.decimalText).joined(separator: " ")
     }
 
-    /// `ink.<token>`, `skin.<tone>.base|shade`, `hair.<colour>` or `text.secondary`, with `@<opacity>` unless 1.
+    /// `ink.<token>`, `skin.<tone>.base|shade`, `hair.<colour>`, `clothes.<stage>.base|shade` or `text.secondary`,
+    /// with `@<opacity>` unless 1.
     static func color(_ color: ArtColor) throws -> String {
         let name = switch color.ref {
         case .ink(let ink): "ink.\(ink.rawValue)"
         case let .skin(skin, part): "skin.\(skin).\(part.rawValue)"
         case .hair(let hair): "hair.\(hair)"
+        case let .clothes(stage, part): "clothes.\(stage).\(part.rawValue)"
         case .textSecondary: "text.secondary"
         }
         return color.opacity == 1 ? name : try "\(name)@\(ContractValues.decimalText(color.opacity))"
@@ -87,8 +89,7 @@ enum HeroArtText {
         case .capsule: "capsule"
         case .ellipse: "ellipse"
         case .circle: "circle"
-        case .topHalfEllipse: "topHalfEllipse"
-        case .bottomHalfEllipse: "bottomHalfEllipse"
+        case let .ellipseArc(start, end): try "ellipseArc \(numbers(start, end))"
         case .trapezoid(let topRatio): try "trapezoid \(numbers(topRatio))"
         case .shield: "shield"
         case .crestLetter: "crestLetter"
@@ -200,6 +201,46 @@ struct DadContract: Encodable {
     }
 }
 
+// MARK: - children.json
+
+struct ChildrenContract: Encodable {
+    struct Inputs: Encodable {
+        let stage: String
+        let gender: String
+        let skin: String
+        let traits: [String]
+        let pose: DadContract.Pose
+        let isCheering: Bool
+    }
+
+    struct Figure: Encodable {
+        let name: String
+        let inputs: Inputs
+        let figure: NodeRecord
+    }
+
+    let metrics: DadContract.Metrics
+    let figures: [Figure]
+
+    init(_ cases: [HeroArtCases.Child]) throws {
+        let canvas = ChildFigureArt.canvas
+        metrics = try DadContract.Metrics(
+            canvas: HeroArtText.numbers(canvas.width, canvas.height),
+            groundInset: HeroArtText.numbers(ChildFigureArt.groundInset)
+        )
+        figures = try cases.map { child in
+            try Figure(
+                name: child.name,
+                inputs: Inputs(
+                    stage: "\(child.stage)", gender: "\(child.gender)", skin: "\(child.skin)", traits: child.traits,
+                    pose: DadContract.Pose(child.pose), isCheering: child.isCheering
+                ),
+                figure: NodeRecord(child.node)
+            )
+        }
+    }
+}
+
 // MARK: - shapes.json
 
 struct ShapesContract: Encodable {
@@ -260,6 +301,8 @@ struct PaletteContract: Encodable {
     let hair: [String: Pair]
     let naturalHair: [String: String]
     let styleTint: [String: String]
+    /// The children's clothes by age stage.
+    let clothes: [String: Skin]
 
     init() throws {
         skin = try Dictionary(uniqueKeysWithValues: AvatarSkin.allCases.map { tone in
@@ -268,5 +311,8 @@ struct PaletteContract: Encodable {
         hair = try Dictionary(uniqueKeysWithValues: HeroFeatures.HairColor.allCases.map { try ("\($0)", Pair($0.pair)) })
         naturalHair = Dictionary(uniqueKeysWithValues: AvatarSkin.allCases.map { ("\($0)", "\($0.naturalHair)") })
         styleTint = Dictionary(uniqueKeysWithValues: HeroAvatar.Style.allCases.map { ("\($0)", $0.tintInk.rawValue) })
+        clothes = try Dictionary(uniqueKeysWithValues: ChildAvatar.Stage.allCases.map { stage in
+            try ("\(stage)", Skin(base: Pair(stage.clothesPair(.base)), shade: Pair(stage.clothesPair(.shade))))
+        })
     }
 }

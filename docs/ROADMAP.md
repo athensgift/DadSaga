@@ -274,6 +274,13 @@ the first TestFlight build.
       outline as four tinted layers and the glow as a blurred graphics layer; `HeroAvatar` still, at rest, one image
       node for TalkBack; `DSColor.pair`, `ShapePath`'s Compose `Path` and Material's `bolt`; the heroes in the showcase,
       and an instrumented suite probing the pixels at points the model gives (ADR-0093).
+    - ✅ 2.4c-i, the children as a description on iOS: `ChildFigureArt`'s builders drawn through `ArtView`, `ChildHair`'s
+      views, `heroGradient`, the `avatarSkin` environment value and the unused `DSColor.hero…` colours gone; one
+      `ellipseArc` for the trimmed ellipses, the clothes in `palette.json`, the bow as two triangles;
+      `contract/hero-art/geometry/children.json` (10 children) pending for Android, and the reference set, 20 PNGs from
+      `Tools/LaunchLogo` (ADR-0094).
+    - 2.4c-ii, the children drawn on Android, still, cheering through a trigger; the reference set in the showcase.
+    - 2.4d, the animations on Android: the idle clock, the cheer's spring, the growing in, the outline drawn once.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

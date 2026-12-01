@@ -42,7 +42,7 @@ extension HeroFigureArt {
             .shape("string.left", .capsule, 1.5, 11, .solid(.ink(.highlight)), x: -4, y: 7),
             .shape("string.right", .capsule, 1.5, 11, .solid(.ink(.highlight)), x: 4, y: 7),
             // Headphones resting around the neck.
-            .shape("headphones", .bottomHalfEllipse, 30, 12, .stroke(.ink(.ink), ArtStroke(width: 3)), y: -4),
+            .shape("headphones", .ellipseArc(start: 0, end: 0.5), 30, 12, .stroke(.ink(.ink), ArtStroke(width: 3)), y: -4),
             .shape("earcup.left", .roundedRectangle(cornerRadius: 3), 7, 10, .solid(.ink(.ink)), x: -15, y: -3),
             .shape("earcup.right", .roundedRectangle(cornerRadius: 3), 7, 10, .solid(.ink(.ink)), x: 15, y: -3)
         ]

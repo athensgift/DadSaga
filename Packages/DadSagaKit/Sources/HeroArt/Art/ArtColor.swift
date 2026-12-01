@@ -6,6 +6,8 @@ struct ArtColor: Equatable, Sendable {
         case ink(HeroInk)
         case skin(AvatarSkin, AvatarSkin.Part)
         case hair(HeroFeatures.HairColor)
+        /// A child's clothes, by age stage.
+        case clothes(ChildAvatar.Stage, ChildAvatar.Stage.Clothes)
         /// The steam over a hot drink.
         case textSecondary
     }
@@ -19,6 +21,10 @@ struct ArtColor: Equatable, Sendable {
 
     static func hair(_ color: HeroFeatures.HairColor, _ opacity: Double = 1) -> ArtColor {
         ArtColor(ref: .hair(color), opacity: opacity)
+    }
+
+    static func clothes(_ stage: ChildAvatar.Stage, _ part: ChildAvatar.Stage.Clothes) -> ArtColor {
+        ArtColor(ref: .clothes(stage, part))
     }
 
     static func textSecondary(_ opacity: Double) -> ArtColor { ArtColor(ref: .textSecondary, opacity: opacity) }

@@ -41,34 +41,10 @@ public enum DSColor {
     public static let photoLabelGround = Color(rgb: DSPhotoLabel.ground).opacity(DSPhotoLabel.groundOpacity)
     public static let onPhoto = Color(rgb: DSPhotoLabel.text)
 
-    // MARK: Hero avatar palette (values in `DSHeroInk`)
-    /// Gold: crowns, stars, buckles.
-    public static let heroGold = Color(DSHeroInk.gold)
-    /// Orange: capes and flames.
-    public static let heroOrange = Color(DSHeroInk.orange)
-    /// Blue: shields and cloth.
-    public static let heroBlue = Color(DSHeroInk.blue)
-    public static let heroBeard = Color(DSHeroInk.beard)
+    // MARK: Hero avatar ink outside the avatars (the avatars' own colours are HeroArt's `HeroInk`)
     /// Eyes and other fine dark details.
     public static let heroInk = Color(DSHeroInk.ink)
     public static let heroHighlight = Color(DSHeroInk.highlight)
-    /// Trousers, boots and belt.
-    public static let heroCloth = Color(DSHeroInk.cloth)
-    public static let heroSteel = Color(DSHeroInk.steel)
-    public static let heroWood = Color(DSHeroInk.wood)
-    public static let heroPurple = Color(DSHeroInk.purple)
-    public static let heroGreen = Color(DSHeroInk.green)
-    public static let heroTeal = Color(DSHeroInk.teal)
-    public static let heroTealShade = Color(DSHeroInk.tealShade)
-    public static let heroChef = Color(DSHeroInk.chef)
-    public static let heroChefShade = Color(DSHeroInk.chefShade)
-    public static let heroBlush = Color(DSHeroInk.blush)
-    public static let heroSteelShade = Color(DSHeroInk.steelShade)
-    public static let heroLeather = Color(DSHeroInk.leather)
-    public static let heroNavyShade = Color(DSHeroInk.navyShade)
-    public static let heroPurpleShade = Color(DSHeroInk.purpleShade)
-    public static let heroGreenShade = Color(DSHeroInk.greenShade)
-    public static let heroCapeShade = Color(DSHeroInk.capeShade)
 }
 
 /// The hero's own colours, apart from the tints, so making the interface readable never repaints the hero.

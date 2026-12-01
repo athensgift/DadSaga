@@ -209,11 +209,6 @@ struct HeroFigure: View {
     }
 }
 
-/// Top-to-bottom shading used to give flat shapes some volume. The children's, until they are a description (2.4c).
-func heroGradient(_ top: Color, _ bottom: Color) -> LinearGradient {
-    LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
-}
-
 #Preview("Heroes") {
     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3)) {
         ForEach(HeroAvatar.Style.allCases, id: \.self) { style in

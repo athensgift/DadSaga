@@ -31,12 +31,16 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
 | `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 13 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
+| `hero-art/geometry/children.json` | The children's description (`ChildFigureArt.figure`) over 10 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0094) | `ContractHeroArtTests.recordedChildren` (HeroArtTests) |
 | `hero-art/geometry/shapes.json` | The custom shapes' paths (trapezoid, shield, crest letter, mouth, sparkle), each in the rectangle it is drawn in and in an odd one | `ContractHeroArtTests.recordedShapes` (HeroArtTests) |
-| `hero-art/palette.json` | HeroArt's own colours: the skin tones' base and shade, the hair colours, each tone's natural hair and each style's tint | `ContractHeroArtTests.recordedPalette` (HeroArtTests) |
+| `hero-art/palette.json` | HeroArt's own colours: the skin tones' base and shade, the hair colours, each tone's natural hair, each style's tint and the children's clothes by stage | `ContractHeroArtTests.recordedPalette` (HeroArtTests) |
+| `hero-art/reference/*.png` | The reference set: 12 dads and 8 children, each in one appearance, drawn by iOS at 3 px a unit, which Android's showcase draws to be checked by eye (ADR-0094) | `Tools/LaunchLogo` (not a test) |
 | `design-tokens.json` | DesignSystem's tokens: the grounds, text, tints, photo label, hero and film colours, spacing, radii and font roles (ADR-0086). At the root, as an interface | `ContractDesignTokensTests.recordedTokens` (DesignSystemTests) |
 
 ## Nothing here is edited by hand, except the inputs
 - **By hand:** `catalog/` and this README.
+- **By a tool, not a test:** `hero-art/reference/`, drawn by `Tools/LaunchLogo` with the launch images. No test
+  compares it: it is looked at, side by side with Android's showcase.
 - **By the tool:** the cases under `content/invalid/` and `content/valid/`. Their list is in
   `Tools/ContractCases/make-cases.py`: add or change a case there, then run it.
 - **Every other file is recorded** by a Swift test. Change the Swift, then record; never the file.
@@ -345,14 +349,17 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   `Tokens.swift` and `FilmTokens.swift` says so.
 
 ## Hero art
-The dad as a description (ADR-0093): `HeroArt`'s builders make a tree of `ArtNode`s that each platform's renderer
-draws. `dad.json` holds that tree for 13 figures, which Kotlin's builders must make to the bit.
+The dad and the children as descriptions (ADR-0093, ADR-0094): `HeroArt`'s builders make a tree of `ArtNode`s that
+each platform's renderer draws. `dad.json` holds that tree for 13 figures and `children.json` for 10, which Kotlin's
+builders must make to the bit.
 
 ### What a node means
-- **Coordinates** are the figure's design units, y down; the canvas is 110 × 160 (`metrics.canvas`), and the root
-  node's centre is the canvas's centre. A node's centre sits at its parent's centre plus its `offset`.
-- **The ground** is `metrics.groundInset` (11) above the canvas's bottom: the dad stands on it. An avatar drawn `size`
-  high is the canvas scaled by `size / 160`, so its ground is `size × 11 / 160` above the bottom of its frame.
+- **Coordinates** are the figure's design units, y down; the canvas is 110 × 160 for the dad and 80 × 120 for a child
+  (`metrics.canvas`), and the root node's centre is the canvas's centre. A node's centre sits at its parent's centre plus its `offset`.
+- **The ground** is `metrics.groundInset` (11 for the dad, 6 for a child) above the canvas's bottom: the figure stands
+  on it. An avatar drawn `size` high is the canvas scaled by `size / 160` (`size / 120`), so its ground is
+  `size × 11 / 160` (`size × 6 / 120`) above the bottom of its frame. Every child stage stands on the same ground:
+  its body is one group scaled about the ground point.
 - **Each node is drawn in one order,** `ArtView`'s:
   1. the content in its frame: a shape filling its `size`, a symbol, a text, or the children back to front;
   2. the clip, on the content only: the effects drawn later spread beyond it;
@@ -365,8 +372,11 @@ draws. `dad.json` holds that tree for 13 figures, which Kotlin's builders must m
   clip shape fills the frame.
 - **Effects** act on the node drawn as one layer, in order, two at most: `outline` is four hard shadows, +width and −width
   horizontally, then vertically, each in the colour at the alpha of what is drawn so far; `glow` is one soft shadow.
-- **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `topHalfEllipse` is filled with
-  its chord closing it, `bottomHalfEllipse` stroked and open. A corner radius never exceeds half the shorter side;
+- **Shapes** fill their frame: `circle` is inscribed in the shorter side and centred; `ellipseArc <from> <to>` is the
+  ellipse's arc between two fractions of a turn, measured from its rightmost point clockwise on screen (SwiftUI's
+  `Ellipse().trim(from:to:)`, Compose's `addArc` from `from × 360°` sweeping `(to − from) × 360°`), filled with its
+  chord closing it or stroked and open; `ellipseArc 0.5 1.0` is a dome. Fractions other than quarter turns are only
+  used on a square frame, where a trim along the outline and an arc by angle agree. A corner radius never exceeds half the shorter side;
   iOS draws corners continuous, Android circular.
 - **Paints:** a gradient is vertical, top colour then bottom, over the leaf's frame, not its visible outline. A
   `stroke` is centred on the outline, a `strokeBorder` lies inside it: as SwiftUI's `inset(by: width / 2)` then
@@ -375,7 +385,7 @@ draws. `dad.json` holds that tree for 13 figures, which Kotlin's builders must m
 - **Symbols** are named as on iOS (`bolt.fill`, `lightbulb.fill`), at a point size.
 
 ### The grammar
-`dad.json` is `{metrics: {canvas, groundInset}, figures: [...]}`; `shapes.json` is `{shapes: [...]}`.
+`dad.json` and `children.json` are `{metrics: {canvas, groundInset}, figures: [...]}`; `shapes.json` is `{shapes: [...]}`.
 
 A node is one object whose fields are strings, plus `effects` (an array of strings) and `children` (an array of
 nodes). **A node is a group exactly when it has `children`,** which may be `[]`; a leaf has `size` and `shape` with
@@ -389,7 +399,7 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 | `offset` | `"-9.0 40.0"` |
 | `rotation` | `"8.0 0.0 -16.0"` (degrees, pivot x, pivot y) |
 | `scale` | `"1.0 0.1 0.0 0.0"` (x, y, pivot x, pivot y) |
-| `shape` | `rectangle`, `roundedRectangle 5.0`, `unevenRoundedRectangle 4.0 3.0 3.0 4.0` (top leading, bottom leading, bottom trailing, top trailing), `capsule`, `ellipse`, `circle`, `topHalfEllipse`, `bottomHalfEllipse`, `trapezoid 0.55`, `shield`, `crestLetter`, `mouth 1.0`, `sparkle` |
+| `shape` | `rectangle`, `roundedRectangle 5.0`, `unevenRoundedRectangle 4.0 3.0 3.0 4.0` (top leading, bottom leading, bottom trailing, top trailing), `capsule`, `ellipse`, `circle`, `ellipseArc 0.1 0.8` (from, to), `trapezoid 0.55`, `shield`, `crestLetter`, `mouth 1.0`, `sparkle` |
 | `fill` | one colour, `"ink.ink@0.15"`, or a gradient's top and bottom, `"ink.gold ink.orange"` |
 | `stroke`, `strokeBorder` | `"ink.ink 1.8"`; the cap and join after the width unless both are the defaults (butt, miter): `"ink.highlight 2.2 round round"`; then `dash` and its lengths, if any |
 | `clip` | `"rect 0.0 0.0 40.0 10.0"` (x, y, width, height), or a shape |
@@ -399,11 +409,14 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 | `text` | `"A 5.5 ink.highlight"` (the text, point size, colour; black, rounded): the wardrobe's block letters, in no golden yet |
 
 - **A colour** is `ink.<token>` (the `heroInk` names of `design-tokens.json`), `skin.<tone>.base` or
-  `skin.<tone>.shade`, `hair.<colour>` or `text.secondary`, with `@<opacity>` only when the opacity isn't 1. The
-  renderer resolves it in the current appearance; `palette.json` holds the skin and hair values.
+  `skin.<tone>.shade`, `hair.<colour>`, `clothes.<stage>.base` or `clothes.<stage>.shade` (a child's clothes, by
+  `baby`, `toddler`, `preschooler` or `kid`) or `text.secondary`, with `@<opacity>` only when the opacity isn't 1.
+  The renderer resolves it in the current appearance; `palette.json` holds the skin, hair and clothes values.
 - **A figure** is `{name, inputs, figure}`. `inputs` is `{style, skin, features: {hair, hairColor, beard, glasses},
   items, medals, pose: {bob, breath, eyeScale, look, sway, glow, pump}, isCheering}`, names being Swift's case names
-  and the pose's numbers decimal text. `metrics` holds the `canvas` and the `groundInset`.
+  and the pose's numbers decimal text. **A child** is the same, its `inputs` being `{stage, gender, skin, traits,
+  pose, isCheering}`, `traits` a list of `smile`, `tooth`, `walks` and `partyHat`; a baby who walks is drawn standing,
+  as a toddler. `metrics` holds the `canvas` and the `groundInset`.
 - **A path** (`shapes.json`) is `{shape, rect, path}`: `rect` is `x y width height`; `path` is the elements
   `HeroShapePaths` and `Sparkle.elements(in:)` compute in `Double`: `move x y`, `line x y`, `quad <to x> <to y>
   <control x> <control y>`, `cubic <to x> <to y> <c1 x> <c1 y> <c2 x> <c2 y>`, `close`. In the rect, `maxX` is
@@ -411,7 +424,7 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   stores `Float`, sees them; Kotlin's `ShapePath` computes them in `Double` too and rounds only to draw. Compose takes
   the control points first: `quadraticTo(control, to)` and `cubicTo(c1, c2, to)`.
 - **The palette** is `{skin: {<tone>: {base, shade}}, hair: {<colour>}, naturalHair: {<tone>: <colour>}, styleTint:
-  {<style>: <ink>}}`, each colour a pair `{light, dark}` of `#RRGGBB`; a style's tint is a `heroInk` name, without
+  {<style>: <ink>}, clothes: {<stage>: {base, shade}}}`, each colour a pair `{light, dark}` of `#RRGGBB`; a style's tint is a `heroInk` name, without
   `ink.`.
 
 ### Numbers as decimal text
@@ -431,8 +444,17 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   the mug, two items in one slot.
 - **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the
   eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded.
-- **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a; the
-  children, which come with 2.4c.
+- **The 10 children** hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
+  twice, each stage cheering once and a baby who walks, in the same three poses.
+- **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a.
+
+### The reference set
+- `reference/` holds 20 images drawn by iOS through `Tools/LaunchLogo`: 12 dads (every style at rest and cheering,
+  with looks, gear and medals) and 8 children (every stage and gender, with traits), each on its own canvas at 3 px a
+  unit, on `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
+  `child-NN-<stage>-<gender>-<rest|cheer>-<light|dark>.png`. Android's showcase draws the same figures, captioned
+  with these names, to be compared by eye (ADR-0084 §3).
+- They are drawn again only with an art change: renders vary by a pixel from run to run.
 
 ## The pending list
 - **Every recorded file here is replayed by a Kotlin test, or listed.** `android/contract-pending.json` is for a

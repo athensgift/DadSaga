@@ -74,8 +74,7 @@ private struct ArtShapeView: View {
         case .ellipse: insettable(Ellipse())
         case .circle: insettable(Circle())
         // The shapes that can't be inset. A strokeBorder is never asked of them; it would draw as a stroke.
-        case .topHalfEllipse: painted(Ellipse().trim(from: 0.5, to: 1))
-        case .bottomHalfEllipse: painted(Ellipse().trim(from: 0, to: 0.5))
+        case let .ellipseArc(start, end): painted(Ellipse().trim(from: start, to: end))
         case .trapezoid(let topRatio): painted(HeroTrapezoid(topRatio: topRatio))
         case .shield: painted(HeroShieldShape())
         case .crestLetter: painted(HeroCrestLetter())
@@ -133,8 +132,7 @@ private func clipShape(_ shape: ArtShape) -> AnyShape { // swiftlint:disable:thi
     case .capsule: AnyShape(Capsule())
     case .ellipse: AnyShape(Ellipse())
     case .circle: AnyShape(Circle())
-    case .topHalfEllipse: AnyShape(Ellipse().trim(from: 0.5, to: 1))
-    case .bottomHalfEllipse: AnyShape(Ellipse().trim(from: 0, to: 0.5))
+    case let .ellipseArc(start, end): AnyShape(Ellipse().trim(from: start, to: end))
     case .trapezoid(let topRatio): AnyShape(HeroTrapezoid(topRatio: topRatio))
     case .shield: AnyShape(HeroShieldShape())
     case .crestLetter: AnyShape(HeroCrestLetter())
@@ -197,6 +195,7 @@ extension ArtColor {
         case .ink(let ink): ink.color
         case let .skin(skin, part): skin.color(part)
         case .hair(let hair): hair.color
+        case let .clothes(stage, part): stage.color(part)
         case .textSecondary: DSColor.textSecondary
         }
         return opacity == 1 ? base : base.opacity(opacity)

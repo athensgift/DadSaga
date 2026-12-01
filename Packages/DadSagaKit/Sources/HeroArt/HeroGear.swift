@@ -30,7 +30,7 @@ extension HeroFigureArt {
             ], x: side, y: -28)
         }
         return .group("cap", [
-            .shape("dome", .topHalfEllipse, 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
+            .shape("dome", .ellipseArc(start: 0.5, end: 1), 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
             .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
             .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
         ] + lenses + [
@@ -77,7 +77,7 @@ extension HeroFigureArt {
 
     private static func hardHat() -> ArtNode {
         .group("hardHat", [
-            .shape("dome", .topHalfEllipse, 46, 34, .gradient(.ink(.gold), .ink(.orange)), y: -40),
+            .shape("dome", .ellipseArc(start: 0.5, end: 1), 46, 34, .gradient(.ink(.gold), .ink(.orange)), y: -40),
             .shape("shine", .roundedRectangle(cornerRadius: 2), 5, 14, .solid(.ink(.highlight, 0.45)), y: -49),
             .shape("brim", .capsule, 53, 5, .solid(.ink(.gold)), y: -39.5)
         ])

@@ -1,4 +1,46 @@
 {
+  "clothes" : {
+    "baby" : {
+      "base" : {
+        "dark" : "#F6D47A",
+        "light" : "#F4C95D"
+      },
+      "shade" : {
+        "dark" : "#D9A82E",
+        "light" : "#D9A82E"
+      }
+    },
+    "kid" : {
+      "base" : {
+        "dark" : "#F5A06A",
+        "light" : "#F08A4B"
+      },
+      "shade" : {
+        "dark" : "#D9804A",
+        "light" : "#C9672C"
+      }
+    },
+    "preschooler" : {
+      "base" : {
+        "dark" : "#56C083",
+        "light" : "#3FA56B"
+      },
+      "shade" : {
+        "dark" : "#3F9663",
+        "light" : "#2C7A4C"
+      }
+    },
+    "toddler" : {
+      "base" : {
+        "dark" : "#7FA6F5",
+        "light" : "#5B8DEF"
+      },
+      "shade" : {
+        "dark" : "#5B82D6",
+        "light" : "#3B66C4"
+      }
+    }
+  },
   "hair" : {
     "black" : {
       "dark" : "#3A2A20",

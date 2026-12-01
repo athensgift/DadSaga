@@ -34,10 +34,11 @@ enum ArtShape: Equatable, Sendable {
     case capsule, ellipse
     /// Inscribed in the shorter side, centred.
     case circle
-    /// The top half of an ellipse, its chord closing it: a dome. A gradient spans the whole ellipse's frame.
-    case topHalfEllipse
-    /// The bottom half of an ellipse, stroked and open.
-    case bottomHalfEllipse
+    /// The arc of the ellipse between two fractions of a turn, from its rightmost point clockwise on screen: SwiftUI's
+    /// `Ellipse().trim(from:to:)`. Filled, its chord closes it (the top half, `0.5` to `1`, is a dome); stroked, it is
+    /// open. A gradient spans the whole ellipse's frame. Fractions other than quarter turns only on a square frame,
+    /// where an arc by angle and a trim along the outline agree.
+    case ellipseArc(start: Double, end: Double)
     case trapezoid(topRatio: Double)
     case shield, crestLetter
     case mouth(openness: Double)
