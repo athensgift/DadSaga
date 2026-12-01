@@ -87,7 +87,7 @@
 - **`ellipseArc(start, end)` replaces `topHalfEllipse` and `bottomHalfEllipse`:** the ellipse filling the frame, from
   `start` to `end`, `0 ≤ start < end ≤ 1`, fractions of a turn from its rightmost point, clockwise on screen.
   - Filled, its chord closes it; stroked, it stays open. A gradient spans the whole frame.
-  - iOS draws `Ellipse().trim(from:to:)`. Android draws `addArc(frame, from × 360, (to − from) × 360)`, closed when
+  - iOS draws `Ellipse().trim(from:to:)`. Android draws `addArc(frame, start × 360, (end − start) × 360)`, closed when
     filled.
   - The dome is `ellipseArc 0.5 1.0`, the headphones `ellipseArc 0.0 0.5`, the baby's curl `ellipseArc 0.1 0.8` on an
     8 × 8 frame. The dad's pixels don't move: `ArtView` draws the same trims as before.

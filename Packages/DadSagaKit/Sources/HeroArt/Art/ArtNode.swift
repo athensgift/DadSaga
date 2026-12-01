@@ -61,8 +61,8 @@ enum ArtFill: Equatable, Sendable {
     case gradient(top: ArtColor, bottom: ArtColor)
 }
 
-/// A stroke is centred on the outline; a strokeBorder lies inside it, and is drawn only on the rectangles and the
-/// circle, the shapes that can be inset.
+/// A stroke is centred on the outline; a strokeBorder lies inside it on the shapes that can be inset (the rectangles,
+/// the capsule, the ellipse and the circle), and is drawn as a stroke on the others.
 enum ArtPaint: Equatable, Sendable {
     case fill(ArtFill)
     case stroke(ArtColor, ArtStroke)
