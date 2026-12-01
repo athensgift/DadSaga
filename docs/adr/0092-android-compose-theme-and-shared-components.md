@@ -20,7 +20,7 @@ It answers ADR-0086's "Deferred → Android PR 2.4a" and changes:
   - §9 (as ADR-0089 changed it): Compose's semantics and layout in `:designsystem` are also checked by instrumented
     tests on the emulator, run by hand. Still no Robolectric.
 - **ADR-0083 §7:** the merged-manifest allow-list also lists each `androidx.startup` initializer and each
-  `<uses-library>`, so library code that runs at start-up, or a system library loaded into the app, is a reviewed line
+  `<uses-library>` and `<uses-native-library>`, so library code that runs at start-up, or a system library loaded into the app, is a reviewed line
   too.
 - **ADR-0011:** on Android a sheet has no glass: it is drawn on the surface ground. A row stacks from a font scale of
   150 %.
@@ -130,7 +130,7 @@ then holds, as read.
 | `android:appComponentFactory` on `<application>` | core | Kept: an attribute, not a component |
 
 - **The check sees more:** `ManifestRules` also lists `initializer <name>` (a `<meta-data android:value="androidx.startup">`
-  inside `InitializationProvider`) and `uses-library <name> required=<true|false>`. A library that adds start-up code,
+  inside `InitializationProvider`) and `uses-library` or `uses-native-library <name> required=<true|false>`. A library that adds start-up code,
   or a system library, then fails `checkMergedManifest` until it has its line, with `data-safety.md` and both privacy
   pages (ADR-0083 §7). The removals are `tools:node="remove"` in `:app`'s main manifest, beside Room's service, each
   with its reason.
@@ -243,11 +243,11 @@ In `:designsystem`, under iOS's names:
   nothing is collected or shared.
 - Both privacy pages, in their Android section: the screens are drawn with Google's Jetpack Compose and Material 3,
   with the small AndroidX libraries they bring; none sends anything; the profile installer keeps two small files that
-  record only when the app was installed, and nothing about the dad; the emoji-font request to another app is turned
+  record only when the app was installed or updated and whether its code profile was written, nothing about the dad; the emoji-font request to another app is turned
   off.
 
 ## Rejected
-- **BOM 2026.09.00 (Compose 1.12.1, Material 3 1.4.0)**, it also needs compileSdk 37, and
+- **BOM 2026.09.00 (Compose 1.12.1, Material 3 1.4.0)**: it needs compileSdk 37 too, and
   Compose's lifecycle lint checks need 1.13 on AGP 9.5. The newer BOM costs a short wait, not a workaround.
 - **Explicit versions per Compose artifact:** about ten that must move together, which the BOM pins as one.
 - **`material-icons-core` or `-extended`:** unmaintained, the older look, and slower builds, by Google's own page.
@@ -287,10 +287,12 @@ Built in 2.4a-i (2026-12-01):
   nothing else.
 - `lightColorScheme`, `darkColorScheme` and `Typography()` load on the host JVM: `DSThemeTests` runs there, and
   `DSColorRoleContrastTests` passes in all four appearances.
-- `ui-check-android` drew the showcase on `spike36`: light, dark, a font scale of 2, the sheet open, and the raised
-  contrast.
-- This pull request's `android-tests` run is the first on CI against `android-37.1`, with no install step: the runner
-  image carries it, and AGP downloads a missing platform with the licences the image has accepted.
+- `ui-check-android` drew the showcase on `spike36`: light, dark, a font scale of 2 and the sheet open; after the
+  reviews' fixes, light and dark again, with no action bar. `getContrast()` follows the system: the secondary text
+  measured #58585D and #98989F at contrast 0, and #48484A and #C7C7CC at contrast 1, light and dark.
+
+To check on this pull request: its `android-tests` run is the first on CI against `android-37.1`, with no install
+step (the runner image carries it).
 
 To check in 2.4a-ii: the instrumented suite on `spike36`.
 

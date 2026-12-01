@@ -44,9 +44,9 @@ paths:
   `:application` are pure Kotlin/JVM: no Android plugin, and no library off that file's two lists. A new module or a new
   arrow between two changes that table, and `settings.gradle.kts` with it.
 - **The merged manifest** (ADR-0083 §7, ADR-0084 §6): `:app:checkMergedManifest` reads the release build's. A new
-  permission, component, `androidx.startup` initializer or `<uses-library>` fails it until it has a line in
-  `android/app/manifest-allowlist.txt` (ADR-0092 §2), and that line comes with `docs/play/data-safety.md` and both
-  privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing
+  permission, component, `androidx.startup` initializer, `<uses-library>` or `<uses-native-library>` fails it until it
+  has a line in `android/app/manifest-allowlist.txt` (ADR-0092 §2), and that line comes with `docs/play/data-safety.md`
+  and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing
   allows `INTERNET` or a Google service.
 - **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
   `<device-transfer>` section; the same task checks it.
