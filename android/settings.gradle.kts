@@ -29,4 +29,6 @@ include(
     ":presentation",
     ":widget",
     ":app",
+    // The contract's harness, for the replays' tests only (ADR-0093 §6).
+    ":contractreplay",
 )

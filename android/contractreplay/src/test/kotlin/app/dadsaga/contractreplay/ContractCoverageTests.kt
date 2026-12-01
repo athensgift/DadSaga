@@ -1,4 +1,4 @@
-package app.dadsaga.data
+package app.dadsaga.contractreplay
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -41,13 +41,5 @@ class ContractCoverageTests {
                 "$golden is replayed, built or pending, and isn't in the repository",
             )
         }
-    }
-
-    @Test
-    fun `given the contract, when listing its files, then the fixture catalog and the cases are found`() {
-        val files = Contract.files()
-
-        assertTrue(ContractCatalog.resources.all { "catalog/$it.json" in files }, files.toString())
-        assertTrue(files.any { it.startsWith("content/invalid/") } && files.any { it.startsWith("content/valid/") })
     }
 }

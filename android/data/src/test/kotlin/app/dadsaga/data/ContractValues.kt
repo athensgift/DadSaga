@@ -1,5 +1,13 @@
 package app.dadsaga.data
 
+import app.dadsaga.contractreplay.answered
+import app.dadsaga.contractreplay.bool
+import app.dadsaga.contractreplay.cases
+import app.dadsaga.contractreplay.int
+import app.dadsaga.contractreplay.json
+import app.dadsaga.contractreplay.requireInt
+import app.dadsaga.contractreplay.requireString
+import app.dadsaga.contractreplay.string
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildAge
@@ -113,18 +121,6 @@ internal object ContractValues {
             is ProgressEvent.Kind.Boss -> "boss"
             is ProgressEvent.Kind.First -> "first"
         }
-
-    /**
-     * 64 bits as 16 lowercase hex digits, zero-padded. Never `Long.toString(16)`, which writes a minus before a set
-     * sign bit.
-     */
-    fun hexText(bits: ULong): String = bits.toString(radix = 16).padStart(16, '0')
-
-    /**
-     * A fraction as the 16 hex digits of its IEEE 754 bits, compared exactly; never a decimal, which Java and Swift
-     * write differently.
-     */
-    fun fractionText(value: Double): String = hexText(value.toRawBits().toULong())
 
     /** A player as a replay asks for one: by id alone, with no children, so a removed child's entries still count. */
     fun player(id: String): PlayerProfile = PlayerProfile(id = uuid(id), children = emptyList(), heroClassID = "h")
@@ -286,51 +282,3 @@ internal object ContractValues {
     /** An age written as `ageMonths`; a missing key is before the birth. */
     fun age(case: JsonObject): ChildAge = case.int("ageMonths")?.let(ChildAge::Months) ?: ChildAge.BeforeBirth
 }
-
-/** The recorded file at [path] under `contract/`, parsed. */
-internal fun Contract.json(path: String): JsonObject = Json.parseToJsonElement(text(path)).jsonObject
-
-/** The cases of one section of a recorded file. */
-internal fun JsonObject.cases(section: String): List<JsonObject> = getValue(section).jsonArray.map { it.jsonObject }
-
-internal fun JsonObject.string(key: String): String? = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
-
-internal fun JsonObject.requireString(key: String): String = requireNotNull(string(key)) { "No string $key in $this" }
-
-internal fun JsonObject.int(key: String): Int? = (get(key) as? JsonPrimitive)?.takeUnless { it.isString }?.int
-
-internal fun JsonObject.requireInt(key: String): Int = requireNotNull(int(key)) { "No number $key in $this" }
-
-internal fun JsonObject.bool(key: String): Boolean = getValue(key).jsonPrimitive.boolean
-
-/**
- * The case as the replay answers it: its [inputs] as recorded, then each of [answers]; a `null` answer is a missing
- * key, as the format writes one.
- */
-internal fun JsonObject.answered(
-    inputs: List<String>,
-    vararg answers: Pair<String, JsonElement?>,
-): JsonObject =
-    JsonObject(
-        inputs.mapNotNull { key -> get(key)?.let { key to it } }.toMap() +
-            answers.mapNotNull { (key, value) -> value?.takeUnless { it == JsonNull }?.let { key to it } },
-    )
-
-internal fun json(value: String?): JsonElement? = value?.let(::JsonPrimitive)
-
-internal fun json(value: Int?): JsonElement? = value?.let(::JsonPrimitive)
-
-internal fun json(value: Boolean): JsonElement = JsonPrimitive(value)
-
-internal fun json(values: List<String>): JsonElement = JsonArray(values.map(::JsonPrimitive))
-
-/** A replay of one recorded file: each section's cases answered by [answer], the file compared as a whole. */
-internal fun replayed(
-    recorded: JsonObject,
-    answer: (section: String, case: JsonObject) -> JsonObject,
-): JsonObject =
-    JsonObject(
-        recorded.mapValues { (section, cases) ->
-            JsonArray(cases.jsonArray.map { answer(section, it.jsonObject) })
-        },
-    )

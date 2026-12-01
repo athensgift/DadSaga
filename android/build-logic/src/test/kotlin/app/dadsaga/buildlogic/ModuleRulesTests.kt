@@ -102,6 +102,60 @@ class ModuleRulesTests {
     }
 
     @Test
+    fun `given a module whose tests may use the contract's harness, when its tests use it, then nothing is reported`() {
+        val declared =
+            listOf("testImplementation", "testDebugImplementation", "androidTestImplementation")
+                .map { DeclaredDependency.OnProject(it, ModuleRules.CONTRACT_REPLAY) }
+
+        assertEquals(emptyList<String>(), ModuleRules.violations(":heroart", ModuleKind.ANDROID_LIBRARY, declared))
+        assertEquals(emptyList<String>(), ModuleRules.violations(":data", ModuleKind.ANDROID_LIBRARY, declared))
+    }
+
+    @Test
+    fun `given a module whose tests may use the contract's harness, when its main code uses it, then it is reported`() {
+        val declared =
+            listOf("implementation", "api", "debugImplementation")
+                .map { DeclaredDependency.OnProject(it, ModuleRules.CONTRACT_REPLAY) }
+
+        assertEquals(3, ModuleRules.violations(":heroart", ModuleKind.ANDROID_LIBRARY, declared).size)
+    }
+
+    @Test
+    fun `given a module not allowed the contract's harness, when its tests use it, then it is reported`() {
+        val declared = listOf(DeclaredDependency.OnProject("testImplementation", ModuleRules.CONTRACT_REPLAY))
+
+        assertEquals(1, ModuleRules.violations(":presentation", ModuleKind.ANDROID_LIBRARY, declared).size)
+    }
+
+    @Test
+    fun `given the contract's harness, when its main code uses JUnit and JSON, then nothing is reported`() {
+        val declared =
+            listOf(
+                "org.junit:junit-bom",
+                "org.junit.jupiter:junit-jupiter",
+                "org.jetbrains.kotlinx:kotlinx-serialization-json",
+            ).map { onLibrary(it) }
+
+        assertEquals(
+            emptyList<String>(),
+            ModuleRules.violations(ModuleRules.CONTRACT_REPLAY, ModuleKind.PURE, declared),
+        )
+        assertEquals(1, ModuleRules.violations(":domain", ModuleKind.PURE, listOf(declared.last())).size)
+    }
+
+    @Test
+    fun `given the contract's harness, when its main code uses another library, then it is reported`() {
+        val violations =
+            ModuleRules.violations(
+                ModuleRules.CONTRACT_REPLAY,
+                ModuleKind.PURE,
+                listOf(onLibrary("androidx.room:room-runtime")),
+            )
+
+        assertEquals(1, violations.size)
+    }
+
+    @Test
     fun `given each kind of declared dependency, when encoded and decoded, then it is the same`() {
         val declared =
             listOf(onProject(":domain"), onLibrary("a:b", test = true), DeclaredDependency.OnFiles("compileOnly"))

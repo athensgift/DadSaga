@@ -1,5 +1,14 @@
 package app.dadsaga.data
 
+import app.dadsaga.contractreplay.Contract
+import app.dadsaga.contractreplay.ContractNumbers
+import app.dadsaga.contractreplay.ContractReplay
+import app.dadsaga.contractreplay.answered
+import app.dadsaga.contractreplay.cases
+import app.dadsaga.contractreplay.json
+import app.dadsaga.contractreplay.replayed
+import app.dadsaga.contractreplay.requireString
+import app.dadsaga.contractreplay.string
 import app.dadsaga.data.ContractValues.calendar
 import app.dadsaga.data.ContractValues.day
 import app.dadsaga.data.ContractValues.events
@@ -54,7 +63,7 @@ class ContractWeeklyQuestTests {
 
     private fun rank(case: JsonObject): JsonObject {
         val rank = WeeklyQuest.rank(case.requireString("questID"), uuid(case.requireString("childID")))
-        return case.answered(listOf("childID", "questID"), "rank" to json(ContractValues.hexText(rank)))
+        return case.answered(listOf("childID", "questID"), "rank" to json(ContractNumbers.hexText(rank)))
     }
 
     private fun picks(

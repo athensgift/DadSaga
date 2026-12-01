@@ -1,6 +1,6 @@
-package app.dadsaga.data
+package app.dadsaga.contractreplay
 
-import app.dadsaga.data.ContractReplay.Outcome
+import app.dadsaga.contractreplay.ContractReplay.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
