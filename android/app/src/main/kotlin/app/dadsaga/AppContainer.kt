@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dadsaga.application.ContentRepository
 import app.dadsaga.application.DefaultGetProfileUseCase
+import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
@@ -16,6 +17,7 @@ import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -61,9 +63,18 @@ internal class AppContainer(
             initializer { RootViewModel(DefaultGetProfileUseCase(store.profiles), logUnavailable = ::logUnavailable) }
         }
 
-    /** Onboarding's save (2.5b); the debug build's sample family until then. */
+    /** Onboarding's save, and the debug build's sample family's. */
     val saveProfile: SaveProfileUseCase
         get() = DefaultSaveProfileUseCase(content, store.profiles)
+
+    /**
+     * Onboarding's view model (ADR-0097 §5), made in the root's onboarding session. [onFinished] is the root's
+     * `onboardingFinished`: it holds the root, which outlives the Activity, never the Activity.
+     */
+    fun onboardingViewModelFactory(onFinished: () -> Unit): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer { OnboardingViewModel(DefaultLoadContentCatalogUseCase(content), saveProfile, onFinished) }
+        }
 
     /**
      * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left

@@ -3,6 +3,7 @@ package app.dadsaga.presentation.root
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dadsaga.designsystem.DadSagaTheme
 import org.junit.Assert.assertEquals
@@ -33,7 +34,12 @@ class RootRouteDeviceTests {
                 },
                 logUnavailable = { logged.incrementAndGet() },
             )
-        rule.setContent { DadSagaTheme(darkTheme = false, increasedContrast = false) { RootRoute(root) } }
+        rule.setContent {
+            DadSagaTheme(
+                darkTheme = false,
+                increasedContrast = false,
+            ) { RootRoute(root, NO_ONBOARDING) }
+        }
         rule.waitForIdle()
 
         assertEquals(1, reads.get())
@@ -45,5 +51,10 @@ class RootRouteDeviceTests {
 
         assertEquals(2, reads.get())
         assertEquals(2, logged.get())
+    }
+
+    private companion object {
+        /** The store fails, so onboarding never opens. */
+        val NO_ONBOARDING = object : ViewModelProvider.Factory {}
     }
 }

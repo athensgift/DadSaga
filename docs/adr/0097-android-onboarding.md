@@ -600,7 +600,13 @@ changes:
 - **2.5b-i, built (2026-12-02):** `./gradlew check` green; on `spike36`, `:app:connectedDebugAndroidTest` 8/8 (the
   read-back with its `Bilingual` case) and `:presentation:connectedDebugAndroidTest` 11/11. As built, a draft's
   number isn't on `FamilyDraft`; the view model numbers the cards.
-- **2.5b-ii:** not built.
+- **2.5b-ii, built (2026-12-02):** `./gradlew check` green; on `spike36`, `:presentation:connectedDebugAndroidTest`
+  24/24 (`OnboardingScreenDeviceTests` 13, the root's updated) and `:app:connectedDebugAndroidTest` 8/8 (the read-back
+  with `back`). As built:
+  - a day's cell in Material's dialog reads its whole date, so the device test finds it by that text;
+  - the hero card's figure, which cheers when tapped, sits under a layer that takes no event, so the card's own
+    selection gets every tap (iOS's `allowsHitTesting(false)`);
+  - the safe drawing area already holds the keyboard's insets, so step 1 pads once, through `safeDrawingPadding()`.
 
 Read on 2026-12-02:
 - **Google's pages:**

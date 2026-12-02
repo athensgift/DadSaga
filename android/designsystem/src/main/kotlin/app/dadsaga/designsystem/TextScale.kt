@@ -38,10 +38,10 @@ internal fun lineHeight(
     style: TextStyle,
 ): Dp = fontSize * (style.lineHeight.value / style.fontSize.value)
 
-/** A size in dp that grows as [font]'s text grows. */
+/** A size in dp that grows as [font]'s text grows: iOS's `@ScaledMetric(relativeTo:)` (ADR-0097 §8). */
 @Composable
 @ReadOnlyComposable
-internal fun scaled(
+fun scaled(
     size: Int,
     font: DSFontSpec,
 ): Dp = size.dp * font.scale()
