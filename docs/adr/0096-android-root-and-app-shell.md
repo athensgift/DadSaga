@@ -158,7 +158,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   - `retry()`: from `Unavailable` only. It moves to `Loading`, then reads again. A second tap while loading does
     nothing.
   - `onForeground()`: the same, called each time the screen starts again after a stop (iOS's
-    `onChange(of: scenePhase)`, never the first start or a recreation).
+    `onChange(of: scenePhase)`), never at the first start or after a recreation on screen. A recreation while the app
+    is in the background (a language changed meanwhile) doesn't read either; "Try again" does.
   - `select(tab)`: in `Home` only.
   - `backToAdventure()`: `select(ADVENTURE)`.
 - **It reads no preference:** the appearance is the app's night mode (§6), and the haptics flag comes with 2.6c.
@@ -287,7 +288,7 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 
 ### 10. Tests
 - **On the JVM, in `check`:**
-  - `OnboardingAndHomeTests` and `StoreUnavailableRootTests` (`:presentation`), named as iOS's suites in
+  - `OnboardingAndHomeTests` and `StoreUnavailableRootTests` (`:presentation`), named as iOS's files
     `OnboardingAndHomeTests.swift` and `StoreUnavailableRootTests.swift`, ported where they apply:
     - a new player opens onboarding;
     - a returning one opens home on Adventure, with the four tabs and their titles in order;
@@ -400,11 +401,11 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 
 ## Verification status
 §2 and §10's read-back are built in 2.5a-i: `check` green, `StringsReadBackTests` 7 of 7 on `spike36`. The rest is
-built in 2.5a-ii, but §11's recipes for `.claude/rules/android.md`, which follow separately: `check` green,
-`RootScreenDeviceTests` and `RootRouteDeviceTests` 11 of 11 on `spike36`, and `ui-check-android` ran them as written (`set-app-locales` works
-without a locale config on Android 16). The release's runtime classpath, compared before and after, moves
-`androidx.activity` (`activity`, `activity-ktx`, `activity-compose`) from 1.8.2 to 1.13.0 and adds
-`navigationevent-compose` 1.1.0; nothing else. The merged manifest gains only `MainActivity`.
+built in 2.5a-ii, but for §11's recipes in `.claude/rules/android.md`, which follow separately: `check` green,
+`RootScreenDeviceTests` and `RootRouteDeviceTests` 11 of 11 on `spike36`. `ui-check-android` ran the recipes as §11
+writes them; `set-app-locales` works without a locale config on Android 16. The release's runtime classpath,
+compared before and after, moves `androidx.activity` (`activity`, `activity-ktx`, `activity-compose`) from 1.8.2 to
+1.13.0 and adds `navigationevent-compose` 1.1.0; nothing else. The merged manifest gains only `MainActivity`.
 
 Read on 2026-12-02:
 - Google's pages: the Lifecycle and Activity release notes; the references of `ViewModel`, `ViewModelProvider`,
