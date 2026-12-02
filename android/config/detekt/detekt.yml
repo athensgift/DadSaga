@@ -13,3 +13,12 @@ naming:
   # Composables are named as types, as Compose's own are (ADR-0092).
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+
+style:
+  # Text reaches a screen through the generated `Strings` (ADR-0096 §2). `:localization`'s own files are in its package
+  # and import nothing; the manifest's `@string/app_name` is XML.
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'app.dadsaga.localization.R'
+        reason: 'Text goes through app.dadsaga.localization.Strings (ADR-0096 §2).'

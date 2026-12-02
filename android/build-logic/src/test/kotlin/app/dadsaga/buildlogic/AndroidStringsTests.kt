@@ -89,6 +89,13 @@ class AndroidStringsTests {
                 """.trimIndent(),
             generation.files.getValue(AndroidStrings.GREEK_FILE),
         )
+        val kotlin = generation.kotlin.getValue(KotlinStrings.FILE)
+        assertTrue(
+            kotlin.contains("fun questsCount(count: Int): LocalizedText =\n") &&
+                kotlin.contains("LocalizedText.Plural(R.plurals.quests_count, count, listOf(count))") &&
+                kotlin.contains("val widgetChild: LocalizedText\n"),
+            kotlin,
+        )
     }
 
     @Test
@@ -106,6 +113,25 @@ class AndroidStringsTests {
         assertTrue("Open" !in clean.files.getValue(AndroidStrings.ENGLISH_FILE))
         assertTrue(named.violations.single().contains("says iPhone"), named.violations.toString())
         assertEquals(emptyMap<String, String>(), named.files)
+        assertEquals(emptyMap<String, String>(), named.kotlin)
+    }
+
+    @Test
+    fun `given two names with one camelCase form, when generated, then it fails and writes nothing`() {
+        val readings = listOf(reading(StringCatalogId.LOCALIZATION, single("Save", "Α"), single("Save!", "Β")))
+        val names =
+            """
+            [
+              {"name": "save1", "catalog": "localization", "key": "Save!"},
+              {"name": "save_1", "catalog": "localization", "key": "Save"}
+            ]
+            """.trimIndent()
+
+        val generation = AndroidStrings.generate(readings, names)
+
+        assertTrue(generation.violations.single().contains("`save1`"), generation.violations.toString())
+        assertEquals(emptyMap<String, String>(), generation.files)
+        assertEquals(emptyMap<String, String>(), generation.kotlin)
     }
 
     @Test

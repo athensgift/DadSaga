@@ -18,6 +18,9 @@ data class StringName(
  */
 object StringNames {
     const val PATH = "android/strings/names.json"
+
+    /** [PATH] from the Gradle root (`android/`), as the tasks read it. */
+    const val GRADLE_PATH = "strings/names.json"
     private val nameFormat = Regex("[a-z][a-z0-9_]*")
     private const val MAX_LENGTH = 80
     private const val SUGGESTED_WORDS = 5

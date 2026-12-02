@@ -1,0 +1,205 @@
+package app.dadsaga
+
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.os.LocaleList
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.dadsaga.localization.LocalizedText
+import app.dadsaga.localization.Strings
+import app.dadsaga.localization.resolve
+import app.dadsaga.localization.resourcesInAppLanguage
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Every name in `names.json` read back through its generated `Strings` member and the app's merged resources, and
+ * compared with its catalog value as Swift formats it (ADR-0085 Deferred, ADR-0096 §10). Run by hand on the emulator;
+ * `check` compiles it.
+ */
+@RunWith(AndroidJUnit4::class)
+class StringsReadBackTests {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val assets = instrumentation.context.assets
+
+    private fun json(name: String): JsonElement =
+        Json.parseToJsonElement(assets.open(name).bufferedReader().use { it.readText() })
+
+    /** One name, with its key and its catalog's localizations of it. */
+    private class Named(
+        val name: String,
+        val key: String,
+        val localizations: JsonObject,
+    )
+
+    private val named: List<Named> by lazy {
+        val catalogs = mutableMapOf<String, JsonObject>()
+        json("names.json").jsonArray.map { element ->
+            val entry = element.jsonObject
+            val catalog = entry.getValue("catalog").jsonPrimitive.content
+            val key = entry.getValue("key").jsonPrimitive.content
+            val strings =
+                catalogs.getOrPut(
+                    catalog,
+                ) { json("$catalog.xcstrings").jsonObject.getValue("strings").jsonObject }
+            Named(
+                name = entry.getValue("name").jsonPrimitive.content,
+                key = key,
+                localizations =
+                    strings
+                        .getValue(key)
+                        .jsonObject
+                        .getValue("localizations")
+                        .jsonObject,
+            )
+        }
+    }
+
+    /** The app's resources on a phone whose languages are [languages], in order. */
+    private fun resources(languages: String): Resources {
+        val target = instrumentation.targetContext
+        val configuration =
+            Configuration(target.resources.configuration).apply { setLocales(LocaleList.forLanguageTags(languages)) }
+        return target.createConfigurationContext(configuration).resourcesInAppLanguage()
+    }
+
+    @Test
+    fun givenEveryName_whenReadBackInEnglish_thenEachIsTheCatalogs() = readBack("en", "en")
+
+    @Test
+    fun givenEveryName_whenReadBackInGreek_thenEachIsTheCatalogs() = readBack("el", "el")
+
+    @Test
+    fun givenEveryName_whenReadBackInALanguageTheAppHasNot_thenEachIsTheEnglish() = readBack("fr", "en")
+
+    @Test
+    fun givenEveryName_whenReadBackOnAPhoneWhoseLanguageHasOnePluralForm_thenEachIsTheEnglish() = readBack("ja", "en")
+
+    @Test
+    fun givenEveryName_whenReadBackOnAPhoneWithGreekSecond_thenEachIsTheGreek() = readBack("fr,el", "el")
+
+    private fun readBack(
+        language: String,
+        catalogLanguage: String,
+    ) {
+        val resources = resources(language)
+        val mismatches =
+            named.flatMap { named ->
+                val localization = named.localizations.getValue(catalogLanguage).jsonObject
+                val signature = signature(named.key)
+                val plural = localization["variations"]?.jsonObject?.getValue("plural")?.jsonObject
+                val counts = if (plural == null) listOf(null) else PLURAL_COUNTS
+                counts.mapNotNull { count ->
+                    val value =
+                        if (plural == null) {
+                            unit(localization)
+                        } else {
+                            unit(plural.getValue(if (count == 1) "one" else "other").jsonObject)
+                        }
+                    val expected = swiftFormatted(value, count)
+                    val actual = accessor(named.name, signature, count).resolve(resources)
+                    "${named.name} ($language${count?.let { ", $it" }.orEmpty()}): \"$actual\", not \"$expected\""
+                        .takeIf { actual != expected }
+                }
+            }
+        assertEquals(emptyList<String>(), mismatches)
+    }
+
+    private fun unit(localization: JsonObject): String =
+        localization
+            .getValue("stringUnit")
+            .jsonObject
+            .getValue("value")
+            .jsonPrimitive.content
+
+    /** The generated member for [name], called with the fixed arguments, through Java's reflection. */
+    private fun accessor(
+        name: String,
+        signature: List<Char>,
+        count: Int?,
+    ): LocalizedText {
+        val camel =
+            name
+                .split('_')
+                .mapIndexed { index, part ->
+                    if (index ==
+                        0
+                    ) {
+                        part
+                    } else {
+                        part.capitalized()
+                    }
+                }.joinToString("")
+        val methods = Strings::class.java.methods
+        return if (signature.isEmpty()) {
+            val getters = setOf("get${camel.capitalized()}", camel)
+            methods.first { it.parameterCount == 0 && it.name in getters }.invoke(Strings) as LocalizedText
+        } else {
+            val arguments =
+                signature.mapIndexed { index, type ->
+                    when {
+                        type == TEXT -> LocalizedText.Verbatim(text(index + 1))
+                        count != null -> count
+                        else -> number(index + 1)
+                    }
+                }
+            methods.first { it.name == camel }.invoke(Strings, *arguments.toTypedArray()) as LocalizedText
+        }
+    }
+
+    /** [value] as Swift's `String(format:)` writes it with the fixed arguments: `%%` is `%`. */
+    private fun swiftFormatted(
+        value: String,
+        count: Int?,
+    ): String {
+        var sequential = 0
+        return specifier.replace(value) { match ->
+            if (match.value == "%%") {
+                "%"
+            } else {
+                val position = match.groupValues[1].toIntOrNull() ?: ++sequential
+                when {
+                    match.groupValues[2] == "@" -> text(position)
+                    count != null -> count.toString()
+                    else -> number(position).toString()
+                }
+            }
+        }
+    }
+
+    /** The key's arguments by position: [TEXT] or [NUMBER]. */
+    private fun signature(key: String): List<Char> {
+        var sequential = 0
+        val positioned =
+            specifier
+                .findAll(key)
+                .filter { it.value != "%%" }
+                .associate { match ->
+                    val position = match.groupValues[1].toIntOrNull() ?: ++sequential
+                    position to if (match.groupValues[2] == "@") TEXT else NUMBER
+                }
+        return (1..(positioned.keys.maxOrNull() ?: 0)).map { positioned.getValue(it) }
+    }
+
+    private fun String.capitalized() = replaceFirstChar { it.uppercaseChar() }
+
+    private fun text(position: Int) = "Νίκος$position"
+
+    private fun number(position: Int) = 40 + position
+
+    private companion object {
+        const val TEXT = 'T'
+        const val NUMBER = 'N'
+
+        /** Zero, one and many: el and en take `one` for 1 alone (CLDR). */
+        val PLURAL_COUNTS = listOf(0, 1, 2, 5)
+        val specifier = Regex("""%(?:(\d+)\$)?(@|lld)|%%""")
+    }
+}

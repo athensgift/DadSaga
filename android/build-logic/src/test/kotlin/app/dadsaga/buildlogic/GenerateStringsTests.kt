@@ -31,6 +31,7 @@ class GenerateStringsTests {
             text: String,
         ) = directory.resolve(name).apply { writeText(text) }
         val output = directory.resolve("out")
+        val kotlin = directory.resolve("kotlin")
         val task =
             project.tasks.register("generateStrings", GenerateStrings::class.java).get().apply {
                 localizationCatalog.set(file("Localizable.xcstrings", catalog))
@@ -38,6 +39,7 @@ class GenerateStringsTests {
                 androidCatalog.set(file("Android.xcstrings", empty))
                 this.names.set(file("names.json", names))
                 outputDirectory.set(output)
+                kotlinDirectory.set(kotlin)
             }
         return task to output
     }
@@ -52,6 +54,9 @@ class GenerateStringsTests {
             output.resolve(AndroidStrings.ENGLISH_FILE).readText().contains("<string name=\"save\">Save</string>"),
         )
         assertTrue(output.resolve(AndroidStrings.GREEK_FILE).readText().contains(">Αποθήκευση</string>"))
+        assertTrue(
+            directory.resolve("kotlin/${KotlinStrings.FILE}").readText().contains("val save: LocalizedText\n"),
+        )
     }
 
     @Test
@@ -59,6 +64,8 @@ class GenerateStringsTests {
         val (task, output) = task("[]")
         output.resolve("values").mkdirs()
         output.resolve("values/strings.xml").writeText("stale")
+        val staleKotlin = directory.resolve("kotlin/${KotlinStrings.FILE}").apply { parentFile.mkdirs() }
+        staleKotlin.writeText("stale")
 
         val failure = assertThrows<GradleException> { task.generate() }
 
@@ -70,6 +77,7 @@ class GenerateStringsTests {
             suggested.readText(),
         )
         assertFalse(output.resolve("values/strings.xml").exists())
+        assertFalse(staleKotlin.exists())
     }
 
     @Test
