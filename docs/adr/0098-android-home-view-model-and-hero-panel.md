@@ -52,17 +52,17 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
     - "When life changes" (ADR-0053 §5), the offers (title card, film, reminder) and the world chosen on the map
       (ideal line, "Back to the current world");
     - the legendary moments: the number captured without a total (ADR-0020 §4), a gold card per first, newest first,
-      "👣 First steps" over "5 Mar 2026 · what he wrote", the date `Date.FormatStyle(date: .abbreviated)` in the
+      "👣 First steps" over "Mar 5, 2026 · what he wrote", the date `Date.FormatStyle(date: .abbreviated)` in the
       phone's zone; the empty prompt before or after the birth; the add button, the cover and the photo viewer.
   - **`HomeView`** in one column (ADR-0066 on iPhones and iPads), at most `readableWidth`, padded `DSSpacing.m`:
     - the navigation bar's large title is the hero's title;
     - the hero panel: `FamilyStage` (the dad 210 pt at most, shrunk so he and his children fit the width; children at
       0.62 of his height, overlapping by 0.06; the first half of them on his left; each on his ground line; a tap
-      selects a child and makes it cheer), on a radial glow of his tint (28 % to 0, radius 150 pt), `DSSpacing.xl`
-      above; the companion line in headline, the tagline in subheadline; `StandingPanel` on the surface (the title
-      line with `laurel.leading`; `SkillMarks`: four 36 pt circles scaled like headline, the symbol at 0.56 of the side,
-      pale above its fill level and the accent below it, all four in a row when they fit, else two by two, else one
-      column with the name beside);
+      selects a child and makes it cheer), on a radial glow of his tint (28 % to 0, from 10 pt out to 150 pt),
+      `DSSpacing.xl` above; the companion line in headline, the tagline in subheadline; `StandingPanel` on the surface
+      (the title line with `laurel.leading`; `SkillMarks`: four 36 pt circles scaled like headline, the symbol at 0.56
+      of the side, pale above its fill level and the accent below it, all four in a row when they fit, else two by two,
+      else one column with the name beside);
     - the adventure: the child picker (segmented), the offer, `WorldHeader`, the empty message, the cards, the
       situational row and the moments section;
     - the celebration, the Undo bar and the sheets.
@@ -175,8 +175,8 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
   - `skills: SkillMarks(spoken: LocalizedText, marks: List<SkillMark>)`, `SkillMark(symbol: CardSymbol, name:
     LocalizedText, growth: Double)`;
   - `worldTitle`, `worldTagline`, `arrivalLine`, `emptyMessage`: each `LocalizedText?`;
-  - `cards: List<HomeCard>`, `HomeCard(id, kind: CardKind, title, subtitle, symbol: CardSymbol, footnote: LocalizedText?,
-    hint: LocalizedText?, skill: LocalizedText?)`, quests then bosses;
+  - `cards: List<HomeCard>`, `HomeCard(id, kind: CardKind, title, subtitle, symbol: CardSymbol,
+    footnote: LocalizedText?, hint: LocalizedText?, skill: LocalizedText?)`, quests then bosses;
   - `moments: Moments(count: Int, cards: List<MomentCard>, emptyText: LocalizedText)`, `MomentCard(id: UUID, title,
     subtitle)`.
 - **`CardSymbol`** is `CARE`, `PLAY`, `PATIENCE`, `RESILIENCE` or `BOSS` (iOS's `Skill.symbol` and `flame.fill`); the
@@ -229,7 +229,8 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
     `.abbreviated` date ("Mar 5, 2026", «5 Μαρ 2026»).
 
   `locale` is the resources' first, which `resourcesInAppLanguage()` made the language shown, so a date follows the
-  words around it.
+  words around it. A phone in French reads English dates as `Locale.ENGLISH` ("Mar 5, 2026") where iOS's en_FR writes
+  "5 Mar 2026": accepted, as the words around it are English too.
 - **So a view model formats a date by choosing the day,** in the phone's zone, and the text is made where it is drawn,
   in the language shown. A view state outlives a change of language (ADR-0096 §2), and Glance and notifications resolve
   through the same resolver (3.1a, 3.3b). This answers ADR-0096's and ADR-0097's "dates a view model formats". A
@@ -245,12 +246,13 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
 - **In order:**
   - the hero's title in `DSFont.largeTitle`, a heading, at the start (iOS's large title, which scrolls away here);
   - **`HeroPanel`:**
-    - `FamilyStage`, `DSSpacing.xl` below the title, on a 300 dp radial glow of the hero's `tintInk` (28 % to 0,
-      radius 150 dp). A custom `Layout` places the first half of the children, the dad, then the rest, left to right,
-      overlapping, bottoms on the dad's ground line; the dad's height is `FamilyStageSize.heroSize(width, companions,
-      atMost = 210.dp)`, a pure function, the children at 0.62 of it. The dad is `HeroAvatar(…, contentDescription =
-      heroTitle)`, drawn over the children. Each child is `CompanionFigure(…, cheerTrigger = its taps, traits)`, one
-      button node named by `spokenName`, selected when there are several; a tap cheers it and calls `selectChild`.
+    - `FamilyStage`, `DSSpacing.xl` below the title, on a 300 dp radial glow of the hero's `tintInk` (28 % to 0, from 10
+      dp out to 150 dp, iOS's `startRadius: 10`). A custom `Layout` places the first half of the children, the dad, then
+      the rest, left to right, overlapping, bottoms on the dad's ground line; the dad's height is
+      `FamilyStageSize.heroSize(width, companions, atMost = 210.dp)`, a pure function, the children at 0.62 of it. The
+      dad is `HeroAvatar(…, contentDescription = heroTitle)`, drawn over the children. Each child is `CompanionFigure(…,
+      cheerTrigger = its taps, traits)`, one button node named by `spokenName`, selected when there are several; a tap
+      cheers it and calls `selectChild`.
     - The companion line in headline, primary, and the tagline in subheadline, secondary, centred.
     - `StandingPanel` on the surface, `DSRadius.card`: `TitleLine` (`IconLabel` in headline with
       `workspace_premium`, one node read as `spoken`), then `SkillMarks`.
@@ -320,7 +322,9 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
   - Android's own: a child chosen during a slower load is the one shown when that load ends last; a cancelled load
     isn't a failure; choosing the shown child reads nothing; `shows` true again reads again and a repeated value
     doesn't; a first recorded at 23:30 UTC reads the next day in Auckland; `untilNextDay` on an ordinary day and on
-    one that starts after a DST gap;
+    one that starts after a DST gap; choosing another child when the read fails keeps home and the child shown;
+    `HomeMomentsTests` and `DadLookPresentationTests` (iOS's names) for the traits per child, the dad's look, two
+    moments newest first, a subtitle without a note and none captured;
   - **`AvatarLookTests`**: every look, gear look and trait, and an unknown one;
   - **`OnboardingAndHomeTests`** (the root): the tabs session `null` outside `Home`, made once, kept, ended by
     `onCleared()`; `shows` follows `select` and emits once per change.
@@ -372,6 +376,8 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
 - **Coroutines:** every state change on `Main.immediate`; the overview read on Room's dispatcher and the content's IO;
   the generation number guards overlapping loads; `shows` collected in the view model's scope, cancelled with it; the
   midnight loop cancelled on stop; a cancelled load rethrown, never shown as a failure.
+- **The mapping on Main:** `HomeContentMaker.make` runs on Main once Room's read resumes; 2.6a-ii times it with the
+  busy family and moves it off Main if it shows.
 - **Room:** no schema change, no write.
 - **API availability:** `ListFormatter.getInstance(Locale, Type, Width)` is API 33, the minSdk; `java.time` API 26;
   `now.atZone(zone).toLocalDate()` rather than a newer `LocalDate` factory; `SingleChoiceSegmentedButtonRow` as
@@ -418,9 +424,10 @@ formats and on `DadAppearance` → `HeroFeatures`, and changes:
 2.6a-i built on 2026-12-02: `./gradlew check` green (ktlint, detekt, lint, every module's JVM tests, the instrumented
 tests compiled). Verified on the JVM: §2's `tabsSession()` and `shows(tab)`, §3's view model (the races with a gated
 read, a failed read, a cancelled read, `shows`), §5's mapping over `DefaultGetHomeOverviewUseCase` and the real rules,
-`untilNextDay` with Santiago's 2024 gap, the `AvatarLook` mappings. On `spike36`: `StringsReadBackTests`' three new cases for `Joined`, `AndList` and `Day` pass with the platform's
-texts ("Mar 5, 2026", «5 Μαρ 2026», "Care, Play, Patience, and Resilience", «Φροντίδα, Παιχνίδι, Υπομονή και
-Αντοχή»), with the rest of `:app:connectedDebugAndroidTest` and `:presentation:connectedDebugAndroidTest`.
+`untilNextDay` with Santiago's 2024 gap, the `AvatarLook` mappings. On `spike36`: `StringsReadBackTests`' three new
+cases for `Joined`, `AndList` and `Day` pass with the platform's texts ("Mar 5, 2026", «5 Μαρ 2026», "Care, Play,
+Patience, and Resilience", «Φροντίδα, Παιχνίδι, Υπομονή και Αντοχή»), with the rest of `:app:connectedDebugAndroidTest`
+and `:presentation:connectedDebugAndroidTest`.
 
 As built, beside the text above:
 - The home tests' stub (`HomeDoubles.kt`) runs the real rules, so Νίκος is ten months by his birth day and his world

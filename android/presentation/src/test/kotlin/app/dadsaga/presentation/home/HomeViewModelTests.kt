@@ -30,7 +30,8 @@ class HomeViewModelTests {
 
             assertEquals(LocalizedText.Bilingual("Cool Μπαμπάς", "Cool Dad"), content.heroTitle)
             assertEquals(HeroStyle.COOL, content.hero.style)
-            assertEquals(LocalizedText.Joined(listOf(niko, Strings.monthsOld(10))), content.companionLine)
+            // Its language is the resolver's: the read-back checks "Νίκος · 10 months old" on the emulator.
+            assertEquals(LocalizedText.Joined(listOf(niko, Strings.monthsOld(10)), " · "), content.companionLine)
             assertEquals(
                 LocalizedText.Joined(listOf(Strings.level(0), LocalizedText.Bilingual("Σε αναμονή", "In waiting"))),
                 content.title?.text,
@@ -40,16 +41,8 @@ class HomeViewModelTests {
             assertEquals(listOf(CardSymbol.CARE, CardSymbol.BOSS), content.cards.map { it.symbol })
             assertEquals(listOf(CardKind.QUEST, CardKind.BOSS), content.cards.map { it.kind })
             assertEquals(listOf(Strings.care, null), content.cards.map { it.skill })
-        }
-
-    @Test
-    fun `given any language, when appearing, then the line is the name and the age, the title bilingual`() =
-        runTest {
-            // The language is the resolver's: the read-back checks "Νίκος · 10 months old" on the emulator.
-            val content = home(HomeStores(HomeStub.profile).overview()).loaded
-
-            assertEquals(LocalizedText.Bilingual("Cool Μπαμπάς", "Cool Dad"), content.heroTitle)
-            assertEquals(LocalizedText.Joined(listOf(niko, Strings.monthsOld(10)), " · "), content.companionLine)
+            assertEquals(listOf(null, null), content.cards.map { it.hint })
+            assertEquals(LocalizedText.Bilingual("x", "x"), content.worldTagline)
         }
 
     @Test

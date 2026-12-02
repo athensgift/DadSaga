@@ -58,25 +58,6 @@ class HomeWhenThingsGoWrongTests {
         }
 
     @Test
-    fun `given home showing a child, when choosing another fails, then home keeps the first and reads it next`() =
-        runTest {
-            val overview = ControlledOverview(HomeStores(HomeStub.family).overview())
-            val sut = home(overview)
-            val before = sut.state.value
-            overview.fails = true
-
-            sut.selectChild(HomeStub.eleni.id)
-            runCurrent()
-            assertEquals(before, sut.state.value)
-
-            overview.fails = false
-            sut.onForeground()
-            runCurrent()
-            assertEquals(HomeStub.niko.id, overview.askedFor.last())
-            assertEquals(HomeStub.niko.id, sut.loaded.selectedChildID)
-        }
-
-    @Test
     fun `given home never loaded, when loading fails, then it says so and offers to try again, which loads it`() =
         runTest {
             val overview = ControlledOverview(HomeStores(HomeStub.profile).overview()).apply { fails = true }
@@ -112,15 +93,35 @@ class HomeWhenThingsGoWrongTests {
     // Android's own.
 
     @Test
+    fun `given home showing a child, when choosing another fails, then home keeps the first and reads it next`() =
+        runTest {
+            val overview = ControlledOverview(HomeStores(HomeStub.family).overview())
+            val sut = home(overview)
+            val before = sut.state.value
+            overview.fails = true
+
+            sut.selectChild(HomeStub.eleni.id)
+            runCurrent()
+            assertEquals(before, sut.state.value)
+
+            overview.fails = false
+            sut.onForeground()
+            runCurrent()
+            assertEquals(HomeStub.niko.id, overview.askedFor.last())
+            assertEquals(HomeStub.niko.id, sut.loaded.selectedChildID)
+        }
+
+    @Test
     fun `given a slow read, when a child is chosen meanwhile and it ends last, then the chosen child shows`() =
         runTest {
             val overview = ControlledOverview(HomeStores(HomeStub.family).overview())
             val sut = home(overview)
             overview.holds = true
             sut.onForeground()
+            runCurrent()
             sut.selectChild(HomeStub.eleni.id)
             runCurrent()
-            assertEquals(2, overview.held.size)
+            assertEquals(listOf(null, HomeStub.niko.id, HomeStub.eleni.id), overview.askedFor)
 
             overview.held[1].complete(Unit)
             runCurrent()

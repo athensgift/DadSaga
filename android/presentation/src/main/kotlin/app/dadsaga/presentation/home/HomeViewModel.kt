@@ -73,8 +73,8 @@ class HomeViewModel(
     override fun selectChild(id: UUID) {
         if (id == selectedChildID) return
         selectedChildID = id
-        // A read still running reads the child chosen before: it must not put that child back once it ends.
-        generation += 1
+        // The read's new number makes any read still running for the child chosen before stale: it can't put that
+        // child back once it ends. iOS moves the number on here too, as its setter's read starts a moment later.
         load()
     }
 
