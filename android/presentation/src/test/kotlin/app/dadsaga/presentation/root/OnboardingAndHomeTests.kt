@@ -18,10 +18,13 @@ import app.dadsaga.presentation.onboarding.childScope
 import app.dadsaga.presentation.onboarding.loaded
 import app.dadsaga.presentation.onboarding.readyToFinish
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -225,5 +228,93 @@ class OnboardingAndHomeTests {
             owner.clear()
 
             assertTrue(probe.cleared)
+        }
+
+    @Test
+    fun `given loading, onboarding or the calm screen, when asking for the tabs' session, then there is none`() =
+        runTest {
+            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = childScope())
+            assertNull(loading.tabsSession())
+            assertNull(root(Store { null }).tabsSession())
+            assertNull(root(Store { throw StubError() }).tabsSession())
+        }
+
+    @Test
+    fun `given the tabs, when asking for their session again, then it is the same one, made once`() =
+        runTest {
+            val root = root(Store { family })
+            val session = checkNotNull(root.tabsSession())
+
+            root.select(RootTab.TIMELINE)
+
+            assertSame(session, root.tabsSession())
+        }
+
+    @Test
+    fun `given onboarding finished, when asking for the tabs' session, then there is one`() =
+        runTest {
+            val root = root(Store { null })
+            root.onboardingFinished()
+
+            assertNotNull(root.tabsSession())
+        }
+
+    @Test
+    fun `given the tabs' session, when the root is cleared, then its view models are cleared`() =
+        runTest {
+            val owner = ViewModelStore()
+            val root =
+                ViewModelProvider.create(
+                    owner,
+                    viewModelFactory {
+                        initializer {
+                            RootViewModel(
+                                Store { family },
+                                logUnavailable = { logged += it },
+                                scope = childScope(),
+                            )
+                        }
+                    },
+                )[RootViewModel::class]
+            runCurrent()
+            val probe = probeIn(checkNotNull(root.tabsSession()).viewModelStore)
+
+            owner.clear()
+
+            assertTrue(probe.cleared)
+        }
+
+    @Test
+    fun `given the tabs, when selecting tabs, then whether Adventure shows follows, once per change`() =
+        runTest {
+            val root = root(Store { family })
+            val seen = mutableListOf<Boolean>()
+            backgroundScope.launch { root.shows(RootTab.ADVENTURE).toList(seen) }
+            runCurrent()
+
+            root.select(RootTab.MAP)
+            runCurrent()
+            root.select(RootTab.TIMELINE)
+            runCurrent()
+            root.backToAdventure()
+            runCurrent()
+            root.backToAdventure()
+            runCurrent()
+
+            assertEquals(listOf(true, false, true), seen)
+        }
+
+    @Test
+    fun `given onboarding, when it finishes, then Adventure shows only from then`() =
+        runTest {
+            val root = root(Store { null })
+            val seen = mutableListOf<Boolean>()
+            backgroundScope.launch { root.shows(RootTab.ADVENTURE).toList(seen) }
+            runCurrent()
+
+            root.onboardingFinished()
+            runCurrent()
+
+            assertEquals(listOf(false, true), seen)
         }
 }

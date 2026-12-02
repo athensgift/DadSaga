@@ -18,6 +18,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 /**
  * Every name in `names.json` read back through its generated `Strings` member and the app's merged resources, and
@@ -121,6 +122,83 @@ class StringsReadBackTests {
             assertEquals(languages, "Bring back Super Dad", named.resolve(resources(languages)))
         }
     }
+
+    @Test
+    fun givenJoinedParts_whenResolved_thenEachIsInTheLanguageShownAndTheSeparatorAsGiven() {
+        val name = LocalizedText.Verbatim("Νίκος")
+        val title = LocalizedText.Bilingual(el = "Σίγουρα χέρια", en = "Steady hands")
+
+        for (languages in listOf("en", "fr")) {
+            assertEquals(
+                languages,
+                "Νίκος · 10 months old",
+                joined(name, Strings.monthsOld(10)).resolve(resources(languages)),
+            )
+            assertEquals(
+                languages,
+                "Level 4, Steady hands",
+                joined(Strings.level(4), title, ", ").resolve(resources(languages)),
+            )
+        }
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(
+                languages,
+                "Νίκος · 10 μηνών",
+                joined(name, Strings.monthsOld(10)).resolve(resources(languages)),
+            )
+            assertEquals(
+                languages,
+                "Επίπεδο 4, Σίγουρα χέρια",
+                joined(Strings.level(4), title, ", ").resolve(resources(languages)),
+            )
+        }
+    }
+
+    @Test
+    fun givenFourSkills_whenListed_thenWithTheLanguagesAnd() {
+        val skills =
+            LocalizedText.AndList(
+                listOf(
+                    Strings.care,
+                    Strings.play,
+                    Strings.patience,
+                    LocalizedText.Bilingual(el = "Αντοχή", en = "Resilience"),
+                ),
+            )
+        val spoken = LocalizedText.Joined(listOf(Strings.yourSkills, skills), ", ")
+
+        for (languages in listOf("en", "fr")) {
+            assertEquals(languages, "Care, Play, Patience, and Resilience", skills.resolve(resources(languages)))
+            assertEquals(
+                languages,
+                "Your skills, Care, Play, Patience, and Resilience",
+                spoken.resolve(resources(languages)),
+            )
+        }
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(languages, "Φροντίδα, Παιχνίδι, Υπομονή και Αντοχή", skills.resolve(resources(languages)))
+        }
+    }
+
+    @Test
+    fun givenADay_whenResolved_thenItIsWrittenInTheLanguageShown() {
+        val day = LocalizedText.Day(LocalDate.of(2026, 3, 5))
+        val subtitle = LocalizedText.Joined(listOf(day, LocalizedText.Verbatim("στο σαλόνι")))
+
+        for (languages in listOf("en", "fr")) {
+            assertEquals(languages, "Mar 5, 2026", day.resolve(resources(languages)))
+            assertEquals(languages, "Mar 5, 2026 · στο σαλόνι", subtitle.resolve(resources(languages)))
+        }
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(languages, "5 Μαρ 2026", day.resolve(resources(languages)))
+        }
+    }
+
+    private fun joined(
+        first: LocalizedText,
+        second: LocalizedText,
+        separator: String = " · ",
+    ) = LocalizedText.Joined(listOf(first, second), separator)
 
     private fun readBack(
         language: String,

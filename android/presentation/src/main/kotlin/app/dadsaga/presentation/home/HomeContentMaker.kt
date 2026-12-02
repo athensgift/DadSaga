@@ -1,0 +1,186 @@
+package app.dadsaga.presentation.home
+
+import app.dadsaga.application.HomeOverview
+import app.dadsaga.domain.ChildAge
+import app.dadsaga.domain.DadStanding
+import app.dadsaga.domain.SkillGrowth
+import app.dadsaga.domain.hero
+import app.dadsaga.localization.LocalizedText
+import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.avatarSkin
+import app.dadsaga.presentation.shared.bilingual
+import app.dadsaga.presentation.shared.childGender
+import app.dadsaga.presentation.shared.childTrait
+import app.dadsaga.presentation.shared.heroFeatures
+import app.dadsaga.presentation.shared.heroItem
+import app.dadsaga.presentation.shared.heroStyle
+import java.time.ZoneId
+
+/**
+ * Home's one query as home shows it (ADR-0098 §5): iOS's `makeContent`, `questCards`, `bossCards`, `companions`,
+ * `makeTitleLine`, `makeSkillMarks` and `MomentsFormatter.section`. Pure.
+ */
+object HomeContentMaker {
+    /** @param zone the phone's zone, which a first's day is read in. */
+    fun make(
+        overview: HomeOverview,
+        zone: ZoneId,
+    ): HomeContent {
+        val profile = overview.profile
+        val child = overview.child
+        val hero = overview.catalog.hero(profile)
+        val childLine =
+            LocalizedText.Joined(
+                listOf(LocalizedText.Verbatim(child.name), HomeTexts.age(overview.adventure.age)),
+            )
+        val hasSiblings = profile.children.size > 1
+        return HomeContent(
+            heroTitle = hero?.title?.bilingual() ?: Strings.hero,
+            hero =
+                HomeHero(
+                    style = heroStyle(hero?.look),
+                    skin = profile.dadSkinTone.avatarSkin,
+                    features = profile.dadAppearance.heroFeatures,
+                    items = overview.equippedGear.mapNotNull { heroItem(it.look) },
+                    medals = overview.progress.allDefeatedBossIDs.size,
+                ),
+            heroTagline = if (child.isBorn) hero?.tagline?.bilingual() else null,
+            companionLine =
+                if (hasSiblings) {
+                    LocalizedText.Joined(profile.children.map { LocalizedText.Verbatim(it.name) })
+                } else {
+                    childLine
+                },
+            companions = companions(overview),
+            selectedChildID = child.id,
+            childTabs =
+                if (hasSiblings) {
+                    profile.children.map {
+                        ChildTab(
+                            it.id,
+                            LocalizedText.Verbatim(it.name),
+                        )
+                    }
+                } else {
+                    emptyList()
+                },
+            selectedChildLine = if (hasSiblings) childLine else null,
+            title = titleLine(overview.standing),
+            skills = skillMarks(overview.skills),
+            worldTitle = overview.shownWorld?.title?.bilingual(),
+            worldTagline = overview.shownWorld?.tagline?.bilingual(),
+            arrivalLine = if (child.isBorn) null else Strings.unbornHint,
+            emptyMessage = if (overview.adventure.isBeyondContent) Strings.adventuresComingSoon else null,
+            cards = questCards(overview) + bossCards(overview),
+            moments = moments(overview, zone),
+        )
+    }
+
+    /** Every child as drawn beside the dad today, with the traits their captured firsts give. */
+    private fun companions(overview: HomeOverview): List<Companion> =
+        overview.profile.children.map { child ->
+            val stage = CompanionStage.of(child.age(overview.today))
+            val captured = overview.moments.capturedFirstIDs(child.id)
+            val name = LocalizedText.Verbatim(child.name)
+            Companion(
+                id = child.id,
+                spokenName = if (stage == CompanionStage.ON_THE_WAY) Strings.namedOnTheWay(name) else name,
+                stage = stage,
+                gender = child.gender.childGender,
+                skin = child.skinTone.avatarSkin,
+                traits =
+                    overview.catalog.firsts
+                        .filter { it.id in captured }
+                        .mapNotNull { first -> first.companionTrait?.let(::childTrait) }
+                        .toSet(),
+            )
+        }
+
+    /** The level, which is the held title's order, then its name (ADR-0059 §1). No total and no next title. */
+    private fun titleLine(standing: DadStanding): TitleLine? {
+        val title = standing.title ?: return null
+        val parts = listOf(Strings.level(title.order), title.name.bilingual())
+        return TitleLine(text = LocalizedText.Joined(parts), spoken = LocalizedText.Joined(parts, SPOKEN_SEPARATOR))
+    }
+
+    /** The four skills in their order, each as far as the entries take it (ADR-0059 §2). */
+    private fun skillMarks(skills: List<SkillGrowth>): SkillMarks {
+        val marks = skills.map { SkillMark(HomeTexts.symbol(it.skill), HomeTexts.skill(it.skill), it.value) }
+        return SkillMarks(
+            spoken =
+                LocalizedText.Joined(
+                    listOf(Strings.yourSkills, LocalizedText.AndList(marks.map { it.name })),
+                    SPOKEN_SEPARATOR,
+                ),
+            marks = marks,
+        )
+    }
+
+    private fun questCards(overview: HomeOverview): List<HomeCard> {
+        val completions = overview.progress.questCompletions(overview.child.id)
+        return overview.quests.map { quest ->
+            HomeCard(
+                id = quest.id,
+                kind = CardKind.QUEST,
+                title = quest.title.bilingual(),
+                subtitle = quest.description.bilingual(),
+                symbol = HomeTexts.symbol(quest.skill),
+                footnote = completions[quest.id]?.let(HomeTexts::doneTimes),
+                hint = quest.tip?.title?.bilingual(),
+                skill = HomeTexts.skill(quest.skill),
+            )
+        }
+    }
+
+    private fun bossCards(overview: HomeOverview): List<HomeCard> {
+        val defeated = overview.defeatedBossIDs
+        return overview.bosses.map { boss ->
+            HomeCard(
+                id = boss.id,
+                kind = CardKind.BOSS,
+                title = boss.title.bilingual(),
+                subtitle = boss.intro.bilingual(),
+                symbol = CardSymbol.BOSS,
+                footnote = if (boss.id in defeated) HomeTexts.recorded(boss) else null,
+                hint = null,
+                skill = null,
+            )
+        }
+    }
+
+    /** Every captured first of the child, newest first, its day read in [zone]. */
+    private fun moments(
+        overview: HomeOverview,
+        zone: ZoneId,
+    ): Moments {
+        val captured = overview.moments.moments(overview.child.id)
+        return Moments(
+            count = captured.size,
+            cards =
+                captured.map { moment ->
+                    val day = LocalizedText.Day(moment.date.atZone(zone).toLocalDate())
+                    MomentCard(
+                        id = moment.eventID,
+                        title =
+                            LocalizedText.Joined(
+                                listOf(LocalizedText.Verbatim(moment.first.emoji), moment.first.title.bilingual()),
+                                " ",
+                            ),
+                        subtitle = LocalizedText.Joined(listOfNotNull(day, moment.note?.let(LocalizedText::Verbatim))),
+                    )
+                },
+            emptyText =
+                if (overview.adventure.age ==
+                    ChildAge.BeforeBirth
+                ) {
+                    Strings.firstsEmptyUnborn
+                } else {
+                    Strings.firstsEmpty
+                },
+        )
+    }
+
+    /** TalkBack hears a comma where the eye reads a dot (ADR-0059 §1). */
+    private const val SPOKEN_SEPARATOR = ", "
+}

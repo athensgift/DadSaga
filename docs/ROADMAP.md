@@ -307,6 +307,11 @@ the first TestFlight build.
       swatches), the partner, then the hero grid with the dad's skin tone and "Start the adventure"; Back between the
       steps; the failed load and the calm screen through one `ContentUnavailable`; `adjustResize`; only English and
       Greek resources in the APK; data-safety.md v8 and both privacy pages (ADR-0097).
+    - ✅ 2.6a-i, home's model on Android: `HomeViewModel` reads the home overview when Adventure shows, on coming back,
+      at midnight and on a child chosen, the latest read alone changing the screen; the view state with the dad's look,
+      gear and medals, the children, the title line and skills, the world, the cards and the firsts; the tabs' one
+      `ViewModelSession` and the root's `shows(tab)`; `LocalizedText`'s `Joined`, `AndList` and `Day` (ADR-0098). The
+      screens are 2.6a-ii.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

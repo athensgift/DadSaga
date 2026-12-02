@@ -1,0 +1,216 @@
+package app.dadsaga.presentation.home
+
+import app.dadsaga.application.DefaultGetHomeOverviewUseCase
+import app.dadsaga.application.GetHomeOverviewUseCase
+import app.dadsaga.application.HomeOverview
+import app.dadsaga.application.InMemoryStanding
+import app.dadsaga.application.SpyOutfitRepository
+import app.dadsaga.application.SpyProfileRepository
+import app.dadsaga.application.SpyProgressRepository
+import app.dadsaga.application.StubContentRepository
+import app.dadsaga.application.StubError
+import app.dadsaga.application.event
+import app.dadsaga.application.testDad
+import app.dadsaga.domain.BossFight
+import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.DadTitle
+import app.dadsaga.domain.FirstMoment
+import app.dadsaga.domain.GearItem
+import app.dadsaga.domain.Gender
+import app.dadsaga.domain.HeroClass
+import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.Quest
+import app.dadsaga.domain.Skill
+import app.dadsaga.domain.SkillCurve
+import app.dadsaga.domain.SkinTone
+import app.dadsaga.domain.World
+import app.dadsaga.domain.WorldSpan
+import app.dadsaga.presentation.onboarding.childScope
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.UUID
+
+/**
+ * iOS's `HeroStub` for home, over the real rules: a dad with a ten-month-old, Νίκος, in "Κόσμος", and Ελένη, five,
+ * older than every world. iOS forces the adventure; here the children's birth days give it, the zone UTC.
+ */
+object HomeStub {
+    val today: Instant = Instant.ofEpochSecond(1_000_000)
+    val todayDay: CalendarDay = CalendarDay.of(today, ZoneOffset.UTC)
+    val text = LocalizedText(el = "x", en = "x")
+
+    val niko = Child(name = "Νίκος", birthDay = todayDay.addingMonths(-10))
+    val eleni = Child(name = "Ελένη", birthDay = todayDay.addingMonths(-60), gender = Gender.GIRL)
+
+    val profile =
+        PlayerProfile(id = testDad, children = listOf(niko), heroClassID = "h-cool", dadSkinTone = SkinTone.MEDIUM_DARK)
+    val family = PlayerProfile(id = testDad, children = listOf(niko, eleni), heroClassID = "h-cool")
+
+    val catalog =
+        ContentCatalog(
+            worlds =
+                listOf(
+                    World("w1", 1, LocalizedText(el = "Κόσμος", en = "World"), text, WorldSpan.Months(0, 23)),
+                    World("w2", 2, text, text, WorldSpan.Months(24, 47)),
+                ),
+            quests =
+                listOf(
+                    Quest(
+                        "q1",
+                        "w1",
+                        LocalizedText(el = "Αποστολή", en = "Quest"),
+                        text,
+                        Skill.CARE,
+                        xp = 20,
+                        minAgeMonths = 0,
+                    ),
+                    Quest("q2", "w2", text, text, Skill.PLAY, xp = 20, minAgeMonths = 24),
+                ),
+            bosses =
+                listOf(
+                    BossFight(
+                        id = "b1",
+                        worldID = "w1",
+                        title = LocalizedText(el = "Αφεντικό", en = "Boss"),
+                        intro = LocalizedText(el = "ι", en = "i"),
+                        guide = listOf(LocalizedText(el = "βήμα", en = "step")),
+                        badge = LocalizedText(el = "β", en = "b"),
+                        skill = Skill.CARE,
+                        xp = 100,
+                        minAgeMonths = 0,
+                    ),
+                ),
+            firsts =
+                listOf(
+                    FirstMoment("f1", 1, "👣", LocalizedText(el = "Πρώτα βήματα", en = "First steps"), 30, "walk"),
+                    FirstMoment("f2", 2, "🐛", text, 30, "crawl"),
+                ),
+            heroClasses =
+                listOf(
+                    HeroClass("h-cool", 2, LocalizedText(el = "Cool Μπαμπάς", en = "Cool Dad"), text, look = "cool"),
+                    HeroClass(
+                        "h-super",
+                        1,
+                        LocalizedText(el = "Σούπερ Μπαμπάς", en = "Super Dad"),
+                        text,
+                        look = "hero",
+                    ),
+                ),
+            gear =
+                listOf(
+                    GearItem("g1", Skill.CARE, "burpCloth", LocalizedText(el = "Πανάκι", en = "Burp cloth")),
+                    GearItem("g2", Skill.PLAY, "unknownLook", text),
+                ),
+            titles =
+                listOf(
+                    DadTitle("t0", 0, 0, 0, name = LocalizedText(el = "Σε αναμονή", en = "In waiting")),
+                    DadTitle(
+                        "t1",
+                        1,
+                        1,
+                        20,
+                        gearIDs = listOf("g1", "g2"),
+                        name = LocalizedText(el = "Νέος στο ταξίδι", en = "New to the journey"),
+                    ),
+                ),
+            skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 80) },
+        )
+
+    /** An entry with [child] today. */
+    fun entry(
+        kind: ProgressEvent.Kind,
+        child: Child = niko,
+        date: Instant = today,
+        note: String? = null,
+    ): ProgressEvent = event(kind, child.id, date).copy(note = note)
+}
+
+/** The stores home's real query reads: a profile (or none), the entries, and content. */
+class HomeStores(
+    profile: PlayerProfile?,
+    val catalog: ContentCatalog = HomeStub.catalog,
+    events: List<ProgressEvent> = emptyList(),
+) {
+    val profiles = SpyProfileRepository().also { spy -> profile?.let(spy::seed) }
+    val progress = SpyProgressRepository()
+
+    init {
+        runBlocking { events.forEach { progress.add(it) } }
+    }
+
+    suspend fun add(event: ProgressEvent) = progress.add(event)
+
+    /** `DefaultGetHomeOverviewUseCase` over the stores, its day in UTC. */
+    fun overview(): GetHomeOverviewUseCase =
+        DefaultGetHomeOverviewUseCase(
+            contentRepository = StubContentRepository(catalog),
+            profileRepository = profiles,
+            progressRepository = progress,
+            outfitRepository = SpyOutfitRepository(),
+            standingRepository = InMemoryStanding(),
+            timeZone = { ZoneOffset.UTC },
+        )
+}
+
+/**
+ * Home's query through [base], counted; a read can wait until the test lets it go, or fail, as the test says. iOS's
+ * `FakeProgress` holds and fails its overviews the same way.
+ */
+class ControlledOverview(
+    private val base: GetHomeOverviewUseCase,
+) : GetHomeOverviewUseCase {
+    var reads = 0
+        private set
+
+    /** The children each read asked for, in order. */
+    val askedFor = mutableListOf<UUID?>()
+
+    var holds = false
+    var fails = false
+    val held = mutableListOf<CompletableDeferred<Unit>>()
+
+    override suspend fun execute(
+        childID: UUID?,
+        worldID: String?,
+        date: Instant,
+    ): HomeOverview? {
+        reads += 1
+        askedFor += childID
+        if (holds) CompletableDeferred<Unit>().also { held += it }.await()
+        if (fails) throw StubError()
+        return base.execute(childID, worldID, date)
+    }
+}
+
+/** Home in a [childScope], shown, its first read done. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestScope.home(
+    overview: GetHomeOverviewUseCase,
+    shown: Flow<Boolean> = MutableStateFlow(true),
+    zone: ZoneId = ZoneOffset.UTC,
+    scope: CoroutineScope = childScope(),
+): HomeViewModel =
+    HomeViewModel(
+        getOverview = overview,
+        shown = shown,
+        now = { HomeStub.today },
+        zone = { zone },
+        scope = scope,
+    ).also { runCurrent() }
+
+/** Home's content; fails the test elsewhere. */
+val HomeViewModel.loaded: HomeContent
+    get() = (state.value as? HomeViewState.Loaded)?.content ?: error("Expected home, got ${state.value}")
