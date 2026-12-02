@@ -2,19 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        The design system's showcase, in the debug build only (ADR-0092 §7): checkMergedManifest reads the release
-        build, which never has it. The launcher's until the app has its own Activity (2.5a).
+        The debug build's tools (ADR-0092 §7, ADR-0096 §8, §11): checkMergedManifest reads the release build, which never
+        has them. Each is reached by `am start` alone, with no launcher entry, so the debug build has one DadSaga in the
+        launcher, as the release does.
     -->
     <application>
+        <!-- The design system's showcase. -->
         <activity
             android:name="app.dadsaga.showcase.ShowcaseActivity"
             android:exported="true"
-            android:theme="@style/Theme.DadSaga.Showcase">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.DadSaga" />
+
+        <!-- Saves a sample family, unless one is stored, then opens the app. -->
+        <activity
+            android:name="app.dadsaga.SampleFamilyActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DadSaga" />
     </application>
 
 </manifest>

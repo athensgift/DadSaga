@@ -157,7 +157,9 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 - **Actions:**
   - `retry()`: from `Unavailable` only. It moves to `Loading`, then reads again. A second tap while loading does
     nothing.
-  - `onForeground()`: the same, called each time the screen starts again (iOS's `scenePhase == .active`).
+  - `onForeground()`: the same, called each time the screen starts again after a stop (iOS's
+    `onChange(of: scenePhase)`), never at the first start or after a recreation on screen. A recreation while the app
+    is in the background (a language changed meanwhile) doesn't read either; "Try again" does.
   - `select(tab)`: in `Home` only.
   - `backToAdventure()`: `select(ADVENTURE)`.
 - **It reads no preference:** the appearance is the app's night mode (§6), and the haptics flag comes with 2.6c.
@@ -174,7 +176,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 - **The log:** `Log.e("DadSaga", …, error)`, passed in by the container. It holds the exception, never the dad's data.
 - **`StoreUnavailableScreen`:** a centred column that scrolls, inside the safe drawing area, at most `ReadableWidth`
   wide, on the background ground, with:
-  - Material Symbols' `book` (for iOS's `book.closed`) in primary text, as iOS's `Label` draws it, decorative;
+  - Material Symbols' `book` (for iOS's `book.closed`) in primary text, as iOS's `Label` draws it, decorative, twice
+    the title's line high (`DSFontSpec.lineHeight()`, made public in `:designsystem` for it);
   - the title in `DSFont.title`, in primary text, marked as a heading;
   - the message in `DSFont.body`, in secondary text;
   - one `PrimaryButton`, "Try again".
@@ -207,7 +210,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   TalkBack; the icon is decorative.
 - **Each tab's content** goes through `rememberSaveableStateHolder().SaveableStateProvider(tab)`, so its saved state, a
   scroll for instance, outlives a switch of tab and a recreation. `RootScreen` takes
-  `tabContent: @Composable (RootTab) -> Unit`, which 2.6a–2.9a fill. 2.5a's is `TabPlaceholder`.
+  `tabContent: @Composable (RootTabItem) -> Unit`, which 2.6a–2.9a fill one tab at a time; a tab not built yet keeps
+  `TabPlaceholder(item.title)`, with no second mapping of tabs to `Strings`. 2.5a's is `TabPlaceholder` for all four.
 - **Back:** from Map, Timeline or Settings, a `BackHandler` selects Adventure. On Adventure none is installed, so Back
   leaves the app with the system's predictive animation. Adventure is the start destination; onboarding isn't one.
 - **What each state draws in 2.5a:**
@@ -284,8 +288,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 
 ### 10. Tests
 - **On the JVM, in `check`:**
-  - `RootViewModelTests` (`:presentation`), from iOS's `RootViewModelTests` and `StoreUnavailableRootTests` where they
-    apply:
+  - `OnboardingAndHomeTests` and `StoreUnavailableRootTests` (`:presentation`), named as iOS's files
+    `OnboardingAndHomeTests.swift` and `StoreUnavailableRootTests.swift`, ported where they apply:
     - a new player opens onboarding;
     - a returning one opens home on Adventure, with the four tabs and their titles in order;
     - a read that throws shows the calm screen with its three texts, logged once;
@@ -302,6 +306,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   - build-logic: the accessor writer's output for a string, a string with text and number arguments and a plural, with
     its KDoc; a camelCase collision and a keyword fail.
 - **Instrumented, run by hand on `spike36`; `check` compiles them:**
+  - `RootRouteDeviceTests` (`:presentation`): the store is read again when the screen starts after a stop, never at
+    its first start.
   - `RootScreenDeviceTests` (`:presentation`):
     - the bar and the rail at sizes either side of the rule, the four items in order and the selected one;
     - a tap selects; Back from Map returns to Adventure, and on Adventure isn't handled;
@@ -394,8 +400,14 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   languages is a candidate.
 
 ## Verification status
-§2 and §10's read-back are built in 2.5a-i: `check` green, `StringsReadBackTests` 7 of 7 on `spike36`; the rest isn't built until 2.5a-ii. Read on
-2026-12-02:
+§2 and §10's read-back are built in 2.5a-i: `check` green, `StringsReadBackTests` 7 of 7 on `spike36`. The rest is
+built in 2.5a-ii, but for §11's recipes in `.claude/rules/android.md`, which follow separately: `check` green,
+`RootScreenDeviceTests` and `RootRouteDeviceTests` 11 of 11 on `spike36`. `ui-check-android` ran the recipes as §11
+writes them; `set-app-locales` works without a locale config on Android 16. The release's runtime classpath,
+compared before and after, moves `androidx.activity` (`activity`, `activity-ktx`, `activity-compose`) from 1.8.2 to
+1.13.0 and adds `navigationevent-compose` 1.1.0; nothing else. The merged manifest gains only `MainActivity`.
+
+Read on 2026-12-02:
 - Google's pages: the Lifecycle and Activity release notes; the references of `ViewModel`, `ViewModelProvider`,
   `LifecycleStartEffect`, `BackHandler`, `NavigationBar`, `NavigationRail`, `LocalWindowInfo` and `LocalResources`;
   Material 3's release notes; "Build adaptive navigation" (`NavigationSuiteScaffold`); "Use window size classes";

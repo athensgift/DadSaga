@@ -307,12 +307,13 @@ class RootPlugin : Plugin<Project> {
                 dependsOn(":designsystem:generateDesignTokens")
                 // The photo codec's instrumented tests run by hand on the emulator; CI compiles them so they never rot
                 // (ADR-0089 §6). So are the design system's components' (ADR-0092 §6) and the hero's renderer's
-                // (ADR-0093 §7), and the read-back of every string (ADR-0096 §10).
+                // (ADR-0093 §7), the read-back of every string and the root (ADR-0096 §10).
                 dependsOn(
                     ":app:compileDebugAndroidTestKotlin",
                     ":data:compileDebugAndroidTestKotlin",
                     ":designsystem:compileDebugAndroidTestKotlin",
                     ":heroart:compileDebugAndroidTestKotlin",
+                    ":presentation:compileDebugAndroidTestKotlin",
                 )
             }
         }

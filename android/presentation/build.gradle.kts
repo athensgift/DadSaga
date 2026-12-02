@@ -1,5 +1,11 @@
 plugins {
     id("dadsaga.android-library")
+    id("dadsaga.compose")
+}
+
+android {
+    // The root's instrumented tests run only by hand, on the emulator (ADR-0096 §10); `check` compiles them.
+    defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 }
 
 dependencies {
@@ -9,4 +15,19 @@ dependencies {
     implementation(project(":localization"))
     implementation(project(":heroart"))
     implementation(project(":filmkit"))
+    implementation(libs.compose.foundation)
+    // BackHandler (ADR-0096 §5).
+    implementation(libs.androidx.activity.compose)
+    // The root's view model, collected with the lifecycle (ADR-0096 §3).
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.kotlinx.coroutines.core)
+    // The Application doubles (ADR-0087 §6).
+    testImplementation(testFixtures(project(":application")))
+    testImplementation(libs.kotlinx.coroutines.test)
+    // The test manifest's activity is in this library's own test APK, as `:designsystem`'s (ADR-0092 §6).
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

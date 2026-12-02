@@ -18,10 +18,13 @@ internal fun DSFontSpec.scale(): Float {
     return with(LocalDensity.current) { size.toDp() }.value / size.value
 }
 
-/** One line of this font, in dp, as Compose lays it out under the current font scale. */
+/**
+ * One line of this font, in dp, as Compose lays it out under the current font scale. Also sizes a symbol beside or
+ * above text, such as the calm screen's book (ADR-0096 §4).
+ */
 @Composable
 @ReadOnlyComposable
-internal fun DSFontSpec.lineHeight(): Dp {
+fun DSFontSpec.lineHeight(): Dp {
     val style = style
     return lineHeight(with(LocalDensity.current) { style.fontSize.toDp() }, style)
 }

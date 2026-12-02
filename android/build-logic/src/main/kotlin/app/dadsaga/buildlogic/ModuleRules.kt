@@ -34,7 +34,8 @@ object ModuleRules {
                     mayTestWith = setOf(CONTRACT_REPLAY),
                 ),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
-            // The twin of iOS's Localization target: the generated strings only (ADR-0085 §2).
+            // The twin of iOS's Localization target: the generated strings, their `Strings` and `LocalizedText`
+            // (ADR-0085 §2, ADR-0096 §2).
             ":localization" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             ":heroart" to
                 Module(ModuleKind.ANDROID_LIBRARY, setOf(":designsystem"), mayTestWith = setOf(CONTRACT_REPLAY)),

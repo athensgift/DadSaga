@@ -4,8 +4,7 @@ import app.dadsaga.domain.ContentCatalog
 
 /**
  * The catalog from the JSON bundled with the app: read, mapped, then validated, as the Swift core's
- * `BundledContentRepository` does. The repository that keeps the loaded catalog arrives with the first use case that
- * asks for one.
+ * `BundledContentRepository` does. [BundledContentRepository] calls it and keeps what it loads.
  */
 internal object BundledContentLoader {
     fun load(dataSource: JsonResourceDataSource = JsonResourceDataSource()): ContentCatalog {

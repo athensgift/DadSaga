@@ -1,0 +1,180 @@
+package app.dadsaga.presentation.root
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.dadsaga.designsystem.DSColor
+import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.text
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * The root's screen with its view model (ADR-0096 §3): it collects the state with the lifecycle, and each time the
+ * screen starts again after a stop it tells the view model, which reads again only from the calm screen.
+ *
+ * @param tabContent each tab's screen; 2.6a–2.9a replace the placeholders one tab at a time.
+ */
+@Composable
+fun RootRoute(
+    viewModel: RootViewModel,
+    tabContent: @Composable (RootTabItem) -> Unit = { TabPlaceholder(it.title) },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
+    // which would read again a store that has just failed and log it twice.
+    val stopped = remember { AtomicBoolean(false) }
+    LifecycleStartEffect(viewModel) {
+        if (stopped.getAndSet(false)) viewModel.onForeground()
+        onStopOrDispose { stopped.set(true) }
+    }
+    RootScreen(
+        state = state,
+        windowSize = LocalWindowInfo.current.containerDpSize,
+        onRetry = viewModel::retry,
+        onSelect = viewModel::select,
+        onBackToAdventure = viewModel::backToAdventure,
+        tabContent = tabContent,
+    )
+}
+
+/**
+ * Onboarding, the four tabs or the calm screen (ADR-0096 §5); the ground alone while loading, under the system's
+ * splash on a cold start. [windowSize] chooses the bar or the rail, a parameter so tests set it.
+ */
+@Suppress("LongParameterList") // The state, the window and the view model's three actions, as a screen takes them.
+@Composable
+fun RootScreen(
+    state: RootViewState,
+    windowSize: DpSize,
+    onRetry: () -> Unit,
+    onSelect: (RootTab) -> Unit,
+    onBackToAdventure: () -> Unit,
+    tabContent: @Composable (RootTabItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        RootViewState.Loading -> Box(modifier.fillMaxSize().background(DSColor.background))
+        RootViewState.Onboarding -> OnboardingPlaceholder(modifier)
+        is RootViewState.Home -> HomeTabs(state, windowSize, onSelect, onBackToAdventure, tabContent, modifier)
+        is RootViewState.Unavailable -> StoreUnavailableScreen(state, onRetry, modifier)
+    }
+}
+
+/**
+ * The four tabs in a bar or a rail, with the theme's roles and no colour of their own (ADR-0092 §3). Labels always
+ * show, on one line; no badge, count or dot (ADR-0006). Each tab keeps its saved state, a scroll for instance, across
+ * a switch and a recreation. Back from another tab returns to Adventure; on Adventure it leaves the app.
+ */
+@Suppress("LongParameterList") // RootScreen's, less what the calm screen takes.
+@Composable
+private fun HomeTabs(
+    state: RootViewState.Home,
+    windowSize: DpSize,
+    onSelect: (RootTab) -> Unit,
+    onBackToAdventure: () -> Unit,
+    tabContent: @Composable (RootTabItem) -> Unit,
+    modifier: Modifier,
+) {
+    val holder = rememberSaveableStateHolder()
+    BackHandler(enabled = state.selectedTab != RootTab.ADVENTURE, onBack = onBackToAdventure)
+    val selected = state.tabs.first { it.tab == state.selectedTab }
+    val content: @Composable (Modifier) -> Unit = { contentModifier ->
+        Box(contentModifier.fillMaxSize()) {
+            holder.SaveableStateProvider(selected.tab) { tabContent(selected) }
+        }
+    }
+    when (RootNavigationLayout.of(windowSize.width.value, windowSize.height.value)) {
+        RootNavigationLayout.BAR -> {
+            Scaffold(
+                modifier,
+                bottomBar = {
+                    NavigationBar {
+                        state.tabs.forEach { item ->
+                            val isSelected = item.tab == state.selectedTab
+                            NavigationBarItem(
+                                selected = isSelected,
+                                onClick = { onSelect(item.tab) },
+                                icon = { TabIcon(item.tab.icon(isSelected)) },
+                                label = { TabLabel(item) },
+                            )
+                        }
+                    }
+                },
+            ) { padding -> content(Modifier.padding(padding).consumeWindowInsets(padding)) }
+        }
+
+        RootNavigationLayout.RAIL -> {
+            Row(modifier.fillMaxSize()) {
+                NavigationRail {
+                    state.tabs.forEach { item ->
+                        val isSelected = item.tab == state.selectedTab
+                        NavigationRailItem(
+                            selected = isSelected,
+                            onClick = { onSelect(item.tab) },
+                            icon = { TabIcon(item.tab.icon(isSelected)) },
+                            label = { TabLabel(item) },
+                        )
+                    }
+                }
+                // The rail took the start inset; the content's safe area mustn't add it again.
+                content(
+                    Modifier
+                        .weight(1f)
+                        .consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)),
+                )
+            }
+        }
+    }
+}
+
+/** Decorative: the label names the tab for TalkBack. */
+@Composable
+private fun TabIcon(
+    @DrawableRes icon: Int,
+) {
+    Icon(painterResource(icon), contentDescription = null)
+}
+
+@Composable
+private fun TabLabel(item: RootTabItem) {
+    Text(item.title.text(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/**
+ * Material Symbols Rounded (ADR-0096 §5), filled when selected as Material does. `escalator_warning` and `history`
+ * are drawn the same filled or not.
+ */
+@DrawableRes
+internal fun RootTab.icon(selected: Boolean): Int =
+    when (this) {
+        RootTab.ADVENTURE -> R.drawable.symbol_escalator_warning
+        RootTab.MAP -> if (selected) R.drawable.symbol_map_fill else R.drawable.symbol_map
+        RootTab.TIMELINE -> R.drawable.symbol_history
+        RootTab.SETTINGS -> if (selected) R.drawable.symbol_settings_fill else R.drawable.symbol_settings
+    }
