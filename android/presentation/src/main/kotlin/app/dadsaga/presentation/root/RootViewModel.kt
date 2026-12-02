@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.ViewModelSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,31 @@ class RootViewModel(
 
     /** Back from Map, Timeline or Settings (ADR-0096 §5). */
     fun backToAdventure() = select(RootTab.ADVENTURE)
+
+    private var onboarding: ViewModelSession? = null
+
+    /**
+     * Where onboarding's view model lives (ADR-0097 §5): made when the onboarding screen first asks, and kept across
+     * the Activity's recreations until onboarding finishes. A later onboarding gets a new one.
+     */
+    fun onboardingSession(): ViewModelSession = onboarding ?: ViewModelSession().also { onboarding = it }
+
+    /**
+     * The profile was saved: home opens on Adventure, without reading the store again, and onboarding's session ends.
+     * Does nothing outside onboarding.
+     */
+    fun onboardingFinished() {
+        if (mutableState.value != RootViewState.Onboarding) return
+        mutableState.value = home()
+        endOnboarding()
+    }
+
+    override fun onCleared() = endOnboarding()
+
+    private fun endOnboarding() {
+        onboarding?.end()
+        onboarding = null
+    }
 
     // A broad catch, as ADR-0088 §4 asks: whatever the store throws, the dad sees the calm screen.
     @Suppress("TooGenericExceptionCaught")

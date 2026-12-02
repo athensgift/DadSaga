@@ -21,7 +21,7 @@ sealed interface RootViewState {
     /** The profile is being read: the ground only, under the system's splash on a cold start. */
     data object Loading : RootViewState
 
-    /** No profile yet. 2.5b fills it. */
+    /** No profile yet: onboarding, which hands back through `RootViewModel.onboardingFinished()` (ADR-0097 §5). */
     data object Onboarding : RootViewState
 
     /** The four tabs, one of them selected. */

@@ -28,6 +28,22 @@ sealed interface LocalizedText {
     data class Verbatim(
         val text: String,
     ) : LocalizedText
+
+    /**
+     * The content's own text, in both languages (ADR-0097 §6): a hero's title, a card's text. Shown in the language the
+     * strings around it are in, Greek or else English, as iOS chooses.
+     */
+    data class Bilingual(
+        val el: String,
+        val en: String,
+    ) : LocalizedText {
+        /** Greek when [language], the resources' first language, is Greek; English otherwise. */
+        fun inLanguage(language: String): String = if (language == GREEK) el else en
+
+        private companion object {
+            const val GREEK = "el"
+        }
+    }
 }
 
 /** The languages the catalogs have (ADR-0085): English, the default resources, and Greek. */
@@ -69,6 +85,10 @@ fun LocalizedText.resolve(resources: Resources): String =
 
         is LocalizedText.Plural -> {
             resources.getQuantityString(id, count, *resolved(args, resources))
+        }
+
+        is LocalizedText.Bilingual -> {
+            inLanguage(resources.configuration.locales[0].language)
         }
     }
 

@@ -103,6 +103,25 @@ class StringsReadBackTests {
         )
     }
 
+    @Test
+    fun givenTheContentsOwnText_whenResolved_thenItFollowsTheLanguageTheStringsAreIn() {
+        val title = LocalizedText.Bilingual(el = "Σούπερ Μπαμπάς", en = "Super Dad")
+        val named = Strings.bringBackNamed(title)
+
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(languages, "Σούπερ Μπαμπάς", title.resolve(resources(languages)))
+            assertEquals(
+                languages,
+                Strings.bringBackNamed(LocalizedText.Verbatim("Σούπερ Μπαμπάς")).resolve(resources(languages)),
+                named.resolve(resources(languages)),
+            )
+        }
+        for (languages in listOf("en", "fr", "ja")) {
+            assertEquals(languages, "Super Dad", title.resolve(resources(languages)))
+            assertEquals(languages, "Bring back Super Dad", named.resolve(resources(languages)))
+        }
+    }
+
     private fun readBack(
         language: String,
         catalogLanguage: String,
