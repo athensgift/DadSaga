@@ -1,15 +1,26 @@
 package app.dadsaga.presentation.root
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.designsystem.DadSagaTheme
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.localization.Strings
+import app.dadsaga.localization.resolve
+import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.home.HomeViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -38,7 +49,7 @@ class RootRouteDeviceTests {
             DadSagaTheme(
                 darkTheme = false,
                 increasedContrast = false,
-            ) { RootRoute(root, NO_ONBOARDING) }
+            ) { RootRoute(root, NO_FACTORY, NO_FACTORY) }
         }
         rule.waitForIdle()
 
@@ -53,8 +64,57 @@ class RootRouteDeviceTests {
         assertEquals(2, logged.get())
     }
 
+    @Test
+    fun givenAFamily_whenAdventureShowsThenTheAppComesBack_thenHomeIsTheTabsSessionsAndReadsOnceEachTime() {
+        val reads = AtomicInteger(0)
+        val made = AtomicInteger(0)
+        val root =
+            RootViewModel(
+                getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+                logUnavailable = {},
+            )
+        // No family for home's read: it says so, which shows it is home that is drawn.
+        val home =
+            viewModelFactory {
+                initializer {
+                    made.incrementAndGet()
+                    HomeViewModel(
+                        { _, _, _ ->
+                            reads.incrementAndGet()
+                            null
+                        },
+                        root.shows(RootTab.ADVENTURE),
+                    )
+                }
+            }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { RootRoute(root, NO_FACTORY, home) }
+        }
+        rule.waitForIdle()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.onNodeWithText(Strings.noProfileFound.resolve(context.resourcesInAppLanguage())).assertIsDisplayed()
+        assertEquals(1, reads.get())
+        // The tabs session holds the one home the route made: asking it again makes none.
+        val session = checkNotNull(root.tabsSession())
+        rule.runOnIdle { ViewModelProvider.create(session, home)[HomeViewModel::class] }
+        assertEquals(1, made.get())
+
+        // Back from the background: home reads again, once.
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        assertEquals(2, reads.get())
+
+        // Another tab and back: `shows` reads once; leaving the tab is no stop for the background.
+        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.runOnIdle { root.select(RootTab.ADVENTURE) }
+        rule.waitForIdle()
+        assertEquals(3, reads.get())
+    }
+
     private companion object {
-        /** The store fails, so onboarding never opens. */
-        val NO_ONBOARDING = object : ViewModelProvider.Factory {}
+        /** The store fails, so neither onboarding nor home opens. */
+        val NO_FACTORY = object : ViewModelProvider.Factory {}
     }
 }

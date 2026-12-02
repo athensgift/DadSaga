@@ -1,0 +1,341 @@
+package app.dadsaga.presentation.home
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.dadsaga.designsystem.DadSagaTheme
+import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildGender
+import app.dadsaga.heroart.ChildTrait
+import app.dadsaga.heroart.HeroFeatures
+import app.dadsaga.heroart.HeroStyle
+import app.dadsaga.localization.LocalizedText
+import app.dadsaga.localization.LocalizedText.Joined
+import app.dadsaga.localization.LocalizedText.Verbatim
+import app.dadsaga.localization.Strings
+import app.dadsaga.localization.resolve
+import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.shared.CompanionStage
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.util.UUID
+
+/**
+ * Home's screen (ADR-0098 §10) with fixed states and a recorder of its actions. Run by hand on the emulator:
+ * `./gradlew :presentation:connectedDebugAndroidTest`.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomeScreenDeviceTests {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val resources =
+        InstrumentationRegistry.getInstrumentation().targetContext.resourcesInAppLanguage()
+
+    private fun LocalizedText.string(): String = resolve(resources)
+
+    private val actions = Recorder()
+
+    private fun show(
+        state: HomeViewState,
+        fontScale: Float = 1f,
+    ) {
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
+                DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions) }
+            }
+        }
+    }
+
+    private fun scrollTo(matcher: SemanticsMatcher) {
+        rule.onNode(hasScrollAction()).performScrollToNode(matcher)
+    }
+
+    @Test
+    fun givenHome_whenShown_thenTheHerosTitleIsAHeadingAndNamesTheDad() {
+        show(HomeViewState.Loaded(content()))
+
+        rule.onNode(hasText(HERO) and isHeading()).assertIsDisplayed()
+        rule.onNodeWithContentDescription(HERO).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenSeveralChildren_whenAChildIsTapped_thenEachIsOneButtonSelectedAmongThemAndTheTapIsRecorded() {
+        show(HomeViewState.Loaded(content(children = 2)))
+
+        val nikos = rule.onNodeWithContentDescription(NIKOS)
+        nikos.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).assertIsSelected()
+        // TalkBack's double tap: the semantics' click, which the figure's own node sets.
+        rule.onNodeWithContentDescription(MARIA).assertIsNotSelected().performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(listOf(MARIA_ID), actions.chosen)
+    }
+
+    @Test
+    fun givenOneChild_whenShown_thenNoPickerAndTheChildIsAButtonWithNoSelection() {
+        show(HomeViewState.Loaded(content(children = 1)))
+
+        rule
+            .onNodeWithContentDescription(NIKOS)
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        // The companion line alone: a segment would name him a second time.
+        rule.onAllNodesWithText(NIKOS).assertCountEquals(1)
+    }
+
+    @Test
+    fun givenSeveralChildren_whenAnotherSegmentIsChosen_thenThePickerRecordsIt() {
+        show(HomeViewState.Loaded(content(children = 2)))
+
+        rule.onNodeWithText(NIKOS).assertIsSelected()
+        rule.onNodeWithText(MARIA).performClick()
+
+        assertEquals(listOf(MARIA_ID), actions.chosen)
+    }
+
+    @Test
+    fun givenTheStanding_whenShown_thenTheTitleIsReadAsSpokenAndTheSkillsAsOneNodeWithNoDigit() {
+        show(HomeViewState.Loaded(content()))
+
+        rule.onNodeWithContentDescription(TITLE_SPOKEN).assertIsDisplayed()
+        val skills = Strings.yourSkills.string()
+        val node = rule.onNode(hasContentDescription(skills, substring = true)).fetchSemanticsNode()
+        val said = node.config[SemanticsProperties.ContentDescription].single()
+        assertEquals(false, said.any(Char::isDigit))
+        assertEquals(0, node.children.size)
+    }
+
+    @Test
+    fun givenTheWorld_whenShown_thenItIsAHeadingWithItsTaglineAndTheArrivalLine() {
+        show(HomeViewState.Loaded(content()))
+
+        scrollTo(hasText(WORLD))
+        rule.onNode(hasText(WORLD) and isHeading()).assertIsDisplayed()
+        rule.onNodeWithText(TAGLINE).assertIsDisplayed()
+        rule.onNodeWithText(Strings.unbornHint.string()).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenAChildBeyondTheContent_whenShown_thenTheEmptyMessageShowsWithTheArrivalLine() {
+        val empty =
+            content().copy(
+                worldTitle = null,
+                worldTagline = null,
+                emptyMessage = Strings.adventuresComingSoon,
+                cards = emptyList(),
+            )
+        show(HomeViewState.Loaded(empty))
+
+        val message = Strings.adventuresComingSoon.string()
+        scrollTo(hasText(message))
+        rule.onNode(hasText(message) and isHeading()).assertIsDisplayed()
+        rule.onNodeWithText(Strings.unbornHint.string()).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenQuestsAndABoss_whenShown_thenTheCardsAreInOrderWithBossAndTheFootnotes() {
+        show(HomeViewState.Loaded(content()))
+
+        scrollTo(hasText(QUEST))
+        rule.onNodeWithText(Strings.doneTimes(2).string()).assertIsDisplayed()
+        scrollTo(hasText(BOSS_TITLE))
+        rule.onNodeWithText(Strings.boss.string()).assertIsDisplayed()
+        rule.onNodeWithText(DEFEATED).assertIsDisplayed()
+        val quest =
+            rule
+                .onNodeWithText(QUEST)
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val boss =
+            rule
+                .onNodeWithText(BOSS_TITLE)
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertEquals(true, quest < boss)
+    }
+
+    @Test
+    fun givenAFirst_whenShown_thenTheHeadingTheCountAndTheCardsDayShow() {
+        show(HomeViewState.Loaded(content()))
+
+        val heading = Strings.legendaryMoments.string()
+        scrollTo(hasText(MOMENT_TITLE))
+        rule.onNode(hasText(heading) and isHeading()).assertIsDisplayed()
+        rule.onNodeWithText("1").assertIsDisplayed()
+        val day = LocalizedText.Day(MOMENT_DAY).string()
+        rule.onNodeWithText(day, substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenNoFirst_whenShown_thenTheEmptyTextShows() {
+        show(HomeViewState.Loaded(content().copy(moments = Moments(0, emptyList(), Strings.firstsEmpty))))
+
+        val empty = Strings.firstsEmpty.string()
+        scrollTo(hasText(empty))
+        rule.onNodeWithText(empty).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenHome_whenShown_thenNoTextSaysXp() {
+        show(HomeViewState.Loaded(content(children = 2)))
+
+        rule.onAllNodesWithText("XP", substring = true, ignoreCase = true).assertNone()
+        rule.onAllNodes(hasContentDescription("XP", substring = true, ignoreCase = true)).assertNone()
+    }
+
+    @Test
+    fun givenAFailedLoad_whenTryAgainIsTapped_thenTheRetryIsRecorded() {
+        show(HomeViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain))
+
+        rule.onNodeWithText(Strings.contentFailedToLoad.string()).assertIsDisplayed()
+        rule.onNodeWithText(Strings.tryAgain.string()).performClick()
+
+        assertEquals(1, actions.retries)
+    }
+
+    @Test
+    fun givenTheLargestText_whenScrolled_thenTheMomentsAreReached() {
+        show(HomeViewState.Loaded(content(children = 2)), fontScale = 2f)
+
+        scrollTo(hasText(MOMENT_TITLE))
+        rule.onNodeWithText(MOMENT_TITLE).assertIsDisplayed()
+    }
+
+    private fun SemanticsNodeInteractionCollection.assertNone() = assertCountEquals(0)
+
+    private class Recorder : HomeActions {
+        val chosen = mutableListOf<UUID>()
+        var retries = 0
+
+        override fun retry() {
+            retries += 1
+        }
+
+        override fun selectChild(id: UUID) {
+            chosen += id
+        }
+
+        override fun onForeground() = Unit
+    }
+
+    private companion object {
+        const val HERO = "Ήρωας"
+        const val NIKOS = "Νίκος"
+        const val MARIA = "Μαρία"
+        const val WORLD = "Ο κόσμος του νεογέννητου"
+        const val TAGLINE = "Οι πρώτες εβδομάδες"
+        const val QUEST = "Νανούρισμα"
+        const val BOSS_TITLE = "Οι κολικοί"
+        const val DEFEATED = "Νικήθηκε · Ατρόμητος"
+        const val TITLE_SPOKEN = "Επίπεδο 2, Σίγουρα χέρια"
+        const val MOMENT_TITLE = "😊 Πρώτο χαμόγελο"
+        val NIKOS_ID: UUID = UUID.randomUUID()
+        val MARIA_ID: UUID = UUID.randomUUID()
+        val MOMENT_DAY: LocalDate = LocalDate.of(2026, 3, 5)
+
+        fun companion(
+            id: UUID,
+            name: String,
+        ) = Companion(
+            id,
+            Verbatim(name),
+            CompanionStage.BABY,
+            ChildGender.BOY,
+            AvatarSkin.MEDIUM_LIGHT,
+            setOf(ChildTrait.SMILE),
+        )
+
+        fun content(children: Int = 1): HomeContent {
+            val family = listOf(companion(NIKOS_ID, NIKOS), companion(MARIA_ID, MARIA)).take(children)
+            val several = children > 1
+            return HomeContent(
+                heroTitle = Verbatim(HERO),
+                hero = HomeHero(HeroStyle.entries.first(), AvatarSkin.MEDIUM_LIGHT, HeroFeatures(), emptyList(), 1),
+                heroTagline = Verbatim("Κάθε μέρα λίγο καλύτερος"),
+                companionLine = Joined(family.map { it.spokenName }),
+                companions = family,
+                selectedChildID = NIKOS_ID,
+                childTabs = if (several) family.map { ChildTab(it.id, it.spokenName) } else emptyList(),
+                selectedChildLine = if (several) Joined(listOf(Verbatim(NIKOS), Strings.monthsOld(4))) else null,
+                title = TitleLine(Verbatim("Επίπεδο 2 · Σίγουρα χέρια"), Verbatim(TITLE_SPOKEN)),
+                skills =
+                    SkillMarks(
+                        Joined(listOf(Strings.yourSkills, LocalizedText.AndList(SKILLS.map { it.second })), ", "),
+                        SKILLS.mapIndexed { index, (symbol, name) -> SkillMark(symbol, name, index * 0.2) },
+                    ),
+                worldTitle = Verbatim(WORLD),
+                worldTagline = Verbatim(TAGLINE),
+                arrivalLine = Strings.unbornHint,
+                emptyMessage = null,
+                cards =
+                    listOf(
+                        HomeCard(
+                            "lullaby",
+                            CardKind.QUEST,
+                            Verbatim(QUEST),
+                            Verbatim("Τραγούδησέ του"),
+                            CardSymbol.CARE,
+                            Strings.doneTimes(2),
+                            Verbatim("Πώς να το κάνεις"),
+                            Strings.care,
+                        ),
+                        HomeCard(
+                            "colic",
+                            CardKind.BOSS,
+                            Verbatim(BOSS_TITLE),
+                            Verbatim("Το κλάμα του απογεύματος"),
+                            CardSymbol.BOSS,
+                            Verbatim(DEFEATED),
+                            null,
+                            null,
+                        ),
+                    ),
+                moments =
+                    Moments(
+                        1,
+                        listOf(
+                            MomentCard(
+                                UUID.randomUUID(),
+                                Verbatim(MOMENT_TITLE),
+                                Joined(listOf(LocalizedText.Day(MOMENT_DAY), Verbatim("Στο μπάνιο"))),
+                            ),
+                        ),
+                        Strings.firstsEmpty,
+                    ),
+            )
+        }
+
+        val SKILLS =
+            listOf(
+                CardSymbol.CARE to Strings.care,
+                CardSymbol.PLAY to Strings.play,
+                CardSymbol.PATIENCE to Strings.patience,
+                CardSymbol.RESILIENCE to Strings.resilience,
+            )
+    }
+}

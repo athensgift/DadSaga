@@ -61,23 +61,37 @@ fun ContentUnavailable(
             verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.size(DSFont.title.lineHeight() * 2),
-                tint = DSColor.textPrimary,
-            )
-            Text(
-                title,
-                Modifier.semantics { heading() },
-                style = DSFont.title.style,
-                color = DSColor.textPrimary,
-                textAlign = TextAlign.Center,
-            )
-            message?.let {
-                Text(it, style = DSFont.body.style, color = DSColor.textSecondary, textAlign = TextAlign.Center)
-            }
-            Box(Modifier.padding(top = DSSpacing.s.dp)) { action() }
+            ContentUnavailableContent(icon, title, message, action)
         }
     }
+}
+
+/**
+ * [ContentUnavailable]'s column without its screen (ADR-0098 §7): the symbol, the title as a heading, the message and
+ * the action, centred. Home's empty adventure draws it inline, in its own column, with no action.
+ */
+@Composable
+fun ContentUnavailableContent(
+    icon: Painter,
+    title: String,
+    message: String? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Icon(
+        icon,
+        contentDescription = null,
+        modifier = Modifier.size(DSFont.title.lineHeight() * 2),
+        tint = DSColor.textPrimary,
+    )
+    Text(
+        title,
+        Modifier.semantics { heading() },
+        style = DSFont.title.style,
+        color = DSColor.textPrimary,
+        textAlign = TextAlign.Center,
+    )
+    message?.let {
+        Text(it, style = DSFont.body.style, color = DSColor.textSecondary, textAlign = TextAlign.Center)
+    }
+    action?.let { Box(Modifier.padding(top = DSSpacing.s.dp)) { it() } }
 }

@@ -4,44 +4,69 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import app.dadsaga.application.CaptureMomentRequest
+import app.dadsaga.application.JournalInput
 import app.dadsaga.application.ProfileEditError
 import app.dadsaga.application.ProfileEditException
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.DadAppearance
+import app.dadsaga.domain.Gender
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.UnlockRules
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 
 /**
- * The debug build's sample family, for `ui-check-android` until onboarding (ADR-0096 §11): a dad of the first hero
- * class and one child about four months old, saved through the use case onboarding will call, unless a family is
- * stored. Then it opens the app. No screen of its own; reached by
- * `adb shell am start -n app.dadsaga/.SampleFamilyActivity`. Its texts are literals and never ship. With a store
- * that doesn't open, the save throws and the debug process stops: a tool's crash, not the app's.
+ * The debug build's sample family, for `ui-check-android` (ADR-0096 §11, ADR-0098 §11), saved through the use cases
+ * the app calls, unless a family is stored. Then it opens the app. No screen of its own; reached by
+ * `adb shell am start -n app.dadsaga/.SampleFamilyActivity`: a dad of the first hero class and Νίκος about four months
+ * old. With `--es family busy`: a dad with his own look, Νίκος, Μαρία about two and a half, a child not born yet and
+ * Ελένη past six; and for Νίκος his first offered quest done twice, a boss of his world got through and a first
+ * captured with a note. Its texts are literals and never ship. With a store that doesn't open, the save throws and the
+ * debug process stops: a tool's crash, not the app's.
  */
 class SampleFamilyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as DadSagaApplication).container
+        val busy = intent.getStringExtra(FAMILY) == BUSY
         lifecycleScope.launch {
             val now = Instant.now()
-            val child =
-                Child(name = "Νίκος", birthDay = CalendarDay.of(now, ZoneId.systemDefault()).addingMonths(-FOUR_MONTHS))
+            val today = CalendarDay.of(now, ZoneId.systemDefault())
+            val nikos = Child(name = "Νίκος", birthDay = today.addingMonths(-FOUR_MONTHS))
+            val children =
+                if (busy) {
+                    listOf(
+                        nikos,
+                        Child(name = "Μαρία", birthDay = today.addingMonths(-THIRTY_MONTHS), gender = Gender.GIRL),
+                        Child(name = "Άννα", birthDay = null, gender = Gender.GIRL),
+                        Child(
+                            name = "Ελένη",
+                            birthDay = today.addingMonths(-SEVENTY_FIVE_MONTHS),
+                            gender = Gender.GIRL,
+                        ),
+                    )
+                } else {
+                    listOf(nikos)
+                }
             val dad =
                 PlayerProfile(
                     id = UUID.randomUUID(),
-                    children = listOf(child),
+                    children = children,
                     heroClassID =
                         container.content
                             .fetchCatalog()
                             .heroClasses
                             .first()
                             .id,
-                )
+                ).let { if (busy) it.copy(dadAppearance = BUSY_LOOK) else it }
             try {
                 container.saveProfile.execute(dad, now)
+                if (busy) recordAdventure(container, nikos, now)
             } catch (stored: ProfileEditException) {
                 if (stored.error != ProfileEditError.ProfileExists) throw stored
             }
@@ -53,7 +78,53 @@ class SampleFamilyActivity : ComponentActivity() {
         }
     }
 
+    /** Νίκος's first offered quest twice, a boss of his world, and a first with a note. */
+    private suspend fun recordAdventure(
+        container: AppContainer,
+        nikos: Child,
+        now: Instant,
+    ) {
+        val overview = checkNotNull(container.getHomeOverview.execute(nikos.id, null, now))
+        overview.quests.firstOrNull()?.let { quest ->
+            repeat(2) { time ->
+                val day = now.minus(Duration.ofDays(time + 1L))
+                container.completeQuest.execute(quest.id, nikos.id, day, JournalInput.EMPTY)
+            }
+        }
+        overview.bosses.firstOrNull()?.let { boss ->
+            container.defeatBoss.execute(boss.id, nikos.id, now.minus(Duration.ofDays(2)), JournalInput.EMPTY)
+        }
+        val catalog = overview.catalog
+        // A first that gives him a trait, so the stage draws it.
+        val first = UnlockRules.firsts(catalog, overview.adventure.age).first { it.companionTrait != null }
+        val day = now.minus(Duration.ofDays(MOMENT_DAYS_AGO))
+        val change = container.captureMoment.execute(CaptureMomentRequest(first.id, nikos.id, day), now)
+        change.eventID?.let {
+            container.updateMoment.execute(
+                it,
+                day,
+                "Στο μπάνιο, κοιτώντας τη μαμά.",
+                emptyList(),
+                now,
+            )
+        }
+    }
+
     private companion object {
+        const val FAMILY = "family"
+        const val BUSY = "busy"
         const val FOUR_MONTHS = 4
+        const val THIRTY_MONTHS = 30
+        const val SEVENTY_FIVE_MONTHS = 75
+        const val MOMENT_DAYS_AGO = 10L
+
+        /** Curly red hair, a short beard and round glasses: every part the dad can choose, away from the standard. */
+        val BUSY_LOOK =
+            DadAppearance(
+                hair = DadAppearance.Hair.CURLY,
+                hairColor = DadAppearance.HairColor.RED,
+                beard = DadAppearance.Beard.SHORT,
+                glasses = DadAppearance.Glasses.ROUND,
+            )
     }
 }

@@ -438,6 +438,48 @@ As built, beside the text above:
 - `BeforeBirthPresentationTests` adds iOS's `situationalRow` case without its row (2.6b): a born child's tagline, no
   arrival line, the situational boss not among the cards.
 
+2.6a-ii built on 2026-12-02: `./gradlew check` green. On `spike36`: `HomeScreenDeviceTests` (13) and
+`RootRouteDeviceTests`' new case (Adventure draws home from the tabs session, one read) pass with the rest of
+`:presentation:connectedDebugAndroidTest` (39) and `:designsystem:connectedDebugAndroidTest` (19). On the JVM,
+`FamilyStageSizeTests` and `SkillsArrangementTests` pass.
+- **The mapping on Main (Risks):** timed on `spike36` with the busy family through a log line left out of the PR:
+  `HomeContentMaker.make` took 1.2 ms on the first read and 0.2 ms on the next three. It stays on Main.
+- **`ui-check-android`** drew a phone in light and dark, `el` and `en`, at font scale 2, and the rail on a 2560×1600
+  window: one child, and the busy family on each child (a tap on Μαρία on the stage cheers her and shows her world,
+  Ελένη's empty adventure, Άννα's arrival line). Nothing clipped, no "XP". Noted: choosing a child not born yet scrolls
+  the column up by the tagline's height, as the hero's item shrinks; the dark glow is faint on black, as iOS's; the
+  skill marks follow their names' widths, as iOS's row.
+
+As built in 2.6a-ii, beside §7, §10 and §11:
+- **The midnight loop** runs in a `LaunchedEffect` with `repeatOnLifecycle(STARTED)`, not inside `LifecycleStartEffect`:
+  the same start-to-stop span, with a coroutine of its own.
+- **Coming back is kept in the view model,** not in the composition as the root does: `HomeRoute` tells it
+  `screenStopped(forRecreation = isChangingConfigurations)` on a stop (not on a dispose while started, a switch of tab,
+  which `shows` already tells) and `screenStarted()` on each start, which reads only after a stop for the background. A
+  recreation while in the background (night mode at sunrise, a language changed in Settings) would otherwise lose the
+  stop with its composition, and home would show yesterday on coming back; a turned phone still reads nothing.
+- **The column's content** is `ReadableWidth` wide at most, the padding outside it, as iOS's
+  `frame(maxWidth: readableWidth).padding(m)`. `IconLabel` also takes a `textAlign`, so the title line wraps centred.
+- **The glow** is drawn behind the stage with its top padding, as iOS's background, so its centre counts the padding.
+- **The empty adventure's arrival line** is drawn under `ContentUnavailableContent` in subheadline, `DSSpacing.xs`
+  below the message, as iOS's `ArrivalLine`, not as the content's message.
+- **`SkillMarks`** measures each mark's name with a `TextMeasurer` inside `BoxWithConstraints` and draws a `Row`, two
+  `Row`s or a `Column`, rather than a custom `Layout`. `skillsArrangement(widths, rowSpacing, gridSpacing, available)`
+  takes iOS's two spacings: `DSSpacing.s` in the row, `DSSpacing.l` between the grid's columns, each column as wide as
+  its widest mark.
+- **`FamilyStage`** sizes the dad from `BoxWithConstraints`' width and places the figures in a custom `Layout`; each
+  child is keyed by its id, so a child's grow-in and cheer stay theirs when the family changes.
+  `FamilyStageSize.leftCount(n)` is the first half, rounded down. A child's node clears its figure's semantics and sets
+  the button role, the name, the selection among several and the click; the tap has no ripple, as on iOS.
+- **The adventure and the firsts** are items of home's one `LazyColumn` (`adventureItems`, `momentsItems`), so a long
+  list composes only what shows; there is no `AdventureList` composable.
+- **`RootRoute(root, onboardingFactory, homeFactory)`** loses its `tabContent` parameter: it draws Adventure through
+  home and the other tabs through `TabPlaceholder`; `RootScreen` keeps its slot for its device tests.
+- **The container** gains `getHomeOverview`, and a fourth getter beside §11's three: `updateMoment`, since a capture
+  records no note and the busy family's first has one (2.6d's second step needs it too). The busy family records only
+  after a fresh save, and picks its quest, boss and first by the rules: the first offered quest, the first offered boss
+  and the first first that gives a trait.
+
 Read on 2026-12-02:
 - Android's references of `android.icu.text.ListFormatter` and `java.time.format.DateTimeFormatter`.
 - Material Symbols Rounded on `fonts.gstatic.com`: `hourglass`, `extension` (filled), `self_improvement`,

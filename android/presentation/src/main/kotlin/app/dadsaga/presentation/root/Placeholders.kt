@@ -20,7 +20,7 @@ import app.dadsaga.presentation.shared.text
 
 /**
  * A tab whose screen hasn't come yet: its title, as a heading, at the top start of the safe area (ADR-0096 §5).
- * Adventure keeps it until 2.6a, Timeline until 2.7, Map until 2.8 and Settings until 2.9a. It promises nothing.
+ * Timeline keeps it until 2.7, Map until 2.8 and Settings until 2.9a. It promises nothing.
  */
 @Composable
 fun TabPlaceholder(

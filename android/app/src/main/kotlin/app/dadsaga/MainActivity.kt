@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.presentation.root.RootRoute
+import app.dadsaga.presentation.root.RootTab
 import app.dadsaga.presentation.root.RootViewModel
 
 /**
@@ -21,6 +22,7 @@ class MainActivity : ComponentActivity() {
         container.startOnce()
         val root = ViewModelProvider.create(this, container.rootViewModelFactory)[RootViewModel::class]
         val onboarding = container.onboardingViewModelFactory(root::onboardingFinished)
-        setContent { DadSagaTheme { RootRoute(root, onboarding) } }
+        val home = container.homeViewModelFactory(root.shows(RootTab.ADVENTURE))
+        setContent { DadSagaTheme { RootRoute(root, onboarding, home) } }
     }
 }

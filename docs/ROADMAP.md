@@ -312,6 +312,10 @@ the first TestFlight build.
       gear and medals, the children, the title line and skills, the world, the cards and the firsts; the tabs' one
       `ViewModelSession` and the root's `shows(tab)`; `LocalizedText`'s `Joined`, `AndList` and `Day` (ADR-0098). The
       screens are 2.6a-ii.
+    - ✅ 2.6a-ii, home's screens on Android: the dad with his look, gear and medals beside his children on his glow,
+      a tap cheering and choosing a child; the title line and the four skill marks filling from their foot; the child
+      picker, the world, the empty adventure, the quest and boss cards and the firsts, read-only until 2.6b and 2.6d;
+      one column on every window; Adventure drawn from the tabs' session; the debug build's busy family (ADR-0098).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
