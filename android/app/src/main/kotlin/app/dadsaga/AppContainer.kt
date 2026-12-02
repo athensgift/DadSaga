@@ -1,0 +1,108 @@
+package app.dadsaga
+
+import android.content.Context
+import android.util.Log
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.dadsaga.application.ContentRepository
+import app.dadsaga.application.DefaultGetProfileUseCase
+import app.dadsaga.application.DefaultMakeSagaCopyUseCase
+import app.dadsaga.application.DefaultSaveProfileUseCase
+import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
+import app.dadsaga.application.SagaCopyFiles
+import app.dadsaga.application.SaveProfileUseCase
+import app.dadsaga.data.BundledContentRepository
+import app.dadsaga.data.persistence.FilePhotoStore
+import app.dadsaga.data.persistence.LocalStore
+import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.presentation.root.RootViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * The composition root (ADR-0007, ADR-0084 §2, ADR-0096 §7): plain constructor injection, one per process, held by
+ * [DadSagaApplication]. Each part is built on first use, and once. A use case is built where it is used, behind a
+ * getter, unless it keeps turns across calls (`RestoreSagaUseCase`, 2.9b), which is one instance. The preferences'
+ * DataStore comes with its first reader.
+ */
+internal class AppContainer(
+    context: Context,
+) {
+    private val context = context.applicationContext
+
+    /** The saga's store, opened on first use (ADR-0088 §4). */
+    private val store: LocalStore by lazy { LocalStore.at(this.context.getDatabasePath(LocalStore.FILE_NAME)) }
+
+    private val photos: FilePhotoStore by lazy { FilePhotoStore.moments(this.context.filesDir) }
+
+    /** The bundled catalog, loaded once (ADR-0096 §1). */
+    val content: ContentRepository by lazy { BundledContentRepository() }
+
+    private val copyFiles: SagaCopyFiles by lazy {
+        ZipSagaCopyFiles.inCache(
+            this.context.cacheDir,
+            this.context.contentResolver,
+            "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        )
+    }
+
+    /** The start-up's clean-ups: they outlive any screen, and a failure in one never stops the app. */
+    private val startScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val started = AtomicBoolean(false)
+
+    val rootViewModelFactory: ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer { RootViewModel(DefaultGetProfileUseCase(store.profiles), logUnavailable = ::logUnavailable) }
+        }
+
+    /** Onboarding's save (2.5b); the debug build's sample family until then. */
+    val saveProfile: SaveProfileUseCase
+        get() = DefaultSaveProfileUseCase(content, store.profiles)
+
+    /**
+     * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left
+     * from before (ADR-0091 §2), then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when
+     * the store can't be read. Each failure is logged and dropped. The films' leftovers join with the film.
+     */
+    fun startOnce() {
+        if (!started.compareAndSet(false, true)) return
+        startScope.launch {
+            logged("discarding the copies") {
+                DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, copyFiles).discardCopies()
+            }
+            logged("sweeping the orphan photos") {
+                DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos).execute(Instant.now())
+            }
+        }
+    }
+
+    // A start-up clean-up that fails, whatever the reason, is tried again at the next start.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun logged(
+        what: String,
+        work: suspend () -> Unit,
+    ) {
+        try {
+            work()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.e(TAG, "Failed $what at start.", error)
+        }
+    }
+
+    /** The exception only, never the dad's data (ADR-0088 §4). */
+    private fun logUnavailable(error: Throwable) {
+        Log.e(TAG, "The saga's store didn't open.", error)
+    }
+
+    private companion object {
+        const val TAG = "DadSaga"
+    }
+}

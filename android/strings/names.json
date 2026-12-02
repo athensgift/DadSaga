@@ -171,6 +171,7 @@
   {"name": "removed_from_the_family", "catalog": "localization", "key": "Removed from the family"},
   {"name": "resilience", "catalog": "localization", "key": "Resilience"},
   {"name": "saga_film", "catalog": "localization", "key": "Saga film"},
+  {"name": "saga_unavailable_message", "catalog": "android", "key": "Everything you've recorded is still on this phone, and nothing was changed. Try again in a moment. If it keeps happening, check that your phone has some free storage."},
   {"name": "save", "catalog": "localization", "key": "Save"},
   {"name": "save_failed", "catalog": "localization", "key": "Couldn't save. Please try again."},
   {"name": "save_or_send", "catalog": "localization", "key": "Save or send"},

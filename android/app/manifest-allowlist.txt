@@ -20,3 +20,6 @@ initializer androidx.lifecycle.ProcessLifecycleInitializer         # follows the
 initializer androidx.profileinstaller.ProfileInstallerInitializer  # copies the app's own code profile to Android's runtime, on the phone
 uses-library androidx.window.extensions required=false             # the phone's window library, optional; the fold postures read it after 1.0
 uses-library androidx.window.sidecar required=false                # its older form, optional
+
+# The app (ADR-0096 §8).
+activity app.dadsaga.MainActivity exported=true                    # the app's one screen, opened from the launcher

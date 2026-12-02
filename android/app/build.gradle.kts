@@ -17,6 +17,8 @@ android {
         // The read-back of every string runs only by hand, on the emulator (ADR-0096 §10); `check` compiles it.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // The copies name the app's version (ADR-0096 §7).
+    buildFeatures.buildConfig = true
     // The hero art's reference set, read in place by the debug build's showcase (ADR-0094 §5); the release has none.
     sourceSets.getByName("debug").assets.srcDir(rootDir.resolve("../contract/hero-art/reference"))
 }
@@ -48,13 +50,16 @@ dependencies {
     implementation(project(":filmkit"))
     implementation(project(":presentation"))
     implementation(project(":widget"))
+    // The Activity (`setContent`, `enableEdgeToEdge`), the root's view model and the start-up's scope (ADR-0096 §9).
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.kotlinx.coroutines.core)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.kotlinx.serialization.json)
 
     // The debug build's showcase (ADR-0092 §7); the release build never has it.
-    debugImplementation(libs.androidx.activity.compose)
     debugImplementation(libs.compose.foundation)
     debugImplementation(libs.compose.material3)
 }

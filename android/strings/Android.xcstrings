@@ -17,6 +17,23 @@
           }
         }
       }
+    },
+    "Everything you've recorded is still on this phone, and nothing was changed. Try again in a moment. If it keeps happening, check that your phone has some free storage." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ό,τι έχεις καταγράψει είναι ακόμα σε αυτό το κινητό και δεν αλλάξαμε τίποτα. Δοκίμασε ξανά σε λίγο. Αν συνεχίσει, δες αν το κινητό έχει ελεύθερο χώρο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything you've recorded is still on this phone, and nothing was changed. Try again in a moment. If it keeps happening, check that your phone has some free storage."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
