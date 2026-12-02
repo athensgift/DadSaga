@@ -5,9 +5,13 @@ import app.dadsaga.domain.Gender
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildGender
+import app.dadsaga.heroart.ChildTrait
+import app.dadsaga.heroart.HeroFeatures
+import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import app.dadsaga.domain.LocalizedText as ContentText
 
@@ -51,6 +55,60 @@ class AvatarLookTests {
         assertEquals(
             LocalizedText.Bilingual(el = "Γεια", en = "Hello"),
             ContentText(el = "Γεια", en = "Hello").bilingual(),
+        )
+    }
+
+    @Test
+    fun `given every hair, colour, beard and glasses, when drawn, then each is the feature of the same name`() {
+        for (hair in DadAppearance.Hair.entries) {
+            assertEquals(hair.name, DadAppearance(hair = hair).heroFeatures.hair.name)
+        }
+        for (color in DadAppearance.HairColor.entries) {
+            assertEquals(color.name, DadAppearance(hairColor = color).heroFeatures.hairColor.name)
+        }
+        for (beard in DadAppearance.Beard.entries) {
+            assertEquals(beard.name, DadAppearance(beard = beard).heroFeatures.beard.name)
+        }
+        for (glasses in DadAppearance.Glasses.entries) {
+            assertEquals(glasses.name, DadAppearance(glasses = glasses).heroFeatures.glasses.name)
+        }
+        assertEquals(
+            HeroFeatures(
+                HeroFeatures.Hair.CURLY,
+                HeroFeatures.HairColor.RED,
+                HeroFeatures.Beard.SHORT,
+                HeroFeatures.Glasses.ROUND,
+            ),
+            DadAppearance(
+                DadAppearance.Hair.CURLY,
+                DadAppearance.HairColor.RED,
+                DadAppearance.Beard.SHORT,
+                DadAppearance.Glasses.ROUND,
+            ).heroFeatures,
+        )
+    }
+
+    @Test
+    fun `given every gear look and an unknown one, when drawn, then each its item, the unknown none`() {
+        val looks = listOf("burpCloth", "burpClothGold", "mug", "thermos", "duck", "blocks", "diaperBag", "megaBag")
+
+        assertEquals(HeroItem.entries.toList(), looks.map(::heroItem))
+        assertNull(heroItem("unknownLook"))
+    }
+
+    @Test
+    fun `given every first's trait, when drawn, then laugh smiles too, crawl and an unknown one draw nothing`() {
+        assertEquals(
+            listOf(
+                ChildTrait.SMILE,
+                ChildTrait.SMILE,
+                ChildTrait.TOOTH,
+                ChildTrait.WALKS,
+                ChildTrait.PARTY_HAT,
+                null,
+                null,
+            ),
+            listOf("smile", "laugh", "tooth", "walk", "party-hat", "crawl", "juggle").map(::childTrait),
         )
     }
 }

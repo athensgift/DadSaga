@@ -1,9 +1,13 @@
 package app.dadsaga.presentation.shared
 
+import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildGender
+import app.dadsaga.heroart.ChildTrait
+import app.dadsaga.heroart.HeroFeatures
+import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.domain.LocalizedText as ContentText
@@ -59,6 +63,62 @@ fun heroStyle(look: String?): HeroStyle =
         "chef" -> HeroStyle.CHEF
         "fixer" -> HeroStyle.FIXER
         else -> HeroStyle.HERO
+    }
+
+/** The dad's own look as the hero is drawn with it (ADR-0044, ADR-0098 §5), iOS's `DadAppearanceChoice`. */
+val DadAppearance.heroFeatures: HeroFeatures
+    get() =
+        HeroFeatures(
+            hair =
+                when (hair) {
+                    DadAppearance.Hair.SHORT -> HeroFeatures.Hair.SHORT
+                    DadAppearance.Hair.CURLY -> HeroFeatures.Hair.CURLY
+                    DadAppearance.Hair.LONG -> HeroFeatures.Hair.LONG
+                    DadAppearance.Hair.SHAVED -> HeroFeatures.Hair.SHAVED
+                },
+            hairColor =
+                when (hairColor) {
+                    DadAppearance.HairColor.BLACK -> HeroFeatures.HairColor.BLACK
+                    DadAppearance.HairColor.BROWN -> HeroFeatures.HairColor.BROWN
+                    DadAppearance.HairColor.BLOND -> HeroFeatures.HairColor.BLOND
+                    DadAppearance.HairColor.RED -> HeroFeatures.HairColor.RED
+                    DadAppearance.HairColor.GREY -> HeroFeatures.HairColor.GREY
+                },
+            beard =
+                when (beard) {
+                    DadAppearance.Beard.NONE -> HeroFeatures.Beard.NONE
+                    DadAppearance.Beard.SHORT -> HeroFeatures.Beard.SHORT
+                    DadAppearance.Beard.FULL -> HeroFeatures.Beard.FULL
+                },
+            glasses =
+                when (glasses) {
+                    DadAppearance.Glasses.NONE -> HeroFeatures.Glasses.NONE
+                    DadAppearance.Glasses.ROUND -> HeroFeatures.Glasses.ROUND
+                },
+        )
+
+/** A piece of earned gear as drawn on the hero, from the content's `look`; an unknown look isn't drawn (iOS's). */
+fun heroItem(look: String): HeroItem? =
+    when (look) {
+        "burpCloth" -> HeroItem.BURP_CLOTH
+        "burpClothGold" -> HeroItem.BURP_CLOTH_GOLD
+        "mug" -> HeroItem.MUG
+        "thermos" -> HeroItem.THERMOS
+        "duck" -> HeroItem.DUCK
+        "blocks" -> HeroItem.BLOCKS
+        "diaperBag" -> HeroItem.DIAPER_BAG
+        "megaBag" -> HeroItem.MEGA_BAG
+        else -> null
+    }
+
+/** A child's visible change from a captured first's `companionTrait`; one with no drawing ("crawl") is `null`. */
+fun childTrait(content: String): ChildTrait? =
+    when (content) {
+        "smile", "laugh" -> ChildTrait.SMILE
+        "tooth" -> ChildTrait.TOOTH
+        "walk" -> ChildTrait.WALKS
+        "party-hat" -> ChildTrait.PARTY_HAT
+        else -> null
     }
 
 /** The content's own text, shown in the language the strings around it are in (ADR-0097 §6). */

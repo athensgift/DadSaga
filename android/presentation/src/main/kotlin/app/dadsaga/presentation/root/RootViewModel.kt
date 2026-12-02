@@ -9,9 +9,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,6 +34,7 @@ class RootViewModel(
     private val mutableState = MutableStateFlow<RootViewState>(RootViewState.Loading)
     val state: StateFlow<RootViewState> = mutableState.asStateFlow()
     private var onboarding: ViewModelSession? = null
+    private var tabs: ViewModelSession? = null
 
     init {
         load()
@@ -70,6 +74,25 @@ class RootViewModel(
         }
 
     /**
+     * Where the tabs' view models live (ADR-0098 §2): home's now, the timeline's and Settings' later. Made when a tab
+     * first asks while the tabs show, kept across the Activity's recreations, and ended when the root is cleared (and,
+     * from 2.9b, when it leaves the tabs). `null` outside the tabs.
+     */
+    fun tabsSession(): ViewModelSession? =
+        if (mutableState.value is RootViewState.Home) {
+            tabs ?: ViewModelSession().also { tabs = it }
+        } else {
+            null
+        }
+
+    /**
+     * Whether [tab] is the tab shown (ADR-0098 §2): the root owns the selection, so it says when a tab shows. Emits
+     * once per change, so a recreation of the Activity reads nothing again.
+     */
+    fun shows(tab: RootTab): Flow<Boolean> =
+        state.map { it is RootViewState.Home && it.selectedTab == tab }.distinctUntilChanged()
+
+    /**
      * The profile was saved: home opens on Adventure, without reading the store again, and onboarding's session ends.
      * Does nothing outside onboarding.
      */
@@ -79,11 +102,19 @@ class RootViewModel(
         endOnboarding()
     }
 
-    override fun onCleared() = endOnboarding()
+    override fun onCleared() {
+        endOnboarding()
+        endTabs()
+    }
 
     private fun endOnboarding() {
         onboarding?.end()
         onboarding = null
+    }
+
+    private fun endTabs() {
+        tabs?.end()
+        tabs = null
     }
 
     // A broad catch, as ADR-0088 §4 asks: whatever the store throws, the dad sees the calm screen.

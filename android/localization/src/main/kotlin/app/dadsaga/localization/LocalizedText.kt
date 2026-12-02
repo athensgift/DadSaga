@@ -3,7 +3,11 @@ package app.dadsaga.localization
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.icu.text.ListFormatter
 import android.os.LocaleList
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
@@ -44,6 +48,35 @@ sealed interface LocalizedText {
             const val GREEK = "el"
         }
     }
+
+    /**
+     * [parts] resolved in the same language, then joined with [separator] (ADR-0098 §6): "Νίκος · 10 μηνών". The
+     * separator is a literal, as iOS writes it.
+     */
+    data class Joined(
+        val parts: List<LocalizedText>,
+        val separator: String = DOT,
+    ) : LocalizedText {
+        private companion object {
+            const val DOT = " · "
+        }
+    }
+
+    /**
+     * [parts] resolved, then listed with the language's "and" (ADR-0098 §6), iOS's `.list(type: .and)`: "Care, Play,
+     * Patience, and Resilience", «Φροντίδα, Παιχνίδι, Υπομονή και Αντοχή».
+     */
+    data class AndList(
+        val parts: List<LocalizedText>,
+    ) : LocalizedText
+
+    /**
+     * A day, written in the language the strings around it are in (ADR-0098 §6), iOS's `.abbreviated` date: "Mar 5,
+     * 2026", «5 Μαρ 2026». A view model chooses the day, in the phone's zone; the text is made where it is drawn.
+     */
+    data class Day(
+        val date: LocalDate,
+    ) : LocalizedText
 }
 
 /** The languages the catalogs have (ADR-0085): English, the default resources, and Greek. */
@@ -89,6 +122,23 @@ fun LocalizedText.resolve(resources: Resources): String =
 
         is LocalizedText.Bilingual -> {
             inLanguage(resources.configuration.locales[0].language)
+        }
+
+        is LocalizedText.Joined -> {
+            parts.joinToString(separator) { it.resolve(resources) }
+        }
+
+        is LocalizedText.AndList -> {
+            ListFormatter
+                .getInstance(resources.configuration.locales[0], ListFormatter.Type.AND, ListFormatter.Width.WIDE)
+                .format(parts.map { it.resolve(resources) })
+        }
+
+        is LocalizedText.Day -> {
+            DateTimeFormatter
+                .ofLocalizedDate(FormatStyle.MEDIUM)
+                .withLocale(resources.configuration.locales[0])
+                .format(date)
         }
     }
 
