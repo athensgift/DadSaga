@@ -28,7 +28,8 @@ paths:
   its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
   `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes the strings'
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
-  read-back of every string (ADR-0096 §10).
+  read-back of every string (ADR-0096 §10). One that changes the root (`presentation/root`) or `LocalizedText.text()`
+  runs `./gradlew :presentation:connectedDebugAndroidTest -q` (ADR-0096 §10).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
@@ -94,7 +95,19 @@ paths:
   adb wait-for-device
   ```
 - Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
-- There is no screen yet. The debug build's showcase draws the family moving, the heroes, the children, the reference
+- The app (ADR-0096 §11):
+  ```bash
+  adb shell am start -n app.dadsaga/.MainActivity                 # launch
+  adb shell am start -n app.dadsaga/.SampleFamilyActivity         # debug only: a sample family unless one is stored, then the app
+  adb shell cmd locale set-app-locales app.dadsaga --locales el   # Greek (en: English); with no --locales, the system's again
+  adb shell wm size 2560x1600 && adb shell wm density 320         # a wide window: the rail (`wm size reset`, `wm density reset`)
+  # The calm screen, by the real path: with the app stopped, the store's folder aside and a file that isn't a database.
+  adb shell am force-stop app.dadsaga
+  adb shell "run-as app.dadsaga sh -c 'mv databases databases.kept && mkdir databases && yes B | head -c 4096 > databases/DadSaga.db'"
+  adb shell "run-as app.dadsaga sh -c 'rm -r databases && mv databases.kept databases'"   # put it back
+  ```
+  `set-app-locales` works without a locale config.
+- The debug build's showcase, with no launcher entry, draws the family moving, the heroes, the children, the reference
   set, then the design system (ADR-0092 §7, ADR-0093 §7, ADR-0094 §5, ADR-0095):
   `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. The reference set puts each of iOS's 20
   PNGs in `contract/hero-art/reference/` beside Android's drawing of the same figure, each on its own appearance's
@@ -102,5 +115,4 @@ paths:
   `adb shell cmd uimode night yes` (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back).
   Animations off ("Remove animations"): `adb shell settings put global animator_duration_scale 0` (`1` back); the
   avatars stand still (ADR-0095).
-  Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its
-  language come with its first screen (2.5a-ii).
+  Raised contrast: Settings → Accessibility → Color and motion → Contrast.
