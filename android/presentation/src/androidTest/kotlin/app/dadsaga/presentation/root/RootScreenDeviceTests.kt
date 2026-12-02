@@ -3,6 +3,7 @@ package app.dadsaga.presentation.root
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +42,8 @@ import org.junit.runner.RunWith
 
 /**
  * The root's screen with fixed states and no view model (ADR-0096 §10): the bar and the rail, a tap, Back, the calm
- * screen and the placeholders. Run by hand on the emulator: `./gradlew :presentation:connectedDebugAndroidTest`.
+ * screen, the placeholders and onboarding's slot (ADR-0097 §5). Run by hand on the emulator:
+ * `./gradlew :presentation:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class RootScreenDeviceTests {
@@ -86,6 +88,7 @@ class RootScreenDeviceTests {
                         onRetry = { retries += 1 },
                         onSelect = { selected += it },
                         onBackToAdventure = { backs += 1 },
+                        onboardingContent = { Text(ONBOARDING_STUB) },
                         tabContent = { TabPlaceholder(it.title) },
                     )
                 }
@@ -193,12 +196,14 @@ class RootScreenDeviceTests {
     }
 
     @Test
-    fun givenOnboarding_whenShown_thenTheAppsNameIsAHeading() {
+    fun givenOnboarding_whenShown_thenItDrawsTheOnboardingSlot() {
         show(RootViewState.Onboarding)
-        rule.onNodeWithText(Strings.appName.string()).assert(isHeading())
+        rule.onNodeWithText(ONBOARDING_STUB).assertExists()
+        rule.onAllNodes(isHeading()).assertCountEquals(0)
     }
 
     private companion object {
+        const val ONBOARDING_STUB = "Onboarding"
         val PHONE = DpSize(411.dp, 891.dp)
         val PHONE_ON_ITS_SIDE = DpSize(891.dp, 411.dp)
         val TABLET = DpSize(1280.dp, 800.dp)

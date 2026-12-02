@@ -17,6 +17,9 @@ android {
         // The read-back of every string runs only by hand, on the emulator (ADR-0096 §10); `check` compiles it.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Only English and Greek resources ship, so the libraries' own text (Material's date dialog, the words Compose gives
+    // TalkBack) follows the app's two languages, never a third one of the phone's (ADR-0097 §10).
+    androidResources.localeFilters += listOf("en", "el")
     // The copies name the app's version (ADR-0096 §7).
     buildFeatures.buildConfig = true
     // The hero art's reference set, read in place by the debug build's showcase (ADR-0094 §5); the release has none.

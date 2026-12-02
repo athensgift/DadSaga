@@ -16,7 +16,6 @@ import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.style
 import app.dadsaga.localization.LocalizedText
-import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.text
 
 /**
@@ -29,12 +28,6 @@ fun TabPlaceholder(
     modifier: Modifier = Modifier,
 ) {
     LargeTitle(title, modifier)
-}
-
-/** Onboarding, until 2.5b: the app's name. */
-@Composable
-internal fun OnboardingPlaceholder(modifier: Modifier = Modifier) {
-    LargeTitle(Strings.appName, modifier)
 }
 
 @Composable

@@ -600,7 +600,31 @@ changes:
 - **2.5b-i, built (2026-12-02):** `./gradlew check` green; on `spike36`, `:app:connectedDebugAndroidTest` 8/8 (the
   read-back with its `Bilingual` case) and `:presentation:connectedDebugAndroidTest` 11/11. As built, a draft's
   number isn't on `FamilyDraft`; the view model numbers the cards.
-- **2.5b-ii:** not built.
+- **2.5b-ii, built (2026-12-02):** `./gradlew check` green; on `spike36`, `:presentation:connectedDebugAndroidTest`
+  25/25 (`OnboardingScreenDeviceTests` 14, the root's updated) and `:app:connectedDebugAndroidTest` 8/8 (the read-back
+  with `back`). As built:
+  - a day's cell in Material's dialog reads its whole date, so the device test finds it by that text;
+  - the hero card's figure, which cheers when tapped, sits under a layer that takes no event, so the card's own
+    selection gets every tap (iOS's `allowsHitTesting(false)`);
+  - the safe drawing area already holds the keyboard's insets, so step 1 pads once, through `safeDrawingPadding()`;
+  - **leaving out `contentType` wasn't enough** (§Risks, autofill): Compose 1.13 marks every text field as text for
+    autofill and every toggleable as a toggle, and focusing one sent a fill request to Google's autofill on the
+    emulator, the screen's names in it. `NotForAutofill` marks the name fields (their input transformation's
+    semantics, applied after the field's own) and the switch rows (a semantics modifier before `toggleable`) as no
+    data; with it, typing a name and tabbing through every field and switch started no request
+    (`dumpsys autofill`), and the device test checks the mark. The name field's menu leaves out its "Autofill"
+    item (`filterTextContextMenuComponents`), which asks the service whatever the mark says; a long-press on
+    `spike36` showed only "Select all";
+  - **the date dialog shows the calendar only** (§7 and "No font cap" kept its mode toggle): the typing mode's field
+    is Material's own, marked for autofill, and focusing it started a request. With `showModeToggle = false` the
+    calendar fits the phone at a font scale of 2, and the device test checks that the toggle is gone. In landscape on
+    a phone (§Risks) the dialog is shorter than the calendar, which Material cuts, the first and last weeks out of
+    reach: the picker now scrolls, under a height bound it never reaches (with none, Material cuts the weeks too).
+    On `spike36`, in landscape at font scales 1 and 2, every day of the month could be scrolled to, and portrait is
+    as before;
+  - `SheetError` stays composed without an error, empty, as wide as its place and one dp high, so a new error is a
+    change of its text: a node of no size isn't given to TalkBack, and the device test checks the region's size;
+  - the date row's touch target is at least 48 dp, which the device test checks.
 
 Read on 2026-12-02:
 - **Google's pages:**

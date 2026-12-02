@@ -11,6 +11,7 @@
   {"name": "app_name", "catalog": "android", "key": "DadSaga"},
   {"name": "appearance", "catalog": "localization", "key": "Appearance"},
   {"name": "automatic", "catalog": "localization", "key": "Automatic"},
+  {"name": "back", "catalog": "android", "key": "Back"},
   {"name": "back_to_the_current_world", "catalog": "localization", "key": "Back to the current world"},
   {"name": "badge_removed_warning", "catalog": "localization", "key": "Its badge will be removed. Your title and what you got stay."},
   {"name": "beard", "catalog": "localization", "key": "Beard"},

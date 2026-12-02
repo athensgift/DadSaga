@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as DadSagaApplication).container
         container.startOnce()
         val root = ViewModelProvider.create(this, container.rootViewModelFactory)[RootViewModel::class]
-        setContent { DadSagaTheme { RootRoute(root) } }
+        val onboarding = container.onboardingViewModelFactory(root::onboardingFinished)
+        setContent { DadSagaTheme { RootRoute(root, onboarding) } }
     }
 }

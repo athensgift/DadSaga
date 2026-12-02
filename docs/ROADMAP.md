@@ -302,6 +302,11 @@ the first TestFlight build.
       `:heroart`'s enums and `java.time` days; the content's own text as `LocalizedText.Bilingual`, in the language
       the strings are in; the root keeps onboarding's view model in a `ViewModelSession` and opens home once it
       finishes, without reading the store again; the Swift suites ported (ADR-0097). The screens are 2.5b-ii.
+    - ✅ 2.5b-ii, onboarding's screens on Android: the children's cards (the name owned by the screen and kept out of
+      autofill, not born yet, Material's date dialog in the app's language up to today, the gender, the skin tone's
+      swatches), the partner, then the hero grid with the dad's skin tone and "Start the adventure"; Back between the
+      steps; the failed load and the calm screen through one `ContentUnavailable`; `adjustResize`; only English and
+      Greek resources in the APK; data-safety.md v8 and both privacy pages (ADR-0097).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

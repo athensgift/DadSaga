@@ -27,10 +27,13 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.onboarding.OnboardingRoute
+import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.shared.text
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -38,11 +41,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * The root's screen with its view model (ADR-0096 §3): it collects the state with the lifecycle, and each time the
  * screen starts again after a stop it tells the view model, which reads again only from the calm screen.
  *
+ * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
  * @param tabContent each tab's screen; 2.6a–2.9a replace the placeholders one tab at a time.
  */
 @Composable
 fun RootRoute(
     viewModel: RootViewModel,
+    onboardingFactory: ViewModelProvider.Factory,
     tabContent: @Composable (RootTabItem) -> Unit = { TabPlaceholder(it.title) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -59,15 +64,31 @@ fun RootRoute(
         onRetry = viewModel::retry,
         onSelect = viewModel::select,
         onBackToAdventure = viewModel::backToAdventure,
+        onboardingContent = { Onboarding(viewModel, onboardingFactory) },
         tabContent = tabContent,
     )
 }
 
 /**
- * Onboarding, the four tabs or the calm screen (ADR-0096 §5); the ground alone while loading, under the system's
- * splash on a cold start. [windowSize] chooses the bar or the rail, a parameter so tests set it.
+ * Onboarding's view model from the root's session, made on first ask and kept across recreations until onboarding
+ * finishes. Nothing is drawn once the root has left onboarding and has no session to give (ADR-0097 §5).
  */
-@Suppress("LongParameterList") // The state, the window and the view model's three actions, as a screen takes them.
+@Composable
+private fun Onboarding(
+    root: RootViewModel,
+    factory: ViewModelProvider.Factory,
+) {
+    val session = remember(root) { root.onboardingSession() } ?: return
+    val onboarding = remember(session) { ViewModelProvider.create(session, factory)[OnboardingViewModel::class] }
+    OnboardingRoute(onboarding)
+}
+
+/**
+ * Onboarding, the four tabs or the calm screen (ADR-0096 §5); the ground alone while loading, under the system's
+ * splash on a cold start. [windowSize] chooses the bar or the rail, a parameter so tests set it; [onboardingContent]
+ * is a slot, so tests pass a stub (ADR-0097 §5).
+ */
+@Suppress("LongParameterList") // The state, the window, the view model's three actions and the two slots.
 @Composable
 fun RootScreen(
     state: RootViewState,
@@ -75,12 +96,13 @@ fun RootScreen(
     onRetry: () -> Unit,
     onSelect: (RootTab) -> Unit,
     onBackToAdventure: () -> Unit,
+    onboardingContent: @Composable () -> Unit,
     tabContent: @Composable (RootTabItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
         RootViewState.Loading -> Box(modifier.fillMaxSize().background(DSColor.background))
-        RootViewState.Onboarding -> OnboardingPlaceholder(modifier)
+        RootViewState.Onboarding -> Box(modifier.fillMaxSize()) { onboardingContent() }
         is RootViewState.Home -> HomeTabs(state, windowSize, onSelect, onBackToAdventure, tabContent, modifier)
         is RootViewState.Unavailable -> StoreUnavailableScreen(state, onRetry, modifier)
     }
