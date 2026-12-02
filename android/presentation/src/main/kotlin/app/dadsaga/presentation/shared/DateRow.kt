@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DatePicker
@@ -57,9 +58,11 @@ fun DateRow(
     FlowRow(
         modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { isPicking = true },
+            .clickable(role = Role.Button) { isPicking = true }
+            // A touch target of at least 48 dp, the content centred in it.
+            .heightIn(min = TARGET_HEIGHT.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp),
+        verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.CenterVertically),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = DSFont.body.style, color = DSColor.textPrimary)
@@ -131,6 +134,8 @@ internal fun utcDay(utcTimeMillis: Long): LocalDate =
 
 /** Material's own first year. */
 internal const val FIRST_BIRTH_YEAR = 1900
+
+private const val TARGET_HEIGHT = 48
 
 // iOS's compact picker's pill.
 private const val PILL_SIDE = 12

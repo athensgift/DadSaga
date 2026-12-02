@@ -38,6 +38,7 @@ fun PartnerRow(
             .fillMaxWidth()
             .clip(DSShape.card)
             .background(DSColor.surface)
+            .notForAutofill()
             .toggleable(value = hasPartner, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = ROW_MINIMUM_HEIGHT.dp)
             .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),

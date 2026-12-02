@@ -121,10 +121,11 @@ private fun FinishBar(
                 .widthIn(max = ReadableWidth)
                 .fillMaxWidth()
                 .padding(horizontal = DSSpacing.l.dp, vertical = DSSpacing.s.dp),
-            verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SheetError(state.error?.text())
+            val error = state.error?.text()
+            // Without an error the region has no height, and no space under it either.
+            SheetError(error, Modifier.padding(bottom = if (error == null) 0.dp else DSSpacing.s.dp))
             PrimaryButton(Strings.startTheAdventure.text(), actions::finish, enabled = state.canFinish)
         }
     }

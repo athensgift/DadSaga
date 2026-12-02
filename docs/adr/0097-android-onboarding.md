@@ -601,12 +601,21 @@ changes:
   read-back with its `Bilingual` case) and `:presentation:connectedDebugAndroidTest` 11/11. As built, a draft's
   number isn't on `FamilyDraft`; the view model numbers the cards.
 - **2.5b-ii, built (2026-12-02):** `./gradlew check` green; on `spike36`, `:presentation:connectedDebugAndroidTest`
-  24/24 (`OnboardingScreenDeviceTests` 13, the root's updated) and `:app:connectedDebugAndroidTest` 8/8 (the read-back
+  25/25 (`OnboardingScreenDeviceTests` 14, the root's updated) and `:app:connectedDebugAndroidTest` 8/8 (the read-back
   with `back`). As built:
   - a day's cell in Material's dialog reads its whole date, so the device test finds it by that text;
   - the hero card's figure, which cheers when tapped, sits under a layer that takes no event, so the card's own
     selection gets every tap (iOS's `allowsHitTesting(false)`);
-  - the safe drawing area already holds the keyboard's insets, so step 1 pads once, through `safeDrawingPadding()`.
+  - the safe drawing area already holds the keyboard's insets, so step 1 pads once, through `safeDrawingPadding()`;
+  - **leaving out `contentType` wasn't enough** (§Risks, autofill): Compose 1.13 marks every text field as text for
+    autofill and every toggleable as a toggle, and focusing one sent a fill request to Google's autofill on the
+    emulator, the screen's names in it. `NotForAutofill` marks the name fields (their input transformation's
+    semantics, applied after the field's own) and the switch rows (a semantics modifier before `toggleable`) as no
+    data; with it, typing a name and tabbing through every field and switch started no request
+    (`dumpsys autofill`), and the device test checks the mark. Material's date dialog, a window of its own, is left
+    as Material makes it;
+  - `SheetError` stays composed, empty and of no height without an error, so a new error is a change of its text;
+  - the date row's touch target is at least 48 dp.
 
 Read on 2026-12-02:
 - **Google's pages:**

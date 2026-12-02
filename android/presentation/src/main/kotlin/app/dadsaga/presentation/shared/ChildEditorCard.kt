@@ -126,8 +126,9 @@ private fun Header(
 
 /**
  * The name, "Name" or, before birth, "Name or nickname". The screen owns the text, so the cursor never waits for the
- * view model; each change is reported. No `contentType`: the field takes no part in autofill, so the child's name is
- * never handed to an autofill service, and the dad's own name is never suggested (ADR-0097 §7).
+ * view model; each change is reported. The field takes no part in autofill ([NotForAutofill]): typing or focusing it
+ * starts no autofill request, so the child's name isn't handed to an autofill service, and the dad's own name isn't
+ * suggested (ADR-0097 §7).
  */
 @Composable
 private fun NameRow(
@@ -154,6 +155,7 @@ private fun NameRow(
                     imeAction = ImeAction.Done,
                 ),
             onKeyboardAction = { focus.clearFocus() },
+            inputTransformation = NotForAutofill,
             lineLimits = TextFieldLineLimits.SingleLine,
             colors =
                 TextFieldDefaults.colors(
@@ -177,6 +179,7 @@ private fun SwitchRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .notForAutofill()
             .toggleable(value = isOn, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = ROW_MINIMUM_HEIGHT.dp),
         verticalAlignment = Alignment.CenterVertically,

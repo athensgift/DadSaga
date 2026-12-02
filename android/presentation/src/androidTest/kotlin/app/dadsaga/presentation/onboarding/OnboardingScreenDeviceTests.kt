@@ -1,18 +1,23 @@
 package app.dadsaga.presentation.onboarding
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -26,6 +31,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -106,6 +112,9 @@ class OnboardingScreenDeviceTests {
 
     private fun text(text: LocalizedText) = rule.onNodeWithText(text.string())
 
+    /** A hero's title as the screen shows it, in the resources' language (ADR-0097 §6). */
+    private fun ContentText.shown(): String = LocalizedText.Bilingual(el, en).string()
+
     private fun nameFields() = rule.onAllNodes(hasSetTextAction())
 
     private fun continueButton() = text(Strings.continueAction)
@@ -120,6 +129,9 @@ class OnboardingScreenDeviceTests {
 
     private fun toHeroStep() {
         typeName(0, "Νίκος")
+        // Done closes the keyboard first, so the layout doesn't move under the tap that follows.
+        nameFields()[0].performImeAction()
+        rule.waitForIdle()
         continueButton().performScrollTo().performClick()
         rule.waitForIdle()
     }
@@ -182,6 +194,20 @@ class OnboardingScreenDeviceTests {
     }
 
     @Test
+    fun givenTheFieldsAndSwitches_whenShown_thenNoneIsMarkedForAutofill() {
+        showRoute()
+        text(Strings.addAChild).performScrollTo().performClick()
+        val noData = SemanticsMatcher.expectValue(SemanticsProperties.ContentDataType, ContentDataType.None)
+
+        nameFields().assertCountEquals(2)
+        nameFields().assertAll(noData)
+        // Two "Not born yet" rows and the partner.
+        val switches = rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        switches.assertCountEquals(3)
+        switches.assertAll(noData)
+    }
+
+    @Test
     fun givenABornChild_whenTurningOnNotBornYet_thenOnlyTheNameIsAskedAsANameOrNickname() {
         showRoute()
         text(Strings.dateOfBirth).assertExists()
@@ -207,7 +233,7 @@ class OnboardingScreenDeviceTests {
 
         rule.onNode(isDialog()).assertExists()
         rule.onAllNodesWithText(Strings.dateOfBirth.string()).assertCountEquals(2)
-        // A day's cell reads its whole date, "Thursday, December 3, 2026" in English.
+        // A day's cell reads its whole date, "Thursday, December 3, 2026": the emulator runs these tests in English.
         rule.onNode(hasText("December 3, 2026", substring = true).and(hasClickAction())).assertIsNotEnabled()
         rule.onNode(hasText("December 1, 2026", substring = true).and(hasClickAction())).performClick()
         text(Strings.ok).performClick()
@@ -257,23 +283,32 @@ class OnboardingScreenDeviceTests {
     fun givenTheHeroStep_whenChoosingAHero_thenTheCardsAreRadioButtonsAndStartIsEnabled() {
         showRoute()
         toHeroStep()
-        listOf(HERO_TITLE_EN, OTHER_TITLE_EN).forEach { heroCard(it).assert(isRadioButton) }
+        listOf(HERO_TITLE.shown(), OTHER_TITLE.shown()).forEach { heroCard(it).assert(isRadioButton) }
         text(Strings.startTheAdventure).assertIsNotEnabled()
 
-        heroCard(OTHER_TITLE_EN).performScrollTo().performClick()
+        heroCard(OTHER_TITLE.shown()).performScrollTo().performClick()
         rule.waitForIdle()
 
-        heroCard(OTHER_TITLE_EN).assertIsSelected()
+        heroCard(OTHER_TITLE.shown()).assertIsSelected()
         text(Strings.startTheAdventure).assertIsEnabled().performClick()
         rule.waitForIdle()
         assertEquals("h-cool", saves.single().heroClassID)
     }
 
     @Test
-    fun givenAFailedSave_whenShown_thenTheErrorIsAPoliteLiveRegion() {
-        showScreen(loaded(step = OnboardingStep.HERO, selectedHeroID = "h-super", error = Strings.saveFailed))
+    fun givenNoError_whenASaveFails_thenTheErrorIsNewTextInTheSamePoliteLiveRegion() {
+        val state = mutableStateOf(loaded(step = OnboardingStep.HERO, selectedHeroID = "h-super"))
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { OnboardingScreen(state.value, Recorder()) }
+        }
+        val region = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        region.assertExists()
+        rule.onAllNodesWithText(Strings.saveFailed.string()).assertCountEquals(0)
 
-        text(Strings.saveFailed).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        state.value = loaded(step = OnboardingStep.HERO, selectedHeroID = "h-super", error = Strings.saveFailed)
+        rule.waitForIdle()
+
+        region.assertTextEquals(Strings.saveFailed.string())
         text(Strings.startTheAdventure).assertIsEnabled()
     }
 
@@ -293,11 +328,15 @@ class OnboardingScreenDeviceTests {
         showRoute(fontScale = 2f)
         toHeroStep()
 
-        val cards = listOf(HERO_TITLE_EN, OTHER_TITLE_EN).map { heroCard(it).fetchSemanticsNode().boundsInRoot }
+        val cards =
+            listOf(
+                HERO_TITLE.shown(),
+                OTHER_TITLE.shown(),
+            ).map { heroCard(it).fetchSemanticsNode().boundsInRoot }
         assertEquals(cards[0].left, cards[1].left)
         assertTrue(cards[0].top < cards[1].top)
 
-        heroCard(OTHER_TITLE_EN).performScrollTo().performClick()
+        heroCard(OTHER_TITLE.shown()).performScrollTo().performClick()
         text(Strings.startTheAdventure).performClick()
         rule.waitForIdle()
         assertEquals(1, saves.size)
@@ -334,7 +373,7 @@ class OnboardingScreenDeviceTests {
             listOf(
                 HeroOption(
                     "h-super",
-                    LocalizedText.Bilingual("Σούπερ Μπαμπάς", HERO_TITLE_EN),
+                    LocalizedText.Bilingual(HERO_TITLE.el, HERO_TITLE.en),
                     LocalizedText.Bilingual("Τα προλαβαίνει όλα.", "Gets it all done."),
                     HeroStyle.HERO,
                 ),
@@ -406,8 +445,8 @@ class OnboardingScreenDeviceTests {
     private companion object {
         val NOW: Instant = Instant.parse("2026-12-02T12:00:00Z")
         val TODAY: LocalDate = LocalDate.of(2026, 12, 2)
-        const val HERO_TITLE_EN = "Super Dad"
-        const val OTHER_TITLE_EN = "Cool Dad"
+        val HERO_TITLE = ContentText(el = "Σούπερ Μπαμπάς", en = "Super Dad")
+        val OTHER_TITLE = ContentText(el = "Cool Μπαμπάς", en = "Cool Dad")
 
         val CATALOG =
             ContentCatalog(
@@ -420,14 +459,14 @@ class OnboardingScreenDeviceTests {
                         HeroClass(
                             "h-super",
                             1,
-                            ContentText(el = "Σούπερ Μπαμπάς", en = HERO_TITLE_EN),
+                            HERO_TITLE,
                             ContentText(el = "Τα προλαβαίνει όλα.", en = "Gets it all done."),
                             look = "hero",
                         ),
                         HeroClass(
                             "h-cool",
                             2,
-                            ContentText(el = "Cool Μπαμπάς", en = OTHER_TITLE_EN),
+                            OTHER_TITLE,
                             ContentText(el = "Πάντα ψύχραιμος.", en = "Always calm."),
                             look = "cool",
                         ),
