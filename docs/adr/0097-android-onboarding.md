@@ -613,10 +613,15 @@ changes:
     semantics, applied after the field's own) and the switch rows (a semantics modifier before `toggleable`) as no
     data; with it, typing a name and tabbing through every field and switch started no request
     (`dumpsys autofill`), and the device test checks the mark. The name field's menu leaves out its "Autofill"
-    item (`filterTextContextMenuComponents`), which asks the service whatever the mark says;
+    item (`filterTextContextMenuComponents`), which asks the service whatever the mark says; a long-press on
+    `spike36` showed only "Select all";
   - **the date dialog shows the calendar only** (§7 and "No font cap" kept its mode toggle): the typing mode's field
     is Material's own, marked for autofill, and focusing it started a request. With `showModeToggle = false` the
-    calendar fits the phone at a font scale of 2, and the device test checks that the toggle is gone;
+    calendar fits the phone at a font scale of 2, and the device test checks that the toggle is gone. In landscape on
+    a phone (§Risks) the dialog is shorter than the calendar, which Material cuts, the first and last weeks out of
+    reach: the picker now scrolls, under a height bound it never reaches (with none, Material cuts the weeks too).
+    On `spike36`, in landscape at font scales 1 and 2, every day of the month could be scrolled to, and portrait is
+    as before;
   - `SheetError` stays composed without an error, empty, as wide as its place and one dp high, so a new error is a
     change of its text: a node of no size isn't given to TalkBack, and the device test checks the region's size;
   - the date row's touch target is at least 48 dp, which the device test checks.

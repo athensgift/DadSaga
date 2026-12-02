@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
@@ -41,9 +43,9 @@ import java.time.format.FormatStyle
 /**
  * A birth day in a card row (iOS's `DateRow`, ADR-0097 §7): the label and a tonal pill with the day in the app's
  * locale, as wide as its own date, the pill under the label when they don't fit side by side. The two are one TalkBack
- * button, which opens Material's date dialog: up to [latestDay], the calendar only. Its mode toggle is off: the typing
- * mode's field is Material's own, marked for autofill, and focusing it starts a fill request. Whether the dialog is
- * open outlives a recreation; its half-made choice doesn't.
+ * button, which opens Material's date dialog: up to [latestDay], the calendar only, scrolling where it doesn't fit. Its
+ * mode toggle is off: the typing mode's field is Material's own, marked for autofill, and focusing it starts a fill
+ * request. Whether the dialog is open outlives a recreation; its half-made choice doesn't.
  */
 @Composable
 fun DateRow(
@@ -110,7 +112,14 @@ private fun BirthDayDialog(
         },
         dismissButton = { TextButton(onClick = onClose) { Text(Strings.cancel.text()) } },
     ) {
-        DatePicker(state, title = { Text(title, Modifier.padding(TITLE_PADDING)) }, showModeToggle = false)
+        DatePicker(
+            state,
+            // Scrolls where the dialog is shorter than the calendar, in landscape on a phone. Material sizes the month
+            // to the height it is given; with none, the weeks are cut, so the content gets a bound it never reaches.
+            Modifier.verticalScroll(rememberScrollState()).heightIn(max = CALENDAR_HEIGHT_BOUND.dp),
+            title = { Text(title, Modifier.padding(TITLE_PADDING)) },
+            showModeToggle = false,
+        )
     }
 }
 
@@ -137,6 +146,9 @@ internal fun utcDay(utcTimeMillis: Long): LocalDate =
 internal const val FIRST_BIRTH_YEAR = 1900
 
 private const val TARGET_HEIGHT = 48
+
+/** Far above the picker's own height at any font scale, so it is never the limit, only a bound. */
+private const val CALENDAR_HEIGHT_BOUND = 2000
 
 // iOS's compact picker's pill.
 private const val PILL_SIDE = 12
