@@ -105,6 +105,12 @@ class RootRouteDeviceTests {
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.waitForIdle()
         assertEquals(2, reads.get())
+
+        // Another tab and back: `shows` reads once; leaving the tab is no stop for the background.
+        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.runOnIdle { root.select(RootTab.ADVENTURE) }
+        rule.waitForIdle()
+        assertEquals(3, reads.get())
     }
 
     private companion object {
