@@ -440,8 +440,15 @@ As built, beside the text above:
 
 2.6a-ii built on 2026-12-02: `./gradlew check` green. On `spike36`: `HomeScreenDeviceTests` (13) and
 `RootRouteDeviceTests`' new case (Adventure draws home from the tabs session, one read) pass with the rest of
-`:presentation:connectedDebugAndroidTest` (39) and `:designsystem:connectedDebugAndroidTest` (19). On the JVM:
-`FamilyStageSizeTests` and `SkillsArrangementTests`.
+`:presentation:connectedDebugAndroidTest` (39) and `:designsystem:connectedDebugAndroidTest` (19). On the JVM,
+`FamilyStageSizeTests` and `SkillsArrangementTests` pass.
+- **The mapping on Main (Risks):** timed on `spike36` with the busy family through a log line left out of the PR:
+  `HomeContentMaker.make` took 1.2 ms on the first read and 0.2 ms on the next three. It stays on Main.
+- **`ui-check-android`** drew a phone in light and dark, `el` and `en`, at font scale 2, and the rail on a 2560×1600
+  window: one child, and the busy family on each child (a tap on Μαρία on the stage cheers her and shows her world,
+  Ελένη's empty adventure, Άννα's arrival line). Nothing clipped, no "XP". Noted: choosing a child not born yet scrolls
+  the column up by the tagline's height, as the hero's item shrinks; the dark glow is faint on black, as iOS's; the
+  skill marks follow their names' widths, as iOS's row.
 
 As built in 2.6a-ii, beside §7, §10 and §11:
 - **The midnight loop** runs in a `LaunchedEffect` with `repeatOnLifecycle(STARTED)`, not inside `LifecycleStartEffect`:
