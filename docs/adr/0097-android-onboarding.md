@@ -453,8 +453,12 @@ changes:
       - `onFinished` is called once, after the save;
       - a fifth child and removing the only one do nothing;
       - a new child is born today with the last child's skin tone.
+      - a save cancelled with its view model shows no error and calls no `onFinished`.
+
+    Each view model in a test runs in a scope of its own, since a cleared view model cancels the scope it was given.
   - **`BirthDayEditorTests`**, the onboarding cases: `onboardingDropsTheTimeOfDay` (Auckland),
-    `pickerKeepsOnlyTheDay`, `bornTheNextDay`, and that a day after today is ignored. My family's cases come with
+    `pickerKeepsOnlyTheDay`, `bornTheNextDay`, and that a day after today is ignored; the Auckland case also just
+    after midnight, where Auckland's day and UTC's differ. My family's cases come with
     2.9a.
   - **`BeforeBirthPresentationTests`**, `onboarding`: not born, and the partner off, give no day and no partner.
   - **`CompanionTests`** ("CompanionStage"): each stage's bounds, and before birth.
@@ -471,9 +475,6 @@ changes:
     - it clears a view model in the session, and so does `onCleared()`;
     - the real hand-off: an `OnboardingViewModel` in the root's session, `onFinished = root::onboardingFinished`,
       saves once, opens home and is cleared from inside its own save.
-  - A save cancelled with its view model shows no error and calls no `onFinished`. Each view model in a test runs in
-    a scope of its own, since a cleared view model cancels the scope it was given.
-  - The Auckland case is also run just after midnight, where Auckland's day and UTC's differ.
   - **`BilingualTests`** (`:localization`): `el` → Greek; `en`, `fr` and an empty language → English.
 - **On the JVM, 2.5b-ii:**
   - `HeroColumnsTests`: one column below the minimum, a phone's two, more when wider, the spacing counted, never zero;
@@ -522,9 +523,10 @@ changes:
 
   The name fields take no part in autofill, written there once `ui-check-android` has seen no prompt. Its log gains
   the 2.5b-ii row. The answers don't change: nothing is collected or shared.
-- **Both privacy pages, Android section:** two sentences stop being true and go: that the database "stays empty: the
-  screens that set up your hero and record your entries aren't built yet" (Greek «αυτή μένει άδεια: οι οθόνες που
-  στήνουν…»), and that the app "for now shows only the app's name, where setting up your hero will go". Onboarding
+- **Both privacy pages, Android section:** two sentences change. That the database "stays empty: the screens that set
+  up your hero and record your entries aren't built yet" (Greek «αυτή μένει άδεια: οι οθόνες που στήνουν…») is
+  reworded: onboarding fills it, and the screens that record entries are still to come (2.6). That the app "for now
+  shows only the app's name, where setting up your hero will go" goes. Onboarding
   asks about the children, the partner, the hero and his skin tone, and keeps the answers only in the database
   already described. (`data-safety.md`'s log row for 2.5a-ii keeps its wording: it is history.)
 
