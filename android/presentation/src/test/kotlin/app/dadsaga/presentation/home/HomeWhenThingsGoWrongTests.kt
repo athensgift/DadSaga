@@ -206,4 +206,36 @@ class HomeWhenThingsGoWrongTests {
                 moments.cards.single().title,
             )
         }
+
+    @Test
+    fun `given home stopped for the background, when its screen starts again, even recreated, then it reads once`() =
+        runTest {
+            val overview = ControlledOverview(HomeStores(HomeStub.profile).overview())
+            val sut = home(overview)
+            assertEquals(1, overview.reads)
+
+            sut.screenStopped(forRecreation = false)
+            // Night mode at sunrise recreates the Activity while it is stopped: its dispose is a stop for recreation.
+            sut.screenStopped(forRecreation = true)
+            sut.screenStarted()
+            runCurrent()
+            sut.screenStarted()
+            runCurrent()
+
+            assertEquals(2, overview.reads)
+        }
+
+    @Test
+    fun `given home on screen, when the phone turns, then its start reads nothing`() =
+        runTest {
+            val overview = ControlledOverview(HomeStores(HomeStub.profile).overview())
+            val sut = home(overview)
+
+            sut.screenStarted()
+            sut.screenStopped(forRecreation = true)
+            sut.screenStarted()
+            runCurrent()
+
+            assertEquals(1, overview.reads)
+        }
 }

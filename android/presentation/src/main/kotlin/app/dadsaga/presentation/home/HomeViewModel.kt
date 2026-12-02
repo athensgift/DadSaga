@@ -55,6 +55,13 @@ class HomeViewModel(
     /** Reads under way: coming back starts none while one is. */
     private var readsUnderWay = 0
 
+    /**
+     * The screen was stopped for the background, not for a recreation. Kept here, as the view model outlives the
+     * Activity: a recreation while in the background (night mode at sunrise, a language changed in Settings) would lose
+     * it in the composition, and home would show yesterday on coming back.
+     */
+    private var stoppedForBackground = false
+
     init {
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
@@ -76,6 +83,21 @@ class HomeViewModel(
         // The read's new number makes any read still running for the child chosen before stale: it can't put that
         // child back once it ends. iOS moves the number on here too, as its setter's read starts a moment later.
         load()
+    }
+
+    /**
+     * Home's screen stopped. [forRecreation] is a stop the Activity makes only to be made again (a turned phone): it
+     * reads nothing on the next start, as ADR-0061 asks.
+     */
+    fun screenStopped(forRecreation: Boolean) {
+        if (!forRecreation) stoppedForBackground = true
+    }
+
+    /** Home's screen started: after a stop for the background it reads again, as iOS's `appBecameActive`. */
+    fun screenStarted() {
+        if (!stoppedForBackground) return
+        stoppedForBackground = false
+        onForeground()
     }
 
     override fun onForeground() {

@@ -65,8 +65,9 @@ class RootRouteDeviceTests {
     }
 
     @Test
-    fun givenAFamily_whenAdventureShows_thenHomeIsDrawnFromTheTabsSessionAndReadsOnce() {
+    fun givenAFamily_whenAdventureShowsThenTheAppComesBack_thenHomeIsTheTabsSessionsAndReadsOnceEachTime() {
         val reads = AtomicInteger(0)
+        val made = AtomicInteger(0)
         val root =
             RootViewModel(
                 getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
@@ -76,6 +77,7 @@ class RootRouteDeviceTests {
         val home =
             viewModelFactory {
                 initializer {
+                    made.incrementAndGet()
                     HomeViewModel(
                         { _, _, _ ->
                             reads.incrementAndGet()
@@ -93,6 +95,16 @@ class RootRouteDeviceTests {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         rule.onNodeWithText(Strings.noProfileFound.resolve(context.resourcesInAppLanguage())).assertIsDisplayed()
         assertEquals(1, reads.get())
+        // The tabs session holds the one home the route made: asking it again makes none.
+        val session = checkNotNull(root.tabsSession())
+        rule.runOnIdle { ViewModelProvider.create(session, home)[HomeViewModel::class] }
+        assertEquals(1, made.get())
+
+        // Back from the background: home reads again, once.
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        assertEquals(2, reads.get())
     }
 
     private companion object {

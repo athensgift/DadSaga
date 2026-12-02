@@ -82,7 +82,7 @@ internal fun SkillMarks(
             }
 
             SkillsArrangement.COLUMN -> {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
                     marks.forEach { (mark, name) ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),

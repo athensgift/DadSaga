@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.home
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -39,23 +39,26 @@ import app.dadsaga.presentation.shared.text
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.toKotlinDuration
 
 /**
- * Home with its view model (ADR-0098 §7): the state collected with the lifecycle; a start after a stop reads again, as
- * iOS's coming back to the app, and each midnight while home is started reads the new day.
+ * Home with its view model (ADR-0098 §7): the state collected with the lifecycle; a start after a stop for the
+ * background reads again, as iOS's coming back to the app, and each midnight while home is started reads the new day.
  */
 @Composable
 fun HomeRoute(viewModel: HomeViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Only a start that follows a stop (the root's pattern), never the first start or a recreation.
-    val stopped = remember { AtomicBoolean(false) }
-    LifecycleStartEffect(viewModel) {
-        if (stopped.getAndSet(false)) viewModel.onForeground()
-        onStopOrDispose { stopped.set(true) }
-    }
+    val activity = LocalActivity.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LifecycleStartEffect(viewModel) {
+        viewModel.screenStarted()
+        onStopOrDispose {
+            // A dispose while started is a switch of tab, which the root's `shows` already tells the view model of.
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                viewModel.screenStopped(forRecreation = activity?.isChangingConfigurations == true)
+            }
+        }
+    }
     LaunchedEffect(viewModel, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
@@ -103,7 +106,8 @@ private fun Home(
 ) {
     val item =
         Modifier
-            .widthIn(max = ReadableWidth)
+            // ReadableWidth for the content, as iOS's frame(maxWidth: readableWidth).padding(m).
+            .widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp)
             .fillMaxWidth()
             .padding(horizontal = DSSpacing.m.dp)
     LazyColumn(

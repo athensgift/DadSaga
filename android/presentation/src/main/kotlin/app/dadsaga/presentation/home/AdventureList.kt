@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.DSColor
@@ -122,16 +123,21 @@ private fun EmptyAdventure(
     withArrivalLine: Boolean,
     modifier: Modifier,
 ) {
-    Column(
-        modifier.padding(vertical = DSSpacing.l.dp),
-        verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        ContentUnavailableContent(
-            painterResource(R.drawable.symbol_map),
-            message.text(),
-            arrivalLine?.takeIf { withArrivalLine }?.text(),
-        )
+    Column(modifier.padding(vertical = DSSpacing.l.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) { ContentUnavailableContent(painterResource(R.drawable.symbol_map), message.text()) }
+        // iOS's ArrivalLine under the message: subheadline, close to it.
+        arrivalLine?.takeIf { withArrivalLine }?.let {
+            Text(
+                it.text(),
+                Modifier.padding(top = DSSpacing.xs.dp),
+                style = DSFont.subheadline.style,
+                color = DSColor.textSecondary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
@@ -56,5 +57,6 @@ private fun TitleLine(title: TitleLine) {
         DSColor.textPrimary,
         Modifier.clearAndSetSemantics { contentDescription = spoken },
         font = DSFont.headline,
+        textAlign = TextAlign.Center,
     )
 }

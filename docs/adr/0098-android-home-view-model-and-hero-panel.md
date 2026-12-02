@@ -452,7 +452,17 @@ As built, beside the text above:
 
 As built in 2.6a-ii, beside §7, §10 and §11:
 - **The midnight loop** runs in a `LaunchedEffect` with `repeatOnLifecycle(STARTED)`, not inside `LifecycleStartEffect`:
-  the same start-to-stop span, with a coroutine of its own. `HomeRoute`'s start after a stop is the root's pattern.
+  the same start-to-stop span, with a coroutine of its own.
+- **Coming back is kept in the view model,** not in the composition as the root does: `HomeRoute` tells it
+  `screenStopped(forRecreation = isChangingConfigurations)` on a stop (not on a dispose while started, a switch of tab,
+  which `shows` already tells) and `screenStarted()` on each start, which reads only after a stop for the background. A
+  recreation while in the background (night mode at sunrise, a language changed in Settings) would otherwise lose the
+  stop with its composition, and home would show yesterday on coming back; a turned phone still reads nothing.
+- **The column's content** is `ReadableWidth` wide at most, the padding outside it, as iOS's
+  `frame(maxWidth: readableWidth).padding(m)`. `IconLabel` also takes a `textAlign`, so the title line wraps centred.
+- **The glow** is drawn behind the stage with its top padding, as iOS's background, so its centre counts the padding.
+- **The empty adventure's arrival line** is drawn under `ContentUnavailableContent` in subheadline, `DSSpacing.xs`
+  below the message, as iOS's `ArrivalLine`, not as the content's message.
 - **`SkillMarks`** measures each mark's name with a `TextMeasurer` inside `BoxWithConstraints` and draws a `Row`, two
   `Row`s or a `Column`, rather than a custom `Layout`. `skillsArrangement(widths, rowSpacing, gridSpacing, available)`
   takes iOS's two spacings: `DSSpacing.s` in the row, `DSSpacing.l` between the grid's columns, each column as wide as

@@ -2,6 +2,7 @@ package app.dadsaga.presentation.home
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.designsystem.DadSagaTheme
@@ -89,7 +91,8 @@ class HomeScreenDeviceTests {
 
         val nikos = rule.onNodeWithContentDescription(NIKOS)
         nikos.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).assertIsSelected()
-        rule.onNodeWithContentDescription(MARIA).assertIsNotSelected().performClick()
+        // TalkBack's double tap: the semantics' click, which the figure's own node sets.
+        rule.onNodeWithContentDescription(MARIA).assertIsNotSelected().performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(listOf(MARIA_ID), actions.chosen)
     }
@@ -101,7 +104,8 @@ class HomeScreenDeviceTests {
         rule
             .onNodeWithContentDescription(NIKOS)
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
-        rule.onAllNodesWithText(MARIA).assertCountEquals(0)
+        // The companion line alone: a segment would name him a second time.
+        rule.onAllNodesWithText(NIKOS).assertCountEquals(1)
     }
 
     @Test

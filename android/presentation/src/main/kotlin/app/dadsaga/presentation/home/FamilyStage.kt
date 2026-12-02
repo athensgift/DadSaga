@@ -51,7 +51,8 @@ internal fun FamilyStage(
     val taps = remember { mutableStateMapOf<UUID, Int>() }
     val companions = content.companions
     val several = companions.size > 1
-    BoxWithConstraints(modifier.fillMaxWidth().drawBehind { drawGlow(glow) }) {
+    // The glow behind the padded stage, as iOS's background: its centre counts the padding above the family.
+    BoxWithConstraints(Modifier.fillMaxWidth().drawBehind { drawGlow(glow) }.then(modifier)) {
         val heroSize = FamilyStageSize.heroSize(maxWidth, companions.size, atMost = MAX_HERO_SIZE)
         val childSize = heroSize * FamilyStageSize.CHILD_SCALE.toFloat()
         val left = companions.take(FamilyStageSize.leftCount(companions.size))
