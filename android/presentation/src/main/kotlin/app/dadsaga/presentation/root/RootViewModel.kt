@@ -30,6 +30,7 @@ class RootViewModel(
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow<RootViewState>(RootViewState.Loading)
     val state: StateFlow<RootViewState> = mutableState.asStateFlow()
+    private var onboarding: ViewModelSession? = null
 
     init {
         load()
@@ -56,13 +57,17 @@ class RootViewModel(
     /** Back from Map, Timeline or Settings (ADR-0096 §5). */
     fun backToAdventure() = select(RootTab.ADVENTURE)
 
-    private var onboarding: ViewModelSession? = null
-
     /**
      * Where onboarding's view model lives (ADR-0097 §5): made when the onboarding screen first asks, and kept across
-     * the Activity's recreations until onboarding finishes. A later onboarding gets a new one.
+     * the Activity's recreations until onboarding finishes. A later onboarding gets a new one. `null` outside
+     * onboarding, so a screen still drawn as it leaves (an animation out) never starts a session nothing would end.
      */
-    fun onboardingSession(): ViewModelSession = onboarding ?: ViewModelSession().also { onboarding = it }
+    fun onboardingSession(): ViewModelSession? =
+        if (mutableState.value == RootViewState.Onboarding) {
+            onboarding ?: ViewModelSession().also { onboarding = it }
+        } else {
+            null
+        }
 
     /**
      * The profile was saved: home opens on Adventure, without reading the store again, and onboarding's session ends.

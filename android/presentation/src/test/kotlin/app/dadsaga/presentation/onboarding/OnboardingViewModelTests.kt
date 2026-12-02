@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -329,5 +330,24 @@ class OnboardingViewModelTests {
             assertEquals(AvatarSkin.MEDIUM_DARK, added.skin)
             assertEquals(2, added.number)
             assertNotEquals(sut.loaded.children[0].id, added.id)
+        }
+
+    @Test
+    fun `given a save running, when the view model is cleared, then no error, no onFinished and nothing saved`() =
+        runTest {
+            var finished = false
+            val scope = childScope()
+            val sut = onboarding(save, scope = scope, onFinished = { finished = true })
+            save.gate = CompletableDeferred()
+            sut.readyToFinish()
+            sut.finish()
+            runCurrent()
+
+            scope.cancel()
+            runCurrent()
+
+            assertNull(sut.loaded.error)
+            assertFalse(finished)
+            assertTrue(save.saved.isEmpty())
         }
 }

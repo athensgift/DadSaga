@@ -95,17 +95,6 @@ data class FamilyDraft(
         if (children.none { it.id == id }) {
             this
         } else {
-            copy(
-                children =
-                    children.map {
-                        if (it.id ==
-                            id
-                        ) {
-                            it.change()
-                        } else {
-                            it
-                        }
-                    },
-            )
+            copy(children = children.map { if (it.id == id) it.change() else it })
         }
 }

@@ -8,7 +8,10 @@ import app.dadsaga.domain.HeroClass
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.PlayerProfile
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import java.time.Instant
@@ -89,13 +92,21 @@ class TestClock(
     var now: Instant = OnboardingStub.today,
 )
 
-/** Onboarding in the test's background scope, never on Main, its first read done. */
+/**
+ * A scope of its own inside the test's background scope, never on Main: a view model cancels the scope it is given
+ * when cleared, and must not cancel the test's other coroutines with it.
+ */
+fun TestScope.childScope(): CoroutineScope =
+    CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext.job))
+
+/** Onboarding in a [childScope], its first read done. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun TestScope.onboarding(
     save: SaveProfileUseCase = SpySaveProfile(),
     load: LoadContentCatalogUseCase = StubLoadCatalog(),
     clock: TestClock = TestClock(),
     zone: ZoneId = ZoneOffset.UTC,
+    scope: CoroutineScope = childScope(),
     onFinished: () -> Unit = {},
 ): OnboardingViewModel =
     OnboardingViewModel(
@@ -104,7 +115,7 @@ fun TestScope.onboarding(
         onFinished = onFinished,
         now = { clock.now },
         zone = { zone },
-        scope = backgroundScope,
+        scope = scope,
     ).also { runCurrent() }
 
 /** The form; fails the test elsewhere. */

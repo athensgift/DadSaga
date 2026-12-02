@@ -11,12 +11,18 @@ import app.dadsaga.application.profile
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.onboarding.SpySaveProfile
+import app.dadsaga.presentation.onboarding.StubLoadCatalog
+import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.onboarding.loaded
+import app.dadsaga.presentation.onboarding.readyToFinish
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotSame
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -52,7 +58,7 @@ class OnboardingAndHomeTests {
     private val logged = mutableListOf<Throwable>()
 
     private fun TestScope.root(store: GetProfileUseCase): RootViewModel =
-        RootViewModel(store, logUnavailable = { logged += it }, scope = backgroundScope).also { runCurrent() }
+        RootViewModel(store, logUnavailable = { logged += it }, scope = childScope()).also { runCurrent() }
 
     @Test
     fun `given no profile, when the root starts, then it opens onboarding`() =
@@ -124,7 +130,7 @@ class OnboardingAndHomeTests {
     fun `given loading, home or the calm screen, when onboarding finishes, then nothing changes`() =
         runTest {
             // Still loading: its read hasn't run.
-            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = backgroundScope)
+            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = childScope())
             loading.onboardingFinished()
             assertEquals(RootViewState.Loading, loading.state.value)
 
@@ -141,14 +147,59 @@ class OnboardingAndHomeTests {
     fun `given onboarding's session, when onboarding finishes, then its view models are cleared, the next one new`() =
         runTest {
             val root = root(Store { null })
-            val session = root.onboardingSession()
+            val session = checkNotNull(root.onboardingSession())
             assertSame(session, root.onboardingSession())
             val probe = probeIn(session.viewModelStore)
 
             root.onboardingFinished()
 
             assertTrue(probe.cleared)
-            assertNotSame(session, root.onboardingSession())
+            assertNull(root.onboardingSession())
+        }
+
+    @Test
+    fun `given loading, home or the calm screen, when asking for onboarding's session, then there is none`() =
+        runTest {
+            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = childScope())
+            assertNull(loading.onboardingSession())
+            assertNull(root(Store { family }).onboardingSession())
+            assertNull(root(Store { throw StubError() }).onboardingSession())
+        }
+
+    @Test
+    fun `given onboarding in its session, when it finishes, then home opens, it saved once and is cleared`() =
+        runTest {
+            val root = root(Store { null })
+            val save = SpySaveProfile()
+            val onboarding =
+                ViewModelProvider.create(
+                    checkNotNull(root.onboardingSession()).viewModelStore,
+                    viewModelFactory {
+                        initializer {
+                            OnboardingViewModel(
+                                loadCatalog = StubLoadCatalog(),
+                                saveProfile = save,
+                                onFinished = root::onboardingFinished,
+                                scope = childScope(),
+                            )
+                        }
+                    },
+                )[OnboardingViewModel::class]
+            runCurrent()
+            var cleared = false
+            onboarding.addCloseable { cleared = true }
+
+            onboarding.readyToFinish()
+            onboarding.finish()
+            runCurrent()
+
+            assertEquals(RootViewState.Home(fourTabs, RootTab.ADVENTURE), root.state.value)
+            assertEquals(1, save.saved.size)
+            assertNull(onboarding.loaded.error)
+            assertTrue(cleared)
+            onboarding.finish()
+            runCurrent()
+            assertEquals(1, save.saved.size)
         }
 
     @Test
@@ -163,13 +214,13 @@ class OnboardingAndHomeTests {
                             RootViewModel(
                                 Store { null },
                                 logUnavailable = { logged += it },
-                                scope = backgroundScope,
+                                scope = childScope(),
                             )
                         }
                     },
                 )[RootViewModel::class]
             runCurrent()
-            val probe = probeIn(root.onboardingSession().viewModelStore)
+            val probe = probeIn(checkNotNull(root.onboardingSession()).viewModelStore)
 
             owner.clear()
 

@@ -19,6 +19,8 @@ changes:
     - onboarding finished, `windowSoftInputMode` and the content's text are decided;
     - the tabs' view models take a `ViewModelSession` of their own in 2.6a;
     - a control formats the day it shows; dates a view model formats are still 2.6a's.
+  - §4: the calm screen is drawn through `ContentUnavailable` (§9), as it looked.
+  - §8: `MainActivity` calls `RootRoute` with the onboarding factory (§5).
 - **ADR-0092:**
   - §4: `scaled(size, font)`, iOS's `@ScaledMetric(relativeTo:)`, becomes public.
   - §5: when `:designsystem` already has a drawable (the check circle), `:presentation` draws it from that module's
@@ -116,7 +118,7 @@ changes:
   - `app.dadsaga.presentation.onboarding`: `OnboardingViewModel`, `OnboardingViewState`, `OnboardingActions`,
     `OnboardingScreen` with its `OnboardingRoute`, `ChildrenStep`, `HeroStep` and `HeroPicker`.
   - `app.dadsaga.presentation.shared`, which 2.9a's "My family" reuses as iOS's `Shared` does:
-    - `FamilyDraft`, `ChildCardState`, `CompanionStage`, `AvatarLook` and `ViewModelSession`;
+    - `FamilyDraft`, `ChildCardState`, `ChildEditorActions`, `CompanionStage`, `AvatarLook` and `ViewModelSession`;
     - `ChildEditorCard`, `DateRow`, `SkinToneRow`, `PartnerRow`, `OnTheWayMark`, `SheetError` and
       `ContentUnavailable`.
   - Five Material Symbols drawables in `res/drawable` (§11).
@@ -143,7 +145,8 @@ changes:
   - on `addChild()`;
   - on `onForeground()`, which the screen calls each time it starts again after a stop, as `RootRoute` does.
   It is the latest day the date dialog offers, and the day a child becomes born on.
-- **Actions** act only in `Loaded`, and each acts once:
+- **Actions** act only in `Loaded`, and each acts once. `onForeground()` alone reads today in any state, so the form
+  opens on the right day:
   - `retry()`: only from `Failed`. It moves to `Loading`, then reads again.
   - `addChild()`: up to four. The new child is born today and takes the last child's skin tone.
   - `removeChild(id)`: only while there are two or more.
@@ -167,7 +170,8 @@ changes:
   - It builds `PlayerProfile(id = newID(), children, heroClassID, dadSkinTone, hasPartner)`. The look defaults to
     `DadAppearance.standard(dadSkinTone)` (ADR-0044 §2).
   - It calls `saveProfile.execute(profile, now())`.
-  - On success, `onFinished()` is the last thing it does, and `isSaving` stays set. On an `Exception`, `isSaving`
+  - On success, `onFinished()` is the last thing it does, and `isSaving` stays set, unlike iOS's `defer`: the view
+    model is cleared with its session (§5), and a second tap before that must do nothing. On an `Exception`, `isSaving`
     goes back and the error is `Strings.saveFailed`. A `CancellationException` is rethrown.
   - **No `NonCancellable`:** the save is one Room transaction (ADR-0088). An Activity that finishes mid-save either
     commits it, so the next start opens home, or rolls it back, so onboarding opens again. ADR-0087 §4 doesn't list
@@ -198,10 +202,10 @@ changes:
   what the view model decides: the failure, the error and the heroes' texts. iOS's `OnboardingContent`, the
   label structs, isn't ported. `Strings` still checks every label at compile time.
 - **`OnboardingActions`** is an interface of §2's actions, so the screen's device tests pass a recorder. Its child
-  actions are `ChildEditorActions`, which 2.9a's view model implements too.
+  actions are `ChildEditorActions`, in `presentation/shared`, which 2.9a's view model implements too.
 
 ### 4. The family draft
-- **`ChildDraft(id, name, isBorn, birthDay: CalendarDay, isDayChosen, gender, skinTone)`** and **`FamilyDraft(children,
+- **`ChildDraft(id, name, birthDay: CalendarDay, isDayChosen, isBorn, gender, skinTone)`** and **`FamilyDraft(children,
   dadSkinTone = MEDIUM_LIGHT, hasPartner = true)`** are immutable data classes in `presentation/shared`, with iOS's
   rules:
   - `hasName` trims;
@@ -219,7 +223,8 @@ changes:
   `end()` clears it, so the view models it holds are cleared and their scopes cancelled. ADR-0096 points the tabs this
   way; onboarding uses it first.
 - **`RootViewModel`:**
-  - It keeps one session for onboarding, made when the onboarding screen first asks for it.
+  - It keeps one session for onboarding, made when the onboarding screen first asks for it. `onboardingSession()` is
+    `null` outside `Onboarding`, so a screen still drawn as it leaves never starts a session nothing would end.
   - `onboardingFinished()`, from `Onboarding` only, opens `Home` on Adventure without reading the store again: the
     save has just succeeded. It then ends the session and drops it.
   - `onCleared()` ends the session too.
@@ -298,7 +303,8 @@ changes:
       - a `FlowRow` (`SpaceBetween`, items centred vertically) of the label and `SkinTonePicker`. The name stays
         beside the swatches when it fits on one line, and moves above them otherwise, as `ViewThatFits` does on iOS;
       - `SkinTonePicker` is a `selectableGroup` of five swatches:
-        - each a 26 dp circle in `AvatarSkin`'s base colour, inside a 48 dp target;
+        - each a 26 dp circle in `AvatarSkin`'s base colour, inside a 48 dp target, with iOS's 1 dp hairline in
+          the primary text colour at 12 %, which keeps the lightest tone apart from the card;
         - the chosen one has a 2.5 dp ring in the accent;
         - each is a radio button named for its tone (`Strings.light` … `Strings.dark`).
 - **`PartnerRow`** is a card holding "I have a partner" and the line under it, in secondary. It is one toggleable
@@ -316,7 +322,7 @@ changes:
   - The steps change through `AnimatedContent`, which slides forward and back. With animations off nothing moves
     (ADR-0095).
 - **The content** scrolls with `DSSpacing.m` padding:
-  - "It's only your look. Every hero is equally strong.", in body, secondary;
+  - "It's only your look. Every hero is equally strong.", in subheadline, secondary, as iOS's `HeroPicker`;
   - `SkinToneRow` "Your skin tone", on a surface card;
   - `HeroPicker`.
 - **`HeroPicker`:**
@@ -393,8 +399,10 @@ changes:
   - `presentation/…/onboarding/`:
     - `OnboardingViewModel.kt`;
     - `OnboardingViewState.kt`;
-    - `OnboardingActions.kt`, with `ChildEditorActions`;
-  - `presentation/…/root/RootViewModel.kt`: `onboardingFinished()` and the session;
+    - `OnboardingActions.kt`;
+  - `presentation/…/shared/ChildEditorActions.kt`;
+  - `presentation/…/root/RootViewModel.kt`: `onboardingFinished()` and the session; `RootViewState.kt`'s comment;
+  - `docs/ROADMAP.md`'s 2.5b-i row, and `.claude/rules/android.md`'s recipes from 2.5a-ii (the owner's change);
   - §13's JVM tests, and the `Bilingual` case in `StringsReadBackTests`;
   - this record and its index row.
 
@@ -459,8 +467,13 @@ changes:
       draws (`features = null`) is the one it saves.
   - **`OnboardingAndHomeTests`** (the root):
     - `newPlayer`: `onboardingFinished()` opens home on Adventure;
-    - it does nothing from `Loading`, `Home` or `Unavailable`;
-    - it clears a view model in the session, and so does `onCleared()`.
+    - it does nothing from `Loading`, `Home` or `Unavailable`, where there is no session;
+    - it clears a view model in the session, and so does `onCleared()`;
+    - the real hand-off: an `OnboardingViewModel` in the root's session, `onFinished = root::onboardingFinished`,
+      saves once, opens home and is cleared from inside its own save.
+  - A save cancelled with its view model shows no error and calls no `onFinished`. Each view model in a test runs in
+    a scope of its own, since a cleared view model cancels the scope it was given.
+  - The Auckland case is also run just after midnight, where Auckland's day and UTC's differ.
   - **`BilingualTests`** (`:localization`): `el` → Greek; `en`, `fr` and an empty language → English.
 - **On the JVM, 2.5b-ii:**
   - `HeroColumnsTests`: one column below the minimum, a phone's two, more when wider, the spacing counted, never zero;
@@ -509,9 +522,11 @@ changes:
 
   The name fields take no part in autofill, written there once `ui-check-android` has seen no prompt. Its log gains
   the 2.5b-ii row. The answers don't change: nothing is collected or shared.
-- **Both privacy pages, Android section:** "shows only the app's name until onboarding (2.5b)" goes. Onboarding asks
-  about the children, the partner, the hero and his skin tone, and keeps the answers only in the database already
-  described.
+- **Both privacy pages, Android section:** two sentences stop being true and go: that the database "stays empty: the
+  screens that set up your hero and record your entries aren't built yet" (Greek «αυτή μένει άδεια: οι οθόνες που
+  στήνουν…»), and that the app "for now shows only the app's name, where setting up your hero will go". Onboarding
+  asks about the children, the partner, the hero and his skin tone, and keeps the answers only in the database
+  already described. (`data-safety.md`'s log row for 2.5a-ii keeps its wording: it is history.)
 
 ## Risks
 - **Coroutines and threading:**

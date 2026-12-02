@@ -43,6 +43,27 @@ class BirthDayEditorTests {
         }
 
     @Test
+    fun `given onboarding just after midnight in Auckland, when finishing, then the day is Auckland's, not UTC's`() =
+        runTest {
+            val save = SpySaveProfile()
+            // 11:30 on 15 March in UTC.
+            val night = ZonedDateTime.of(2025, 3, 16, 0, 30, 0, 0, auckland).toInstant()
+            val sut = onboarding(save, clock = TestClock(night), zone = auckland)
+            sut.readyToFinish(name = "Άννα")
+
+            sut.finish()
+            runCurrent()
+
+            assertEquals(
+                day(2025, 3, 16),
+                save.saved
+                    .single()
+                    .children[0]
+                    .birthDay,
+            )
+        }
+
+    @Test
     fun `given the date dialog, when the dad picks 15 March, then the child is born that day, shown so`() {
         val draft = ChildDraft(id = UUID.randomUUID(), name = "Άννα", birthDay = day(2024, 1, 1))
 
