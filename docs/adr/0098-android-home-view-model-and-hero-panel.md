@@ -438,6 +438,31 @@ As built, beside the text above:
 - `BeforeBirthPresentationTests` adds iOS's `situationalRow` case without its row (2.6b): a born child's tagline, no
   arrival line, the situational boss not among the cards.
 
+2.6a-ii built on 2026-12-02: `./gradlew check` green. On `spike36`: `HomeScreenDeviceTests` (13) and
+`RootRouteDeviceTests`' new case (Adventure draws home from the tabs session, one read) pass with the rest of
+`:presentation:connectedDebugAndroidTest` (39) and `:designsystem:connectedDebugAndroidTest` (19). On the JVM:
+`FamilyStageSizeTests` and `SkillsArrangementTests`.
+
+As built in 2.6a-ii, beside §7, §10 and §11:
+- **The midnight loop** runs in a `LaunchedEffect` with `repeatOnLifecycle(STARTED)`, not inside `LifecycleStartEffect`:
+  the same start-to-stop span, with a coroutine of its own. `HomeRoute`'s start after a stop is the root's pattern.
+- **`SkillMarks`** measures each mark's name with a `TextMeasurer` inside `BoxWithConstraints` and draws a `Row`, two
+  `Row`s or a `Column`, rather than a custom `Layout`. `skillsArrangement(widths, rowSpacing, gridSpacing, available)`
+  takes iOS's two spacings: `DSSpacing.s` in the row, `DSSpacing.l` between the grid's columns, each column as wide as
+  its widest mark.
+- **`FamilyStage`** sizes the dad from `BoxWithConstraints`' width and places the figures in a custom `Layout`; each
+  child is keyed by its id, so a child's grow-in and cheer stay theirs when the family changes.
+  `FamilyStageSize.leftCount(n)` is the first half, rounded down. A child's node clears its figure's semantics and sets
+  the button role, the name, the selection among several and the click; the tap has no ripple, as on iOS.
+- **The adventure and the firsts** are items of home's one `LazyColumn` (`adventureItems`, `momentsItems`), so a long
+  list composes only what shows; there is no `AdventureList` composable.
+- **`RootRoute(root, onboardingFactory, homeFactory)`** loses its `tabContent` parameter: it draws Adventure through
+  home and the other tabs through `TabPlaceholder`; `RootScreen` keeps its slot for its device tests.
+- **The container** gains `getHomeOverview`, and a fourth getter beside §11's three: `updateMoment`, since a capture
+  records no note and the busy family's first has one (2.6d's second step needs it too). The busy family records only
+  after a fresh save, and picks its quest, boss and first by the rules: the first offered quest, the first offered boss
+  and the first first that gives a trait.
+
 Read on 2026-12-02:
 - Android's references of `android.icu.text.ListFormatter` and `java.time.format.DateTimeFormatter`.
 - Material Symbols Rounded on `fonts.gstatic.com`: `hourglass`, `extension` (filled), `self_improvement`,

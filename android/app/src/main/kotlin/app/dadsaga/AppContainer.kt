@@ -5,24 +5,36 @@ import android.util.Log
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.dadsaga.application.CaptureMomentUseCase
+import app.dadsaga.application.CompleteQuestUseCase
 import app.dadsaga.application.ContentRepository
+import app.dadsaga.application.DefaultCaptureMomentUseCase
+import app.dadsaga.application.DefaultCompleteQuestUseCase
+import app.dadsaga.application.DefaultDefeatBossUseCase
+import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
+import app.dadsaga.application.DefaultUpdateMomentUseCase
+import app.dadsaga.application.DefeatBossUseCase
+import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SaveProfileUseCase
+import app.dadsaga.application.UpdateMomentUseCase
 import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
@@ -75,6 +87,37 @@ internal class AppContainer(
         viewModelFactory {
             initializer { OnboardingViewModel(DefaultLoadContentCatalogUseCase(content), saveProfile, onFinished) }
         }
+
+    /**
+     * Home's view model (ADR-0098 §2), made in the root's tabs session. [shown] is the root's `shows(ADVENTURE)`: it
+     * holds the root, which outlives the Activity, never the Activity.
+     */
+    fun homeViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer {
+                HomeViewModel(getHomeOverview, shown)
+            }
+        }
+
+    /** Home's one read, and the debug build's busy family's. */
+    val getHomeOverview: GetHomeOverviewUseCase
+        get() = DefaultGetHomeOverviewUseCase(content, store.profiles, store.progress, store.outfit, store.standing)
+
+    /** Recording a quest done, for the debug build's busy family now and home's sheets in 2.6b. */
+    val completeQuest: CompleteQuestUseCase
+        get() = DefaultCompleteQuestUseCase(content, store.progress, store.profiles, photos)
+
+    /** Recording a boss got through, for the debug build's busy family now and home's sheets in 2.6b. */
+    val defeatBoss: DefeatBossUseCase
+        get() = DefaultDefeatBossUseCase(content, store.progress, store.profiles, photos)
+
+    /** Capturing a first, for the debug build's busy family now and home's moments in 2.6d. */
+    val captureMoment: CaptureMomentUseCase
+        get() = DefaultCaptureMomentUseCase(content, store.progress, store.profiles, photos)
+
+    /** A first's note and photos, for the debug build's busy family now and home's moments in 2.6d. */
+    val updateMoment: UpdateMomentUseCase
+        get() = DefaultUpdateMomentUseCase(content, store.profiles, store.progress, photos)
 
     /**
      * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left

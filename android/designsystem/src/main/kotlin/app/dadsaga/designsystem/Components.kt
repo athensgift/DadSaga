@@ -109,19 +109,20 @@ fun QuestCard(
 }
 
 /**
- * iOS's `Label` in a caption: an icon as tall as the text's line, then the text, the icon on the first line when the
- * text wraps. Internal until a second component or screen needs it (ADR-0092 §4).
+ * iOS's `Label`: an icon as tall as the text's line, then the text, the icon on the first line when the text wraps
+ * (ADR-0092 §4). Public since home's title line and empty firsts use it (ADR-0098), in [font]. The icon is decorative.
  */
 @Composable
-internal fun IconLabel(
+fun IconLabel(
     text: String,
     icon: Painter,
     color: Color,
     modifier: Modifier = Modifier,
+    font: DSFontSpec = DSFont.caption,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(DSFont.caption.lineHeight()), tint = color)
-        Text(text, style = DSFont.caption.style, color = color)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(font.lineHeight()), tint = color)
+        Text(text, style = font.style, color = color)
     }
 }
 

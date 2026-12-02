@@ -32,6 +32,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.home.HomeRoute
+import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.onboarding.OnboardingRoute
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.shared.text
@@ -42,13 +44,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * screen starts again after a stop it tells the view model, which reads again only from the calm screen.
  *
  * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
- * @param tabContent each tab's screen; 2.6a–2.9a replace the placeholders one tab at a time.
+ * @param homeFactory builds home's view model in the root's tabs session (ADR-0098 §2).
  */
 @Composable
 fun RootRoute(
     viewModel: RootViewModel,
     onboardingFactory: ViewModelProvider.Factory,
-    tabContent: @Composable (RootTabItem) -> Unit = { TabPlaceholder(it.title) },
+    homeFactory: ViewModelProvider.Factory,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
@@ -65,8 +67,29 @@ fun RootRoute(
         onSelect = viewModel::select,
         onBackToAdventure = viewModel::backToAdventure,
         onboardingContent = { Onboarding(viewModel, onboardingFactory) },
-        tabContent = tabContent,
+        tabContent = { item ->
+            when (item.tab) {
+                RootTab.ADVENTURE -> Home(viewModel, homeFactory)
+
+                // 2.7–2.9a replace the placeholders one tab at a time.
+                else -> TabPlaceholder(item.title)
+            }
+        },
     )
+}
+
+/**
+ * Home's view model from the root's tabs session, made on first ask and kept across recreations while the root shows
+ * the tabs. Nothing is drawn when the root has no session to give (ADR-0098 §2).
+ */
+@Composable
+private fun Home(
+    root: RootViewModel,
+    factory: ViewModelProvider.Factory,
+) {
+    val session = remember(root) { root.tabsSession() } ?: return
+    val home = remember(session) { ViewModelProvider.create(session, factory)[HomeViewModel::class] }
+    HomeRoute(home)
 }
 
 /**

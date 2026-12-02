@@ -1,0 +1,133 @@
+package app.dadsaga.presentation.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import app.dadsaga.designsystem.DSColor
+import app.dadsaga.designsystem.DSFont
+import app.dadsaga.designsystem.DSSpacing
+import app.dadsaga.designsystem.style
+import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.ContentUnavailable
+import app.dadsaga.presentation.shared.ReadableWidth
+import app.dadsaga.presentation.shared.text
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.toKotlinDuration
+
+/**
+ * Home with its view model (ADR-0098 §7): the state collected with the lifecycle; a start after a stop reads again, as
+ * iOS's coming back to the app, and each midnight while home is started reads the new day.
+ */
+@Composable
+fun HomeRoute(viewModel: HomeViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Only a start that follows a stop (the root's pattern), never the first start or a recreation.
+    val stopped = remember { AtomicBoolean(false) }
+    LifecycleStartEffect(viewModel) {
+        if (stopped.getAndSet(false)) viewModel.onForeground()
+        onStopOrDispose { stopped.set(true) }
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(untilNextDay(Instant.now(), ZoneId.systemDefault()).toKotlinDuration())
+                viewModel.onForeground()
+            }
+        }
+    }
+    HomeScreen(state, viewModel)
+}
+
+/**
+ * Home, stateless (ADR-0098 §7): the ground while loading, the error with "Try again", or one column on every window,
+ * at most [ReadableWidth] wide and centred: the hero's title, his panel, the adventure and the firsts. Its scroll is
+ * saved, so it outlives a switch of tab and a recreation.
+ */
+@Composable
+fun HomeScreen(
+    state: HomeViewState,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        HomeViewState.Loading -> {
+            Box(modifier.fillMaxSize().background(DSColor.background))
+        }
+
+        is HomeViewState.Failed -> {
+            ContentUnavailable(painterResource(R.drawable.symbol_warning), state.message.text(), modifier) {
+                FilledTonalButton(onClick = actions::retry) { Text(state.retry.text()) }
+            }
+        }
+
+        is HomeViewState.Loaded -> {
+            Home(state.content, actions, modifier)
+        }
+    }
+}
+
+@Composable
+private fun Home(
+    content: HomeContent,
+    actions: HomeActions,
+    modifier: Modifier,
+) {
+    val item =
+        Modifier
+            .widthIn(max = ReadableWidth)
+            .fillMaxWidth()
+            .padding(horizontal = DSSpacing.m.dp)
+    LazyColumn(
+        modifier
+            .fillMaxSize()
+            .background(DSColor.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        state = rememberLazyListState(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item(key = "title") {
+            // iOS's large title, which scrolls away with the column here.
+            Text(
+                content.heroTitle.text(),
+                item.padding(top = DSSpacing.m.dp).semantics { heading() },
+                style = DSFont.largeTitle.style,
+                color = DSColor.textPrimary,
+            )
+        }
+        item(key = "hero") {
+            HeroPanel(content, actions::selectChild, item.padding(bottom = DSSpacing.l.dp))
+        }
+        adventureItems(content, actions::selectChild, item)
+        momentsItems(content.moments, item)
+        item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
+    }
+}

@@ -19,6 +19,7 @@ import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildAvatar
 import app.dadsaga.heroart.ChildAvatarDefaults
 import app.dadsaga.heroart.ChildGender
+import app.dadsaga.heroart.ChildTrait
 import app.dadsaga.presentation.R
 
 /**
@@ -55,7 +56,14 @@ fun OnTheWayMark(
     }
 }
 
-/** A child as drawn (iOS's `CompanionFigure`): the code-drawn child, or [OnTheWayMark] while they are on the way. */
+/**
+ * A child as drawn (iOS's `CompanionFigure`): the code-drawn child, or [OnTheWayMark] while they are on the way, who
+ * neither cheers nor wears a trait.
+ *
+ * @param cheerTrigger raise it to make the child cheer.
+ * @param traits what the child's captured firsts give them (ADR-0098 §5).
+ */
+@Suppress("LongParameterList") // ChildAvatar's, less its description.
 @Composable
 fun CompanionFigure(
     stage: CompanionStage,
@@ -63,12 +71,14 @@ fun CompanionFigure(
     skin: AvatarSkin,
     size: Dp,
     modifier: Modifier = Modifier,
+    cheerTrigger: Int = 0,
+    traits: Set<ChildTrait> = emptySet(),
 ) {
     val childStage = stage.childStage
     if (childStage == null) {
         OnTheWayMark(size, modifier)
     } else {
-        ChildAvatar(childStage, gender, skin, modifier, size = size)
+        ChildAvatar(childStage, gender, skin, modifier, size = size, cheerTrigger = cheerTrigger, traits = traits)
     }
 }
 
