@@ -2,13 +2,18 @@ package app.dadsaga.presentation.root
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filterToOne
@@ -62,10 +67,12 @@ class RootScreenDeviceTests {
     private var backs = 0
     private var retries = 0
 
+    /** [frame], when given, is the size the screen is laid out in, in place of the emulator's window. */
     private fun show(
-        state: RootViewState,
+        state: State<RootViewState>,
         size: DpSize = PHONE,
         fontScale: Float = 1f,
+        frame: DpSize? = null,
         outside: @Composable () -> Unit = {},
     ) {
         rule.setContent {
@@ -73,7 +80,8 @@ class RootScreenDeviceTests {
                 DadSagaTheme(darkTheme = false, increasedContrast = false) {
                     outside()
                     RootScreen(
-                        state = state,
+                        state = state.value,
+                        modifier = if (frame == null) Modifier else Modifier.requiredSize(frame),
                         windowSize = size,
                         onRetry = { retries += 1 },
                         onSelect = { selected += it },
@@ -84,6 +92,14 @@ class RootScreenDeviceTests {
             }
         }
     }
+
+    private fun show(
+        state: RootViewState,
+        size: DpSize = PHONE,
+        fontScale: Float = 1f,
+        frame: DpSize? = null,
+        outside: @Composable () -> Unit = {},
+    ) = show(mutableStateOf(state), size, fontScale, frame, outside)
 
     /** The tab's item: its label is one of two nodes with its text, the other the placeholder's heading. */
     private fun item(tab: RootTabItem) = rule.onAllNodesWithText(tab.title.string()).filterToOne(hasClickAction())
@@ -156,7 +172,9 @@ class RootScreenDeviceTests {
 
     @Test
     fun givenTheCalmScreenAtFontScale2_whenScrollingToTryAgain_thenItCanBeTapped() {
-        show(unavailable, size = PHONE_ON_ITS_SIDE, fontScale = 2f)
+        show(unavailable, fontScale = 2f, frame = PHONE_ON_ITS_SIDE)
+        // A phone on its side: at this size the button starts below the fold.
+        rule.onNodeWithText(Strings.tryAgain.string()).assertIsNotDisplayed()
 
         rule.onNodeWithText(Strings.tryAgain.string()).performScrollTo().performClick()
 
@@ -165,8 +183,13 @@ class RootScreenDeviceTests {
 
     @Test
     fun givenThePlaceholders_whenShown_thenTheirTitlesAreHeadings() {
-        show(RootViewState.Home(tabs, RootTab.TIMELINE))
-        rule.onAllNodesWithText(Strings.timeline.string()).filterToOne(isHeading()).assertExists()
+        val state = mutableStateOf<RootViewState>(RootViewState.Home(tabs, RootTab.ADVENTURE))
+        show(state)
+
+        for (item in tabs) {
+            state.value = RootViewState.Home(tabs, item.tab)
+            rule.onAllNodesWithText(item.title.string()).filterToOne(isHeading()).assertExists()
+        }
     }
 
     @Test

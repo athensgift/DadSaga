@@ -295,8 +295,8 @@ the first TestFlight build.
       the calm screen through `RootViewModel`; the tabs in a bar below 600 dp wide or 480 dp high and a rail
       otherwise, Back from another tab to Adventure; "Try again" and coming back on screen read the store again;
       `AppContainer` built once by `DadSagaApplication`, discarding old copies and sweeping orphan photos at start;
-      `BundledContentRepository` keeps the catalog; a sample family and a broken store for `ui-check-android`
-      (ADR-0096).
+      `BundledContentRepository` keeps the catalog; a sample family for `ui-check-android` in the debug build
+      (ADR-0096). The emulator's recipes in `.claude/rules/android.md` follow separately.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

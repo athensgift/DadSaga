@@ -18,7 +18,8 @@ import java.util.UUID
  * The debug build's sample family, for `ui-check-android` until onboarding (ADR-0096 §11): a dad of the first hero
  * class and one child about four months old, saved through the use case onboarding will call, unless a family is
  * stored. Then it opens the app. No screen of its own; reached by
- * `adb shell am start -n app.dadsaga/.SampleFamilyActivity`. Its texts are literals and never ship.
+ * `adb shell am start -n app.dadsaga/.SampleFamilyActivity`. Its texts are literals and never ship. With a store
+ * that doesn't open, the save throws and the debug process stops: a tool's crash, not the app's.
  */
 class SampleFamilyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -157,7 +157,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 - **Actions:**
   - `retry()`: from `Unavailable` only. It moves to `Loading`, then reads again. A second tap while loading does
     nothing.
-  - `onForeground()`: the same, called each time the screen starts again (iOS's `scenePhase == .active`).
+  - `onForeground()`: the same, called each time the screen starts again after a stop (iOS's
+    `onChange(of: scenePhase)`, never the first start or a recreation).
   - `select(tab)`: in `Home` only.
   - `backToAdventure()`: `select(ADVENTURE)`.
 - **It reads no preference:** the appearance is the app's night mode (§6), and the haptics flag comes with 2.6c.
@@ -286,8 +287,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 
 ### 10. Tests
 - **On the JVM, in `check`:**
-  - `RootViewModelTests` (`:presentation`), from iOS's `OnboardingAndHomeTests` and `StoreUnavailableRootTests` where
-    they apply:
+  - `OnboardingAndHomeTests` and `StoreUnavailableRootTests` (`:presentation`), named as iOS's suites in
+    `OnboardingAndHomeTests.swift` and `StoreUnavailableRootTests.swift`, ported where they apply:
     - a new player opens onboarding;
     - a returning one opens home on Adventure, with the four tabs and their titles in order;
     - a read that throws shows the calm screen with its three texts, logged once;
@@ -304,6 +305,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   - build-logic: the accessor writer's output for a string, a string with text and number arguments and a plural, with
     its KDoc; a camelCase collision and a keyword fail.
 - **Instrumented, run by hand on `spike36`; `check` compiles them:**
+  - `RootRouteDeviceTests` (`:presentation`): the store is read again when the screen starts after a stop, never at
+    its first start.
   - `RootScreenDeviceTests` (`:presentation`):
     - the bar and the rail at sizes either side of the rule, the four items in order and the selected one;
     - a tap selects; Back from Map returns to Adventure, and on Adventure isn't handled;
@@ -397,10 +400,13 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 
 ## Verification status
 §2 and §10's read-back are built in 2.5a-i: `check` green, `StringsReadBackTests` 7 of 7 on `spike36`. The rest is
-built in 2.5a-ii: `check` green, `RootScreenDeviceTests` 10 of 10 on `spike36`. The release's runtime classpath,
-compared before and after, moves `androidx.activity` (`activity`, `activity-ktx`, `activity-compose`) from 1.8.2 to
-1.13.0 and adds `navigationevent-compose` 1.1.0; nothing else. The merged manifest gains only `MainActivity`. Read on
-2026-12-02:
+built in 2.5a-ii, but §11's recipes for `.claude/rules/android.md`, which follow separately: `check` green,
+`RootScreenDeviceTests` and `RootRouteDeviceTests` 11 of 11 on `spike36`, and `ui-check-android` ran them as written (`set-app-locales` works
+without a locale config on Android 16). The release's runtime classpath, compared before and after, moves
+`androidx.activity` (`activity`, `activity-ktx`, `activity-compose`) from 1.8.2 to 1.13.0 and adds
+`navigationevent-compose` 1.1.0; nothing else. The merged manifest gains only `MainActivity`.
+
+Read on 2026-12-02:
 - Google's pages: the Lifecycle and Activity release notes; the references of `ViewModel`, `ViewModelProvider`,
   `LifecycleStartEffect`, `BackHandler`, `NavigationBar`, `NavigationRail`, `LocalWindowInfo` and `LocalResources`;
   Material 3's release notes; "Build adaptive navigation" (`NavigationSuiteScaffold`); "Use window size classes";

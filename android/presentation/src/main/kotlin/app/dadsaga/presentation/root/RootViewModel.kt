@@ -34,9 +34,14 @@ class RootViewModel(
         load()
     }
 
-    /** "Try again" on the calm screen: reads again through a new open of the store. Does nothing elsewhere. */
+    /**
+     * "Try again" on the calm screen: reads again through a new open of the store. Does nothing elsewhere, so a second
+     * tap while it reads is ignored. Called on the main thread, as the screen's actions are.
+     */
     fun retry() {
-        if (mutableState.compareAndSet(UNAVAILABLE, RootViewState.Loading)) load()
+        if (mutableState.value !is RootViewState.Unavailable) return
+        mutableState.value = RootViewState.Loading
+        load()
     }
 
     /** The screen started again (iOS's `scenePhase == .active`): while unavailable, reads again, as [retry] does. */

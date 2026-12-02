@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -31,10 +32,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.text
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The root's screen with its view model (ADR-0096 §3): it collects the state with the lifecycle, and each time the
- * screen starts again it tells the view model, which reads again only from the calm screen.
+ * screen starts again after a stop it tells the view model, which reads again only from the calm screen.
  *
  * @param tabContent each tab's screen; 2.6a–2.9a replace the placeholders one tab at a time.
  */
@@ -44,9 +46,12 @@ fun RootRoute(
     tabContent: @Composable (RootTabItem) -> Unit = { TabPlaceholder(it.title) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
+    // which would read again a store that has just failed and log it twice.
+    val stopped = remember { AtomicBoolean(false) }
     LifecycleStartEffect(viewModel) {
-        viewModel.onForeground()
-        onStopOrDispose {}
+        if (stopped.getAndSet(false)) viewModel.onForeground()
+        onStopOrDispose { stopped.set(true) }
     }
     RootScreen(
         state = state,
