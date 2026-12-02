@@ -41,8 +41,9 @@ import java.time.format.FormatStyle
 /**
  * A birth day in a card row (iOS's `DateRow`, ADR-0097 §7): the label and a tonal pill with the day in the app's
  * locale, as wide as its own date, the pill under the label when they don't fit side by side. The two are one TalkBack
- * button, which opens Material's date dialog: up to [latestDay], with the mode toggle so the day can be typed. Whether
- * the dialog is open outlives a recreation; its half-made choice doesn't.
+ * button, which opens Material's date dialog: up to [latestDay], the calendar only. Its mode toggle is off: the typing
+ * mode's field is Material's own, marked for autofill, and focusing it starts a fill request. Whether the dialog is
+ * open outlives a recreation; its half-made choice doesn't.
  */
 @Composable
 fun DateRow(
@@ -109,7 +110,7 @@ private fun BirthDayDialog(
         },
         dismissButton = { TextButton(onClick = onClose) { Text(Strings.cancel.text()) } },
     ) {
-        DatePicker(state, title = { Text(title, Modifier.padding(TITLE_PADDING)) })
+        DatePicker(state, title = { Text(title, Modifier.padding(TITLE_PADDING)) }, showModeToggle = false)
     }
 }
 

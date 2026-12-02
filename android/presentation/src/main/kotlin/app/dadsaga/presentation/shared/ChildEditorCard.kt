@@ -145,7 +145,7 @@ private fun NameRow(
         HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
         TextField(
             state = name,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().withoutAutofillMenuItem(),
             textStyle = DSFont.body.style,
             label = { Text(if (child.isBorn) Strings.name.text() else Strings.nameOrNickname.text()) },
             keyboardOptions =

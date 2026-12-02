@@ -612,10 +612,14 @@ changes:
     emulator, the screen's names in it. `NotForAutofill` marks the name fields (their input transformation's
     semantics, applied after the field's own) and the switch rows (a semantics modifier before `toggleable`) as no
     data; with it, typing a name and tabbing through every field and switch started no request
-    (`dumpsys autofill`), and the device test checks the mark. Material's date dialog, a window of its own, is left
-    as Material makes it;
-  - `SheetError` stays composed, empty and of no height without an error, so a new error is a change of its text;
-  - the date row's touch target is at least 48 dp.
+    (`dumpsys autofill`), and the device test checks the mark. The name field's menu leaves out its "Autofill"
+    item (`filterTextContextMenuComponents`), which asks the service whatever the mark says;
+  - **the date dialog shows the calendar only** (§7 and "No font cap" kept its mode toggle): the typing mode's field
+    is Material's own, marked for autofill, and focusing it started a request. With `showModeToggle = false` the
+    calendar fits the phone at a font scale of 2, and the device test checks that the toggle is gone;
+  - `SheetError` stays composed without an error, empty, as wide as its place and one dp high, so a new error is a
+    change of its text: a node of no size isn't given to TalkBack, and the device test checks the region's size;
+  - the date row's touch target is at least 48 dp, which the device test checks.
 
 Read on 2026-12-02:
 - **Google's pages:**

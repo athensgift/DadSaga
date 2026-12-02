@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.shared
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,8 +17,9 @@ import app.dadsaga.designsystem.style
 /**
  * Why a save failed, beside the button that saves (iOS's `SheetError`, ADR-0097 §8): in the caption font and the boss
  * tint, centred. A polite live region, so TalkBack reads it out as it appears: the dad may not be looking at it. The
- * region stays composed, empty and of no height without a [message], so a new error is a change of its text, which
- * TalkBack always reads, rather than a node that appears.
+ * region stays composed without a [message], empty, as wide as its place and one dp high: a node of no size isn't
+ * given to TalkBack at all, and the error would arrive as a node that appears rather than as a change of its text,
+ * which TalkBack reads.
  */
 @Composable
 fun SheetError(
@@ -27,7 +29,8 @@ fun SheetError(
     Text(
         message.orEmpty(),
         modifier
-            .then(if (message == null) Modifier.height(0.dp) else Modifier)
+            .fillMaxWidth()
+            .then(if (message == null) Modifier.height(1.dp) else Modifier)
             .semantics { liveRegion = LiveRegionMode.Polite },
         style = DSFont.caption.style,
         color = DSColor.boss,

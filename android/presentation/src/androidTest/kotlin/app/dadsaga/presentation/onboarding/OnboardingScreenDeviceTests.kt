@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.LoadContentCatalogUseCase
@@ -228,10 +230,14 @@ class OnboardingScreenDeviceTests {
     fun givenTheDay_whenOpeningTheDialog_thenItIsTitledTomorrowIsOffAndOkSetsThePill() {
         showRoute()
         val pill = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(resources.configuration.locales[0])
-        text(LocalizedText.Verbatim(pill.format(TODAY))).performScrollTo().performClick()
+        val row = rule.onNode(hasClickAction().and(hasText(Strings.dateOfBirth.string())))
+        row.performScrollTo().assertHeightIsAtLeast(48.dp)
+        text(LocalizedText.Verbatim(pill.format(TODAY))).performClick()
         rule.waitForIdle()
 
         rule.onNode(isDialog()).assertExists()
+        // The calendar only, no "Switch to text input mode": the typing mode's field would start an autofill request.
+        rule.onAllNodes(hasContentDescription("input mode", substring = true, ignoreCase = true)).assertCountEquals(0)
         rule.onAllNodesWithText(Strings.dateOfBirth.string()).assertCountEquals(2)
         // A day's cell reads its whole date, "Thursday, December 3, 2026": the emulator runs these tests in English.
         rule.onNode(hasText("December 3, 2026", substring = true).and(hasClickAction())).assertIsNotEnabled()
@@ -303,6 +309,9 @@ class OnboardingScreenDeviceTests {
         }
         val region = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         region.assertExists()
+        // A node with no size isn't given to TalkBack: the empty region must have some.
+        val bounds = region.fetchSemanticsNode().boundsInRoot
+        assertTrue("$bounds", bounds.width > 0f && bounds.height > 0f)
         rule.onAllNodesWithText(Strings.saveFailed.string()).assertCountEquals(0)
 
         state.value = loaded(step = OnboardingStep.HERO, selectedHeroID = "h-super", error = Strings.saveFailed)

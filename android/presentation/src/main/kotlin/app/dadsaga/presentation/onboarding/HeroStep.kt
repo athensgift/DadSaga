@@ -124,7 +124,7 @@ private fun FinishBar(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val error = state.error?.text()
-            // Without an error the region has no height, and no space under it either.
+            // Without an error the region is one dp high, with no space under it.
             SheetError(error, Modifier.padding(bottom = if (error == null) 0.dp else DSSpacing.s.dp))
             PrimaryButton(Strings.startTheAdventure.text(), actions::finish, enabled = state.canFinish)
         }
