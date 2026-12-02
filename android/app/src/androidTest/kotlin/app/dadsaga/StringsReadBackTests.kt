@@ -85,6 +85,24 @@ class StringsReadBackTests {
     @Test
     fun givenEveryName_whenReadBackOnAPhoneWithGreekSecond_thenEachIsTheGreek() = readBack("fr,el", "el")
 
+    @Test
+    fun givenPhonesLanguages_whenResolved_thenTheFirstTheAppHasWithItsRegion() {
+        assertEquals("Try again", Strings.tryAgain.resolve(resources("de,en-GB,el")))
+        assertEquals("Δοκίμασε ξανά", Strings.tryAgain.resolve(resources("el-CY")))
+        assertEquals("GB", resources("de,en-GB,el").configuration.locales[0].country)
+    }
+
+    @Test
+    fun givenATextInsideAnArgument_whenResolved_thenItIsResolvedInTheSameLanguage() {
+        val nested = Strings.bringBackNamed(Strings.tryAgain)
+
+        assertEquals("Bring back Try again", nested.resolve(resources("en")))
+        assertEquals(
+            Strings.bringBackNamed(LocalizedText.Verbatim("Δοκίμασε ξανά")).resolve(resources("el")),
+            nested.resolve(resources("el")),
+        )
+    }
+
     private fun readBack(
         language: String,
         catalogLanguage: String,
@@ -125,18 +143,8 @@ class StringsReadBackTests {
         signature: List<Char>,
         count: Int?,
     ): LocalizedText {
-        val camel =
-            name
-                .split('_')
-                .mapIndexed { index, part ->
-                    if (index ==
-                        0
-                    ) {
-                        part
-                    } else {
-                        part.capitalized()
-                    }
-                }.joinToString("")
+        val parts = name.split('_').filter { it.isNotEmpty() }
+        val camel = parts.first() + parts.drop(1).joinToString("") { it.capitalized() }
         val methods = Strings::class.java.methods
         return if (signature.isEmpty()) {
             val getters = setOf("get${camel.capitalized()}", camel)

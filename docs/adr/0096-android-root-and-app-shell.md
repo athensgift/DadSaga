@@ -133,9 +133,9 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
     missing name does.
   - The members are getters, not stored fields: there is no static initializer of 250 fields, and the library's
     non-final `R` ids are read when a member is used.
-- **`app.dadsaga.localization.R` is imported only in `:localization`.** detekt's `ForbiddenImport` checks it. Text
-  reaches a screen through `Strings`, never through `stringResource(R.string…)`. The manifest's `@string/app_name` is
-  XML, and stays.
+- **`app.dadsaga.localization.R` is imported only in `:localization`.** detekt's `ForbiddenImport` checks it; a fully
+  qualified `app.dadsaga.localization.R.string…` gets past it and is left to review. Text reaches a screen through
+  `Strings`, never through `stringResource(R.string…)`. The manifest's `@string/app_name` is XML, and stays.
 
 ### 3. The root's view model
 - **`RootViewModel(getProfile, logUnavailable, scope) : ViewModel(scope)`.** It takes a `GetProfileUseCase`, a
@@ -174,7 +174,7 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
 - **The log:** `Log.e("DadSaga", …, error)`, passed in by the container. It holds the exception, never the dad's data.
 - **`StoreUnavailableScreen`:** a centred column that scrolls, inside the safe drawing area, at most `ReadableWidth`
   wide, on the background ground, with:
-  - Material Symbols' `book` (for iOS's `book.closed`) in secondary text, decorative;
+  - Material Symbols' `book` (for iOS's `book.closed`) in primary text, as iOS's `Label` draws it, decorative;
   - the title in `DSFont.title`, in primary text, marked as a heading;
   - the message in `DSFont.body`, in secondary text;
   - one `PrimaryButton`, "Try again".
@@ -310,11 +310,13 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
     - the placeholders' titles are headings.
   - `StringsReadBackTests` (`:app`, 2.5a-i), ADR-0085's Deferred replay as ADR-0089 placed it:
     - every name in `names.json` is read back through its `Strings` member (by Java reflection) and
-      `resourcesInAppLanguage()` on a phone in `en`, `el`, `fr` and `ja`, which read English, and `fr, el`, which reads
-      Greek;
+      `resourcesInAppLanguage()` on a phone in `en`, `fr` and `ja`, which read English, and in `el` and `fr, el`,
+      which read Greek;
     - each is compared with its catalog value formatted as Swift formats it, with a fixed text for each `%@` and a
       fixed number for each `%lld`;
-    - plurals at 0, 1, 2 and 5.
+    - plurals at 0, 1, 2 and 5;
+    - `de, en-GB, el` reads English and keeps its region, `el-CY` Greek; a `Strings` text inside an argument resolves
+      in the same language.
 
     The three catalogs and `names.json` reach the test APK's assets through `StringCatalogsForTests`, a build-logic
     task, each catalog named by its id. A pull request that changes the generator, `names.json`'s format or the
@@ -392,7 +394,8 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   languages is a candidate.
 
 ## Verification status
-Not built. Read on 2026-12-02:
+§2 and §10's read-back are built in 2.5a-i: `check` green, `StringsReadBackTests` 7 of 7 on `spike36`; the rest isn't built until 2.5a-ii. Read on
+2026-12-02:
 - Google's pages: the Lifecycle and Activity release notes; the references of `ViewModel`, `ViewModelProvider`,
   `LifecycleStartEffect`, `BackHandler`, `NavigationBar`, `NavigationRail`, `LocalWindowInfo` and `LocalResources`;
   Material 3's release notes; "Build adaptive navigation" (`NavigationSuiteScaffold`); "Use window size classes";
@@ -402,8 +405,9 @@ Not built. Read on 2026-12-02:
   the first run says.
 - Material Symbols Rounded's `escalator_warning` (filled) and `history` drawables on `fonts.gstatic.com`.
 - detekt's `ForbiddenImport` for its next version (`forbiddenImports`, entries with `value` and `reason`), checked on
-  2.0.0-alpha.6 in 2.5a-i: `config.validation` refused `imports` and named `forbiddenImports`, and a probe file in
-  `:presentation` importing the `R` failed `detekt`.
+  2.0.0-alpha.6 in 2.5a-i: `config.validation` refused `imports` and named `forbiddenImports`. The value is matched whole, so
+  `app.dadsaga.localization.R.*` is listed too: probe files in `:presentation` importing the `R` and `R.string` failed
+  `detekt`. A fully qualified `R` isn't an import, and is left to review.
 - `ResourcesImpl` chooses a plural's form by the configuration's first locale: the read-back on `spike36` (Android 16)
   read "0 boss" in `fr` before `resourcesInAppLanguage()`.
 - No Apple API is involved: iOS doesn't change.

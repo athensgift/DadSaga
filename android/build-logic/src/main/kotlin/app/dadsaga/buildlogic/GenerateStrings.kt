@@ -96,9 +96,9 @@ abstract class CheckStringResources : DefaultTask() {
 
 /**
  * The three catalogs and `names.json` as `:app`'s instrumented test assets, for the read-back of every name (ADR-0096
- * §10). Two catalogs are both `Localizable.xcstrings`, so each is named by its id: `<id>.xcstrings`.
+ * §10). Two catalogs are both `Localizable.xcstrings`, so each is named by its id: `<id>.xcstrings`. Not cached: a copy
+ * costs what the cache would.
  */
-@CacheableTask
 abstract class StringCatalogsForTests : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
