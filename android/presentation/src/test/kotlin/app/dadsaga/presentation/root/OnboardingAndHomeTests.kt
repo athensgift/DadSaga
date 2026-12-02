@@ -1,16 +1,30 @@
 package app.dadsaga.presentation.root
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.application.StubError
 import app.dadsaga.application.profile
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.onboarding.SpySaveProfile
+import app.dadsaga.presentation.onboarding.StubLoadCatalog
+import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.onboarding.loaded
+import app.dadsaga.presentation.onboarding.readyToFinish
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
@@ -44,7 +58,7 @@ class OnboardingAndHomeTests {
     private val logged = mutableListOf<Throwable>()
 
     private fun TestScope.root(store: GetProfileUseCase): RootViewModel =
-        RootViewModel(store, logUnavailable = { logged += it }, scope = backgroundScope).also { runCurrent() }
+        RootViewModel(store, logUnavailable = { logged += it }, scope = childScope()).also { runCurrent() }
 
     @Test
     fun `given no profile, when the root starts, then it opens onboarding`() =
@@ -85,5 +99,131 @@ class OnboardingAndHomeTests {
 
                 assertEquals(before, root.state.value)
             }
+        }
+
+    /** A view model in a session, which says whether it was cleared. */
+    private class Probe : ViewModel() {
+        var cleared = false
+
+        override fun onCleared() {
+            cleared = true
+        }
+    }
+
+    private fun probeIn(store: ViewModelStore): Probe =
+        ViewModelProvider.create(store, viewModelFactory { initializer { Probe() } })[Probe::class]
+
+    @Test
+    fun `given onboarding, when it finishes, then home opens on Adventure without reading the store again`() =
+        runTest {
+            val store = Store { null }
+            val root = root(store)
+
+            root.onboardingFinished()
+            runCurrent()
+
+            assertEquals(RootViewState.Home(fourTabs, RootTab.ADVENTURE), root.state.value)
+            assertEquals(1, store.reads)
+        }
+
+    @Test
+    fun `given loading, home or the calm screen, when onboarding finishes, then nothing changes`() =
+        runTest {
+            // Still loading: its read hasn't run.
+            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = childScope())
+            loading.onboardingFinished()
+            assertEquals(RootViewState.Loading, loading.state.value)
+
+            for (root in listOf(root(Store { family }), root(Store { throw StubError() }))) {
+                val before = root.state.value
+
+                root.onboardingFinished()
+
+                assertEquals(before, root.state.value)
+            }
+        }
+
+    @Test
+    fun `given onboarding's session, when onboarding finishes, then its view models are cleared, the next one new`() =
+        runTest {
+            val root = root(Store { null })
+            val session = checkNotNull(root.onboardingSession())
+            assertSame(session, root.onboardingSession())
+            val probe = probeIn(session.viewModelStore)
+
+            root.onboardingFinished()
+
+            assertTrue(probe.cleared)
+            assertNull(root.onboardingSession())
+        }
+
+    @Test
+    fun `given loading, home or the calm screen, when asking for onboarding's session, then there is none`() =
+        runTest {
+            val loading = RootViewModel(Store { null }, logUnavailable = { logged += it }, scope = childScope())
+            assertNull(loading.onboardingSession())
+            assertNull(root(Store { family }).onboardingSession())
+            assertNull(root(Store { throw StubError() }).onboardingSession())
+        }
+
+    @Test
+    fun `given onboarding in its session, when it finishes, then home opens, it saved once and is cleared`() =
+        runTest {
+            val root = root(Store { null })
+            val save = SpySaveProfile()
+            val onboarding =
+                ViewModelProvider.create(
+                    checkNotNull(root.onboardingSession()).viewModelStore,
+                    viewModelFactory {
+                        initializer {
+                            OnboardingViewModel(
+                                loadCatalog = StubLoadCatalog(),
+                                saveProfile = save,
+                                onFinished = root::onboardingFinished,
+                                scope = childScope(),
+                            )
+                        }
+                    },
+                )[OnboardingViewModel::class]
+            runCurrent()
+            var cleared = false
+            onboarding.addCloseable { cleared = true }
+
+            onboarding.readyToFinish()
+            onboarding.finish()
+            runCurrent()
+
+            assertEquals(RootViewState.Home(fourTabs, RootTab.ADVENTURE), root.state.value)
+            assertEquals(1, save.saved.size)
+            assertNull(onboarding.loaded.error)
+            assertTrue(cleared)
+            onboarding.finish()
+            runCurrent()
+            assertEquals(1, save.saved.size)
+        }
+
+    @Test
+    fun `given onboarding's session, when the root is cleared, then its view models are cleared`() =
+        runTest {
+            val owner = ViewModelStore()
+            val root =
+                ViewModelProvider.create(
+                    owner,
+                    viewModelFactory {
+                        initializer {
+                            RootViewModel(
+                                Store { null },
+                                logUnavailable = { logged += it },
+                                scope = childScope(),
+                            )
+                        }
+                    },
+                )[RootViewModel::class]
+            runCurrent()
+            val probe = probeIn(checkNotNull(root.onboardingSession()).viewModelStore)
+
+            owner.clear()
+
+            assertTrue(probe.cleared)
         }
 }

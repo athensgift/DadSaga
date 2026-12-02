@@ -296,7 +296,12 @@ the first TestFlight build.
       otherwise, Back from another tab to Adventure; "Try again" and coming back on screen read the store again;
       `AppContainer` built once by `DadSagaApplication`, discarding old copies and sweeping orphan photos at start;
       `BundledContentRepository` keeps the catalog; a sample family for `ui-check-android` in the debug build
-      (ADR-0096). The emulator's recipes in `.claude/rules/android.md` follow separately.
+      (ADR-0096). The emulator's recipes in `.claude/rules/android.md` came with 2.5b-i.
+    - ✅ 2.5b-i, onboarding's model on Android: `OnboardingViewModel` with the family draft (one to four children, not
+      born yet, the partner), the hero and the dad's skin tone, saved through `SaveProfileUseCase`; the view state in
+      `:heroart`'s enums and `java.time` days; the content's own text as `LocalizedText.Bilingual`, in the language
+      the strings are in; the root keeps onboarding's view model in a `ViewModelSession` and opens home once it
+      finishes, without reading the store again; the Swift suites ported (ADR-0097). The screens are 2.5b-ii.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
