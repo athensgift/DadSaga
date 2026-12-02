@@ -287,6 +287,10 @@ the first TestFlight build.
       0.7 s ahead; the cheer's spring between the resting and cheering descriptions, number by number; the growing in,
       once per avatar; all still when the system's animations are off; a node with outline or glow kept in an
       offscreen layer, recorded again only when it changes; the family in the showcase (ADR-0095).
+    - ✅ 2.5a-i, text in Kotlin: `generateStrings` also writes `Strings`, a typed member per name in `names.json`;
+      view states carry `LocalizedText`, resolved through `resourcesInAppLanguage()` so a plural's form follows the
+      language shown, not the phone's first; detekt keeps `:localization`'s `R` inside it; every string read back on
+      the emulator in five phone languages (ADR-0096).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

@@ -1,8 +1,12 @@
 package app.dadsaga.buildlogic
 
-/** What `generateStrings` writes: the XML by its path under `res/`, or why it can't, and the names it would suggest. */
+/**
+ * What `generateStrings` writes: the XML by its path under `res/`, `Strings.kt` by its path under the Kotlin sources
+ * (ADR-0096 §2), or why it can't, and the names it would suggest.
+ */
 data class StringGeneration(
     val files: Map<String, String>,
+    val kotlin: Map<String, String>,
     val violations: List<String>,
     val suggestedNames: List<StringName>,
 )
@@ -41,10 +45,21 @@ object AndroidStrings {
         val byKey = generated.associateBy { it.catalog to it.key }
         val named = names.mapNotNull { name -> byKey[name.catalog to name.key]?.let { name.name to it } }
         val elements = named.map { (name, entry) -> element(name, entry) }
-        val allViolations = violations + elements.flatMap { it.violations }
+        val allViolations =
+            violations + elements.flatMap { it.violations } + KotlinStrings.violations(named.map { it.first })
+        val valid = allViolations.isEmpty()
+        val accessors =
+            named.map { (name, entry) ->
+                StringAccessor(
+                    name = name,
+                    key = entry.key,
+                    plural = entry.text is CatalogText.Plural,
+                    signature = FormatSpecifiers.signature(entry.key).getOrDefault(emptyList()),
+                )
+            }
         return StringGeneration(
             files =
-                if (allViolations.isEmpty()) {
+                if (valid) {
                     mapOf(
                         ENGLISH_FILE to file(elements.map { it.en }, english = true),
                         GREEK_FILE to file(elements.map { it.el }, english = false),
@@ -52,6 +67,7 @@ object AndroidStrings {
                 } else {
                     emptyMap()
                 },
+            kotlin = if (valid) mapOf(KotlinStrings.FILE to KotlinStrings.file(accessors)) else emptyMap(),
             violations = allViolations,
             suggestedNames = StringNames.withSuggestions(names, generated),
         )

@@ -14,7 +14,10 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/** `:localization`'s resources, generated from the catalogs under the names of `names.json` (ADR-0085 §2). */
+/**
+ * `:localization`'s resources, generated from the catalogs under the names of `names.json` (ADR-0085 §2), and its
+ * typed `Strings` accessors over them (ADR-0096 §2).
+ */
 @CacheableTask
 abstract class GenerateStrings : DefaultTask() {
     @get:InputFile
@@ -36,6 +39,9 @@ abstract class GenerateStrings : DefaultTask() {
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
+    @get:OutputDirectory
+    abstract val kotlinDirectory: DirectoryProperty
+
     @TaskAction
     fun generate() {
         val catalogs =
@@ -47,7 +53,9 @@ abstract class GenerateStrings : DefaultTask() {
         val readings = catalogs.map { (id, file) -> StringCatalogReader.read(id, file.get().asFile.readText()) }
         val generation = AndroidStrings.generate(readings, names.get().asFile.readText())
         val output = outputDirectory.get().asFile
+        val kotlin = kotlinDirectory.get().asFile
         output.deleteRecursively()
+        kotlin.deleteRecursively()
         if (generation.violations.isNotEmpty()) {
             val suggested = temporaryDir.resolve("names-suggested.json")
             suggested.writeText(StringNames.json(generation.suggestedNames))
@@ -61,6 +69,9 @@ abstract class GenerateStrings : DefaultTask() {
         }
         generation.files.forEach { (path, text) ->
             output.resolve(path).apply { parentFile.mkdirs() }.writeText(text)
+        }
+        generation.kotlin.forEach { (path, text) ->
+            kotlin.resolve(path).apply { parentFile.mkdirs() }.writeText(text)
         }
     }
 }
@@ -80,5 +91,48 @@ abstract class CheckStringResources : DefaultTask() {
         val files = valuesFiles.files.associate { it.relativeTo(root).path to it.readText() }
         val violations = StringRules.strayViolations(files)
         if (violations.isNotEmpty()) throw GradleException(violations.joinToString("\n"))
+    }
+}
+
+/**
+ * The three catalogs and `names.json` as `:app`'s instrumented test assets, for the read-back of every name (ADR-0096
+ * §10). Two catalogs are both `Localizable.xcstrings`, so each is named by its id: `<id>.xcstrings`. Not cached: a copy
+ * costs what the cache would.
+ */
+abstract class StringCatalogsForTests : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val localizationCatalog: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val widgetCatalog: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidCatalog: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val names: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val output = outputDirectory.get().asFile
+        output.deleteRecursively()
+        output.mkdirs()
+        mapOf(
+            StringCatalogId.LOCALIZATION to localizationCatalog,
+            StringCatalogId.WIDGET to widgetCatalog,
+            StringCatalogId.ANDROID to androidCatalog,
+        ).forEach { (id, file) -> file.get().asFile.copyTo(output.resolve("${id.id}.xcstrings")) }
+        names.get().asFile.copyTo(output.resolve(NAMES))
+    }
+
+    companion object {
+        const val NAMES = "names.json"
     }
 }

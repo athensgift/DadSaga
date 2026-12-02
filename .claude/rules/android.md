@@ -26,10 +26,13 @@ paths:
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,
   its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
-  `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6).
+  `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes the strings'
+  generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
+  read-back of every string (ADR-0096 §10).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
-- The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`;
+- The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
+  `Strings.kt` in `…/strings/kotlin`;
   on a failure, `names.json` with a name suggested for every key that has none is in
   `android/localization/build/tmp/generateStrings/names-suggested.json`).
 - The design tokens: `./gradlew :designsystem:generateDesignTokens` (output in
@@ -69,7 +72,10 @@ paths:
 - **UI strings** (ADR-0085): `:localization` generates `values/` and `values-el/` in its build directory from the
   Localization and widget catalogs and `android/strings/Android.xcstrings`, under the names in
   `android/strings/names.json` (`android/strings/README.md`). No `<string>` or `<plurals>` is written by hand in any
-  module. A shared string that names an Apple product isn't generated: Android says it in its own catalog.
+  module. A shared string that names an Apple product isn't generated: Android says it in its own catalog. Kotlin
+  reaches a string through the generated `Strings` (`Strings.tryAgain`, `Strings.questsCount(count)`), a
+  `LocalizedText` resolved with `resolve(context.resourcesInAppLanguage())`; detekt refuses an import of
+  `:localization`'s `R` (ADR-0096 §2).
 - **Design tokens** (ADR-0086): `:designsystem` generates `DSGround`, `DSText`, `DSTint`, `DSHeroInk`, `DSFont` and
   the rest in its build directory from `contract/design-tokens.json`, which a Swift test records; nothing is
   hand-written or committed. A new group or fixed field fails the build until the generator knows it. Its tests run
@@ -97,4 +103,4 @@ paths:
   Animations off ("Remove animations"): `adb shell settings put global animator_duration_scale 0` (`1` back); the
   avatars stand still (ADR-0095).
   Raised contrast: Settings → Accessibility → Color and motion → Contrast. The commands to launch the app and set its
-  language come with its first screen (2.5a).
+  language come with its first screen (2.5a-ii).

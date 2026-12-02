@@ -7,16 +7,20 @@
 - `android/strings/Android.xcstrings` (`android`): Android's own text.
 
 `App/Resources/InfoPlist.xcstrings` isn't read. Nothing generated is committed, and no module writes a `<string>` or
-`<plurals>` by hand. Kotlin uses `app.dadsaga.localization.R.string.<name>` and `R.plurals.<name>`.
+`<plurals>` by hand. Kotlin uses the generated `Strings` in `…/strings/kotlin` (ADR-0096 §2): `Strings.tryAgain`, or a
+function of the key's arguments, `Strings.questsCount(count)`, each a `LocalizedText` resolved with
+`resolve(context.resourcesInAppLanguage())`. detekt refuses an import of `:localization`'s `R`.
 
 ## `names.json`
 The only place names come from: a list of `{"name", "catalog", "key"}`, sorted by name, one per key. A name is
-`[a-z][a-z0-9_]*`, at most 80 characters, and not a Java or Kotlin keyword or literal. The generator never makes one up.
+`[a-z][a-z0-9_]*`, at most 80 characters, and not a Java or Kotlin keyword or literal. Its camelCase form is its member
+in `Strings` (`try_again` → `tryAgain`): two names with one camelCase form, or one whose form is a keyword (`do_` →
+`do`), fail the build. The generator never makes one up.
 
 | Change | What the pull request does |
 |---|---|
 | A new key | adds its entry; the build fails with the entry to add, and writes every suggestion to `android/localization/build/tmp/generateStrings/names-suggested.json`. Read the suggestion and shorten it if you like: the name is then fixed |
-| A key's English changes | edits that entry's `key`; the **name stays** |
+| A key's English changes | edits that entry's `key`; the **name stays**. A changed argument changes the member's parameters, so every caller fails to compile until it moves |
 | Only the Greek, or the English value of a key that stays | nothing here |
 | A key removed | deletes its entry, and moves any Kotlin that used it in the same pull request |
 | A key comes to name an Apple product | deletes its entry; Kotlin that used it gets its own sentence in `Android.xcstrings` in the same pull request |

@@ -175,7 +175,8 @@ class ContractReplayPlugin : Plugin<Project> {
 
 /**
  * `:localization` (ADR-0085 §2): its resources are generated from the catalogs, in its build directory, and added to
- * every variant. Nothing generated is committed, so nothing can drift.
+ * every variant, with the typed `Strings` over them (ADR-0096 §2). Nothing generated is committed, so nothing can
+ * drift.
  */
 class StringsPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -188,12 +189,15 @@ class StringsPlugin : Plugin<Project> {
                     localizationCatalog.set(gradleRoot.file(StringCatalogId.LOCALIZATION.path))
                     widgetCatalog.set(gradleRoot.file(StringCatalogId.WIDGET.path))
                     androidCatalog.set(gradleRoot.file(StringCatalogId.ANDROID.path))
-                    names.set(gradleRoot.file("strings/names.json"))
+                    names.set(gradleRoot.file(StringNames.GRADLE_PATH))
                     outputDirectory.set(layout.buildDirectory.dir("generated/strings/res"))
+                    kotlinDirectory.set(layout.buildDirectory.dir("generated/strings/kotlin"))
                 }
             extensions.getByType(LibraryAndroidComponentsExtension::class.java).onVariants { variant ->
                 val res = checkNotNull(variant.sources.res) { "$path has no Android resources to add the strings to." }
                 res.addGeneratedSourceDirectory(generate, GenerateStrings::outputDirectory)
+                val kotlin = checkNotNull(variant.sources.kotlin) { "$path has no Kotlin sources to add Strings to." }
+                kotlin.addGeneratedSourceDirectory(generate, GenerateStrings::kotlinDirectory)
             }
         }
     }
@@ -303,8 +307,9 @@ class RootPlugin : Plugin<Project> {
                 dependsOn(":designsystem:generateDesignTokens")
                 // The photo codec's instrumented tests run by hand on the emulator; CI compiles them so they never rot
                 // (ADR-0089 §6). So are the design system's components' (ADR-0092 §6) and the hero's renderer's
-                // (ADR-0093 §7).
+                // (ADR-0093 §7), and the read-back of every string (ADR-0096 §10).
                 dependsOn(
+                    ":app:compileDebugAndroidTestKotlin",
                     ":data:compileDebugAndroidTestKotlin",
                     ":designsystem:compileDebugAndroidTestKotlin",
                     ":heroart:compileDebugAndroidTestKotlin",

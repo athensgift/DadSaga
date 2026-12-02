@@ -3,7 +3,8 @@ plugins {
     id("dadsaga.strings")
 }
 
-// Only resources, generated from the string catalogs (ADR-0085 §2): no code and no manifest of its own.
+// The resources generated from the string catalogs (ADR-0085 §2), the typed `Strings` over them and `LocalizedText`
+// (ADR-0096 §2); no manifest of its own.
 android {
     androidResources {
         enable = true
