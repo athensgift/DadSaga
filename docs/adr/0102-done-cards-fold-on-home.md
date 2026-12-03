@@ -49,10 +49,10 @@ iOS's key):
   `Loaded.newVisit()`: Adventure shown again, another child chosen, or a read that brings another child or world.
   Android has no world map or links yet (2.8); when they come, they end the visit the same way. Recording an opened
   quest again takes it out of the set.
-- iOS's `DoneCardRow` is `QuestCard(folded = true)`: one outer node, the button, holds either the row or the whole
-  card, so it stays the same as the card opens, TalkBack's focus stays on it and its size can animate. The chevron is `symbol_chevron_right` turned to point
-  down, moved to `:designsystem` from `:presentation`, and leaves at a font scale of 1.5, where the row stacks (ADR-0092
-  §4).
+- iOS's `DoneCardRow` is `QuestCard(folded = true)`: one outer node, the button, holds either the row or the whole card,
+  so it stays the same as the card opens, TalkBack's focus stays on it and its size can animate. The chevron is
+  `symbol_chevron_right` turned to point down, moved to `:designsystem` from `:presentation`, and leaves at a font scale
+  of 1.5, where the row stacks (ADR-0092 §4).
 - TalkBack reads the folded row as one button, its title, "BOSS" and done line, and offers the expand action labelled
   "Shows the whole card"; iOS's hint is that action's label, since a click label would be read after "Double-tap to".
 - The card's size springs (response 0.35, damping 0.8) only when `openedDoneCards` changed it (his opening, his
