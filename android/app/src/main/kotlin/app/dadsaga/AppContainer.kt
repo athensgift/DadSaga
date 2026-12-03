@@ -27,6 +27,7 @@ import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
@@ -95,7 +96,7 @@ internal class AppContainer(
     fun homeViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
         viewModelFactory {
             initializer {
-                HomeViewModel(getHomeOverview, shown)
+                HomeViewModel(HomeUseCases(getHomeOverview, completeQuest, defeatBoss), shown)
             }
         }
 
@@ -103,11 +104,11 @@ internal class AppContainer(
     val getHomeOverview: GetHomeOverviewUseCase
         get() = DefaultGetHomeOverviewUseCase(content, store.profiles, store.progress, store.outfit, store.standing)
 
-    /** Recording a quest done, for the debug build's busy family now and home's sheets in 2.6b. */
+    /** Recording a quest done, for home's sheets and the debug build's busy family. */
     val completeQuest: CompleteQuestUseCase
         get() = DefaultCompleteQuestUseCase(content, store.progress, store.profiles, photos)
 
-    /** Recording a boss got through, for the debug build's busy family now and home's sheets in 2.6b. */
+    /** Recording a boss got through, for home's sheets and the debug build's busy family. */
     val defeatBoss: DefeatBossUseCase
         get() = DefaultDefeatBossUseCase(content, store.progress, store.profiles, photos)
 

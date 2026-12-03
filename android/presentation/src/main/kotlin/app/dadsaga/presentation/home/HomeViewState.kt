@@ -24,8 +24,17 @@ sealed interface HomeViewState {
         val retry: LocalizedText,
     ) : HomeViewState
 
+    /**
+     * Home on screen (ADR-0099 §3).
+     *
+     * @property sheet the quest or boss sheet open on it, with its save; `null` when none is.
+     * @property situationalOpen whether "When life changes" is open. The view model closes it when Adventure shows
+     *   again and when another child is chosen; a save, coming back and midnight keep it as the dad left it.
+     */
     data class Loaded(
         val content: HomeContent,
+        val sheet: HomeSheet? = null,
+        val situationalOpen: Boolean = false,
     ) : HomeViewState
 }
 
@@ -41,6 +50,8 @@ sealed interface HomeViewState {
  * @property arrivalLine how to say a child not born yet has arrived (ADR-0053 §1).
  * @property emptyMessage instead of the cards, beyond the content.
  * @property cards today's quests, then the world's bosses.
+ * @property situational the shown world's bosses for when life changes (ADR-0053 §5), as boss cards in one closed row;
+ *   empty, no row.
  */
 data class HomeContent(
     val heroTitle: LocalizedText,
@@ -58,6 +69,7 @@ data class HomeContent(
     val arrivalLine: LocalizedText?,
     val emptyMessage: LocalizedText?,
     val cards: List<HomeCard>,
+    val situational: List<HomeCard>,
     val moments: Moments,
 )
 
@@ -158,3 +170,63 @@ data class MomentCard(
     val title: LocalizedText,
     val subtitle: LocalizedText,
 )
+
+/**
+ * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`, with its save.
+ *
+ * @property isRecording a save is under way: nothing closes the sheet and its buttons wait.
+ * @property error "Couldn't save", after a save failed; the sheet stays open.
+ */
+data class HomeSheet(
+    val card: SheetCard,
+    val isRecording: Boolean = false,
+    val error: LocalizedText? = null,
+)
+
+/**
+ * What a sheet shows, made from the overview home last showed. Each holds the child it was opened for, and records with
+ * that child whatever home reads meanwhile. The fixed labels ("I did it!", "Survival guide") are read where drawn.
+ */
+sealed interface SheetCard {
+    val id: String
+    val childID: UUID
+}
+
+/**
+ * A quest's sheet, iOS's `QuestDetail`.
+ *
+ * @property reward the skill the quest grows, never XP (ADR-0055 §7).
+ * @property footer "General information. It does not replace a doctor's advice." under a medical tip; else `null`.
+ */
+data class QuestDetail(
+    override val id: String,
+    override val childID: UUID,
+    val title: LocalizedText,
+    val description: LocalizedText,
+    val reward: LocalizedText,
+    val tip: TipDetail?,
+    val footer: LocalizedText?,
+) : SheetCard
+
+/** How to do a quest well: a title and numbered steps. */
+data class TipDetail(
+    val title: LocalizedText,
+    val steps: List<LocalizedText>,
+)
+
+/**
+ * A boss's sheet, iOS's `BossDetail`. Its medical footer is always shown, so it is read where drawn.
+ *
+ * @property reward the badge.
+ * @property recorded "Defeated · badge", or "You were there · badge" for a situational boss (ADR-0079 §2), once
+ *   recorded with this child; `null` until then.
+ */
+data class BossDetail(
+    override val id: String,
+    override val childID: UUID,
+    val title: LocalizedText,
+    val intro: LocalizedText,
+    val guide: List<LocalizedText>,
+    val reward: LocalizedText,
+    val recorded: LocalizedText?,
+) : SheetCard

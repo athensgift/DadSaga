@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -60,7 +61,7 @@ class HomeScreenDeviceTests {
 
     private fun LocalizedText.string(): String = resolve(resources)
 
-    private val actions = Recorder()
+    private val actions = RecordingHomeActions()
 
     private fun show(
         state: HomeViewState,
@@ -226,24 +227,61 @@ class HomeScreenDeviceTests {
         rule.onNodeWithText(MOMENT_TITLE).assertIsDisplayed()
     }
 
-    private fun SemanticsNodeInteractionCollection.assertNone() = assertCountEquals(0)
+    @Test
+    fun givenACard_whenTapped_thenItIsAButtonAndItsSheetIsAskedFor() {
+        show(HomeViewState.Loaded(content()))
 
-    private class Recorder : HomeActions {
-        val chosen = mutableListOf<UUID>()
-        var retries = 0
+        scrollTo(hasText(BOSS_TITLE))
+        rule
+            .onNode(hasText(BOSS_TITLE, substring = true) and hasClickAction())
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performClick()
+        scrollTo(hasText(QUEST))
+        rule.onNode(hasText(QUEST, substring = true) and hasClickAction()).performClick()
 
-        override fun retry() {
-            retries += 1
-        }
-
-        override fun selectChild(id: UUID) {
-            chosen += id
-        }
-
-        override fun onForeground() = Unit
+        assertEquals(listOf("colic", "lullaby"), actions.cards)
     }
 
-    private companion object {
+    @Test
+    fun givenWhenLifeChangesClosed_whenShown_thenItOffersToExpandWithNoCardAndATapOpensIt() {
+        show(HomeViewState.Loaded(content()))
+
+        val title = Strings.whenLifeChanges.string()
+        scrollTo(hasText(title))
+        val row = rule.onNode(hasText(title) and hasClickAction())
+        row.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Collapse))
+        rule.onAllNodesWithText(SITUATIONAL).assertNone()
+        row.performClick()
+        row.performSemanticsAction(SemanticsActions.Expand)
+
+        assertEquals(listOf(true, true), actions.situational)
+    }
+
+    @Test
+    fun givenWhenLifeChangesOpen_whenShown_thenItOffersToCollapseAndShowsItsCards() {
+        show(HomeViewState.Loaded(content(), situationalOpen = true))
+
+        val title = Strings.whenLifeChanges.string()
+        scrollTo(hasText(SITUATIONAL))
+        rule.onNodeWithText(SITUATIONAL).assertIsDisplayed()
+        val row = rule.onNode(hasText(title) and hasClickAction())
+        row.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+        row.performSemanticsAction(SemanticsActions.Collapse)
+
+        assertEquals(listOf(false), actions.situational)
+    }
+
+    @Test
+    fun givenNoBossForWhenLifeChanges_whenShown_thenThereIsNoRow() {
+        show(HomeViewState.Loaded(content().copy(situational = emptyList())))
+
+        rule.onAllNodesWithText(Strings.whenLifeChanges.string()).assertNone()
+    }
+
+    private fun SemanticsNodeInteractionCollection.assertNone() = assertCountEquals(0)
+
+    internal companion object {
         const val HERO = "Ήρωας"
         const val NIKOS = "Νίκος"
         const val MARIA = "Μαρία"
@@ -254,6 +292,7 @@ class HomeScreenDeviceTests {
         const val DEFEATED = "Νικήθηκε · Ατρόμητος"
         const val TITLE_SPOKEN = "Επίπεδο 2, Σίγουρα χέρια"
         const val MOMENT_TITLE = "😊 Πρώτο χαμόγελο"
+        const val SITUATIONAL = "Μετακόμιση"
         val NIKOS_ID: UUID = UUID.randomUUID()
         val MARIA_ID: UUID = UUID.randomUUID()
         val MOMENT_DAY: LocalDate = LocalDate.of(2026, 3, 5)
@@ -315,6 +354,7 @@ class HomeScreenDeviceTests {
                             null,
                         ),
                     ),
+                situational = situationalCards(),
                 moments =
                     Moments(
                         1,
@@ -329,6 +369,20 @@ class HomeScreenDeviceTests {
                     ),
             )
         }
+
+        fun situationalCards() =
+            listOf(
+                HomeCard(
+                    "move",
+                    CardKind.BOSS,
+                    Verbatim(SITUATIONAL),
+                    Verbatim("Νέο σπίτι"),
+                    CardSymbol.BOSS,
+                    null,
+                    null,
+                    null,
+                ),
+            )
 
         val SKILLS =
             listOf(

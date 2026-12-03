@@ -7,9 +7,11 @@ import app.dadsaga.domain.QuestTip
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
+import app.dadsaga.localization.Strings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import app.dadsaga.localization.LocalizedText as Text
 
@@ -57,5 +59,35 @@ class QuestTipsTests {
                 listOf(null, Text.Bilingual("Ο καναπές είναι παγίδα", "The sofa is a trap")),
                 cards.map { it.hint },
             )
+        }
+
+    @Test
+    fun medicalTip() =
+        runTest {
+            val sut = home(HomeStores(HomeStub.profile, catalog).overview())
+
+            sut.selectCard("q1")
+
+            val quest = sut.sheet?.card as QuestDetail
+            assertEquals(
+                TipDetail(
+                    Text.Bilingual("Ο καναπές είναι παγίδα", "The sofa is a trap"),
+                    listOf(Text.Bilingual("Βήμα ένα", "Step one")),
+                ),
+                quest.tip,
+            )
+            assertEquals(Strings.medicalDisclaimer, quest.footer)
+        }
+
+    @Test
+    fun noTip() =
+        runTest {
+            val sut = home(HomeStores(HomeStub.profile, catalog).overview())
+
+            sut.selectCard("q2")
+
+            val quest = sut.sheet?.card as QuestDetail
+            assertNull(quest.tip)
+            assertNull(quest.footer)
         }
 }
