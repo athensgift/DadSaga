@@ -100,7 +100,7 @@ class HomeCelebrationDeviceTests {
     // The celebration
 
     @Test
-    fun givenAQuestRecorded_whenCelebrated_thenTheSkillShowsWithNoXpOrNextTitleAndNoHapticOfItsOwn() {
+    fun givenAQuestRecorded_whenCelebrated_thenTheSkillShowsWithNoXpOrNextTitleAndTheCheersKeyTapPlaysOnce() {
         show({ loaded(celebration = QUEST_CELEBRATION) })
 
         rule.onNodeWithText(Strings.yourPatienceGrew.string(), useUnmergedTree = true).assertIsDisplayed()
@@ -108,8 +108,9 @@ class HomeCelebrationDeviceTests {
         rule.onAllNodesWithText("XP", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodesWithText("Level up", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodesWithText(NEXT_TITLE, substring = true).assertCountEquals(0)
-        // The dad's cheer taps; the celebration of a quest adds nothing.
-        assertTrue(haptics.played.none { it == HapticFeedbackType.Confirm })
+        // The dad's cheer's key tap, home's own, so it plays with the hero scrolled away too; no Confirm.
+        rule.waitForIdle()
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     @Test
@@ -118,7 +119,21 @@ class HomeCelebrationDeviceTests {
 
         rule.onNodeWithText(BADGE, useUnmergedTree = true).assertIsDisplayed()
         rule.waitForIdle()
-        assertEquals(1, haptics.played.count { it == HapticFeedbackType.Confirm })
+        assertEquals(listOf(HapticFeedbackType.Confirm), haptics.played)
+    }
+
+    @Test
+    fun givenACelebrationEnded_whenANewViewModelCountsFromTheSameIdAgain_thenItPlaysAgain() {
+        var celebration by mutableStateOf<Celebration?>(BOSS_CELEBRATION)
+        show({ loaded(celebration = celebration) })
+        rule.waitForIdle()
+
+        celebration = null
+        rule.waitForIdle()
+        celebration = BOSS_CELEBRATION
+        rule.waitForIdle()
+
+        assertEquals(listOf(HapticFeedbackType.Confirm, HapticFeedbackType.Confirm), haptics.played)
     }
 
     @Test

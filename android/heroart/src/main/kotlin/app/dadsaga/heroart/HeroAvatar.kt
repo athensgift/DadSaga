@@ -22,8 +22,8 @@ import kotlin.time.Duration
 /**
  * The player's hero, drawn in code from the same description iOS draws (ADR-0093 §5): iOS's `HeroAvatar`. He idles,
  * grows in the first time he appears, and springs into a cheer for 450 ms when [cheerTrigger] rises or he is tapped
- * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in. Each cheer that
- * starts plays a key tap through `LocalHapticFeedback`, unless `LocalHapticsEnabled` is off (ADR-0100 §7).
+ * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in. Each cheer a
+ * tap starts plays a key tap through `LocalHapticFeedback`, unless `LocalHapticsEnabled` is off (ADR-0100 §7).
  *
  * @param size the avatar's height; its width is [HeroAvatarDefaults.ASPECT_RATIO] of it.
  * @param features the dad's hair, beard and glasses; `null` is the standard look, with the hair colour of [skin].
@@ -47,7 +47,8 @@ fun HeroAvatar(
 ) {
     val haptics = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
-    // iOS's `.impact` on each cheer, tapped or triggered: a light key tap, once per cheer that starts (ADR-0100 §7).
+    // iOS's `.impact` on a tapped cheer: a light key tap, once per cheer that starts. A triggered cheer's is home's,
+    // which plays it with him scrolled out of view too (ADR-0100 §7, as built).
     val motion =
         rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO) {
             if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)

@@ -22,8 +22,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The dad's cheer haptic (ADR-0100 §7): a key tap once per cheer that starts, tapped or triggered, nothing for a tap
- * during a cheer or with haptics off, and none ever from a child, as on iOS. A recorder stands in for the phone, whose
+ * The dad's cheer haptic (ADR-0100 §7): a key tap once per cheer a tap starts, nothing for a tap during a cheer or with
+ * haptics off, none for a raised trigger (home plays that one, the hero on screen or not), and none ever from a
+ * child. A recorder stands in for the phone, whose
  * emulator plays nothing. Run by hand on the emulator: `./gradlew :heroart:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -81,13 +82,13 @@ class CheerHapticsDeviceTests {
     }
 
     @Test
-    fun givenTheDad_whenHisTriggerRises_thenAKeyTapPlays() {
+    fun givenTheDad_whenHisTriggerRises_thenHeCheersAndHomePlaysTheHapticNotHim() {
         draw()
 
         trigger = 1
         rule.mainClock.advanceTimeByFrame()
 
-        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
+        assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
     }
 
     @Test

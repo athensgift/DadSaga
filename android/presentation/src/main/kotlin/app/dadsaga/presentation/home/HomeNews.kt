@@ -37,6 +37,8 @@ internal fun HomeNews(
     val spoke by rememberUpdatedState(onSpoke)
     LaunchedEffect(news) {
         val current = news ?: return@LaunchedEffect
+        // Empty first, so the same text twice is still a change TalkBack reads.
+        spoken = null
         delay(SPEAK_AFTER)
         spoken = text
         spoke(current)

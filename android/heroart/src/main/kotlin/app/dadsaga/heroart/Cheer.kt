@@ -57,14 +57,14 @@ internal class CheerRule(
  * [CheerRule.DURATION], from where it is and with its velocity, as SwiftUI's successor spring (ADR-0095 §3). With the
  * system's animations off the spring ends on its next frame: the cheering figure at once, for 450 ms.
  *
- * @param onStart runs once for each cheer that starts, tapped or triggered, never for one asked for while one shows:
- *   the dad's haptic (ADR-0100 §7).
+ * @param onTap runs once for each cheer a tap starts, never for one asked for while one shows: the dad's haptic. A
+ *   raised trigger runs nothing: home plays that cheer's haptic itself, hero on screen or not (ADR-0100 §7).
  */
 @Stable
 internal class CheerState(
     initialTrigger: Int,
     private val scope: CoroutineScope,
-    private val onStart: () -> Unit = {},
+    private val onTap: () -> Unit = {},
 ) {
     private val rule = CheerRule(initialTrigger)
 
@@ -73,11 +73,15 @@ internal class CheerState(
 
     fun triggered(trigger: Int) = show(rule.triggered(trigger))
 
-    fun tapped() = show(rule.tapped())
+    fun tapped() {
+        if (rule.tapped()) {
+            onTap()
+            show(true)
+        }
+    }
 
     private fun show(starts: Boolean) {
         if (!starts) return
-        onStart()
         scope.launch {
             launch { progress.animateTo(1f, AvatarSprings.CHEER) }
             try {
@@ -91,15 +95,15 @@ internal class CheerState(
     }
 }
 
-/** A [CheerState] that follows [trigger], running [onStart] as each cheer starts. */
+/** A [CheerState] that follows [trigger], running [onTap] as each tapped cheer starts. */
 @Composable
 internal fun rememberCheer(
     trigger: Int,
-    onStart: () -> Unit = {},
+    onTap: () -> Unit = {},
 ): CheerState {
     val scope = rememberCoroutineScope()
-    val start by rememberUpdatedState(onStart)
-    val cheer = remember(scope) { CheerState(trigger, scope) { start() } }
+    val tap by rememberUpdatedState(onTap)
+    val cheer = remember(scope) { CheerState(trigger, scope) { tap() } }
     LaunchedEffect(cheer, trigger) { cheer.triggered(trigger) }
     return cheer
 }

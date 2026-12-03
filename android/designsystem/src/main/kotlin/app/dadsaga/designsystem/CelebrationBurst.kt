@@ -119,16 +119,13 @@ private fun DrawScope.drawBurst(
         radius = radius * frame.progress.toFloat(),
         style = Stroke(RING_WIDTH.dp.toPx()),
     )
+    // The far and the near sparkle's outlines, made once per frame.
+    val paths = listOf(0, 1).map { sparklePath(frame.side(it).dp.toPx()) }
     repeat(sparkles) { index ->
         val angle = index.toDouble() / sparkles * 2 * PI
         val reach = radius * frame.reach(index)
-        val side = frame.side(index).dp.toPx()
         val at = Offset(center.x + (cos(angle) * reach).toFloat(), center.y + (sin(angle) * reach).toFloat())
-        val path =
-            Sparkle
-                .elements(
-                    ShapeRect(-side / 2.0, -side / 2.0, side.toDouble(), side.toDouble()),
-                ).toComposePath()
+        val path = paths[index % 2]
         translate(at.x, at.y) {
             scale(frame.sparkleScale.toFloat(), pivot = Offset.Zero) {
                 rotate(frame.turn.toFloat(), pivot = Offset.Zero) {
@@ -138,6 +135,10 @@ private fun DrawScope.drawBurst(
         }
     }
 }
+
+/** A sparkle [side] wide, centred on the origin. */
+private fun sparklePath(side: Float) =
+    Sparkle.elements(ShapeRect(-side / 2.0, -side / 2.0, side.toDouble(), side.toDouble())).toComposePath()
 
 private const val DEFAULT_SPARKLES = 12
 private const val DEFAULT_RADIUS = 120

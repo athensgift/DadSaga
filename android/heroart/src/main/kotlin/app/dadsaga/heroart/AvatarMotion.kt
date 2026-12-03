@@ -140,10 +140,10 @@ internal class AvatarMotion(
 internal fun rememberAvatarMotion(
     cheerTrigger: Int,
     growDelay: Duration,
-    onCheer: () -> Unit = {},
+    onTapCheer: () -> Unit = {},
 ): AvatarMotion {
     val clock = rememberIdleClock()
-    val cheer = rememberCheer(cheerTrigger, onCheer)
+    val cheer = rememberCheer(cheerTrigger, onTapCheer)
     val grow = rememberGrowIn(growDelay)
     return remember(clock, cheer, grow) { AvatarMotion(clock, cheer, grow) }
 }

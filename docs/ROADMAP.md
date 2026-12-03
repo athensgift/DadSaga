@@ -326,6 +326,11 @@ the first TestFlight build.
       for 6 seconds (15 with TalkBack, never under the phone's accessibility timeout) takes the card back whole, and
       leaving Adventure ends it; a new title's calm card until "Nice"; one flag for every write home makes; the news
       TalkBack hasn't heard (ADR-0100). The screens, haptics and burst are 2.6c-ii.
+    - ✅ 2.6c-ii, home's celebrations and Undo on screen on Android: the badge over home with a boss's burst and
+      `Confirm` haptic, the dad (a key tap per cheer) and the child shown cheering, the skill's mark rising over 1 s
+      once the badge has gone; "Saved · Undo" in its own room under the list, "Couldn't undo" read by TalkBack; the
+      title card before the world with "Nice"; one polite live region for the news; haptics with no permission;
+      data-safety.md v10 and both privacy pages (ADR-0100).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.CelebrationBurst
@@ -61,8 +63,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * What a card just recorded grew, centred and fixed over home's list (iOS's `CelebrationOverlay`, ADR-0100 §6): the
  * badge growing from 0.6 with a fade on iOS's spring, a boss's burst behind it, and its haptic. The burst and the
  * haptic play once per celebration: the last id played is saved, so a recreation while the badge shows plays neither
- * again.
- * How long it shows is home's view model's, not the badge's.
+ * again. The haptic is home's, not the dad's avatar's: his cheer's key tap for a quest, `Confirm` for a boss, played
+ * here so it plays with the hero scrolled out of the list too (ADR-0100 §7, as built). How long it shows is home's view
+ * model's, not the badge's.
  */
 @Composable
 internal fun CelebrationOverlay(
@@ -77,11 +80,18 @@ internal fun CelebrationOverlay(
     val haptics = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
     LaunchedEffect(celebration?.id) {
-        val current = celebration ?: return@LaunchedEffect
+        val current = celebration
+        if (current == null) {
+            // Ids start again with a new view model (after process death): only one shown now is remembered.
+            played = NONE
+            return@LaunchedEffect
+        }
         if (current.id == played) return@LaunchedEffect
         played = current.id
         bursting = current.id
-        current.haptic(hapticsEnabled)?.let { haptics.performHapticFeedback(it.feedback) }
+        if (hapticsEnabled) {
+            haptics.performHapticFeedback(current.haptic(isEnabled = true)?.feedback ?: HapticFeedbackType.VirtualKey)
+        }
     }
     AnimatedVisibility(
         visible = celebration != null,
@@ -101,7 +111,7 @@ internal fun CelebrationOverlay(
                     CelebrationBurst(color, sparkles = BURST_SPARKLES, delay = BURST_DELAY)
                 }
             }
-            CelebrationBadge(current)
+            CelebrationBadge(current, bounces = bursting == current.id)
         }
     }
 }
@@ -115,6 +125,7 @@ internal fun CelebrationOverlay(
 internal fun CelebrationBadge(
     celebration: Celebration,
     modifier: Modifier = Modifier,
+    bounces: Boolean = true,
 ) {
     val spoken = celebration.announcement.text()
     Column(
@@ -122,6 +133,8 @@ internal fun CelebrationBadge(
             .padding(horizontal = DSSpacing.m.dp)
             .floatingShadow(DSShape.card, DSColor.pair(DSHeroInk.ink))
             .background(DSColor.surface, DSShape.card)
+            // An edge, so the badge stands apart from the cards under it where the shadow doesn't show (dark).
+            .border(Dp.Hairline, DSColor.textSecondary.copy(alpha = EDGE_OPACITY), DSShape.card)
             .padding(horizontal = DSSpacing.l.dp, vertical = DSSpacing.m.dp)
             .clearAndSetSemantics { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp),
@@ -130,18 +143,23 @@ internal fun CelebrationBadge(
         celebration.skill?.let {
             Text(it.text(), style = DSFont.headline.style, color = DSColor.xp, textAlign = TextAlign.Center)
         }
-        celebration.badge?.let { BouncingLabel(it.text(), celebration.id) }
+        celebration.badge?.let { BouncingLabel(it.text(), celebration.id, bounces) }
     }
 }
 
-/** A boss's badge beside `military_tech`, iOS's rosette: the symbol springs to 1.2 and back once per celebration. */
+/**
+ * A boss's badge beside `military_tech`, iOS's rosette: the symbol springs to 1.2 and back once per celebration, only
+ * while [bounces] (not again after a recreation).
+ */
 @Composable
 private fun BouncingLabel(
     text: String,
     id: Int,
+    bounces: Boolean,
 ) {
     val bounce = remember { Animatable(1f) }
     LaunchedEffect(id) {
+        if (!bounces) return@LaunchedEffect
         // With the system's animations off it stays still, as iOS's under Reduce Motion.
         if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
         bounce.animateTo(BOUNCE_TO, iosSpring(BOUNCE_RESPONSE, BOUNCE_DAMPING))
@@ -205,6 +223,7 @@ internal fun <T> iosSpring(
 }
 
 private const val NONE = 0
+private const val EDGE_OPACITY = 0.25f
 private const val GROW_FROM = 0.6f
 private const val BADGE_RESPONSE = 0.4
 private const val BADGE_DAMPING = 0.7f

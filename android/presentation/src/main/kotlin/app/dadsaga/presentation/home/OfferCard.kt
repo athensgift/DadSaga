@@ -43,9 +43,9 @@ internal fun OfferCard(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Saved with the list's item, so scrolling it away and back doesn't grow it again.
-    var grown by rememberSaveable { mutableStateOf(false) }
-    val scale = remember { Animatable(if (grown) 1f else GROW_FROM) }
+    // Saved with the list's item, so scrolling it away and back doesn't grow it again; a later title's card grows.
+    var grown by rememberSaveable(card.titleID) { mutableStateOf(false) }
+    val scale = remember(card.titleID) { Animatable(if (grown) 1f else GROW_FROM) }
     LaunchedEffect(scale) {
         grown = true
         scale.animateTo(1f, iosSpring(GROW_RESPONSE, GROW_DAMPING))
