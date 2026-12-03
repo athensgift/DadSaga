@@ -240,7 +240,7 @@ data class: nothing compares it.
 
 ### 10. Privacy
 - **What the build does changes:** home's sheets record entries in the database the build already has: which card, the
-  child, the day and time and the dad's random id, with no note or photo yet. No field, permission, component or
+  child, the day and time, the entry's own random id and the dad's id as its author, with no note or photo yet. No field, permission, component or
   library is new; the allow-list doesn't change.
 - **`docs/play/data-safety.md` version 9** and **both privacy pages** (`web/privacy`, `web/el/privacy`) say so in the
   same PR: "The screens that record your entries are still to come" becomes that home records a quest done or a boss
@@ -323,8 +323,23 @@ Built on 2026-12-03, as decided, with these details:
 - The host remembers the sheet last shown and draws it while it hides; a sheet closed by the view model no longer
   counts as saving, so `confirmValueChange` lets it hide.
 - `record` is a suspend function the two confirm actions launch, returning the `ProgressChange` for 2.6c.
-- `HomeSheetTests` (10), `HomeSheetChildTests` (2), `QuestTipsTests` (+2) and `BeforeBirthPresentationTests` (+2) pass
-  on the JVM; `HomeSheetDeviceTests` (9) and `HomeScreenDeviceTests`' four new cases pass on `spike36`.
+- **"When life changes" also closes when a read brings another child or another world** (midnight across a world's
+  edge, a pick that falls back), as iOS's id of the child and the world does; a read for the same child and world keeps
+  it. `BeforeBirthPresentationTests` covers it.
+- The sheet's content takes no top inset (the drag handle already sits below the status bar) and fills the sheet's
+  height, so a short card opens as tall as iOS's large sheet. The row's header is a button to TalkBack, with its expand
+  or collapse action.
+- The ported iOS cases stay together in `HomeSheetTests` rather than in `HomeViewModelTests` and
+  `HomeWhenThingsGoWrongTests`: one suite for the sheets, each case named for what iOS's checks.
+- `HomeSheetDeviceTests` also draws the host through a changing state: closed by the view model, the sheet leaves;
+  Back while saving keeps it and asks nothing; Back otherwise asks to close.
+- Reopening the same card while its sheet hides would cancel the hide and leave it half shown; the modal window blocks
+  that tap today. 3.2's links, which open a sheet through `selectCard`, must wait for the hide.
+- `HomeSheetTests` (11), `HomeSheetChildTests` (2), `QuestTipsTests` (+2) and `BeforeBirthPresentationTests` (+3) pass
+  on the JVM; `HomeSheetDeviceTests` (12) and `HomeScreenDeviceTests`' four new cases pass on `spike36`.
+- `ui-check-android` drew it on `spike36`: a phone in light and dark, Greek and English, at a font scale of 2, turned,
+  and a wide window; quests with a medical tip, a plain tip and none; bosses before and after; "When life changes"
+  closed, open, recorded ("Ήσουν εκεί"), kept open through a save and a turn, closed by another tab and by Μαρία.
 
 Read on 2026-12-03:
 - developer.android.com: `ModalBottomSheet`, `ModalBottomSheetProperties`, `SheetState`, `rememberBottomSheetState`,

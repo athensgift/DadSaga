@@ -1,6 +1,8 @@
 package app.dadsaga.presentation.home
 
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -162,6 +164,42 @@ class HomeSheetDeviceTests {
 
         rule.onAllNodesWithText("XP", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodes(hasContentDescription("XP", substring = true, ignoreCase = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun givenASheetShown_whenTheViewModelClosesIt_thenItHidesAndLeaves() {
+        val state = mutableStateOf(HomeViewState.Loaded(HomeScreenDeviceTests.content(), sheet = HomeSheet(quest())))
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state.value, actions) }
+        }
+        rule.waitForIdle()
+        rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertIsDisplayed()
+
+        state.value = state.value.copy(sheet = null)
+        rule.waitForIdle()
+
+        rule.onAllNodesWithText(QUEST_TITLE).assertCountEquals(0)
+    }
+
+    @Test
+    fun givenASaveUnderWay_whenBackIsPressed_thenTheSheetStays() {
+        show(HomeSheet(quest(), isRecording = true))
+
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        rule.waitForIdle()
+
+        rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertIsDisplayed()
+        assertEquals(0, actions.dismissals)
+    }
+
+    @Test
+    fun givenNoSave_whenBackIsPressed_thenTheCloseIsAskedFor() {
+        show(HomeSheet(quest()))
+
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        rule.waitForIdle()
+
+        assertEquals(1, actions.dismissals)
     }
 
     /** The sheet's own column, not home's list under it. */

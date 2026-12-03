@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
@@ -98,7 +99,7 @@ private fun SituationalRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = SITUATIONAL_MIN_HEIGHT.dp)
-                .clickable { actions.setSituationalOpen(!open) }
+                .clickable(role = Role.Button) { actions.setSituationalOpen(!open) }
                 .semantics(mergeDescendants = true) {
                     if (open) {
                         collapse {
@@ -129,7 +130,7 @@ private fun SituationalRow(
         }
         AnimatedVisibility(open) {
             Column(
-                Modifier.padding(start = DSSpacing.m.dp, end = DSSpacing.m.dp, bottom = DSSpacing.m.dp),
+                Modifier.padding(start = DSSpacing.m.dp, end = DSSpacing.m.dp, bottom = DSSpacing.s.dp),
                 verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             ) {
                 cards.forEach { AdventureCard(it, Modifier, actions::selectCard) }

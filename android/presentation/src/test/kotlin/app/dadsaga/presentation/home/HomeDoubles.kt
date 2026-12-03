@@ -259,6 +259,7 @@ fun TestScope.home(
     zone: ZoneId = ZoneOffset.UTC,
     scope: CoroutineScope = childScope(),
     recording: ControlledRecording? = null,
+    now: () -> Instant = { HomeStub.today },
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -268,7 +269,7 @@ fun TestScope.home(
                 recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _ -> error("This test records nothing.") },
             ),
         shown = shown,
-        now = { HomeStub.today },
+        now = now,
         zone = { zone },
         scope = scope,
     ).also { runCurrent() }

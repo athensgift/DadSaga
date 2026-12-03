@@ -234,4 +234,17 @@ class HomeSheetTests {
             assertNull(sut.sheet)
             assertFalse(sut.loadedState.situationalOpen)
         }
+
+    @Test
+    fun `given a sheet open and idle, when closed or another card is tapped, then it goes or is replaced`() =
+        runTest {
+            val sut = home(HomeStores(HomeStub.profile).overview())
+            sut.selectCard("q1")
+
+            sut.selectCard("b1")
+            assertEquals("b1", sut.sheet?.card?.id)
+
+            sut.dismissSheet()
+            assertNull(sut.sheet)
+        }
 }

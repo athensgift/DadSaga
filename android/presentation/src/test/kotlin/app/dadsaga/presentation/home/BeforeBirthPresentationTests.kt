@@ -210,4 +210,24 @@ class BeforeBirthPresentationTests {
             runCurrent()
             assertFalse(sut.loadedState.situationalOpen)
         }
+
+    @Test
+    fun `given the row open, when a read brings another world, then it closes`() =
+        runTest {
+            var now = HomeStub.today
+            val sut = home(HomeStores(profile(listOf(Harbour.born)), Harbour.catalog).overview(), now = { now })
+            sut.setSituationalOpen(true)
+
+            // Midnight, eight months on: the child is ten months old, in the Plains.
+            now = now.plus(Duration.ofDays(EIGHT_MONTHS_IN_DAYS))
+            sut.onForeground()
+            runCurrent()
+
+            assertEquals(Text.Bilingual("Πεδιάδα", "Plains"), sut.loaded.worldTitle)
+            assertFalse(sut.loadedState.situationalOpen)
+        }
+
+    private companion object {
+        const val EIGHT_MONTHS_IN_DAYS = 250L
+    }
 }

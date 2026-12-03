@@ -224,12 +224,18 @@ class HomeViewModel(
                 }
                 selectedChildID = overview.child.id
                 shownChildID = overview.child.id
+                // iOS keys the row by the child and the world: a read that brings another closes it.
+                val sameRow =
+                    this@HomeViewModel.overview?.let {
+                        it.child.id == overview.child.id && it.shownWorld?.id == overview.shownWorld?.id
+                    } ?: false
                 this@HomeViewModel.overview = overview
                 val content = HomeContentMaker.make(overview, zone())
                 // A read keeps the sheet and the row as they were (ADR-0099 §4): coming back leaves an open sheet.
                 val before = mutableState.value as? HomeViewState.Loaded
                 mutableState.value =
-                    before?.copy(content = content) ?: HomeViewState.Loaded(content)
+                    before?.copy(content = content, situationalOpen = before.situationalOpen && sameRow)
+                        ?: HomeViewState.Loaded(content)
             } finally {
                 readsUnderWay -= 1
             }
