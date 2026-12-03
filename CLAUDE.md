@@ -35,7 +35,9 @@ Before calling a change done, read the rule of each platform it touches and run 
 
 ## Subagents
 - A change across layers, or one touching persistence, sync, media or the film: `architect` plans first. A change in
-  one layer only (a UI tweak, copy) skips the plan.
+  one layer only (a UI tweak, copy) skips the plan. For an Android port of something iOS already has, `architect`
+  is called with `model: sonnet`; its brief says Android is the target and names the Swift files to port and the ADRs
+  that apply, so it doesn't search for them.
 - `reviewer` checks every PR before it is opened, small ones too: it finds the most. It runs on Opus; for a PR touching
   persistence, migrations, sync or the film, call it with `model: fable`.
 - `reviewer-android` does the same for every PR touching `android/`, `contract/` or `docs/play/`. A PR whose every
@@ -49,11 +51,24 @@ Before calling a change done, read the rule of each platform it touches and run 
 - `ui-check` draws every UI change in the simulator before it is called done (the iPhone Duo for the fold), and reports
   only what it saw, so the screenshots stay out of the main session. Its brief names only the states the change
   touches (the fold only for layout, dark only for colour, English only when text length matters). A re-check after a
-  fix names only the screen and state the fix changed, not the whole first brief again.
-- `ui-check-android` draws every Android UI change on the emulator, with the same kind of brief.
+  fix names only the screen and state the fix changed, not the whole first brief again. The main session never opens
+  its screenshots: the paths in its report are for the owner; a question about one goes back to the subagent.
+- `ui-check-android` draws every Android UI change on the emulator, with the same kind of brief and the same rule.
 - A subagent's brief names the ADRs that apply; it doesn't read the others.
 - If a fix fails twice, stop and hand it to `fable-hard`. Fable is used normally (Max plan).
 - `content` writes the cards; `fact-check` checks every card with health or safety information before the PR.
+
+## Tokens
+What enters the main session is paid for again on every later call (see Git). These rules are for the main session;
+`architect` and the reviewers still read whole ADRs and diffs.
+- Read only what you need: a file in ranges of at most ~80 lines (`sed -n`, `Read` with `limit`), `grep` with `-m` or
+  `| head`, never a whole ADR, `index.html` or generated file with `cat`. Find the line with `grep -n` first.
+- No screenshots opened by the main session (see `ui-check` above).
+- `/compact` is the owner's to type. Stop and ask for it, in one line, once the plan is written down (the ADR, or
+  `.claude/plans/<branch>.md`, which git ignores) and again once the first full build is green; carry on after it
+  from the files and the branch.
+- The claude.ai connectors (Notion, Gmail and the rest) are off in this project (`.claude/settings.json`). When one is
+  needed, the owner turns it on for that session from the connectors menu.
 
 ## Git
 Gitflow ([ADR-0009](docs/adr/0009-gitflow.md), as [ADR-0083](docs/adr/0083-one-repository-two-apps.md) changes it):
