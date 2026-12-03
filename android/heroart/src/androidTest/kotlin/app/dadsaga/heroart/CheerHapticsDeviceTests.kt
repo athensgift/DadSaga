@@ -22,10 +22,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The dad's cheer haptic (ADR-0100 §7): a key tap once per cheer a tap starts, nothing for a tap during a cheer or with
- * haptics off, none for a raised trigger (home plays that one, the hero on screen or not), and none ever from a
- * child. A recorder stands in for the phone, whose
- * emulator plays nothing. Run by hand on the emulator: `./gradlew :heroart:connectedDebugAndroidTest`.
+ * The dad's cheer haptic (ADR-0100 §7): a key tap once per cheer that starts, tapped or triggered, nothing for a tap
+ * during a cheer or with haptics off, none for a trigger where home plays it itself, and none ever from a child. A
+ * recorder stands in for the phone, whose emulator plays nothing. Run by hand on the emulator:
+ * `./gradlew :heroart:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class CheerHapticsDeviceTests {
@@ -38,6 +38,7 @@ class CheerHapticsDeviceTests {
     private fun draw(
         child: Boolean = false,
         enabled: Boolean = true,
+        hapticOnTrigger: Boolean = true,
     ) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -53,7 +54,13 @@ class CheerHapticsDeviceTests {
                             cheerTrigger = trigger,
                         )
                     } else {
-                        HeroAvatar(HeroStyle.HERO, Modifier.testTag(TAG), size = SIZE.dp, cheerTrigger = trigger)
+                        HeroAvatar(
+                            HeroStyle.HERO,
+                            Modifier.testTag(TAG),
+                            size = SIZE.dp,
+                            cheerTrigger = trigger,
+                            hapticOnTrigger = hapticOnTrigger,
+                        )
                     }
                 }
             }
@@ -82,13 +89,26 @@ class CheerHapticsDeviceTests {
     }
 
     @Test
-    fun givenTheDad_whenHisTriggerRises_thenHeCheersAndHomePlaysTheHapticNotHim() {
+    fun givenTheDad_whenHisTriggerRises_thenAKeyTapPlays() {
         draw()
 
         trigger = 1
         rule.mainClock.advanceTimeByFrame()
 
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
+    }
+
+    @Test
+    fun givenHomesDad_whenHisTriggerRises_thenNothingPlaysAndATapStillDoes() {
+        draw(hapticOnTrigger = false)
+
+        trigger = 1
+        rule.mainClock.advanceTimeByFrame()
         assertEquals(emptyList<HapticFeedbackType>(), haptics.played)
+
+        afterTheCheer()
+        tap()
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), haptics.played)
     }
 
     @Test

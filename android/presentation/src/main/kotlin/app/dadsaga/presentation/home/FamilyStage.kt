@@ -91,6 +91,8 @@ internal fun FamilyStage(
                     medals = hero.medals,
                     cheerTrigger = cheer,
                     contentDescription = heroName,
+                    // The celebration's haptic is home's, played with him scrolled away too (ADR-0100 §7).
+                    hapticOnTrigger = false,
                 )
             },
             measurePolicy = { measurables, constraints ->

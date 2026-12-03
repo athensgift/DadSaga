@@ -57,31 +57,30 @@ internal class CheerRule(
  * [CheerRule.DURATION], from where it is and with its velocity, as SwiftUI's successor spring (ADR-0095 §3). With the
  * system's animations off the spring ends on its next frame: the cheering figure at once, for 450 ms.
  *
- * @param onTap runs once for each cheer a tap starts, never for one asked for while one shows: the dad's haptic. A
- *   raised trigger runs nothing: home plays that cheer's haptic itself, hero on screen or not (ADR-0100 §7).
+ * @param onStart runs once for each cheer that starts, never for one asked for while one shows, told whether a tap
+ *   started it: the dad's haptic (ADR-0100 §7).
  */
 @Stable
 internal class CheerState(
     initialTrigger: Int,
     private val scope: CoroutineScope,
-    private val onTap: () -> Unit = {},
+    private val onStart: (byTap: Boolean) -> Unit = {},
 ) {
     private val rule = CheerRule(initialTrigger)
 
     /** 0 at rest, 1 cheering; past either while the spring overshoots. */
     val progress = Animatable(0f, visibilityThreshold = AvatarSprings.VISIBILITY)
 
-    fun triggered(trigger: Int) = show(rule.triggered(trigger))
+    fun triggered(trigger: Int) = show(rule.triggered(trigger), byTap = false)
 
-    fun tapped() {
-        if (rule.tapped()) {
-            onTap()
-            show(true)
-        }
-    }
+    fun tapped() = show(rule.tapped(), byTap = true)
 
-    private fun show(starts: Boolean) {
+    private fun show(
+        starts: Boolean,
+        byTap: Boolean,
+    ) {
         if (!starts) return
+        onStart(byTap)
         scope.launch {
             launch { progress.animateTo(1f, AvatarSprings.CHEER) }
             try {
@@ -95,15 +94,15 @@ internal class CheerState(
     }
 }
 
-/** A [CheerState] that follows [trigger], running [onTap] as each tapped cheer starts. */
+/** A [CheerState] that follows [trigger], running [onStart] as each cheer starts. */
 @Composable
 internal fun rememberCheer(
     trigger: Int,
-    onTap: () -> Unit = {},
+    onStart: (byTap: Boolean) -> Unit = {},
 ): CheerState {
     val scope = rememberCoroutineScope()
-    val tap by rememberUpdatedState(onTap)
-    val cheer = remember(scope) { CheerState(trigger, scope) { tap() } }
+    val start by rememberUpdatedState(onStart)
+    val cheer = remember(scope) { CheerState(trigger, scope) { start(it) } }
     LaunchedEffect(cheer, trigger) { cheer.triggered(trigger) }
     return cheer
 }

@@ -473,8 +473,8 @@ The celebration's 2.2 s and the offer's time don't change.
 (2026-12-03).
 
 2.6c-ii (the screens) built on 2026-12-03: `./gradlew check` green. On `spike36`, `:designsystem` (22),
-`:heroart` (25) and `:presentation` (66) `connectedDebugAndroidTest` pass, with `CelebrationBurstDeviceTests`,
-`HapticsDeviceTests`, `CheerHapticsDeviceTests` (4) and `HomeCelebrationDeviceTests` (11). On the JVM, `BurstFrameTests`
+`:heroart` (26) and `:presentation` (66) `connectedDebugAndroidTest` pass, with `CelebrationBurstDeviceTests`,
+`HapticsDeviceTests`, `CheerHapticsDeviceTests` (5) and `HomeCelebrationDeviceTests` (11). On the JVM, `BurstFrameTests`
 and `MarkChangeTests` (the mark's animate-or-snap rule) pass. `ui-check-android` drew a phone in light, in dark for colour, English at font scale 2 and the rail on a 2560×1600
 window, with the busy family: a quest's badge and "Saved · Undo" in its own room above the tab bar, an Undo putting the
 footnote back at once; a boss's burst; the bar kept through a turn with no second burst, and gone after another tab;
@@ -486,8 +486,10 @@ As built in 2.6c-ii, beside §6, §7 and §11:
 - **The haptic of a celebrated cheer is home's, not the avatar's** (beside §7): the hero is a lazy item, gone from
   the composition once scrolled away, where iOS's stays in a plain stack and still plays. So `CelebrationOverlay` plays
   the cheer's `VirtualKey` for a quest and `Confirm` for a boss (instead of the cheer's tap, which it supersedes), once
-  per id, the hero on screen or not. `HeroAvatar` plays `VirtualKey` only for a cheer a tap starts, through
-  `CheerState`'s `onTap` (`rememberAvatarMotion(onTapCheer)`); `ChildAvatar` passes none.
+  per id, the hero on screen or not. `HeroAvatar` plays `VirtualKey` for each cheer that starts (`CheerState`'s
+  `onStart(byTap)`), a triggered one only with `hapticOnTrigger`, which home's stage turns off and onboarding's hero
+  picker keeps on; `ChildAvatar` passes none. So §1's and §7's "the dad's cheer plays" hold for a tap, and for home's
+  celebrations through the overlay.
 - **The last id played** goes back to none once no celebration shows, so a new view model's ids (after process death)
   play again; a recreation while the badge shows still plays nothing. The badge's icon bounces only with its burst.
 - **The badge has a hairline edge** (the secondary text at 0.25): in dark its surface is the cards' own and the

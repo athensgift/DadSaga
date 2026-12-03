@@ -22,8 +22,8 @@ import kotlin.time.Duration
 /**
  * The player's hero, drawn in code from the same description iOS draws (ADR-0093 §5): iOS's `HeroAvatar`. He idles,
  * grows in the first time he appears, and springs into a cheer for 450 ms when [cheerTrigger] rises or he is tapped
- * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in. Each cheer a
- * tap starts plays a key tap through `LocalHapticFeedback`, unless `LocalHapticsEnabled` is off (ADR-0100 §7).
+ * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in. Each cheer that
+ * starts plays a key tap through `LocalHapticFeedback`, unless `LocalHapticsEnabled` is off (ADR-0100 §7).
  *
  * @param size the avatar's height; its width is [HeroAvatarDefaults.ASPECT_RATIO] of it.
  * @param features the dad's hair, beard and glasses; `null` is the standard look, with the hair colour of [skin].
@@ -31,6 +31,8 @@ import kotlin.time.Duration
  * @param medals boss medals on the chest; up to four are drawn.
  * @param cheerTrigger raise it to make the dad cheer. Lowering it does nothing.
  * @param contentDescription what TalkBack reads, as one image; `null` leaves the avatar out of the semantics.
+ * @param hapticOnTrigger whether a cheer [cheerTrigger] starts plays the key tap too; home's celebrations play their
+ *   own, so it plays with the dad scrolled out of view (ADR-0100 §7, as built). A tapped cheer always plays it.
  */
 @Suppress("LongParameterList") // iOS's, with Compose's modifier and the description.
 @Composable
@@ -44,14 +46,18 @@ fun HeroAvatar(
     medals: Int = 0,
     cheerTrigger: Int = 0,
     contentDescription: String? = null,
+    hapticOnTrigger: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
-    // iOS's `.impact` on a tapped cheer: a light key tap, once per cheer that starts. A triggered cheer's is home's,
-    // which plays it with him scrolled out of view too (ADR-0100 §7, as built).
+    // iOS's `.impact` on each cheer: a light key tap, once per cheer that starts (ADR-0100 §7).
     val motion =
-        rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO) {
-            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+        rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO) { byTap ->
+            if (hapticsEnabled &&
+                (byTap || hapticOnTrigger)
+            ) {
+                haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+            }
         }
     val looks = features ?: HeroFeatures(hairColor = skin.naturalHair)
     val equipment = HeroEquipment(items, medals)

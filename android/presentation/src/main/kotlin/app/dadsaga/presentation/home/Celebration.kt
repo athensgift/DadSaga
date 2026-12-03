@@ -158,7 +158,8 @@ private fun BouncingLabel(
     bounces: Boolean,
 ) {
     val bounce = remember { Animatable(1f) }
-    LaunchedEffect(id) {
+    // Keyed by both: the overlay marks the celebration bursting just after its first frame.
+    LaunchedEffect(id, bounces) {
         if (!bounces) return@LaunchedEffect
         // With the system's animations off it stays still, as iOS's under Reduce Motion.
         if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
