@@ -140,6 +140,22 @@ object HomeStub {
             skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 80) },
         )
 
+    /** The stub's content with other quests or titles. */
+    fun catalogWith(
+        quests: List<Quest> = catalog.quests,
+        titles: List<DadTitle> = catalog.titles,
+    ): ContentCatalog =
+        ContentCatalog(
+            worlds = catalog.worlds,
+            quests = quests,
+            bosses = catalog.bosses,
+            firsts = catalog.firsts,
+            heroClasses = catalog.heroClasses,
+            gear = catalog.gear,
+            titles = titles,
+            skillCurves = catalog.skillCurves,
+        )
+
     /** An entry with [child] today. */
     fun entry(
         kind: ProgressEvent.Kind,
@@ -278,6 +294,9 @@ class ControlledOverview(
 
     var holds = false
     var fails = false
+
+    /** A read reads the store first, then waits: what it brings is from before the test lets it go. */
+    var holdsAfterRead = false
     val held = mutableListOf<CompletableDeferred<Unit>>()
 
     override suspend fun execute(
@@ -289,7 +308,17 @@ class ControlledOverview(
         askedFor += childID
         if (holds) CompletableDeferred<Unit>().also { held += it }.await()
         if (fails) throw StubError()
-        return base.execute(childID, worldID, date)
+        val overview = base.execute(childID, worldID, date)
+        if (holdsAfterRead) CompletableDeferred<Unit>().also { held += it }.await()
+        return overview
+    }
+
+    /** Lets every held read go. */
+    fun release() {
+        holds = false
+        holdsAfterRead = false
+        held.forEach { it.complete(Unit) }
+        held.clear()
     }
 }
 

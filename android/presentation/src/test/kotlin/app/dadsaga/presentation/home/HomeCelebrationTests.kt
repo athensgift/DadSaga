@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.home
 
-import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.ProgressEvent
@@ -105,21 +104,13 @@ class HomeCelebrationTests {
     @Test
     fun `given a title that brings no gear, when its card appears, then it says the heading and the level only`() =
         runTest {
-            val stub = HomeStub.catalog
             val catalog =
-                ContentCatalog(
-                    worlds = stub.worlds,
-                    quests = stub.quests,
-                    bosses = stub.bosses,
-                    firsts = stub.firsts,
-                    heroClasses = stub.heroClasses,
-                    gear = stub.gear,
+                HomeStub.catalogWith(
                     titles =
                         listOf(
                             DadTitle("t0", 0, 0, 0, name = inWaiting.toDomain()),
                             DadTitle("t1", 1, 1, 20, name = newToTheJourney.toDomain()),
                         ),
-                    skillCurves = stub.skillCurves,
                 )
             val stores = HomeStores(HomeStub.profile, catalog)
             val sut = home(stores.overview(), recording = ControlledRecording(stores))
@@ -237,7 +228,7 @@ class HomeCelebrationTests {
         }
 
     @Test
-    fun `given a card, when a second quest is recorded, the card closed and that quest undone, it stays closed`() =
+    fun `given a card, when a second quest is recorded, card closed, that quest undone, then it stays closed`() =
         runTest {
             val stores = HomeStores(HomeStub.profile)
             val sut = home(stores.overview(), recording = ControlledRecording(stores))

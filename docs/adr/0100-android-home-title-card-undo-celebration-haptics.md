@@ -178,7 +178,7 @@ card, which each read makes again.
 
 ### 4. The view model
 - **The constructor** gains `undoTime: () -> Duration = { 6.seconds }`, read at each offer. The container passes
-  `UndoOfferTime.of(manager)`: 6 s, or 15 s while touch exploration is on (TalkBack), then never less than
+  `UndoOfferTime.reader(context)`, which reads `UndoOfferTime.of(touchExploration, recommended)`: 6 s, or 15 s while touch exploration is on (TalkBack), then never less than
   `getRecommendedTimeoutMillis(that, ICONS | TEXT | CONTROLS)`, so the dad's own "Time to take action" setting holds
   too. The rule is a pure function, tested on the JVM; the manager is read in `:presentation`, never in the view model,
   which imports no `android.*`.
@@ -191,8 +191,8 @@ card, which each read makes again.
     `change.eventID != null`, else `null`.
 - **Timers in the view model's scope:** the celebration's 2.2 s (`CELEBRATION_TIME`) and the offer's `undoTime()`, each
   a `Job` cancelled when replaced or withdrawn. They outlive a recreation, so a turned phone neither restarts the
-  offer's time (ADR-0061) nor shows a celebration twice. `celebrationFinished(id)` and `undoOfferExpired(id)` are
-  private and ignore an id that is no longer the current one.
+  offer's time (ADR-0061) nor shows a celebration twice. `celebrationFinished(id)` and the offer's timer are private
+  and ignore an id that is no longer the current one.
 - **`undoLastRecord()`** is iOS's:
   - nothing while `isSaving` or without an offer;
   - otherwise the visit is noted, the offer and its timer go, its celebration is withdrawn (no rise), and `isSaving` is
@@ -203,7 +203,9 @@ card, which each read makes again.
   - an `Exception` draws the marks at once, and brings back `UndoOffer(id, didFail = true)` with a new timer when
     `undo` is still `null` and `departures == visit`. A `CancellationException` is rethrown. The write itself finishes
     in the use case's `NonCancellable` (ADR-0087).
-- **`shows` false:** `departures += 1`, and the offer and its timer go. A celebration stays.
+- **`shows` false:** `departures += 1`, and the offer and its timer go. A celebration stays, its timer stopped; when
+  Adventure shows again it plays its whole 2.2 s, as iOS's view task starts again with the tab, so its mark never rises
+  where the dad can't see it (ADR-0059 §2).
 - **The title card:** each read sets `titleCard` from `overview.standing.news` unless its title is in `closedTitles`
   (the session's); only the latest read sets it (the generation, ADR-0098 §3). `closeTitleCard()` does nothing while
   `isSaving`. Otherwise it adds the id to `closedTitles`, clears the card, sets `isSaving` and runs `markTitleSeen`. An
@@ -360,10 +362,11 @@ The celebration's 2.2 s and the offer's time don't change.
   - **`:designsystem`:** the burst draws nothing and has no semantics with animations off; `LocalHapticsEnabled` is
     on by default.
 - **`ui-check-android`:** see §13.
-- **As built in 2.6c-i** (the model): the JVM cases above are in five suites, `HomeCelebrationTests` (13),
-  `HomeUndoTests` (13: the offer, its time, a failed and a cancelled Undo, leaving, the card opened during an Undo, the
-  title cards an Undo takes, a sheet for the other child), `HomeSpokenNewsTests` (6), `HomeSkillRiseTests` (7: the
-  marks' waits and rises) and `UndoOfferTimeTests` (3); `HomeSheetTests` reads `isSaving`. The mark's animate-or-snap
+- **As built in 2.6c-i** (the model): the JVM cases above are in five suites, not the ones the list names:
+  `HomeCelebrationTests` (13), `HomeUndoTests` (14: the offer, its time, a failed and a cancelled Undo, leaving, the
+  card opened during an Undo, the title cards an Undo takes, a late read, a sheet left alone by a failed Undo, a sheet
+  for the other child), `HomeSpokenNewsTests` (6), `HomeSkillsTests` (nine new: the marks' waits and rises, each
+  skill's own, a celebration waiting while Adventure is hidden) and `UndoOfferTimeTests` (3); `HomeSheetTests` reads `isSaving`. The mark's animate-or-snap
   rule and the instrumented suites come with the screens (2.6c-ii). `HomeSheetDeviceTests` shows a sheet saving
   through `Loaded.isSaving`.
 
@@ -464,7 +467,8 @@ The celebration's 2.2 s and the offer's time don't change.
 - **The boss's haptic:** the owner chose `Confirm` (2026-12-03); he feels it on his phone with 2.6c-ii.
 
 ## Verification status
-Not yet built. To check:
+2.6c-i (the model) is built: `./gradlew check` and `:presentation:connectedDebugAndroidTest` green on `spike36`
+(2026-12-03). To check with 2.6c-ii:
 - `./gradlew check` green; the three modules' instrumented suites on `spike36`.
 - On a phone: the boss's haptic and the dad's cheer; none with the system's touch feedback off; TalkBack hearing "Your
   care grew. You became “New to the journey”. Level 1. You got: Mug." once, and "Couldn't undo" on a failure.

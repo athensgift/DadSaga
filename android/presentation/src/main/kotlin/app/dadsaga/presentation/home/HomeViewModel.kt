@@ -122,6 +122,8 @@ class HomeViewModel(
                 if (isShown) {
                     // iOS's visit number moves on as the tab appears: "When life changes" starts closed again.
                     updateLoaded { it.copy(situationalOpen = false) }
+                    // A celebration that waited off screen plays its whole time now, as iOS's view task starts again.
+                    loaded()?.celebration?.let { timeCelebration(it.id) }
                     load()
                 } else {
                     leftForAnotherTab()
@@ -286,11 +288,13 @@ class HomeViewModel(
     /**
      * The dad went to another tab: the bar's Undo is only for what he just recorded, on the screen he recorded it on
      * (ADR-0021). A save or an Undo still running as he leaves offers none either when it ends ([departures]). A
-     * celebration stays.
+     * celebration stays, its time stopped until he is back, so its mark never rises where he can't see it (ADR-0059
+     * §2): iOS times it in the view, which leaves with the tab.
      */
     private fun leftForAnotherTab() {
         departures += 1
         endUndoOffer()
+        celebrationTimer?.cancel()
     }
 
     private fun loaded(): HomeViewState.Loaded? = mutableState.value as? HomeViewState.Loaded
@@ -376,15 +380,20 @@ class HomeViewModel(
         // One it replaces has gone as surely as one whose time is up: its mark rises now.
         loaded()?.celebration?.let { raiseMark(it.id) }
         updateLoaded { it.copy(celebration = celebration) }
+        timeCelebration(id)
+        // The bar shows one offer: the last card's.
+        val eventID = change.eventID
+        if (departures == visit && eventID != null) offerUndo(id, eventID) else endUndoOffer()
+    }
+
+    /** The celebration [id] goes once [CELEBRATION_TIME] has passed, unless something ends its timer first. */
+    private fun timeCelebration(id: Int) {
         celebrationTimer?.cancel()
         celebrationTimer =
             viewModelScope.launch {
                 delay(CELEBRATION_TIME)
                 celebrationFinished(id)
             }
-        // The bar shows one offer: the last card's.
-        val eventID = change.eventID
-        if (departures == visit && eventID != null) offerUndo(id, eventID) else endUndoOffer()
     }
 
     /** A celebration's time is up, and the mark of the skill it grew rises. Ignored if a newer one has replaced it. */

@@ -79,6 +79,13 @@ class HomeUndoTests {
 
             assertNotNull(sut.loadedState.undo)
             assertTrue(recording.undone.isEmpty())
+            // Once the save ends, Undo takes back that one entry, the newer one, and only it.
+            recording.release()
+            runCurrent()
+            sut.undoLastRecord()
+            runCurrent()
+            assertEquals(1, recording.undone.size)
+            assertEquals(1, stores.progress.fetchEvents().size)
         }
 
     @Test
@@ -260,6 +267,13 @@ class HomeUndoTests {
             runCurrent()
 
             assertNull(sut.loadedState.titleCard)
+            // Nothing to close for a title he no longer holds; a new card for it comes once a card reaches it again.
+            sut.closeTitleCard()
+            runCurrent()
+            assertNull(stores.standing.kept.seenTitleID)
+            overview.fails = false
+            record(sut)
+            assertEquals("t1", sut.loadedState.titleCard?.titleID)
         }
 
     @Test
@@ -267,16 +281,17 @@ class HomeUndoTests {
         runTest {
             val stores = HomeStores(HomeStub.profile)
             val overview = ControlledOverview(stores.overview())
-            val sut = home(overview, recording = ControlledRecording(stores))
+            val recording = ControlledRecording(stores).apply { markSeenFails = true }
+            val sut = home(overview, recording = recording)
             record(sut)
-            overview.holds = true
+            // The read takes the card's title from the store, then waits.
+            overview.holdsAfterRead = true
             sut.onForeground()
             runCurrent()
 
             sut.closeTitleCard()
             runCurrent()
-            overview.holds = false
-            overview.held.forEach { it.complete(Unit) }
+            overview.release()
             runCurrent()
 
             assertNull(sut.loadedState.titleCard)
@@ -301,5 +316,23 @@ class HomeUndoTests {
             runCurrent()
 
             assertEquals(nikos, sut.sheet?.card?.childID)
+        }
+
+    @Test
+    fun `given a sheet opened after a record, when undoing fails, then the sheet stays open with no error`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile)
+            val recording = ControlledRecording(stores)
+            val sut = home(stores.overview(), recording = recording)
+            record(sut)
+            sut.selectCard("b1")
+            recording.undoFails = true
+
+            sut.undoLastRecord()
+            runCurrent()
+
+            assertEquals("b1", sut.sheet?.card?.id)
+            assertNull(sut.sheet?.error)
+            assertEquals(true, sut.loadedState.undo?.didFail)
         }
 }
