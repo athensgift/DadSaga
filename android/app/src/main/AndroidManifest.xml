@@ -38,6 +38,20 @@
         </activity>
 
         <!--
+            The phone's camera app writes the one photo the dad takes here, granted per shot; it maps only the cache's
+            CameraShots folder (ADR-0103 §3). No CAMERA permission: the camera app takes the photo.
+        -->
+        <provider
+            android:name=".CameraShotProvider"
+            android:authorities="${applicationId}.camerashots"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/camera_shots" />
+        </provider>
+
+        <!--
             Room's, for a database shared across processes. Nothing enables it, so it isn't in the app (ADR-0088 §9).
             Room is :data's own dependency, so lint can't see the class from here.
         -->

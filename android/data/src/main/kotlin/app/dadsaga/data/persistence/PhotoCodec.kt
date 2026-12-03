@@ -9,17 +9,19 @@ import kotlin.math.roundToInt
  * JVM. Blocking: called on the IO dispatcher.
  */
 internal interface PhotoCodec {
-    /** [data] decoded upright, its longest side at most [maxPixelSize], as a JPEG with no metadata; `null` when it
-     *  isn't an image. */
+    /** [data] decoded upright, its longest side at most [maxPixelSize], as a JPEG at [quality] (0–100) with no
+     *  metadata; `null` when it isn't an image. The store writes 82, a draft copy 95 (ADR-0103 §4). */
     fun jpeg(
         data: ByteArray,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray?
 
     /** The image in [file], the same way. */
     fun jpeg(
         file: Path,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray?
 
     /** What the header of the image in [data] says, read without decoding it; `null` when it can't be read. */

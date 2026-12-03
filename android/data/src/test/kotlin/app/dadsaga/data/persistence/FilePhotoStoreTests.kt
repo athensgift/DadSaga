@@ -60,7 +60,7 @@ class FilePhotoStoreTests {
         }
 
     @Test
-    fun `given a large image, when saving, then the codec is asked for the limit and its JPEG is stored`() =
+    fun `given a large image, when saving, then the codec is asked for the limit at 82 and its JPEG is stored`() =
         runTest {
             val codec = FakePhotoCodec()
             val sut = store(codec, maxPixelSize = 200)
@@ -68,6 +68,8 @@ class FilePhotoStoreTests {
             val id = sut.save(FakePhotoCodec.image("large"))
 
             assertEquals(listOf(200), codec.sizesAsked)
+            assertEquals(listOf(FilePhotoStore.STORED_JPEG_QUALITY), codec.qualitiesAsked)
+            assertEquals(82, FilePhotoStore.STORED_JPEG_QUALITY)
             val stored = folder.resolve("$id.jpg").readBytes()
             assertArrayEquals(FakePhotoCodec.JPEG + FakePhotoCodec.image("large"), stored)
         }

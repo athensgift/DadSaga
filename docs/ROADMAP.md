@@ -331,7 +331,13 @@ the first TestFlight build.
       once the badge has gone; "Saved · Undo" in its own room under the list, "Couldn't undo" read by TalkBack; the
       title card before the world with "Nice"; one polite live region for the news; haptics with no permission;
       data-safety.md v10 and both privacy pages (ADR-0100).
-    - With 2.6d's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
+    - ✅ 2.6d-i, photos in on Android: a pick from the system's photo picker (no permission) or a shot from the phone's
+      camera app through the app's own `CameraShotProvider` (no `CAMERA` permission) made a draft copy as it arrives,
+      upright, 2048 px, JPEG 95, no metadata, its cached file deleted and both cache folders emptied at start; a picked
+      photo's taken time read with the platform's `ExifInterface` and dated by ADR-0101 §4's rule
+      (`LoadPhotosUseCase`); no screen uses it yet; data-safety.md v11 and both privacy pages (ADR-0103). The journal
+      on the quest and boss sheets is 2.6d-ii, the firsts 2.6d-iii.
+    - With 2.6d-iii's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
       ADR-0101).
     - ✅ Done cards collapse on Android (parity with iOS): a quest done and a boss recorded fold to one row on home,
       icon, title and done line, a tap opening it whole for the visit; one TalkBack button with an expand action

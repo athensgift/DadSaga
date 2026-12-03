@@ -6,6 +6,7 @@ import app.dadsaga.application.PhotoStore
 import app.dadsaga.application.PickedFile
 import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
+import app.dadsaga.data.files.PickedFileOpener
 import app.dadsaga.data.persistence.FakePhotoCodec
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.ImageHeader
