@@ -51,15 +51,15 @@ struct GetPhotoTakenDateUseCaseTests {
         #expect(await date(nil, in: try zone("Europe/Athens")) == nil)
     }
 
-    @Test("Given a time a clock change skipped, when read, then it still lands on its own day, or gives none")
+    @Test("Given a time a clock change skipped, when read, then it is kept on its own day, or gives none")
     func skippedTimeStaysOnItsDay() async throws {
         let athens = try zone("Europe/Athens")
-        // Clocks went forward at 03:00 on 29 March 2026 in Athens.
-        let read = await date(time(2026, 3, 29, 3, 30), in: athens)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = athens
-        if let read {
-            #expect(calendar.component(.day, from: read) == 29)
-        }
+        // Clocks went forward at 03:00 on 29 March 2026 in Athens: 03:30 is that day's 04:30.
+        let read = try #require(await date(time(2026, 3, 29, 3, 30), in: athens))
+        #expect(calendar.component(.day, from: read) == 29)
+        // Samoa skipped 30 December 2011 whole: a photo can't have been taken on it there.
+        #expect(await date(time(2011, 12, 30, 12, 0), in: try zone("Pacific/Apia")) == nil)
     }
 }

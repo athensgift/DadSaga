@@ -30,12 +30,8 @@ public struct DefaultGetPhotoTakenDateUseCase: GetPhotoTakenDateUseCase {
         let second = time.second ?? 0
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        guard year >= 1, (1...12).contains(month), (0...23).contains(hour), (0...59).contains(minute),
-              (0...60).contains(second),
-              let range = calendar.range(of: .day, in: .month, for: calendar.date(from: DateComponents(
-                  year: year, month: month, day: 1, hour: 12
-              )) ?? .distantPast),
-              range.contains(day)
+        guard year >= 1, (1...12).contains(month), (1...31).contains(day), (0...23).contains(hour),
+              (0...59).contains(minute), (0...60).contains(second)
         else { return nil }
         let wanted = DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: second)
         guard let date = calendar.date(from: wanted) else { return nil }

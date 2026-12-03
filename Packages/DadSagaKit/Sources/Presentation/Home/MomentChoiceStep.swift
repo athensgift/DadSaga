@@ -104,7 +104,10 @@ struct MomentChoiceStep: View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.tile + 4, style: .continuous)
         return Button {
             selectedID = option.id
-            date = option.date(for: date)
+            let moved = option.date(for: date)
+            // The app moved his day to the first's earliest: no longer a day he chose (ADR-0101 §1).
+            if moved != date { isDateSetByHand = false }
+            date = moved
         } label: {
             VStack(spacing: DSSpacing.xs) {
                 Text(option.emoji).font(DSFont.emoji)

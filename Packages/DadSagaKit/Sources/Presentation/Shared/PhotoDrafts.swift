@@ -68,7 +68,7 @@ public struct PhotoDrafts: Equatable, Sendable {
         items += photos.prefix(remaining).map(PhotoDraft.picked)
     }
 
-    /// Adds picked photos that say no time, such as the camera's.
+    /// Adds picked photos that say no time.
     public mutating func append(_ photos: [Data]) {
         append(photos.map { PickedPhoto($0) })
     }

@@ -54,6 +54,13 @@ struct EntryDateDraftTests {
         #expect(!draft().isFromPhoto(photos))
     }
 
+    @Test("Given photos taken on the range's first and last instants, when picked, then each may date it")
+    func boundsAreInside() {
+        #expect(draft().date(with: photos(earliest)) == earliest)
+        #expect(draft().date(with: photos(opened)) == opened)
+        #expect(draft().isFromPhoto(photos(opened)))
+    }
+
     @Test("Given a photo after now, when it is picked, then the date stays")
     func futureIsSkipped() {
         #expect(draft().date(with: photos(opened.addingTimeInterval(60))) == opened)

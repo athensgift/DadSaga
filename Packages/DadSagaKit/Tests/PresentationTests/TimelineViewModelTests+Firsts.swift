@@ -141,4 +141,20 @@ extension TimelineViewModelTests {
 
         #expect(moment(sut)?.photosMayDate == true)
     }
+
+    @Test("Given a picked photo, when asking when it was taken, then the timeline reads it through its use case")
+    func readsTakenDate() async {
+        let taken = Date(timeIntervalSince1970: 5_000_000)
+        let sut = TimelineViewModel(
+            getProfile: StubGetProfile(profile: HeroStub.family),
+            getTimeline: log(familyEvents),
+            getPhoto: StubGetPhoto(),
+            deleteEvent: log(familyEvents),
+            updateJournal: log(familyEvents),
+            updateMoment: log(familyEvents),
+            getTakenDate: StubTakenDate(date: taken)
+        )
+
+        #expect(await sut.photoTakenDate(of: Data([1])) == taken)
+    }
 }

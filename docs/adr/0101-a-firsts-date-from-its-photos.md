@@ -47,7 +47,8 @@ and §5 (step 2's date can come from its photos).
    or zero value (`0000:00:00 00:00:00`) or none: no time, nothing changes. A time a clock change skipped is kept only
    if `Calendar.date(from:)` resolves it on the same day.
 5. **Said, not silent.** While the date comes from a photo, the date row says so under it: "Date from your photo" /
-   «Ημερομηνία από τη φωτογραφία σου», heard by VoiceOver with the date and announced when the photos set it. It is an
+   «Ημερομηνία από τη φωτογραφία σου», read by VoiceOver as its own line after the date, and announced with the day
+each time the photos set a new one. It is an
    unsaved change like any other (ADR-0050). Nothing asks for a photo or remarks on a date (ADR-0006).
 6. **Save waits for the reading.** Picked photos are read while they load, before they join the field, so Save stays
    disabled (`PhotoDrafts.isLoading`) until the date is known, and a cancelled load reads nothing into the form.
@@ -69,7 +70,8 @@ and §5 (step 2's date can come from its photos).
 
 ## Verification status
 Before merging, on an iPhone: a HEIC photo from its camera, picked through the field, keeps its `DateTimeOriginal`
-after `.compatible`. If it doesn't, stop: the encoding is ADR-0042 §3's decision, not this one's. Also a photo taken in
+after `.compatible`, and the transcode doesn't write its own time into TIFF `DateTime` (§4's fallback would read it;
+today such a time is after the range's "now" and passed over, by luck rather than design). If it doesn't, stop: the encoding is ADR-0042 §3's decision, not this one's. Also a photo taken in
 another zone, a screenshot, and a photo saved from a messaging app (no metadata: nothing changes). In the simulator its
 sample photos are dated years before any fixture child (§3); one JPEG with a `DateTimeOriginal` inside the range, added
 with `xcrun simctl addmedia`, shows §2 and §5.
@@ -79,6 +81,12 @@ with `xcrun simctl addmedia`, shows §2 and §5.
 - An edited first with no photo, dated by hand long ago, moves to its photos' day; the caption says so and he can set
   it back before saving.
 - A first's time of day becomes its photo's, so firsts recorded on one day are ordered by when their photos were taken.
+- "A date set by hand wins" holds within one sheet: nothing stores that he set it. A first dated by hand in step 1,
+  closed with "Not now" and opened later with no photo, takes its photos' day; the caption says so.
+- A first that can be dated before the birth has no lower bound (`.distantPast`), so §3 doesn't catch a camera whose
+  clock was never set (2000:01:01) there; the caption says where the date came from, and he can change it.
+- TIFF `DateTime` is when software last wrote the file: an exported or scanned photo with no `DateTimeOriginal` gives
+  that day. Kept as the fallback (§4): such a day is rarely inside a first's range, and it is said, never silent.
 - No stored field, schema, copy format or sync record changes; no Domain rule, so no contract golden. Android's first's
   page (2.6d) follows this ADR; its reader is decided there.
 - One new UI string, with its Android name (ADR-0085).

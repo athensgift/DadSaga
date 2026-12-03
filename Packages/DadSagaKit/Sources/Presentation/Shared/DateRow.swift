@@ -10,13 +10,15 @@ struct DateRow: View {
     let label: String
     @Binding var date: Date
     let range: ClosedRange<Date>
-    /// A line under the label, e.g. where the date came from (ADR-0101 §5); VoiceOver hears it with the date.
+    /// A line under the label, e.g. where the date came from (ADR-0101 §5), read by VoiceOver on its own.
     var caption: String?
 
     var body: some View {
         AdaptiveStack(spacing: DSSpacing.s) {
             VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                 Text(label)
+                    // The picker keeps the label for VoiceOver; read it once.
+                    .accessibilityHidden(true)
                 if let caption {
                     Text(caption)
                         .font(DSFont.caption)
@@ -25,15 +27,12 @@ struct DateRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // The picker keeps the label and the caption for VoiceOver; read them once.
-            .accessibilityHidden(true)
             #if os(iOS)
-            CompactDatePicker(label: label, caption: caption, date: $date, range: range)
+            CompactDatePicker(label: label, date: $date, range: range)
             #else
             // macOS only builds the package to run its tests.
             DatePicker(label, selection: $date, in: range, displayedComponents: .date)
                 .labelsHidden()
-                .accessibilityHint(caption ?? "")
             #endif
         }
     }
@@ -56,7 +55,6 @@ private struct CompactDatePicker: UIViewRepresentable {
     }
 
     let label: String
-    let caption: String?
     @Binding var date: Date
     let range: ClosedRange<Date>
 
@@ -81,7 +79,6 @@ private struct CompactDatePicker: UIViewRepresentable {
         picker.maximumDate = range.upperBound
         picker.date = date
         picker.accessibilityLabel = label
-        picker.accessibilityHint = caption
         // A new date, language or text size is a new width.
         picker.invalidateIntrinsicContentSize()
     }
