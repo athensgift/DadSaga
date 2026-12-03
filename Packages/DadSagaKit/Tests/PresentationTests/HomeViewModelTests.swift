@@ -29,7 +29,7 @@ struct HomeViewModelTests {
         }
         #expect(sut.selectedQuest == nil)
         #expect(content.dadTitle?.text == "Επίπεδο 1 · Νέος στο ταξίδι")
-        #expect(content.cards.first { $0.id == "q1" }?.footnote == "Το έκανες 1 φορά")
+        #expect(content.cards.first { $0.id == "q1" }?.doneLine == "Το έκανες 1 φορά")
         #expect(sut.celebration?.id == 1)
         #expect(sut.celebration?.skillText == "Η φροντίδα σου μεγάλωσε")
         #expect(sut.celebration?.highlight == .quest)
@@ -164,7 +164,7 @@ struct HomeViewModelTests {
             Issue.record("Expected loaded state, got \(sut.state)")
             return
         }
-        #expect(content.cards.first { $0.id == "b1" }?.footnote == "Νικήθηκε · β")
+        #expect(content.cards.first { $0.id == "b1" }?.doneLine == "Νικήθηκε · β")
 
         sut.select(cardID: "b1")
         #expect(sut.selectedBoss?.isDefeated == true)
@@ -285,14 +285,14 @@ struct HomeViewModelTests {
             Issue.record("Expected loaded state, got \(sut.state)")
             return
         }
-        #expect(content.cards.first { $0.id == "q1" }?.footnote == "Το έκανες 1 φορά")
+        #expect(content.cards.first { $0.id == "q1" }?.doneLine == "Το έκανες 1 φορά")
 
         await sut.selectChild(id: HeroStub.niko.id)
         guard case .loaded(let niko) = sut.state else {
             Issue.record("Expected loaded state, got \(sut.state)")
             return
         }
-        #expect(niko.cards.first { $0.id == "q1" }?.footnote == nil)
+        #expect(niko.cards.first { $0.id == "q1" }?.doneLine == nil)
     }
 
     @Test("Given no profile, when appearing, then state is failed")

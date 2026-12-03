@@ -183,6 +183,7 @@
   {"name": "settings", "catalog": "localization", "key": "Settings"},
   {"name": "share_or_save", "catalog": "localization", "key": "Share or save"},
   {"name": "show_photos", "catalog": "localization", "key": "Show photos"},
+  {"name": "show_whole_card", "catalog": "localization", "key": "Shows the whole card"},
   {"name": "showing_now", "catalog": "localization", "key": "Showing now"},
   {"name": "skin_tone", "catalog": "localization", "key": "Skin tone"},
   {"name": "starring", "catalog": "localization", "key": "Starring"},

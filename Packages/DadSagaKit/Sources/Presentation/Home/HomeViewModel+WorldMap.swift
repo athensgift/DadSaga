@@ -12,7 +12,7 @@ extension HomeViewModel {
         guard let overview else { return }
         if let id, overview.catalog.world(id: id) == nil { return }
         viewedWorldID = id == overview.adventure.currentWorld?.id ? nil : id
-        situationalVisit += 1
+        homeVisit += 1
         await reload()
     }
 

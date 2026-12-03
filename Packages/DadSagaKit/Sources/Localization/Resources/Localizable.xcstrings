@@ -342,6 +342,23 @@
         }
       }
     },
+    "Shows the whole card" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δείχνει ολόκληρη την κάρτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the whole card"
+          }
+        }
+      }
+    },
     "before birth" : {
       "extractionState" : "manual",
       "localizations" : {

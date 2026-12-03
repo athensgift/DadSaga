@@ -106,6 +106,49 @@ public struct QuestCard: View {
     }
 }
 
+/// A card the dad has done, folded to one row: its icon, title and "done" line, so the cards still to do get the room
+/// (ADR-0102). Read by VoiceOver as one element; the caller adds the button and its hint.
+public struct DoneCardRow: View {
+    let title: String
+    let badge: String?
+    let symbol: String
+    let style: QuestCard.Style
+    let doneLine: String
+
+    /// - Parameters:
+    ///   - badge: e.g. "BOSS"; `nil` for a quest.
+    ///   - doneLine: how many times it was done, or that a boss was defeated.
+    public init(title: String, badge: String? = nil, symbol: String, style: QuestCard.Style = .quest, doneLine: String) {
+        self.title = title
+        self.badge = badge
+        self.symbol = symbol
+        self.style = style
+        self.doneLine = doneLine
+    }
+
+    public var body: some View {
+        AdaptiveStack(alignment: .center, spacing: DSSpacing.m) {
+            IconTile(symbol: symbol, tint: style.tint)
+            VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                CardTitle(title, badge: badge, tint: style.tint)
+                Label(doneLine, systemImage: "checkmark.circle.fill")
+                    .font(DSFont.caption)
+                    .foregroundStyle(DSColor.xp)
+            }
+            Image(systemName: "chevron.down")
+                .font(DSFont.caption)
+                .foregroundStyle(DSColor.textSecondary)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DSSpacing.m)
+        .padding(.vertical, DSSpacing.s)
+        .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 extension View {
     /// A label on a tint fill, such as a prominent button's: `onTint` while enabled. Disabled, the system's dimmed
     /// label on its grey fill, which a fixed colour would override.

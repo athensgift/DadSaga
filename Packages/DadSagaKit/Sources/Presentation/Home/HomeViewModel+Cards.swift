@@ -22,10 +22,21 @@ extension HomeViewModel {
     func situationalCards(_ overview: HomeOverview) -> SituationalCards? {
         guard !overview.situationalBosses.isEmpty, let world = overview.shownWorld else { return nil }
         return SituationalCards(
-            id: "\(overview.child.id.uuidString)/\(world.id)/\(situationalVisit)",
+            id: "\(overview.child.id.uuidString)/\(world.id)/\(homeVisit)",
             title: strings.text("When life changes"),
             cards: bossCards(overview.situationalBosses, overview: overview)
         )
+    }
+
+    /// Opens the sheet for a quest ("did you do it?") or a boss (survival guide).
+    public func select(cardID: String) {
+        errorMessage = nil
+        guard let overview else { return }
+        if let quest = overview.quests.first(where: { $0.id == cardID }) {
+            selectedQuest = detail(for: quest, in: overview)
+        } else if let boss = (overview.bosses + overview.situationalBosses).first(where: { $0.id == cardID }) {
+            selectedBoss = detail(for: boss, in: overview)
+        }
     }
 
     func bossCards(_ bosses: [BossFight], overview: HomeOverview) -> [CardModel] {
@@ -38,7 +49,7 @@ extension HomeViewModel {
                 badge: strings.text("BOSS"),
                 symbol: "flame.fill",
                 kind: .boss,
-                footnote: defeatedBossIDs.contains(boss.id) ? strings.recordedText(for: boss) : nil
+                doneLine: defeatedBossIDs.contains(boss.id) ? strings.recordedText(for: boss) : nil
             )
         }
     }
@@ -53,10 +64,25 @@ extension HomeViewModel {
                 badge: nil,
                 symbol: quest.skill.symbol,
                 kind: .quest,
-                footnote: completions[quest.id].map(strings.doneText),
+                doneLine: completions[quest.id].map(strings.doneText),
                 hint: quest.tip?.title.resolved(for: locale),
                 skill: strings.skill(quest.skill)
             )
         }
     }
+
+    // MARK: Done cards, folded (ADR-0102)
+
+    /// A done card shows as one row, unless the dad opened it on this visit (ADR-0102).
+    public func isFolded(_ card: CardModel) -> Bool {
+        card.isDone && !openedDoneCardIDs.contains(card.id)
+    }
+
+    /// Shows a folded done card whole again; a tap on the whole card then opens its sheet.
+    public func open(doneCardID id: String) {
+        openedDoneCardIDs.insert(id)
+    }
+
+    /// VoiceOver's hint on a folded done card.
+    public var openDoneCardHint: String { strings.text("Shows the whole card") }
 }
