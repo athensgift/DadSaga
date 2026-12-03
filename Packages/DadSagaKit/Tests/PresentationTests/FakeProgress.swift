@@ -4,7 +4,8 @@ import Foundation
 
 /// An in-memory stand-in for both progress use cases, backed by the stub catalog.
 actor FakeProgress: CompleteQuestUseCase, DefeatBossUseCase, CaptureMomentUseCase,
-    UpdateMomentUseCase, DeleteEventUseCase, UndoRecordUseCase, GetPhotoUseCase, MarkTitleSeenUseCase {
+    UpdateMomentUseCase, DeleteEventUseCase, UndoRecordUseCase, GetPhotoUseCase, MarkTitleSeenUseCase,
+    GetPhotoTakenDateUseCase {
     private(set) var events: [ProgressEvent] = []
     /// What the store keeps for titles, kept as the app does (ADR-0055 §3): the title before a deletion only.
     private(set) var kept = KeptStanding()
@@ -224,6 +225,17 @@ actor FakeProgress: CompleteQuestUseCase, DefeatBossUseCase, CaptureMomentUseCas
 
     func execute(id: String, maxPixelSize: Int) async -> Data? {
         photos[id]
+    }
+
+    /// When each picked photo says it was taken, by its bytes.
+    private var takenDates: [Data: Date] = [:]
+
+    func setTakenDate(_ date: Date, of imageData: Data) {
+        takenDates[imageData] = date
+    }
+
+    func execute(imageData: Data) async -> Date? {
+        takenDates[imageData]
     }
 
     var recordedChildIDs: [UUID] { events.map(\.childID) }

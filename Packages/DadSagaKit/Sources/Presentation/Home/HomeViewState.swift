@@ -128,6 +128,11 @@ public struct MomentDetails: Equatable, Sendable {
     public let dateLabel: String
     public let earliestDate: Date
     public let latestDate: Date
+    /// Whether photos picked here may set the date (ADR-0101 §1): not once the dad chose it in step 1, nor for a moment
+    /// that already has photos.
+    public let photosMayDate: Bool
+    /// "Date from your photo", under the date while a photo sets it.
+    public let dateFromPhoto: String
     public let notePlaceholder: String
     public let saveTitle: String
     public let notNowTitle: String

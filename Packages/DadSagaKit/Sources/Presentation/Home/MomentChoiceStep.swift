@@ -10,11 +10,14 @@ struct MomentChoiceStep: View {
     let choice: MomentChoice
     let errorMessage: String?
     let isSaving: Bool
-    let onCapture: (_ firstID: String, _ date: Date) -> Void
+    let onCapture: (_ firstID: String, _ date: Date, _ dateSetByHand: Bool) -> Void
     let onClose: () -> Void
 
     @State private var selectedID: String?
     @State private var date: Date
+    /// The dad chose the date himself, so a photo in step 2 never changes it (ADR-0101 §1). The app moving it to a
+    /// first's earliest day is not his choice.
+    @State private var isDateSetByHand = false
     /// Grows with the text, so large sizes get fewer, wider tiles instead of words broken mid-word.
     @ScaledMetric(relativeTo: .caption) private var tileMinimumWidth: CGFloat = 104
 
@@ -23,7 +26,7 @@ struct MomentChoiceStep: View {
         choice: MomentChoice,
         errorMessage: String?,
         isSaving: Bool,
-        onCapture: @escaping (_ firstID: String, _ date: Date) -> Void,
+        onCapture: @escaping (_ firstID: String, _ date: Date, _ dateSetByHand: Bool) -> Void,
         onClose: @escaping () -> Void
     ) {
         self.title = title
@@ -38,7 +41,7 @@ struct MomentChoiceStep: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.m) {
-                DateRow(label: choice.dateLabel, date: $date, range: earliestDate...choice.latestDate)
+                DateRow(label: choice.dateLabel, date: handSetDate, range: earliestDate...choice.latestDate)
                     .font(DSFont.body)
                     .foregroundStyle(DSColor.textPrimary)
                     .padding(.horizontal, DSSpacing.m)
@@ -73,11 +76,21 @@ struct MomentChoiceStep: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) {
-                    if let selectedID { onCapture(selectedID, date) }
+                    if let selectedID { onCapture(selectedID, date, isDateSetByHand) }
                 }
                 .disabled(selectedID == nil || isSaving)
                 .accessibilityLabel(choice.saveTitle)
             }
+        }
+    }
+
+    /// The date row's own binding: whatever it writes, the dad chose.
+    private var handSetDate: Binding<Date> {
+        Binding {
+            date
+        } set: { picked in
+            date = picked
+            isDateSetByHand = true
         }
     }
 

@@ -41,7 +41,9 @@ struct QuestTipsTests {
                 defeatBoss: progress,
                 deleteEvent: progress,
                 undoRecord: progress,
-                moments: HomeViewModel.MomentUseCases(capture: progress, update: progress, getPhoto: progress),
+                moments: HomeViewModel.MomentUseCases(
+                    capture: progress, update: progress, getPhoto: progress, getTakenDate: progress
+                ),
                 reminder: .neverOffered,
                 answerSagaOffer: FakeFilmOffers(),
                 markTitleSeen: FakeTitleSeen()

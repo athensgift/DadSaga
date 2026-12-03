@@ -131,7 +131,8 @@ public struct TimelineView: View {
                             Task { await viewModel.saveMoment(date: date, note: note, photos: photos) }
                         },
                         onDelete: { Task { await viewModel.deleteMoment() } },
-                        onClose: { viewModel.closeEditor() }
+                        onClose: { viewModel.closeEditor() },
+                        readTakenDate: { await viewModel.photoTakenDate(of: $0) }
                     )
                 )
             }

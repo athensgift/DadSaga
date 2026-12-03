@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 import Presentation
 import Testing
@@ -114,5 +115,30 @@ extension TimelineViewModelTests {
         sut.linkWillOpen(editorHoldsChanges: true)
 
         #expect(sut.errorMessage == "Δεν διαγράφηκε. Δοκίμασε ξανά.")
+    }
+}
+
+extension TimelineViewModelTests {
+    @Test("Given a first with a photo, when opening it from the timeline, then its photos may not change its date")
+    func firstWithPhotosKeepsItsDate() async throws {
+        let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
+        await sut.onAppear()
+        let first = try #require(loadedContent(sut)?.sections.first?.items.first)
+
+        sut.edit(id: first.id)
+
+        #expect(moment(sut)?.photoIDs == ["p1"])
+        #expect(moment(sut)?.photosMayDate == false)
+    }
+
+    @Test("Given a first with no photo, when opening it from the timeline, then a picked photo may date it")
+    func firstWithoutPhotosMayBeDated() async throws {
+        let event = ProgressEvent(kind: .first(id: "f1"), childID: HeroStub.eleni.id, date: february)
+        let sut = makeSUT(profile: HeroStub.family, events: [event])
+        await sut.onAppear()
+
+        sut.edit(id: event.id)
+
+        #expect(moment(sut)?.photosMayDate == true)
     }
 }

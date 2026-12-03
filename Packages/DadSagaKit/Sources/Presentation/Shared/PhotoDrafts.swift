@@ -15,13 +15,27 @@ public struct PhotoDraft: Equatable, Identifiable, Sendable {
     /// The stored id, or a new one for a picked photo, so the field and the viewer can tell photos apart.
     public let id: String
     public let source: PhotoSource
+    /// When a photo picked from the library says it was taken (ADR-0101); `nil` for a stored photo, a camera shot or
+    /// a photo that says no time.
+    public var takenAt: Date?
 
     public static func stored(_ id: String) -> PhotoDraft {
         PhotoDraft(id: id, source: .stored(id))
     }
 
-    public static func picked(_ data: Data) -> PhotoDraft {
-        PhotoDraft(id: "picked-" + UUID().uuidString, source: .data(data))
+    public static func picked(_ photo: PickedPhoto) -> PhotoDraft {
+        PhotoDraft(id: "picked-" + UUID().uuidString, source: .data(photo.data), takenAt: photo.takenAt)
+    }
+}
+
+/// A photo just picked, with when it says it was taken, if it says so (ADR-0101).
+public struct PickedPhoto: Equatable, Sendable {
+    public let data: Data
+    public let takenAt: Date?
+
+    public init(_ data: Data, takenAt: Date? = nil) {
+        self.data = data
+        self.takenAt = takenAt
     }
 }
 
@@ -50,8 +64,13 @@ public struct PhotoDrafts: Equatable, Sendable {
     public var isEmpty: Bool { items.isEmpty }
 
     /// Adds picked photos after the others, as many as fit; the rest are left out.
-    public mutating func append(_ photos: [Data]) {
+    public mutating func append(_ photos: [PickedPhoto]) {
         items += photos.prefix(remaining).map(PhotoDraft.picked)
+    }
+
+    /// Adds picked photos that say no time, such as the camera's.
+    public mutating func append(_ photos: [Data]) {
+        append(photos.map { PickedPhoto($0) })
     }
 
     /// `count` picked photos are being read; their room is kept for them.
@@ -63,7 +82,7 @@ public struct PhotoDrafts: Equatable, Sendable {
     /// were left out (couldn't be read, or didn't fit), so the field can say so instead of dropping them without a
     /// word. Given up with the field, it ends with none and returns 0.
     @discardableResult
-    public mutating func finishLoading(_ readable: [Data] = [], picked: Int = 0) -> Int {
+    public mutating func finishLoading(_ readable: [PickedPhoto] = [], picked: Int = 0) -> Int {
         loadingCount = 0
         let added = min(readable.count, remaining)
         append(readable)

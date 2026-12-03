@@ -13,6 +13,9 @@ struct JournalPhotosField: View {
     let loader: PhotoLoader
     /// `false` while the cover is drawn elsewhere: above the fold of a half-open iPhone Duo (ADR-0043).
     var showsCover = true
+    /// Reads when each photo picked from the library was taken, for a form whose date they may set (ADR-0101); `nil`
+    /// where they may not. The camera's shots are never read: a photo taken now says nothing about when the moment was.
+    var readTakenDate: PhotoTakenDateReader?
 
     @State private var pickedItems: [PhotosPickerItem] = []
     @State private var isShowingLibrary = false
@@ -240,15 +243,25 @@ struct JournalPhotosField: View {
             }
             return results
         }
+        let readable = await dated(loaded.compactMap(\.self).filter(DecodedImage.isImage))
         // Given up with the field (its sheet closed): nothing is added, and nothing waits any longer.
         guard !Task.isCancelled else {
             photos.finishLoading()
             pickedItems = []
             return
         }
-        let readable = loaded.compactMap(\.self).filter(DecodedImage.isImage)
         unreadCount = photos.finishLoading(readable, picked: items.count)
         pickedItems = []
+    }
+
+    /// The photos with when each says it was taken, read before they join the field, so Save waits for the date.
+    private func dated(_ photos: [Data]) async -> [PickedPhoto] {
+        guard let readTakenDate else { return photos.map { PickedPhoto($0) } }
+        var dated: [PickedPhoto] = []
+        for data in photos {
+            dated.append(PickedPhoto(data, takenAt: await readTakenDate(data)))
+        }
+        return dated
     }
 
     #if os(iOS)
@@ -264,7 +277,7 @@ struct JournalPhotosField: View {
         }
         self.shot = nil
         if let data {
-            photos.finishLoading([data], picked: 1)
+            photos.finishLoading([PickedPhoto(data)], picked: 1)
         } else {
             photos.finishLoading()
             cameraFailed = true

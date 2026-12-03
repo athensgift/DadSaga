@@ -205,7 +205,8 @@ final class AppContainer {
                         contentRepository: contentRepository, profileRepository: store.profiles,
                         progressRepository: store.progress, photoStore: photoStore
                     ),
-                    getPhoto: DefaultGetPhotoUseCase(photoStore: photoStore)
+                    getPhoto: DefaultGetPhotoUseCase(photoStore: photoStore),
+                    getTakenDate: DefaultGetPhotoTakenDateUseCase(reader: ImageIOPhotoTakenTimeReader())
                 ),
                 reminder: reminderUseCases,
                 answerSagaOffer: DefaultAnswerSagaOfferUseCase(repository: sagaOffers),
@@ -300,7 +301,8 @@ final class AppContainer {
             updateMoment: DefaultUpdateMomentUseCase(
                 contentRepository: contentRepository, profileRepository: store.profiles,
                 progressRepository: store.progress, photoStore: photoStore
-            )
+            ),
+            getTakenDate: DefaultGetPhotoTakenDateUseCase(reader: ImageIOPhotoTakenTimeReader())
         )
     }
 }

@@ -41,6 +41,7 @@
   {"name": "cuddle_time", "catalog": "localization", "key": "Cuddle time"},
   {"name": "dadsaga_feedback", "catalog": "localization", "key": "DadSaga feedback"},
   {"name": "dark", "catalog": "localization", "key": "Dark"},
+  {"name": "date_from_your_photo", "catalog": "localization", "key": "Date from your photo"},
   {"name": "date_of_birth", "catalog": "localization", "key": "Date of birth"},
   {"name": "dates_in_film_explainer", "catalog": "localization", "key": "Dates also tell how old your child is. Turn them off for a film you'll share beyond the family."},
   {"name": "dates_in_the_film", "catalog": "localization", "key": "Dates in the film"},

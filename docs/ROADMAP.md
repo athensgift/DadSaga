@@ -326,6 +326,8 @@ the first TestFlight build.
       for 6 seconds (15 with TalkBack, never under the phone's accessibility timeout) takes the card back whole, and
       leaving Adventure ends it; a new title's calm card until "Nice"; one flag for every write home makes; the news
       TalkBack hasn't heard (ADR-0100). The screens, haptics and burst are 2.6c-ii.
+    - With 2.6d's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
+      ADR-0101).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
