@@ -20,7 +20,11 @@ internal object PhotoTakenTimeText {
 
     /** The six fields of the exact form, each of its width in ASCII digits; `null` for any other text. */
     private fun fields(text: String): List<String>? {
-        val parts = text.trim { Character.isSpaceChar(it) || it == '\t' }.split(' ').filter { it.isNotEmpty() }
+        // Swift's `.whitespaces`: the space separators and the tab, not line breaks.
+        val parts =
+            text.trim { Character.getType(it) == Character.SPACE_SEPARATOR.toInt() || it == '\t' }.split(' ').filter {
+                it.isNotEmpty()
+            }
         val fields = parts.takeIf { it.size == 2 }?.flatMap { it.split(':') }
         return fields?.takeIf {
             it.size == WIDTHS.size &&

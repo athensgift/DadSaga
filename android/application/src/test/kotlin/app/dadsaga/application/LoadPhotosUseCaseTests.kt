@@ -35,7 +35,7 @@ class LoadPhotosUseCaseTests {
             return if (photo.uri == "unreadable") null else IncomingPhoto(photo.uri.toByteArray(), time)
         }
 
-        override suspend fun newCameraShot() = shot
+        override suspend fun newCameraShot(): CameraShot? = shot
 
         override suspend fun cameraShot(shot: CameraShot): ByteArray? = if (shot == this.shot) SHOT else null
 
@@ -110,6 +110,12 @@ class LoadPhotosUseCaseTests {
     }
 
     @Test
+    fun `given a time a clock change repeated, when read, then it takes the earlier offset`() {
+        // Clocks went back at 04:00 on 25 October 2026 in Athens: 03:30 came twice, first at +03:00.
+        assertEquals(ZonedDateTime.parse("2026-10-25T03:30:12+03:00").toInstant(), date(time(2026, 10, 25, 3, 30)))
+    }
+
+    @Test
     fun `given a leap second, when read, then it rolls into the next minute, and at midnight gives none`() {
         assertEquals(time(2026, 3, 14, 18, 6, 0), shown(date(time(2026, 3, 14, 18, 5, 60))!!, athens))
         assertNull(date(time(2026, 12, 31, 23, 59, 60)))
@@ -156,7 +162,7 @@ class LoadPhotosUseCaseTests {
             val files = FakeIncomingPhotoFiles()
             val sut = DefaultLoadPhotosUseCase(files) { athens }
 
-            val shot = sut.newCameraShot()
+            val shot = sut.newCameraShot()!!
             assertArrayEquals(SHOT, sut.cameraShot(shot))
             sut.discard(shot)
 

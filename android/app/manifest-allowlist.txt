@@ -23,4 +23,4 @@ uses-library androidx.window.sidecar required=false                # its older f
 
 # The app (ADR-0096 §8).
 activity app.dadsaga.MainActivity exported=true                    # the app's one screen, opened from the launcher
-provider app.dadsaga.CameraShotProvider exported=false            # the phone's camera app writes the photo the dad takes into the app's cache, granted per shot (ADR-0103)
+provider app.dadsaga.CameraShotProvider exported=false            # the phone's camera app writes the photo the dad takes into the app's cache, one file granted per shot (ADR-0103)

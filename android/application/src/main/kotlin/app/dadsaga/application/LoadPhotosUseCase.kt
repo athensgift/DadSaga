@@ -24,8 +24,8 @@ interface LoadPhotosUseCase {
         readsTakenDate: Boolean,
     ): LoadedPhoto?
 
-    /** A new place for the phone's camera app to write one photo. */
-    suspend fun newCameraShot(): CameraShot
+    /** A new place for the phone's camera app to write one photo; `null` when there is no room for one. */
+    suspend fun newCameraShot(): CameraShot?
 
     /** The photo the camera app wrote for [shot]; `null` when it wrote nothing usable. */
     suspend fun cameraShot(shot: CameraShot): ByteArray?
@@ -52,7 +52,7 @@ class DefaultLoadPhotosUseCase(
         return LoadedPhoto(incoming.data, date)
     }
 
-    override suspend fun newCameraShot(): CameraShot = files.newCameraShot()
+    override suspend fun newCameraShot(): CameraShot? = files.newCameraShot()
 
     override suspend fun cameraShot(shot: CameraShot): ByteArray? = files.cameraShot(shot)
 

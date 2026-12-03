@@ -2,10 +2,11 @@
 
 **Status:** Proposed (2026-12-03). The architect drafted it for Android PR 2.6d (`android-plan.md` §5, Phase 2:
 "Presentation | home IV: firsts in two steps, photos (picker, camera), note, a first's page, the photo viewer, the
-unsaved-work guard (ADR-0050); the privacy pages (camera, picker) | L"), on `feature/android-home-iv`. The owner chose (2026-12-03) three pull requests (§1) over the architect's five, for
-fewer reviews and session starts; the wording of `photos_couldnt_be_opened` without the cloud (§13); and the loss of
-an open sheet's draft when Android ends the app under the camera (Risks). 2.6d-i is planned in full (§6–§8); the others
-are in outline (§9–§12), and each adds what it built under Verification status, as ADR-0100 did.
+unsaved-work guard (ADR-0050); the privacy pages (camera, picker) | L"), on `feature/android-home-iv`. The owner
+chose (2026-12-03) three pull requests (§1) over the architect's five, for fewer reviews and session starts; the
+wording of `photos_couldnt_be_opened` without the cloud (§13); and the loss of an open sheet's draft when Android ends
+the app under the camera (Risks). 2.6d-i is planned in full (§6–§8); the others are in outline (§9–§12), and each adds
+what it built under Verification status, as ADR-0100 did.
 
 It answers ADR-0098 §8's, ADR-0099 §9's and ADR-0100 §14's 2.6d rows and changes:
 - **ADR-0099:**
@@ -85,7 +86,7 @@ the firsts' model and screens apart); the owner chose three, the model and its s
 |---|---|---|---|
 | **2.6d-i**, photos in | Application, Data and App below the screens: the picked photo and the camera shot made draft copies, the taken time read, `CameraShotProvider`, the leftovers swept at start; this ADR (§6–§8) | ~1,500 | Allow-list line for the provider; `data-safety.md` v11; both privacy pages (the picker, the camera app, the cache folders, the taken time) |
 | **2.6d-ii**, the journal | `PhotoDrafts`, `JournalDraft`, the last journal, `LocalizedText.DayMonth`, the question's state, quest and boss recording their draft; the folded "Note or photos (optional)" section, the note, the photos field with the picker and camera launchers, the last journal, the viewer, the question on every way out (§9, §10, §12) | ~3,500 | `data-safety.md` v12 and both pages: notes and photos are kept on quests and bosses |
-| **2.6d-ii**, the firsts | `MomentCapture`'s two steps, `EntryDateDraft`, capture, edit, save, delete, the in-sheet Undo, the first's celebration, the moments section's cover and count; step 1, step 2 (a first's page), the "+" and the empty prompt, the cards' cover, count and viewer (§11) | ~3,200 | `data-safety.md` v13 and both pages: firsts with their date, note and photos; a first's date read from picked photos |
+| **2.6d-iii**, the firsts | `MomentCapture`'s two steps, `EntryDateDraft`, capture, edit, save, delete, the in-sheet Undo, the first's celebration, the moments section's cover and count; step 1, step 2 (a first's page), the "+" and the empty prompt, the cards' cover, count and viewer (§11) | ~3,200 | `data-safety.md` v13 and both pages: firsts with their date, note and photos; a first's date read from picked photos |
 
 ### 2. Photos in: the system picker
 - **The library:**
@@ -292,16 +293,13 @@ the firsts' model and screens apart); the owner chose three, the model and its s
   - *Libraries:* "The photos use only Android's own image classes (`ImageDecoder`, `BitmapFactory`, `Bitmap`, and
     `ExifInterface` for when a photo was taken)".
   - *Log:* the 2.6d-i row: the allow-list's one line, both pages changed.
-- **Both privacy pages,** in the Android section's paragraph on today's build (the date at the top moves). In English:
-  > It also has the code for adding photos to entries, which no screen uses yet. A photo you choose in Android's photo
-  > picker, which asks for no permission and lets the app see only the photos you choose, is copied for a moment into
-  > the app's private cache, made into the app's own copy as above, and the cached copy is deleted. For a first, the
-  > app reads from it the date and time it was taken, to suggest the first's date, and uses nothing else in it, such as
-  > where it was taken. A photo you take is taken by your phone's own camera app: DadSaga opens it and lets it write
-  > that one photo into the app's private cache. DadSaga has no camera permission. Both folders are emptied each time
-  > the app starts.
-
-  The Greek page says the same in the Greek page's own words. "Notes and photos on entries are still to come" stays
+- **Both privacy pages,** in the Android section's paragraph on today's build, after the sentence on the copies the
+  app makes of photos: the code for adding photos exists and no screen uses it; a pick from the photo picker (no
+  permission, only the photos chosen) is copied for a moment into the private cache, made the app's own copy and
+  deleted; for a first, its taken date and time are read to suggest the first's date, which he can change, nothing
+  else in it is used and nothing more than the saved date is kept; a photo taken is taken by the phone's own camera
+  app, written into the private cache, made the app's copy and deleted; no camera permission; what is left there is
+  deleted at each start. The Greek page says the same in the Greek page's own words. "Notes and photos on entries are still to come" stays
   until 2.6d-ii.
 
 ### 9. The journal on the quest and boss sheets (2.6d-ii; outline)
@@ -404,7 +402,7 @@ the firsts' model and screens apart); the owner chose three, the model and its s
   action.
 
 ### 13. Strings
-- **2.6d-i, -ii and -iv: no new string.** 2.6d-ii and -v use names `names.json` already has: `add_photos`,
+- **2.6d-i: no new string.** 2.6d-ii and -iii use names `names.json` already has: `add_photos`,
   `take_a_photo`, `cover`, `make_cover`, `remove`, `photo_limit`, `that_photo_couldnt_be_kept`, `photo_of`,
   `photos_count`, `show_photos`, `this_photo_cant_be_shown`, `close`, `note_or_photos_optional`, `what_to_remember`,
   `what_happened_optional`, `hide_keyboard`, `discard_changes_question`, `discard`, `keep_editing`, `save`,
@@ -491,8 +489,27 @@ Sources read on 2026-12-03:
   AndroidX's: HEIC from API 28.
 - `android.icu.text.DateFormat`: `getInstanceForSkeleton(skeleton, locale)` and `ABBR_MONTH_DAY` ("MMMd"), API 24.
 
-To confirm when built: the HEIC gate (§7); `releaseRuntimeClasspath` unchanged in 2.6d-i; the provider's Uri written
-through as the camera does; on the A32, a real camera shot and a real pick (2.6d-ii).
+**2.6d-i, as built:**
+- `./gradlew check` green; `releaseRuntimeClasspath` the same as 2.6c-ii's (`androidx.core` 1.19.0, now named by
+  `:app`).
+- Changed from §6 by the review:
+  - `newCameraShot()` gives `null` when the cache can't hold a shot (an `IOException`, or a provider that maps no
+    such file), so the screen never crashes on a full cache.
+  - `cameraShot` and `discard` delete under `NonCancellable`: a cancel, even before the read starts, never leaves the
+    camera's full-size original (with its place) in the cache.
+  - The opener's failures read as `null` for any `RuntimeException`, not only `SecurityException`, as
+    `PickedFileOpener` allows; a cancel is rethrown. `AndroidPhotoCodec` reads a decoder's `RuntimeException` as no
+    image too, since it now meets arbitrary picks.
+  - `CameraShotProvider.authority(packageName)` names the authority once; the constructor takes `maxPickedBytes`, so
+    the limit is tested with a small one.
+  - `PhotoTakenTimeText` trims Swift's `.whitespaces` (the space separators and the tab), not line breaks.
+- The date rule has no contract golden: it depends on the zone data of each platform's runtime, not on DadSaga's
+  rules. Android pins it with Swift's cases and its own: a gap's 04:30, a repeated hour's earlier offset, a leap
+  second rolling over and at midnight giving none.
+- The instrumented suites: see the pull request.
+
+To confirm: the HEIC gate (§7) on API 33, on the A32 (`spike36` is API 36); on the A32, a real camera shot and a real
+pick (2.6d-ii).
 
 ## Consequences
 - The dad adds photos from the library or the camera with no permission prompt. The app sees only what he picks and the

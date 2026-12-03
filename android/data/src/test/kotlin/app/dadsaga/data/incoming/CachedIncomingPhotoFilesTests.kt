@@ -7,6 +7,8 @@ import app.dadsaga.data.persistence.ImageHeader
 import app.dadsaga.data.persistence.PhotoCodec
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertArrayEquals
@@ -159,8 +161,8 @@ class CachedIncomingPhotoFilesTests {
         runTest {
             val sut = sut()
 
-            val first = sut.newCameraShot()
-            val second = sut.newCameraShot()
+            val first = sut.newCameraShot()!!
+            val second = sut.newCameraShot()!!
 
             assertNotEquals(first.id, second.id)
             assertTrue(shots.exists())
@@ -172,7 +174,7 @@ class CachedIncomingPhotoFilesTests {
     fun `given a shot the camera wrote, when read, then its draft copy with no time, and its file is gone`() =
         runTest {
             val sut = sut()
-            val shot = sut.newCameraShot()
+            val shot = sut.newCameraShot()!!
             urisMadeFor.single().toPath().writeBytes("image from the camera".toByteArray())
 
             assertArrayEquals("draft:image from the camera".toByteArray(), sut.cameraShot(shot))
@@ -185,8 +187,8 @@ class CachedIncomingPhotoFilesTests {
     fun `given a shot the camera wrote nothing to, or an empty file, when read, then nothing`() =
         runTest {
             val sut = sut()
-            val missing = sut.newCameraShot()
-            val empty = sut.newCameraShot()
+            val missing = sut.newCameraShot()!!
+            val empty = sut.newCameraShot()!!
             urisMadeFor.last().toPath().writeBytes(ByteArray(0))
 
             assertNull(sut.cameraShot(missing))
@@ -199,12 +201,61 @@ class CachedIncomingPhotoFilesTests {
     fun `given a shot the camera came back from with nothing, when discarded, then its file is gone`() =
         runTest {
             val sut = sut()
-            val shot = sut.newCameraShot()
+            val shot = sut.newCameraShot()!!
             urisMadeFor.single().toPath().writeBytes("image, half written".toByteArray())
 
             sut.discard(shot)
 
             assertEquals(emptyList<Path>(), leftovers(shots))
+        }
+
+    @Test
+    fun `given a caller already cancelled, when a shot is read or discarded, then its file is gone all the same`() =
+        runTest {
+            val sut = sut()
+            val read = sut.newCameraShot()!!
+            val discarded = sut.newCameraShot()!!
+            urisMadeFor.forEach { it.toPath().writeBytes("image with its place".toByteArray()) }
+
+            val reading =
+                launch {
+                    currentCoroutineContext().job.cancel()
+                    sut.cameraShot(read)
+                }
+            val discarding =
+                launch {
+                    currentCoroutineContext().job.cancel()
+                    sut.discard(discarded)
+                }
+            reading.join()
+            discarding.join()
+
+            assertTrue(reading.isCancelled && discarding.isCancelled)
+            assertEquals(emptyList<Path>(), leftovers(shots))
+        }
+
+    @Test
+    fun `given a cache that can't hold the shots' folder, when a shot is made, then none`() =
+        runTest {
+            shots.writeBytes(ByteArray(1))
+
+            assertNull(sut().newCameraShot())
+        }
+
+    @Test
+    fun `given a provider that maps no such file, when a shot is made, then none`() =
+        runTest {
+            val sut =
+                CachedIncomingPhotoFiles(
+                    picked,
+                    shots,
+                    opener,
+                    codec,
+                    reader,
+                    { throw IllegalArgumentException("unmapped") },
+                )
+
+            assertNull(sut.newCameraShot())
         }
 
     @Test

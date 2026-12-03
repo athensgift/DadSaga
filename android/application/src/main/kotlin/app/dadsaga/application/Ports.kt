@@ -326,14 +326,15 @@ interface IncomingPhotoFiles {
         readsTakenTime: Boolean,
     ): IncomingPhoto?
 
-    /** A new place for the camera app to write one photo. */
-    suspend fun newCameraShot(): CameraShot
+    /** A new place for the camera app to write one photo; `null` when the cache can't hold one (full, unwritable). */
+    suspend fun newCameraShot(): CameraShot?
 
     /** The photo the camera app wrote for [shot], as a draft copy; `null` when it wrote nothing usable. Its file is
-     *  deleted either way. A shot never carries a time: it says when the photo was taken, not the moment. */
+     *  deleted either way, cancelled included. A shot never carries a time: it says when the photo was taken, not the
+     *  moment. */
     suspend fun cameraShot(shot: CameraShot): ByteArray?
 
-    /** Deletes [shot]'s file, when the camera app came back with nothing. Never throws. */
+    /** Deletes [shot]'s file, when the camera app came back with nothing, even when cancelled. Never throws. */
     suspend fun discard(shot: CameraShot)
 
     /** Deletes every pick and shot an earlier run left, at start. Never throws. */

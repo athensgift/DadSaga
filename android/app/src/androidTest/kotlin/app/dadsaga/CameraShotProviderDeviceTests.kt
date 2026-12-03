@@ -40,7 +40,7 @@ class CameraShotProviderDeviceTests {
     @Test
     fun givenANewShot_whenMade_thenItsUriIsTheAppsOwnProvider() =
         runBlocking {
-            val shot = files.newCameraShot()
+            val shot = files.newCameraShot()!!
             val uri = Uri.parse(shot.uri)
 
             assertEquals("content", uri.scheme)
@@ -51,7 +51,7 @@ class CameraShotProviderDeviceTests {
     @Test
     fun givenAPhotoWrittenThroughTheShotsUri_whenRead_thenItsDraftCopyAndNoFileStays() =
         runBlocking {
-            val shot = files.newCameraShot()
+            val shot = files.newCameraShot()!!
             // As the camera app writes through its grant: the provider's "rwt", which makes the file.
             requireNotNull(
                 context.contentResolver.openOutputStream(Uri.parse(shot.uri), "rwt"),

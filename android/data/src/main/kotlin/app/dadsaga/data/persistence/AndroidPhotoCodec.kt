@@ -43,6 +43,8 @@ internal object AndroidPhotoCodec : PhotoCodec {
         return ImageHeader(options.outMimeType == JPEG_TYPE, max(options.outWidth, options.outHeight))
     }
 
+    // A damaged file can raise more than `IOException` from the platform's decoder; any of them is no image.
+    @Suppress("TooGenericExceptionCaught")
     private fun encode(
         source: ImageDecoder.Source,
         maxPixelSize: Int,
@@ -60,8 +62,10 @@ internal object AndroidPhotoCodec : PhotoCodec {
                 }
             } catch (_: IOException) {
                 // `DecodeException` is one: not an image, or one the phone can't read.
-                return null
-            }
+                null
+            } catch (_: RuntimeException) {
+                null
+            } ?: return null
         return try {
             val out = ByteArrayOutputStream()
             if (bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)) out.toByteArray() else null

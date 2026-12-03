@@ -15,6 +15,7 @@ import app.dadsaga.data.persistence.PhotoCodec
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -60,28 +61,39 @@ class CachedIncomingPhotoFiles internal constructor(
             }
         }
 
-    override suspend fun newCameraShot(): CameraShot =
+    override suspend fun newCameraShot(): CameraShot? =
         withContext(Dispatchers.IO) {
-            Files.createDirectories(cameraShots)
             val id = UUID.randomUUID()
-            CameraShot(id, uriFor(shotFile(id).toFile()))
-        }
-
-    override suspend fun cameraShot(shot: CameraShot): ByteArray? =
-        withContext(Dispatchers.IO) {
-            val file = shotFile(shot.id)
             try {
-                val written = Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && Files.size(file) > 0
-                if (written) codec.jpeg(file, StoredPhoto.LONGEST_SIDE, DRAFT_JPEG_QUALITY) else null
+                Files.createDirectories(cameraShots)
+                CameraShot(id, uriFor(shotFile(id).toFile()))
             } catch (_: IOException) {
                 null
-            } finally {
-                deleteQuietly(file)
+            } catch (_: IllegalArgumentException) {
+                // The provider maps no such file: its paths and this folder disagree.
+                null
             }
         }
 
+    /** The shot's file is deleted under `NonCancellable`, so a cancel, even before the read starts, never leaves it. */
+    override suspend fun cameraShot(shot: CameraShot): ByteArray? {
+        val file = shotFile(shot.id)
+        try {
+            return withContext(Dispatchers.IO) {
+                try {
+                    val written = Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && Files.size(file) > 0
+                    if (written) codec.jpeg(file, StoredPhoto.LONGEST_SIDE, DRAFT_JPEG_QUALITY) else null
+                } catch (_: IOException) {
+                    null
+                }
+            }
+        } finally {
+            withContext(NonCancellable + Dispatchers.IO) { deleteQuietly(file) }
+        }
+    }
+
     override suspend fun discard(shot: CameraShot) {
-        withContext(Dispatchers.IO) { deleteQuietly(shotFile(shot.id)) }
+        withContext(NonCancellable + Dispatchers.IO) { deleteQuietly(shotFile(shot.id)) }
     }
 
     override suspend fun discardLeftovers() {
