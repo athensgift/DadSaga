@@ -6,20 +6,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.dadsaga.designsystem.LocalHapticsEnabled
 import app.dadsaga.heroart.art.ArtCanvas
 import kotlin.time.Duration
 
 /**
  * The player's hero, drawn in code from the same description iOS draws (ADR-0093 §5): iOS's `HeroAvatar`. He idles,
  * grows in the first time he appears, and springs into a cheer for 450 ms when [cheerTrigger] rises or he is tapped
- * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in.
+ * (ADR-0095). With the system's animations off he stands at rest, cheers at once and doesn't grow in. Each cheer that
+ * starts plays a key tap through `LocalHapticFeedback`, unless `LocalHapticsEnabled` is off (ADR-0100 §7).
  *
  * @param size the avatar's height; its width is [HeroAvatarDefaults.ASPECT_RATIO] of it.
  * @param features the dad's hair, beard and glasses; `null` is the standard look, with the hair colour of [skin].
@@ -41,7 +45,13 @@ fun HeroAvatar(
     cheerTrigger: Int = 0,
     contentDescription: String? = null,
 ) {
-    val motion = rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO)
+    val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = LocalHapticsEnabled.current
+    // iOS's `.impact` on each cheer, tapped or triggered: a light key tap, once per cheer that starts (ADR-0100 §7).
+    val motion =
+        rememberAvatarMotion(cheerTrigger, growDelay = Duration.ZERO) {
+            if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+        }
     val looks = features ?: HeroFeatures(hairColor = skin.naturalHair)
     val equipment = HeroEquipment(items, medals)
     ArtCanvas(

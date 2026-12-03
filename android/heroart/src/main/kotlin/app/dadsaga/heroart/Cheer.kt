@@ -4,8 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -54,11 +56,15 @@ internal class CheerRule(
  * The cheer's state for one avatar: [progress] springs to 1 when a cheer starts and back to 0 after
  * [CheerRule.DURATION], from where it is and with its velocity, as SwiftUI's successor spring (ADR-0095 §3). With the
  * system's animations off the spring ends on its next frame: the cheering figure at once, for 450 ms.
+ *
+ * @param onStart runs once for each cheer that starts, tapped or triggered, never for one asked for while one shows:
+ *   the dad's haptic (ADR-0100 §7).
  */
 @Stable
 internal class CheerState(
     initialTrigger: Int,
     private val scope: CoroutineScope,
+    private val onStart: () -> Unit = {},
 ) {
     private val rule = CheerRule(initialTrigger)
 
@@ -71,6 +77,7 @@ internal class CheerState(
 
     private fun show(starts: Boolean) {
         if (!starts) return
+        onStart()
         scope.launch {
             launch { progress.animateTo(1f, AvatarSprings.CHEER) }
             try {
@@ -84,11 +91,15 @@ internal class CheerState(
     }
 }
 
-/** A [CheerState] that follows [trigger]. */
+/** A [CheerState] that follows [trigger], running [onStart] as each cheer starts. */
 @Composable
-internal fun rememberCheer(trigger: Int): CheerState {
+internal fun rememberCheer(
+    trigger: Int,
+    onStart: () -> Unit = {},
+): CheerState {
     val scope = rememberCoroutineScope()
-    val cheer = remember(scope) { CheerState(trigger, scope) }
+    val start by rememberUpdatedState(onStart)
+    val cheer = remember(scope) { CheerState(trigger, scope) { start() } }
     LaunchedEffect(cheer, trigger) { cheer.triggered(trigger) }
     return cheer
 }

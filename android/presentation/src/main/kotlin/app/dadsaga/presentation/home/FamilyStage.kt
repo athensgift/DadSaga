@@ -37,15 +37,18 @@ import java.util.UUID
 /**
  * The dad with his children beside him, left to right in the child picker's order (iOS's `FamilyStage`, ADR-0098 §7):
  * the first half of the children on his left, the rest on his right, overlapping a little, each on his ground line. It
- * shrinks to the width, so four children fit a narrow phone. A tap on a child cheers them and chooses them. On a glow
- * of the hero's colour.
+ * shrinks to the width, so four children fit a narrow phone. A tap on a child cheers them and chooses them. The dad and
+ * the child shown cheer with each celebration (ADR-0100 §6): its id is their trigger, whose first value starts no
+ * cheer, so a recreation cheers no one. On a glow of the hero's colour.
  */
 @Composable
 internal fun FamilyStage(
     content: HomeContent,
+    celebrationID: Int?,
     onSelect: (UUID) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cheer = celebrationID ?: 0
     val hero = content.hero
     val glow = DSColor.pair(hero.style.tintInk.pair)
     val taps = remember { mutableStateMapOf<UUID, Int>() }
@@ -68,7 +71,10 @@ internal fun FamilyStage(
                             selected = if (several) companion.id == content.selectedChildID else null,
                             size = childSize,
                             heroSize = heroSize,
-                            cheerTrigger = taps[companion.id] ?: 0,
+                            // The child shown cheers with the celebration too, as iOS's taps + id.
+                            cheerTrigger =
+                                (taps[companion.id] ?: 0) +
+                                    if (companion.id == content.selectedChildID) cheer else 0,
                         ) {
                             taps[companion.id] = (taps[companion.id] ?: 0) + 1
                             onSelect(companion.id)
@@ -83,6 +89,7 @@ internal fun FamilyStage(
                     features = hero.features,
                     items = hero.items,
                     medals = hero.medals,
+                    cheerTrigger = cheer,
                     contentDescription = heroName,
                 )
             },

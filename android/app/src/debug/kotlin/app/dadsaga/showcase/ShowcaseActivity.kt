@@ -9,11 +9,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -24,6 +26,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.AdaptiveStack
 import app.dadsaga.designsystem.CardTitle
+import app.dadsaga.designsystem.CelebrationBurst
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSShape
@@ -96,6 +100,7 @@ private fun ShowcaseScreen() {
         item { Section { ReferenceSet() } }
         item { Section { Cards(onOpen = { sheetOpen = true }) } }
         item { Section { Layouts() } }
+        item { Section { Burst() } }
         item { Section { Tints() } }
         item {
             Section {
@@ -314,6 +319,24 @@ private fun Cards(onOpen: () -> Unit) {
         hint = "Keep the room cool",
     )
 }
+
+/**
+ * A boss's celebration burst (ADR-0100 §6): ten sparkles in the boss tint, played again by the button. With the
+ * system's animations off it draws nothing.
+ */
+@Composable
+private fun Burst() {
+    var plays by remember { mutableIntStateOf(0) }
+    Text("Burst", style = DSFont.title.style, color = DSColor.textPrimary)
+    Box(Modifier.fillMaxWidth().height(BURST_ROOM.dp), contentAlignment = Alignment.Center) {
+        key(plays) { CelebrationBurst(DSColor.boss, sparkles = BURST_SPARKLES) }
+        Text("Η Πρώτη Νύχτα", style = DSFont.headline.style, color = DSColor.boss)
+    }
+    PrimaryButton("Burst", onClick = { plays += 1 })
+}
+
+private const val BURST_ROOM = 280
+private const val BURST_SPARKLES = 10
 
 @Composable
 private fun Layouts() {

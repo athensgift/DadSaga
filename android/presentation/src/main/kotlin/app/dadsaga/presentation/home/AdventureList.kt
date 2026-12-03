@@ -48,17 +48,28 @@ import java.util.UUID
 
 /**
  * The selected child's adventure (ADR-0098 §7, ADR-0099 §6), as items of home's list: the child picker for several
- * children, the world, the empty message beyond the content, today's quests and the world's bosses, each a button that
- * opens its sheet, then "When life changes".
+ * children, a new title's card (ADR-0100 §6), the world, the empty message beyond the content, today's quests and
+ * the world's bosses, each a button that opens its sheet, then "When life changes".
  */
 internal fun LazyListScope.adventureItems(
     content: HomeContent,
+    titleCard: TitleCard?,
     situationalOpen: Boolean,
     actions: HomeActions,
     itemModifier: Modifier,
 ) {
     if (content.childTabs.isNotEmpty()) {
         item(key = "picker") { ChildPicker(content, actions::selectChild, itemModifier) }
+    }
+    titleCard?.let { card ->
+        // The first of the offers, after the picker and before the world (ADR-0100 §6).
+        item(key = "offer") {
+            OfferCard(
+                card,
+                actions::closeTitleCard,
+                Modifier.animateItem().then(itemModifier).padding(bottom = DSSpacing.m.dp),
+            )
+        }
     }
     if (content.worldTitle != null) {
         item(key = "world") { WorldHeader(content, itemModifier) }
