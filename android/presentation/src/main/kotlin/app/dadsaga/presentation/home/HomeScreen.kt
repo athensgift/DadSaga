@@ -72,8 +72,8 @@ fun HomeRoute(viewModel: HomeViewModel) {
 
 /**
  * Home, stateless (ADR-0098 §7): the ground while loading, the error with "Try again", or one column on every window,
- * at most [ReadableWidth] wide and centred: the hero's title, his panel, the adventure and the firsts. Its scroll is
- * saved, so it outlives a switch of tab and a recreation.
+ * at most [ReadableWidth] wide and centred: the hero's title, his panel, the adventure and the firsts; and the sheet of
+ * a card the dad opened (ADR-0099 §5). Its scroll is saved, so it outlives a switch of tab and a recreation.
  */
 @Composable
 fun HomeScreen(
@@ -93,17 +93,19 @@ fun HomeScreen(
         }
 
         is HomeViewState.Loaded -> {
-            Home(state.content, actions, modifier)
+            Home(state, actions, modifier)
+            HomeSheetHost(state.sheet, actions)
         }
     }
 }
 
 @Composable
 private fun Home(
-    content: HomeContent,
+    state: HomeViewState.Loaded,
     actions: HomeActions,
     modifier: Modifier,
 ) {
+    val content = state.content
     val item =
         Modifier
             // ReadableWidth for the content, as iOS's frame(maxWidth: readableWidth).padding(m).
@@ -130,7 +132,7 @@ private fun Home(
         item(key = "hero") {
             HeroPanel(content, actions::selectChild, item.padding(bottom = DSSpacing.l.dp))
         }
-        adventureItems(content, actions::selectChild, item)
+        adventureItems(content, state.situationalOpen, actions, item)
         momentsItems(content.moments, item)
         item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
     }

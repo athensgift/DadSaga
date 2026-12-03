@@ -1,10 +1,15 @@
 package app.dadsaga.presentation.home
 
+import app.dadsaga.application.CompleteQuestUseCase
+import app.dadsaga.application.DefaultCompleteQuestUseCase
+import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
+import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.InMemoryStanding
 import app.dadsaga.application.SpyOutfitRepository
+import app.dadsaga.application.SpyPhotoStore
 import app.dadsaga.application.SpyProfileRepository
 import app.dadsaga.application.SpyProgressRepository
 import app.dadsaga.application.StubContentRepository
@@ -146,6 +151,8 @@ class HomeStores(
 ) {
     val profiles = SpyProfileRepository().also { spy -> profile?.let(spy::seed) }
     val progress = SpyProgressRepository()
+    private val content = StubContentRepository(catalog)
+    private val photos = SpyPhotoStore()
 
     init {
         runBlocking { events.forEach { progress.add(it) } }
@@ -156,13 +163,62 @@ class HomeStores(
     /** `DefaultGetHomeOverviewUseCase` over the stores, its day in UTC. */
     fun overview(): GetHomeOverviewUseCase =
         DefaultGetHomeOverviewUseCase(
-            contentRepository = StubContentRepository(catalog),
+            contentRepository = content,
             profileRepository = profiles,
             progressRepository = progress,
             outfitRepository = SpyOutfitRepository(),
             standingRepository = InMemoryStanding(),
             timeZone = { ZoneOffset.UTC },
         )
+
+    /** The real recording of a quest done, into these stores. */
+    fun completeQuest(): CompleteQuestUseCase = DefaultCompleteQuestUseCase(content, progress, profiles, photos)
+
+    /** The real recording of a boss got through, into these stores. */
+    fun defeatBoss(): DefeatBossUseCase = DefaultDefeatBossUseCase(content, progress, profiles, photos)
+}
+
+/**
+ * The real recording use cases over [stores], counted; a save can wait until the test lets it go, or fail, as the test
+ * says. iOS's `FakeProgress` holds and fails its saves the same way.
+ */
+class ControlledRecording(
+    stores: HomeStores,
+) {
+    private val completeBase = stores.completeQuest()
+    private val defeatBase = stores.defeatBoss()
+
+    /** The child each save was asked for, in order, before it was held or failed. */
+    val recordedWith = mutableListOf<UUID>()
+
+    var holds = false
+    var fails = false
+    val held = mutableListOf<CompletableDeferred<Unit>>()
+
+    private suspend fun gate(childID: UUID) {
+        recordedWith += childID
+        if (holds) CompletableDeferred<Unit>().also { held += it }.await()
+        if (fails) throw StubError()
+    }
+
+    val completeQuest =
+        CompleteQuestUseCase { id, child, date, journal ->
+            gate(child)
+            completeBase.execute(id, child, date, journal)
+        }
+
+    val defeatBoss =
+        DefeatBossUseCase { id, child, date, journal ->
+            gate(child)
+            defeatBase.execute(id, child, date, journal)
+        }
+
+    /** Lets every held save go. */
+    fun release() {
+        holds = false
+        held.forEach { it.complete(Unit) }
+        held.clear()
+    }
 }
 
 /**
@@ -195,22 +251,37 @@ class ControlledOverview(
     }
 }
 
-/** Home in a [childScope], shown, its first read done. */
+/** Home in a [childScope], shown, its first read done. Without [recording], a save fails the test. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun TestScope.home(
     overview: GetHomeOverviewUseCase,
     shown: Flow<Boolean> = MutableStateFlow(true),
     zone: ZoneId = ZoneOffset.UTC,
     scope: CoroutineScope = childScope(),
+    recording: ControlledRecording? = null,
+    now: () -> Instant = { HomeStub.today },
 ): HomeViewModel =
     HomeViewModel(
-        getOverview = overview,
+        useCases =
+            HomeUseCases(
+                overview,
+                recording?.completeQuest ?: CompleteQuestUseCase { _, _, _, _ -> error("This test records nothing.") },
+                recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _ -> error("This test records nothing.") },
+            ),
         shown = shown,
-        now = { HomeStub.today },
+        now = now,
         zone = { zone },
         scope = scope,
     ).also { runCurrent() }
 
 /** Home's content; fails the test elsewhere. */
 val HomeViewModel.loaded: HomeContent
-    get() = (state.value as? HomeViewState.Loaded)?.content ?: error("Expected home, got ${state.value}")
+    get() = loadedState.content
+
+/** Home's whole loaded state, with its sheet and row; fails the test elsewhere. */
+val HomeViewModel.loadedState: HomeViewState.Loaded
+    get() = state.value as? HomeViewState.Loaded ?: error("Expected home, got ${state.value}")
+
+/** The sheet open on home, or `null`. */
+val HomeViewModel.sheet: HomeSheet?
+    get() = loadedState.sheet

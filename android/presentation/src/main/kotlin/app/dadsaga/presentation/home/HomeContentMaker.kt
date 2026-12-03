@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.application.HomeOverview
+import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.DadStanding
 import app.dadsaga.domain.SkillGrowth
@@ -72,7 +73,8 @@ object HomeContentMaker {
             worldTagline = overview.shownWorld?.tagline?.bilingual(),
             arrivalLine = if (child.isBorn) null else Strings.unbornHint,
             emptyMessage = if (overview.adventure.isBeyondContent) Strings.adventuresComingSoon else null,
-            cards = questCards(overview) + bossCards(overview),
+            cards = questCards(overview) + bossCards(overview.bosses, overview),
+            situational = bossCards(overview.situationalBosses, overview),
             moments = moments(overview, zone),
         )
     }
@@ -133,9 +135,12 @@ object HomeContentMaker {
         }
     }
 
-    private fun bossCards(overview: HomeOverview): List<HomeCard> {
+    private fun bossCards(
+        bosses: List<BossFight>,
+        overview: HomeOverview,
+    ): List<HomeCard> {
         val defeated = overview.defeatedBossIDs
-        return overview.bosses.map { boss ->
+        return bosses.map { boss ->
             HomeCard(
                 id = boss.id,
                 kind = CardKind.BOSS,

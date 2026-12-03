@@ -17,9 +17,13 @@ import app.dadsaga.domain.WorldSpan
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.CompanionStage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Duration
 import app.dadsaga.localization.LocalizedText as Text
@@ -147,4 +151,83 @@ class BeforeBirthPresentationTests {
                 content.cards.first { it.id == "b-w1-double" }.footnote,
             )
         }
+
+    @Test
+    fun situationalRow() =
+        runTest {
+            val stores = HomeStores(profile(listOf(Harbour.born)), Harbour.catalog)
+            val sut = home(stores.overview(), recording = ControlledRecording(stores))
+            assertEquals(listOf("b-w1-move"), sut.loaded.situational.map { it.id })
+            assertNull(
+                sut.loaded.situational
+                    .single()
+                    .footnote,
+            )
+
+            sut.selectCard("b-w1-move")
+            assertNull((sut.sheet?.card as BossDetail).recorded)
+            sut.defeatSelectedBoss()
+            runCurrent()
+
+            val there = Text.Joined(listOf(Strings.youWereThere, Text.Bilingual("x", "x")))
+            assertEquals(
+                there,
+                sut.loaded.situational
+                    .single()
+                    .footnote,
+            )
+            sut.selectCard("b-w1-move")
+            assertEquals(there, (sut.sheet?.card as BossDetail).recorded)
+        }
+
+    @Test
+    fun situationalRowStaysOpenThroughASave() =
+        runTest {
+            val stores = HomeStores(profile(listOf(Harbour.born, Harbour.unborn)), Harbour.catalog)
+            val shown = MutableStateFlow(true)
+            val sut = home(stores.overview(), shown, recording = ControlledRecording(stores))
+            assertFalse(sut.loadedState.situationalOpen)
+
+            sut.setSituationalOpen(true)
+            sut.selectCard("b-w1-move")
+            sut.defeatSelectedBoss()
+            runCurrent()
+            assertTrue(sut.loadedState.situationalOpen)
+
+            // Coming back, and midnight, which reads as coming back does.
+            sut.onForeground()
+            runCurrent()
+            assertTrue(sut.loadedState.situationalOpen)
+
+            shown.value = false
+            runCurrent()
+            shown.value = true
+            runCurrent()
+            assertFalse(sut.loadedState.situationalOpen)
+
+            sut.setSituationalOpen(true)
+            sut.selectChild(Harbour.unborn.id)
+            runCurrent()
+            assertFalse(sut.loadedState.situationalOpen)
+        }
+
+    @Test
+    fun `given the row open, when a read brings another world, then it closes`() =
+        runTest {
+            var now = HomeStub.today
+            val sut = home(HomeStores(profile(listOf(Harbour.born)), Harbour.catalog).overview(), now = { now })
+            sut.setSituationalOpen(true)
+
+            // Midnight, eight months on: the child is ten months old, in the Plains.
+            now = now.plus(Duration.ofDays(EIGHT_MONTHS_IN_DAYS))
+            sut.onForeground()
+            runCurrent()
+
+            assertEquals(Text.Bilingual("Πεδιάδα", "Plains"), sut.loaded.worldTitle)
+            assertFalse(sut.loadedState.situationalOpen)
+        }
+
+    private companion object {
+        const val EIGHT_MONTHS_IN_DAYS = 250L
+    }
 }

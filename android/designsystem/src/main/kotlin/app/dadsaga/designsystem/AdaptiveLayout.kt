@@ -31,7 +31,7 @@ internal fun isAccessibilityFontScale(fontScale: Float): Boolean = fontScale >= 
 /** Whether the text is at the accessibility sizes: the font scale Compose's text draws with. */
 @Composable
 @ReadOnlyComposable
-internal fun isAccessibilityTextSize(): Boolean = isAccessibilityFontScale(LocalDensity.current.fontScale)
+fun isAccessibilityTextSize(): Boolean = isAccessibilityFontScale(LocalDensity.current.fontScale)
 
 /** What [AdaptiveStack]'s views can ask of it in either layout. */
 @LayoutScopeMarker

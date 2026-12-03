@@ -15,6 +15,7 @@ import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -79,10 +80,14 @@ class RootRouteDeviceTests {
                 initializer {
                     made.incrementAndGet()
                     HomeViewModel(
-                        { _, _, _ ->
-                            reads.incrementAndGet()
-                            null
-                        },
+                        HomeUseCases(
+                            { _, _, _ ->
+                                reads.incrementAndGet()
+                                null
+                            },
+                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                        ),
                         root.shows(RootTab.ADVENTURE),
                     )
                 }

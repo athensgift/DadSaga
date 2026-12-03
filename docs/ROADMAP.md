@@ -316,6 +316,11 @@ the first TestFlight build.
       a tap cheering and choosing a child; the title line and the four skill marks filling from their foot; the child
       picker, the world, the empty adventure, the quest and boss cards and the firsts, read-only until 2.6b and 2.6d;
       one column on every window; Adventure drawn from the tabs' session; the debug build's busy family (ADR-0098).
+    - ✅ 2.6b, home's quest and boss sheets on Android: a card's tap opens its sheet (Material's modal bottom sheet),
+      the tip and the survival guide as numbered steps, the medical footer; "I did it!" and "We made it through!"
+      record with the sheet's own child, "Couldn't save" keeping the sheet open, nothing closing it while it saves;
+      "When life changes" as one closed row; data-safety.md v9 and both privacy pages (ADR-0099). The note and photos
+      on the sheets are 2.6d's.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
