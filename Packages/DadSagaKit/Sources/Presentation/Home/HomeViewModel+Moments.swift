@@ -21,7 +21,9 @@ extension HomeViewModel {
     /// Step 1's ✓: records the first at once, with its XP, then moves the same sheet on to step 2 with "Saved · Undo"
     /// in it. The celebration waits for the sheet to close, so the dad sees it on home. On failure step 1 stays, with
     /// an error.
-    public func captureMoment(firstID: String, date: Date) async {
+    /// - Parameter dateSetByHand: the dad chose the date in step 1, so the photos in step 2 never change it
+    ///   (ADR-0101 §1).
+    public func captureMoment(firstID: String, date: Date, dateSetByHand: Bool = false) async {
         guard let capture = momentCapture, case .choose(let choice) = capture.step,
               let child = overview?.profile.children.first(where: { $0.id == capture.childID }),
               let option = choice.options.first(where: { $0.id == firstID }) else { return }
@@ -42,6 +44,7 @@ extension HomeViewModel {
             for: child,
             now: now(),
             isNew: true,
+            dateSetByHand: dateSetByHand,
             undoOffer: offerUndo(of: change, id: celebration.id)
         ))
     }
@@ -116,6 +119,11 @@ extension HomeViewModel {
         guard var details = momentCapture?.details, details.undoOffer?.id == id else { return }
         details.undoOffer = nil
         momentCapture?.step = .details(details)
+    }
+
+    /// When a photo just picked says it was taken, for its moment's date (ADR-0101).
+    public func photoTakenDate(of imageData: Data) async -> Date? {
+        await useCases.moments.getTakenDate.execute(imageData: imageData)
     }
 
     /// Image data for a stored photo, or `nil` if it is gone.

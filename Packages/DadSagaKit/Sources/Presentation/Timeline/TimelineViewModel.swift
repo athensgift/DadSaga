@@ -24,6 +24,7 @@ public final class TimelineViewModel {
     private let deleteEvent: any DeleteEventUseCase
     private let updateJournal: any UpdateJournalUseCase
     private let updateMoment: any UpdateMomentUseCase
+    private let getTakenDate: any GetPhotoTakenDateUseCase
     private let locale: Locale
     private let calendar: Calendar
     private let now: @Sendable () -> Date
@@ -37,6 +38,7 @@ public final class TimelineViewModel {
         deleteEvent: any DeleteEventUseCase,
         updateJournal: any UpdateJournalUseCase,
         updateMoment: any UpdateMomentUseCase,
+        getTakenDate: any GetPhotoTakenDateUseCase,
         locale: Locale = .current,
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = Date.init
@@ -47,6 +49,7 @@ public final class TimelineViewModel {
         self.deleteEvent = deleteEvent
         self.updateJournal = updateJournal
         self.updateMoment = updateMoment
+        self.getTakenDate = getTakenDate
         self.locale = locale
         self.calendar = calendar
         self.now = now
@@ -186,6 +189,11 @@ public final class TimelineViewModel {
                 momentID: details.momentID, happenedOn: date, note: note, photos: photos.entryPhotos, now: self.now()
             )
         }
+    }
+
+    /// When a photo just picked says it was taken, for the first's date (ADR-0101).
+    public func photoTakenDate(of imageData: Data) async -> Date? {
+        await getTakenDate.execute(imageData: imageData)
     }
 
     /// Delete, confirmed in a first's page: the moment goes with its photos. His title stays (ADR-0055 §3).

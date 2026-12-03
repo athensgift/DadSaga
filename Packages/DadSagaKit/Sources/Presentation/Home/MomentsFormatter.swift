@@ -66,6 +66,7 @@ struct MomentsFormatter {
         for child: Child,
         now: Date,
         isNew: Bool,
+        dateSetByHand: Bool = false,
         undoOffer: UndoOffer? = nil
     ) -> MomentDetails {
         MomentDetails(
@@ -80,6 +81,8 @@ struct MomentsFormatter {
             dateLabel: dateLabel,
             earliestDate: min(earliestDate(of: moment.first, for: child, now: now), moment.date),
             latestDate: now,
+            photosMayDate: moment.photoIDs.isEmpty && !dateSetByHand,
+            dateFromPhoto: strings.text("Date from your photo"),
             notePlaceholder: strings.text("What happened? (optional)"),
             saveTitle: strings.text("Save"),
             notNowTitle: strings.text("Not now"),
@@ -91,7 +94,8 @@ struct MomentsFormatter {
                     hasPhotos: !moment.photoIDs.isEmpty,
                     hasNote: moment.note != nil,
                     strings: strings.strings
-                )
+                ),
+                locale: locale
             ),
             undoOffer: undoOffer
         )

@@ -12,7 +12,7 @@ struct MomentSheet: View {
 
     /// What the sheet asks home to do.
     struct Actions {
-        let onCapture: (_ firstID: String, _ date: Date) -> Void
+        let onCapture: (_ firstID: String, _ date: Date, _ dateSetByHand: Bool) -> Void
         let onSave: (_ date: Date, _ note: String, _ photos: PhotoDrafts) -> Void
         /// Delete, confirmed, in a moment opened to edit.
         let onDelete: () -> Void
@@ -20,6 +20,7 @@ struct MomentSheet: View {
         let onUndo: () -> Void
         let onUndoExpired: (_ id: Int) -> Void
         let onClose: () -> Void
+        let readTakenDate: PhotoTakenDateReader
     }
 
     var body: some View {
@@ -44,6 +45,7 @@ struct MomentSheet: View {
                         onSave: actions.onSave,
                         onDelete: actions.onDelete,
                         onClose: actions.onClose,
+                        readTakenDate: actions.readTakenDate,
                         undo: MomentDetailsStep.Undo(onUndo: actions.onUndo, onExpired: actions.onUndoExpired)
                     )
                 )

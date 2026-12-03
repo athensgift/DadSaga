@@ -46,15 +46,19 @@ extension HomeViewModel {
         let capture: any CaptureMomentUseCase
         let update: any UpdateMomentUseCase
         let getPhoto: any GetPhotoUseCase
+        /// When a photo just picked says it was taken (ADR-0101).
+        let getTakenDate: any GetPhotoTakenDateUseCase
 
         public init(
             capture: any CaptureMomentUseCase,
             update: any UpdateMomentUseCase,
-            getPhoto: any GetPhotoUseCase
+            getPhoto: any GetPhotoUseCase,
+            getTakenDate: any GetPhotoTakenDateUseCase
         ) {
             self.capture = capture
             self.update = update
             self.getPhoto = getPhoto
+            self.getTakenDate = getTakenDate
         }
     }
 }

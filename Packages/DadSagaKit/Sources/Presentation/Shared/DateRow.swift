@@ -10,13 +10,23 @@ struct DateRow: View {
     let label: String
     @Binding var date: Date
     let range: ClosedRange<Date>
+    /// A line under the label, e.g. where the date came from (ADR-0101 §5), read by VoiceOver on its own.
+    var caption: String?
 
     var body: some View {
         AdaptiveStack(spacing: DSSpacing.s) {
-            Text(label)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // The picker keeps the label for VoiceOver; read it once.
-                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
+                Text(label)
+                    // The picker keeps the label for VoiceOver; read it once.
+                    .accessibilityHidden(true)
+                if let caption {
+                    Text(caption)
+                        .font(DSFont.caption)
+                        .foregroundStyle(DSColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             #if os(iOS)
             CompactDatePicker(label: label, date: $date, range: range)
             #else

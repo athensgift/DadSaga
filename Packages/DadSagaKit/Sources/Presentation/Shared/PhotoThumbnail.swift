@@ -4,6 +4,9 @@ import SwiftUI
 /// Loads a stored photo by id, no larger than `maxPixelSize` on its longest side.
 typealias PhotoLoader = (_ id: String, _ maxPixelSize: Int) async -> Data?
 
+/// When a photo just picked says it was taken, or `nil` (ADR-0101).
+typealias PhotoTakenDateReader = (_ imageData: Data) async -> Date?
+
 /// A photo filling its frame. Shows the placeholder until it loads, or if it is missing. Decodes it only about as
 /// large as it fills the frame, off the main actor, so a small square never holds a full photo.
 struct SquarePhoto<Placeholder: View>: View {

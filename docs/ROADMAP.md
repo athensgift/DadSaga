@@ -331,6 +331,8 @@ the first TestFlight build.
       once the badge has gone; "Saved · Undo" in its own room under the list, "Couldn't undo" read by TalkBack; the
       title card before the world with "Nice"; one polite live region for the news; haptics with no permission;
       data-safety.md v10 and both privacy pages (ADR-0100).
+    - With 2.6d's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
+      ADR-0101).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

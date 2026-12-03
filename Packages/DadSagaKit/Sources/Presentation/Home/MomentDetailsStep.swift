@@ -20,6 +20,8 @@ struct MomentDetailsStep: View {
         /// Delete, confirmed, in a moment opened to edit.
         let onDelete: () -> Void
         let onClose: () -> Void
+        /// Reads when a picked photo was taken, for the date (ADR-0101).
+        let readTakenDate: PhotoTakenDateReader
         /// "Saved · Undo", for a moment just recorded; `nil` where the page only edits.
         var undo: Undo?
     }
@@ -29,7 +31,8 @@ struct MomentDetailsStep: View {
         let onExpired: (_ id: Int) -> Void
     }
 
-    @State private var date: Date
+    /// The date, which the photos picked here may set until the dad sets it himself (ADR-0101).
+    @State private var dateDraft: EntryDateDraft
     @State private var note: String
     @State private var photos: PhotoDrafts
     @State private var isConfirmingDiscard = false
@@ -52,9 +55,24 @@ struct MomentDetailsStep: View {
         self.isSaving = isSaving
         self.loader = loader
         self.actions = actions
-        _date = State(initialValue: details.date)
+        _dateDraft = State(initialValue: EntryDateDraft(
+            opened: details.date,
+            range: details.earliestDate...details.latestDate,
+            photosMayDate: details.photosMayDate
+        ))
         _note = State(initialValue: details.note)
         _photos = State(initialValue: PhotoDrafts(storedIDs: details.photoIDs))
+    }
+
+    private var date: Date { dateDraft.date(with: photos) }
+
+    /// The date row's binding: whatever it writes, the dad chose.
+    private var handSetDate: Binding<Date> {
+        Binding {
+            date
+        } set: { picked in
+            dateDraft.setByHand(picked)
+        }
     }
 
     /// Photos, words or the date changed and not saved yet, or photos still arriving from the library.
@@ -80,23 +98,37 @@ struct MomentDetailsStep: View {
                 entry: details.title,
                 labels: details.labels.journal.photo,
                 loader: loader,
-                showsCover: !isSplit
+                showsCover: !isSplit,
+                readTakenDate: details.photosMayDate ? actions.readTakenDate : nil
             )
             JournalNoteField(
                 placeholder: details.notePlaceholder,
                 hideKeyboardTitle: details.labels.journal.hideKeyboard,
                 note: $note
             )
-            DateRow(label: details.dateLabel, date: $date, range: details.earliestDate...details.latestDate)
+            DateRow(
+                label: details.dateLabel,
+                date: handSetDate,
+                range: details.earliestDate...details.latestDate,
+                caption: dateDraft.isFromPhoto(photos) ? details.dateFromPhoto : nil
+            )
                 .font(DSFont.body)
                 .foregroundStyle(DSColor.textPrimary)
                 .padding(.horizontal, DSSpacing.m)
+                // Room above and below a caption that wraps.
+                .padding(.vertical, DSSpacing.s)
                 .frame(minHeight: 50)
                 .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
             SheetError(message: errorMessage)
             buttons
         }
         .photoViewer($coverViewer, loader: loader)
+        // By the day: a photo taken earlier on the same day is no news.
+        .onChange(of: dateDraft.isFromPhoto(photos) ? Calendar.current.startOfDay(for: date) : nil) { _, photoDay in
+            // The date changed out of sight, below the photos: VoiceOver hears it, and where it came from.
+            guard photoDay != nil else { return }
+            AccessibilityNotification.Announcement(details.labels.dateFromPhoto(on: date)).post()
+        }
         .background(DSColor.background)
         .safeAreaInset(edge: .bottom) { undoBar }
         .motion(.spring(response: 0.35, dampingFraction: 0.8), value: details.undoOffer)

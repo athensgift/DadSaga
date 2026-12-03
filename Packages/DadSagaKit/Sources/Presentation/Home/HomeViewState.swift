@@ -1,4 +1,5 @@
 import Foundation
+import Localization
 
 /// Display-ready state for the home screen. Plain values only.
 public enum HomeViewState: Equatable, Sendable {
@@ -128,6 +129,11 @@ public struct MomentDetails: Equatable, Sendable {
     public let dateLabel: String
     public let earliestDate: Date
     public let latestDate: Date
+    /// Whether photos picked here may set the date (ADR-0101 §1): not once the dad chose it in step 1, nor for a moment
+    /// that already has photos.
+    public let photosMayDate: Bool
+    /// "Date from your photo", under the date while a photo sets it.
+    public let dateFromPhoto: String
     public let notePlaceholder: String
     public let saveTitle: String
     public let notNowTitle: String
@@ -141,6 +147,13 @@ public struct MomentLabels: Equatable, Sendable {
     public let delete: String
     /// The question before it goes, the timeline's own.
     public let deletion: DeletionPrompt
+    let locale: Locale
+
+    /// What VoiceOver hears when a photo sets the date (ADR-0101 §5): "Date from your photo: 29 November 2026".
+    public func dateFromPhoto(on date: Date) -> String {
+        let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(locale))
+        return Strings(locale: locale).text("Date from your photo: \(day)")
+    }
 }
 
 /// A captured moment as a gold card.

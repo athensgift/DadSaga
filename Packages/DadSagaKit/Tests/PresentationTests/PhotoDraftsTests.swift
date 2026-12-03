@@ -69,7 +69,7 @@ struct PhotoDraftsTests {
         #expect(drafts.loadingCount == 2)
         #expect(drafts.isFull)
         #expect(drafts != stored)
-        drafts.finishLoading([Data([1]), Data([2]), Data([3])])
+        drafts.finishLoading([Data([1]), Data([2]), Data([3])].map { PickedPhoto($0) })
         #expect(!drafts.isLoading)
         #expect(drafts.items.count == 5)
     }
@@ -90,7 +90,7 @@ struct PhotoDraftsTests {
         var drafts = PhotoDrafts()
         drafts.startLoading(3)
 
-        let leftOut = drafts.finishLoading([Data([1]), Data([2])], picked: 3)
+        let leftOut = drafts.finishLoading([PickedPhoto(Data([1])), PickedPhoto(Data([2]))], picked: 3)
 
         #expect(drafts.items.count == 2)
         #expect(leftOut == 1)
@@ -140,5 +140,17 @@ struct PhotoDraftsTests {
         // 64 pt × 3 = 192 px for the short side; a 16:9 photo's long side is then 342 px.
         #expect(PhotoFill.pixelSize(filling: CGSize(width: 64, height: 64), scale: 3) == 342)
         #expect(PhotoFill.pixelSize(filling: .zero, scale: 3) == 0)
+    }
+}
+
+extension PhotoDraftsTests {
+    @Test("Given four photos, when two dated ones are picked, then the one that fits keeps its time")
+    func takenTimeStaysWithItsPhoto() {
+        var drafts = PhotoDrafts(storedIDs: (1...4).map { "p\($0)" })
+        let first = Date(timeIntervalSince1970: 1)
+
+        drafts.finishLoading([PickedPhoto(Data([1]), takenAt: first), PickedPhoto(Data([2]), takenAt: .now)], picked: 2)
+
+        #expect(drafts.items.map(\.takenAt) == [nil, nil, nil, nil, first])
     }
 }

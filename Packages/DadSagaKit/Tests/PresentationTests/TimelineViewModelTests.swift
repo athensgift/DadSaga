@@ -32,6 +32,7 @@ struct TimelineViewModelTests {
             deleteEvent: log(events),
             updateJournal: log(events),
             updateMoment: log(events),
+            getTakenDate: StubTakenDate(),
             locale: Locale(identifier: "el_GR"),
             calendar: calendar,
             now: { Date(timeIntervalSince1970: 10_000_000) }
@@ -151,6 +152,7 @@ struct TimelineViewModelTests {
             deleteEvent: log([quest, boss]),
             updateJournal: log([quest, boss]),
             updateMoment: log([quest, boss]),
+            getTakenDate: StubTakenDate(),
             locale: Locale(identifier: "en_US"),
             calendar: calendar
         )
@@ -373,6 +375,14 @@ struct StubGetTimeline: GetTimelineUseCase {
 
     func execute() async throws -> [TimelineEntry] {
         entries
+    }
+}
+
+struct StubTakenDate: GetPhotoTakenDateUseCase {
+    var date: Date?
+
+    func execute(imageData: Data) async -> Date? {
+        date
     }
 }
 

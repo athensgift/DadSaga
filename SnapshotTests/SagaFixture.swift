@@ -25,6 +25,7 @@ struct SagaFixture {
     let locale: Locale
     private let content: any ContentRepository = BundledContentRepository()
     private let store = LocalStore.inMemory()
+    private let takenDate = DefaultGetPhotoTakenDateUseCase(reader: ImageIOPhotoTakenTimeReader())
     private let photos = FilePhotoStore(
         directory: FileManager.default.temporaryDirectory.appending(path: "snapshots-" + UUID().uuidString)
     )
@@ -190,14 +191,14 @@ extension SagaFixture {
                 ),
                 moments: HomeViewModel.MomentUseCases(
                     capture: DefaultCaptureMomentUseCase(
-                        contentRepository: content, progressRepository: store.progress,
-                        profileRepository: store.profiles, photoStore: photos
+                        contentRepository: content, progressRepository: store.progress, profileRepository: store.profiles,
+                        photoStore: photos
                     ),
                     update: DefaultUpdateMomentUseCase(
                         contentRepository: content, profileRepository: store.profiles,
                         progressRepository: store.progress, photoStore: photos
                     ),
-                    getPhoto: DefaultGetPhotoUseCase(photoStore: photos)
+                    getPhoto: DefaultGetPhotoUseCase(photoStore: photos), getTakenDate: takenDate
                 ),
                 reminder: reminder,
                 answerSagaOffer: DefaultAnswerSagaOfferUseCase(repository: sagaOffers),
@@ -349,11 +350,10 @@ extension SagaFixture {
                 profileRepository: store.profiles, progressRepository: store.progress, photoStore: photos
             ),
             updateMoment: DefaultUpdateMomentUseCase(
-                contentRepository: content, profileRepository: store.profiles,
-                progressRepository: store.progress, photoStore: photos
+                contentRepository: content, profileRepository: store.profiles, progressRepository: store.progress,
+                photoStore: photos
             ),
-            locale: locale,
-            calendar: calendar
+            getTakenDate: takenDate, locale: locale, calendar: calendar
         )
     }
 }
