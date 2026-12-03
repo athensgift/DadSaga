@@ -193,7 +193,7 @@ struct BeforeBirthPresentationTests {
 
         #expect(content.worldTitle == "Πεδιάδα")
         let card = try #require(content.cards.first { $0.id == "b-w1-double" })
-        #expect(card.footnote == "Νικήθηκε · Διπλή βάρδια")
+        #expect(card.doneLine == "Νικήθηκε · Διπλή βάρδια")
     }
 
     // MARK: The map

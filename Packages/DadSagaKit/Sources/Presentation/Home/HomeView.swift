@@ -226,27 +226,45 @@ public struct HomeView: View {
         .motion(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.reminderOffer)
         .motion(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.sagaOffer)
         .motion(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.titleCard)
+        .motion(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.openedDoneCardIDs)
     }
 }
 
 extension HomeView {
-    /// A quest or boss card; a tap opens its sheet.
+    /// A quest or boss card; a tap opens its sheet. A done one shows folded to one row, which a tap opens whole
+    /// (ADR-0102). One button either way, so VoiceOver's focus stays on it as it opens and the card grows in place.
     func cardButton(_ card: CardModel) -> some View {
-        Button {
-            viewModel.select(cardID: card.id)
+        let isFolded = viewModel.isFolded(card)
+        return Button {
+            if isFolded {
+                viewModel.open(doneCardID: card.id)
+            } else {
+                viewModel.select(cardID: card.id)
+            }
         } label: {
-            QuestCard(
-                title: card.title,
-                subtitle: card.subtitle,
-                badge: card.badge,
-                symbol: card.symbol,
-                style: card.kind.cardStyle,
-                footnote: card.footnote,
-                hint: card.hint,
-                skill: card.skill
-            )
+            if isFolded, let doneLine = card.doneLine {
+                DoneCardRow(
+                    title: card.title,
+                    badge: card.badge,
+                    symbol: card.symbol,
+                    style: card.kind.cardStyle,
+                    doneLine: doneLine
+                )
+            } else {
+                QuestCard(
+                    title: card.title,
+                    subtitle: card.subtitle,
+                    badge: card.badge,
+                    symbol: card.symbol,
+                    style: card.kind.cardStyle,
+                    footnote: card.doneLine,
+                    hint: card.hint,
+                    skill: card.skill
+                )
+            }
         }
         .buttonStyle(.plain)
+        .accessibilityHint(isFolded ? viewModel.openDoneCardHint : "")
     }
 }
 

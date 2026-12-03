@@ -74,8 +74,14 @@ public final class HomeViewModel {
     /// on: one that ends after he left, or after he left and came back, offers none (ADR-0021).
     @ObservationIgnored var departures = 0
     /// Goes up when home is opened, another child is chosen or another world is shown: "When life changes" starts
-    /// closed then, and stays as the dad left it through every other reload (ADR-0053 §5).
-    @ObservationIgnored var situationalVisit = 0
+    /// closed then, and every done card folded, and both stay as the dad left them through every other reload
+    /// (ADR-0053 §5, ADR-0102).
+    @ObservationIgnored var homeVisit = 0 {
+        didSet { openedDoneCardIDs = [] }
+    }
+    /// The done cards the dad opened on this visit: they show whole until the visit ends or he records them again
+    /// (ADR-0102).
+    var openedDoneCardIDs: Set<String> = []
 
     public init(
         useCases: UseCases,
@@ -91,7 +97,7 @@ public final class HomeViewModel {
     }
 
     public func onAppear() async {
-        situationalVisit += 1
+        homeVisit += 1
         await load()
     }
 
@@ -130,19 +136,8 @@ public final class HomeViewModel {
         // starts its own load a moment later, so this can't wait for `load()` to move the generation on.
         loadGeneration += 1
         viewedWorldID = nil
-        situationalVisit += 1
+        homeVisit += 1
         return true
-    }
-
-    /// Opens the sheet for a quest ("did you do it?") or a boss (survival guide).
-    public func select(cardID: String) {
-        errorMessage = nil
-        guard let overview else { return }
-        if let quest = overview.quests.first(where: { $0.id == cardID }) {
-            selectedQuest = detail(for: quest, in: overview)
-        } else if let boss = (overview.bosses + overview.situationalBosses).first(where: { $0.id == cardID }) {
-            selectedBoss = detail(for: boss, in: overview)
-        }
     }
 
     public func dismissSelection() {
@@ -164,6 +159,8 @@ public final class HomeViewModel {
             )
         }) else { return }
         selectedQuest = nil
+        // Done again: it folds back, giving the room to what's left.
+        openedDoneCardIDs.remove(quest.id)
         celebrate(change, skill: skill, begunOn: visit)
     }
 
