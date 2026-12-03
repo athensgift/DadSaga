@@ -13,6 +13,8 @@ class PhotoTakenTimeTextTests {
     fun `given a written time, when parsed, then only EXIF's exact form is a time`() {
         assertEquals(time, PhotoTakenTimeText.parse("2026:03:14 18:05:12"))
         assertEquals(time, PhotoTakenTimeText.parse("  2026:03:14 18:05:12\t"))
+        // Swift's `.whitespaces`: a line break isn't trimmed.
+        assertNull(PhotoTakenTimeText.parse("2026:03:14 18:05:12\n"))
         assertNull(PhotoTakenTimeText.parse("2026-03-14 18:05:12"))
         assertNull(PhotoTakenTimeText.parse("2026:3:14 18:05:12"))
         assertNull(PhotoTakenTimeText.parse("2026:03:14"))
