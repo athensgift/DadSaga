@@ -15,7 +15,7 @@ import app.dadsaga.localization.LocalizedText as Text
  */
 class HomeStringsTests {
     @Test
-    fun `given a quest done once and three times, then the footnote is the plural with the count`() {
+    fun `given a quest done once and three times, then the done line is the plural with the count`() {
         assertEquals(Strings.doneTimes(1), HomeTexts.doneTimes(1))
         assertEquals(Strings.doneTimes(3), HomeTexts.doneTimes(3))
     }

@@ -33,8 +33,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * Adventure shows, when the screen starts again, at midnight and when another child is chosen, and shows it; opens a
  * card's sheet and records it with the sheet's child; celebrates what it grew while its skill's mark waits, then rises;
  * offers to undo it for a few seconds; shows a new title's card until the dad closes it; opens and closes "When life
- * changes". It imports neither Compose nor `android.*`, so its tests run on the JVM. Its actions run on the main
- * thread, as the screen's are.
+ * changes"; folds the done cards until the dad opens one (ADR-0102). It imports neither Compose nor `android.*`, so
+ * its tests run on the JVM. Its actions run on the main thread, as the screen's are.
  *
  * @param useCases what home reads and writes.
  * @param shown whether Adventure is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as iOS's
@@ -124,8 +124,9 @@ class HomeViewModel(
             shown.distinctUntilChanged().collect { isShown ->
                 this@HomeViewModel.isShown = isShown
                 if (isShown) {
-                    // iOS's visit number moves on as the tab appears: "When life changes" starts closed again.
-                    updateLoaded { it.copy(situationalOpen = false) }
+                    // iOS's visit number moves on as the tab appears: "When life changes" starts closed again, and
+                    // every done card folded (ADR-0102 §4).
+                    updateLoaded { it.newVisit() }
                     // A celebration that waited off screen plays its whole time now, as iOS's view task starts again.
                     loaded()?.celebration?.let { timeCelebration(it.id) }
                     load()
@@ -145,7 +146,7 @@ class HomeViewModel(
     override fun selectChild(id: UUID) {
         if (id == selectedChildID) return
         selectedChildID = id
-        updateLoaded { it.copy(situationalOpen = false) }
+        updateLoaded { it.newVisit() }
         // The read's new number makes any read still running for the child chosen before stale: it can't put that
         // child back once it ends. iOS moves the number on here too, as its setter's read starts a moment later.
         load()
@@ -205,6 +206,8 @@ class HomeViewModel(
             val change =
                 record(skill) { useCases.completeQuest.execute(card.id, card.childID, now(), JournalInput.EMPTY) }
                     ?: return@launch
+            // Done again: it folds back, giving the room to what's left (ADR-0102 §4).
+            updateLoaded { it.copy(openedDoneCards = it.openedDoneCards - card.id) }
             celebrate(change, skill, badge = null, visit)
         }
     }
@@ -224,6 +227,10 @@ class HomeViewModel(
 
     override fun setSituationalOpen(open: Boolean) {
         updateLoaded { it.copy(situationalOpen = open) }
+    }
+
+    override fun openDoneCard(id: String) {
+        updateLoaded { it.copy(openedDoneCards = it.openedDoneCards + id) }
     }
 
     /**
@@ -506,7 +513,7 @@ class HomeViewModel(
     }
 
     /**
-     * Reads home again; a save waits for the returned job, so the sheet closes on the card's new footnote. A broad
+     * Reads home again; a save waits for the returned job, so the sheet closes on the card's new done line. A broad
      * catch, as iOS's: whatever the read throws, home keeps what it showed, or says the content failed to load. Nothing
      * is logged, as on iOS: the overview is the dad's data.
      */
@@ -541,23 +548,20 @@ class HomeViewModel(
     private fun show(overview: HomeOverview) {
         selectedChildID = overview.child.id
         shownChildID = overview.child.id
-        // iOS keys the row by the child and the world: a read that brings another closes it.
-        val sameRow =
+        // iOS keys the visit by the child and the world: a read that brings another ends it (ADR-0102 §4).
+        val sameVisit =
             this.overview?.let {
                 it.child.id == overview.child.id && it.shownWorld?.id == overview.shownWorld?.id
             } ?: false
         this.overview = overview
         val content = HomeContentMaker.make(overview, zone(), holds())
         val titleCard = HomeContentMaker.titleCard(overview.standing, closedTitles)
-        // A read keeps the sheet, the row and what plays as they were (ADR-0099 §4, ADR-0100 §3); the title card is
-        // made again each time.
-        val before = loaded()
+        // A read keeps the sheet, the row, the opened cards and what plays as they were (ADR-0099 §4, ADR-0100 §3,
+        // ADR-0102 §4); the title card is made again each time.
+        val before = loaded()?.let { if (sameVisit) it else it.newVisit() }
         publish(
-            before?.copy(
-                content = content,
-                situationalOpen = before.situationalOpen && sameRow,
-                titleCard = titleCard,
-            ) ?: HomeViewState.Loaded(content, titleCard = titleCard),
+            before?.copy(content = content, titleCard = titleCard)
+                ?: HomeViewState.Loaded(content, titleCard = titleCard),
         )
     }
 

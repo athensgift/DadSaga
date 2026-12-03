@@ -47,7 +47,7 @@ class HomeSheetTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 
@@ -73,7 +73,7 @@ class HomeSheetTests {
                 defeated,
                 sut.loaded.cards
                     .first { it.id == "b1" }
-                    .footnote,
+                    .doneLine,
             )
             sut.selectCard("b1")
             assertEquals(defeated, (sut.sheet?.card as BossDetail).recorded)
@@ -140,7 +140,7 @@ class HomeSheetTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 
@@ -209,7 +209,7 @@ class HomeSheetTests {
             assertNull(
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
 
             overview.holds = false
@@ -220,7 +220,7 @@ class HomeSheetTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 

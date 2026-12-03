@@ -11,6 +11,7 @@ internal class RecordingHomeActions : HomeActions {
     var completions = 0
     var defeats = 0
     val situational = mutableListOf<Boolean>()
+    val opened = mutableListOf<String>()
     var undos = 0
     var titleCardsClosed = 0
     val spoken = mutableListOf<SpokenNews>()
@@ -43,6 +44,10 @@ internal class RecordingHomeActions : HomeActions {
 
     override fun setSituationalOpen(open: Boolean) {
         situational += open
+    }
+
+    override fun openDoneCard(id: String) {
+        opened += id
     }
 
     override fun undoLastRecord() {

@@ -185,7 +185,7 @@ class HomeCelebrationTests {
             assertNull(
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 
@@ -223,7 +223,7 @@ class HomeCelebrationTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 

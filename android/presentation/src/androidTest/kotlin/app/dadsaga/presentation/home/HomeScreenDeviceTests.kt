@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.designsystem.DadSagaTheme
@@ -228,8 +229,8 @@ class HomeScreenDeviceTests {
     }
 
     @Test
-    fun givenACard_whenTapped_thenItIsAButtonAndItsSheetIsAskedFor() {
-        show(HomeViewState.Loaded(content()))
+    fun givenACardOpened_whenTapped_thenItIsAButtonAndItsSheetIsAskedFor() {
+        show(HomeViewState.Loaded(content(), openedDoneCards = setOf("lullaby", "colic")))
 
         scrollTo(hasText(BOSS_TITLE))
         rule
@@ -240,6 +241,57 @@ class HomeScreenDeviceTests {
         rule.onNode(hasText(QUEST, substring = true) and hasClickAction()).performClick()
 
         assertEquals(listOf("colic", "lullaby"), actions.cards)
+    }
+
+    @Test
+    fun givenDoneCards_whenShown_thenEachIsOneFoldedButtonWithItsTitleBadgeAndDoneLineAndAnExpandAction() {
+        show(HomeViewState.Loaded(content()))
+
+        scrollTo(hasText(BOSS_TITLE))
+        // The description, the skill and the tip wait in the whole card (ADR-0102 §2).
+        rule.onAllNodesWithText(QUEST_SUBTITLE).assertNone()
+        rule.onAllNodesWithText(BOSS_SUBTITLE).assertNone()
+        rule.onAllNodesWithText(QUEST_HINT).assertNone()
+        val boss = rule.onNode(hasText(BOSS_TITLE) and hasClickAction())
+        boss.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.Text,
+                listOf(BOSS_TITLE, Strings.boss.string(), DEFEATED).map(::AnnotatedString),
+            ),
+        )
+        boss.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        val expand = boss.fetchSemanticsNode().config[SemanticsActions.Expand]
+        assertEquals(Strings.showWholeCard.string(), expand.label)
+        boss.performClick()
+        rule
+            .onNode(hasText(QUEST) and hasClickAction())
+            .assert(hasText(Strings.doneTimes(2).string()))
+            .performSemanticsAction(SemanticsActions.Expand)
+
+        assertEquals(listOf("colic", "lullaby"), actions.opened)
+        assertEquals(emptyList<String>(), actions.cards)
+    }
+
+    @Test
+    fun givenADoneCardOpened_whenShown_thenItIsWholeWithNoExpandAction() {
+        show(HomeViewState.Loaded(content(), openedDoneCards = setOf("lullaby")))
+
+        scrollTo(hasText(QUEST_SUBTITLE))
+        rule.onNodeWithText(QUEST_SUBTITLE).assertIsDisplayed()
+        rule.onNodeWithText(QUEST_HINT).assertIsDisplayed()
+        rule
+            .onNode(hasText(QUEST) and hasClickAction())
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Expand))
+        rule.onAllNodesWithText(BOSS_SUBTITLE).assertNone()
+    }
+
+    @Test
+    fun givenTheLargestText_whenADoneCardIsShown_thenItsTitleAndDoneLineShowWhole() {
+        show(HomeViewState.Loaded(content()), fontScale = 2f)
+
+        scrollTo(hasText(DEFEATED))
+        rule.onNodeWithText(BOSS_TITLE, substring = true).assertIsDisplayed()
+        rule.onNodeWithText(DEFEATED, substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -288,7 +340,10 @@ class HomeScreenDeviceTests {
         const val WORLD = "Ο κόσμος του νεογέννητου"
         const val TAGLINE = "Οι πρώτες εβδομάδες"
         const val QUEST = "Νανούρισμα"
+        const val QUEST_SUBTITLE = "Τραγούδησέ του"
+        const val QUEST_HINT = "Πώς να το κάνεις"
         const val BOSS_TITLE = "Οι κολικοί"
+        const val BOSS_SUBTITLE = "Το κλάμα του απογεύματος"
         const val DEFEATED = "Νικήθηκε · Ατρόμητος"
         const val TITLE_SPOKEN = "Επίπεδο 2, Σίγουρα χέρια"
         const val MOMENT_TITLE = "😊 Πρώτο χαμόγελο"
@@ -337,17 +392,17 @@ class HomeScreenDeviceTests {
                             "lullaby",
                             CardKind.QUEST,
                             Verbatim(QUEST),
-                            Verbatim("Τραγούδησέ του"),
+                            Verbatim(QUEST_SUBTITLE),
                             CardSymbol.CARE,
                             Strings.doneTimes(2),
-                            Verbatim("Πώς να το κάνεις"),
+                            Verbatim(QUEST_HINT),
                             Strings.care,
                         ),
                         HomeCard(
                             "colic",
                             CardKind.BOSS,
                             Verbatim(BOSS_TITLE),
-                            Verbatim("Το κλάμα του απογεύματος"),
+                            Verbatim(BOSS_SUBTITLE),
                             CardSymbol.BOSS,
                             Verbatim(DEFEATED),
                             null,

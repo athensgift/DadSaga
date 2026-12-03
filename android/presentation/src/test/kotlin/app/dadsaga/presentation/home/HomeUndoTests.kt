@@ -44,7 +44,7 @@ class HomeUndoTests {
             assertNull(
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
             assertFalse(sut.loadedState.isSaving)
         }
@@ -148,7 +148,7 @@ class HomeUndoTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
             pass(5.seconds)
             assertNotNull(sut.loadedState.undo)
@@ -160,7 +160,7 @@ class HomeUndoTests {
             assertNull(
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 
