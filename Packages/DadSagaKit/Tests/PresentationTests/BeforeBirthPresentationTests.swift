@@ -251,17 +251,34 @@ struct BeforeBirthPresentationTests {
 
     // MARK: Moments
 
-    @Test("Given a child not born yet, when capturing a moment, then only the two firsts before birth, datable any day")
+    @Test("Given a child not born yet, when capturing a moment, then only the two firsts before birth")
     func momentsBeforeBirth() async throws {
         let sut = home(profile([HarbourStub.unborn]))
         await sut.onAppear()
         #expect(try content(sut).moments.emptyText == "Η μέρα που το έμαθες, η πρώτη εικόνα… Κράτα τες εδώ.")
 
         sut.startCapture()
-        guard case .choose(let choice) = sut.momentCapture?.step else { throw StubError.boom }
-        #expect(choice.options.map(\.id) == ["f-found-out", "f-picture"])
-        #expect(choice.options.allSatisfy { $0.earliestDate == .distantPast })
-        #expect(choice.earliestDate == .distantPast)
+        #expect(sut.momentCapture?.firsts?.map(\.id) == ["f-found-out", "f-picture"])
+
+        // Dated now; its page may date it any day (ADR-0104 §2).
+        sut.pickFirst(id: "f-found-out")
+        let details = try #require(sut.momentCapture?.page)
+        #expect(details.date == HarbourStub.today)
+        #expect(details.earliestDate == .distantPast)
+    }
+
+    @Test("Given a child born today, when picking a first, then its page is dated now and starts at the birth day")
+    func momentOnTheBirthDay() async throws {
+        let child = Child(name: "Νίκος", birthDay: CalendarDay(HarbourStub.today, in: .gmt))
+        let sut = home(profile([child]))
+        await sut.onAppear()
+        sut.startCapture()
+
+        sut.pickFirst(id: "f-smile")
+
+        let details = try #require(sut.momentCapture?.page)
+        #expect(details.date == HarbourStub.today)
+        #expect(details.earliestDate == child.birthDay?.start(in: .gmt))
     }
 
     @Test("Given the retired first captured, when capturing, then it isn't offered, its card shows")
@@ -277,15 +294,7 @@ struct BeforeBirthPresentationTests {
         #expect(!moments.isComplete)
 
         sut.startCapture()
-        guard case .choose(let choice) = sut.momentCapture?.step else { throw StubError.boom }
-        #expect(choice.options.map(\.id) == ["f-smile"])
-        let birthDay = try #require(child.birthDay?.start(in: .gmt))
-        let smile = try #require(choice.options.first)
-        #expect(smile.earliestDate == birthDay)
-        // A day before the birth moves up to the birth day's noon, not its first moment: read further west, 00:00 is
-        // the day before the birth. A day from the birth on stays as picked.
-        #expect(smile.date(for: birthDay.addingTimeInterval(-86_400)) == birthDay.addingTimeInterval(12 * 3_600))
-        #expect(smile.date(for: birthDay.addingTimeInterval(60)) == birthDay.addingTimeInterval(60))
+        #expect(sut.momentCapture?.firsts?.map(\.id) == ["f-smile"])
 
         let all = events + [ProgressEvent(kind: .first(id: "f-smile"), childID: child.id, date: HarbourStub.today)]
         let complete = home(profile([child]), events: all)

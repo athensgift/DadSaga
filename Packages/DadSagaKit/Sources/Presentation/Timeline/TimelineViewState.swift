@@ -58,13 +58,13 @@ public struct TimelineItem: Equatable, Identifiable, Sendable {
 public enum TimelineEditor: Equatable, Identifiable, Sendable {
     /// A quest's or a boss's note and photos.
     case journal(JournalEditor)
-    /// A first's own page, the same as home's step 2: its date, note and photos, and Delete (ADR-0042 §5).
+    /// A first's own page, the same as home's: its date, note and photos, and Delete (ADR-0104 §2).
     case moment(MomentDetails)
 
-    public var id: UUID {
+    public var id: String {
         switch self {
-        case .journal(let editor): editor.id
-        case .moment(let details): details.momentID
+        case .journal(let editor): editor.id.uuidString
+        case .moment(let details): details.id
         }
     }
 }

@@ -19,7 +19,7 @@ extension MomentUseCaseTests {
     @Test("Given a first before birth, when capturing it for a born child a year before the birth, then it is stored")
     func aFirstBeforeBirthAnyDay() async throws {
         let before = birth.addingTimeInterval(-365 * 86_400)
-        let picture = CaptureMomentRequest(firstID: Self.picture.id, childID: child, date: before)
+        let picture = CaptureMomentRequest(firstID: Self.picture.id, childID: child, date: before, journal: .empty)
 
         _ = try await capture.execute(picture, now: today)
 
@@ -33,7 +33,7 @@ extension MomentUseCaseTests {
         }
         #expect(try await repository.fetchEvents().isEmpty)
 
-        let picture = CaptureMomentRequest(firstID: Self.picture.id, childID: Self.coming.id, date: today)
+        let picture = CaptureMomentRequest(firstID: Self.picture.id, childID: Self.coming.id, date: today, journal: .empty)
         _ = try await capture.execute(picture, now: today)
         #expect(try await repository.fetchEvents().map(\.kind) == [.first(id: Self.picture.id)])
     }
@@ -41,7 +41,7 @@ extension MomentUseCaseTests {
     @Test("Given a retired first, or a child not in the family, when capturing, then it is refused and nothing is stored")
     func retiredOrUnknownChild() async throws {
         await #expect(throws: MomentError.notOffered(Self.retired.id)) {
-            let retired = CaptureMomentRequest(firstID: Self.retired.id, childID: child, date: today)
+            let retired = CaptureMomentRequest(firstID: Self.retired.id, childID: child, date: today, journal: .empty)
             return try await capture.execute(retired, now: today)
         }
         await #expect(throws: MomentError.unknownChild) {

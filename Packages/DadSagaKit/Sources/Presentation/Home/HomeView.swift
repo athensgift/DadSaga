@@ -313,15 +313,12 @@ extension HomeView {
             isSaving: viewModel.isCompleting,
             loader: { await viewModel.photoData(id: $0, maxPixelSize: $1) },
             actions: MomentSheet.Actions(
-                onCapture: { id, date, setByHand in
-                    Task { await viewModel.captureMoment(firstID: id, date: date, dateSetByHand: setByHand) }
-                },
+                onPick: { viewModel.pickFirst(id: $0) },
+                onBack: { viewModel.backToFirsts() },
                 onSave: { date, note, photos in
-                    Task { await viewModel.saveMomentDetails(date: date, note: note, photos: photos) }
+                    Task { await viewModel.saveMoment(date: date, note: note, photos: photos) }
                 },
                 onDelete: { Task { await viewModel.deleteMoment() } },
-                onUndo: { Task { await viewModel.undoMoment() } },
-                onUndoExpired: { viewModel.momentUndoExpired(id: $0) },
                 onClose: { viewModel.dismissSelection() },
                 readTakenDate: { await viewModel.photoTakenDate(of: $0) }
             )

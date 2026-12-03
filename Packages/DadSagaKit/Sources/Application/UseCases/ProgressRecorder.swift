@@ -7,14 +7,11 @@ public struct ProgressChange: Hashable, Sendable {
     public let after: DadProgress
     /// The event that was recorded, so the dad can undo it. `nil` when nothing was recorded.
     public let eventID: UUID?
-    /// The child's moment the event captured, when it was a first.
-    public let moment: CapturedMoment?
 
-    public init(before: DadProgress, after: DadProgress, eventID: UUID?, moment: CapturedMoment? = nil) {
+    public init(before: DadProgress, after: DadProgress, eventID: UUID?) {
         self.before = before
         self.after = after
         self.eventID = eventID
-        self.moment = moment
     }
 }
 
@@ -76,14 +73,8 @@ struct ProgressRecorder {
         ) else {
             return unchanged
         }
-        let moment: CapturedMoment? = if case .first = kind {
-            FamilyMoments(events: events + [event], catalog: catalog).moments(for: childID).first { $0.eventID == event.id }
-        } else {
-            nil
-        }
         return ProgressChange(
-            before: before, after: DadProgress(of: player, events: events + [event], catalog: catalog),
-            eventID: event.id, moment: moment
+            before: before, after: DadProgress(of: player, events: events + [event], catalog: catalog), eventID: event.id
         )
     }
 }

@@ -50,8 +50,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [ ] Privacy policy and support URLs per language, as `docs/appstore/README.md` lists them.
 - [ ] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
       otherwise soften it in `docs/appstore/` before submitting.
-- [ ] ADR-0042 §7, never written: snapshots of a first's two steps (with three photos), the photo viewer and the
-      timeline with photos; the audit of step 2 and the viewer, from a debug launch argument that starts on a saga with
+- [ ] ADR-0042 §7, never written: snapshots of the grid of firsts and a first's page (with three photos, ADR-0104),
+      the photo viewer and the timeline with photos; the audit of a first's page and the viewer, from a debug launch argument that starts on a saga with
       photos (`DeviceData`). Today the audit opens no moment, boss sheet, "My family", reminder or Export and import.
       Write them when the snapshots and the audit come back (`.claude/rules/ios.md`), or drop them in an ADR.
 

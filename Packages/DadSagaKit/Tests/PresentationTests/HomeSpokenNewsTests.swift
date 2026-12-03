@@ -57,18 +57,16 @@ struct HomeSpokenNewsTests {
         #expect(await makeSUT().spokenNews?.text == title)
     }
 
-    @Test("Given a first that brings a title, when its sheet is open or still closing, then both wait for home")
-    func waitsForTheSheet() async throws {
+    @Test("Given a first that brings a title, when its page saves, then both are heard on home")
+    func heardOnceSaved() async throws {
         let sut = await makeSUT()
         sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        sut.pickFirst(id: "f1")
+        #expect(sut.spokenNews == nil)
+
+        await sut.saveFirst("f1")
+
         #expect(sut.titleCard != nil)
-        #expect(sut.spokenNews == nil)
-
-        sut.dismissSelection()
-        #expect(sut.spokenNews == nil)
-
-        sut.sheetDismissed()
         #expect(sut.spokenNews?.text == "👣 Βήματα. " + title)
     }
 

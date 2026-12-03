@@ -8,8 +8,7 @@ public struct EntryDateDraft: Equatable, Sendable {
     public let opened: Date
     /// The date row's range: a photo outside it is not of this entry, and is passed over, never clamped (§3).
     public let range: ClosedRange<Date>
-    /// Whether the photos may set the date at all: not once the dad chose it, nor for an entry that already has photos
-    /// (§1).
+    /// Whether the photos may set the date at all: not for an entry that already has photos (§1).
     public let photosMayDate: Bool
     /// The date the dad set by hand in this form; it wins over every photo.
     public private(set) var setByHand: Date?

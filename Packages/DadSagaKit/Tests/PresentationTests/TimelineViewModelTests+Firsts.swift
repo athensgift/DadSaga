@@ -3,7 +3,7 @@ import Foundation
 import Presentation
 import Testing
 
-/// A first opens from the timeline in its own page, the same as home's step 2, with its date (ADR-0042 §5).
+/// A first opens from the timeline in its own page, the same as home's, with its date (ADR-0104 §2).
 extension TimelineViewModelTests {
     /// The moment's own page, open on a first.
     func moment(_ sut: TimelineViewModel) -> MomentDetails? {
@@ -21,7 +21,7 @@ extension TimelineViewModelTests {
         #expect(details.date == february)
         #expect(details.note == "πρώτα")
         #expect(details.photoIDs == ["p1"])
-        #expect(!details.isNew)
+        #expect(details.momentID == first.id)
         #expect(details.latestDate == Date(timeIntervalSince1970: 10_000_000))
         // From the start of the child's birth day, 12 January 1970.
         #expect(details.earliestDate == Date(timeIntervalSince1970: 950_400))
@@ -87,7 +87,8 @@ extension TimelineViewModelTests {
         sut.edit(id: first.id)
         sut.requestDeletion(id: first.id)
 
-        #expect(try #require(moment(sut)).labels.deletion == sut.deletion)
+        guard case .recorded(_, let deletion) = try #require(moment(sut)).entry else { throw StubError.boom }
+        #expect(deletion == sut.deletion)
     }
 
     @Test("Given a failed deletion's alert, when a link is about to open home, then it closes")

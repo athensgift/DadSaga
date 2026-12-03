@@ -1,14 +1,22 @@
 import DesignSystem
 import SwiftUI
 
-/// Step 2: the moment's own page, for photos, a few words and the date (ADR-0042 §5). Just recorded, it offers
-/// "Saved · Undo" here, since home is behind the sheet, and home celebrates once it closes; opened to edit, it offers
-/// Delete instead.
-/// On an iPhone Duo half-open like a laptop its heading, and its cover once it has one, stand above the fold, and
-/// what the dad fills in lies below it (ADR-0043).
-/// Closing never loses the moment: only what was changed and not saved, and only after asking.
+/// A first's own page, for photos, a few words and the date, saved together (ADR-0104 §2). A new first is recorded by
+/// its Save; a recorded one is changed by it, and can be deleted.
+/// On an iPhone Duo half-open like a laptop its cover, once it has one, stands above the fold, and what the dad fills
+/// in lies below it (ADR-0043).
+/// Leaving never loses what he changed without asking (ADR-0050).
 struct MomentDetailsStep: View {
+    /// How the page is left.
+    enum Exit: Equatable {
+        /// The sheet's only page: Close closes the sheet.
+        case close
+        /// Pushed from the grid: back to it, by a button named after the child while something would be lost.
+        case back(title: String)
+    }
+
     let details: MomentDetails
+    let exit: Exit
     let errorMessage: String?
     let isSaving: Bool
     let loader: PhotoLoader
@@ -19,16 +27,10 @@ struct MomentDetailsStep: View {
         let onSave: (_ date: Date, _ note: String, _ photos: PhotoDrafts) -> Void
         /// Delete, confirmed, in a moment opened to edit.
         let onDelete: () -> Void
-        let onClose: () -> Void
+        /// Closes the sheet, or goes back to the grid (`Exit`).
+        let onLeave: () -> Void
         /// Reads when a picked photo was taken, for the date (ADR-0101).
         let readTakenDate: PhotoTakenDateReader
-        /// "Saved · Undo", for a moment just recorded; `nil` where the page only edits.
-        var undo: Undo?
-    }
-
-    struct Undo {
-        let onUndo: () -> Void
-        let onExpired: (_ id: Int) -> Void
     }
 
     /// The date, which the photos picked here may set until the dad sets it himself (ADR-0101).
@@ -40,17 +42,19 @@ struct MomentDetailsStep: View {
     /// The cover full screen, opened from above the fold.
     @State private var coverViewer: PhotoViewerContent?
 
-    /// The cover's height above the fold, where it shares the pane with the heading.
+    /// The cover's height above the fold.
     private static let coverHeight: CGFloat = 200
 
     init(
         details: MomentDetails,
+        exit: Exit,
         errorMessage: String?,
         isSaving: Bool,
         loader: @escaping PhotoLoader,
         actions: Actions
     ) {
         self.details = details
+        self.exit = exit
         self.errorMessage = errorMessage
         self.isSaving = isSaving
         self.loader = loader
@@ -81,9 +85,10 @@ struct MomentDetailsStep: View {
     }
 
     var body: some View {
-        // Split, the moment's heading and its cover stand above the fold; everything to fill in lies below it.
-        ReadAndActPanes(alignment: .leading, flatTitle: .inline, column: MomentColumn()) { isSplit in
-            header
+        // Split only with a cover to stand above the fold; everything to fill in lies below it (ADR-0104 §2).
+        ReadAndActPanes(
+            alignment: .leading, splits: !photos.items.isEmpty, flatTitle: .inline, column: MomentColumn()
+        ) { isSplit in
             if isSplit, let cover = photos.items.first {
                 JournalCover(source: cover.source, loader: loader) {
                     coverViewer = details.labels.journal.photo.viewer.content(
@@ -130,51 +135,58 @@ struct MomentDetailsStep: View {
             AccessibilityNotification.Announcement(details.labels.dateFromPhoto(on: date)).post()
         }
         .background(DSColor.background)
-        .safeAreaInset(edge: .bottom) { undoBar }
-        .motion(.spring(response: 0.35, dampingFraction: 0.8), value: details.undoOffer)
         .navigationTitle(details.title)
         .toolbarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    if hasUnsavedChanges { isConfirmingDiscard = true } else { actions.onClose() }
-                }
-                // A save under way can't be discarded: it writes everything anyway.
-                .disabled(isSaving)
-            }
-        }
+        // With nothing to lose, the system's back button and its swipe go back to the grid. Once there is, our own
+        // button takes their place and asks first, as "My family" does (ADR-0050).
+        .navigationBarBackButtonHidden(exit != .close && (hasUnsavedChanges || isSaving))
+        .toolbar { leaveButton }
         .modifier(UnsavedChangesGuard(
             hasUnsavedChanges: hasUnsavedChanges,
             isAsking: $isConfirmingDiscard,
             labels: details.labels.journal,
             canSave: !isSaving && !photos.isLoading,
             isSaving: isSaving,
-            onSave: { actions.onSave(date, note, photos) },
-            onDiscard: actions.onClose
+            // Saving a new first records it, with its XP: only the page's own Save does that (ADR-0006, ADR-0050 §2).
+            onSave: details.momentID == nil ? nil : { actions.onSave(date, note, photos) },
+            onDiscard: actions.onLeave
         ))
-        .confirmationDialog(details.labels.deletion.title, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button(details.labels.deletion.confirmTitle, role: .destructive, action: actions.onDelete)
-            Button(details.labels.deletion.cancelTitle, role: .cancel) {}
-        } message: {
-            Text(details.labels.deletion.message)
+        .confirmationDialog(
+            deletion?.title ?? "",
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible,
+            presenting: deletion
+        ) { deletion in
+            Button(deletion.confirmTitle, role: .destructive, action: actions.onDelete)
+            Button(deletion.cancelTitle, role: .cancel) {}
+        } message: { deletion in
+            Text(deletion.message)
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            if let heading = details.heading {
-                Text(heading)
-                    .font(DSFont.title)
-                    .foregroundStyle(DSColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
+    /// The question before a recorded first goes; `nil` for a new one.
+    private var deletion: DeletionPrompt? {
+        if case .recorded(_, let deletion) = details.entry { deletion } else { nil }
+    }
+
+    @ToolbarContentBuilder private var leaveButton: some ToolbarContent {
+        switch exit {
+        case .close:
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) {
+                    if hasUnsavedChanges { isConfirmingDiscard = true } else { actions.onLeave() }
+                }
+                // A save under way can't be discarded: it writes everything anyway.
+                .disabled(isSaving)
             }
-            if let line = details.line {
-                Text(line)
-                    .font(DSFont.subheadline)
-                    .foregroundStyle(DSColor.textSecondary)
+        case .back(let title):
+            if hasUnsavedChanges || isSaving {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(title, systemImage: "chevron.backward") { isConfirmingDiscard = true }
+                        .disabled(isSaving)
+                }
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var buttons: some View {
@@ -185,28 +197,13 @@ struct MomentDetailsStep: View {
                 .overlay(alignment: .trailing) {
                     if isSaving { ProgressView().padding(.trailing, DSSpacing.m) }
                 }
-            if !details.isNew {
+            if deletion != nil {
                 Button(details.labels.delete, systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
                     .padding(.top, DSSpacing.s)
-            } else if !hasUnsavedChanges {
-                Button(details.notNowTitle, action: actions.onClose)
-                    .font(DSFont.headline)
-                    .padding(.vertical, DSSpacing.s)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, DSSpacing.s)
-    }
-
-    @ViewBuilder private var undoBar: some View {
-        if let offer = details.undoOffer, let undo = actions.undo {
-            UndoBar(offer: offer, onUndo: undo.onUndo) {
-                undo.onExpired(offer.id)
-            }
-            // While Save runs, an Undo would be refused: it waits instead of being lost.
-            .disabled(isSaving)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-        }
     }
 }
 

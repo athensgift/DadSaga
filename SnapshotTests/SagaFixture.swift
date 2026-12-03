@@ -113,25 +113,23 @@ struct SagaFixture {
         _ = try await DefaultCaptureMomentUseCase(
             contentRepository: content, progressRepository: store.progress,
             profileRepository: store.profiles, photoStore: photos
-        ).execute(CaptureMomentRequest(firstID: "f-first-word", childID: alex.id, date: Self.day(45)), now: Self.today)
+        ).execute(
+            CaptureMomentRequest(firstID: "f-first-word", childID: alex.id, date: Self.day(45), journal: .empty), now: Self.today
+        )
         return self
     }
 
     static func day(_ daysAgo: Double) -> Date { today.addingTimeInterval(-daysAgo * 86_400) }
 
-    /// A first recorded the way the app does it: chosen and dated, then given its note and photos (ADR-0042 §5).
+    /// A first recorded the way the app does it: its date, note and photos in one Save (ADR-0104 §3).
     private func captureMoment(_ firstID: String, daysAgo: Double, note: String? = nil, photos added: [Data] = []) async throws {
-        let change = try await DefaultCaptureMomentUseCase(
+        let request = CaptureMomentRequest(
+            firstID: firstID, childID: Self.child.id, date: Self.day(daysAgo), journal: JournalInput(note: note, photos: added)
+        )
+        _ = try await DefaultCaptureMomentUseCase(
             contentRepository: content, progressRepository: store.progress,
             profileRepository: store.profiles, photoStore: photos
-        ).execute(CaptureMomentRequest(firstID: firstID, childID: Self.child.id, date: Self.day(daysAgo)), now: Self.today)
-        guard let id = change.eventID, note != nil || !added.isEmpty else { return }
-        try await DefaultUpdateMomentUseCase(
-            contentRepository: content, profileRepository: store.profiles,
-            progressRepository: store.progress, photoStore: photos
-        ).execute(
-            momentID: id, happenedOn: Self.day(daysAgo), note: note, photos: added.map(EntryPhoto.added), now: Self.today
-        )
+        ).execute(request, now: Self.today)
     }
 
     /// A photo made here, so no real one is kept in the repository: a plain warm picture, taller than wide.
