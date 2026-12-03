@@ -28,8 +28,11 @@ sealed interface HomeViewState {
      * Home on screen (ADR-0099 §3).
      *
      * @property sheet the quest or boss sheet open on it, with its save; `null` when none is.
-     * @property situationalOpen whether "When life changes" is open. The view model closes it when Adventure shows
-     *   again and when another child is chosen; a save, coming back and midnight keep it as the dad left it.
+     * @property situationalOpen whether "When life changes" is open. The view model closes it when home's visit ends:
+     *   Adventure shown again, another child chosen, or a read that brings another child or world; a save, coming back
+     *   and midnight keep it as the dad left it (ADR-0053 §5).
+     * @property openedDoneCards the done cards the dad opened on this visit, by id: they show whole until the visit
+     *   ends, as [situationalOpen] does, or he records the quest again (ADR-0102 §4).
      * @property isSaving iOS's `isCompleting` (ADR-0100 §2): a sheet's save, an Undo or a title card's close is under
      *   way. A second write does nothing meanwhile, and an open sheet neither closes nor records.
      * @property titleCard the calm card for a new title (ADR-0055 §6), until the dad closes it.
@@ -41,12 +44,19 @@ sealed interface HomeViewState {
         val content: HomeContent,
         val sheet: HomeSheet? = null,
         val situationalOpen: Boolean = false,
+        val openedDoneCards: Set<String> = emptySet(),
         val isSaving: Boolean = false,
         val titleCard: TitleCard? = null,
         val celebration: Celebration? = null,
         val undo: UndoOffer? = null,
         val news: SpokenNews? = null,
-    ) : HomeViewState
+    ) : HomeViewState {
+        /** A done card shows as one row, unless the dad opened it on this visit (ADR-0102). */
+        fun isFolded(card: HomeCard): Boolean = card.isDone && card.id !in openedDoneCards
+
+        /** Home's visit ended (ADR-0053 §5, ADR-0102 §4): "When life changes" closes and every done card folds. */
+        fun newVisit(): Loaded = copy(situationalOpen = false, openedDoneCards = emptySet())
+    }
 }
 
 /**
@@ -248,7 +258,8 @@ enum class CardKind { QUEST, BOSS }
 /**
  * A quest or a boss on home, iOS's `CardModel`. A boss's "BOSS" badge is read where it is drawn, from [kind].
  *
- * @property footnote "Done 3 times", or "Defeated · badge" once recorded with this child.
+ * @property doneLine the "done" line: "Done 3 times", or "Defeated · badge" once recorded with this child; `null` while
+ *   the card isn't done. A done card shows folded to one row on home until the dad opens it (ADR-0102).
  * @property hint the tip's title, for a quest with a tip.
  * @property skill the skill a quest grows; `null` for a boss.
  */
@@ -258,10 +269,14 @@ data class HomeCard(
     val title: LocalizedText,
     val subtitle: LocalizedText,
     val symbol: CardSymbol,
-    val footnote: LocalizedText?,
+    val doneLine: LocalizedText?,
     val hint: LocalizedText?,
     val skill: LocalizedText?,
-)
+) {
+    /** Done at least once by the dad for this child: a quest done, a boss recorded. */
+    val isDone: Boolean
+        get() = doneLine != null
+}
 
 /**
  * The selected child's legendary moments, read-only on home in 2.6a.

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Material Symbols Rounded "chevron_right", weight 400, grade 0, 24 px (Apache-2.0); "When life changes"
-     row's chevron, turned a quarter while open, iOS's DisclosureGroup (ADR-0099 §6). The caller tints it. -->
+     row's chevron, turned a quarter while open, iOS's DisclosureGroup (ADR-0099 §6), and a folded done card's, turned
+     a quarter to point down (ADR-0102 §2). The caller tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

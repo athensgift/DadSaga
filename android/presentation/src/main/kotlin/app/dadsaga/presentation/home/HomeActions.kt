@@ -3,6 +3,7 @@ package app.dadsaga.presentation.home
 import java.util.UUID
 
 /** What home's screen does (ADR-0098 §3, ADR-0099 §4, ADR-0100 §1), so its device tests pass a recorder. */
+@Suppress("TooManyFunctions") // One per thing the dad does on home, as iOS's view calls its view model.
 interface HomeActions {
     /** "Try again", after the first read failed. */
     fun retry()
@@ -30,6 +31,9 @@ interface HomeActions {
 
     /** "When life changes" opened or closed by the dad. */
     fun setSituationalOpen(open: Boolean)
+
+    /** A tap on a folded done card: it shows whole until home's visit ends (ADR-0102 §4). */
+    fun openDoneCard(id: String)
 
     /** "Undo" on the bar: takes the last card recorded back whole; nothing while a write is under way. */
     fun undoLastRecord()

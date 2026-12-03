@@ -1,7 +1,9 @@
 package app.dadsaga.presentation.home
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,11 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,23 +51,23 @@ import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.ContentUnavailableContent
 import app.dadsaga.presentation.shared.text
 import java.util.UUID
+import app.dadsaga.designsystem.R as DesignR
 
 /**
  * The selected child's adventure (ADR-0098 §7, ADR-0099 §6), as items of home's list: the child picker for several
  * children, a new title's card (ADR-0100 §6), the world, the empty message beyond the content, today's quests and
- * the world's bosses, each a button that opens its sheet, then "When life changes".
+ * the world's bosses, each a button that opens its sheet, or folded once done (ADR-0102), then "When life changes".
  */
 internal fun LazyListScope.adventureItems(
-    content: HomeContent,
-    titleCard: TitleCard?,
-    situationalOpen: Boolean,
+    state: HomeViewState.Loaded,
     actions: HomeActions,
     itemModifier: Modifier,
 ) {
+    val content = state.content
     if (content.childTabs.isNotEmpty()) {
         item(key = "picker") { ChildPicker(content, actions::selectChild, itemModifier) }
     }
-    titleCard?.let { card ->
+    state.titleCard?.let { card ->
         // The first of the offers, after the picker and before the world (ADR-0100 §6).
         item(key = "offer") {
             OfferCard(
@@ -78,13 +84,13 @@ internal fun LazyListScope.adventureItems(
         item(key = "empty") { EmptyAdventure(message, content.arrivalLine, content.worldTitle == null, itemModifier) }
     }
     items(content.cards, key = { "card-${it.kind}-${it.id}" }) { card ->
-        AdventureCard(card, itemModifier.padding(bottom = DSSpacing.s.dp), actions::selectCard)
+        AdventureCard(card, state, itemModifier.padding(bottom = DSSpacing.s.dp), actions)
     }
     if (content.situational.isNotEmpty()) {
         item(key = "situational") {
             SituationalRow(
                 content.situational,
-                situationalOpen,
+                state,
                 actions,
                 itemModifier.padding(top = DSSpacing.s.dp, bottom = DSSpacing.s.dp),
             )
@@ -100,10 +106,11 @@ internal fun LazyListScope.adventureItems(
 @Composable
 private fun SituationalRow(
     cards: List<HomeCard>,
-    open: Boolean,
+    state: HomeViewState.Loaded,
     actions: HomeActions,
     modifier: Modifier,
 ) {
+    val open = state.situationalOpen
     val turn by animateFloatAsState(if (open) QUARTER_TURN else 0f, label = "chevron")
     Column(modifier.clip(DSShape.card).background(DSColor.surface)) {
         Row(
@@ -133,7 +140,7 @@ private fun SituationalRow(
                 color = DSColor.textPrimary,
             )
             Icon(
-                painterResource(R.drawable.symbol_chevron_right),
+                painterResource(DesignR.drawable.symbol_chevron_right),
                 contentDescription = null,
                 modifier = Modifier.rotate(turn),
                 tint = DSColor.textSecondary,
@@ -144,7 +151,7 @@ private fun SituationalRow(
                 Modifier.padding(start = DSSpacing.m.dp, end = DSSpacing.m.dp, bottom = DSSpacing.s.dp),
                 verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             ) {
-                cards.forEach { AdventureCard(it, Modifier, actions::selectCard) }
+                cards.forEach { AdventureCard(it, state, Modifier, actions) }
             }
         }
     }
@@ -241,24 +248,56 @@ private fun EmptyAdventure(
     }
 }
 
-/** A quest or a boss, with "BOSS" read where it is drawn; a tap opens its sheet. */
+/**
+ * A quest or a boss, with "BOSS" read where it is drawn; a tap opens its sheet. A done one shows folded to one row,
+ * which a tap opens whole (ADR-0102 §4): one button either way, so TalkBack's focus stays on it as it opens, and the
+ * folded row offers TalkBack's expand action with "Shows the whole card" (§5). The card grows and shrinks with home's
+ * spring when the dad opens it or records it again, or the visit ends, and at once when a read changes what is done,
+ * as iOS's `motion(_:value:)` on the opened cards; none with the system's animations off, Compose's
+ * `MotionDurationScale` at 0 (ADR-0095).
+ */
 @Composable
 private fun AdventureCard(
     card: HomeCard,
+    state: HomeViewState.Loaded,
     modifier: Modifier,
-    onSelect: (String) -> Unit,
+    actions: HomeActions,
 ) {
     val boss = card.kind == CardKind.BOSS
+    val folded = state.isFolded(card)
+    // The dad's opening, his recording again and the visit's end change this; a read changes only what is done. The
+    // size springs only in the composition that draws a change of it, as iOS's animation keyed on the opened cards.
+    val opened = card.id in state.openedDoneCards
+    var drawnOpened by remember { mutableStateOf(opened) }
+    val byTheDad = drawnOpened != opened
+    SideEffect { drawnOpened = opened }
+    val expandLabel = Strings.showWholeCard.text()
+    val open = { actions.openDoneCard(card.id) }
     QuestCard(
         title = card.title.text(),
         subtitle = card.subtitle.text(),
         icon = painterResource(card.symbol.drawable),
-        modifier = modifier,
-        onClick = { onSelect(card.id) },
+        modifier =
+            modifier
+                .animateContentSize(if (byTheDad) iosSpring(FOLD_RESPONSE, FOLD_DAMPING) else snap())
+                .semantics {
+                    if (folded) {
+                        expand(expandLabel) {
+                            open()
+                            true
+                        }
+                    }
+                },
+        onClick = { if (folded) open() else actions.selectCard(card.id) },
         badge = if (boss) Strings.boss.text() else null,
         style = if (boss) QuestCardStyle.BOSS else QuestCardStyle.QUEST,
-        footnote = card.footnote?.text(),
+        footnote = card.doneLine?.text(),
         hint = card.hint?.text(),
         skill = card.skill?.text(),
+        folded = folded,
     )
 }
+
+/** Home's spring on iOS, `.spring(response: 0.35, dampingFraction: 0.8)`. */
+private const val FOLD_RESPONSE = 0.35
+private const val FOLD_DAMPING = 0.8f

@@ -111,7 +111,7 @@ class HomeViewModelTests {
             assertEquals(1, content.hero.medals)
             assertEquals(
                 LocalizedText.Joined(listOf(Strings.defeated, LocalizedText.Bilingual("β", "b"))),
-                content.cards.first { it.id == "b1" }.footnote,
+                content.cards.first { it.id == "b1" }.doneLine,
             )
         }
 
@@ -134,7 +134,7 @@ class HomeViewModelTests {
                 Strings.doneTimes(1),
                 sut.loaded.cards
                     .first { it.id == "q1" }
-                    .footnote,
+                    .doneLine,
             )
         }
 }

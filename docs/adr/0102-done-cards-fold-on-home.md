@@ -41,7 +41,25 @@ ADR-0055 §1: a folded done card hides its tip's marker and its skill until open
    `open(doneCardID:)` and `openedDoneCardIDs`; `DoneCardRow` in DesignSystem beside `QuestCard`. No new use case,
    query, stored field or framework: the privacy pages and manifests don't change.
 
+## Android (2026-12-03)
+The same rules, in `:presentation` and `:designsystem` only, with no new string (`Strings.showWholeCard` came with
+iOS's key):
+- `HomeCard.doneLine` (was `footnote`) and `isDone`; `Loaded.openedDoneCards`, `Loaded.isFolded(card)` and
+  `HomeActions.openDoneCard(id)`. The view model empties the set wherever "When life changes" closes, through
+  `Loaded.newVisit()`: Adventure shown again, another child chosen, or a read that brings another child or world.
+  Android has no world map or links yet (2.8); when they come, they end the visit the same way. Recording an opened
+  quest again takes it out of the set.
+- iOS's `DoneCardRow` is `QuestCard(folded = true)`: one outer node, the button, holds either the row or the whole card,
+  so it stays the same as the card opens, TalkBack's focus stays on it and its size can animate. The chevron is
+  `symbol_chevron_right` turned to point down, moved to `:designsystem` from `:presentation`, and leaves at a font scale
+  of 1.5, where the row stacks (ADR-0092 §4).
+- TalkBack reads the folded row as one button, its title, "BOSS" and done line, and offers the expand action labelled
+  "Shows the whole card"; iOS's hint is that action's label, since a click label would be read after "Double-tap to".
+- The card's size springs (response 0.35, damping 0.8) only when `openedDoneCards` changed it (his opening, his
+  recording again, the visit's end), and changes at once with a read, as iOS's `motion(_:value:)` on the opened
+  cards; with "Remove animations" Compose's `MotionDurationScale` is 0 and nothing moves (ADR-0095).
+
 ## Consequences
 - Home's list gets shorter as the dad does more, and the cards still to do stand out.
 - A done card's description and tip are one tap further away; its sheet is two taps away.
-- Android does the same in its own PR, with this ADR as the reference.
+- Android does the same in its own PR, with this ADR as the reference (above).

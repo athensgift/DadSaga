@@ -18,8 +18,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +70,11 @@ enum class QuestCardStyle {
  * A row for a quest, boss fight or legendary moment: icon tile, text, and a badge (iOS's `QuestCard`). TalkBack reads
  * it as one node; with [onClick] it is a button, its ripple kept to the card's corners.
  *
+ * [folded] draws iOS's `DoneCardRow` instead (ADR-0102 §2): a card the dad has done as one row, its icon, title, badge
+ * and [footnote], with a chevron that marks it opens, except at the accessibility text sizes, where it would stand
+ * alone on a line. Both are drawn by this one composable, so the row and the whole card are one node: TalkBack's focus
+ * stays on it as it opens (ADR-0102 §5). The caller animates the change.
+ *
  * @param icon the tile's symbol, also drawn beside [skill].
  * @param footnote an optional "done" line under the text, e.g. how many times a quest was completed.
  * @param hint an optional marker that there is more inside, e.g. the title of a tip.
@@ -86,6 +93,7 @@ fun QuestCard(
     footnote: String? = null,
     hint: String? = null,
     skill: String? = null,
+    folded: Boolean = false,
 ) {
     val card = modifier.fillMaxWidth().clip(DSShape.card).background(DSColor.surface)
     val node =
@@ -94,8 +102,57 @@ fun QuestCard(
         } else {
             card.semantics(mergeDescendants = true) {}
         }
-    val tint = style.tint
-    AdaptiveStack(DSSpacing.m.dp, node.padding(DSSpacing.m.dp), verticalAlignment = Alignment.Top) {
+    // One node for both forms, so TalkBack's focus and the caller's size animation stay as it opens (ADR-0102 §5).
+    Box(node) {
+        if (folded) {
+            FoldedCard(title, icon, style.tint, badge, footnote)
+        } else {
+            WholeCard(title, subtitle, icon, style.tint, badge, footnote, hint, skill)
+        }
+    }
+}
+
+/** iOS's `DoneCardRow`'s content: icon, title, badge and done line, and the chevron below the accessibility sizes. */
+@Composable
+private fun FoldedCard(
+    title: String,
+    icon: Painter,
+    tint: Color,
+    badge: String?,
+    doneLine: String?,
+) {
+    val row = Modifier.fillMaxWidth().padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp)
+    AdaptiveStack(DSSpacing.m.dp, row) {
+        IconTile(icon, tint)
+        Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
+            CardTitle(title, tint, badge = badge)
+            doneLine?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp) }
+        }
+        // Stacked at the accessibility sizes, it would stand alone on a line.
+        if (!isAccessibilityTextSize()) {
+            Icon(
+                painterResource(R.drawable.symbol_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(DSFont.caption.lineHeight()).rotate(QUARTER_TURN).testTag(CHEVRON_TAG),
+                tint = DSColor.textSecondary,
+            )
+        }
+    }
+}
+
+@Suppress("LongParameterList") // QuestCard's lines, passed on.
+@Composable
+private fun WholeCard(
+    title: String,
+    subtitle: String,
+    icon: Painter,
+    tint: Color,
+    badge: String?,
+    footnote: String?,
+    hint: String?,
+    skill: String?,
+) {
+    AdaptiveStack(DSSpacing.m.dp, Modifier.fillMaxWidth().padding(DSSpacing.m.dp), verticalAlignment = Alignment.Top) {
         IconTile(icon, tint)
         Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
             CardTitle(title, tint, badge = badge)
@@ -107,6 +164,9 @@ fun QuestCard(
         }
     }
 }
+
+/** The folded card's chevron, for the device tests. */
+internal const val CHEVRON_TAG = "foldedCardChevron"
 
 /**
  * iOS's `Label`: an icon as tall as the text's line, then the text, the icon on the first line when the text wraps
@@ -150,6 +210,9 @@ fun IconTile(
         )
     }
 }
+
+/** The right chevron turned to point down, iOS's `chevron.down`. */
+private const val QUARTER_TURN = 90f
 
 /** `Components.swift`'s `@ScaledMetric(relativeTo: .body)` tile, in dp at the default font size (ADR-0092 §4). */
 private const val ICON_TILE_SIZE = 36

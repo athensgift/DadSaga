@@ -148,7 +148,7 @@ class BeforeBirthPresentationTests {
             assertEquals(Text.Bilingual("Πεδιάδα", "Plains"), content.worldTitle)
             assertEquals(
                 Text.Joined(listOf(Strings.defeated, Text.Bilingual("Διπλή βάρδια", "Double shift"))),
-                content.cards.first { it.id == "b-w1-double" }.footnote,
+                content.cards.first { it.id == "b-w1-double" }.doneLine,
             )
         }
 
@@ -161,7 +161,7 @@ class BeforeBirthPresentationTests {
             assertNull(
                 sut.loaded.situational
                     .single()
-                    .footnote,
+                    .doneLine,
             )
 
             sut.selectCard("b-w1-move")
@@ -174,7 +174,7 @@ class BeforeBirthPresentationTests {
                 there,
                 sut.loaded.situational
                     .single()
-                    .footnote,
+                    .doneLine,
             )
             sut.selectCard("b-w1-move")
             assertEquals(there, (sut.sheet?.card as BossDetail).recorded)
@@ -212,11 +212,25 @@ class BeforeBirthPresentationTests {
         }
 
     @Test
-    fun `given the row open, when a read brings another world, then it closes`() =
+    fun `given a situational boss recorded, when home loads, then its card is folded, reading You were there`() =
+        runTest {
+            val stores = HomeStores(profile(listOf(Harbour.born)), Harbour.catalog)
+            val sut = home(stores.overview(), recording = ControlledRecording(stores))
+
+            record(sut, "b-w1-move")
+
+            val card = sut.loaded.situational.single()
+            assertEquals(Text.Joined(listOf(Strings.youWereThere, Text.Bilingual("x", "x"))), card.doneLine)
+            assertTrue(sut.loadedState.isFolded(card))
+        }
+
+    @Test
+    fun `given the row and a card open, when a read brings another world, then the visit ends`() =
         runTest {
             var now = HomeStub.today
             val sut = home(HomeStores(profile(listOf(Harbour.born)), Harbour.catalog).overview(), now = { now })
             sut.setSituationalOpen(true)
+            sut.openDoneCard("q-w1-feed")
 
             // Midnight, eight months on: the child is ten months old, in the Plains.
             now = now.plus(Duration.ofDays(EIGHT_MONTHS_IN_DAYS))
@@ -225,6 +239,7 @@ class BeforeBirthPresentationTests {
 
             assertEquals(Text.Bilingual("Πεδιάδα", "Plains"), sut.loaded.worldTitle)
             assertFalse(sut.loadedState.situationalOpen)
+            assertTrue(sut.loadedState.openedDoneCards.isEmpty())
         }
 
     private companion object {

@@ -148,7 +148,7 @@ object HomeContentMaker {
                 title = quest.title.bilingual(),
                 subtitle = quest.description.bilingual(),
                 symbol = HomeTexts.symbol(quest.skill),
-                footnote = completions[quest.id]?.let(HomeTexts::doneTimes),
+                doneLine = completions[quest.id]?.let(HomeTexts::doneTimes),
                 hint = quest.tip?.title?.bilingual(),
                 skill = HomeTexts.skill(quest.skill),
             )
@@ -167,7 +167,7 @@ object HomeContentMaker {
                 title = boss.title.bilingual(),
                 subtitle = boss.intro.bilingual(),
                 symbol = CardSymbol.BOSS,
-                footnote = if (boss.id in defeated) HomeTexts.recorded(boss) else null,
+                doneLine = if (boss.id in defeated) HomeTexts.recorded(boss) else null,
                 hint = null,
                 skill = null,
             )

@@ -288,7 +288,7 @@ private fun <T> HeroGrid(
 
 private const val HEROES_PER_ROW = 3
 
-/** iOS's `#Preview("Components")` pair, and an English card with a long title. */
+/** iOS's `#Preview("Components")` pair, its folded done cards, and an English card with a long title. */
 @Composable
 private fun Cards(onOpen: () -> Unit) {
     val checkCircle = painterResource(R.drawable.symbol_check_circle_fill)
@@ -309,6 +309,25 @@ private fun Cards(onOpen: () -> Unit) {
         onClick = onOpen,
         badge = "BOSS",
         style = QuestCardStyle.BOSS,
+    )
+    // iOS's DoneCardRow pair (ADR-0102 §2).
+    QuestCard(
+        title = "Νυχτερινή βάρδια",
+        subtitle = "",
+        icon = checkCircle,
+        onClick = onOpen,
+        footnote = "Το έκανες 3 φορές",
+        folded = true,
+    )
+    QuestCard(
+        title = "Ο Πρώτος Πυρετός",
+        subtitle = "",
+        icon = lightbulb,
+        onClick = onOpen,
+        badge = "BOSS",
+        style = QuestCardStyle.BOSS,
+        footnote = "Νικήθηκε · Θερμόμετρο",
+        folded = true,
     )
     QuestCard(
         title = "The first fever, and the long night after it",

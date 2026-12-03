@@ -147,7 +147,7 @@ private fun Home(
                         item.padding(bottom = DSSpacing.l.dp),
                     )
                 }
-                adventureItems(content, state.titleCard, state.situationalOpen, actions, item)
+                adventureItems(state, actions, item)
                 momentsItems(content.moments, item)
                 item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
             }

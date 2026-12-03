@@ -333,7 +333,9 @@ the first TestFlight build.
       data-safety.md v10 and both privacy pages (ADR-0100).
     - With 2.6d's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
       ADR-0101).
-    - Done cards collapse (parity with iOS, ADR-0102).
+    - ✅ Done cards collapse on Android (parity with iOS): a quest done and a boss recorded fold to one row on home,
+      icon, title and done line, a tap opening it whole for the visit; one TalkBack button with an expand action
+      (ADR-0102).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
