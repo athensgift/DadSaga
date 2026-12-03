@@ -15,10 +15,8 @@ public final class HomeViewModel {
     /// "Undo" for a few seconds after the dad records something, in case he tapped by mistake.
     public internal(set) var undoOffer: UndoOffer?
     public internal(set) var errorMessage: String?
-    /// The sheet for capturing a legendary moment, while it is open. Its Undo lives in it and goes with it.
+    /// The sheet for capturing a legendary moment, while it is open.
     public internal(set) var momentCapture: MomentCapture?
-    /// A moment just recorded celebrates on home once its sheet has closed, not behind it (`sheetDismissed`).
-    var pendingMomentCelebration: Celebration?
     public internal(set) var isCompleting = false
     /// The child whose world and quests are shown. The first child until the dad picks another.
     public internal(set) var selectedChildID: UUID?
@@ -221,13 +219,13 @@ public final class HomeViewModel {
         }
     }
 
-    /// Home's celebration and "Saved · Undo" for a quest or boss.
+    /// Home's celebration and "Saved · Undo" for a quest, a boss or a first.
     /// - Parameter visit: `departures` when the save began. If the dad has left home since, the card is saved and
     ///   celebrated but its Undo is not offered: it would wait for him on a screen he left.
-    private func celebrate(_ change: ProgressChange, skill: Skill?, badge: String? = nil, begunOn visit: Int) {
-        // A moment's celebration still waiting would only replace this newer one when the sheet closes.
-        pendingMomentCelebration = nil
-        let celebration = makeCelebration(skill: skill, badge: badge)
+    func celebrate(
+        _ change: ProgressChange, skill: Skill?, badge: String? = nil, moment: String? = nil, begunOn visit: Int
+    ) {
+        let celebration = makeCelebration(skill: skill, badge: badge, moment: moment)
         show(celebration)
         // The bar shows one offer: the last card's.
         undoOffer = departures == visit ? offerUndo(of: change, id: celebration.id) : nil

@@ -55,10 +55,9 @@ struct HomeSheetChildTests {
         let sut = await makeSUT()
         await whileMariaLoads(sut) { sut.startCapture() }
 
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        await sut.saveFirst("f1")
 
         #expect(await progress.recordedChildIDs == [HeroStub.niko.id])
-        #expect(sut.momentCapture?.title == HeroStub.niko.name)
     }
 
     @Test("Given one child's quest opened while a link to another's loads, when it has loaded, then the sheet is as it was")

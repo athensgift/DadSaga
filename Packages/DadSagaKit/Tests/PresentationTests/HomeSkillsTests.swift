@@ -177,7 +177,7 @@ struct HomeSkillsTests {
     func firstGrowsNoSkill() async throws {
         let sut = await makeSUT()
         sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        await sut.saveFirst("f1")
 
         let content = try content(sut)
         #expect(content.dadTitle?.text == "Επίπεδο 1 · Νέος στο ταξίδι")
@@ -251,18 +251,15 @@ struct HomeSkillsTests {
         #expect(try rises(sut) == ["care": 1, "play": 1])
     }
 
-    @Test("Given a quest's celebration, when a moment's replaces it as its sheet closes, then the quest's mark rises")
+    @Test("Given a quest's celebration, when a first's page saves and its celebration replaces it, then the quest's mark rises")
     func momentReplacesAQuest() async throws {
         let sut = await makeSUT()
         sut.select(cardID: "q1")
         await sut.completeSelectedQuest()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
         #expect(try rises(sut).isEmpty)
         #expect(try growths(sut)[0] == 0)
 
-        sut.dismissSelection()
-        sut.sheetDismissed()
+        await sut.saveFirst("f1")
 
         #expect(sut.celebration?.momentText != nil)
         #expect(try rises(sut) == ["care": 1])

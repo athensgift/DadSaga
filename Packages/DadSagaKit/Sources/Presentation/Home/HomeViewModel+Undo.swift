@@ -41,7 +41,7 @@ extension HomeViewModel {
         }
     }
 
-    /// Takes an entry back through its Undo, the bar's or the sheet's. The cards of titles the Undo took go here, where
+    /// Takes an entry back through home's bar's Undo. The cards of titles the Undo took go here, where
     /// they are taken (ADR-0055 §3): the ones closed in this session are forgotten, so each comes again when a card
     /// reaches its title, and one still open is taken down, so he can't close it for a title he no longer holds.
     /// Nothing else lowers the title he holds, so no load has to look for them, and the reload after may fail.

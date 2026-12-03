@@ -75,53 +75,33 @@ public struct MomentsSection: Equatable, Sendable {
     public let viewer: PhotoViewerLabels
 }
 
-/// The sheet for a legendary moment of the selected child, in two steps (ADR-0042 §5): choose the first and when it
-/// happened, which records it at once; then, if the dad likes, photos and a few words. Editing opens at the second.
+/// The sheet for a legendary moment of the selected child (ADR-0104): the grid of firsts, and a first's page pushed
+/// from it, which records the first only on Save; or a recorded first's page alone, opened to edit.
 public struct MomentCapture: Equatable, Identifiable, Sendable {
-    public enum Step: Equatable, Sendable {
-        case choose(MomentChoice)
-        case details(MomentDetails)
-    }
-
-    /// The same through both steps, so the sheet stays open while it moves on.
+    /// The same while the sheet is open, so moving to a page and back never closes and reopens it.
     public let id: UUID
     /// The child it was opened for, and is recorded with.
     let childID: UUID
     /// The child's name.
     public let title: String
-    public internal(set) var step: Step
-
-    /// The second step, once there.
-    public var details: MomentDetails? {
-        if case .details(let details) = step { details } else { nil }
-    }
+    /// The firsts offered at this age and not captured yet for this child; `nil` when opened on a recorded first.
+    public let firsts: [MomentOption]?
+    /// The first's page: pushed from the grid, or the sheet's only page when editing.
+    public internal(set) var page: MomentDetails?
 }
 
-/// Step 1: which first, and when.
-public struct MomentChoice: Equatable, Sendable {
-    /// The firsts offered at this age and not captured yet for this child.
-    public let options: [MomentOption]
-    public let dateLabel: String
-    /// The earliest of the options' earliest days, while none is chosen.
-    public let earliestDate: Date
-    public let latestDate: Date
-    /// "Next, if you like: photos or a few words."
-    public let nextLine: String
-    /// The ✓ button, for VoiceOver.
-    public let saveTitle: String
-}
-
-/// Step 2: the moment's own page, to add photos and a few words or change the date.
+/// A first's own page: its photos, a few words and its date, saved together (ADR-0104 §2).
 public struct MomentDetails: Equatable, Sendable {
-    public let momentID: UUID
+    public enum Entry: Equatable, Sendable {
+        /// Picked from the grid: Save records it.
+        case new(firstID: String)
+        /// Already recorded: Save changes it, and it can be deleted.
+        case recorded(momentID: UUID, deletion: DeletionPrompt)
+    }
+
+    public let entry: Entry
     /// Emoji and name, e.g. "👣 Πρώτα βήματα".
     public let title: String
-    /// Just recorded: it says so, offers "Not now", and celebrates. Otherwise it was opened to edit, with Delete.
-    public let isNew: Bool
-    /// "Saved! Want to keep something more?", for a new moment.
-    public let heading: String?
-    /// "Photos or a few words, now or whenever you like.", for a new moment.
-    public let line: String?
     public let date: Date
     public let note: String
     /// In the dad's order; the first is the cover.
@@ -129,24 +109,31 @@ public struct MomentDetails: Equatable, Sendable {
     public let dateLabel: String
     public let earliestDate: Date
     public let latestDate: Date
-    /// Whether photos picked here may set the date (ADR-0101 §1): not once the dad chose it in step 1, nor for a moment
-    /// that already has photos.
+    /// Whether photos picked here may set the date (ADR-0101 §1): not for a moment that already has photos.
     public let photosMayDate: Bool
     /// "Date from your photo", under the date while a photo sets it.
     public let dateFromPhoto: String
     public let notePlaceholder: String
     public let saveTitle: String
-    public let notNowTitle: String
     public let labels: MomentLabels
-    /// "Saved · Undo" in the sheet: undoing deletes the moment and closes the sheet.
-    public internal(set) var undoOffer: UndoOffer?
+
+    /// The page's own fields are this entry's, never another's.
+    public var id: String {
+        switch entry {
+        case .new(let firstID): "new-\(firstID)"
+        case .recorded(let momentID, _): momentID.uuidString
+        }
+    }
+
+    /// The recorded moment, `nil` for a first not recorded yet.
+    public var momentID: UUID? {
+        if case .recorded(let momentID, _) = entry { momentID } else { nil }
+    }
 }
 
 public struct MomentLabels: Equatable, Sendable {
     public let journal: JournalLabels
     public let delete: String
-    /// The question before it goes, the timeline's own.
-    public let deletion: DeletionPrompt
     let locale: Locale
 
     /// What VoiceOver hears when a photo sets the date (ADR-0101 §5): "Date from your photo: 29 November 2026".
@@ -173,16 +160,6 @@ public struct MomentOption: Equatable, Identifiable, Sendable {
     public let id: String
     public let emoji: String
     public let title: String
-    /// The earliest day this first can be dated (ADR-0053 §3).
-    public let earliestDate: Date
-    /// When a day before the earliest becomes this first's: the earliest day's noon, or now if that is earlier.
-    let movedDate: Date
-
-    /// The picked date, or the earliest day for one before it: a first after the birth isn't dated before it. Never
-    /// the day's first moment, which read further west is the day before.
-    public func date(for picked: Date) -> Date {
-        picked < earliestDate ? movedDate : picked
-    }
 }
 
 /// The sheet asking the dad whether he did a quest.

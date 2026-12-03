@@ -4,7 +4,7 @@ import Foundation
 import Presentation
 import Testing
 
-/// A new first's celebration waits for its sheet to close, and plays on home (ADR-0042 §5).
+/// A first's celebration plays on home as its sheet closes, after its page's Save, as a quest's does (ADR-0104 §4).
 @MainActor
 @Suite("HomeViewModel, a new first's celebration")
 struct HomeMomentCelebrationTests {
@@ -16,28 +16,18 @@ struct HomeMomentCelebrationTests {
         return sut
     }
 
-    @Test("Given step 1, when it records a first, then undo is in the sheet and the celebration waits for it to close")
-    func celebratesOnceTheSheetCloses() async throws {
+    @Test("Given a first's page, when saving it, then home celebrates at once and the bar offers its Undo")
+    func celebratesOnSave() async throws {
         let sut = await makeSUT()
-        sut.startCapture()
 
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        await sut.saveFirst("f1")
 
-        let details = try #require(sut.momentCapture?.details)
-        #expect(details.undoOffer != nil)
-        #expect(sut.celebration == nil)
-        #expect(sut.undoOffer == nil)
-
-        sut.dismissSelection()
-        #expect(sut.celebration == nil)
-        sut.sheetDismissed()
-
+        #expect(sut.momentCapture == nil)
         let celebration = try #require(sut.celebration)
         #expect(celebration.momentText == "👣 Βήματα")
         #expect(celebration.skillText == nil)
         #expect(celebration.highlight == .moment)
-        #expect(celebration.id == details.undoOffer?.id)
-        sut.sheetDismissed()
+        #expect(sut.undoOffer?.id == celebration.id)
         sut.celebrationFinished(id: celebration.id)
         #expect(sut.celebration == nil)
         // A first grows no skill, so no mark rises (ADR-0059 §2).
@@ -45,57 +35,36 @@ struct HomeMomentCelebrationTests {
         #expect(content.skills.marks.allSatisfy { $0.rises == 0 && $0.growth == 0 })
     }
 
-    @Test("Given a moment's celebration waiting, when another sheet is open as the moment's closes, then it keeps waiting")
-    func waitsWhileAnotherSheetIsOpen() async throws {
+    @Test("Given a first's page, when closing it unsaved, then nothing celebrates")
+    func unsavedPageDoesNotCelebrate() async throws {
         let sut = await makeSUT()
         sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        sut.pickFirst(id: "f1")
+
         sut.dismissSelection()
 
-        // A link opened a quest in the moment's place before its sheet had finished closing.
-        sut.select(cardID: "q1")
-        sut.sheetDismissed()
         #expect(sut.celebration == nil)
-
-        sut.dismissSelection()
-        sut.sheetDismissed()
-        #expect(sut.celebration?.highlight == .moment)
     }
 
-    @Test("Given a moment's celebration waiting, when a quest is done meanwhile, then the quest's celebration stays")
-    func questCelebrationIsNotReplaced() async throws {
+    @Test("Given a first just saved, when undoing it on the bar, then its celebration goes")
+    func undoWithdrawsTheCelebration() async throws {
         let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-        sut.dismissSelection()
-        sut.select(cardID: "q1")
+        await sut.saveFirst("f1")
 
-        await sut.completeSelectedQuest()
-        sut.sheetDismissed()
+        await sut.undoLastRecord()
 
-        #expect(sut.celebration?.highlight == .quest)
+        #expect(sut.celebration == nil)
+        #expect(await progress.eventCount == 0)
     }
 
-    @Test("Given step 2, when saving it, then home celebrates once the sheet has closed")
-    func celebratesAfterSaving() async throws {
+    @Test("Given an edited first, when saving it, then nothing celebrates")
+    func editDoesNotCelebrate() async throws {
+        await progress.seedMoment(photos: [])
         let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        guard case .loaded(let content) = sut.state else { throw StubError.boom }
+        sut.editMoment(id: try #require(content.moments.cards.first).id)
 
-        await sut.saveMomentDetails(date: HeroStub.today, note: "!", photos: PhotoDrafts())
-        sut.sheetDismissed()
-
-        #expect(sut.celebration?.momentText == "👣 Βήματα")
-    }
-
-    @Test("Given step 2 of a new moment, when undoing it, then nothing celebrates when the sheet closes")
-    func undoneMomentDoesNotCelebrate() async throws {
-        let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-
-        await sut.undoMoment()
-        sut.sheetDismissed()
+        await sut.saveMoment(date: HeroStub.today, note: "!", photos: PhotoDrafts())
 
         #expect(sut.celebration == nil)
     }

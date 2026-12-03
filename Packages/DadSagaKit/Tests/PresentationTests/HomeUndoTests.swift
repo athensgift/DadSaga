@@ -3,7 +3,7 @@ import Foundation
 import Presentation
 import Testing
 
-/// The two Undo offers, on home's bar and in a new moment's sheet, and what ends them (ADR-0021, ADR-0055 §3).
+/// The Undo on home's bar, a first's too, and what ends it (ADR-0021, ADR-0055 §3, ADR-0104 §4).
 @MainActor
 @Suite("HomeViewModel, undo offers")
 struct HomeUndoTests {
@@ -15,90 +15,53 @@ struct HomeUndoTests {
         return sut
     }
 
-    /// A quest whose Undo is on the bar, then a first whose Undo is in its sheet, open over home.
+    /// A quest, then a first saved on its page: the bar holds the first's Undo (ADR-0104 §4).
     func questThenMoment(_ sut: HomeViewModel) async {
         sut.select(cardID: "q1")
         await sut.completeSelectedQuest()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        await sut.saveFirst("f1")
     }
 
-    @Test(
-        "Given a quest's Undo on home and a moment's in its sheet, when both are undone, then nothing is left of either",
-        arguments: [true, false]
-    )
-    func twoUndosInEitherOrder(sheetFirst: Bool) async throws {
+    @Test("Given a quest then a first, when the bar's Undo is used, then only the first goes, with the title it brought")
+    func barUndoesTheFirst() async throws {
         let sut = await makeSUT()
         await questThenMoment(sut)
-        #expect(sut.titleCard != nil)
+        let offer = try #require(sut.undoOffer)
+        #expect(offer.id == sut.celebration?.id)
 
-        // The sheet covers the bar, so on screen the sheet's Undo goes first; the other order gives the same.
-        if sheetFirst {
-            await sut.undoMoment()
-            await sut.undoLastRecord()
-        } else {
-            await sut.undoLastRecord()
-            await sut.undoMoment()
-        }
+        await sut.undoLastRecord()
+
+        #expect(await progress.eventCount == 1)
+        #expect(sut.undoOffer == nil)
+        guard case .loaded(let content) = sut.state else { throw StubError.boom }
+        #expect(content.moments.cards.isEmpty)
+        #expect(content.companions.first?.traits.isEmpty == true)
+    }
+
+    @Test("Given a first alone, when the bar's Undo is used, then nothing is left of it, title included")
+    func barUndoesALoneFirst() async throws {
+        let sut = await makeSUT()
+        await sut.saveFirst("f1")
+
+        await sut.undoLastRecord()
 
         #expect(await progress.eventCount == 0)
         #expect(await progress.kept == KeptStanding())
         guard case .loaded(let content) = sut.state else { throw StubError.boom }
         #expect(content.dadTitle?.text == "Επίπεδο 0 · Σε αναμονή")
-        #expect(content.heroGear.isEmpty)
         #expect(sut.titleCard == nil)
-        #expect(sut.momentCapture == nil)
     }
 
-    @Test("Given a quest's Undo on home, when its time runs out while a moment's Undo is saving, then only the moment goes")
-    func offerExpiresWhileAnUndoSaves() async throws {
+    @Test("Given a first's Undo on the bar, when undoing fails, then the bar says it couldn't undo and the first stays")
+    func failedMomentUndoSaysSo() async throws {
         let sut = await makeSUT()
-        await questThenMoment(sut)
-        let bar = try #require(sut.undoOffer)
-        await progress.slowNext()
-        let undoing = Task { await sut.undoMoment() }
-        while !sut.isCompleting { await Task.yield() }
-
-        sut.undoOfferExpired(id: bar.id)
-        await progress.finishSlowSave()
-        await undoing.value
-
-        #expect(await progress.eventCount == 1)
-        #expect(sut.momentCapture == nil)
-        #expect(sut.errorMessage == nil)
-        #expect(sut.undoOffer == nil)
-        guard case .loaded(let content) = sut.state else { throw StubError.boom }
-        #expect(content.dadTitle?.text == "Επίπεδο 1 · Νέος στο ταξίδι")
-    }
-
-    @Test("Given a moment's Undo whose time ran out, when the quest before it is undone, then the moment and its title stay")
-    func undoTheQuestKeepsALaterMoment() async throws {
-        let sut = await makeSUT()
-        await questThenMoment(sut)
-        sut.momentUndoExpired(id: try #require(sut.momentCapture?.details?.undoOffer).id)
-        sut.dismissSelection()
+        await sut.saveFirst("f1")
+        await progress.failNext()
 
         await sut.undoLastRecord()
 
         #expect(await progress.eventCount == 1)
-        guard case .loaded(let content) = sut.state else { throw StubError.boom }
-        #expect(content.dadTitle?.text == "Επίπεδο 1 · Νέος στο ταξίδι")
-        #expect(content.moments.cards.count == 1)
-    }
-
-    @Test("Given a new moment whose Undo time has just run out, when its Undo is tapped all the same, then the moment stays")
-    func undoAtExpiryNeverDeletes() async throws {
-        let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-        sut.momentUndoExpired(id: try #require(sut.momentCapture?.details?.undoOffer).id)
-
-        await sut.undoMoment()
-
-        // Not a deletion in the Undo's place: that would keep the title the moment brought.
-        #expect(await progress.eventCount == 1)
-        #expect(await progress.kept == KeptStanding())
-        #expect(sut.momentCapture != nil)
+        #expect(sut.undoOffer?.didFail == true)
     }
 
     @Test("Given a quest's Undo on home, when the dad leaves for the timeline, then the offer is over when he is back")
@@ -192,20 +155,6 @@ struct HomeUndoTests {
         #expect(sut.titleCard?.title == "Έγινες «Νέος στο ταξίδι».")
     }
 
-    @Test("Given a new moment's Undo in its sheet, when undoing fails, then the sheet stays and says it couldn't undo")
-    func failedMomentUndoSaysSo() async throws {
-        let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-        await progress.failNext()
-
-        await sut.undoMoment()
-
-        #expect(await progress.eventCount == 1)
-        #expect(sut.momentCapture?.details?.undoOffer != nil)
-        #expect(sut.errorMessage == "Δεν αναιρέθηκε. Δοκίμασε ξανά.")
-    }
-
     @Test("Given a quest's Undo on home, when the dad deletes a moment he opened to edit, then the Undo is over")
     func deletingAMomentEndsTheBar() async throws {
         await progress.seedMoment(photos: [])
@@ -214,7 +163,6 @@ struct HomeUndoTests {
         await sut.completeSelectedQuest()
         guard case .loaded(let before) = sut.state else { throw StubError.boom }
         sut.editMoment(id: try #require(before.moments.cards.first).id)
-        #expect(sut.momentCapture?.details?.undoOffer == nil)
 
         await sut.deleteMoment()
 

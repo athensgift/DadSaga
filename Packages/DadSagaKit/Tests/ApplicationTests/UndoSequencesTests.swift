@@ -9,31 +9,26 @@ import Testing
 @Suite("Undo, in every order the screens allow")
 struct UndoSequencesTests {
     enum Step: CaseIterable {
-        /// A quest or boss: its Undo takes the bar.
-        case card
-        /// A first, in its sheet, which holds its Undo.
-        case cardInSheet
-        case undoBar, undoSheet, closeSheet, barExpires, closeTitleCard
+        /// A quest, a boss or a first (ADR-0104 §4): its Undo takes the bar. One of 20 XP and one of 40.
+        case card, bigCard
+        case undoBar, barExpires, closeTitleCard
         /// A deletion, from the timeline or the moment editor.
         case deleteOldest
     }
 
-    /// What the screens hold while the steps run: whose Undo is on the bar and in the sheet, and the entries, oldest
-    /// first, each named by the step that recorded it.
+    /// What the screens hold while the steps run: whose Undo is on the bar, and the entries, oldest first, each named
+    /// by the step that recorded it.
     struct Screens {
         var bar: Int?
-        var sheet: Int?
         var entries: [Int] = []
         var undone: Set<Int> = []
 
-        /// Whether the screens allow the step. The sheet is modal: under it, only the bar's time runs.
+        /// Whether the screens allow the step.
         func allows(_ step: Step) -> Bool {
             switch step {
-            case .card, .cardInSheet, .closeTitleCard: sheet == nil
-            case .undoBar: bar != nil && sheet == nil
-            case .undoSheet, .closeSheet: sheet != nil
-            case .barExpires: bar != nil
-            case .deleteOldest: sheet == nil && !entries.isEmpty
+            case .card, .bigCard, .closeTitleCard: true
+            case .undoBar, .barExpires: bar != nil
+            case .deleteOldest: !entries.isEmpty
             }
         }
 
@@ -42,20 +37,12 @@ struct UndoSequencesTests {
             guard allows(step) else { return nil }
             var next = self
             switch step {
-            case .card:
+            case .card, .bigCard:
                 next.bar = index
-                next.entries.append(index)
-            case .cardInSheet:
-                next.sheet = index
                 next.entries.append(index)
             case .undoBar:
                 next.take(bar)
                 next.bar = nil
-            case .undoSheet:
-                next.take(sheet)
-                next.sheet = nil
-            case .closeSheet:
-                next.sheet = nil
             case .barExpires:
                 next.bar = nil
             case .closeTitleCard:
@@ -174,19 +161,19 @@ struct UndoSequencesTests {
             let before = screens
             screens = try #require(before.after(step, at: index))
             switch step {
-            case .card, .cardInSheet:
+            case .card, .bigCard:
                 if neverRecorded?.contains(index) == true { continue }
                 events[index] = try await saga.record(questID: step == .card ? "q20" : "q40")
-            case .undoBar, .undoSheet:
+            case .undoBar:
                 if neverRecorded != nil { continue }
-                let entry = try #require(step == .undoBar ? before.bar : before.sheet)
+                let entry = try #require(before.bar)
                 try await saga.undo(try #require(events[entry]), in: steps)
             case .closeTitleCard:
                 try await saga.closeTitleCard()
             case .deleteOldest:
                 let oldest = try #require(before.entries.first)
                 try await saga.delete(try #require(events[oldest]))
-            case .closeSheet, .barExpires:
+            case .barExpires:
                 break
             }
         }
@@ -195,8 +182,8 @@ struct UndoSequencesTests {
 
     @Test("Given any steps the screens allow, when cards are undone, then the title is as if they were never recorded")
     func undoIsAsIfNeverRecorded() async throws {
-        let all = Self.sequences(upTo: 7)
-        #expect(all.count > 15000)
+        let all = Self.sequences(upTo: 6)
+        #expect(all.count > 10000)
         for steps in all {
             var screens = Screens()
             for (index, step) in steps.enumerated() {

@@ -48,26 +48,26 @@ struct TwoPlayersUseCaseTests {
 
         await #expect(throws: MomentError.alreadyCaptured(Self.first.id)) {
             _ = try await capture.execute(
-                CaptureMomentRequest(firstID: Self.first.id, childID: child.id, date: today), now: today
+                CaptureMomentRequest(firstID: Self.first.id, childID: child.id, date: today, journal: .empty), now: today
             )
         }
 
         #expect(try await progress.fetchEvents().count == 1)
     }
 
-    @Test("Given a first nobody captured, when the dad captures it, then the change carries the child's new moment")
-    func captureCarriesTheMoment() async throws {
+    @Test("Given a first nobody captured, when the dad captures it, then the child's new moment is his")
+    func captureIsHis() async throws {
         let capture = DefaultCaptureMomentUseCase(
             contentRepository: content, progressRepository: progress, profileRepository: dad, photoStore: photos
         )
 
         let change = try await capture.execute(
-            CaptureMomentRequest(firstID: Self.first.id, childID: child.id, date: today), now: today
+            CaptureMomentRequest(firstID: Self.first.id, childID: child.id, date: today, journal: .empty), now: today
         )
 
-        #expect(change.moment?.eventID == change.eventID)
-        #expect(change.moment?.authorID == dad.profile.id)
-        #expect(change.moment?.first == Self.first)
+        let event = try #require(try await progress.fetchEvents().first { $0.id == change.eventID })
+        #expect(event.authorID == dad.profile.id)
+        #expect(event.kind == .first(id: Self.first.id))
     }
 
     @Test("Given a boss the partner beat with the child, when the dad beats it too, then it is recorded and counts for him")
