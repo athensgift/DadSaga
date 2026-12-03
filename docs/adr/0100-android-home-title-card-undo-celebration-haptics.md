@@ -178,9 +178,9 @@ card, which each read makes again.
 
 ### 4. The view model
 - **The constructor** gains `undoTime: () -> Duration = { 6.seconds }`, read at each offer. The container passes
-  `UndoOfferTime.reader(context)`, which reads `UndoOfferTime.of(touchExploration, recommended)`: 6 s, or 15 s while touch exploration is on (TalkBack), then never less than
-  `getRecommendedTimeoutMillis(that, ICONS | TEXT | CONTROLS)`, so the dad's own "Time to take action" setting holds
-  too. The rule is a pure function, tested on the JVM; the manager is read in `:presentation`, never in the view model,
+  `UndoOfferTime.reader(context)`, which reads `UndoOfferTime.of(touchExploration, recommended)`: 6 s, or 15 s while
+  touch exploration is on (TalkBack), then never less than `getRecommendedTimeoutMillis(that, ICONS | TEXT |
+  CONTROLS)`, so the dad's own "Time to take action" setting holds too. The rule is a pure function, tested on the JVM; the manager is read in `:presentation`, never in the view model,
   which imports no `android.*`.
 - **Recording** (ADR-0099 §4, as iOS's):
   - `completeSelectedQuest` and `defeatSelectedBoss` note `departures`, then `record`;
@@ -205,7 +205,8 @@ card, which each read makes again.
     in the use case's `NonCancellable` (ADR-0087).
 - **`shows` false:** `departures += 1`, and the offer and its timer go. A celebration stays, its timer stopped; when
   Adventure shows again it plays its whole 2.2 s, as iOS's view task starts again with the tab, so its mark never rises
-  where the dad can't see it (ADR-0059 §2).
+  where the dad can't see it (ADR-0059 §2). One that begins while Adventure is hidden (a save that ended after he left)
+  starts its time only when he is back.
 - **The title card:** each read sets `titleCard` from `overview.standing.news` unless its title is in `closedTitles`
   (the session's); only the latest read sets it (the generation, ADR-0098 §3). `closeTitleCard()` does nothing while
   `isSaving`. Otherwise it adds the id to `closedTitles`, clears the card, sets `isSaving` and runs `markTitleSeen`. An
@@ -365,10 +366,10 @@ The celebration's 2.2 s and the offer's time don't change.
 - **As built in 2.6c-i** (the model): the JVM cases above are in five suites, not the ones the list names:
   `HomeCelebrationTests` (13), `HomeUndoTests` (14: the offer, its time, a failed and a cancelled Undo, leaving, the
   card opened during an Undo, the title cards an Undo takes, a late read, a sheet left alone by a failed Undo, a sheet
-  for the other child), `HomeSpokenNewsTests` (6), `HomeSkillsTests` (nine new: the marks' waits and rises, each
-  skill's own, a celebration waiting while Adventure is hidden) and `UndoOfferTimeTests` (3); `HomeSheetTests` reads `isSaving`. The mark's animate-or-snap
-  rule and the instrumented suites come with the screens (2.6c-ii). `HomeSheetDeviceTests` shows a sheet saving
-  through `Loaded.isSaving`.
+  for the other child), `HomeSpokenNewsTests` (6), `HomeSkillsTests` (ten new: the marks' waits and rises, each
+  skill's own, a celebration waiting while Adventure is hidden, whether it began before he left or after) and
+  `UndoOfferTimeTests` (3); `HomeSheetTests` reads `isSaving`. The mark's animate-or-snap rule and the instrumented
+  suites come with the screens (2.6c-ii). `HomeSheetDeviceTests` shows a sheet saving through `Loaded.isSaving`.
 
 ### 12. Privacy
 - **What the build does changes, and nothing it holds or links:**

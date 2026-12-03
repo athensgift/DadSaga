@@ -258,4 +258,30 @@ class HomeSkillsTests {
             assertTrue(sut.growths[0] > 0.0)
             assertEquals(listOf(1, 0, 0, 0), sut.rises)
         }
+
+    @Test
+    fun `given a save that ends after the dad left, when time passes, then its celebration waits for his return`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile)
+            val shown = MutableStateFlow(true)
+            val recording = ControlledRecording(stores).apply { holds = true }
+            val sut = home(stores.overview(), shown = shown, recording = recording)
+            sut.selectCard("q1")
+            sut.completeSelectedQuest()
+            runCurrent()
+
+            shown.value = false
+            runCurrent()
+            recording.release()
+            runCurrent()
+            pass(HomeViewModel.CELEBRATION_TIME)
+            assertNotNull(sut.loadedState.celebration)
+            assertEquals(0.0, sut.growths[0])
+
+            shown.value = true
+            runCurrent()
+            pass(HomeViewModel.CELEBRATION_TIME)
+            assertNull(sut.loadedState.celebration)
+            assertTrue(sut.growths[0] > 0.0)
+        }
 }

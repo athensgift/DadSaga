@@ -89,6 +89,9 @@ class HomeViewModel(
     private var departures = 0
 
     private var celebrationCount = 0
+
+    /** Adventure is the tab shown: a celebration's time runs only then, as iOS's view task does. */
+    private var isShown = false
     private var celebrationTimer: Job? = null
     private var undoTimer: Job? = null
 
@@ -119,6 +122,7 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
+                this@HomeViewModel.isShown = isShown
                 if (isShown) {
                     // iOS's visit number moves on as the tab appears: "When life changes" starts closed again.
                     updateLoaded { it.copy(situationalOpen = false) }
@@ -380,7 +384,8 @@ class HomeViewModel(
         // One it replaces has gone as surely as one whose time is up: its mark rises now.
         loaded()?.celebration?.let { raiseMark(it.id) }
         updateLoaded { it.copy(celebration = celebration) }
-        timeCelebration(id)
+        // One that starts while Adventure is hidden (a save that ended after he left) waits for him.
+        if (isShown) timeCelebration(id)
         // The bar shows one offer: the last card's.
         val eventID = change.eventID
         if (departures == visit && eventID != null) offerUndo(id, eventID) else endUndoOffer()
