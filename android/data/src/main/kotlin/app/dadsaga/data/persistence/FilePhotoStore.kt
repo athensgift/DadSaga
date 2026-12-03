@@ -37,7 +37,9 @@ class FilePhotoStore internal constructor(
     override suspend fun save(imageData: ByteArray): String =
         withContext(Dispatchers.IO) {
             // Decoded before any folder is made: something that isn't a photo leaves nothing behind.
-            val jpeg = codec.jpeg(imageData, maxPixelSize) ?: throw PhotoFileException(PhotoFileError.NotAnImage)
+            val jpeg =
+                codec.jpeg(imageData, maxPixelSize, STORED_JPEG_QUALITY)
+                    ?: throw PhotoFileException(PhotoFileError.NotAnImage)
             val id = UUID.randomUUID().uuidString
             Files.createDirectories(folder)
             writeWhole(jpeg, folder.resolve("$id$EXTENSION"))
@@ -55,7 +57,13 @@ class FilePhotoStore internal constructor(
             try {
                 file?.let {
                     val side = codec.header(it)?.longestSide
-                    if (side != null && side <= maxPixelSize) Files.readAllBytes(it) else codec.jpeg(it, maxPixelSize)
+                    if (side != null &&
+                        side <= maxPixelSize
+                    ) {
+                        Files.readAllBytes(it)
+                    } else {
+                        codec.jpeg(it, maxPixelSize, STORED_JPEG_QUALITY)
+                    }
                 }
             } catch (_: IOException) {
                 null
@@ -190,6 +198,9 @@ class FilePhotoStore internal constructor(
 
     companion object {
         const val FOLDER_NAME = "MomentPhotos"
+
+        /** ADR-0084 §4; Swift writes 0.82. Thumbnails too. */
+        internal const val STORED_JPEG_QUALITY = 82
         private const val EXTENSION = ".jpg"
         private const val PART = ".part"
 

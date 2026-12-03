@@ -14,21 +14,21 @@ import kotlin.math.max
  * the original's metadata, so no location. Checked on the emulator by `AndroidPhotoCodecTests`.
  */
 internal object AndroidPhotoCodec : PhotoCodec {
-    /** ADR-0084 §4; Swift writes 0.82. */
-    private const val JPEG_QUALITY = 82
     private const val JPEG_TYPE = "image/jpeg"
 
     override fun jpeg(
         data: ByteArray,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray? =
         // `createSource` throws on an empty array instead of making a source that fails to decode.
-        if (data.isEmpty()) null else encode(ImageDecoder.createSource(data), maxPixelSize)
+        if (data.isEmpty()) null else encode(ImageDecoder.createSource(data), maxPixelSize, quality)
 
     override fun jpeg(
         file: Path,
         maxPixelSize: Int,
-    ): ByteArray? = encode(ImageDecoder.createSource(file.toFile()), maxPixelSize)
+        quality: Int,
+    ): ByteArray? = encode(ImageDecoder.createSource(file.toFile()), maxPixelSize, quality)
 
     override fun header(data: ByteArray): ImageHeader? =
         if (data.isEmpty()) null else header { BitmapFactory.decodeByteArray(data, 0, data.size, it) }
@@ -43,9 +43,12 @@ internal object AndroidPhotoCodec : PhotoCodec {
         return ImageHeader(options.outMimeType == JPEG_TYPE, max(options.outWidth, options.outHeight))
     }
 
+    // A damaged file can raise more than `IOException` from the platform's decoder; any of them is no image.
+    @Suppress("TooGenericExceptionCaught")
     private fun encode(
         source: ImageDecoder.Source,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray? {
         val bitmap =
             try {
@@ -59,11 +62,13 @@ internal object AndroidPhotoCodec : PhotoCodec {
                 }
             } catch (_: IOException) {
                 // `DecodeException` is one: not an image, or one the phone can't read.
-                return null
-            }
+                null
+            } catch (_: RuntimeException) {
+                null
+            } ?: return null
         return try {
             val out = ByteArrayOutputStream()
-            if (bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) out.toByteArray() else null
+            if (bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)) out.toByteArray() else null
         } finally {
             bitmap.recycle()
         }

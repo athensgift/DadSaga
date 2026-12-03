@@ -12,21 +12,28 @@ internal class FakePhotoCodec(
     /** The longest side every stored file reports. */
     private val side: Int = 100,
 ) : PhotoCodec {
-    /** Every size [jpeg] was asked for, in order. */
+    /** Every size [jpeg] was asked for from data, in order. */
     val sizesAsked = mutableListOf<Int>()
+
+    /** Every JPEG quality either [jpeg] was asked for, in order. */
+    val qualitiesAsked = mutableListOf<Int>()
 
     override fun jpeg(
         data: ByteArray,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray? {
         sizesAsked += maxPixelSize
+        qualitiesAsked += quality
         return if (data.startsWith(IMAGE)) JPEG + data else null
     }
 
     override fun jpeg(
         file: Path,
         maxPixelSize: Int,
+        quality: Int,
     ): ByteArray? {
+        qualitiesAsked += quality
         val bytes = Files.readAllBytes(file)
         return if (bytes.startsWith(JPEG)) "thumb$maxPixelSize:".toByteArray() + bytes else null
     }

@@ -7,6 +7,8 @@ import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.data.deleteTreeQuietly
+import app.dadsaga.data.files.ContentResolverOpener
+import app.dadsaga.data.files.PickedFileOpener
 import app.dadsaga.data.persistence.PhotoFileError
 import app.dadsaga.data.persistence.PhotoFileException
 import app.dadsaga.domain.SagaCopy

@@ -2,6 +2,7 @@ package app.dadsaga
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -14,6 +15,7 @@ import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
+import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
@@ -22,10 +24,13 @@ import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
+import app.dadsaga.application.IncomingPhotoFiles
+import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.application.UpdateMomentUseCase
 import app.dadsaga.data.BundledContentRepository
+import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
@@ -68,6 +73,15 @@ internal class AppContainer(
             this.context.contentResolver,
             "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         )
+    }
+
+    /** The photos the dad picks or takes, as draft copies; the camera app's shots get our provider's Uri (ADR-0103). */
+    internal val incomingPhotos: IncomingPhotoFiles by lazy {
+        CachedIncomingPhotoFiles.inCache(this.context.cacheDir, this.context.contentResolver) { file ->
+            FileProvider
+                .getUriForFile(this.context, CameraShotProvider.authority(this.context.packageName), file)
+                .toString()
+        }
     }
 
     /** The start-up's clean-ups: they outlive any screen, and a failure in one never stops the app. */
@@ -134,10 +148,15 @@ internal class AppContainer(
     val updateMoment: UpdateMomentUseCase
         get() = DefaultUpdateMomentUseCase(content, store.profiles, store.progress, photos)
 
+    /** Bringing photos into an entry's form, for home's sheets in 2.6d-ii. */
+    val loadPhotos: LoadPhotosUseCase
+        get() = DefaultLoadPhotosUseCase(incomingPhotos)
+
     /**
      * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left
-     * from before (ADR-0091 §2), then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when
-     * the store can't be read. Each failure is logged and dropped. The films' leftovers join with the film.
+     * from before (ADR-0091 §2) and the photos picked or taken that an earlier run left in the cache (ADR-0103 §3),
+     * then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when the store can't be read. Each
+     * failure is logged and dropped. The films' leftovers join with the film.
      */
     fun startOnce() {
         if (!started.compareAndSet(false, true)) return
@@ -145,6 +164,7 @@ internal class AppContainer(
             logged("discarding the copies") {
                 DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, copyFiles).discardCopies()
             }
+            logged("discarding the photos left in the cache") { incomingPhotos.discardLeftovers() }
             logged("sweeping the orphan photos") {
                 DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos).execute(Instant.now())
             }

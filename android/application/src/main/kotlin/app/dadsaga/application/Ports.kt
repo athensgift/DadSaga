@@ -288,3 +288,55 @@ data class MadeSagaCopy(
     val file: File,
     val byteCount: Long,
 )
+
+/** One photo the phone's camera app writes: [uri] is the app's own provider's Uri as text, parsed only where the
+ *  camera opens (ADR-0103 §3). */
+data class CameraShot(
+    val id: UUID,
+    val uri: String,
+)
+
+/** When a photo was taken, as written in it: a wall clock with no zone, not yet checked (ADR-0101 §4). */
+data class PhotoTakenTime(
+    val year: Int,
+    val month: Int,
+    val day: Int,
+    val hour: Int,
+    val minute: Int,
+    val second: Int,
+)
+
+/** A photo brought into an entry as its draft copy (ADR-0103 §4), with its taken time when one was asked for. */
+class IncomingPhoto(
+    val data: ByteArray,
+    val takenTime: PhotoTakenTime?,
+)
+
+/**
+ * Port for the photos the dad picks or takes, each made a draft copy as it arrives: upright, at most the store's size,
+ * a JPEG with none of the original's metadata (ADR-0103 §2–§4). Nothing it reads stays on the phone.
+ */
+interface IncomingPhotoFiles {
+    /**
+     * [photo] as a draft copy, with its taken time when [readsTakenTime]. `null` when it can't be opened, is too large
+     * or isn't an image the phone decodes. Its cached copy is deleted however it ends, cancelled included.
+     */
+    suspend fun picked(
+        photo: PickedFile,
+        readsTakenTime: Boolean,
+    ): IncomingPhoto?
+
+    /** A new place for the camera app to write one photo; `null` when the cache can't hold one (full, unwritable). */
+    suspend fun newCameraShot(): CameraShot?
+
+    /** The photo the camera app wrote for [shot], as a draft copy; `null` when it wrote nothing usable. Its file is
+     *  deleted either way, cancelled included. A shot never carries a time: it says when the photo was taken, not the
+     *  moment. */
+    suspend fun cameraShot(shot: CameraShot): ByteArray?
+
+    /** Deletes [shot]'s file, when the camera app came back with nothing, even when cancelled. Never throws. */
+    suspend fun discard(shot: CameraShot)
+
+    /** Deletes every pick and shot an earlier run left, at start. Never throws. */
+    suspend fun discardLeftovers()
+}

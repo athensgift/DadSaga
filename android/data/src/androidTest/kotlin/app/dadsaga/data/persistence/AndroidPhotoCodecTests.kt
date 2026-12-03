@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.dadsaga.data.HeicFixture
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -68,7 +69,7 @@ class AndroidPhotoCodecTests {
         }
         assertNotNull(ExifInterface(photo.path).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
 
-        val stored = requireNotNull(AndroidPhotoCodec.jpeg(photo.readBytes(), 100))
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(photo.readBytes(), 100, QUALITY))
 
         val options = bounds(stored)
         assertEquals("image/jpeg", options.outMimeType)
@@ -86,7 +87,7 @@ class AndroidPhotoCodecTests {
 
     @Test
     fun givenALargePng_whenStored_thenAJpegNoLargerThanTheLimit() {
-        val stored = requireNotNull(AndroidPhotoCodec.jpeg(picture(800, 400, Bitmap.CompressFormat.PNG), 200))
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(picture(800, 400, Bitmap.CompressFormat.PNG), 200, QUALITY))
 
         val options = bounds(stored)
         assertEquals(200, options.outWidth)
@@ -97,8 +98,8 @@ class AndroidPhotoCodecTests {
 
     @Test
     fun givenDataThatIsNotAnImage_whenStored_thenNothing() {
-        assertNull(AndroidPhotoCodec.jpeg("not an image".toByteArray(), 200))
-        assertNull(AndroidPhotoCodec.jpeg(ByteArray(0), 200))
+        assertNull(AndroidPhotoCodec.jpeg("not an image".toByteArray(), 200, QUALITY))
+        assertNull(AndroidPhotoCodec.jpeg(ByteArray(0), 200, QUALITY))
     }
 
     @Test
@@ -107,12 +108,12 @@ class AndroidPhotoCodecTests {
         val text = file("notes.txt", "notes".toByteArray()).toPath()
 
         assertEquals(1200, AndroidPhotoCodec.header(photo)?.longestSide)
-        val thumbnail = requireNotNull(AndroidPhotoCodec.jpeg(photo, 300))
+        val thumbnail = requireNotNull(AndroidPhotoCodec.jpeg(photo, 300, QUALITY))
         val options = bounds(thumbnail)
         assertEquals(300, options.outWidth)
         assertEquals(225, options.outHeight)
         assertNull(AndroidPhotoCodec.header(text))
-        assertNull(AndroidPhotoCodec.jpeg(text, 300))
+        assertNull(AndroidPhotoCodec.jpeg(text, 300, QUALITY))
     }
 
     @Test
@@ -163,7 +164,33 @@ class AndroidPhotoCodecTests {
         assertNull(AndroidPhotoCodec.header(ByteArray(0)))
     }
 
+    /** ADR-0103 §4: a draft copy is written at 95, so the store's 82 is the one loss that counts. */
+    @Test
+    fun givenOnePicture_whenWrittenAt95And82_thenThe95IsLarger() {
+        val photo = picture(600, 400, Bitmap.CompressFormat.PNG)
+
+        val draft = requireNotNull(AndroidPhotoCodec.jpeg(photo, 600, 95)).size
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(photo, 600, QUALITY)).size
+
+        assertTrue("$draft > $stored", draft > stored)
+    }
+
+    /** ADR-0103 §7: a HEIC from an iPhone or a recent Android phone decodes to a JPEG (`HeicFixture`). */
+    @Test
+    fun givenAHeicPhoto_whenStored_thenAJpeg() {
+        val stored = requireNotNull(AndroidPhotoCodec.jpeg(HeicFixture.bytes(), 2048, QUALITY))
+
+        val options = bounds(stored)
+        assertEquals("image/jpeg", options.outMimeType)
+        assertEquals(HeicFixture.SIDE, options.outWidth)
+        assertEquals(HeicFixture.SIDE, options.outHeight)
+    }
+
     private fun isRed(pixel: Int) = Color.red(pixel) > 200 && Color.blue(pixel) < 60
 
     private fun isBlue(pixel: Int) = Color.blue(pixel) > 200 && Color.red(pixel) < 60
+
+    private companion object {
+        const val QUALITY = FilePhotoStore.STORED_JPEG_QUALITY
+    }
 }
