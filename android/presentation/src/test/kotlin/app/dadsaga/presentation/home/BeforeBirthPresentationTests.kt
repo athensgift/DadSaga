@@ -212,7 +212,7 @@ class BeforeBirthPresentationTests {
         }
 
     @Test
-    fun `given a situational boss recorded, when home loads, then its card in its row is folded, You were there`() =
+    fun `given a situational boss recorded, when home loads, then its card is folded, reading You were there`() =
         runTest {
             val stores = HomeStores(profile(listOf(Harbour.born)), Harbour.catalog)
             val sut = home(stores.overview(), recording = ControlledRecording(stores))

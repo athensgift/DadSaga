@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import app.dadsaga.localization.LocalizedText as Text
 
 /** A done card folds to one row on home; a tap opens it whole for the visit (ADR-0102), iOS's `HomeDoneCardsTests`. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +63,7 @@ class HomeDoneCardsTests {
             record(sut, "b1")
 
             assertTrue(sut.isFolded("b1"))
-            assertTrue(sut.card("b1").doneLine != null)
+            assertEquals(Text.Joined(listOf(Strings.defeated, Text.Bilingual("β", "b"))), sut.card("b1").doneLine)
         }
 
     @Test
@@ -80,7 +81,7 @@ class HomeDoneCardsTests {
         }
 
     @Test
-    fun `given a folded card, when opened, then it shows whole through a reload, and folds when home shows again`() =
+    fun `given a folded card, when opened, shows whole through a reload, and folds when home is opened again`() =
         runTest {
             val stores = HomeStores(HomeStub.profile)
             val shown = MutableStateFlow(true)
@@ -103,7 +104,7 @@ class HomeDoneCardsTests {
         }
 
     @Test
-    fun `given an opened card, when another child is chosen and back, then it folds again`() =
+    fun `given an opened card, when another child is chosen, then it folds again`() =
         runTest {
             val stores = HomeStores(twoChildren)
             val sut = home(stores.overview(), recording = ControlledRecording(stores))

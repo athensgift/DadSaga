@@ -1,9 +1,16 @@
 package app.dadsaga.designsystem
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -20,6 +27,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -170,6 +178,50 @@ class ComponentsDeviceTests {
     }
 
     @Test
+    fun givenAFoldedCard_whenTheFontIsDefault_thenItHasItsChevron_andAtTheAccessibilitySizesNone() {
+        var scale by mutableFloatStateOf(1f)
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(scale)) {
+                DadSagaTheme(darkTheme = false, increasedContrast = false) { FoldedCard(onClick = {}) }
+            }
+        }
+        rule.onNodeWithTag(CHEVRON_TAG, useUnmergedTree = true).assertExists()
+        scale = 2f
+        rule.onAllNodesWithTag(CHEVRON_TAG, useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun givenAFoldedCard_whenItOpens_thenItIsTheSameNodeAndItsSizeAnimates() {
+        var folded by mutableStateOf(true)
+        show {
+            QuestCard(
+                title = TITLE,
+                subtitle = SUBTITLE,
+                icon = painterResource(R.drawable.symbol_lightbulb_fill),
+                modifier = Modifier.testTag(TAG).animateContentSize(tween(ANIMATION_MILLIS, easing = LinearEasing)),
+                onClick = { folded = false },
+                footnote = FOOTNOTE,
+                skill = SKILL,
+                folded = folded,
+            )
+        }
+        val card = rule.onNodeWithTag(TAG)
+        val id = card.fetchSemanticsNode().id
+        val foldedHeight = card.getBoundsInRoot().height
+        rule.mainClock.autoAdvance = false
+        card.performClick()
+        rule.mainClock.advanceTimeBy(ANIMATION_MILLIS / 2L)
+        val midway = card.getBoundsInRoot().height
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+
+        assertEquals(id, rule.onNodeWithTag(TAG).fetchSemanticsNode().id)
+        val wholeHeight = rule.onNodeWithTag(TAG).getBoundsInRoot().height
+        assertTrue(foldedHeight < midway && midway < wholeHeight)
+        rule.onNodeWithTag(TAG).assert(hasText(SUBTITLE))
+    }
+
+    @Test
     fun givenAPrimaryButton_whenTapped_thenItIsAButtonThatCallsOnce() {
         var taps = 0
         show { PrimaryButton(BUTTON, onClick = { taps++ }) }
@@ -299,5 +351,6 @@ class ComponentsDeviceTests {
         const val SQUEEZED = 20f
         const val MIN_TOUCH = 48f
         const val TOLERANCE = 0.5f
+        const val ANIMATION_MILLIS = 400
     }
 }
