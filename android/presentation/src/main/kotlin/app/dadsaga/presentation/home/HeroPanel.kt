@@ -19,11 +19,13 @@ import java.util.UUID
 
 /**
  * The dad and his children, his lines, and his level, title and skills under them (iOS's `heroPanel` on a phone,
- * ADR-0098 §7). One column on every window: no pane beside it.
+ * ADR-0098 §7). One column on every window: no pane beside it. The dad and the child shown cheer with each
+ * celebration, [celebrationID] (ADR-0100 §6).
  */
 @Composable
 internal fun HeroPanel(
     content: HomeContent,
+    celebrationID: Int?,
     onSelectChild: (UUID) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -32,7 +34,7 @@ internal fun HeroPanel(
         verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FamilyStage(content, onSelectChild, Modifier.padding(top = DSSpacing.xl.dp))
+        FamilyStage(content, celebrationID, onSelectChild, Modifier.padding(top = DSSpacing.xl.dp))
         Column(
             verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

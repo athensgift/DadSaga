@@ -1,6 +1,9 @@
 package app.dadsaga.presentation.home
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +17,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -144,8 +152,9 @@ private fun MarkName(
 
 /**
  * The symbol on its pale circle, drawn twice: pale, then in the accent clipped to its bottom
- * [SkillMarkLook.fillLevel], so it fills from its foot up like liquid. A growth that changes is drawn at once (2.6c
- * makes it rise after its celebration).
+ * [SkillMarkLook.fillLevel], so it fills from its foot up like liquid. After a celebration the level rises to its new
+ * height over 1 s; any other change (an Undo's, a deletion's) is drawn at once (ADR-0059 §2, ADR-0100 §5). The level is
+ * read in the draw phase only.
  */
 @Composable
 private fun MarkSymbol(
@@ -153,7 +162,19 @@ private fun MarkSymbol(
     side: Dp,
 ) {
     val accent = DSColor.accent
-    val level = SkillMarkLook(mark.growth).fillLevel.toFloat()
+    val target = SkillMarkLook(mark.growth).fillLevel.toFloat()
+    val level = remember { Animatable(target) }
+    var drawnRises by remember { mutableIntStateOf(mark.rises) }
+    LaunchedEffect(target, mark.rises) {
+        val change = markChange(drawnRises, mark.rises)
+        drawnRises = mark.rises
+        when (change) {
+            // With the system's animations off the tween ends on its first frame: no rise.
+            MarkChange.RISE -> level.animateTo(target, tween(RISE_MILLIS, easing = EaseInOut))
+
+            MarkChange.SNAP -> level.snapTo(target)
+        }
+    }
     val painter = painterResource(mark.symbol.drawable)
     val symbolSide = side * SkillMarkLook.SYMBOL_SCALE.toFloat()
     Box(
@@ -171,12 +192,27 @@ private fun MarkSymbol(
             contentDescription = null,
             modifier =
                 Modifier.size(symbolSide).drawWithContent {
-                    clipRect(top = size.height * (1 - level)) { this@drawWithContent.drawContent() }
+                    clipRect(top = size.height * (1 - level.value)) { this@drawWithContent.drawContent() }
                 },
             tint = accent,
         )
     }
 }
+
+/** How a mark's level moves to a new growth. */
+internal enum class MarkChange { RISE, SNAP }
+
+/**
+ * A mark rises gently only when it has risen after a celebration since it was last drawn ([rises] went up from
+ * [drawnRises]); it snaps to anything else at once, as iOS's `.animation(.easeInOut, value: rises)`.
+ */
+internal fun markChange(
+    drawnRises: Int,
+    rises: Int,
+): MarkChange = if (rises > drawnRises) MarkChange.RISE else MarkChange.SNAP
+
+/** iOS's `.easeInOut` lasts a second. */
+private const val RISE_MILLIS = 1000
 
 /** How the four marks stand (iOS's `ViewThatFits`). */
 internal enum class SkillsArrangement { ROW, TWO_BY_TWO, COLUMN }
