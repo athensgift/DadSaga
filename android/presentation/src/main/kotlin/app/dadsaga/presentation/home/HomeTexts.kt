@@ -40,6 +40,15 @@ object HomeTexts {
             Skill.RESILIENCE -> Strings.resilience
         }
 
+    /** "Your patience grew", what a celebration says a card grew (ADR-0100 §3). */
+    fun grew(skill: Skill): LocalizedText =
+        when (skill) {
+            Skill.CARE -> Strings.yourCareGrew
+            Skill.PLAY -> Strings.yourPlayGrew
+            Skill.PATIENCE -> Strings.yourPatienceGrew
+            Skill.RESILIENCE -> Strings.yourResilienceGrew
+        }
+
     /** The skill's symbol, as on its cards (iOS's `Skill.symbol`). */
     fun symbol(skill: Skill): CardSymbol =
         when (skill) {

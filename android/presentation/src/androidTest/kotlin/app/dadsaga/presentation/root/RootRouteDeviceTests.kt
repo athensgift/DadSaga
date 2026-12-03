@@ -87,6 +87,8 @@ class RootRouteDeviceTests {
                             },
                             { _, _, _, _ -> error("Nothing is recorded here.") },
                             { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { error("Nothing is undone here.") },
+                            { error("No title card is closed here.") },
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )

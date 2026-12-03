@@ -90,14 +90,14 @@ class HomeSheetTests {
             sut.completeSelectedQuest()
             runCurrent()
             assertEquals(Strings.saveFailed, sut.sheet?.error)
-            assertEquals(false, sut.sheet?.isRecording)
+            assertEquals(false, sut.loadedState.isSaving)
 
             recording.fails = false
             recording.holds = true
             sut.completeSelectedQuest()
             runCurrent()
             assertNull(sut.sheet?.error)
-            assertEquals(true, sut.sheet?.isRecording)
+            assertEquals(true, sut.loadedState.isSaving)
 
             recording.release()
             runCurrent()
@@ -205,7 +205,7 @@ class HomeSheetTests {
 
             sut.completeSelectedQuest()
             runCurrent()
-            assertEquals(true, sut.sheet?.isRecording)
+            assertEquals(true, sut.loadedState.isSaving)
             assertNull(
                 sut.loaded.cards
                     .first { it.id == "q1" }

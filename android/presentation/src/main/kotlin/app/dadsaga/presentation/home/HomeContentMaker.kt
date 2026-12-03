@@ -4,6 +4,7 @@ import app.dadsaga.application.HomeOverview
 import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.DadStanding
+import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkillGrowth
 import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
@@ -23,10 +24,14 @@ import java.time.ZoneId
  * `makeTitleLine`, `makeSkillMarks` and `MomentsFormatter.section`. Pure.
  */
 object HomeContentMaker {
-    /** @param zone the phone's zone, which a first's day is read in. */
+    /**
+     * @param zone the phone's zone, which a first's day is read in.
+     * @param holds where the marks wait while their cards are celebrated (ADR-0100 §5).
+     */
     fun make(
         overview: HomeOverview,
         zone: ZoneId,
+        holds: MarkHolds = MarkHolds.NONE,
     ): HomeContent {
         val profile = overview.profile
         val child = overview.child
@@ -68,7 +73,7 @@ object HomeContentMaker {
                 },
             selectedChildLine = if (hasSiblings) childLine else null,
             title = titleLine(overview.standing),
-            skills = skillMarks(overview.skills),
+            skills = skillMarks(overview.skills, holds),
             worldTitle = overview.shownWorld?.title?.bilingual(),
             worldTagline = overview.shownWorld?.tagline?.bilingual(),
             arrivalLine = if (child.isBorn) null else Strings.unbornHint,
@@ -106,9 +111,24 @@ object HomeContentMaker {
         return TitleLine(text = LocalizedText.Joined(parts), spoken = LocalizedText.Joined(parts, SPOKEN_SEPARATOR))
     }
 
-    /** The four skills in their order, each as far as the entries take it (ADR-0059 §2). */
-    private fun skillMarks(skills: List<SkillGrowth>): SkillMarks {
-        val marks = skills.map { SkillMark(HomeTexts.symbol(it.skill), HomeTexts.skill(it.skill), it.value) }
+    /**
+     * The four skills in their order, each as far as the entries take it (ADR-0059 §2), except one whose card is still
+     * celebrated, which waits where it was before that card: never above what the entries give, so a deletion meanwhile
+     * still lowers it at once. iOS's `makeSkillMarks`.
+     */
+    fun skillMarks(
+        skills: List<SkillGrowth>,
+        holds: MarkHolds = MarkHolds.NONE,
+    ): SkillMarks {
+        val marks =
+            skills.map {
+                SkillMark(
+                    symbol = HomeTexts.symbol(it.skill),
+                    name = HomeTexts.skill(it.skill),
+                    growth = minOf(holds.waiting[it.skill]?.firstOrNull() ?: it.value, it.value),
+                    rises = holds.rises[it.skill] ?: 0,
+                )
+            }
         return SkillMarks(
             spoken =
                 LocalizedText.Joined(
@@ -186,6 +206,41 @@ object HomeContentMaker {
         )
     }
 
+    /**
+     * The card for the title home's query found (ADR-0055 §6, ADR-0059 §1), iOS's `makeTitleCard`, unless its title is
+     * in [closed], the cards the dad closed in this session.
+     */
+    fun titleCard(
+        standing: DadStanding,
+        closed: Set<String>,
+    ): TitleCard? {
+        val news = standing.news?.takeUnless { it.title.id in closed } ?: return null
+        return TitleCard(
+            titleID = news.title.id,
+            title = Strings.youBecame(news.title.name.bilingual()),
+            level = Strings.level(news.title.order),
+            message =
+                if (news.gear.isEmpty()) {
+                    null
+                } else {
+                    Strings.youGot(LocalizedText.AndList(news.gear.map { it.title.bilingual() }))
+                },
+        )
+    }
+
     /** TalkBack hears a comma where the eye reads a dot (ADR-0059 §1). */
     private const val SPOKEN_SEPARATOR = ", "
+}
+
+/**
+ * Where the marks wait while their cards are celebrated (ADR-0100 §5), the view model's: each skill's growth before
+ * each card it celebrates, oldest first, and how many times each mark has risen.
+ */
+data class MarkHolds(
+    val waiting: Map<Skill, List<Double>>,
+    val rises: Map<Skill, Int>,
+) {
+    companion object {
+        val NONE = MarkHolds(emptyMap(), emptyMap())
+    }
 }

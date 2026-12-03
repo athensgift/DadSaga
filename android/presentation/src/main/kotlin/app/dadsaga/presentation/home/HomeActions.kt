@@ -2,7 +2,7 @@ package app.dadsaga.presentation.home
 
 import java.util.UUID
 
-/** What home's screen does (ADR-0098 §3, ADR-0099 §4), so its device tests pass a recorder. */
+/** What home's screen does (ADR-0098 §3, ADR-0099 §4, ADR-0100 §1), so its device tests pass a recorder. */
 interface HomeActions {
     /** "Try again", after the first read failed. */
     fun retry()
@@ -30,4 +30,13 @@ interface HomeActions {
 
     /** "When life changes" opened or closed by the dad. */
     fun setSituationalOpen(open: Boolean)
+
+    /** "Undo" on the bar: takes the last card recorded back whole; nothing while a write is under way. */
+    fun undoLastRecord()
+
+    /** "Nice" on the title card: closed for good; nothing while a write is under way. */
+    fun closeTitleCard()
+
+    /** TalkBack has been given [news] (ADR-0100 §9): each piece is heard once. */
+    fun spoke(news: SpokenNews)
 }

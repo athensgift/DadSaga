@@ -11,6 +11,9 @@ internal class RecordingHomeActions : HomeActions {
     var completions = 0
     var defeats = 0
     val situational = mutableListOf<Boolean>()
+    var undos = 0
+    var titleCardsClosed = 0
+    val spoken = mutableListOf<SpokenNews>()
 
     override fun retry() {
         retries += 1
@@ -40,5 +43,17 @@ internal class RecordingHomeActions : HomeActions {
 
     override fun setSituationalOpen(open: Boolean) {
         situational += open
+    }
+
+    override fun undoLastRecord() {
+        undos += 1
+    }
+
+    override fun closeTitleCard() {
+        titleCardsClosed += 1
+    }
+
+    override fun spoke(news: SpokenNews) {
+        spoken += news
     }
 }

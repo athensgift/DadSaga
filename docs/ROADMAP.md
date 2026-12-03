@@ -321,6 +321,11 @@ the first TestFlight build.
       record with the sheet's own child, "Couldn't save" keeping the sheet open, nothing closing it while it saves;
       "When life changes" as one closed row; data-safety.md v9 and both privacy pages (ADR-0099). The note and photos
       on the sheets are 2.6d's.
+    - ✅ 2.6c-i, home's celebrations and Undo in the model on Android: a quest or boss recorded is celebrated for 2.2
+      seconds (the skill that grew, a boss's badge, never XP) while its skill's mark waits, then rises; "Saved · Undo"
+      for 6 seconds (15 with TalkBack, never under the phone's accessibility timeout) takes the card back whole, and
+      leaving Adventure ends it; a new title's calm card until "Nice"; one flag for every write home makes; the news
+      TalkBack hasn't heard (ADR-0100). The screens, haptics and burst are 2.6c-ii.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

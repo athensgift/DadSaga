@@ -15,8 +15,10 @@ import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
+import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
+import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
@@ -29,6 +31,7 @@ import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
+import app.dadsaga.presentation.home.UndoOfferTime
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
 import kotlinx.coroutines.CancellationException
@@ -91,12 +94,23 @@ internal class AppContainer(
 
     /**
      * Home's view model (ADR-0098 §2), made in the root's tabs session. [shown] is the root's `shows(ADVENTURE)`: it
-     * holds the root, which outlives the Activity, never the Activity.
+     * holds the root, which outlives the Activity, never the Activity. The Undo bar's time reads the phone's
+     * accessibility settings at each offer (ADR-0100 §4), through the application's context.
      */
     fun homeViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
         viewModelFactory {
             initializer {
-                HomeViewModel(HomeUseCases(getHomeOverview, completeQuest, defeatBoss), shown)
+                HomeViewModel(
+                    HomeUseCases(
+                        getHomeOverview,
+                        completeQuest,
+                        defeatBoss,
+                        DefaultUndoRecordUseCase(content, store.profiles, store.progress, store.standing, photos),
+                        DefaultMarkTitleSeenUseCase(store.standing),
+                    ),
+                    shown,
+                    undoTime = UndoOfferTime.reader(context),
+                )
             }
         }
 

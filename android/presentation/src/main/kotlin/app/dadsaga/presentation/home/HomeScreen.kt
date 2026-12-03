@@ -94,7 +94,7 @@ fun HomeScreen(
 
         is HomeViewState.Loaded -> {
             Home(state, actions, modifier)
-            HomeSheetHost(state.sheet, actions)
+            HomeSheetHost(state.sheet, state.isSaving, actions)
         }
     }
 }
