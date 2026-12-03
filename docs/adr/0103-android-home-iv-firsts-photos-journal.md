@@ -108,7 +108,7 @@ the firsts' model and screens apart); the owner chose three, the model and its s
   - `cacheDir/CameraShots/<UUID>.jpg`, given to the camera app as
     `content://app.dadsaga.camerashots/camera_shots/<UUID>.jpg`.
   - The Uri comes from `CameraShotProvider`, a `FileProvider` subclass that maps only `CameraShots/` and is not
-    exported. The camera app gets write access through the intent's grant, while its activity runs.
+    exported. The camera app gets read and write access through the intent's grant, while its activity runs.
   - The cache is out of cloud backup and device transfer.
 - **The shot's lifetime:**
   - Made by `newCameraShot()` before the camera opens.
@@ -289,7 +289,7 @@ the firsts' model and screens apart); the owner chose three, the model and its s
   - *Stored:* the two folders: what each holds, for how long (a pick until its copy is made, a shot until it is read
     or discarded), emptied at each start, out of cloud backup and transfer.
   - *Permissions:* none; no `CAMERA`, since the phone's camera app takes the photo.
-  - *Components:* `CameraShotProvider`, not exported, granting the camera app write access to one file per shot.
+  - *Components:* `CameraShotProvider`, not exported, granting the camera app read and write access to one file per shot.
   - *Libraries:* "The photos use only Android's own image classes (`ImageDecoder`, `BitmapFactory`, `Bitmap`, and
     `ExifInterface` for when a photo was taken)".
   - *Log:* the 2.6d-i row: the allow-list's one line, both pages changed.
