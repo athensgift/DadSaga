@@ -24,6 +24,11 @@ struct HomeMomentPhotoDateTests {
         let details = try #require(sut.momentCapture?.details)
         #expect(details.photosMayDate)
         #expect(details.dateFromPhoto == "Ημερομηνία από τη φωτογραφία σου")
+        let day = Date(timeIntervalSince1970: 5_000_000).formatted(
+            Date.FormatStyle(date: .long, time: .omitted).locale(Locale(identifier: "el_GR"))
+        )
+        #expect(details.labels.dateFromPhoto(on: Date(timeIntervalSince1970: 5_000_000))
+            == "Ημερομηνία από τη φωτογραφία σου: \(day)")
     }
 
     @Test("Given a date the dad set in step 1, when the first is recorded, then step 2's photos never change it")

@@ -94,7 +94,8 @@ struct MomentsFormatter {
                     hasPhotos: !moment.photoIDs.isEmpty,
                     hasNote: moment.note != nil,
                     strings: strings.strings
-                )
+                ),
+                locale: locale
             ),
             undoOffer: undoOffer
         )

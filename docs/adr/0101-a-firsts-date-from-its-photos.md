@@ -1,9 +1,9 @@
 # ADR-0101: A first's date from its photos, until the dad sets it himself
 
 **Status:** Proposed (2026-12-03). The owner asked for it and agreed its behaviour (the date from the image's own
-metadata, no photo-library permission, a date set by hand wins, no date or a future one changes nothing); the architect
-decided the open points (§1–§5). Changes ADR-0042 §3 (a photo picked from the library is read for when it was taken)
-and §5 (step 2's date can come from its photos).
+metadata, no photo-library permission, a date set by hand wins, no date or a future one changes nothing); the
+architect decided the open points (§1–§5). Changes ADR-0042 §3 (a photo picked from the library is read for when it
+was taken) and §5 (step 2's date can come from its photos).
 
 ## Context
 - A first's date is asked in step 1, today by default, and stays editable in step 2 with its photos and note (ADR-0042
@@ -47,9 +47,9 @@ and §5 (step 2's date can come from its photos).
    or zero value (`0000:00:00 00:00:00`) or none: no time, nothing changes. A time a clock change skipped is kept only
    if `Calendar.date(from:)` resolves it on the same day.
 5. **Said, not silent.** While the date comes from a photo, the date row says so under it: "Date from your photo" /
-   «Ημερομηνία από τη φωτογραφία σου», read by VoiceOver as its own line after the date, and announced with the day
-each time the photos set a new one. It is an
-   unsaved change like any other (ADR-0050). Nothing asks for a photo or remarks on a date (ADR-0006).
+   «Ημερομηνία από τη φωτογραφία σου», read by VoiceOver as its own line before the date, and announced with the day
+   ("Date from your photo: 29 November 2026") each time the photos set a new day. It is an unsaved change like any
+   other (ADR-0050). Nothing asks for a photo or remarks on a date (ADR-0006).
 6. **Save waits for the reading.** Picked photos are read while they load, before they join the field, so Save stays
    disabled (`PhotoDrafts.isLoading`) until the date is known, and a cancelled load reads nothing into the form.
 7. **Where the code goes.** One reader and one rule, for any later form with a date:
@@ -69,12 +69,12 @@ each time the photos set a new one. It is an
    it was taken.
 
 ## Verification status
-Before merging, on an iPhone: a HEIC photo from its camera, picked through the field, keeps its `DateTimeOriginal`
-after `.compatible`, and the transcode doesn't write its own time into TIFF `DateTime` (§4's fallback would read it;
-today such a time is after the range's "now" and passed over, by luck rather than design). If it doesn't, stop: the encoding is ADR-0042 §3's decision, not this one's. Also a photo taken in
-another zone, a screenshot, and a photo saved from a messaging app (no metadata: nothing changes). In the simulator its
-sample photos are dated years before any fixture child (§3); one JPEG with a `DateTimeOriginal` inside the range, added
-with `xcrun simctl addmedia`, shows §2 and §5.
+Before merging, on an iPhone: a HEIC photo from its camera, picked through the field, keeps its `DateTimeOriginal` after
+`.compatible`, and the transcode doesn't write its own time into TIFF `DateTime` (§4's fallback would read it; today
+such a time is after the range's "now" and passed over, by luck rather than design). If it doesn't, stop: the encoding
+is ADR-0042 §3's decision, not this one's. Also a photo taken in another zone, a screenshot, and a photo saved from a
+messaging app (no metadata: nothing changes). In the simulator its sample photos are dated years before any fixture
+child (§3); one JPEG with a `DateTimeOriginal` inside the range, added with `xcrun simctl addmedia`, shows §2 and §5.
 
 ## Consequences
 - A first caught up late takes its day from its photos, with nothing to type and nothing asked.
@@ -89,4 +89,4 @@ with `xcrun simctl addmedia`, shows §2 and §5.
   that day. Kept as the fallback (§4): such a day is rarely inside a first's range, and it is said, never silent.
 - No stored field, schema, copy format or sync record changes; no Domain rule, so no contract golden. Android's first's
   page (2.6d) follows this ADR; its reader is decided there.
-- One new UI string, with its Android name (ADR-0085).
+- Two new UI strings, with their Android names (ADR-0085).

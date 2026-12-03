@@ -115,7 +115,7 @@ struct MomentDetailsStep: View {
                 .font(DSFont.body)
                 .foregroundStyle(DSColor.textPrimary)
                 .padding(.horizontal, DSSpacing.m)
-                // Room above and below a caption that wraps; a single line stays inside the minimum height.
+                // Room above and below a caption that wraps.
                 .padding(.vertical, DSSpacing.s)
                 .frame(minHeight: 50)
                 .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
@@ -123,11 +123,11 @@ struct MomentDetailsStep: View {
             buttons
         }
         .photoViewer($coverViewer, loader: loader)
-        .onChange(of: dateDraft.isFromPhoto(photos) ? date : nil) { _, photoDate in
+        // By the day: a photo taken earlier on the same day is no news.
+        .onChange(of: dateDraft.isFromPhoto(photos) ? Calendar.current.startOfDay(for: date) : nil) { _, photoDay in
             // The date changed out of sight, below the photos: VoiceOver hears it, and where it came from.
-            guard let photoDate else { return }
-            let day = photoDate.formatted(date: .long, time: .omitted)
-            AccessibilityNotification.Announcement("\(details.dateFromPhoto): \(day)").post()
+            guard photoDay != nil else { return }
+            AccessibilityNotification.Announcement(details.labels.dateFromPhoto(on: date)).post()
         }
         .background(DSColor.background)
         .safeAreaInset(edge: .bottom) { undoBar }

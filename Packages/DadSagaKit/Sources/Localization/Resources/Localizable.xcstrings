@@ -2629,6 +2629,23 @@
         }
       }
     },
+    "Date from your photo: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ημερομηνία από τη φωτογραφία σου: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date from your photo: %@"
+          }
+        }
+      }
+    },
     "Date of birth" : {
       "extractionState" : "manual",
       "localizations" : {
