@@ -13,8 +13,8 @@ import java.util.UUID
 
 /**
  * The Swift core's `GetPhotoTakenDateUseCaseTests`: a photo's taken time is its wall clock on that day in the phone's
- * zone (ADR-0101 §4), and Android's own: the time read only when asked, the zone read on each call, a repeated hour, a leap second, and
- * the camera's shots passed through (ADR-0103 §5).
+ * zone (ADR-0101 §4), and Android's own: the time read only when asked, the zone read on each call, a repeated hour,
+ * a leap second, and the camera's shots passed through (ADR-0103 §5).
  */
 class LoadPhotosUseCaseTests {
     private val athens = ZoneId.of("Europe/Athens")
