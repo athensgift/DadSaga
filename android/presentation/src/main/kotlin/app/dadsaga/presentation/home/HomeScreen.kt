@@ -3,6 +3,7 @@ package app.dadsaga.presentation.home
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,8 +73,10 @@ fun HomeRoute(viewModel: HomeViewModel) {
 
 /**
  * Home, stateless (ADR-0098 §7): the ground while loading, the error with "Try again", or one column on every window,
- * at most [ReadableWidth] wide and centred: the hero's title, his panel, the adventure and the firsts; and the sheet of
- * a card the dad opened (ADR-0099 §5). Its scroll is saved, so it outlives a switch of tab and a recreation.
+ * at most [ReadableWidth] wide and centred: the hero's title, his panel, a new title's card, the adventure and the
+ * firsts; and the sheet of a card the dad opened (ADR-0099 §5). Over the list, what a card just grew, and the news
+ * TalkBack reads; under it, "Saved · Undo" in its own room (ADR-0100 §6). Its scroll is saved, so it outlives a switch
+ * of tab and a recreation.
  */
 @Composable
 fun HomeScreen(
@@ -112,28 +115,46 @@ private fun Home(
             .widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp)
             .fillMaxWidth()
             .padding(horizontal = DSSpacing.m.dp)
-    LazyColumn(
+    // The bar under the list, in its own room, so it never covers the last card or the title card's button
+    // (ADR-0059 §3, ADR-0100 §6).
+    Column(
         modifier
             .fillMaxSize()
             .background(DSColor.background)
             .windowInsetsPadding(WindowInsets.safeDrawing),
-        state = rememberLazyListState(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        item(key = "title") {
-            // iOS's large title, which scrolls away with the column here.
-            Text(
-                content.heroTitle.text(),
-                item.padding(top = DSSpacing.m.dp).semantics { heading() },
-                style = DSFont.largeTitle.style,
-                color = DSColor.textPrimary,
-            )
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = rememberLazyListState(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                item(key = "title") {
+                    // iOS's large title, which scrolls away with the column here.
+                    Text(
+                        content.heroTitle.text(),
+                        item.padding(top = DSSpacing.m.dp).semantics { heading() },
+                        style = DSFont.largeTitle.style,
+                        color = DSColor.textPrimary,
+                    )
+                }
+                item(key = "hero") {
+                    HeroPanel(
+                        content,
+                        state.celebration?.id,
+                        actions::selectChild,
+                        item.padding(bottom = DSSpacing.l.dp),
+                    )
+                }
+                adventureItems(content, state.titleCard, state.situationalOpen, actions, item)
+                momentsItems(content.moments, item)
+                item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
+            }
+            // Centred and fixed over the list, as iOS's overlay over its scroll view.
+            CelebrationOverlay(state.celebration)
+            HomeNews(state.news, actions::spoke, Modifier.align(Alignment.TopStart))
         }
-        item(key = "hero") {
-            HeroPanel(content, actions::selectChild, item.padding(bottom = DSSpacing.l.dp))
-        }
-        adventureItems(content, state.situationalOpen, actions, item)
-        momentsItems(content.moments, item)
-        item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
+        UndoBar(state.undo, actions::undoLastRecord)
     }
 }

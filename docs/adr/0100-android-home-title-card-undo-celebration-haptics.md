@@ -1,9 +1,10 @@
 # ADR-0100: Android's home, part three: a quest or boss recorded is celebrated on home (the skill that grew, a boss's badge and burst, the dad and the child cheering, a haptic) while its skill's mark waits, then rises; "Saved · Undo" for 6 seconds (15 with TalkBack, never under the phone's accessibility timeout) takes the card back whole; a calm card for a new title, closed with "Nice"; one flag for every write home makes; TalkBack hears the news through one live region; haptics through Compose's `LocalHapticFeedback`, with no permission
 
-**Status:** Proposed (2026-12-03). The architect drafted it for Android PR 2.6c (`android-plan.md` §5, Phase 2:
-"Presentation | home III: title card, undo bar, celebration, haptics (no XP, no next-title hint, ADR-0055) | M–L"), on
-`feature/android-home-iii`. The owner chose two pull requests, the model first (2.6c-i), then the screens (2.6c-ii),
-as 2.6a was split (§13); a boss's haptic is `Confirm`, and haptics stay on until their switch in 2.9b (§7).
+**Status:** Proposed (2026-12-03); as built in 2.6c-i and 2.6c-ii (Verification status). The architect drafted it
+for Android PR 2.6c (`android-plan.md` §5, Phase 2: "Presentation | home III: title card, undo bar, celebration,
+haptics (no XP, no next-title hint, ADR-0055) | M–L"), on `feature/android-home-iii`. The owner chose two pull
+requests, the model first (2.6c-i), then the screens (2.6c-ii), as 2.6a was split (§13); a boss's haptic is
+`Confirm`, and haptics stay on until their switch in 2.9b (§7).
 
 It answers ADR-0098 §8's and ADR-0099 §9's 2.6c rows and changes:
 - **ADR-0099:**
@@ -469,7 +470,45 @@ The celebration's 2.2 s and the offer's time don't change.
 
 ## Verification status
 2.6c-i (the model) is built: `./gradlew check` and `:presentation:connectedDebugAndroidTest` green on `spike36`
-(2026-12-03). To check with 2.6c-ii:
+(2026-12-03).
+
+2.6c-ii (the screens) built on 2026-12-03: `./gradlew check` green. On `spike36`, `:designsystem` (22),
+`:heroart` (26) and `:presentation` (66) `connectedDebugAndroidTest` pass, with `CelebrationBurstDeviceTests`,
+`HapticsDeviceTests`, `CheerHapticsDeviceTests` (5) and `HomeCelebrationDeviceTests` (11). On the JVM, `BurstFrameTests`
+and `MarkChangeTests` (the mark's animate-or-snap rule) pass. `ui-check-android` drew a phone in light, in dark for colour, English at font scale 2 and the rail on a 2560×1600
+window, with the busy family: a quest's badge and "Saved · Undo" in its own room above the tab bar, an Undo putting the
+footnote back at once; a boss's burst; the bar kept through a turn with no second burst, and gone after another tab;
+no burst with animations off; the title card before the world, gone with "Nice"; the bar stacked at font scale 2.
+Not caught on screen: the cheers and the mark's rise, the hero being scrolled away above the cards (the JVM tests and
+`MarkChangeTests` hold the rule); a fresh family's first title card (the busy family's card was drawn instead).
+
+As built in 2.6c-ii, beside §6, §7 and §11:
+- **The haptic of a celebrated cheer is home's, not the avatar's** (beside §7): the hero is a lazy item, gone from
+  the composition once scrolled away, where iOS's stays in a plain stack and still plays. So `CelebrationOverlay` plays
+  the cheer's `VirtualKey` for a quest and `Confirm` for a boss (instead of the cheer's tap, which it supersedes), once
+  per id, the hero on screen or not. `HeroAvatar` plays `VirtualKey` for each cheer that starts (`CheerState`'s
+  `onStart(byTap)`), a triggered one only with `hapticOnTrigger`, which home's stage turns off and onboarding's hero
+  picker keeps on; `ChildAvatar` passes none. So §1's and §7's "the dad's cheer plays" hold for a tap, and for home's
+  celebrations through the overlay.
+- **The last id played** goes back to none once no celebration shows, so a new view model's ids (after process death)
+  play again; a recreation while the badge shows still plays nothing. The badge's icon bounces only with its burst.
+- **The badge has a hairline edge** (the secondary text at 0.25): in dark its surface is the cards' own and the
+  shadow doesn't show (`ui-check-android`).
+- **The news node** empties before each news, so the same text twice is still a change.
+- **The burst and the haptic once per id:** `CelebrationOverlay` saves the last id played (`rememberSaveable`) and keeps
+  the id bursting in plain `remember`, so the burst draws for the celebration that started it and not again after a
+  recreation. A new view model's ids start again at 1, so the check is equality, never "greater than".
+- **The badge's and the bar's shadow** is Compose's `dropShadow` with the hero ink at 0.15, radius 12, 4 dp down
+  (`floatingShadow`), iOS's shadow; `iosSpring(response, dampingFraction)` converts iOS's springs as ADR-0095's do.
+- **The bar's message** is its own row, the icon tinted and the text in the primary, as iOS's `Label`, since
+  `IconLabel` draws both in one colour.
+- **The title card** grows from 0.95 on a spring of its own the first time it shows (a saved flag, so scrolling it
+  away and back doesn't grow it again); `animateItem()` fades it in and out.
+- **The news node** is 1 dp, so TalkBack counts it as on screen; its text is its content description.
+- **The device tests** for the burst with animations on and off are `:designsystem`'s, not `HomeCelebrationDeviceTests`'.
+- The drawables' paths are the SVGs' own, in a group moved down by the viewBox's −960.
+
+To check on a phone:
 - `./gradlew check` green; the three modules' instrumented suites on `spike36`.
 - On a phone: the boss's haptic and the dad's cheer; none with the system's touch feedback off; TalkBack hearing "Your
   care grew. You became “New to the journey”. Level 1. You got: Mug." once, and "Couldn't undo" on a failure.

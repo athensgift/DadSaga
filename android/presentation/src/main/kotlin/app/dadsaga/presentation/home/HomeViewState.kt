@@ -80,8 +80,9 @@ data class Celebration(
         get() = LocalizedText.Joined(listOfNotNull(skill, badge, moment), ", ")
 
     /**
-     * The haptic this celebration plays, iOS's rule: none for a quest, whose cheer already taps; none at all when the
-     * dad turned haptics off (ADR-0030).
+     * The haptic this celebration plays beside the dad's cheer, iOS's rule: none for a quest, whose cheer already taps;
+     * none at all when the dad turned haptics off (ADR-0030). On Android home plays the cheer's tap or this one in its
+     * place (ADR-0100 §7, as built).
      */
     fun haptic(isEnabled: Boolean): CelebrationHaptic? =
         if (!isEnabled) {
