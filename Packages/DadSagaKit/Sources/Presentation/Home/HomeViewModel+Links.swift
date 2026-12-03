@@ -41,6 +41,8 @@ extension HomeViewModel {
     /// another, whose quest this one must not open. A sheet the dad opened meanwhile stays his, for its own child.
     public func open(_ link: AppLink) async {
         dismissSelection()
+        // Another child or world is a new visit, as when the dad picks it himself (ADR-0053 §5, ADR-0102 §4).
+        if selectedChildID != link.childID || viewedWorldID != nil { homeVisit += 1 }
         selectedChildID = link.childID
         viewedWorldID = nil
         guard let overview = await load(),

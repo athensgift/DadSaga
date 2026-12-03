@@ -109,6 +109,7 @@ public struct QuestCard: View {
 /// A card the dad has done, folded to one row: its icon, title and "done" line, so the cards still to do get the room
 /// (ADR-0102). Read by VoiceOver as one element; the caller adds the button and its hint.
 public struct DoneCardRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let title: String
     let badge: String?
     let symbol: String
@@ -135,10 +136,13 @@ public struct DoneCardRow: View {
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.xp)
             }
-            Image(systemName: "chevron.down")
-                .font(DSFont.caption)
-                .foregroundStyle(DSColor.textSecondary)
-                .accessibilityHidden(true)
+            // Stacked at the accessibility sizes, it would stand alone on a line.
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: "chevron.down")
+                    .font(DSFont.caption)
+                    .foregroundStyle(DSColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DSSpacing.m)
@@ -196,6 +200,9 @@ public struct IconTile: View {
         QuestCard(title: "Νυχτερινή βάρδια", subtitle: "Ανάλαβε μια ολόκληρη νυχτερινή βάρδια.",
                   symbol: "hourglass", footnote: "Το έκανες 1 φορά", hint: "Ο καναπές είναι παγίδα", skill: "Υπομονή")
         QuestCard(title: "Ο Πρώτος Πυρετός", subtitle: "Δεν είσαι μόνος.", badge: "BOSS", symbol: "flame.fill", style: .boss)
+        DoneCardRow(title: "Νυχτερινή βάρδια", symbol: "hourglass", doneLine: "Το έκανες 3 φορές")
+        DoneCardRow(title: "Ο Πρώτος Πυρετός", badge: "BOSS", symbol: "flame.fill", style: .boss,
+                    doneLine: "Νικήθηκε · Θερμόμετρο")
         PrimaryButton("Συνέχεια") {}
     }
     .padding()

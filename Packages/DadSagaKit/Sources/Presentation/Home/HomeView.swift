@@ -232,13 +232,17 @@ public struct HomeView: View {
 
 extension HomeView {
     /// A quest or boss card; a tap opens its sheet. A done one shows folded to one row, which a tap opens whole
-    /// (ADR-0102).
-    @ViewBuilder
+    /// (ADR-0102). One button either way, so VoiceOver's focus stays on it as it opens and the card grows in place.
     func cardButton(_ card: CardModel) -> some View {
-        if viewModel.isFolded(card), let doneLine = card.doneLine {
-            Button {
+        let isFolded = viewModel.isFolded(card)
+        return Button {
+            if isFolded {
                 viewModel.open(doneCardID: card.id)
-            } label: {
+            } else {
+                viewModel.select(cardID: card.id)
+            }
+        } label: {
+            if isFolded, let doneLine = card.doneLine {
                 DoneCardRow(
                     title: card.title,
                     badge: card.badge,
@@ -246,13 +250,7 @@ extension HomeView {
                     style: card.kind.cardStyle,
                     doneLine: doneLine
                 )
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(viewModel.openDoneCardHint)
-        } else {
-            Button {
-                viewModel.select(cardID: card.id)
-            } label: {
+            } else {
                 QuestCard(
                     title: card.title,
                     subtitle: card.subtitle,
@@ -264,8 +262,9 @@ extension HomeView {
                     skill: card.skill
                 )
             }
-            .buttonStyle(.plain)
         }
+        .buttonStyle(.plain)
+        .accessibilityHint(isFolded ? viewModel.openDoneCardHint : "")
     }
 }
 

@@ -19,7 +19,7 @@ struct HomeDoneCardsTests {
         return content.cards.first { $0.id == id }
     }
 
-    @Test("Given cards not done, then none is folded")
+    @Test("Given cards not done, when home loads, then none is folded")
     func notDoneShowsWhole() async throws {
         let sut = makeSUT()
         await sut.onAppear()
@@ -30,7 +30,7 @@ struct HomeDoneCardsTests {
         #expect(!boss.isDone && !sut.isFolded(boss))
     }
 
-    @Test("Given a quest done, then it folds with how many times, and a second time counts two")
+    @Test("Given a quest, when it is done once and again, then it folds with how many times")
     func doneQuestFolds() async throws {
         let sut = makeSUT()
         await sut.onAppear()
@@ -51,7 +51,7 @@ struct HomeDoneCardsTests {
         #expect(sut.isFolded(twice))
     }
 
-    @Test("Given a boss recorded, then it folds with its badge")
+    @Test("Given a boss, when it is recorded, then it folds with its badge")
     func defeatedBossFolds() async throws {
         let sut = makeSUT()
         await sut.onAppear()
@@ -96,7 +96,7 @@ struct HomeDoneCardsTests {
         #expect(sut.isFolded(try #require(card("q1", in: sut))))
     }
 
-    @Test("Given a quest done for one child, then another child's card stays whole")
+    @Test("Given a quest done for one child, when another child is shown, then that child's card stays whole")
     func perChild() async throws {
         let older = Child(name: "Μαρία", birthDay: CalendarDay(HeroStub.today, in: .gmt))
         let sut = makeSUT(profile: PlayerProfile(children: [HeroStub.niko, older], heroClassID: "h-cool"))
@@ -106,5 +106,62 @@ struct HomeDoneCardsTests {
 
         await sut.selectChild(id: older.id)
         #expect(!sut.isFolded(try #require(card("q1", in: sut))))
+    }
+
+    @Test("Given an opened card, when the current world is shown again from the map, then it folds again")
+    func foldsWithAnotherWorld() async throws {
+        let sut = makeSUT()
+        await sut.onAppear()
+        sut.select(cardID: "q1")
+        await sut.completeSelectedQuest()
+        sut.open(doneCardID: "q1")
+
+        await sut.showWorld(id: nil)
+
+        #expect(sut.isFolded(try #require(card("q1", in: sut))))
+    }
+
+    @Test("Given a card opened for one child, when a link shows another child, then that child's done card is folded")
+    func linkToAnotherChildFolds() async throws {
+        let older = Child(name: "Μαρία", birthDay: CalendarDay(HeroStub.today, in: .gmt))
+        let sut = makeSUT(profile: PlayerProfile(children: [HeroStub.niko, older], heroClassID: "h-cool"))
+        await sut.onAppear()
+        sut.select(cardID: "q1")
+        await sut.completeSelectedQuest()
+        await sut.selectChild(id: older.id)
+        sut.select(cardID: "q1")
+        await sut.completeSelectedQuest()
+        sut.open(doneCardID: "q1")
+
+        await sut.open(.child(HeroStub.niko.id))
+
+        #expect(sut.isFolded(try #require(card("q1", in: sut))))
+    }
+
+    @Test("Given a quest done once, when it is undone, then it shows whole with no done line")
+    func undoUnfolds() async throws {
+        let sut = makeSUT()
+        await sut.onAppear()
+        sut.select(cardID: "q1")
+        await sut.completeSelectedQuest()
+
+        await sut.undoLastRecord()
+
+        let quest = try #require(card("q1", in: sut))
+        #expect(quest.doneLine == nil)
+        #expect(!sut.isFolded(quest))
+    }
+
+    @Test("Given a situational boss recorded, when home loads, then its card in its row is folded, reading You were there")
+    func situationalBossFolds() async throws {
+        let harbour = BeforeBirthPresentationTests()
+        let child = Child(name: "Ελένη", birthDay: CalendarDay(HarbourStub.today, in: .gmt).adding(months: -2))
+        let moved = ProgressEvent(kind: .boss(id: "b-w1-move"), childID: child.id, date: HarbourStub.today)
+        let sut = harbour.home(harbour.profile([child]), events: [moved])
+        await sut.onAppear()
+
+        let card = try #require(try harbour.content(sut).situational?.cards.first { $0.id == "b-w1-move" })
+        #expect(sut.isFolded(card))
+        #expect(card.doneLine?.hasPrefix("Ήσουν εκεί · ") == true)
     }
 }
