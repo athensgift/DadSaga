@@ -4,16 +4,20 @@ import app.dadsaga.application.CompleteQuestUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
+import app.dadsaga.application.DefaultMarkTitleSeenUseCase
+import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.InMemoryStanding
+import app.dadsaga.application.MarkTitleSeenUseCase
 import app.dadsaga.application.SpyOutfitRepository
 import app.dadsaga.application.SpyPhotoStore
 import app.dadsaga.application.SpyProfileRepository
 import app.dadsaga.application.SpyProgressRepository
 import app.dadsaga.application.StubContentRepository
 import app.dadsaga.application.StubError
+import app.dadsaga.application.UndoRecordUseCase
 import app.dadsaga.application.event
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.BossFight
@@ -42,11 +46,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
+import kotlin.time.Duration
 
 /**
  * iOS's `HeroStub` for home, over the real rules: a dad with a ten-month-old, Νίκος, in "Κόσμος", and Ελένη, five,
@@ -134,6 +140,22 @@ object HomeStub {
             skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 80) },
         )
 
+    /** The stub's content with other quests or titles. */
+    fun catalogWith(
+        quests: List<Quest> = catalog.quests,
+        titles: List<DadTitle> = catalog.titles,
+    ): ContentCatalog =
+        ContentCatalog(
+            worlds = catalog.worlds,
+            quests = quests,
+            bosses = catalog.bosses,
+            firsts = catalog.firsts,
+            heroClasses = catalog.heroClasses,
+            gear = catalog.gear,
+            titles = titles,
+            skillCurves = catalog.skillCurves,
+        )
+
     /** An entry with [child] today. */
     fun entry(
         kind: ProgressEvent.Kind,
@@ -143,7 +165,7 @@ object HomeStub {
     ): ProgressEvent = event(kind, child.id, date).copy(note = note)
 }
 
-/** The stores home's real query reads: a profile (or none), the entries, and content. */
+/** The stores home's real query reads: a profile (or none), the entries, content and the title kept. */
 class HomeStores(
     profile: PlayerProfile?,
     val catalog: ContentCatalog = HomeStub.catalog,
@@ -151,6 +173,7 @@ class HomeStores(
 ) {
     val profiles = SpyProfileRepository().also { spy -> profile?.let(spy::seed) }
     val progress = SpyProgressRepository()
+    val standing = InMemoryStanding()
     private val content = StubContentRepository(catalog)
     private val photos = SpyPhotoStore()
 
@@ -167,7 +190,7 @@ class HomeStores(
             profileRepository = profiles,
             progressRepository = progress,
             outfitRepository = SpyOutfitRepository(),
-            standingRepository = InMemoryStanding(),
+            standingRepository = standing,
             timeZone = { ZoneOffset.UTC },
         )
 
@@ -176,17 +199,36 @@ class HomeStores(
 
     /** The real recording of a boss got through, into these stores. */
     fun defeatBoss(): DefeatBossUseCase = DefaultDefeatBossUseCase(content, progress, profiles, photos)
+
+    /** The real Undo of an entry, from these stores. */
+    fun undoRecord(): UndoRecordUseCase = DefaultUndoRecordUseCase(content, profiles, progress, standing, photos)
+
+    /** The real close of a title card, into these stores. */
+    fun markTitleSeen(): MarkTitleSeenUseCase = DefaultMarkTitleSeenUseCase(standing)
 }
 
 /**
  * The real recording use cases over [stores], counted; a save can wait until the test lets it go, or fail, as the test
- * says. iOS's `FakeProgress` holds and fails its saves the same way.
+ * says. iOS's `FakeProgress` holds and fails its saves the same way. An Undo holds and fails with the saves, unless
+ * [undoFails] or [undoHolds] say so alone; a title card's close fails with [markSeenFails].
  */
 class ControlledRecording(
     stores: HomeStores,
 ) {
     private val completeBase = stores.completeQuest()
     private val defeatBase = stores.defeatBoss()
+    private val undoBase = stores.undoRecord()
+    private val markSeenBase = stores.markTitleSeen()
+
+    /** The entries each Undo was asked for, in order. */
+    val undone = mutableListOf<UUID>()
+
+    /** The titles each close was asked for, in order. */
+    val markedSeen = mutableListOf<String>()
+
+    var undoFails = false
+    var undoHolds = false
+    var markSeenFails = false
 
     /** The child each save was asked for, in order, before it was held or failed. */
     val recordedWith = mutableListOf<UUID>()
@@ -213,9 +255,25 @@ class ControlledRecording(
             defeatBase.execute(id, child, date, journal)
         }
 
+    val undoRecord =
+        UndoRecordUseCase { eventID ->
+            undone += eventID
+            if (undoHolds) CompletableDeferred<Unit>().also { held += it }.await()
+            if (undoFails) throw StubError()
+            undoBase.execute(eventID)
+        }
+
+    val markTitleSeen =
+        MarkTitleSeenUseCase { titleID ->
+            markedSeen += titleID
+            if (markSeenFails) throw StubError()
+            markSeenBase.execute(titleID)
+        }
+
     /** Lets every held save go. */
     fun release() {
         holds = false
+        undoHolds = false
         held.forEach { it.complete(Unit) }
         held.clear()
     }
@@ -236,6 +294,9 @@ class ControlledOverview(
 
     var holds = false
     var fails = false
+
+    /** A read reads the store first, then waits: what it brings is from before the test lets it go. */
+    var holdsAfterRead = false
     val held = mutableListOf<CompletableDeferred<Unit>>()
 
     override suspend fun execute(
@@ -247,7 +308,17 @@ class ControlledOverview(
         askedFor += childID
         if (holds) CompletableDeferred<Unit>().also { held += it }.await()
         if (fails) throw StubError()
-        return base.execute(childID, worldID, date)
+        val overview = base.execute(childID, worldID, date)
+        if (holdsAfterRead) CompletableDeferred<Unit>().also { held += it }.await()
+        return overview
+    }
+
+    /** Lets every held read go. */
+    fun release() {
+        holds = false
+        holdsAfterRead = false
+        held.forEach { it.complete(Unit) }
+        held.clear()
     }
 }
 
@@ -260,6 +331,7 @@ fun TestScope.home(
     scope: CoroutineScope = childScope(),
     recording: ControlledRecording? = null,
     now: () -> Instant = { HomeStub.today },
+    undoTime: Duration = UndoOfferTime.STANDARD,
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -267,10 +339,13 @@ fun TestScope.home(
                 overview,
                 recording?.completeQuest ?: CompleteQuestUseCase { _, _, _, _ -> error("This test records nothing.") },
                 recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _ -> error("This test records nothing.") },
+                recording?.undoRecord ?: UndoRecordUseCase { error("This test undoes nothing.") },
+                recording?.markTitleSeen ?: MarkTitleSeenUseCase { },
             ),
         shown = shown,
         now = now,
         zone = { zone },
+        undoTime = { undoTime },
         scope = scope,
     ).also { runCurrent() }
 
@@ -285,3 +360,29 @@ val HomeViewModel.loadedState: HomeViewState.Loaded
 /** The sheet open on home, or `null`. */
 val HomeViewModel.sheet: HomeSheet?
     get() = loadedState.sheet
+
+/** Lets [duration] of virtual time pass, and what fell due runs. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestScope.pass(duration: Duration) {
+    advanceTimeBy(duration)
+    runCurrent()
+}
+
+/** Each mark's growth as drawn, in the skills' order. */
+val HomeViewModel.growths: List<Double>
+    get() = loaded.skills.marks.map { it.growth }
+
+/** Each mark's rises, in the skills' order. */
+val HomeViewModel.rises: List<Int>
+    get() = loaded.skills.marks.map { it.rises }
+
+/** Opens [cardID]'s sheet and records it, quest or boss; the save done. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestScope.record(
+    sut: HomeViewModel,
+    cardID: String = "q1",
+) {
+    sut.selectCard(cardID)
+    if (sut.sheet?.card is BossDetail) sut.defeatSelectedBoss() else sut.completeSelectedQuest()
+    runCurrent()
+}

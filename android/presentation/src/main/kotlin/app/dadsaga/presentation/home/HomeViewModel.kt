@@ -5,12 +5,17 @@ import androidx.lifecycle.viewModelScope
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.JournalInput
 import app.dadsaga.application.ProgressChange
+import app.dadsaga.domain.Skill
+import app.dadsaga.domain.SkillGrowth
+import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.bilingual
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,25 +25,32 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Home (ADR-0098 §3, ADR-0099 §4), iOS's `HomeViewModel` as far as 2.6b goes: reads home's one query when Adventure
- * shows, when the screen starts again, at midnight and when another child is chosen, and shows it; opens a card's sheet
- * and records it with the sheet's child; opens and closes "When life changes". It imports neither Compose nor
- * `android.*`, so its tests run on the JVM. Its actions run on the main thread, as the screen's are.
+ * Home (ADR-0098 §3, ADR-0099 §4, ADR-0100 §4), iOS's `HomeViewModel` as far as 2.6c goes: reads home's one query when
+ * Adventure shows, when the screen starts again, at midnight and when another child is chosen, and shows it; opens a
+ * card's sheet and records it with the sheet's child; celebrates what it grew while its skill's mark waits, then rises;
+ * offers to undo it for a few seconds; shows a new title's card until the dad closes it; opens and closes "When life
+ * changes". It imports neither Compose nor `android.*`, so its tests run on the JVM. Its actions run on the main
+ * thread, as the screen's are.
  *
- * @param useCases what home reads and records.
+ * @param useCases what home reads and writes.
  * @param shown whether Adventure is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as iOS's
- *   `onAppear`; a recreation of the Activity emits nothing new.
+ *   `onAppear`; `false` is iOS's `leftForAnotherTab`. A recreation of the Activity emits nothing new.
  * @param now read for home's day at each read.
  * @param zone the phone's zone, which a first's day is read in.
- * @param scope where the reads run, cancelled when the view model is cleared.
+ * @param undoTime how long "Saved · Undo" stays, read at each offer ([UndoOfferTime]).
+ * @param scope where the reads, the writes and the timers run, cancelled when the view model is cleared.
  */
+@Suppress("TooManyFunctions")
 class HomeViewModel(
     private val useCases: HomeUseCases,
     shown: Flow<Boolean>,
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val undoTime: () -> Duration = { UndoOfferTime.STANDARD },
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope),
     HomeActions {
@@ -70,14 +82,55 @@ class HomeViewModel(
     /** The overview of the last read shown, which a card's sheet is made from, as iOS's. */
     private var overview: HomeOverview? = null
 
+    /**
+     * How many times the dad has left Adventure for another tab. The bar offers an Undo only on the visit its save
+     * began on (ADR-0021).
+     */
+    private var departures = 0
+
+    private var celebrationCount = 0
+
+    /** Adventure is the tab shown: a celebration's time runs only then, as iOS's view task does. */
+    private var isShown = false
+    private var celebrationTimer: Job? = null
+    private var undoTimer: Job? = null
+
+    /** The entry the bar's offer takes back. */
+    private var undoEventID: UUID? = null
+
+    /** The skill each celebration on screen grew, by its id, until it goes. */
+    private val celebratedSkills = mutableMapOf<Int, Skill>()
+
+    /** Where each skill's mark waits: its growth before each card of it still celebrated, oldest first. */
+    private val waitingGrowth = mutableMapOf<Skill, MutableList<Double>>()
+
+    /** How many times each skill's mark has risen after a celebration. */
+    private val skillRises = mutableMapOf<Skill, Int>()
+
+    /**
+     * Titles whose card was closed in this session, so a read while the close is being saved can't bring it back. An
+     * Undo that takes a title back forgets its card ([takeBack]).
+     */
+    private val closedTitles = mutableSetOf<String>()
+
+    /** The last celebration TalkBack was given. */
+    private var spokenCelebrationID: Int? = null
+
+    /** The title whose card TalkBack was given, while the card is there. */
+    private var spokenTitleID: String? = null
+
     init {
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
-                // `false` is iOS's `leftForAnotherTab`: 2.6c counts the departures there for the Undo bar.
+                this@HomeViewModel.isShown = isShown
                 if (isShown) {
                     // iOS's visit number moves on as the tab appears: "When life changes" starts closed again.
                     updateLoaded { it.copy(situationalOpen = false) }
+                    // A celebration that waited off screen plays its whole time now, as iOS's view task starts again.
+                    loaded()?.celebration?.let { timeCelebration(it.id) }
                     load()
+                } else {
+                    leftForAnotherTab()
                 }
             }
         }
@@ -119,10 +172,14 @@ class HomeViewModel(
     }
 
     override fun selectCard(id: String) {
-        // Nothing replaces a sheet that saves.
-        if (openSheet()?.isRecording == true) return
-        val card = overview?.let { sheetCard(id, it) } ?: return
-        updateLoaded { it.copy(sheet = HomeSheet(card)) }
+        // Nothing replaces a sheet that saves. With none open, a card opens during an Undo; the Undo's read makes it
+        // again.
+        val overview = overview ?: return
+        updateLoaded { loaded ->
+            val card = sheetCard(id, overview)
+            val sheetSaves = loaded.sheet != null && loaded.isSaving
+            if (card == null || sheetSaves) loaded else loaded.copy(sheet = HomeSheet(card))
+        }
     }
 
     /** A quest of the overview, else a boss of its world, the situational ones included, as iOS's `select(cardID:)`. */
@@ -136,22 +193,32 @@ class HomeViewModel(
                 ?.let { HomeSheetMaker.boss(it, overview) }
 
     override fun dismissSheet() {
-        // A save under way can't be closed: it writes everything anyway (ADR-0055 on ADR-0050).
-        updateLoaded { if (it.sheet?.isRecording == true) it else it.copy(sheet = null) }
+        // A write under way can't be closed: it writes everything anyway (ADR-0055 on ADR-0050).
+        updateLoaded { if (it.isSaving) it else it.copy(sheet = null) }
     }
 
     override fun completeSelectedQuest() {
-        val card = openSheet()?.card as? QuestDetail ?: return
+        val card = loaded()?.sheet?.card as? QuestDetail ?: return
+        val visit = departures
+        val skill = overview?.catalog?.quest(card.id)?.skill
         viewModelScope.launch {
-            record { useCases.completeQuest.execute(card.id, card.childID, now(), JournalInput.EMPTY) }
+            val change =
+                record(skill) { useCases.completeQuest.execute(card.id, card.childID, now(), JournalInput.EMPTY) }
+                    ?: return@launch
+            celebrate(change, skill, badge = null, visit)
         }
     }
 
     override fun defeatSelectedBoss() {
-        val card = openSheet()?.card as? BossDetail ?: return
+        val card = loaded()?.sheet?.card as? BossDetail ?: return
         if (card.recorded != null) return
+        val visit = departures
+        val boss = overview?.catalog?.boss(card.id)
         viewModelScope.launch {
-            record { useCases.defeatBoss.execute(card.id, card.childID, now(), JournalInput.EMPTY) }
+            val change =
+                record(boss?.skill) { useCases.defeatBoss.execute(card.id, card.childID, now(), JournalInput.EMPTY) }
+                    ?: return@launch
+            celebrate(change, boss?.skill, boss?.badge?.bilingual(), visit)
         }
     }
 
@@ -159,11 +226,108 @@ class HomeViewModel(
         updateLoaded { it.copy(situationalOpen = open) }
     }
 
-    private fun openSheet(): HomeSheet? = (mutableState.value as? HomeViewState.Loaded)?.sheet
+    /**
+     * iOS's `undoLastRecord`: takes back what was just recorded, as if it never was (ADR-0055 §3). While another write
+     * runs the offer stays, so the tap can be made again. If taking it back fails, the entry is still there, so the bar
+     * comes back saying so. A broad catch, as iOS's: whatever the Undo throws, the dad sees one calm message.
+     */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
+    override fun undoLastRecord() {
+        val offer = loaded()?.takeUnless { it.isSaving }?.undo
+        val eventID = undoEventID
+        if (offer == null || eventID == null) return
+        val visit = departures
+        endUndoOffer()
+        // Only its own celebration: a newer one may be playing by now.
+        withdrawCelebration(offer.id)
+        updateLoaded { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            try {
+                takeBack(eventID)
+                load().join()
+                remakeOpenSheet()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                // The entry stayed, and its celebration is gone: its mark shows what it grew, with nothing rising.
+                showSkillMarks()
+                // Only on the visit the Undo was tapped on, and only if nothing newer has taken the bar meanwhile.
+                if (loaded()?.undo == null && departures == visit) offerUndo(offer.id, eventID, didFail = true)
+            } finally {
+                updateLoaded { it.copy(isSaving = false) }
+            }
+        }
+    }
 
+    /**
+     * iOS's `closeTitleCard`: closed for good, at once and through a read; a higher title brings a new one. Its write
+     * takes its turn with the others (`isSaving`), and its failure is dropped, as iOS's `try?`: the card stays closed
+     * for the session.
+     */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
+    override fun closeTitleCard() {
+        val card = loaded()?.takeUnless { it.isSaving }?.titleCard ?: return
+        closedTitles += card.titleID
+        updateLoaded { it.copy(titleCard = null, isSaving = true) }
+        viewModelScope.launch {
+            try {
+                useCases.markTitleSeen.execute(card.titleID)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                // Kept closed for the session; the store asks again at the next launch.
+            } finally {
+                updateLoaded { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    override fun spoke(news: SpokenNews) {
+        news.celebrationID?.let { spokenCelebrationID = it }
+        val titleID = news.titleID
+        if (titleID != null && loaded()?.titleCard?.titleID == titleID) spokenTitleID = titleID
+        updateLoaded { it }
+    }
+
+    /**
+     * The dad went to another tab: the bar's Undo is only for what he just recorded, on the screen he recorded it on
+     * (ADR-0021). A save or an Undo still running as he leaves offers none either when it ends ([departures]). A
+     * celebration stays, its time stopped until he is back, so its mark never rises where he can't see it (ADR-0059
+     * §2): iOS times it in the view, which leaves with the tab.
+     */
+    private fun leftForAnotherTab() {
+        departures += 1
+        endUndoOffer()
+        celebrationTimer?.cancel()
+    }
+
+    private fun loaded(): HomeViewState.Loaded? = mutableState.value as? HomeViewState.Loaded
+
+    /** Every change to home on screen goes through here, so the news TalkBack hasn't heard follows it. */
     private inline fun updateLoaded(change: (HomeViewState.Loaded) -> HomeViewState.Loaded) {
-        val loaded = mutableState.value as? HomeViewState.Loaded ?: return
-        mutableState.value = change(loaded)
+        val loaded = loaded() ?: return
+        publish(change(loaded))
+    }
+
+    private fun publish(loaded: HomeViewState.Loaded) {
+        // A card taken down, by its close or by an Undo, is heard again when it comes back.
+        if (loaded.titleCard == null) spokenTitleID = null
+        mutableState.value = loaded.copy(news = news(loaded))
+    }
+
+    /**
+     * iOS's `spokenNews`: the celebration and the title card TalkBack hasn't been given, joined so neither cuts the
+     * other off; nothing while a sheet covers home.
+     */
+    private fun news(loaded: HomeViewState.Loaded): SpokenNews? {
+        val celebration = loaded.celebration?.takeIf { it.id != spokenCelebrationID }
+        val card = loaded.titleCard?.takeIf { it.titleID != spokenTitleID }
+        val parts = listOfNotNull(celebration?.announcement, card?.announcement)
+        return if (loaded.sheet != null || parts.isEmpty()) {
+            null
+        } else {
+            SpokenNews(LocalizedText.Joined(parts, ". "), celebration?.id, card?.titleID)
+        }
     }
 
     private inline fun updateSheet(change: (HomeSheet) -> HomeSheet) {
@@ -171,18 +335,23 @@ class HomeViewModel(
     }
 
     /**
-     * iOS's `record`: nothing while a save is under way, so a second tap records once; the error goes as the save
-     * starts, so the same error again is announced again; then home reads again, and the sheet closes once the card
-     * shows what was recorded. A failure keeps the sheet open with "Couldn't save". The change is 2.6c's to celebrate
-     * and offer to undo. A broad catch, as iOS's: whatever the save throws, the dad sees one calm message and can try
-     * again.
+     * iOS's `record`: nothing while a write is under way, so a second tap records once; the error goes as the save
+     * starts, so the same error again is announced again; the card's mark is held, then home reads again, and the sheet
+     * closes once the card shows what was recorded. A failure keeps the sheet open with "Couldn't save". A broad catch,
+     * as iOS's: whatever the save throws, the dad sees one calm message and can try again.
+     *
+     * @param skill the skill the card grows: its mark waits for the celebration ([holdMark]).
      */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private suspend fun record(action: suspend () -> ProgressChange): ProgressChange? {
-        if (openSheet()?.isRecording != false) return null
-        updateSheet { it.copy(isRecording = true, error = null) }
+    private suspend fun record(
+        skill: Skill?,
+        action: suspend () -> ProgressChange,
+    ): ProgressChange? {
+        if (loaded()?.let { it.sheet != null && !it.isSaving } != true) return null
+        updateLoaded { it.copy(isSaving = true, sheet = it.sheet?.copy(error = null)) }
         return try {
             val change = action()
+            holdMark(skill, change)
             load().join()
             updateLoaded { it.copy(sheet = null) }
             change
@@ -192,7 +361,147 @@ class HomeViewModel(
             updateSheet { it.copy(error = Strings.saveFailed) }
             null
         } finally {
-            updateSheet { it.copy(isRecording = false) }
+            updateLoaded { it.copy(isSaving = false) }
+        }
+    }
+
+    /**
+     * Home's celebration and "Saved · Undo" for a quest or boss, iOS's `celebrate`.
+     *
+     * @param visit [departures] when the save began: if the dad has left Adventure since, the card is celebrated but
+     *   its Undo is not offered.
+     */
+    private fun celebrate(
+        change: ProgressChange,
+        skill: Skill?,
+        badge: LocalizedText?,
+        visit: Int,
+    ) {
+        celebrationCount += 1
+        val id = celebrationCount
+        skill?.let { celebratedSkills[id] = it }
+        val celebration = Celebration(id, skill?.let(HomeTexts::grew), badge)
+        // One it replaces has gone as surely as one whose time is up: its mark rises now.
+        loaded()?.celebration?.let { raiseMark(it.id) }
+        updateLoaded { it.copy(celebration = celebration) }
+        // One that starts while Adventure is hidden (a save that ended after he left) waits for him.
+        if (isShown) timeCelebration(id)
+        // The bar shows one offer: the last card's.
+        val eventID = change.eventID
+        if (departures == visit && eventID != null) offerUndo(id, eventID) else endUndoOffer()
+    }
+
+    /** The celebration [id] goes once [CELEBRATION_TIME] has passed, unless something ends its timer first. */
+    private fun timeCelebration(id: Int) {
+        celebrationTimer?.cancel()
+        celebrationTimer =
+            viewModelScope.launch {
+                delay(CELEBRATION_TIME)
+                celebrationFinished(id)
+            }
+    }
+
+    /** A celebration's time is up, and the mark of the skill it grew rises. Ignored if a newer one has replaced it. */
+    private fun celebrationFinished(id: Int) {
+        if (loaded()?.celebration?.id != id) return
+        updateLoaded { it.copy(celebration = null) }
+        raiseMark(id)
+    }
+
+    /** Takes a celebration away before its time, as an Undo does: nothing grew, so no mark rises. */
+    private fun withdrawCelebration(id: Int) {
+        if (loaded()?.celebration?.id != id) return
+        celebrationTimer?.cancel()
+        updateLoaded { it.copy(celebration = null) }
+        releaseMark(id)
+    }
+
+    private fun offerUndo(
+        id: Int,
+        eventID: UUID,
+        didFail: Boolean = false,
+    ) {
+        undoEventID = eventID
+        updateLoaded { it.copy(undo = UndoOffer(id, didFail)) }
+        undoTimer?.cancel()
+        undoTimer =
+            viewModelScope.launch {
+                delay(undoTime())
+                if (loaded()?.undo?.id == id) endUndoOffer()
+            }
+    }
+
+    private fun endUndoOffer() {
+        undoTimer?.cancel()
+        undoTimer = null
+        undoEventID = null
+        updateLoaded { it.copy(undo = null) }
+    }
+
+    /**
+     * Takes an entry back. The cards of titles the Undo took go here (ADR-0055 §3): the ones closed in this session are
+     * forgotten, so each comes again when a card reaches its title, and one still open is taken down.
+     */
+    private suspend fun takeBack(eventID: UUID) {
+        val held = useCases.undoRecord.execute(eventID)
+        val catalog = overview?.catalog ?: return
+        val heldOrder = held?.order ?: -1
+        val isStillHeld = { titleID: String -> (catalog.title(titleID)?.order ?: 0) <= heldOrder }
+        closedTitles.retainAll(isStillHeld)
+        updateLoaded { loaded ->
+            val card = loaded.titleCard
+            if (card != null && !isStillHeld(card.titleID)) loaded.copy(titleCard = null) else loaded
+        }
+    }
+
+    /** A sheet open meanwhile for the child shown is made again from the new read; one for another child stays. */
+    private fun remakeOpenSheet() {
+        val overview = overview ?: return
+        updateSheet { sheet ->
+            val card =
+                when (val open = sheet.card) {
+                    is QuestDetail -> overview.catalog.quest(open.id)?.let { HomeSheetMaker.quest(it, overview) }
+                    is BossDetail -> overview.catalog.boss(open.id)?.let { HomeSheetMaker.boss(it, overview) }
+                }
+            if (card == null || sheet.card.childID != overview.child.id) sheet else sheet.copy(card = card)
+        }
+    }
+
+    /**
+     * A card of this skill was just recorded: its mark waits where it was before the card until the card's celebration
+     * has gone (ADR-0059 §2). Called before home reads again, so the mark is never drawn grown first.
+     */
+    private fun holdMark(
+        skill: Skill?,
+        change: ProgressChange,
+    ) {
+        val catalog = overview?.catalog
+        if (skill == null || change.eventID == null || catalog == null) return
+        val before = SkillGrowth.all(change.before, catalog).firstOrNull { it.skill == skill }
+        before?.let { waitingGrowth.getOrPut(skill) { mutableListOf() } += it.value }
+    }
+
+    /** The celebrated card's skill, once its badge has gone: its mark rises now to where the card took it. */
+    private fun raiseMark(celebrationID: Int) {
+        val skill = celebratedSkills.remove(celebrationID) ?: return
+        waitingGrowth[skill]?.removeFirstOrNull()
+        skillRises[skill] = (skillRises[skill] ?: 0) + 1
+        showSkillMarks()
+    }
+
+    /** The card's celebration was taken away before its time: its mark no longer waits for it, and nothing rises. */
+    private fun releaseMark(celebrationID: Int) {
+        val skill = celebratedSkills.remove(celebrationID) ?: return
+        waitingGrowth[skill]?.removeLastOrNull()
+    }
+
+    private fun holds(): MarkHolds = MarkHolds(waitingGrowth.mapValues { it.value.toList() }, skillRises.toMap())
+
+    /** Draws the marks again from what home last read, without reading it again. */
+    private fun showSkillMarks() {
+        val overview = overview ?: return
+        updateLoaded {
+            it.copy(content = it.content.copy(skills = HomeContentMaker.skillMarks(overview.skills, holds())))
         }
     }
 
@@ -222,24 +531,34 @@ class HomeViewModel(
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                     return@launch
                 }
-                selectedChildID = overview.child.id
-                shownChildID = overview.child.id
-                // iOS keys the row by the child and the world: a read that brings another closes it.
-                val sameRow =
-                    this@HomeViewModel.overview?.let {
-                        it.child.id == overview.child.id && it.shownWorld?.id == overview.shownWorld?.id
-                    } ?: false
-                this@HomeViewModel.overview = overview
-                val content = HomeContentMaker.make(overview, zone())
-                // A read keeps the sheet and the row as they were (ADR-0099 §4): coming back leaves an open sheet.
-                val before = mutableState.value as? HomeViewState.Loaded
-                mutableState.value =
-                    before?.copy(content = content, situationalOpen = before.situationalOpen && sameRow)
-                        ?: HomeViewState.Loaded(content)
+                show(overview)
             } finally {
                 readsUnderWay -= 1
             }
         }
+    }
+
+    private fun show(overview: HomeOverview) {
+        selectedChildID = overview.child.id
+        shownChildID = overview.child.id
+        // iOS keys the row by the child and the world: a read that brings another closes it.
+        val sameRow =
+            this.overview?.let {
+                it.child.id == overview.child.id && it.shownWorld?.id == overview.shownWorld?.id
+            } ?: false
+        this.overview = overview
+        val content = HomeContentMaker.make(overview, zone(), holds())
+        val titleCard = HomeContentMaker.titleCard(overview.standing, closedTitles)
+        // A read keeps the sheet, the row and what plays as they were (ADR-0099 §4, ADR-0100 §3); the title card is
+        // made again each time.
+        val before = loaded()
+        publish(
+            before?.copy(
+                content = content,
+                situationalOpen = before.situationalOpen && sameRow,
+                titleCard = titleCard,
+            ) ?: HomeViewState.Loaded(content, titleCard = titleCard),
+        )
     }
 
     /**
@@ -252,5 +571,10 @@ class HomeViewModel(
         } else {
             mutableState.value = HomeViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain)
         }
+    }
+
+    companion object {
+        /** How long a quest's or boss's celebration stays (iOS's 2.2 s). */
+        val CELEBRATION_TIME: Duration = 2_200.milliseconds
     }
 }

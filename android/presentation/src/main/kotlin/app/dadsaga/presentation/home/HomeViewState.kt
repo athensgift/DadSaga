@@ -30,13 +30,117 @@ sealed interface HomeViewState {
      * @property sheet the quest or boss sheet open on it, with its save; `null` when none is.
      * @property situationalOpen whether "When life changes" is open. The view model closes it when Adventure shows
      *   again and when another child is chosen; a save, coming back and midnight keep it as the dad left it.
+     * @property isSaving iOS's `isCompleting` (ADR-0100 §2): a sheet's save, an Undo or a title card's close is under
+     *   way. A second write does nothing meanwhile, and an open sheet neither closes nor records.
+     * @property titleCard the calm card for a new title (ADR-0055 §6), until the dad closes it.
+     * @property celebration what the card just recorded grew, for 2.2 seconds.
+     * @property undo "Saved · Undo" for the last card recorded, for a few seconds (ADR-0021).
+     * @property news what TalkBack hasn't heard yet (ADR-0100 §9); `null` while a sheet is open.
      */
     data class Loaded(
         val content: HomeContent,
         val sheet: HomeSheet? = null,
         val situationalOpen: Boolean = false,
+        val isSaving: Boolean = false,
+        val titleCard: TitleCard? = null,
+        val celebration: Celebration? = null,
+        val undo: UndoOffer? = null,
+        val news: SpokenNews? = null,
     ) : HomeViewState
 }
+
+/**
+ * What a card just recorded grew (ADR-0100 §3), iOS's `Celebration`: the skill, a boss's badge or a first, never XP, a
+ * level or a title, which has its own card (ADR-0055 §6).
+ *
+ * @property id new with every celebration, so the screen plays its burst, haptic and cheers once per id.
+ * @property skill "Your patience grew".
+ * @property badge a boss's badge.
+ * @property moment a first's name (2.6d).
+ */
+data class Celebration(
+    val id: Int,
+    val skill: LocalizedText?,
+    val badge: LocalizedText?,
+    val moment: LocalizedText? = null,
+) {
+    /** How big a moment this is, which sets the burst and the haptic. */
+    enum class Highlight { QUEST, BOSS, MOMENT }
+
+    val highlight: Highlight
+        get() =
+            when {
+                moment != null -> Highlight.MOMENT
+                badge != null -> Highlight.BOSS
+                else -> Highlight.QUEST
+            }
+
+    /** Everything the badge shows, in its order, for TalkBack. */
+    val announcement: LocalizedText
+        get() = LocalizedText.Joined(listOfNotNull(skill, badge, moment), ", ")
+
+    /**
+     * The haptic this celebration plays, iOS's rule: none for a quest, whose cheer already taps; none at all when the
+     * dad turned haptics off (ADR-0030).
+     */
+    fun haptic(isEnabled: Boolean): CelebrationHaptic? =
+        if (!isEnabled) {
+            null
+        } else {
+            when (highlight) {
+                Highlight.QUEST -> null
+                Highlight.BOSS -> CelebrationHaptic.HEAVY
+                Highlight.MOMENT -> CelebrationHaptic.SUCCESS
+            }
+        }
+}
+
+/** iOS's two celebration haptics; the screen maps both to Android's "confirm" (ADR-0100 §7). */
+enum class CelebrationHaptic { HEAVY, SUCCESS }
+
+/**
+ * "Saved · Undo", iOS's `UndoOffer`. "Saved", "Couldn't undo…" and "Undo" are read where drawn; the entry it takes
+ * back stays in the view model.
+ *
+ * @property id its celebration's.
+ * @property didFail undoing failed: the entry is still there, and the bar says so.
+ */
+data class UndoOffer(
+    val id: Int,
+    val didFail: Boolean = false,
+)
+
+/**
+ * The calm card for a new title (ADR-0055 §6, ADR-0059 §1), iOS's `TitleCard`: "You became “Steady hands”.", "Level
+ * 4", "You got: Changing bag." No confetti, no haptic, nothing about the next title. "Nice" is read where drawn.
+ *
+ * @property titleID the title the card is for, remembered when it is closed.
+ * @property message what the titles since the last card brought the hero; `null` when nothing is new on him.
+ */
+data class TitleCard(
+    val titleID: String,
+    val title: LocalizedText,
+    val level: LocalizedText,
+    val message: LocalizedText?,
+) {
+    /** What TalkBack hears once: the heading, the level with a full stop, then what the hero got. */
+    val announcement: LocalizedText
+        get() =
+            LocalizedText.Joined(
+                listOfNotNull(title, LocalizedText.Joined(listOf(level, LocalizedText.Verbatim(".")), ""), message),
+                " ",
+            )
+}
+
+/**
+ * What TalkBack reads of home's news (ADR-0100 §9), iOS's `SpokenNews`: the celebration, a new title's card, or both
+ * in one, so neither cuts the other off.
+ */
+data class SpokenNews(
+    val text: LocalizedText,
+    val celebrationID: Int?,
+    val titleID: String?,
+)
 
 /**
  * Home for the selected child. No XP, no next title, no streak, no deadline and no total of firsts (ADR-0006).
@@ -121,11 +225,18 @@ data class SkillMarks(
     val marks: List<SkillMark>,
 )
 
-/** One skill's mark: its symbol from the cards, its name, and its growth, from 0 up to, never reaching, 1. */
+/**
+ * One skill's mark: its symbol from the cards, its name, and its growth, from 0 up to, never reaching, 1. After a card
+ * it stays where it was until the card's celebration has gone (ADR-0059 §2).
+ *
+ * @property rises how many times the mark has risen after a celebration: a growth that changes with it rises gently,
+ *   any other change (an Undo's, a deletion's) is drawn at once.
+ */
 data class SkillMark(
     val symbol: CardSymbol,
     val name: LocalizedText,
     val growth: Double,
+    val rises: Int = 0,
 )
 
 /** The symbol of a card or a mark; the screen maps it to a drawable, so the state holds no resource id. */
@@ -172,14 +283,13 @@ data class MomentCard(
 )
 
 /**
- * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`, with its save.
+ * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`. While [HomeViewState.Loaded.isSaving] nothing closes it
+ * and its button waits (ADR-0100 §2).
  *
- * @property isRecording a save is under way: nothing closes the sheet and its buttons wait.
  * @property error "Couldn't save", after a save failed; the sheet stays open.
  */
 data class HomeSheet(
     val card: SheetCard,
-    val isRecording: Boolean = false,
     val error: LocalizedText? = null,
 )
 

@@ -59,8 +59,9 @@ class HomeSheetDeviceTests {
     private fun show(
         sheet: HomeSheet,
         fontScale: Float = 1f,
+        isSaving: Boolean = false,
     ) {
-        val state = HomeViewState.Loaded(HomeScreenDeviceTests.content(), sheet = sheet)
+        val state = HomeViewState.Loaded(HomeScreenDeviceTests.content(), sheet = sheet, isSaving = isSaving)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
                 DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions) }
@@ -129,7 +130,7 @@ class HomeSheetDeviceTests {
 
     @Test
     fun givenASaveUnderWay_whenShown_thenTheButtonAndCloseWait() {
-        show(HomeSheet(quest(), isRecording = true))
+        show(HomeSheet(quest()), isSaving = true)
 
         rule.onNodeWithContentDescription(Strings.close.string()).assertIsNotEnabled()
         scrollSheetTo(Strings.iDidIt.string())
@@ -183,7 +184,7 @@ class HomeSheetDeviceTests {
 
     @Test
     fun givenASaveUnderWay_whenBackIsPressed_thenTheSheetStays() {
-        show(HomeSheet(quest(), isRecording = true))
+        show(HomeSheet(quest()), isSaving = true)
 
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         rule.waitForIdle()

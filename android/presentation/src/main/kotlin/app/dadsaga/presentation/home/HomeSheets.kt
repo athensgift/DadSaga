@@ -73,12 +73,14 @@ private const val STEP_NUMBER_SIDE = 24
 
 /**
  * Home's one sheet (ADR-0099 §5): a Material modal bottom sheet, full height, for the card [sheet] holds. When the view
- * model closes it, it hides with its animation, then leaves the composition. While it saves nothing closes it: not a
- * swipe, Back, the scrim nor its close button.
+ * model closes it, it hides with its animation, then leaves the composition. While home saves ([isSaving]: its own
+ * save, an Undo or a title card's close, ADR-0100 §2) nothing closes it: not a swipe, Back, the scrim nor its close
+ * button, and its button waits.
  */
 @Composable
 internal fun HomeSheetHost(
     sheet: HomeSheet?,
+    isSaving: Boolean,
     actions: HomeActions,
 ) {
     // The sheet last shown, drawn while it hides after the view model closed it.
@@ -86,7 +88,7 @@ internal fun HomeSheetHost(
     LaunchedEffect(sheet) { if (sheet != null) last = sheet }
     val drawn = sheet ?: last ?: return
     key(drawn.card.id) {
-        CardSheet(drawn, isOpen = sheet != null, actions, onGone = { last = null })
+        CardSheet(drawn, isOpen = sheet != null, isSaving, actions, onGone = { last = null })
     }
 }
 
@@ -94,11 +96,12 @@ internal fun HomeSheetHost(
 private fun CardSheet(
     sheet: HomeSheet,
     isOpen: Boolean,
+    isSaving: Boolean,
     actions: HomeActions,
     onGone: () -> Unit,
 ) {
-    // A closed sheet's last state may still say it saves; it is hiding, which nothing should veto.
-    val saving = sheet.isRecording && isOpen
+    // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
+    val saving = isSaving && isOpen
     val savingNow by rememberUpdatedState(saving)
     val state =
         rememberBottomSheetState(
