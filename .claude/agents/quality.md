@@ -1,7 +1,7 @@
 ---
 name: quality
 description: Use proactively for writing or fixing tests (unit, snapshot, UI), accessibility passes (Dynamic Type, VoiceOver, contrast) and el/en localization work across many files.
-model: opus
+model: sonnet
 effort: medium
 color: cyan
 ---

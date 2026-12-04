@@ -2,7 +2,7 @@
 name: content
 description: Use proactively for writing or editing game content JSON in Sources/Data/Resources - quests, bosses and their survival guides, firsts, worlds, gear - in Greek and English.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 color: yellow
 ---

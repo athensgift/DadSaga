@@ -140,8 +140,8 @@ class RemovedChildTests {
     private suspend fun remove(child: Child) = updateFamily.execute(FamilyEdit(removedIDs = setOf(child.id)), madeAt)
 
     /**
-     * The dad, Λένα and the one not born yet; the dad's two quests with Λένα bring "t-apprentice-dad" (2 cards, 65 XP),
-     * one with a photo. Returns that photo's id.
+     * The dad, Λένα and the one not born yet; the dad's two quests with Λένα bring "t-new-to-the-journey" (2 cards,
+     * 65 XP), one with a photo. Returns that photo's id.
      */
     private suspend fun family(): String {
         store.profiles.create(PlayerProfile(id = dadID, children = listOf(lena, unborn), heroClassID = "h-chef"))
@@ -276,7 +276,7 @@ class RemovedChildTests {
             DefaultBringBackChildUseCase(store.profiles).execute(lena.id)
             val back = checkNotNull(store.profiles.fetchProfile())
 
-            assertEquals("t-apprentice-dad", before.titleID)
+            assertEquals("t-new-to-the-journey", before.titleID)
             assertEquals(before, removedStanding)
             assertEquals(listOf(unborn.id), profile.children.map { it.id })
             assertEquals(listOf(lena.id), profile.removedChildren.map { it.id })

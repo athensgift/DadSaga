@@ -2,7 +2,7 @@
 name: architect
 description: Use proactively before starting any new feature or roadmap phase, or when a change crosses layers or touches persistence, sync, media or concurrency design. Produces an implementation plan and drafts the ADR. Does not write production code.
 model: opus
-effort: xhigh
+effort: high
 tools: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch
 color: purple
 ---

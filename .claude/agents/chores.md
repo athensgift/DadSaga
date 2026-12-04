@@ -1,7 +1,7 @@
 ---
 name: chores
 description: Use proactively for small mechanical changes - SwiftLint fixes, renames, formatting, copy tweaks, CI config, moving files, updating the roadmap checklist.
-model: sonnet
+model: haiku
 effort: low
 color: green
 ---
