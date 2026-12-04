@@ -23,7 +23,7 @@ struct TitleContentTests {
     @Test("Given the bundled JSON, when fetching, then the owner's ten titles load in both languages, each item once")
     func loadsTitles() async throws {
         let catalog = try await BundledContentRepository().fetchCatalog()
-        #expect(catalog.titles.map(\.minCards) == [0, 1, 2, 4, 7, 11, 16, 22, 29, 37])
+        #expect(catalog.titles.map(\.minCards) == [0, 1, 3, 6, 10, 16, 21, 26, 33, 37])
         #expect(catalog.titles.map(\.minXP) == [0, 20, 60, 140, 260, 420, 620, 860, 1140, 1460])
         #expect(catalog.titles[4].name == LocalizedText(el: "Σίγουρα χέρια", en: "Steady hands"))
         #expect(catalog.title(bringing: "g-mug")?.id == "t-new-to-the-journey")

@@ -138,7 +138,7 @@ struct RemovedChildTests: SagaCopyBench {
         )
     }
 
-    /// The dad, Λένα and the one not born yet; the dad's two quests with Λένα bring "t-apprentice-dad" (2 cards, 65 XP),
+    /// The dad, Λένα and the one not born yet; the dad's two quests with Λένα bring "t-new-to-the-journey" (2 cards, 65 XP),
     /// one with a photo; one quest of his with the other child.
     func family() async throws -> (phone: Phone, photo: String) {
         let phone = phone("family")
@@ -171,7 +171,7 @@ struct RemovedChildTests: SagaCopyBench {
         try await DefaultBringBackChildUseCase(profileRepository: phone.store.profiles).execute(childID: lena.id)
         let back = try #require(try await phone.store.profiles.fetchProfile())
 
-        #expect(before.titleID == "t-apprentice-dad")
+        #expect(before.titleID == "t-new-to-the-journey")
         #expect(removedStanding == before)
         #expect(profile.children.map(\.id) == [unborn.id])
         #expect(profile.removedChildren.map(\.id) == [lena.id])
