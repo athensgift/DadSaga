@@ -58,7 +58,7 @@ Everything in the main session's context is paid for again on every later call. 
   `.claude/plans/<branch>.md`, which git ignores) and again once the first full build is green, giving the line:
   `/compact keep the plan, every decision and why, open review findings, failing tests with their errors, the files
   changed and the branch; drop tool output already acted on`. Carry on after it from the files and the branch.
-- A coordinator session lasts one day; the next starts fresh from the `coordinator-session` memory, kept current.
+- A coordinator session lasts one day; the next starts fresh from the memory's "Current state", kept current.
 - The claude.ai connectors and the plugins and skills this project doesn't use are off in `.claude/settings.json`
   (`env`, `enabledPlugins`, `skillOverrides`); the owner turns a connector on per session from the connectors menu;
   a plugin or skill that becomes useful is turned back on in that file.
