@@ -70,7 +70,7 @@ class HomeScreenDeviceTests {
     ) {
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
-                DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions) }
+                DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions, NoPhotos) }
             }
         }
     }

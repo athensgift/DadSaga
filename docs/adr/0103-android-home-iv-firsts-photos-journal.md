@@ -508,6 +508,61 @@ Sources read on 2026-12-03:
   second rolling over and at midnight giving none.
 - The instrumented suites: see the pull request.
 
+**2.6d-ii, as built:**
+- Sources read on 2026-12-04, from the sources jars of the versions the build uses:
+  - Material 3 1.5.0's `ModalBottomSheet` and `SheetState`: every way the dad closes the sheet asks
+    `confirmValueChange(Hidden)` first. The scrim and the drag handle's dismiss action ask it before hiding, a swipe
+    settles through the `AnchoredDraggableState` that holds it, and Back (the predictive handler and the dialog's)
+    goes through `hide()`, which asks it too. So the "restore after Back" effect the plan kept in reserve isn't
+    needed and isn't there.
+  - Foundation 1.13's `Modifier.transformable(state, canPan, lockRotationOnZoomPan, enabled)`. With
+    `canPan = { zoomed }`, one finger at 1x never passes the transform's slop, so the pager turns the page; no
+    hand-written gesture loop.
+  - Activity 1.13's `PickVisualMediaRequest.Builder`: `setMediaType`, `setMaxItems` (2 or more, so the last place
+    uses `PickVisualMedia`) and `setOrderedSelection`.
+- D1 `JournalActions` (shared) is the journal's part of `HomeActions`, which adds `discardChanges` and `keepEditing`;
+  a first's page (2.6d-iii) and the timeline's note sheet (2.7) reuse it.
+- D2 `LastJournal(title, note, photoIDs)` carries the made title (`Strings.lastTime` or `lastTimeYouWrote` of
+  `DayMonth`), as iOS's; `HomeSheetMaker.quest/boss` take the phone's `ZoneId`.
+- D3 `LocalizedText.DayMonth(date)`: ICU's `ABBR_MONTH_DAY` on a GMT formatter over UTC midnight, so the calendar day
+  never moves with the phone's zone.
+- D4 `PhotoDrafts.finishLoading(reserved, readable, picked)` returns `PhotosArrived(drafts, unread)` and gives back
+  only its own batch's places; batches take turns on a `Mutex` in a per-sheet `SupervisorJob` (`endSheetWork`), and
+  an epoch keeps a late finish out of a newer sheet.
+- D5 `PhotoSource.Picked` is a class equal by content; `PhotoDraft.key` ("picked-<uuid>") names a photo to the
+  actions and the viewer.
+- D6 `JournalDraft` holds `cameraFailed` and `CameraRequest(shot, isLaunched)`; a shot's place is kept when the
+  camera comes back with `true`, not when it opens; a `newCameraShot()` of `null` reads "That photo couldn't be kept."
+- D7 Adding photos is ignored while the camera is out; every edit (note, pick, camera, cover, remove) is ignored while
+  the sheet saves. Changed while building: the camera's two reports (`cameraLaunched`, `cameraClosed`) still count
+  while a save runs, as they say what the camera app did and an ignored one would lose the shot. The save waits for
+  an open camera as it waits for photos loading.
+- D8 The sheet's `confirmValueChange` asks the view model (`dismissSheet()`) when it vetoes a close with unsaved
+  work, which is also what makes the scrim ask. Only that guard stays (see the sources above); the device tests show
+  Back, the scrim and Close asking with the sheet kept.
+- D9 One viewer per sheet; `rememberSaveable` keeps `PhotoViewerRequest(keys, startIndex)`, never bytes. The Material
+  3 `AlertDialog` has Discard (confirm) and Keep editing (dismiss); Back or a tap outside is Keep editing.
+- D10 No TalkBack zoom action in the viewer (no string; §12 asks for page turns and Close only). The iOS fold panes of
+  the cover (ADR-0043) aren't ported: the sheet is one column. Changed while building: the viewer's counter chip is
+  hidden from TalkBack with `hideFromAccessibility()` (each page's label already says "Photo 2 of 5, …").
+- D11 The note isn't offered to autofill (`withoutAutofillMenuItem` + `NotForAutofill`) and has a "Hide keyboard"
+  button while focused (`keyboard_hide`).
+- D12 The section starts open when the draft isn't empty (`rememberSaveable`, so a rotation or the camera's return
+  keeps it open); all of it is disabled while the sheet saves.
+- D13 `HomeViewModel.photoLoader` (= `getPhoto`), `HomeScreen(…, photos: PhotoLoader, …)`,
+  `typealias PhotoLoader = GetPhotoUseCase`, `AppContainer.getPhoto`.
+- D14 Ten Material Symbols Rounded drawables (weight 400, 24 px, from `google/material-design-icons`).
+- Also changed while building: the last journal's thumbnail opens the viewer through a tap gesture, not a clickable,
+  so it adds no TalkBack node of its own ("Show photos" is the row's action). The journal's device tests are their own
+  suite, `HomeJournalDeviceTests`, beside `HomeSheetDeviceTests`.
+- `./gradlew check` green (`:presentation`'s JVM tests 260, 46 of them new); on `spike36`,
+  `:presentation:connectedDebugAndroidTest` 91 (22 new in `HomeJournalDeviceTests`) and
+  `:app:connectedDebugAndroidTest` 15, with the `DayMonth` read-back. No library, permission, component or manifest
+  line: the allow-list and `libs.versions.toml` are unchanged.
+- By hand, still open: a swipe down with an unsaved note; a rotation with the picker open, with the camera open and
+  with the viewer zoomed; `am kill` while the camera shows; on the A32 a real pick, a real shot, five 64 MP shots with
+  `dumpsys meminfo`, and a HEIC pick; `ui-check-android` on both sheets.
+
 To confirm: the HEIC gate (§7) on API 33, on the A32 (`spike36` is API 36); on the A32, a real camera shot and a real
 pick (2.6d-ii).
 

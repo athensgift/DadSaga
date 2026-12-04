@@ -10,6 +10,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.dadsaga.application.CameraShot
+import app.dadsaga.application.LoadPhotosUseCase
+import app.dadsaga.application.PickedFile
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
@@ -89,6 +92,19 @@ class RootRouteDeviceTests {
                             { _, _, _, _ -> error("Nothing is recorded here.") },
                             { error("Nothing is undone here.") },
                             { error("No title card is closed here.") },
+                            object : LoadPhotosUseCase {
+                                override suspend fun picked(
+                                    photo: PickedFile,
+                                    readsTakenDate: Boolean,
+                                ) = error("No photo is picked here.")
+
+                                override suspend fun newCameraShot() = error("No photo is taken here.")
+
+                                override suspend fun cameraShot(shot: CameraShot) = error("No photo is taken here.")
+
+                                override suspend fun discard(shot: CameraShot) = Unit
+                            },
+                            { _, _ -> null },
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )

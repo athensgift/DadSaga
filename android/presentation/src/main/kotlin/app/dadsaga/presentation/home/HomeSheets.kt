@@ -21,13 +21,16 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,8 +61,16 @@ import app.dadsaga.designsystem.style
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.JournalSection
+import app.dadsaga.presentation.shared.LastJournalView
+import app.dadsaga.presentation.shared.PhotoLoader
+import app.dadsaga.presentation.shared.PhotoSource
+import app.dadsaga.presentation.shared.PhotoViewer
+import app.dadsaga.presentation.shared.PhotoViewerContent
+import app.dadsaga.presentation.shared.PhotoViewerRequest
 import app.dadsaga.presentation.shared.ReadableWidth
 import app.dadsaga.presentation.shared.SheetError
+import app.dadsaga.presentation.shared.rememberPhotoViewerRequest
 import app.dadsaga.presentation.shared.text
 
 /**
@@ -75,12 +86,15 @@ private const val STEP_NUMBER_SIDE = 24
  * Home's one sheet (ADR-0099 §5): a Material modal bottom sheet, full height, for the card [sheet] holds. When the view
  * model closes it, it hides with its animation, then leaves the composition. While home saves ([isSaving]: its own
  * save, an Undo or a title card's close, ADR-0100 §2) nothing closes it: not a swipe, Back, the scrim nor its close
- * button, and its button waits.
+ * button, and its button waits. With a note or photos not saved, each of those asks first (ADR-0103 §10).
+ *
+ * @param photos reads the stored photos the sheet shows (ADR-0103 §9).
  */
 @Composable
 internal fun HomeSheetHost(
     sheet: HomeSheet?,
     isSaving: Boolean,
+    photos: PhotoLoader,
     actions: HomeActions,
 ) {
     // The sheet last shown, drawn while it hides after the view model closed it.
@@ -88,7 +102,7 @@ internal fun HomeSheetHost(
     LaunchedEffect(sheet) { if (sheet != null) last = sheet }
     val drawn = sheet ?: last ?: return
     key(drawn.card.id) {
-        CardSheet(drawn, isOpen = sheet != null, isSaving, actions, onGone = { last = null })
+        CardSheet(drawn, isOpen = sheet != null, isSaving, photos, actions, onGone = { last = null })
     }
 }
 
@@ -97,18 +111,13 @@ private fun CardSheet(
     sheet: HomeSheet,
     isOpen: Boolean,
     isSaving: Boolean,
+    photos: PhotoLoader,
     actions: HomeActions,
     onGone: () -> Unit,
 ) {
     // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
     val saving = isSaving && isOpen
-    val savingNow by rememberUpdatedState(saving)
-    val state =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            confirmValueChange = { it != SheetValue.Hidden || !savingNow },
-        )
+    val state = rememberCardSheetState(saving, unsaved = isOpen && sheet.journal.hasUnsavedChanges, actions)
     LaunchedEffect(isOpen) {
         if (!isOpen) {
             state.hide()
@@ -116,6 +125,7 @@ private fun CardSheet(
         }
     }
     val boss = sheet.card is BossDetail
+    var viewing by rememberPhotoViewerRequest()
     ModalBottomSheet(
         onDismissRequest = { if (isOpen) actions.dismissSheet() else onGone() },
         sheetState = state,
@@ -141,11 +151,70 @@ private fun CardSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (val card = sheet.card) {
-                is QuestDetail -> QuestSheet(card, sheet, saving, actions::completeSelectedQuest)
-                is BossDetail -> BossSheet(card, sheet, saving, actions::defeatSelectedBoss)
+                is QuestDetail -> QuestSheet(card, sheet, saving, photos, actions) { viewing = it }
+                is BossDetail -> BossSheet(card, sheet, saving, photos, actions) { viewing = it }
             }
         }
     }
+    viewing?.let { request ->
+        PhotoViewer(viewerContent(sheet, request), photos, onClose = { viewing = null })
+    }
+    if (isOpen && sheet.isAskingToDiscard) DiscardChangesDialog(actions)
+}
+
+/**
+ * The sheet's state, which says no to Hidden while it saves, and asks the view model (the question) when something
+ * would be lost. Material 3 1.5.0 asks this before every way the dad closes the sheet: a swipe's settle, the scrim,
+ * the drag handle's action and Back (`hide()` asks it too). So the veto is where the question starts (ADR-0103, D8).
+ */
+@Composable
+private fun rememberCardSheetState(
+    saving: Boolean,
+    unsaved: Boolean,
+    actions: HomeActions,
+): SheetState {
+    val savingNow by rememberUpdatedState(saving)
+    val unsavedNow by rememberUpdatedState(unsaved)
+    val act by rememberUpdatedState(actions)
+    return rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        confirmValueChange = { target ->
+            val vetoed = target == SheetValue.Hidden && (savingNow || unsavedNow)
+            if (vetoed && !savingNow) act.dismissSheet()
+            !vetoed
+        },
+    )
+}
+
+/** The sheet's one viewer: its draft's photos by their keys, else the last journal's stored ones. */
+private fun viewerContent(
+    sheet: HomeSheet,
+    request: PhotoViewerRequest,
+): PhotoViewerContent {
+    val drafts =
+        sheet.journal.photos.items
+            .associate { it.key to it.source }
+    val title =
+        when (val card = sheet.card) {
+            is QuestDetail -> card.title
+            is BossDetail -> card.title
+        }
+    return PhotoViewerContent.of(title, request.keys.map { drafts[it] ?: PhotoSource.Stored(it) }, request.startIndex)
+}
+
+/**
+ * "Discard the changes you just made?" (ADR-0103 §10): Discard closes the sheet, Keep editing, Back or a tap outside
+ * keep it. No Save: a quest or boss records only through its own button (ADR-0050 §2, ADR-0006).
+ */
+@Composable
+private fun DiscardChangesDialog(actions: HomeActions) {
+    AlertDialog(
+        onDismissRequest = actions::keepEditing,
+        title = { Text(Strings.discardChangesQuestion.text()) },
+        confirmButton = { TextButton(onClick = actions::discardChanges) { Text(Strings.discard.text()) } },
+        dismissButton = { TextButton(onClick = actions::keepEditing) { Text(Strings.keepEditing.text()) } },
+    )
 }
 
 /** iOS's `Button(role: .close)` in the cancellation place: at the start, waiting while the sheet saves. */
@@ -167,7 +236,9 @@ private fun QuestSheet(
     quest: QuestDetail,
     sheet: HomeSheet,
     saving: Boolean,
-    onConfirm: () -> Unit,
+    photos: PhotoLoader,
+    actions: HomeActions,
+    onOpen: (PhotoViewerRequest) -> Unit,
 ) {
     Column(
         Modifier
@@ -180,14 +251,21 @@ private fun QuestSheet(
         RewardPill(quest.reward, DSColor.accent)
         SheetTitle(quest.title, TextAlign.Center)
         SheetBody(quest.description, TextAlign.Center)
+        quest.lastJournal?.let { LastJournalView(it, photos, onOpen) }
         quest.tip?.let { tip ->
             val accent = DSColor.accent
             StepsPanel(tip.title, tip.steps, accent, accent.copy(alpha = TIP_FILL_OPACITY))
         }
         // A safety note: big enough to read at a glance, not fine print.
         quest.footer?.let { Footer(it, TextAlign.Center) }
+        // The quest sheet draws on the surface: the note on the background, so its field shows.
+        JournalSection(sheet.journal, quest.title, photos, actions, DSColor.background, enabled = !saving, onOpen)
         SheetActions(sheet.error) {
-            PrimaryButton(Strings.iDidIt.text(), onClick = onConfirm, enabled = !saving)
+            PrimaryButton(
+                Strings.iDidIt.text(),
+                onClick = actions::completeSelectedQuest,
+                enabled = !saving && !sheet.journal.photos.isLoading,
+            )
         }
     }
 }
@@ -198,7 +276,9 @@ private fun BossSheet(
     boss: BossDetail,
     sheet: HomeSheet,
     saving: Boolean,
-    onConfirm: () -> Unit,
+    photos: PhotoLoader,
+    actions: HomeActions,
+    onOpen: (PhotoViewerRequest) -> Unit,
 ) {
     Column(
         Modifier
@@ -210,13 +290,22 @@ private fun BossSheet(
         RewardPill(boss.reward, DSColor.boss)
         SheetTitle(boss.title, TextAlign.Start)
         SheetBody(boss.intro, TextAlign.Start)
+        boss.lastJournal?.let { LastJournalView(it, photos, onOpen) }
         StepsPanel(Strings.survivalGuide, boss.guide, DSColor.boss, DSColor.surface)
         // The same safety note as on a quest's tip, under every guide.
         Footer(Strings.medicalDisclaimer, TextAlign.Start)
+        val recorded = boss.recorded
+        if (recorded == null) {
+            // The boss sheet draws on the background: the note on the surface.
+            JournalSection(sheet.journal, boss.title, photos, actions, DSColor.surface, enabled = !saving, onOpen)
+        }
         SheetActions(sheet.error) {
-            val recorded = boss.recorded
             if (recorded == null) {
-                PrimaryButton(Strings.weMadeItThrough.text(), onClick = onConfirm, enabled = !saving)
+                PrimaryButton(
+                    Strings.weMadeItThrough.text(),
+                    onClick = actions::defeatSelectedBoss,
+                    enabled = !saving && !sheet.journal.photos.isLoading,
+                )
             } else {
                 IconLabel(
                     recorded.text(),

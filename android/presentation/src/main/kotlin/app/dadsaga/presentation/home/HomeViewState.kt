@@ -8,6 +8,8 @@ import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.JournalDraft
+import app.dadsaga.presentation.shared.LastJournal
 import java.util.UUID
 
 /**
@@ -299,14 +301,19 @@ data class MomentCard(
 )
 
 /**
- * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`. While [HomeViewState.Loaded.isSaving] nothing closes it
- * and its button waits (ADR-0100 §2).
+ * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`, with the note and photos the dad may leave (ADR-0103 §9).
+ * While [HomeViewState.Loaded.isSaving] nothing closes it, its journal waits and its button waits (ADR-0100 §2).
  *
- * @property error "Couldn't save", after a save failed; the sheet stays open.
+ * @property error "Couldn't save", after a save failed; the sheet stays open, its draft whole.
+ * @property journal the note and photos not saved yet, new with each sheet.
+ * @property isAskingToDiscard "Discard the changes you just made?" shows (ADR-0103 §10): Close, Back, the scrim or a
+ *   swipe, with something to lose.
  */
 data class HomeSheet(
     val card: SheetCard,
     val error: LocalizedText? = null,
+    val journal: JournalDraft = JournalDraft(),
+    val isAskingToDiscard: Boolean = false,
 )
 
 /**
@@ -323,6 +330,7 @@ sealed interface SheetCard {
  *
  * @property reward the skill the quest grows, never XP (ADR-0055 §7).
  * @property footer "General information. It does not replace a doctor's advice." under a medical tip; else `null`.
+ * @property lastJournal the last note or photos left on it with this child.
  */
 data class QuestDetail(
     override val id: String,
@@ -332,6 +340,7 @@ data class QuestDetail(
     val reward: LocalizedText,
     val tip: TipDetail?,
     val footer: LocalizedText?,
+    val lastJournal: LastJournal? = null,
 ) : SheetCard
 
 /** How to do a quest well: a title and numbered steps. */
@@ -346,6 +355,7 @@ data class TipDetail(
  * @property reward the badge.
  * @property recorded "Defeated · badge", or "You were there · badge" for a situational boss (ADR-0079 §2), once
  *   recorded with this child; `null` until then.
+ * @property lastJournal the last note or photos left on it with this child.
  */
 data class BossDetail(
     override val id: String,
@@ -355,4 +365,5 @@ data class BossDetail(
     val guide: List<LocalizedText>,
     val reward: LocalizedText,
     val recorded: LocalizedText?,
+    val lastJournal: LastJournal? = null,
 ) : SheetCard
