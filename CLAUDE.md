@@ -55,6 +55,8 @@ Before calling a change done, read the rule of each platform it touches and run 
   its screenshots: the paths in its report are for the owner; a question about one goes back to the subagent.
 - `ui-check-android` draws every Android UI change on the emulator, with the same kind of brief and the same rule.
 - A subagent's brief names the ADRs that apply; it doesn't read the others.
+- A subagent's brief asks for a short report: findings, decisions and paths, without restating the brief, the plan or
+  the diff. Every line of it is paid for again on each later call of the main session.
 - If a fix fails twice, stop and hand it to `fable-hard`. Fable is used normally (Max plan).
 - `content` writes the cards; `fact-check` checks every card with health or safety information before the PR.
 
@@ -66,9 +68,14 @@ What enters the main session is paid for again on every later call (see Git). Th
 - No screenshots opened by the main session (see `ui-check` above).
 - `/compact` is the owner's to type. Stop and ask for it, in one line, once the plan is written down (the ADR, or
   `.claude/plans/<branch>.md`, which git ignores) and again once the first full build is green; carry on after it
-  from the files and the branch.
+  from the files and the branch. The ask gives the owner the line to type, naming what must survive:
+  `/compact keep the plan, every decision and why, open review findings, failing tests with their errors, the files
+  changed and the branch; drop tool output already acted on`.
+- A coordinator session lasts one day: the next day starts a fresh one from the `coordinator-session` memory, which is
+  kept current as the day goes.
 - The claude.ai connectors (Notion, Gmail and the rest) are off in this project (`.claude/settings.json`). When one is
-  needed, the owner turns it on for that session from the connectors menu.
+  needed, the owner turns it on for that session from the connectors menu. Plugins and skills this project never uses
+  are off there too (`enabledPlugins`, `skillOverrides`); one that becomes useful is turned back on in the same file.
 
 ## Git
 Gitflow ([ADR-0009](docs/adr/0009-gitflow.md), as [ADR-0083](docs/adr/0083-one-repository-two-apps.md) changes it):

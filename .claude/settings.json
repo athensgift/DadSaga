@@ -3,5 +3,13 @@
   "effortLevel": "medium",
   "env": {
     "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
+  "enabledPlugins": {
+    "league-of-legends@synced": false,
+    "cc-plugin-plugin-authoring@builtin": false
+  },
+  "skillOverrides": {
+    "adopt-c-bounds-safety": "off",
+    "building-document-based-swiftui-applications": "off"
   }
 }
