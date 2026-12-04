@@ -338,7 +338,7 @@ the first TestFlight build.
       (`LoadPhotosUseCase`); no screen uses it yet; data-safety.md v11 and both privacy pages (ADR-0103). The journal
       on the quest and boss sheets is 2.6d-ii, the firsts 2.6d-iii.
     - ✅ 2.6d-ii, the journal on the quest and boss sheets on Android: an optional note and up to five photos (picker,
-      camera app), the last journal ("Last time (3 Nov) you wrote:"), a full-screen viewer, and "Discard the changes
+      camera app), the last journal ("Last time (Nov 3) you wrote:"), a full-screen viewer, and "Discard the changes
       you just made?" on every way out; data-safety.md v12 and both privacy pages (ADR-0103).
     - With 2.6d-iii's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
       ADR-0101). The grid has no date and no ✓: a tap opens the first's page, and its Save records it with its date,
