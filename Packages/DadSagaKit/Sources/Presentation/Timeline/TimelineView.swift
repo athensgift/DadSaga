@@ -123,6 +123,7 @@ public struct TimelineView: View {
             NavigationStack {
                 MomentDetailsStep(
                     details: details,
+                    exit: .close,
                     errorMessage: viewModel.errorMessage,
                     isSaving: viewModel.isSaving,
                     loader: loader,
@@ -131,7 +132,7 @@ public struct TimelineView: View {
                             Task { await viewModel.saveMoment(date: date, note: note, photos: photos) }
                         },
                         onDelete: { Task { await viewModel.deleteMoment() } },
-                        onClose: { viewModel.closeEditor() },
+                        onLeave: { viewModel.closeEditor() },
                         readTakenDate: { await viewModel.photoTakenDate(of: $0) }
                     )
                 )

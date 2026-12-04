@@ -46,17 +46,13 @@ struct MomentUseCaseTests {
         )
     }
 
-    func request(child: UUID? = nil, date: Date? = nil) -> CaptureMomentRequest {
-        CaptureMomentRequest(firstID: firstID, childID: child ?? self.child, date: date ?? today)
+    func request(child: UUID? = nil, date: Date? = nil, journal: JournalInput = .empty) -> CaptureMomentRequest {
+        CaptureMomentRequest(firstID: firstID, childID: child ?? self.child, date: date ?? today, journal: journal)
     }
 
-    /// A moment captured today, then given a note and photos the way the sheet's second step does.
+    /// A moment captured today with a note and photos, in one Save as its page does (ADR-0104 §3).
     func captured(note: String? = nil, photos added: [Data] = []) async throws -> ProgressEvent {
-        _ = try await capture.execute(request(), now: today)
-        let moment = try #require(try await repository.fetchEvents().first)
-        try await update.execute(
-            momentID: moment.id, happenedOn: moment.date, note: note, photos: added.map(EntryPhoto.added), now: today
-        )
+        _ = try await capture.execute(request(journal: JournalInput(note: note, photos: added)), now: today)
         return try #require(try await repository.fetchEvents().first)
     }
 
@@ -77,13 +73,71 @@ struct MomentUseCaseTests {
         #expect(await photos.saveCount == 0)
     }
 
-    @Test("Given a captured first, when its second step adds a note and photos, then they are stored in order")
-    func detailsAfterCapture() async throws {
+    @Test("Given a first not yet captured, when capturing it with a note and photos, then they are stored in order")
+    func capturesWithJournal() async throws {
         let event = try await captured(note: "  Γέλασε! ", photos: [Data([1, 2, 3]), Data([4])])
 
         #expect(event.note == "Γέλασε!")
         #expect(event.photoIDs.count == 2)
         #expect(await photos.stored[try #require(event.coverPhotoID)] == Data([1, 2, 3]))
+        #expect(await photos.stored[event.photoIDs[1]] == Data([4]))
+    }
+
+    @Test("Given a capture refused by a rule, when it carries photos, then no photo is written")
+    func refusedCaptureWritesNoPhoto() async throws {
+        let journal = JournalInput(note: "x", photos: [Data([1])])
+        let tooMany = JournalInput(photos: Array(repeating: Data([1]), count: ProgressEvent.photoLimit + 1))
+
+        await #expect(throws: MomentError.dateInFuture) {
+            try await capture.execute(request(date: today.addingTimeInterval(86_400), journal: journal), now: today)
+        }
+        await #expect(throws: MomentError.dateBeforeBirth) {
+            try await capture.execute(request(date: birth.addingTimeInterval(-86_400), journal: journal), now: today)
+        }
+        await #expect(throws: ProgressError.tooManyPhotos) {
+            try await capture.execute(request(journal: tooMany), now: today)
+        }
+        #expect(await photos.saveCount == 0)
+        #expect(try await repository.fetchEvents().isEmpty)
+    }
+
+    @Test("Given a first already captured, when capturing it again with photos, then the new photos are not kept")
+    func repeatedCaptureKeepsNoPhoto() async throws {
+        _ = try await capture.execute(request(), now: today)
+
+        await #expect(throws: MomentError.alreadyCaptured(firstID)) {
+            try await capture.execute(request(journal: JournalInput(photos: [Data([1])])), now: today)
+        }
+        // Stopped before any photo is written.
+        #expect(await photos.saveCount == 0)
+        #expect(try await repository.fetchEvents().count == 1)
+    }
+
+    func capture(storingIn progress: any ProgressRepository) -> DefaultCaptureMomentUseCase {
+        DefaultCaptureMomentUseCase(
+            contentRepository: content, progressRepository: progress, profileRepository: dad, photoStore: photos,
+            timeZone: Self.utc
+        )
+    }
+
+    @Test("Given another save of the same first landed first, when capturing it with photos, then no photo is kept")
+    func lostRaceKeepsNoPhoto() async throws {
+        await #expect(throws: MomentError.alreadyCaptured(firstID)) {
+            try await capture(storingIn: LosesRace())
+                .execute(request(journal: JournalInput(photos: [Data([1]), Data([2])])), now: today)
+        }
+        #expect(await photos.saveCount == 2)
+        #expect(await photos.stored.isEmpty)
+    }
+
+    @Test("Given the event can't be stored, when capturing a first with photos, then every photo is removed")
+    func failedCaptureRemovesItsPhotos() async throws {
+        await #expect(throws: FailingUpdates.Failure.self) {
+            try await capture(storingIn: FailingUpdates(repository))
+                .execute(request(journal: JournalInput(photos: [Data([1]), Data([2])])), now: today)
+        }
+        #expect(await photos.saveCount == 2)
+        #expect(await photos.stored.isEmpty)
     }
 
     @Test("Given a first already captured for this child, when capturing again, then it throws; another child is fine")
@@ -103,7 +157,7 @@ struct MomentUseCaseTests {
             try await capture.execute(request(date: today.addingTimeInterval(86_400)), now: today)
         }
         await #expect(throws: MomentError.unknownFirst("nope")) {
-            let unknown = CaptureMomentRequest(firstID: "nope", childID: child, date: today)
+            let unknown = CaptureMomentRequest(firstID: "nope", childID: child, date: today, journal: .empty)
             return try await capture.execute(unknown, now: today)
         }
         #expect(try await repository.fetchEvents().isEmpty)

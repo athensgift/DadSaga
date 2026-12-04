@@ -1693,23 +1693,6 @@
         }
       }
     },
-    "Next, if you like: photos or a few words." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Μετά, αν θες, φωτογραφίες ή δυο λόγια."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next, if you like: photos or a few words."
-          }
-        }
-      }
-    },
     "Not now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1795,23 +1778,6 @@
         }
       }
     },
-    "Photos or a few words, now or whenever you like." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Φωτογραφίες ή δυο λόγια, τώρα ή όποτε θέλεις."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photos or a few words, now or whenever you like."
-          }
-        }
-      }
-    },
     "Preferences" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1876,23 +1842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove"
-          }
-        }
-      }
-    },
-    "Saved! Want to keep something more?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αποθηκεύτηκε! Θες να κρατήσεις κάτι ακόμα;"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved! Want to keep something more?"
           }
         }
       }

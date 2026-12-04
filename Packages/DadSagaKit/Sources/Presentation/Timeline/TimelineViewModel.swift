@@ -153,7 +153,7 @@ public final class TimelineViewModel {
                 note: entry.note,
                 photoIDs: entry.photoIDs
             )
-            editor = .moment(momentsFormatter.details(moment, for: child, now: now(), isNew: false))
+            editor = .moment(momentsFormatter.details(moment, for: child, now: now()))
         }
     }
 
@@ -183,10 +183,10 @@ public final class TimelineViewModel {
 
     /// Save in a first's page: its date, note and photos as the dad left them.
     public func saveMoment(date: Date, note: String, photos: PhotoDrafts) async {
-        guard case .moment(let details) = editor else { return }
+        guard case .moment(let details) = editor, let momentID = details.momentID else { return }
         await perform {
             try await self.updateMoment.execute(
-                momentID: details.momentID, happenedOn: date, note: note, photos: photos.entryPhotos, now: self.now()
+                momentID: momentID, happenedOn: date, note: note, photos: photos.entryPhotos, now: self.now()
             )
         }
     }
@@ -198,9 +198,9 @@ public final class TimelineViewModel {
 
     /// Delete, confirmed in a first's page: the moment goes with its photos. His title stays (ADR-0055 §3).
     public func deleteMoment() async {
-        guard case .moment(let details) = editor else { return }
+        guard case .moment(let details) = editor, let momentID = details.momentID else { return }
         await perform(orSay: strings.text("Couldn't delete. Please try again.")) {
-            try await self.deleteEvent.execute(eventID: details.momentID)
+            try await self.deleteEvent.execute(eventID: momentID)
         }
     }
 

@@ -3,7 +3,7 @@ import Domain
 import Foundation
 import Localization
 
-/// Builds the legendary-moment parts of home: the section, the sheet's two steps and the traits they give a child.
+/// Builds the legendary-moment parts of home: the section, the grid, a first's page and the traits they give a child.
 struct MomentsFormatter {
     let strings: HomeStrings
     let locale: Locale
@@ -29,75 +29,77 @@ struct MomentsFormatter {
         )
     }
 
-    /// Step 1 for a new moment: the firsts that can be offered at this age and aren't captured yet, and when. Each
-    /// first has its own earliest day: a first before birth any day, every other first from the birth day.
-    func capture(
-        for child: Child,
-        age: ChildAge,
-        catalog: ContentCatalog,
-        moments: FamilyMoments,
-        now: Date
-    ) -> MomentCapture {
+    /// The grid for a new moment: the firsts that can be offered at this age and aren't captured yet (ADR-0104 §1).
+    func capture(for child: Child, age: ChildAge, catalog: ContentCatalog, moments: FamilyMoments) -> MomentCapture {
         let captured = moments.capturedFirstIDs(for: child.id)
-        let options = UnlockRules.firsts(in: catalog, age: age).filter { !captured.contains($0.id) }.map { first in
-            let earliest = earliestDate(of: first, for: child, now: now)
-            return MomentOption(
-                id: first.id,
-                emoji: first.emoji,
-                title: first.title.resolved(for: locale),
-                earliestDate: earliest,
-                movedDate: min(earliest.addingTimeInterval(12 * 3_600), now)
-            )
+        let firsts = UnlockRules.firsts(in: catalog, age: age).filter { !captured.contains($0.id) }.map { first in
+            MomentOption(id: first.id, emoji: first.emoji, title: first.title.resolved(for: locale))
         }
-        let choice = MomentChoice(
-            options: options,
-            dateLabel: dateLabel,
-            earliestDate: options.map(\.earliestDate).min() ?? now,
-            latestDate: now,
-            nextLine: strings.text("Next, if you like: photos or a few words."),
-            saveTitle: strings.text("Save")
-        )
-        return MomentCapture(id: UUID(), childID: child.id, title: child.name, step: .choose(choice))
+        return MomentCapture(id: UUID(), childID: child.id, title: child.name, firsts: firsts, page: nil)
     }
 
-    /// Step 2 for a moment: just recorded (`isNew`, with its undo) or opened to edit.
-    func details(
-        _ moment: CapturedMoment,
-        for child: Child,
-        now: Date,
-        isNew: Bool,
-        dateSetByHand: Bool = false,
-        undoOffer: UndoOffer? = nil
-    ) -> MomentDetails {
-        MomentDetails(
-            momentID: moment.eventID,
-            title: "\(moment.first.emoji) \(moment.first.title.resolved(for: locale))",
-            isNew: isNew,
-            heading: isNew ? strings.text("Saved! Want to keep something more?") : nil,
-            line: isNew ? strings.text("Photos or a few words, now or whenever you like.") : nil,
-            date: moment.date,
-            note: moment.note ?? "",
-            photoIDs: moment.photoIDs,
-            dateLabel: dateLabel,
-            earliestDate: min(earliestDate(of: moment.first, for: child, now: now), moment.date),
-            latestDate: now,
-            photosMayDate: moment.photoIDs.isEmpty && !dateSetByHand,
-            dateFromPhoto: strings.text("Date from your photo"),
-            notePlaceholder: strings.text("What happened? (optional)"),
-            saveTitle: strings.text("Save"),
-            notNowTitle: strings.text("Not now"),
-            labels: MomentLabels(
-                journal: JournalLabels(locale: locale),
-                delete: strings.text("Delete moment"),
+    /// A first's page before it is recorded: dated now, from its earliest day, its photos free to date it (ADR-0104 §2).
+    func newPage(_ first: FirstMoment, for child: Child, now: Date) -> MomentDetails {
+        page(
+            .new(firstID: first.id),
+            first: first,
+            date: now,
+            note: "",
+            photoIDs: [],
+            earliestDate: earliestDate(of: first, for: child, now: now),
+            now: now
+        )
+    }
+
+    /// A recorded first's page, opened to edit.
+    func details(_ moment: CapturedMoment, for child: Child, now: Date) -> MomentDetails {
+        page(
+            .recorded(
+                momentID: moment.eventID,
                 deletion: .entry(
                     id: moment.eventID,
                     hasPhotos: !moment.photoIDs.isEmpty,
                     hasNote: moment.note != nil,
                     strings: strings.strings
-                ),
-                locale: locale
+                )
             ),
-            undoOffer: undoOffer
+            first: moment.first,
+            date: moment.date,
+            note: moment.note ?? "",
+            photoIDs: moment.photoIDs,
+            earliestDate: min(earliestDate(of: moment.first, for: child, now: now), moment.date),
+            now: now
+        )
+    }
+
+    // swiftlint:disable:next function_parameter_count
+    private func page(
+        _ entry: MomentDetails.Entry,
+        first: FirstMoment,
+        date: Date,
+        note: String,
+        photoIDs: [String],
+        earliestDate: Date,
+        now: Date
+    ) -> MomentDetails {
+        MomentDetails(
+            entry: entry,
+            title: "\(first.emoji) \(first.title.resolved(for: locale))",
+            date: date,
+            note: note,
+            photoIDs: photoIDs,
+            dateLabel: dateLabel,
+            earliestDate: earliestDate,
+            latestDate: now,
+            photosMayDate: photoIDs.isEmpty,
+            dateFromPhoto: strings.text("Date from your photo"),
+            notePlaceholder: strings.text("What happened? (optional)"),
+            saveTitle: strings.text("Save"),
+            labels: MomentLabels(
+                journal: JournalLabels(locale: locale),
+                delete: strings.text("Delete moment"),
+                locale: locale
+            )
         )
     }
 

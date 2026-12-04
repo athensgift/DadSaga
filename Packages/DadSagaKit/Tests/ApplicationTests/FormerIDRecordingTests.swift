@@ -40,7 +40,9 @@ struct FormerIDRecordingTests {
 
     @Test("Given a first renamed from f-old, when capturing it as f-old, then it is stored as f-new")
     func firstUnderFormerIDStoresTheCurrentID() async throws {
-        _ = try await capture.execute(CaptureMomentRequest(firstID: "f-old", childID: child, date: today), now: today)
+        _ = try await capture.execute(
+            CaptureMomentRequest(firstID: "f-old", childID: child, date: today, journal: .empty), now: today
+        )
 
         #expect(try await repository.fetchEvents().map(\.kind) == [.first(id: "f-new")])
     }
@@ -50,7 +52,9 @@ struct FormerIDRecordingTests {
         try await repository.add(ProgressEvent(kind: .first(id: "f-old"), childID: child, date: today))
 
         await #expect(throws: MomentError.alreadyCaptured("f-new")) {
-            try await capture.execute(CaptureMomentRequest(firstID: "f-new", childID: child, date: today), now: today)
+            try await capture.execute(
+                CaptureMomentRequest(firstID: "f-new", childID: child, date: today, journal: .empty), now: today
+            )
         }
         #expect(try await repository.fetchEvents().count == 1)
     }

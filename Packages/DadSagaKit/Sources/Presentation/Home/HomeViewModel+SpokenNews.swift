@@ -10,9 +10,9 @@ public struct SpokenNews: Equatable, Sendable {
 
 extension HomeViewModel {
     /// The news VoiceOver hasn't read yet: each once, however often home comes back or reloads (ADR-0055 §6). `nil`
-    /// while a sheet covers home, and while a new moment's sheet is still closing: its celebration is about to come.
+    /// while a sheet covers home.
     public var spokenNews: SpokenNews? {
-        guard selectedQuest == nil, selectedBoss == nil, momentCapture == nil, pendingMomentCelebration == nil else { return nil }
+        guard selectedQuest == nil, selectedBoss == nil, momentCapture == nil else { return nil }
         let newCelebration = celebration.flatMap { $0.id == spokenCelebrationID ? nil : $0 }
         let newCard = titleCard.flatMap { $0.titleID == spokenTitleID ? nil : $0 }
         let parts = [newCelebration?.announcement, newCard?.announcement].compactMap(\.self)

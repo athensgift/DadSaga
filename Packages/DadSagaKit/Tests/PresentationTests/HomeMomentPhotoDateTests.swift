@@ -14,14 +14,14 @@ struct HomeMomentPhotoDateTests {
         return sut
     }
 
-    @Test("Given step 1's date left alone, when the first is recorded, then step 2's photos may date it")
-    func defaultDateLetsPhotosDate() async throws {
+    @Test("Given a new first, when its page opens, then its photos may date it")
+    func newFirstLetsPhotosDate() async throws {
         let sut = await makeSUT()
         sut.startCapture()
 
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
+        sut.pickFirst(id: "f1")
 
-        let details = try #require(sut.momentCapture?.details)
+        let details = try #require(sut.momentCapture?.page)
         #expect(details.photosMayDate)
         #expect(details.dateFromPhoto == "Ημερομηνία από τη φωτογραφία σου")
         let day = Date(timeIntervalSince1970: 5_000_000).formatted(
@@ -31,33 +31,21 @@ struct HomeMomentPhotoDateTests {
             == "Ημερομηνία από τη φωτογραφία σου: \(day)")
     }
 
-    @Test("Given a date the dad set in step 1, when the first is recorded, then step 2's photos never change it")
-    func handSetDateInStepOneWins() async throws {
-        let sut = await makeSUT()
-        sut.startCapture()
-
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today, dateSetByHand: true)
-
-        #expect(sut.momentCapture?.details?.photosMayDate == false)
-    }
-
     @Test("Given a first, when opening it with no photo and then with one, then only the first time may photos date it")
     func editedFirstWithPhotosKeepsItsDate() async throws {
         let sut = await makeSUT()
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-        sut.dismissSelection()
+        await sut.saveFirst("f1")
         guard case .loaded(let content) = sut.state else { throw StubError.boom }
         let id = try #require(content.moments.cards.first?.id)
 
         sut.editMoment(id: id)
-        #expect(sut.momentCapture?.details?.photosMayDate == true)
+        #expect(sut.momentCapture?.page?.photosMayDate == true)
         var photos = PhotoDrafts()
         photos.append([Data([1])])
-        await sut.saveMomentDetails(date: HeroStub.today, note: "", photos: photos)
+        await sut.saveMoment(date: HeroStub.today, note: "", photos: photos)
 
         sut.editMoment(id: id)
-        #expect(sut.momentCapture?.details?.photosMayDate == false)
+        #expect(sut.momentCapture?.page?.photosMayDate == false)
     }
 
     @Test("Given a picked photo, when asking when it was taken, then home reads it through its use case")

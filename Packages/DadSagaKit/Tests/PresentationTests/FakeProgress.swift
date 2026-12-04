@@ -165,15 +165,15 @@ actor FakeProgress: CompleteQuestUseCase, DefeatBossUseCase, CaptureMomentUseCas
     func execute(_ request: CaptureMomentRequest, now: Date) async throws -> ProgressChange {
         await waitIfSlow()
         if shouldFail { throw StubError.boom }
+        recordedPhotos.append(request.journal.photos)
         let before = DadProgress(events: events, catalog: HeroStub.catalog)
-        let event = ProgressEvent(kind: .first(id: request.firstID), childID: request.childID, date: request.date)
-        events.append(event)
-        let moment = FamilyMoments(events: events, catalog: HeroStub.catalog)
-            .moments(for: request.childID).first { $0.eventID == event.id }
-        return ProgressChange(
-            before: before, after: DadProgress(events: events, catalog: HeroStub.catalog), eventID: event.id,
-            moment: moment
+        let note = request.journal.note.flatMap { $0.isEmpty ? nil : $0 }
+        let event = ProgressEvent(
+            kind: .first(id: request.firstID), childID: request.childID, date: request.date, note: note,
+            photoIDs: request.journal.photos.map(store)
         )
+        events.append(event)
+        return ProgressChange(before: before, after: DadProgress(events: events, catalog: HeroStub.catalog), eventID: event.id)
     }
 
     func execute(momentID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date) async throws {

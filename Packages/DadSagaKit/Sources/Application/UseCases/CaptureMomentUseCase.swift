@@ -17,7 +17,8 @@ public enum MomentError: Error, Equatable {
 /// Records a legendary moment (a first) for one child. Each first counts once per child and gives its XP then.
 /// The date is when it happened, so a dad can catch up on firsts from before he had the app: any day up to today
 /// for a first before birth, from the birth day for every other. Only a first offered to the child today is captured
-/// (`UnlockRules.firsts`, ADR-0053 §3). Its photos and note come after, through `UpdateMomentUseCase` (ADR-0042 §5).
+/// (`UnlockRules.firsts`, ADR-0053 §3). Its date, note and photos are stored in one write, from its page's Save
+/// (ADR-0104 §3): every rule is checked before a photo is written, and a refused or repeated first keeps none.
 public protocol CaptureMomentUseCase: Sendable {
     func execute(_ request: CaptureMomentRequest, now: Date) async throws -> ProgressChange
 }
@@ -26,11 +27,13 @@ public struct CaptureMomentRequest: Equatable, Sendable {
     public let firstID: String
     public let childID: UUID
     public let date: Date
+    public let journal: JournalInput
 
-    public init(firstID: String, childID: UUID, date: Date) {
+    public init(firstID: String, childID: UUID, date: Date, journal: JournalInput) {
         self.firstID = firstID
         self.childID = childID
         self.date = date
+        self.journal = journal
     }
 }
 
@@ -60,7 +63,7 @@ public struct DefaultCaptureMomentUseCase: CaptureMomentUseCase {
             .first(id: request.firstID),
             childID: request.childID,
             date: request.date,
-            journal: .empty,
+            journal: request.journal,
             unknown: MomentError.unknownFirst(request.firstID)
         ) { player, catalog, kind in
             guard case .first(let id) = kind, let first = catalog.first(id: id) else { return }

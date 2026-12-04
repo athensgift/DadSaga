@@ -60,15 +60,13 @@ struct DeepLinkTests {
     @Test("Given a moment link, when opening it, then that moment opens; once deleted, the link opens only home")
     func momentLink() async throws {
         let sut = await makeSUT(profile: HeroStub.profile)
-        sut.startCapture()
-        await sut.captureMoment(firstID: "f1", date: HeroStub.today)
-        await sut.saveMomentDetails(date: HeroStub.today, note: "Τρία βήματα!", photos: PhotoDrafts())
+        await sut.saveFirst("f1", note: "Τρία βήματα!")
         guard case .loaded(let content) = sut.state else { throw StubLinkError.notLoaded }
         let card = try #require(content.moments.cards.first)
         sut.dismissSelection()
 
         await sut.open(.moment(eventID: card.id, childID: HeroStub.niko.id))
-        #expect(sut.momentCapture?.details?.note == "Τρία βήματα!")
+        #expect(sut.momentCapture?.page?.note == "Τρία βήματα!")
 
         await sut.open(.moment(eventID: UUID(), childID: HeroStub.niko.id))
         #expect(sut.momentCapture == nil)

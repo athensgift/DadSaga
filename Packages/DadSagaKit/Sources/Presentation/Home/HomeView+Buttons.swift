@@ -17,7 +17,6 @@ extension HomeView {
     /// A quest, boss or moment sheet closed, recorded or not: nothing in it holds a link back any more (ADR-0050).
     func homeSheetDismissed() {
         unsavedWork.end(scope: UnsavedScope.homeSheet)
-        viewModel.sheetDismissed()
     }
 }
 

@@ -360,7 +360,8 @@ func makeHomeViewModel(
     locale: String = "el_GR",
     reminder: ReminderUseCases = .neverOffered,
     film: FakeFilmOffers = FakeFilmOffers(),
-    catalog: ContentCatalog = HeroStub.catalog
+    catalog: ContentCatalog = HeroStub.catalog,
+    now: @escaping @Sendable () -> Date = { HeroStub.today }
 ) -> HomeViewModel {
     HomeViewModel(
         useCases: HomeViewModel.UseCases(
@@ -377,6 +378,6 @@ func makeHomeViewModel(
             markTitleSeen: progress
         ),
         locale: Locale(identifier: locale),
-        now: { HeroStub.today }
+        now: now
     )
 }
