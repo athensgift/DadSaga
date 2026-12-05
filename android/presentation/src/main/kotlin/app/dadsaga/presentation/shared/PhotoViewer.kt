@@ -2,6 +2,7 @@ package app.dadsaga.presentation.shared
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.TransformableState
@@ -29,17 +30,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,12 +56,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
-import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.style
 import app.dadsaga.localization.Strings
@@ -69,6 +71,16 @@ import kotlin.math.min
 
 /** The longest side the viewer decodes a page at: the shown page and its neighbours only (ADR-0103, Risks). */
 private const val PAGE_PIXELS = 2048
+
+/**
+ * The viewer's counter and Close: a grey that shows on the black around a photo and on a light photo alike, with a
+ * light rim, as iOS's glass does in the dark (ADR-0103 §12).
+ */
+private val ControlGround = Color(0xE63A3A3C)
+private val ControlRim = Color.White.copy(alpha = 0.25f)
+
+/** Behind the status bar and the controls: the status bar's white icons stay legible over a light photo. */
+private val TopScrim = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))
 
 /** How far a vertical drag at scale 1 goes before it closes the viewer on release. */
 private val CLOSE_DRAG = 120.dp
@@ -111,6 +123,7 @@ internal fun PhotoViewer(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .background(TopScrim)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(DSSpacing.s.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -121,14 +134,18 @@ internal fun PhotoViewer(
                         // TalkBack reads each page's own label ("Photo 2 of 5, …"), so the chip is hidden from it.
                         Modifier
                             .semantics { hideFromAccessibility() }
-                            .background(DSColor.photoLabelGround, DSShape.tile)
-                            .padding(horizontal = DSSpacing.s.dp, vertical = DSSpacing.xs.dp),
+                            .background(ControlGround, CircleShape)
+                            .border(Dp.Hairline, ControlRim, CircleShape)
+                            .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.xs.dp),
                         style = DSFont.caption.style,
                         color = DSColor.onPhoto,
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onClose, Modifier.background(DSColor.photoLabelGround, CircleShape)) {
+                IconButton(
+                    onClick = onClose,
+                    Modifier.background(ControlGround, CircleShape).border(Dp.Hairline, ControlRim, CircleShape),
+                ) {
                     Icon(
                         painterResource(R.drawable.symbol_close),
                         contentDescription = Strings.close.text(),
@@ -154,8 +171,11 @@ private class PageZoom {
         private set
     var viewport by mutableStateOf(Size.Zero)
 
+    /** The decoded photo's size, `null` until it loads. */
+    var imageSize by mutableStateOf<Size?>(null)
+
     /** The photo's size as drawn at 1x, fitted in [viewport]; the viewport itself until it loads. */
-    var content by mutableStateOf(Size.Zero)
+    val content: Size get() = imageSize?.let { fittedSize(it, viewport) } ?: viewport
 
     val isZoomed: Boolean get() = PhotoZoom.isZoomed(scale)
 
@@ -219,14 +239,10 @@ private fun ZoomablePage(
 ) {
     val image = if (isNear) rememberPhoto(page.source, loader, PAGE_PIXELS) else PhotoImage.Loading
     val zoom = remember { PageZoom() }
-    zoom.content =
-        (image as? PhotoImage.Ready)?.bitmap?.let {
-            fittedSize(
-                Size(it.width.toFloat(), it.height.toFloat()),
-                zoom.viewport,
-            )
-        }
-            ?: zoom.viewport
+    // Written after the composition, never during it.
+    SideEffect {
+        zoom.imageSize = (image as? PhotoImage.Ready)?.bitmap?.let { Size(it.width.toFloat(), it.height.toFloat()) }
+    }
     LaunchedEffect(isCurrent) { if (!isCurrent) zoom.reset() }
     LaunchedEffect(zoom.isZoomed) { onZoomed(zoom.isZoomed) }
     val transform = rememberTransformableState { change, pan, _ -> zoom.transform(change, pan) }
@@ -290,7 +306,10 @@ private fun fittedSize(
     return Size(image.width * fit, image.height * fit)
 }
 
-/** The request a sheet's viewer keeps over a rotation: which photos, and where it opened. */
+/**
+ * The request a sheet's viewer keeps over a rotation: which photos, and where it opened. Not after Android ended the
+ * app: the draft its keys name is gone with it.
+ */
 @Composable
 internal fun rememberPhotoViewerRequest(): MutableState<PhotoViewerRequest?> =
-    rememberSaveable(stateSaver = PhotoViewerRequest.Saver) { mutableStateOf(null) }
+    rememberForThisRun(PhotoViewerRequest.Saver) { null }

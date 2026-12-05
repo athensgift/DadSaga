@@ -451,7 +451,13 @@ class FakeLoadPhotos : LoadPhotosUseCase {
         return bytes[photo]?.let { LoadedPhoto(it, Instant.EPOCH) }
     }
 
-    override suspend fun newCameraShot(): CameraShot? = shot?.also { shotsMade += it }
+    /** `newCameraShot` waits, as on IO, until the test lets it go. */
+    var shotHolds = false
+
+    override suspend fun newCameraShot(): CameraShot? {
+        if (shotHolds) CompletableDeferred<Unit>().also { held += it }.await()
+        return shot?.also { shotsMade += it }
+    }
 
     override suspend fun cameraShot(shot: CameraShot): ByteArray? = cameraBytes
 
@@ -462,6 +468,7 @@ class FakeLoadPhotos : LoadPhotosUseCase {
     /** Lets every held read go. */
     fun release() {
         holds = false
+        shotHolds = false
         held.forEach { it.complete(Unit) }
         held.clear()
     }

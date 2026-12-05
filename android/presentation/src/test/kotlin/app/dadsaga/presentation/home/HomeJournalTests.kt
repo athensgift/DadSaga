@@ -143,7 +143,7 @@ class HomeJournalTests {
                     .key,
             )
             assertEquals(0, sut.journal.unreadCount)
-            assertFalse(sut.journal.hasUnsavedChanges, "A note alone is no change to lose")
+            assertFalse(sut.journal.hasUnsavedChanges, "The unread note alone is no change to lose")
         }
 
     @Test
@@ -409,6 +409,56 @@ class HomeJournalTests {
             runCurrent()
             assertTrue(sut.journal.cameraFailed)
             assertNull(sut.journal.camera)
+        }
+
+    @Test
+    fun `given a shot being made, when the quest is done, then nothing is recorded and the shot opens the camera`() =
+        runTest {
+            photos.shotHolds = true
+            val sut = home(stores.overview(), recording = recording, loadPhotos = photos)
+            sut.selectCard("q1")
+            sut.noteChanged("first bath")
+            sut.takePhoto()
+            runCurrent()
+
+            sut.completeSelectedQuest()
+            runCurrent()
+            assertTrue(recording.recordedWith.isEmpty(), "The save waits for the shot being made")
+            assertTrue(sut.journal.isPreparingShot)
+            assertFalse(sut.journal.canRecord)
+
+            photos.release()
+            runCurrent()
+            assertFalse(sut.journal.isPreparingShot)
+            assertEquals(CameraRequest(photos.shotsMade.single()), sut.journal.camera)
+            assertFalse(sut.loadedState.isSaving)
+        }
+
+    @Test
+    fun `given the camera out, when the quest is done, then nothing is recorded until it comes back`() =
+        runTest {
+            val sut = home(stores.overview(), recording = recording, loadPhotos = photos)
+            sut.selectCard("q1")
+            sut.takePhoto()
+            runCurrent()
+            sut.cameraLaunched()
+            assertFalse(sut.journal.canRecord)
+
+            sut.completeSelectedQuest()
+            runCurrent()
+            assertTrue(recording.recordedWith.isEmpty(), "The save waits for an open camera (ADR-0103, D7)")
+
+            sut.cameraClosed(saved = true)
+            runCurrent()
+            assertTrue(sut.journal.canRecord)
+            sut.completeSelectedQuest()
+            runCurrent()
+            assertEquals(
+                1,
+                recording.journals
+                    .single()
+                    .second.size,
+            )
         }
 
     @Test

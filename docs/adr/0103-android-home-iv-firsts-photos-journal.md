@@ -533,29 +533,45 @@ Sources read on 2026-12-03:
   actions and the viewer.
 - D6 `JournalDraft` holds `cameraFailed` and `CameraRequest(shot, isLaunched)`; a shot's place is kept when the
   camera comes back with `true`, not when it opens; a `newCameraShot()` of `null` reads "That photo couldn't be kept."
+  Changed in review: `isPreparingShot` is in the draft too (it was a private flag of the view model), so the save
+  and the screen see a shot being made on IO.
 - D7 Adding photos is ignored while the camera is out; every edit (note, pick, camera, cover, remove) is ignored while
   the sheet saves. Changed while building: the camera's two reports (`cameraLaunched`, `cameraClosed`) still count
   while a save runs, as they say what the camera app did and an ignored one would lose the shot. The save waits for
-  an open camera as it waits for photos loading.
+  an open camera as it waits for photos loading. Changed in review: it waits for a shot being made too (a save that
+  started then left the shot to open the camera over a saving sheet), and the button and the view model read one
+  predicate, `JournalDraft.canRecord` (no photo loading, no shot being made, no camera out).
 - D8 The sheet's `confirmValueChange` asks the view model (`dismissSheet()`) when it vetoes a close with unsaved
   work, which is also what makes the scrim ask. Only that guard stays (see the sources above); the device tests show
-  Back, the scrim and Close asking with the sheet kept.
-- D9 One viewer per sheet; `rememberSaveable` keeps `PhotoViewerRequest(keys, startIndex)`, never bytes. The Material
-  3 `AlertDialog` has Discard (confirm) and Keep editing (dismiss); Back or a tap outside is Keep editing.
+  Back, the scrim and Close asking with the sheet kept. Changed in review: with unsaved work
+  `shouldDismissOnBackPress` is off and the sheet's own `BackHandler` asks, as Material 3 1.5.0 may leave a predictive
+  Back gesture it vetoed with the sheet half scaled; on `spike36` an edge swipe asks with the sheet at full size.
+- D9 One viewer per sheet; its `PhotoViewerRequest(keys, startIndex)` is kept over a rotation, never bytes. Changed
+  in review: kept by `rememberForThisRun`, saved state tagged with the process's run, so a request restored after
+  Android ended the app (its draft keys dead) is dropped. The note field is `remember { TextFieldState(note) }`, not
+  saveable: the unsaved note is never in saved state, and the view model carries it over a rotation (Risks). The
+  Material 3 `AlertDialog` has Discard (confirm) and Keep editing (dismiss); Back or a tap outside is Keep editing.
 - D10 No TalkBack zoom action in the viewer (no string; §12 asks for page turns and Close only). The iOS fold panes of
   the cover (ADR-0043) aren't ported: the sheet is one column. Changed while building: the viewer's counter chip is
   hidden from TalkBack with `hideFromAccessibility()` (each page's label already says "Photo 2 of 5, …").
 - D11 The note isn't offered to autofill (`withoutAutofillMenuItem` + `NotForAutofill`) and has a "Hide keyboard"
-  button while focused (`keyboard_hide`).
-- D12 The section starts open when the draft isn't empty (`rememberSaveable`, so a rotation or the camera's return
-  keeps it open); all of it is disabled while the sheet saves.
+  button while focused (`keyboard_hide`). Changed in review: while focused, the whole field is brought above the keyboard each
+  time the keyboard's inset moves (a `BringIntoViewRequester`), not only the cursor's line.
+- D12 The section starts open when the draft isn't empty (`rememberForThisRun`, so a rotation or the camera's return
+  keeps it as it was, and after Android ended the app it starts again from the draft); all of it is disabled while
+  the sheet saves.
 - D13 `HomeViewModel.photoLoader` (= `getPhoto`), `HomeScreen(…, photos: PhotoLoader, …)`,
   `typealias PhotoLoader = GetPhotoUseCase`, `AppContainer.getPhoto`.
 - D14 Ten Material Symbols Rounded drawables (weight 400, 24 px, from `google/material-design-icons`).
+- Also changed in review: a decoder's `RuntimeException` in `decodePhoto` is a photo that can't be shown, as in
+  `AndroidPhotoCodec`; the draft's squares are keyed by `PhotoDraft.key`; the viewer's page writes the photo's size
+  in a `SideEffect`, not during composition; the viewer's counter and Close sit on an opaque grey with a light rim
+  over a dark top scrim, so they and the status bar read on a light photo; the thumbnail's count badge is a capsule
+  whose font stops growing at 1.3x, so it stays inside the square.
 - Also changed while building: the last journal's thumbnail opens the viewer through a tap gesture, not a clickable,
   so it adds no TalkBack node of its own ("Show photos" is the row's action). The journal's device tests are their own
   suite, `HomeJournalDeviceTests`, beside `HomeSheetDeviceTests`.
-- `./gradlew check` green (`:presentation`'s JVM tests 260, 46 of them new); on `spike36`,
+- `./gradlew check` green (`:presentation`'s JVM tests 265, 63 of them new); on `spike36`,
   `:presentation:connectedDebugAndroidTest` 91 (22 new in `HomeJournalDeviceTests`) and
   `:app:connectedDebugAndroidTest` 15, with the `DayMonth` read-back. No library, permission, component or manifest
   line: the allow-list and `libs.versions.toml` are unchanged.

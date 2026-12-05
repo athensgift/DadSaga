@@ -20,6 +20,7 @@ data class CameraRequest(
  * @property unreadCount picks of the last batch that couldn't be opened: a note, never "a change to save".
  * @property cameraFailed a camera shot that couldn't be kept: a note, never "a change to save".
  * @property camera the shot the camera app is writing, while it is open.
+ * @property isPreparingShot "Take a photo" is making the camera's shot (on IO), before [camera] is set.
  */
 data class JournalDraft(
     val note: String = "",
@@ -27,7 +28,14 @@ data class JournalDraft(
     val unreadCount: Int = 0,
     val cameraFailed: Boolean = false,
     val camera: CameraRequest? = null,
+    val isPreparingShot: Boolean = false,
 ) {
+    /**
+     * Nothing is on its way: no photo loading, no shot being made, no camera out. The save button and the view model
+     * both wait for it (ADR-0103, D7).
+     */
+    val canRecord: Boolean get() = !photos.isLoading && camera == null && !isPreparingShot
+
     /**
      * Words written, photos added, or photos still arriving: what a close would lose. As iOS's, the note isn't trimmed.
      */
@@ -56,14 +64,14 @@ data class JournalDraft(
 
     /** A shot is ready for the camera app; the screen opens it. */
     fun withCamera(shot: CameraShot): JournalDraft =
-        copy(camera = CameraRequest(shot), unreadCount = 0, cameraFailed = false)
+        copy(camera = CameraRequest(shot), isPreparingShot = false, unreadCount = 0, cameraFailed = false)
 
     fun cameraLaunched(): JournalDraft = copy(camera = camera?.copy(isLaunched = true))
 
     fun cameraEnded(): JournalDraft = copy(camera = null)
 
     /** A shot that couldn't be kept, or no room for one: "That photo couldn't be kept." */
-    fun shotFailed(): JournalDraft = copy(camera = null, unreadCount = 0, cameraFailed = true)
+    fun shotFailed(): JournalDraft = copy(camera = null, isPreparingShot = false, unreadCount = 0, cameraFailed = true)
 
     private fun photoEdit(photos: PhotoDrafts): JournalDraft =
         copy(photos = photos, unreadCount = 0, cameraFailed = false)

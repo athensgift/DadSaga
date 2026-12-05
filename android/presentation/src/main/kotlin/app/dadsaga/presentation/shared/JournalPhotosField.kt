@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -180,8 +181,11 @@ private fun PhotoStrip(
         horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
     ) {
         photos.items.forEachIndexed { index, draft ->
-            val square = PhotoSquareSpec(draft, index, photos.items.size, entry)
-            PhotoSquare(square, loader, actions, enabled, onTap = { open(index) })
+            // Each square's remembered image follows its photo, not its place, when one is removed or made the cover.
+            key(draft.key) {
+                val square = PhotoSquareSpec(draft, index, photos.items.size, entry)
+                PhotoSquare(square, loader, actions, enabled, onTap = { open(index) })
+            }
         }
         when {
             photos.isLoading -> LoadingSquare()

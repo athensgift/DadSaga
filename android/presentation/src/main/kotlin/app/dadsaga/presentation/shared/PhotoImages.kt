@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
@@ -27,7 +29,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.DSColor
@@ -43,10 +47,17 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** iOS's placeholder until a photo loads: the legendary tint at 0.2. */
 private const val PLACEHOLDER_OPACITY = 0.2f
+
+/**
+ * The thumbnail's count badge grows with the font this far, no further, so it stays inside its square; TalkBack reads
+ * the count from the row, never from the badge.
+ */
+private const val BADGE_MAX_FONT_SCALE = 1.3f
 
 /** The blurred copy behind a whole photo, iOS's `WholePhoto` backdrop. */
 private val BACKDROP_BLUR = 24.dp
@@ -64,8 +75,10 @@ internal sealed interface PhotoImage {
 
 /**
  * [data] decoded with its long side at most [maxPixelSize], never larger than it is (ADR-0103 §9); `null` when it
- * can't be read. Off the main thread.
+ * can't be read. Off the main thread. A decoder's runtime failure is `null` too, as `AndroidPhotoCodec`'s: a photo
+ * that can't be drawn never takes the screen down.
  */
+@Suppress("TooGenericExceptionCaught")
 internal suspend fun decodePhoto(
     data: ByteArray,
     maxPixelSize: Int,
@@ -87,6 +100,8 @@ internal suspend fun decodePhoto(
             throw cancelled
         } catch (_: IOException) {
             // ImageDecoder.DecodeException is an IOException.
+            null
+        } catch (_: RuntimeException) {
             null
         }
     }
@@ -175,22 +190,28 @@ internal fun PhotoThumbnail(
     Box(modifier.size(size).clip(DSShape.tile)) {
         SquarePhoto(PhotoSource.Stored(cover), loader, Modifier.fillMaxSize())
         if (photoIDs.size > 1) {
-            Row(
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(DSSpacing.xs.dp)
-                    .background(DSColor.photoLabelGround, DSShape.tile)
-                    .padding(horizontal = DSSpacing.xs.dp),
-                horizontalArrangement = Arrangement.spacedBy(DSSpacing.xxs.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, min(density.fontScale, BADGE_MAX_FONT_SCALE)),
             ) {
-                Icon(
-                    painterResource(R.drawable.symbol_filter_none),
-                    contentDescription = null,
-                    Modifier.size(12.dp),
-                    tint = DSColor.onPhoto,
-                )
-                Text("${photoIDs.size}", style = DSFont.caption.style, color = DSColor.onPhoto)
+                // iOS's badge: its font, on a capsule.
+                Row(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(DSSpacing.xxs.dp)
+                        .background(DSColor.photoLabelGround, CircleShape)
+                        .padding(horizontal = DSSpacing.xs.dp, vertical = DSSpacing.xxs.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DSSpacing.xxs.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.symbol_filter_none),
+                        contentDescription = null,
+                        Modifier.size(12.dp),
+                        tint = DSColor.onPhoto,
+                    )
+                    Text("${photoIDs.size}", style = DSFont.badge.style, color = DSColor.onPhoto, maxLines = 1)
+                }
             }
         }
     }

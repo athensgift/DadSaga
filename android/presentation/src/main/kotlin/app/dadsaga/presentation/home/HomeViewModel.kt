@@ -138,9 +138,6 @@ class HomeViewModel(
     /** Moves on with every sheet that goes or is replaced: a load that ends later writes nothing into a newer one. */
     private var sheetEpoch = 0
 
-    /** A camera shot is being made: a second "Take a photo" waits for it. */
-    private var preparingShot = false
-
     /** Stored photos, read as large as the screen draws them (ADR-0103 §9). */
     val photoLoader: PhotoLoader get() = useCases.getPhoto
 
@@ -257,7 +254,6 @@ class HomeViewModel(
         sheetWork.cancel()
         sheetWork = SupervisorJob(viewModelScope.coroutineContext[Job])
         sheetEpoch += 1
-        preparingShot = false
     }
 
     override fun completeSelectedQuest() {
@@ -289,13 +285,13 @@ class HomeViewModel(
     }
 
     /**
-     * The open sheet's card and what it records, unless photos are still arriving or the camera app is out: the button
-     * waits for them.
+     * The open sheet's card and what it records, unless a photo is still on its way (loading, a shot being made, the
+     * camera app out): the button waits for the same [JournalDraft.canRecord].
      */
     private fun recordable(): Pair<SheetCard, JournalInput>? =
         loaded()
             ?.sheet
-            ?.takeUnless { it.journal.photos.isLoading || it.journal.camera != null }
+            ?.takeIf { it.journal.canRecord }
             ?.let { it.card to it.journal.input() }
 
     /** The open sheet, when its journal may change: not while it saves (ADR-0103, D7). */
@@ -344,24 +340,21 @@ class HomeViewModel(
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override fun takePhoto() {
         val journal = editableSheet()?.journal ?: return
-        if (journal.photos.remaining == 0 || journal.camera != null || preparingShot) return
-        preparingShot = true
+        if (journal.photos.remaining == 0 || journal.camera != null || journal.isPreparingShot) return
+        // In the draft, not beside it: a second tap and the save both wait for it.
+        updateSheet { it.copy(journal = it.journal.copy(isPreparingShot = true)) }
         val epoch = sheetEpoch
         viewModelScope.launch(sheetWork) {
-            try {
-                val shot =
-                    try {
-                        useCases.loadPhotos.newCameraShot()
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        null
-                    }
-                if (epoch == sheetEpoch) {
-                    updateSheet { it.copy(journal = shot?.let(it.journal::withCamera) ?: it.journal.shotFailed()) }
+            val shot =
+                try {
+                    useCases.loadPhotos.newCameraShot()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    null
                 }
-            } finally {
-                if (epoch == sheetEpoch) preparingShot = false
+            if (epoch == sheetEpoch) {
+                updateSheet { it.copy(journal = shot?.let(it.journal::withCamera) ?: it.journal.shotFailed()) }
             }
         }
     }

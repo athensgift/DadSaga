@@ -2,6 +2,7 @@
 
 package app.dadsaga.presentation.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -117,7 +118,8 @@ private fun CardSheet(
 ) {
     // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
     val saving = isSaving && isOpen
-    val state = rememberCardSheetState(saving, unsaved = isOpen && sheet.journal.hasUnsavedChanges, actions)
+    val unsaved = isOpen && sheet.journal.hasUnsavedChanges
+    val state = rememberCardSheetState(saving, unsaved, actions)
     LaunchedEffect(isOpen) {
         if (!isOpen) {
             state.hide()
@@ -134,7 +136,9 @@ private fun CardSheet(
         containerColor = if (boss) DSColor.background else DSColor.surface,
         properties =
             ModalBottomSheetProperties(
-                shouldDismissOnBackPress = !saving,
+                // With unsaved work Back is the sheet's own handler below, not a predictive close the veto would
+                // leave half drawn (Material 3 1.5.0 doesn't animate a vetoed Back gesture back).
+                shouldDismissOnBackPress = !saving && !unsaved,
                 shouldDismissOnClickOutside = !saving,
             ),
         // The drag handle already sits below the status bar at full height: the content takes no top inset again.
@@ -144,6 +148,8 @@ private fun CardSheet(
             )
         },
     ) {
+        // Back with unsaved work asks, the sheet kept (ADR-0103 §10); while it saves Back does nothing.
+        BackHandler(enabled = unsaved && !saving) { actions.dismissSheet() }
         CloseRow(enabled = !saving, onClose = actions::dismissSheet)
         Column(
             // Full height, as iOS's large sheet, whatever the card's length.
@@ -264,7 +270,7 @@ private fun QuestSheet(
             PrimaryButton(
                 Strings.iDidIt.text(),
                 onClick = actions::completeSelectedQuest,
-                enabled = !saving && !sheet.journal.photos.isLoading,
+                enabled = !saving && sheet.journal.canRecord,
             )
         }
     }
@@ -304,7 +310,7 @@ private fun BossSheet(
                 PrimaryButton(
                     Strings.weMadeItThrough.text(),
                     onClick = actions::defeatSelectedBoss,
-                    enabled = !saving && !sheet.journal.photos.isLoading,
+                    enabled = !saving && sheet.journal.canRecord,
                 )
             } else {
                 IconLabel(

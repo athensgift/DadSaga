@@ -8,8 +8,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,8 +22,9 @@ import app.dadsaga.presentation.R
 
 /**
  * A sheet's note and photos (ADR-0103 §9), iOS's `JournalSection`: folded to one "Note or photos (optional)" button
- * until the dad opens it, nothing asked for (ADR-0006). It starts open when the draft has something, so a rotation or
- * the camera's return keeps it open. Everything in it waits while the sheet saves.
+ * until the dad opens it, nothing asked for (ADR-0006). It starts open when the draft has something, and a rotation or
+ * the camera's return keeps it as it was; after Android ended the app it starts again from the draft. Everything in
+ * it waits while the sheet saves.
  *
  * @param entry the card's title, in each photo's label.
  * @param fill the note's ground, unlike the sheet's.
@@ -42,7 +41,7 @@ internal fun JournalSection(
     onOpen: (PhotoViewerRequest) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isOpen by rememberSaveable { mutableStateOf(journal.hasUnsavedChanges) }
+    var isOpen by rememberForThisRun { journal.hasUnsavedChanges }
     Column(modifier.fillMaxWidth()) {
         if (!isOpen) {
             FilledTonalButton(onClick = { isOpen = true }, Modifier.fillMaxWidth(), enabled = enabled) {
