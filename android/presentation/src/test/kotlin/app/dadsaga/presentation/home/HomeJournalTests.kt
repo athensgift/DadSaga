@@ -409,6 +409,7 @@ class HomeJournalTests {
             runCurrent()
             assertTrue(sut.journal.cameraFailed)
             assertNull(sut.journal.camera)
+            assertTrue(sut.journal.canRecord, "A shot that couldn't be made leaves the sheet recordable")
         }
 
     @Test
