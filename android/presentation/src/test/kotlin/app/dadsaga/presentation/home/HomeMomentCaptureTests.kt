@@ -437,6 +437,27 @@ class HomeMomentCaptureTests {
         }
 
     @Test
+    fun `given a first just saved from its page, when the bar's Undo is tapped, then the first is gone`() =
+        runTest {
+            val sut = home(stores.overview(), recording = recording)
+            sut.startCapture()
+            sut.pickFirst("f1")
+            sut.saveMoment()
+            runCurrent()
+            assertNotNull(sut.loadedState.undo)
+
+            sut.undoLastRecord()
+            runCurrent()
+
+            assertTrue(events().isEmpty())
+            assertTrue(
+                sut.loaded.moments.cards
+                    .isEmpty(),
+            )
+            assertNull(sut.loadedState.undo)
+        }
+
+    @Test
     fun `given a save under way, when the grid or a moment is asked for, then the open sheet stays`() =
         runTest {
             val moment = seed()
