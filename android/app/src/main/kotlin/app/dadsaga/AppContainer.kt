@@ -12,6 +12,7 @@ import app.dadsaga.application.ContentRepository
 import app.dadsaga.application.DefaultCaptureMomentUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
+import app.dadsaga.application.DefaultDeleteEventUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetPhotoUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
@@ -125,6 +126,9 @@ internal class AppContainer(
                         DefaultMarkTitleSeenUseCase(store.standing),
                         loadPhotos,
                         getPhoto,
+                        captureMoment,
+                        updateMoment,
+                        DefaultDeleteEventUseCase(content, store.profiles, store.progress, store.standing, photos),
                     ),
                     shown,
                     undoTime = UndoOfferTime.reader(context),
@@ -144,11 +148,11 @@ internal class AppContainer(
     val defeatBoss: DefeatBossUseCase
         get() = DefaultDefeatBossUseCase(content, store.progress, store.profiles, photos)
 
-    /** Capturing a first, for the debug build's busy family now and home's moments in 2.6d. */
+    /** Capturing a first, for home's moments and the debug build's busy family. */
     val captureMoment: CaptureMomentUseCase
         get() = DefaultCaptureMomentUseCase(content, store.progress, store.profiles, photos)
 
-    /** A first's note and photos, for the debug build's busy family now and home's moments in 2.6d. */
+    /** A recorded first's date, note and photos, for home's moments (ADR-0104 §2). */
     val updateMoment: UpdateMomentUseCase
         get() = DefaultUpdateMomentUseCase(content, store.profiles, store.progress, photos)
 

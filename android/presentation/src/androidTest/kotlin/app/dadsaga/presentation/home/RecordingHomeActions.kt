@@ -3,6 +3,7 @@ package app.dadsaga.presentation.home
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.PickedFile
 import app.dadsaga.presentation.shared.PhotoLoader
+import java.time.LocalDate
 import java.util.UUID
 
 /** Home's actions, recorded for the screen's device tests. */
@@ -63,6 +64,42 @@ internal class RecordingHomeActions : HomeActions {
 
     override fun spoke(news: SpokenNews) {
         spoken += news
+    }
+
+    var capturesStarted = 0
+    val firstsPicked = mutableListOf<String>()
+    var backs = 0
+    val momentsEdited = mutableListOf<UUID>()
+    val days = mutableListOf<LocalDate>()
+    var momentSaves = 0
+    var momentDeletions = 0
+
+    override fun startCapture() {
+        capturesStarted += 1
+    }
+
+    override fun pickFirst(firstID: String) {
+        firstsPicked += firstID
+    }
+
+    override fun backToFirsts() {
+        backs += 1
+    }
+
+    override fun editMoment(id: UUID) {
+        momentsEdited += id
+    }
+
+    override fun setMomentDay(day: LocalDate) {
+        days += day
+    }
+
+    override fun saveMoment() {
+        momentSaves += 1
+    }
+
+    override fun deleteMoment() {
+        momentDeletions += 1
     }
 
     var discards = 0

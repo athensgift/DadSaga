@@ -7,7 +7,6 @@ import app.dadsaga.application.JournalInput
 import app.dadsaga.application.PickedFile
 import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
-import app.dadsaga.domain.SkillGrowth
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.PhotoLoader
@@ -29,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.time.Duration
@@ -40,7 +40,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * card's sheet and records it with the sheet's child; celebrates what it grew while its skill's mark waits, then rises;
  * offers to undo it for a few seconds; shows a new title's card until the dad closes it; opens and closes "When life
  * changes"; folds the done cards until the dad opens one (ADR-0102); keeps the note and photos a sheet's journal takes
- * until they are recorded with its card, and asks before a close loses them (ADR-0103 §9, §10). It imports neither
+ * until they are recorded with its card, and asks before a close loses them (ADR-0103 §9, §10); opens the grid of
+ * firsts and a first's page, which records, changes or deletes it (ADR-0104 §8). It imports neither
  * Compose nor `android.*`, so its tests run on the JVM. Its actions run on the main thread, as the screen's are.
  *
  * @param useCases what home reads and writes.
@@ -105,14 +106,8 @@ class HomeViewModel(
     /** The entry the bar's offer takes back. */
     private var undoEventID: UUID? = null
 
-    /** The skill each celebration on screen grew, by its id, until it goes. */
-    private val celebratedSkills = mutableMapOf<Int, Skill>()
-
-    /** Where each skill's mark waits: its growth before each card of it still celebrated, oldest first. */
-    private val waitingGrowth = mutableMapOf<Skill, MutableList<Double>>()
-
-    /** How many times each skill's mark has risen after a celebration. */
-    private val skillRises = mutableMapOf<Skill, Int>()
+    /** Where the skills' marks wait while their cards are celebrated. */
+    private val marks = MarkWaits()
 
     /**
      * Titles whose card was closed in this session, so a read while the close is being saved can't bring it back. An
@@ -195,31 +190,24 @@ class HomeViewModel(
     }
 
     override fun selectCard(id: String) {
-        // Nothing replaces a sheet that saves. With none open, a card opens during an Undo; the Undo's read makes it
-        // again.
-        val overview = overview ?: return
+        overview?.let { HomeSheetMaker.card(id, it, zone()) }?.let { openSheet(HomeSheet(it)) }
+    }
+
+    /**
+     * Opens [sheet] in place of any other. Nothing replaces a sheet that saves. With none open, a sheet opens during an
+     * Undo; the Undo's read makes it again.
+     */
+    private fun openSheet(sheet: HomeSheet) {
         updateLoaded { loaded ->
-            val card = sheetCard(id, overview)
-            val sheetSaves = loaded.sheet != null && loaded.isSaving
-            if (card == null || sheetSaves) {
+            if (loaded.sheet != null && loaded.isSaving) {
                 loaded
             } else {
-                // A new sheet, with an empty draft: nothing of the last one's loads may reach it.
+                // A new sheet, with its own draft: nothing of the last one's loads may reach it.
                 endSheetWork()
-                loaded.copy(sheet = HomeSheet(card))
+                loaded.copy(sheet = sheet)
             }
         }
     }
-
-    /** A quest of the overview, else a boss of its world, the situational ones included, as iOS's `select(cardID:)`. */
-    private fun sheetCard(
-        id: String,
-        overview: HomeOverview,
-    ): SheetCard? =
-        overview.quests.firstOrNull { it.id == id }?.let { HomeSheetMaker.quest(it, overview, zone()) }
-            ?: (overview.bosses + overview.situationalBosses)
-                .firstOrNull { it.id == id }
-                ?.let { HomeSheetMaker.boss(it, overview, zone()) }
 
     override fun dismissSheet() {
         // A write under way can't be closed: it writes everything anyway (ADR-0055 on ADR-0050).
@@ -234,10 +222,13 @@ class HomeViewModel(
 
     override fun discardChanges() {
         val loaded = loaded()?.takeUnless { it.isSaving } ?: return
-        if (loaded.sheet?.discardAsk == null) return
         // The loads' own cleanup deletes their cached copies (ADR-0103 §4); an unread camera shot goes at the next
         // start.
-        closeSheet()
+        when (loaded.sheet?.discardAsk) {
+            null -> Unit
+            DiscardAsk.CLOSE -> closeSheet()
+            DiscardAsk.BACK -> returnToFirsts()
+        }
     }
 
     override fun keepEditing() {
@@ -263,8 +254,15 @@ class HomeViewModel(
         val skill = overview?.catalog?.quest(card.id)?.skill
         viewModelScope.launch {
             val change =
-                record(skill) { useCases.completeQuest.execute(card.id, card.childID, now(), input) }
-                    ?: return@launch
+                saving {
+                    useCases.completeQuest
+                        .execute(
+                            card.id,
+                            card.childID,
+                            now(),
+                            input,
+                        ).also { marks.hold(skill, it, overview?.catalog) }
+                } ?: return@launch
             // Done again: it folds back, giving the room to what's left (ADR-0102 §4).
             updateLoaded { it.copy(openedDoneCards = it.openedDoneCards - card.id) }
             celebrate(change, skill, badge = null, visit)
@@ -278,8 +276,15 @@ class HomeViewModel(
         val boss = overview?.catalog?.boss(card.id)
         viewModelScope.launch {
             val change =
-                record(boss?.skill) { useCases.defeatBoss.execute(card.id, card.childID, now(), input) }
-                    ?: return@launch
+                saving {
+                    useCases.defeatBoss
+                        .execute(
+                            card.id,
+                            card.childID,
+                            now(),
+                            input,
+                        ).also { marks.hold(boss?.skill, it, overview?.catalog) }
+                } ?: return@launch
             celebrate(change, boss?.skill, boss?.badge?.bilingual(), visit)
         }
     }
@@ -305,16 +310,18 @@ class HomeViewModel(
     }
 
     override fun photosPicked(files: List<PickedFile>) {
-        val journal = editableSheet()?.journal?.takeIf { it.camera == null } ?: return
-        val taken = files.take(journal.photos.remaining)
+        val sheet = editableSheet()?.takeIf { it.journal.camera == null } ?: return
+        val taken = files.take(sheet.journal.photos.remaining)
         if (taken.isEmpty()) return
+        // Only a first's page that its photos may still date asks when they were taken (ADR-0103 §5).
+        val readsTakenDate = sheet.momentPage?.date?.mayReadPhotos == true
         val reserved = taken.size
         updateSheet { it.copy(journal = it.journal.startLoading(reserved)) }
         val epoch = sheetEpoch
         viewModelScope.launch(sheetWork) {
             photoBatches.withLock {
                 // Each read at once, in pick order: a Uri's grant may not outlive the screen (ADR-0103, Risks).
-                val readable = taken.mapNotNull { readPicked(it) }
+                val readable = taken.mapNotNull { readPicked(it, readsTakenDate) }
                 if (epoch == sheetEpoch) {
                     updateSheet { it.copy(journal = it.journal.finishLoading(reserved, readable, picked = reserved)) }
                 }
@@ -323,21 +330,19 @@ class HomeViewModel(
     }
 
     /**
-     * One picked photo's draft copy, `null` when it can't be read. A quest or boss reads no taken date (ADR-0101 §1). A
-     * broad catch, as [record]'s: whatever a file throws, the dad sees one calm outcome, the count of those left out.
+     * One picked photo's draft copy, `null` when it can't be read, with when it was taken if [readsTakenDate] (ADR-0101
+     * §1). A broad catch, as [saving]'s: whatever a file throws, the dad sees one calm outcome, the count of those left
+     * out.
      */
-    @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private suspend fun readPicked(file: PickedFile): PickedPhoto? =
-        try {
-            useCases.loadPhotos.picked(file, readsTakenDate = false)?.let { PickedPhoto(it.data, it.takenDate) }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (failure: Exception) {
-            null
-        }
+    private suspend fun readPicked(
+        file: PickedFile,
+        readsTakenDate: Boolean,
+    ): PickedPhoto? =
+        orNull {
+            useCases.loadPhotos.picked(file, readsTakenDate)
+        }?.let { PickedPhoto(it.data, it.takenDate) }
 
-    /** A broad catch, as [readPicked]'s: no shot for any reason is "That photo couldn't be kept." */
-    @Suppress("TooGenericExceptionCaught", "SwallowedException")
+    /** No shot for any reason is "That photo couldn't be kept." */
     override fun takePhoto() {
         val journal = editableSheet()?.journal ?: return
         if (journal.photos.remaining == 0 || journal.camera != null || journal.isPreparingShot) return
@@ -345,14 +350,7 @@ class HomeViewModel(
         updateSheet { it.copy(journal = it.journal.copy(isPreparingShot = true)) }
         val epoch = sheetEpoch
         viewModelScope.launch(sheetWork) {
-            val shot =
-                try {
-                    useCases.loadPhotos.newCameraShot()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    null
-                }
+            val shot = orNull { useCases.loadPhotos.newCameraShot() }
             if (epoch == sheetEpoch) {
                 updateSheet { it.copy(journal = shot?.let(it.journal::withCamera) ?: it.journal.shotFailed()) }
             }
@@ -368,8 +366,7 @@ class HomeViewModel(
         }
     }
 
-    /** A broad catch, as [readPicked]'s: a shot that can't be read is "That photo couldn't be kept." */
-    @Suppress("TooGenericExceptionCaught", "SwallowedException")
+    /** A shot that can't be read is "That photo couldn't be kept." */
     override fun cameraClosed(saved: Boolean) {
         val shot =
             loaded()
@@ -380,15 +377,8 @@ class HomeViewModel(
         if (!saved) {
             // Nothing was taken: the place is forgotten, and nothing says so (the dad changed his mind).
             updateSheet { it.copy(journal = it.journal.cameraEnded()) }
-            viewModelScope.launch {
-                try {
-                    useCases.loadPhotos.discard(shot)
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    // Swept at the next start (ADR-0103 §3).
-                }
-            }
+            // A shot that can't be discarded now is swept at the next start (ADR-0103 §3).
+            viewModelScope.launch { orNull { useCases.loadPhotos.discard(shot) } }
             return
         }
         // Its room is kept from now, not from when the camera opened (ADR-0103, D6).
@@ -396,14 +386,7 @@ class HomeViewModel(
         val epoch = sheetEpoch
         viewModelScope.launch(sheetWork) {
             photoBatches.withLock {
-                val bytes =
-                    try {
-                        useCases.loadPhotos.cameraShot(shot)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        null
-                    }
+                val bytes = orNull { useCases.loadPhotos.cameraShot(shot) }
                 if (epoch != sheetEpoch) return@withLock
                 updateSheet {
                     // A camera shot is never dated (ADR-0101 §1).
@@ -424,6 +407,76 @@ class HomeViewModel(
     override fun removePhoto(key: String) {
         if (editableSheet() == null) return
         updateSheet { it.copy(journal = it.journal.remove(key)) }
+    }
+
+    override fun startCapture() {
+        overview?.let { openSheet(HomeSheet(HomeMomentMaker.capture(it))) }
+    }
+
+    override fun pickFirst(firstID: String) {
+        val overview = overview ?: return
+        val picked = editableSheet()?.let { HomeMomentSheets.picked(it, firstID, overview, now(), zone()) } ?: return
+        // A fresh journal: no load of an earlier page may reach this one.
+        endSheetWork()
+        updateSheet { picked }
+    }
+
+    override fun backToFirsts() {
+        val sheet = editableSheet()?.takeIf { it.isNewMomentPage } ?: return
+        when {
+            !sheet.hasUnsavedChanges -> returnToFirsts()
+            sheet.discardAsk == null -> updateSheet { it.copy(discardAsk = DiscardAsk.BACK) }
+        }
+    }
+
+    /** The grid again, made from what home last read, the page's draft gone. */
+    private fun returnToFirsts() {
+        val capture = loaded()?.sheet?.card as? MomentCapture ?: return
+        val overview = overview?.takeIf { it.child.id == capture.childID } ?: return closeSheet()
+        endSheetWork()
+        updateSheet { HomeSheet(HomeMomentMaker.capture(overview, capture.id)) }
+    }
+
+    override fun editMoment(id: UUID) {
+        overview?.let { HomeMomentSheets.edited(it, id, now(), zone()) }?.let(::openSheet)
+    }
+
+    override fun setMomentDay(day: LocalDate) {
+        editableSheet()?.let { HomeMomentSheets.withDay(it, day) }?.let { dated -> updateSheet { dated } }
+    }
+
+    /**
+     * A first's Save, once no photo is on its way. A new first is recorded with its date, note and photos in one write,
+     * with its XP; the sheet closes, home celebrates and its bar offers the Undo, as for a quest (ADR-0104 §3, §4). A
+     * recorded one is changed, with no celebration and no Undo. On failure the page stays, its draft whole.
+     */
+    override fun saveMoment() {
+        val save = loaded()?.sheet?.takeIf { it.journal.canRecord }?.let(HomeMomentSheets::save) ?: return
+        val visit = departures
+        viewModelScope.launch {
+            when (save) {
+                is MomentSave.Capture -> {
+                    saving { useCases.captureMoment.execute(save.request, now()) }
+                        ?.let { celebrate(it, skill = null, badge = null, visit, moment = save.title) }
+                }
+
+                is MomentSave.Update -> {
+                    saving { useCases.updateMoment.execute(save.momentID, save.date, save.note, save.photos, now()) }
+                }
+            }
+        }
+    }
+
+    override fun deleteMoment() {
+        val entry = editableSheet()?.momentPage?.page?.entry as? MomentEntry.Recorded ?: return
+        viewModelScope.launch {
+            saving(Strings.deleteFailed) {
+                // A deletion keeps the title he holds now, the last card's included: the bar's Undo could no longer
+                // take that card back whole, so its offer ends (ADR-0100 §14).
+                endUndoOffer()
+                useCases.deleteEvent.execute(entry.momentID)
+            }
+        }
     }
 
     override fun setSituationalOpen(open: Boolean) {
@@ -543,30 +596,30 @@ class HomeViewModel(
     }
 
     /**
-     * iOS's `record`: nothing while a write is under way, so a second tap records once; the error goes as the save
-     * starts, so the same error again is announced again; the card's mark is held, then home reads again, and the sheet
-     * closes once the card shows what was recorded. A failure keeps the sheet open with "Couldn't save". A broad catch,
-     * as iOS's: whatever the save throws, the dad sees one calm message and can try again.
+     * iOS's `record` and `perform`, one path for every write a sheet makes (a quest, a boss, a first's capture, edit
+     * and deletion): nothing while a write is under way, so a second tap writes once; the error goes as the write
+     * starts, so the same error again is announced again; then home reads again, and the sheet closes once home shows
+     * what was written. A failure keeps the sheet open, its draft whole, saying [failure]. A broad catch, as iOS's:
+     * whatever the write throws, the dad sees one calm message and can try again.
      *
-     * @param skill the skill the card grows: its mark waits for the celebration ([holdMark]).
+     * @return what [action] returned, or `null` when nothing was written.
      */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private suspend fun record(
-        skill: Skill?,
-        action: suspend () -> ProgressChange,
-    ): ProgressChange? {
+    private suspend fun <Result : Any> saving(
+        failure: LocalizedText = Strings.saveFailed,
+        action: suspend () -> Result,
+    ): Result? {
         if (loaded()?.let { it.sheet != null && !it.isSaving } != true) return null
         updateLoaded { it.copy(isSaving = true, sheet = it.sheet?.copy(error = null)) }
         return try {
-            val change = action()
-            holdMark(skill, change)
+            val result = action()
             load().join()
             closeSheet()
-            change
+            result
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (failure: Exception) {
-            updateSheet { it.copy(error = Strings.saveFailed) }
+        } catch (error: Exception) {
+            updateSheet { it.copy(error = failure) }
             null
         } finally {
             updateLoaded { it.copy(isSaving = false) }
@@ -574,8 +627,9 @@ class HomeViewModel(
     }
 
     /**
-     * Home's celebration and "Saved · Undo" for a quest or boss, iOS's `celebrate`.
+     * Home's celebration and "Saved · Undo" for a quest, a boss or a first, iOS's `celebrate`.
      *
+     * @param moment a first's "👣 First steps": its celebration is the legendary one, for longer (ADR-0104 §4).
      * @param visit [departures] when the save began: if the dad has left Adventure since, the card is celebrated but
      *   its Undo is not offered.
      */
@@ -584,11 +638,12 @@ class HomeViewModel(
         skill: Skill?,
         badge: LocalizedText?,
         visit: Int,
+        moment: LocalizedText? = null,
     ) {
         celebrationCount += 1
         val id = celebrationCount
-        skill?.let { celebratedSkills[id] = it }
-        val celebration = Celebration(id, skill?.let(HomeTexts::grew), badge)
+        skill?.let { marks.celebrated(id, it) }
+        val celebration = Celebration(id, skill?.let(HomeTexts::grew), badge, moment)
         // One it replaces has gone as surely as one whose time is up: its mark rises now.
         loaded()?.celebration?.let { raiseMark(it.id) }
         updateLoaded { it.copy(celebration = celebration) }
@@ -599,12 +654,21 @@ class HomeViewModel(
         if (departures == visit && eventID != null) offerUndo(id, eventID) else endUndoOffer()
     }
 
-    /** The celebration [id] goes once [CELEBRATION_TIME] has passed, unless something ends its timer first. */
+    /**
+     * The celebration [id] goes once its time has passed ([MOMENT_CELEBRATION_TIME] for a first, [CELEBRATION_TIME]
+     * otherwise), unless something ends its timer first.
+     */
     private fun timeCelebration(id: Int) {
+        val time =
+            if (loaded()?.celebration?.highlight == Celebration.Highlight.MOMENT) {
+                MOMENT_CELEBRATION_TIME
+            } else {
+                CELEBRATION_TIME
+            }
         celebrationTimer?.cancel()
         celebrationTimer =
             viewModelScope.launch {
-                delay(CELEBRATION_TIME)
+                delay(time)
                 celebrationFinished(id)
             }
     }
@@ -621,7 +685,7 @@ class HomeViewModel(
         if (loaded()?.celebration?.id != id) return
         celebrationTimer?.cancel()
         updateLoaded { it.copy(celebration = null) }
-        releaseMark(id)
+        marks.release(id)
     }
 
     private fun offerUndo(
@@ -669,63 +733,22 @@ class HomeViewModel(
     private fun remakeOpenSheet() {
         val overview = overview ?: return
         updateSheet { sheet ->
-            val card =
-                when (val open = sheet.card) {
-                    is QuestDetail -> {
-                        overview.catalog
-                            .quest(
-                                open.id,
-                            )?.let { HomeSheetMaker.quest(it, overview, zone()) }
-                    }
-
-                    is BossDetail -> {
-                        overview.catalog.boss(open.id)?.let { HomeSheetMaker.boss(it, overview, zone()) }
-                    }
-
-                    // A first's sheet holds no last journal: it stays as it is.
-                    is MomentCapture -> {
-                        null
-                    }
-                }
+            val card = HomeSheetMaker.remade(sheet.card, overview, zone())
             if (card == null || sheet.card.childID != overview.child.id) sheet else sheet.copy(card = card)
         }
     }
 
-    /**
-     * A card of this skill was just recorded: its mark waits where it was before the card until the card's celebration
-     * has gone (ADR-0059 §2). Called before home reads again, so the mark is never drawn grown first.
-     */
-    private fun holdMark(
-        skill: Skill?,
-        change: ProgressChange,
-    ) {
-        val catalog = overview?.catalog
-        if (skill == null || change.eventID == null || catalog == null) return
-        val before = SkillGrowth.all(change.before, catalog).firstOrNull { it.skill == skill }
-        before?.let { waitingGrowth.getOrPut(skill) { mutableListOf() } += it.value }
-    }
-
     /** The celebrated card's skill, once its badge has gone: its mark rises now to where the card took it. */
     private fun raiseMark(celebrationID: Int) {
-        val skill = celebratedSkills.remove(celebrationID) ?: return
-        waitingGrowth[skill]?.removeFirstOrNull()
-        skillRises[skill] = (skillRises[skill] ?: 0) + 1
-        showSkillMarks()
+        if (marks.raise(celebrationID)) showSkillMarks()
     }
-
-    /** The card's celebration was taken away before its time: its mark no longer waits for it, and nothing rises. */
-    private fun releaseMark(celebrationID: Int) {
-        val skill = celebratedSkills.remove(celebrationID) ?: return
-        waitingGrowth[skill]?.removeLastOrNull()
-    }
-
-    private fun holds(): MarkHolds = MarkHolds(waitingGrowth.mapValues { it.value.toList() }, skillRises.toMap())
 
     /** Draws the marks again from what home last read, without reading it again. */
     private fun showSkillMarks() {
         val overview = overview ?: return
         updateLoaded {
-            it.copy(content = it.content.copy(skills = HomeContentMaker.skillMarks(overview.skills, holds())))
+            val skills = HomeContentMaker.skillMarks(overview.skills, marks.holds())
+            it.copy(content = it.content.copy(skills = skills))
         }
     }
 
@@ -771,7 +794,7 @@ class HomeViewModel(
                 it.child.id == overview.child.id && it.shownWorld?.id == overview.shownWorld?.id
             } ?: false
         this.overview = overview
-        val content = HomeContentMaker.make(overview, zone(), holds())
+        val content = HomeContentMaker.make(overview, zone(), marks.holds())
         val titleCard = HomeContentMaker.titleCard(overview.standing, closedTitles)
         // A read keeps the sheet, the row, the opened cards and what plays as they were (ADR-0099 §4, ADR-0100 §3,
         // ADR-0102 §4); the title card is made again each time.
@@ -797,5 +820,22 @@ class HomeViewModel(
     companion object {
         /** How long a quest's or boss's celebration stays (iOS's 2.2 s). */
         val CELEBRATION_TIME: Duration = 2_200.milliseconds
+
+        /** How long a first's celebration stays (iOS's 3.2 s, ADR-0103 §11). */
+        val MOMENT_CELEBRATION_TIME: Duration = 3_200.milliseconds
     }
 }
+
+/**
+ * [block]'s value, or `null` when it fails for any reason: a photo that can't be read or kept is one outcome however it
+ * fails. A cancel still cancels.
+ */
+@Suppress("TooGenericExceptionCaught", "SwallowedException")
+private suspend fun <T> orNull(block: suspend () -> T): T? =
+    try {
+        block()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        null
+    }
