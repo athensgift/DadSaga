@@ -63,14 +63,7 @@ internal class ProgressRecorder(
                 EventRecorder(progressRepository, photoStore).record(canonical, player.id, childID, date, journal)
             }
         if (event == null) return unchanged
-        val recorded = events + event
-        val moment =
-            if (canonical is ProgressEvent.Kind.First) {
-                FamilyMoments(recorded, catalog).moments(childID).firstOrNull { it.eventID == event.id }
-            } else {
-                null
-            }
-        return ProgressChange(before, DadProgress.of(player, recorded, catalog), event.id, moment)
+        return ProgressChange(before, DadProgress.of(player, events + event, catalog), event.id)
     }
 }
 

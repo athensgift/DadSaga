@@ -20,14 +20,10 @@ import kotlin.time.Duration.Companion.minutes
  */
 class UndoSequencesTests {
     enum class Step {
-        /** A quest or boss: its Undo takes the bar. */
+        /** A quest, a boss or a first (ADR-0104 §4): its Undo takes the bar. One of 20 XP and one of 40. */
         CARD,
-
-        /** A first, in its sheet, which holds its Undo. */
-        CARD_IN_SHEET,
+        BIG_CARD,
         UNDO_BAR,
-        UNDO_SHEET,
-        CLOSE_SHEET,
         BAR_EXPIRES,
         CLOSE_TITLE_CARD,
 
@@ -36,23 +32,20 @@ class UndoSequencesTests {
     }
 
     /**
-     * What the screens hold while the steps run: whose Undo is on the bar and in the sheet, and the entries, oldest
-     * first, each named by the step that recorded it.
+     * What the screens hold while the steps run: whose Undo is on the bar, and the entries, oldest first, each named by
+     * the step that recorded it.
      */
     data class Screens(
         val bar: Int? = null,
-        val sheet: Int? = null,
         val entries: List<Int> = emptyList(),
         val undone: Set<Int> = emptySet(),
     ) {
-        /** Whether the screens allow the step. The sheet is modal: under it, only the bar's time runs. */
+        /** Whether the screens allow the step. */
         fun allows(step: Step): Boolean =
             when (step) {
-                Step.CARD, Step.CARD_IN_SHEET, Step.CLOSE_TITLE_CARD -> sheet == null
-                Step.UNDO_BAR -> bar != null && sheet == null
-                Step.UNDO_SHEET, Step.CLOSE_SHEET -> sheet != null
-                Step.BAR_EXPIRES -> bar != null
-                Step.DELETE_OLDEST -> sheet == null && entries.isNotEmpty()
+                Step.CARD, Step.BIG_CARD, Step.CLOSE_TITLE_CARD -> true
+                Step.UNDO_BAR, Step.BAR_EXPIRES -> bar != null
+                Step.DELETE_OLDEST -> entries.isNotEmpty()
             }
 
         /** The screens after a step, or `null` when they don't allow it. */
@@ -62,15 +55,9 @@ class UndoSequencesTests {
         ): Screens? {
             if (!allows(step)) return null
             return when (step) {
-                Step.CARD -> copy(bar = index, entries = entries + index)
-
-                Step.CARD_IN_SHEET -> copy(sheet = index, entries = entries + index)
+                Step.CARD, Step.BIG_CARD -> copy(bar = index, entries = entries + index)
 
                 Step.UNDO_BAR -> taking(bar).copy(bar = null)
-
-                Step.UNDO_SHEET -> taking(sheet).copy(sheet = null)
-
-                Step.CLOSE_SHEET -> copy(sheet = null)
 
                 Step.BAR_EXPIRES -> copy(bar = null)
 
@@ -150,16 +137,15 @@ class UndoSequencesTests {
             val before = screens
             screens = checkNotNull(before.after(step, index)) { "$steps" }
             when (step) {
-                Step.CARD, Step.CARD_IN_SHEET -> {
+                Step.CARD, Step.BIG_CARD -> {
                     if (neverRecorded?.contains(index) != true) {
                         events[index] = saga.record(if (step == Step.CARD) "q20" else "q40")
                     }
                 }
 
-                Step.UNDO_BAR, Step.UNDO_SHEET -> {
+                Step.UNDO_BAR -> {
                     if (neverRecorded == null) {
-                        val entry = checkNotNull(if (step == Step.UNDO_BAR) before.bar else before.sheet)
-                        saga.undo(checkNotNull(events[entry]), steps)
+                        saga.undo(checkNotNull(events[checkNotNull(before.bar)]), steps)
                     }
                 }
 
@@ -171,7 +157,7 @@ class UndoSequencesTests {
                     saga.delete(checkNotNull(events[before.entries.first()]))
                 }
 
-                Step.CLOSE_SHEET, Step.BAR_EXPIRES -> {
+                Step.BAR_EXPIRES -> {
                     Unit
                 }
             }
@@ -179,14 +165,14 @@ class UndoSequencesTests {
         return saga.outcome()
     }
 
-    // About 17,000 runs through the use cases: longer than `runTest`'s default minute on a slow CI machine.
+    // Thousands of runs through the use cases: longer than `runTest`'s default minute on a slow CI machine.
     @Test
     fun `given any steps the screens allow, when cards are undone, then the title is as if they were never recorded`() =
         runTest(timeout = 5.minutes) {
-            val all = sequences(upTo = 7)
-            assertTrue(all.size > 15_000)
+            val all = sequences(upTo = 6)
+            assertTrue(all.size > 10_000)
             // Swift's step rules give exactly this many: the same machine, not only a large one.
-            assertEquals(15_602, all.size)
+            assertEquals(10_381, all.size)
             for (steps in all) {
                 val screens =
                     steps.foldIndexed(Screens()) { index, screens, step -> checkNotNull(screens.after(step, index)) }

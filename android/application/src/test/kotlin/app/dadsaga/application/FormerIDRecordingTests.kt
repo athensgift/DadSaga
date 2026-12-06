@@ -46,7 +46,7 @@ class FormerIDRecordingTests {
     @Test
     fun `given a first renamed from f-old, when capturing it as f-old, then it is stored as f-new`() =
         runTest {
-            capture.execute(CaptureMomentRequest("f-old", child, today), today)
+            capture.execute(CaptureMomentRequest("f-old", child, today, JournalInput.EMPTY), today)
 
             assertEquals(listOf(ProgressEvent.Kind.First("f-new")), repository.fetchEvents().map { it.kind })
         }
@@ -57,7 +57,9 @@ class FormerIDRecordingTests {
             repository.add(event(ProgressEvent.Kind.First("f-old"), child, today))
 
             val thrown =
-                assertThrows<MomentException> { capture.execute(CaptureMomentRequest("f-new", child, today), today) }
+                assertThrows<MomentException> {
+                    capture.execute(CaptureMomentRequest("f-new", child, today, JournalInput.EMPTY), today)
+                }
 
             assertEquals(MomentError.AlreadyCaptured("f-new"), thrown.error)
             assertEquals(1, repository.fetchEvents().size)

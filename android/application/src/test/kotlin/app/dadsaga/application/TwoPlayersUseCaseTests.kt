@@ -80,7 +80,7 @@ class TwoPlayersUseCaseTests {
             val thrown =
                 assertThrows<MomentException> {
                     capture.execute(
-                        CaptureMomentRequest(first.id, child.id, today),
+                        CaptureMomentRequest(first.id, child.id, today, JournalInput.EMPTY),
                         today,
                     )
                 }
@@ -90,13 +90,13 @@ class TwoPlayersUseCaseTests {
         }
 
     @Test
-    fun `given a first nobody captured, when the dad captures it, then the change carries the child's new moment`() =
+    fun `given a first nobody captured, when the dad captures it, then the stored first is his`() =
         runTest {
-            val change = capture.execute(CaptureMomentRequest(first.id, child.id, today), today)
+            val change = capture.execute(CaptureMomentRequest(first.id, child.id, today, JournalInput.EMPTY), today)
 
-            assertEquals(change.eventID, change.moment?.eventID)
-            assertEquals(dad.profile.id, change.moment?.authorID)
-            assertEquals(first, change.moment?.first)
+            val event = progress.fetchEvents().first { it.id == change.eventID }
+            assertEquals(dad.profile.id, event.authorID)
+            assertEquals(ProgressEvent.Kind.First(first.id), event.kind)
         }
 
     @Test
