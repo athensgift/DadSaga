@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -36,7 +37,11 @@ import app.dadsaga.designsystem.style
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.ContentUnavailable
 import app.dadsaga.presentation.shared.PhotoLoader
+import app.dadsaga.presentation.shared.PhotoSource
+import app.dadsaga.presentation.shared.PhotoViewer
+import app.dadsaga.presentation.shared.PhotoViewerContent
 import app.dadsaga.presentation.shared.ReadableWidth
+import app.dadsaga.presentation.shared.rememberPhotoViewerRequest
 import app.dadsaga.presentation.shared.text
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -100,7 +105,7 @@ fun HomeScreen(
         }
 
         is HomeViewState.Loaded -> {
-            Home(state, actions, modifier)
+            Home(state, actions, photos, modifier)
             HomeSheetHost(state.sheet, state.isSaving, photos, actions)
         }
     }
@@ -110,9 +115,12 @@ fun HomeScreen(
 private fun Home(
     state: HomeViewState.Loaded,
     actions: HomeActions,
+    photos: PhotoLoader,
     modifier: Modifier,
 ) {
     val content = state.content
+    // The cards' photos open over home, where no sheet is open.
+    var viewing by rememberPhotoViewerRequest()
     val item =
         Modifier
             // ReadableWidth for the content, as iOS's frame(maxWidth: readableWidth).padding(m).
@@ -152,7 +160,7 @@ private fun Home(
                     )
                 }
                 adventureItems(state, actions, item)
-                momentsItems(content.moments, item)
+                momentsItems(content.moments, item, photos, actions) { viewing = it }
                 item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
             }
             // Centred and fixed over the list, as iOS's overlay over its scroll view.
@@ -160,5 +168,18 @@ private fun Home(
             HomeNews(state.news, actions::spoke, Modifier.align(Alignment.TopStart))
         }
         UndoBar(state.undo, actions::undoLastRecord)
+    }
+    viewing?.let { request ->
+        // Titled by its card; a card gone meanwhile (an Undo) closes it.
+        val card = content.moments.cards.firstOrNull { it.photoIDs == request.keys }
+        if (card == null) {
+            LaunchedEffect(request) { viewing = null }
+        } else {
+            PhotoViewer(
+                PhotoViewerContent.of(card.title, request.keys.map { PhotoSource.Stored(it) }, request.startIndex),
+                photos,
+                onClose = { viewing = null },
+            )
+        }
     }
 }
