@@ -64,7 +64,7 @@ class HomeSheetDeviceTests {
         val state = HomeViewState.Loaded(HomeScreenDeviceTests.content(), sheet = sheet, isSaving = isSaving)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
-                DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions) }
+                DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions, NoPhotos) }
             }
         }
         rule.waitForIdle()
@@ -171,7 +171,7 @@ class HomeSheetDeviceTests {
     fun givenASheetShown_whenTheViewModelClosesIt_thenItHidesAndLeaves() {
         val state = mutableStateOf(HomeViewState.Loaded(HomeScreenDeviceTests.content(), sheet = HomeSheet(quest())))
         rule.setContent {
-            DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state.value, actions) }
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state.value, actions, NoPhotos) }
         }
         rule.waitForIdle()
         rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertIsDisplayed()

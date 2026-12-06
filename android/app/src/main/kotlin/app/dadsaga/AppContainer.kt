@@ -13,6 +13,7 @@ import app.dadsaga.application.DefaultCaptureMomentUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
+import app.dadsaga.application.DefaultGetPhotoUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
@@ -24,6 +25,7 @@ import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
+import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.SagaCopyFiles
@@ -121,6 +123,8 @@ internal class AppContainer(
                         defeatBoss,
                         DefaultUndoRecordUseCase(content, store.profiles, store.progress, store.standing, photos),
                         DefaultMarkTitleSeenUseCase(store.standing),
+                        loadPhotos,
+                        getPhoto,
                     ),
                     shown,
                     undoTime = UndoOfferTime.reader(context),
@@ -148,9 +152,13 @@ internal class AppContainer(
     val updateMoment: UpdateMomentUseCase
         get() = DefaultUpdateMomentUseCase(content, store.profiles, store.progress, photos)
 
-    /** Bringing photos into an entry's form, for home's sheets in 2.6d-ii. */
+    /** Bringing photos into an entry's form: home's sheets (ADR-0103 §9). */
     val loadPhotos: LoadPhotosUseCase
         get() = DefaultLoadPhotosUseCase(incomingPhotos)
+
+    /** An entry's stored photo, as large as it is drawn: home's sheets and their viewer (ADR-0103 §9). */
+    val getPhoto: GetPhotoUseCase
+        get() = DefaultGetPhotoUseCase(photos)
 
     /**
      * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left

@@ -1,5 +1,8 @@
 package app.dadsaga.presentation.home
 
+import app.dadsaga.application.GetPhotoUseCase
+import app.dadsaga.application.PickedFile
+import app.dadsaga.presentation.shared.PhotoLoader
 import java.util.UUID
 
 /** Home's actions, recorded for the screen's device tests. */
@@ -61,4 +64,53 @@ internal class RecordingHomeActions : HomeActions {
     override fun spoke(news: SpokenNews) {
         spoken += news
     }
+
+    var discards = 0
+    var keptEditing = 0
+    val notes = mutableListOf<String>()
+    val picks = mutableListOf<List<PickedFile>>()
+    var photosTaken = 0
+    var camerasLaunched = 0
+    val camerasClosed = mutableListOf<Boolean>()
+    val covers = mutableListOf<String>()
+    val removed = mutableListOf<String>()
+
+    override fun discardChanges() {
+        discards += 1
+    }
+
+    override fun keepEditing() {
+        keptEditing += 1
+    }
+
+    override fun noteChanged(note: String) {
+        notes += note
+    }
+
+    override fun photosPicked(files: List<PickedFile>) {
+        picks += files
+    }
+
+    override fun takePhoto() {
+        photosTaken += 1
+    }
+
+    override fun cameraLaunched() {
+        camerasLaunched += 1
+    }
+
+    override fun cameraClosed(saved: Boolean) {
+        camerasClosed += saved
+    }
+
+    override fun makeCover(key: String) {
+        covers += key
+    }
+
+    override fun removePhoto(key: String) {
+        removed += key
+    }
 }
+
+/** A loader with no stored photo: every one reads as missing. */
+internal val NoPhotos: PhotoLoader = GetPhotoUseCase { _, _ -> null }

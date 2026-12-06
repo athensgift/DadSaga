@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.home
 
+import app.dadsaga.application.CameraShot
 import app.dadsaga.application.CompleteQuestUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
@@ -8,9 +9,13 @@ import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
+import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.InMemoryStanding
+import app.dadsaga.application.LoadPhotosUseCase
+import app.dadsaga.application.LoadedPhoto
 import app.dadsaga.application.MarkTitleSeenUseCase
+import app.dadsaga.application.PickedFile
 import app.dadsaga.application.SpyOutfitRepository
 import app.dadsaga.application.SpyPhotoStore
 import app.dadsaga.application.SpyProfileRepository
@@ -39,6 +44,7 @@ import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.presentation.onboarding.childScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -175,7 +181,9 @@ class HomeStores(
     val progress = SpyProgressRepository()
     val standing = InMemoryStanding()
     private val content = StubContentRepository(catalog)
-    private val photos = SpyPhotoStore()
+
+    /** The photos the recordings keep. */
+    val photos = SpyPhotoStore()
 
     init {
         runBlocking { events.forEach { progress.add(it) } }
@@ -233,6 +241,9 @@ class ControlledRecording(
     /** The child each save was asked for, in order, before it was held or failed. */
     val recordedWith = mutableListOf<UUID>()
 
+    /** The note and the photos' bytes each save was given, in order. */
+    val journals = mutableListOf<Pair<String?, List<List<Byte>>>>()
+
     var holds = false
     var fails = false
     val held = mutableListOf<CompletableDeferred<Unit>>()
@@ -245,12 +256,14 @@ class ControlledRecording(
 
     val completeQuest =
         CompleteQuestUseCase { id, child, date, journal ->
+            journals += journal.note to journal.photos.map { it.toList() }
             gate(child)
             completeBase.execute(id, child, date, journal)
         }
 
     val defeatBoss =
         DefeatBossUseCase { id, child, date, journal ->
+            journals += journal.note to journal.photos.map { it.toList() }
             gate(child)
             defeatBase.execute(id, child, date, journal)
         }
@@ -332,6 +345,8 @@ fun TestScope.home(
     recording: ControlledRecording? = null,
     now: () -> Instant = { HomeStub.today },
     undoTime: Duration = UndoOfferTime.STANDARD,
+    loadPhotos: LoadPhotosUseCase = FakeLoadPhotos(),
+    getPhoto: GetPhotoUseCase = GetPhotoUseCase { _, _ -> null },
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -341,6 +356,8 @@ fun TestScope.home(
                 recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _ -> error("This test records nothing.") },
                 recording?.undoRecord ?: UndoRecordUseCase { error("This test undoes nothing.") },
                 recording?.markTitleSeen ?: MarkTitleSeenUseCase { },
+                loadPhotos,
+                getPhoto,
             ),
         shown = shown,
         now = now,
@@ -385,4 +402,74 @@ fun TestScope.record(
     sut.selectCard(cardID)
     if (sut.sheet?.card is BossDetail) sut.defeatSelectedBoss() else sut.completeSelectedQuest()
     runCurrent()
+}
+
+/**
+ * The photos a sheet brings in, as the test says: each picked file's bytes, `null` (can't be read) or a throw; a load
+ * can wait until the test lets it go. Logs what was asked, so a test sees the order and that no date was read.
+ */
+class FakeLoadPhotos : LoadPhotosUseCase {
+    /** Each file's draft copy; a file missing here can't be read. */
+    val bytes = mutableMapOf<PickedFile, ByteArray>()
+
+    /** Files whose read throws. */
+    val throwing = mutableSetOf<PickedFile>()
+
+    /** Every picked file read, in order, with whether its date was asked for. */
+    val reads = mutableListOf<Pair<PickedFile, Boolean>>()
+
+    /** Reads that ended, in order; one cancelled while it waited never gets here. */
+    val finished = mutableListOf<PickedFile>()
+
+    /** Reads cancelled while held. */
+    val cancelled = mutableListOf<PickedFile>()
+
+    var holds = false
+    val held = mutableListOf<CompletableDeferred<Unit>>()
+
+    /** What `newCameraShot` gives; `null`: no room. */
+    var shot: CameraShot? = CameraShot(UUID(0, 1), "content://app.dadsaga.test/shot")
+    val shotsMade = mutableListOf<CameraShot>()
+
+    /** What the camera app wrote; `null`: nothing usable. */
+    var cameraBytes: ByteArray? = byteArrayOf(42)
+    val discarded = mutableListOf<CameraShot>()
+
+    override suspend fun picked(
+        photo: PickedFile,
+        readsTakenDate: Boolean,
+    ): LoadedPhoto? {
+        reads += photo to readsTakenDate
+        try {
+            if (holds) CompletableDeferred<Unit>().also { held += it }.await()
+        } catch (stop: CancellationException) {
+            cancelled += photo
+            throw stop
+        }
+        finished += photo
+        if (photo in throwing) throw StubError()
+        return bytes[photo]?.let { LoadedPhoto(it, Instant.EPOCH) }
+    }
+
+    /** `newCameraShot` waits, as on IO, until the test lets it go. */
+    var shotHolds = false
+
+    override suspend fun newCameraShot(): CameraShot? {
+        if (shotHolds) CompletableDeferred<Unit>().also { held += it }.await()
+        return shot?.also { shotsMade += it }
+    }
+
+    override suspend fun cameraShot(shot: CameraShot): ByteArray? = cameraBytes
+
+    override suspend fun discard(shot: CameraShot) {
+        discarded += shot
+    }
+
+    /** Lets every held read go. */
+    fun release() {
+        holds = false
+        shotHolds = false
+        held.forEach { it.complete(Unit) }
+        held.clear()
+    }
 }

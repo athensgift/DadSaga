@@ -3,11 +3,14 @@ package app.dadsaga.localization
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.icu.text.DateFormat
 import android.icu.text.ListFormatter
+import android.icu.util.TimeZone
 import android.os.LocaleList
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Date
 import java.util.Locale
 
 /**
@@ -77,6 +80,14 @@ sealed interface LocalizedText {
     data class Day(
         val date: LocalDate,
     ) : LocalizedText
+
+    /**
+     * A day and its abbreviated month, no year ("Nov 3", «3 Νοε»), in the language shown: iOS's `Strings.day`
+     * (ADR-0103 §9). The date is a calendar day, so it is written as that day wherever the phone is.
+     */
+    data class DayMonth(
+        val date: LocalDate,
+    ) : LocalizedText
 }
 
 /** The languages the catalogs have (ADR-0085): English, the default resources, and Greek. */
@@ -140,7 +151,18 @@ fun LocalizedText.resolve(resources: Resources): String =
                 .withLocale(resources.configuration.locales[0])
                 .format(date)
         }
+
+        is LocalizedText.DayMonth -> {
+            // Made per call: ICU's formatters aren't thread-safe, and a day is rarely written. GMT over UTC midnight,
+            // so the phone's own zone never moves the day.
+            DateFormat
+                .getInstanceForSkeleton(DateFormat.ABBR_MONTH_DAY, resources.configuration.locales[0])
+                .apply { timeZone = TimeZone.GMT_ZONE }
+                .format(Date(date.toEpochDay() * MILLISECONDS_PER_DAY))
+        }
     }
+
+private const val MILLISECONDS_PER_DAY = 86_400_000L
 
 private fun resolved(
     args: List<Any>,

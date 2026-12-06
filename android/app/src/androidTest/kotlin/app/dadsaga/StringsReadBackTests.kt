@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.util.TimeZone
 
 /**
  * Every name in `names.json` read back through its generated `Strings` member and the app's merged resources, and
@@ -191,6 +192,38 @@ class StringsReadBackTests {
         }
         for (languages in listOf("el", "fr,el")) {
             assertEquals(languages, "5 Μαρ 2026", day.resolve(resources(languages)))
+        }
+    }
+
+    @Test
+    fun givenADayAndMonth_whenResolved_thenNoYearInTheLanguageShown() {
+        val november = LocalizedText.DayMonth(LocalDate.of(2026, 11, 3))
+        val march = LocalizedText.DayMonth(LocalDate.of(2026, 3, 5))
+        for (languages in listOf("en", "fr")) {
+            assertEquals(languages, "Nov 3", november.resolve(resources(languages)))
+            assertEquals(languages, "Mar 5", march.resolve(resources(languages)))
+            assertEquals(
+                languages,
+                "Last time (Nov 3) you wrote:",
+                Strings.lastTimeYouWrote(november).resolve(resources(languages)),
+            )
+        }
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(languages, "3 Νοε", november.resolve(resources(languages)))
+            assertEquals(languages, "5 Μαρ", march.resolve(resources(languages)))
+            assertEquals(
+                languages,
+                "Την προηγούμενη φορά (3 Νοε) έγραψες:",
+                Strings.lastTimeYouWrote(november).resolve(resources(languages)),
+            )
+        }
+        // A calendar day, not an instant: a phone a day ahead of UTC still reads the day as written.
+        val zone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati"))
+            assertEquals("Dec 31", LocalizedText.DayMonth(LocalDate.of(2025, 12, 31)).resolve(resources("en")))
+        } finally {
+            TimeZone.setDefault(zone)
         }
     }
 

@@ -154,6 +154,7 @@
   {"name": "period", "catalog": "localization", "key": "Period"},
   {"name": "photo_limit", "catalog": "localization", "key": "Up to %lld photos on each entry."},
   {"name": "photo_of", "catalog": "localization", "key": "Photo %lld of %lld"},
+  {"name": "photos_couldnt_be_opened", "catalog": "android", "key": "%lld photos couldn't be opened. Try again."},
   {"name": "photos_count", "catalog": "localization", "key": "%lld photos"},
   {"name": "play", "catalog": "localization", "key": "Play"},
   {"name": "preferences", "catalog": "localization", "key": "Preferences"},

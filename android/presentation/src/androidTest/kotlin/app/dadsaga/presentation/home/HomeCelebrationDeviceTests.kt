@@ -79,7 +79,7 @@ class HomeCelebrationDeviceTests {
                 CompositionLocalProvider(
                     LocalHapticFeedback provides haptics,
                     LocalHapticsEnabled provides hapticsEnabled,
-                ) { HomeScreen(state, actions) }
+                ) { HomeScreen(state, actions, NoPhotos) }
             }
         }
     }

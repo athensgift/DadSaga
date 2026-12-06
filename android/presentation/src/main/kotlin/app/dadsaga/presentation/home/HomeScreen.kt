@@ -35,6 +35,7 @@ import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.style
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.ContentUnavailable
+import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.ReadableWidth
 import app.dadsaga.presentation.shared.text
 import kotlinx.coroutines.delay
@@ -68,7 +69,7 @@ fun HomeRoute(viewModel: HomeViewModel) {
             }
         }
     }
-    HomeScreen(state, viewModel)
+    HomeScreen(state, viewModel, viewModel.photoLoader)
 }
 
 /**
@@ -77,11 +78,14 @@ fun HomeRoute(viewModel: HomeViewModel) {
  * firsts; and the sheet of a card the dad opened (ADR-0099 §5). Over the list, what a card just grew, and the news
  * TalkBack reads; under it, "Saved · Undo" in its own room (ADR-0100 §6). Its scroll is saved, so it outlives a switch
  * of tab and a recreation.
+ *
+ * @param photos reads the stored photos a sheet shows (ADR-0103 §9).
  */
 @Composable
 fun HomeScreen(
     state: HomeViewState,
     actions: HomeActions,
+    photos: PhotoLoader,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -97,7 +101,7 @@ fun HomeScreen(
 
         is HomeViewState.Loaded -> {
             Home(state, actions, modifier)
-            HomeSheetHost(state.sheet, state.isSaving, actions)
+            HomeSheetHost(state.sheet, state.isSaving, photos, actions)
         }
     }
 }
