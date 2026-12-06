@@ -276,7 +276,7 @@ private fun AdventureCard(
     QuestCard(
         title = card.title.text(),
         subtitle = card.subtitle.text(),
-        icon = painterResource(card.symbol.drawable),
+        icon = card.symbol.drawable,
         modifier =
             modifier
                 .animateContentSize(if (byTheDad) iosSpring(FOLD_RESPONSE, FOLD_DAMPING) else snap())

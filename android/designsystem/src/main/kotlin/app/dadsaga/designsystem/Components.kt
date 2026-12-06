@@ -1,5 +1,6 @@
 package app.dadsaga.designsystem
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,8 @@ enum class QuestCardStyle {
  * alone on a line. Both are drawn by this one composable, so the row and the whole card are one node: TalkBack's focus
  * stays on it as it opens (ADR-0102 §5). The caller animates the change.
  *
- * @param icon the tile's symbol, also drawn beside [skill].
+ * @param icon the tile's symbol, also drawn beside [skill]: a drawable, not a [Painter], since a painter holds its own
+ *   drawing and two places drawing one at two sizes overwrite each other's (a small copy on the tile).
  * @param footnote an optional "done" line under the text, e.g. how many times a quest was completed.
  * @param hint an optional marker that there is more inside, e.g. the title of a tip.
  * @param skill the skill the card feeds, shown with the icon, e.g. "Care".
@@ -85,7 +87,7 @@ enum class QuestCardStyle {
 fun QuestCard(
     title: String,
     subtitle: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     badge: String? = null,
@@ -116,14 +118,14 @@ fun QuestCard(
 @Composable
 private fun FoldedCard(
     title: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     tint: Color,
     badge: String?,
     doneLine: String?,
 ) {
     val row = Modifier.fillMaxWidth().padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp)
     AdaptiveStack(DSSpacing.m.dp, row) {
-        IconTile(icon, tint)
+        IconTile(painterResource(icon), tint)
         Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
             CardTitle(title, tint, badge = badge)
             doneLine?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp) }
@@ -145,7 +147,7 @@ private fun FoldedCard(
 private fun WholeCard(
     title: String,
     subtitle: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     tint: Color,
     badge: String?,
     footnote: String?,
@@ -153,12 +155,12 @@ private fun WholeCard(
     skill: String?,
 ) {
     AdaptiveStack(DSSpacing.m.dp, Modifier.fillMaxWidth().padding(DSSpacing.m.dp), verticalAlignment = Alignment.Top) {
-        IconTile(icon, tint)
+        IconTile(painterResource(icon), tint)
         Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
             CardTitle(title, tint, badge = badge)
             Text(subtitle, style = DSFont.subheadline.style, color = DSColor.textSecondary)
             val line = Modifier.padding(top = DSSpacing.xs.dp)
-            skill?.let { IconLabel(it, icon, DSColor.textSecondary, line) }
+            skill?.let { IconLabel(it, painterResource(icon), DSColor.textSecondary, line) }
             hint?.let { IconLabel(it, painterResource(R.drawable.symbol_lightbulb_fill), tint, line) }
             footnote?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp, line) }
         }
@@ -171,7 +173,8 @@ internal const val CHEVRON_TAG = "foldedCardChevron"
 /**
  * iOS's `Label`: an icon as tall as the text's line, then the text, the icon on the first line when the text wraps
  * (ADR-0092 §4). Public since home's title line and empty firsts use it (ADR-0098), in [font]; [textAlign] lines up
- * wrapped text, as iOS's `multilineTextAlignment`. The icon is decorative.
+ * wrapped text, as iOS's `multilineTextAlignment`. The icon is decorative. Give it a painter of its own: one drawn at
+ * two sizes keeps only one cached drawing (ADR-0092 §5).
  */
 @Composable
 fun IconLabel(
@@ -191,6 +194,7 @@ fun IconLabel(
 /**
  * A card's symbol on a tinted square, growing as body text grows so the symbol stays inside it (iOS's `IconTile`).
  * Decorative: no TalkBack node, since the card's text says the same. Filled flat, without iOS's gradient (ADR-0092 §4).
+ * Give it a painter of its own: one drawn at two sizes keeps only one cached drawing (ADR-0092 §5).
  */
 @Composable
 fun IconTile(
@@ -215,4 +219,4 @@ fun IconTile(
 private const val QUARTER_TURN = 90f
 
 /** `Components.swift`'s `@ScaledMetric(relativeTo: .body)` tile, in dp at the default font size (ADR-0092 §4). */
-private const val ICON_TILE_SIZE = 36
+internal const val ICON_TILE_SIZE = 36
