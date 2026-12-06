@@ -340,9 +340,11 @@ the first TestFlight build.
     - ✅ 2.6d-ii, the journal on the quest and boss sheets on Android: an optional note and up to five photos (picker,
       camera app), the last journal ("Last time (Nov 3) you wrote:"), a full-screen viewer, and "Discard the changes
       you just made?" on every way out; data-safety.md v12 and both privacy pages (ADR-0103).
-    - With 2.6d-iii's photos on a first's page: a photo's taken date prefills the moment's date (parity with iOS,
-      ADR-0101). The grid has no date and no ✓: a tap opens the first's page, and its Save records it with its date,
-      note and photos; the Undo is home's bar's (ADR-0104, over ADR-0103 §11).
+    - ✅ 2.6d-iii, the firsts on Android: the "+" and the empty prompt open the grid of firsts (no date, no ✓); a tap
+      pushes the first's page, whose Save records it with its date, note and photos in one write, celebrated at once
+      with home's bar's Undo; a recorded first's page edits or deletes it; the cards' cover, count and viewer; a picked
+      photo's taken date prefills the first's date with "Date from your photo" (parity with iOS, ADR-0101);
+      data-safety.md v13 and both privacy pages (ADR-0104, over ADR-0103 §11).
     - ✅ Done cards collapse on Android (parity with iOS): a quest done and a boss recorded fold to one row on home,
       icon, title and done line, a tap opening it whole for the visit; one TalkBack button with an expand action
       (ADR-0102).
