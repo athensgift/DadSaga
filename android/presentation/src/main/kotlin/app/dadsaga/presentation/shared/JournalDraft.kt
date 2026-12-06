@@ -14,9 +14,12 @@ data class CameraRequest(
 )
 
 /**
- * A new entry's note and photos while a quest or boss sheet is open (ADR-0103 §9), iOS's `JournalDraft` with the
- * field's state beside it. Pure: each change returns the new value. A photo edit clears both notes below.
+ * An entry's note and photos while its sheet is open (ADR-0103 §9), iOS's `JournalDraft` with the field's state beside
+ * it. Pure: each change returns the new value. A photo edit clears both notes below.
  *
+ * @property savedNote the note as the entry keeps it: empty for a new entry, a recorded first's own otherwise.
+ * @property savedPhotoKeys the photos as the entry keeps them, in order: none for a new entry (ADR-0103, "2.6d-iii, as
+ *   built" D4).
  * @property unreadCount picks of the last batch that couldn't be opened: a note, never "a change to save".
  * @property cameraFailed a camera shot that couldn't be kept: a note, never "a change to save".
  * @property camera the shot the camera app is writing, while it is open.
@@ -29,6 +32,8 @@ data class JournalDraft(
     val cameraFailed: Boolean = false,
     val camera: CameraRequest? = null,
     val isPreparingShot: Boolean = false,
+    val savedNote: String = "",
+    val savedPhotoKeys: List<String> = emptyList(),
 ) {
     /**
      * Nothing is on its way: no photo loading, no shot being made, no camera out. The save button and the view model
@@ -37,14 +42,27 @@ data class JournalDraft(
     val canRecord: Boolean get() = !photos.isLoading && camera == null && !isPreparingShot
 
     /**
-     * Words written, photos added, or photos still arriving: what a close would lose. As iOS's, the note isn't trimmed.
+     * Words changed, photos added, removed or moved, or photos still arriving: what a close would lose. As iOS's, the
+     * note isn't trimmed.
      */
-    val hasUnsavedChanges: Boolean get() = note.isNotEmpty() || !photos.isEmpty || photos.isLoading
+    val hasUnsavedChanges: Boolean
+        get() = note != savedNote || photos.items.map { it.key } != savedPhotoKeys || photos.isLoading
 
     /** What the save records: the note as written (the use case trims it, blank to none) and the picked photos. */
     fun input(): JournalInput = JournalInput(note, photos.pickedPhotos())
 
     fun withNote(note: String): JournalDraft = copy(note = note)
+
+    companion object {
+        /** A recorded entry's note and photos, opened to edit: nothing in it is unsaved yet. */
+        fun saved(
+            note: String,
+            photoIDs: List<String>,
+        ): JournalDraft {
+            val photos = PhotoDrafts.of(photoIDs)
+            return JournalDraft(note, photos, savedNote = note, savedPhotoKeys = photos.items.map { it.key })
+        }
+    }
 
     fun startLoading(count: Int): JournalDraft = photoEdit(photos.startLoading(count))
 

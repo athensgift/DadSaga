@@ -8,8 +8,12 @@ import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.EntryDateDraft
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.LastJournal
+import app.dadsaga.presentation.shared.MomentDeletionPrompt
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -281,40 +285,67 @@ data class HomeCard(
 }
 
 /**
- * The selected child's legendary moments, read-only on home in 2.6a.
+ * The selected child's legendary moments.
  *
  * @property count how many are captured, with no total (ADR-0020 §4).
  * @property cards newest first.
  * @property emptyText shown while nothing is captured.
+ * @property canCapture some first offered at the child's age is not captured yet: the "+" shows. Never said as
+ *   "complete" or as a count (ADR-0006).
  */
 data class Moments(
     val count: Int,
     val cards: List<MomentCard>,
     val emptyText: LocalizedText,
+    val canCapture: Boolean = true,
 )
 
-/** A captured first: "👣 First steps" over "5 Mar 2026 · what he wrote". */
+/**
+ * A captured first: "👣 First steps" over "5 Mar 2026 · what he wrote", its cover the first of [photoIDs] (ADR-0103,
+ * "2.6d-iii, as built" D2).
+ *
+ * @property photoIDs every photo, in order, for the viewer.
+ * @property photoCount "3 photos", the cover's spoken state; `null` without photos.
+ */
 data class MomentCard(
     val id: UUID,
     val title: LocalizedText,
     val subtitle: LocalizedText,
+    val photoIDs: List<String> = emptyList(),
+    val photoCount: LocalizedText? = null,
 )
 
 /**
  * The one sheet home shows (ADR-0099 §3), iOS's `HomeSheet`, with the note and photos the dad may leave (ADR-0103 §9).
  * While [HomeViewState.Loaded.isSaving] nothing closes it, its journal waits and its button waits (ADR-0100 §2).
  *
- * @property error "Couldn't save", after a save failed; the sheet stays open, its draft whole.
- * @property journal the note and photos not saved yet, new with each sheet.
- * @property isAskingToDiscard "Discard the changes you just made?" shows (ADR-0103 §10): Close, Back, the scrim or a
- *   swipe, with something to lose.
+ * @property error "Couldn't save" (or "Couldn't delete"), after a save failed; the sheet stays open, its draft whole.
+ * @property journal the note and photos not saved yet, new with each sheet and each first's page.
+ * @property discardAsk "Discard the changes you just made?" shows (ADR-0103 §10), and what Discard then does: Close,
+ *   the scrim or a swipe close the sheet; Back on a new first's page returns to the grid (ADR-0104 §8).
  */
 data class HomeSheet(
     val card: SheetCard,
     val error: LocalizedText? = null,
     val journal: JournalDraft = JournalDraft(),
-    val isAskingToDiscard: Boolean = false,
-)
+    val discardAsk: DiscardAsk? = null,
+) {
+    /** What a way out would lose: the journal's changes, or a first's date moved by hand or by a photo. */
+    val hasUnsavedChanges: Boolean
+        get() {
+            val page = (card as? MomentCapture)?.step as? MomentStep.Details
+            return journal.hasUnsavedChanges || page?.let { it.date.date(journal.photos) != it.date.opened } == true
+        }
+}
+
+/** The way out the unsaved-changes question stands in for (ADR-0104 §8). */
+enum class DiscardAsk {
+    /** Close, the scrim or a swipe: Discard closes the sheet. */
+    CLOSE,
+
+    /** Back on a new first's page: Discard returns to the grid. */
+    BACK,
+}
 
 /**
  * What a sheet shows, made from the overview home last showed. Each holds the child it was opened for, and records with
@@ -367,3 +398,71 @@ data class BossDetail(
     val recorded: LocalizedText?,
     val lastJournal: LastJournal? = null,
 ) : SheetCard
+
+/**
+ * A first's sheet (ADR-0104 §1, §8), iOS's `MomentCapture`: the grid of firsts, then a first's page, in one sheet, so
+ * [id] stays for its whole life (ADR-0099 §9). A recorded first opens straight at its page.
+ *
+ * @property title the child's name: the grid's title, and the label of a new first's Back.
+ */
+data class MomentCapture(
+    override val id: String,
+    override val childID: UUID,
+    val title: LocalizedText,
+    val step: MomentStep,
+) : SheetCard
+
+/** Where a first's sheet is. */
+sealed interface MomentStep {
+    /** The firsts offered at the child's age and not yet captured: no date, no ✓, nothing recorded by a tap. */
+    data class Choice(
+        val firsts: List<MomentOption>,
+    ) : MomentStep
+
+    /** A first's page, new or recorded, with its date as the photos and the dad set it. */
+    data class Details(
+        val page: MomentPage,
+        val date: EntryDateDraft,
+    ) : MomentStep
+}
+
+/** One first on the grid: "👣" over "First steps". */
+data class MomentOption(
+    val id: String,
+    val emoji: String,
+    val title: LocalizedText,
+)
+
+/**
+ * A first's page (ADR-0104 §2), iOS's `MomentDetails`: its photos, note and date, and Save. No heading, no line, no XP.
+ *
+ * @property title "👣 First steps".
+ * @property openedNote the note it opened with: empty for a new first.
+ * @property photoIDs the photos it opened with: none for a new first.
+ * @property earliestDay the first day the date row offers; `null` for a first before birth, which has no bound.
+ * @property latestDay today, the last day the date row offers.
+ * @property zone the zone the page's days are read in.
+ */
+data class MomentPage(
+    val entry: MomentEntry,
+    val title: LocalizedText,
+    val openedNote: String,
+    val photoIDs: List<String>,
+    val earliestDay: LocalDate?,
+    val latestDay: LocalDate,
+    val zone: ZoneId,
+)
+
+/** Whether a first's page records a new first or changes a recorded one. */
+sealed interface MomentEntry {
+    /** Recorded by the page's Save, with its XP. No Delete. */
+    data class New(
+        val firstID: String,
+    ) : MomentEntry
+
+    /** Changed by Save; Delete asks [deletion] first. */
+    data class Recorded(
+        val momentID: UUID,
+        val deletion: MomentDeletionPrompt,
+    ) : MomentEntry
+}

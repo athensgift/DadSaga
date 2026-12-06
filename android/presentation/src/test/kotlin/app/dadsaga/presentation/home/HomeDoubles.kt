@@ -146,16 +146,21 @@ object HomeStub {
             skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 80) },
         )
 
-    /** The stub's content with other quests or titles. */
+    /** A first before birth, and a retired first, for the grid's rules (ADR-0053 §3). */
+    val picture = FirstMoment("f-picture", 3, "🖼️", text, 30, companionTrait = null, isBeforeBirth = true)
+    val retired = FirstMoment("f-old", 4, "🧸", text, 30, companionTrait = null, isRetired = true)
+
+    /** The stub's content with other quests, titles or firsts. */
     fun catalogWith(
         quests: List<Quest> = catalog.quests,
         titles: List<DadTitle> = catalog.titles,
+        firsts: List<FirstMoment> = catalog.firsts,
     ): ContentCatalog =
         ContentCatalog(
             worlds = catalog.worlds,
             quests = quests,
             bosses = catalog.bosses,
-            firsts = catalog.firsts,
+            firsts = firsts,
             heroClasses = catalog.heroClasses,
             gear = catalog.gear,
             titles = titles,

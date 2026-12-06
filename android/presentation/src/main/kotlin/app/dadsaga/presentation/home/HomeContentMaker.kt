@@ -17,6 +17,7 @@ import app.dadsaga.presentation.shared.childTrait
 import app.dadsaga.presentation.shared.heroFeatures
 import app.dadsaga.presentation.shared.heroItem
 import app.dadsaga.presentation.shared.heroStyle
+import app.dadsaga.presentation.shared.photoCountText
 import java.time.ZoneId
 
 /**
@@ -174,7 +175,10 @@ object HomeContentMaker {
         }
     }
 
-    /** Every captured first of the child, newest first, its day read in [zone]. */
+    /**
+     * Every captured first of the child, a retired one's too, newest first, its day read in [zone]; the "+" while some
+     * first offered at this age is not captured (ADR-0053 §3, §6).
+     */
     private fun moments(
         overview: HomeOverview,
         zone: ZoneId,
@@ -187,22 +191,15 @@ object HomeContentMaker {
                     val day = LocalizedText.Day(moment.date.atZone(zone).toLocalDate())
                     MomentCard(
                         id = moment.eventID,
-                        title =
-                            LocalizedText.Joined(
-                                listOf(LocalizedText.Verbatim(moment.first.emoji), moment.first.title.bilingual()),
-                                " ",
-                            ),
+                        title = HomeMomentMaker.title(moment.first),
                         subtitle = LocalizedText.Joined(listOfNotNull(day, moment.note?.let(LocalizedText::Verbatim))),
+                        photoIDs = moment.photoIDs,
+                        photoCount = photoCountText(moment.photoIDs.size),
                     )
                 },
             emptyText =
-                if (overview.adventure.age ==
-                    ChildAge.BeforeBirth
-                ) {
-                    Strings.firstsEmptyUnborn
-                } else {
-                    Strings.firstsEmpty
-                },
+                if (overview.adventure.age == ChildAge.BeforeBirth) Strings.firstsEmptyUnborn else Strings.firstsEmpty,
+            canCapture = HomeMomentMaker.firsts(overview).isNotEmpty(),
         )
     }
 

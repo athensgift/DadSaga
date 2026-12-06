@@ -225,23 +225,23 @@ class HomeViewModel(
         // A write under way can't be closed: it writes everything anyway (ADR-0055 on ADR-0050).
         val sheet = loaded()?.takeUnless { it.isSaving }?.sheet ?: return
         when {
-            !sheet.journal.hasUnsavedChanges -> closeSheet()
+            !sheet.hasUnsavedChanges -> closeSheet()
 
             // Photos still loading count: the question asks before they are dropped (ADR-0103 §10).
-            !sheet.isAskingToDiscard -> updateSheet { it.copy(isAskingToDiscard = true) }
+            sheet.discardAsk == null -> updateSheet { it.copy(discardAsk = DiscardAsk.CLOSE) }
         }
     }
 
     override fun discardChanges() {
         val loaded = loaded()?.takeUnless { it.isSaving } ?: return
-        if (loaded.sheet?.isAskingToDiscard != true) return
+        if (loaded.sheet?.discardAsk == null) return
         // The loads' own cleanup deletes their cached copies (ADR-0103 §4); an unread camera shot goes at the next
         // start.
         closeSheet()
     }
 
     override fun keepEditing() {
-        updateSheet { it.copy(isAskingToDiscard = false) }
+        updateSheet { it.copy(discardAsk = null) }
     }
 
     private fun closeSheet() {
@@ -680,6 +680,11 @@ class HomeViewModel(
 
                     is BossDetail -> {
                         overview.catalog.boss(open.id)?.let { HomeSheetMaker.boss(it, overview, zone()) }
+                    }
+
+                    // A first's sheet holds no last journal: it stays as it is.
+                    is MomentCapture -> {
+                        null
                     }
                 }
             if (card == null || sheet.card.childID != overview.child.id) sheet else sheet.copy(card = card)

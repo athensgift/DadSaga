@@ -63,4 +63,21 @@ class JournalDraftTests {
         assertTrue(asked.cameraLaunched().camera?.isLaunched == true)
         assertNull(asked.cameraLaunched().cameraEnded().camera)
     }
+
+    @Test
+    fun `given a recorded entry's note and photos, when opened unchanged, then nothing is unsaved`() {
+        val saved = JournalDraft.saved("στο μπάνιο", listOf("a", "b"))
+        assertFalse(saved.hasUnsavedChanges)
+        assertFalse(saved.withNote("στο μπάνιο").hasUnsavedChanges)
+        assertEquals(emptyList<ByteArray>(), saved.input().photos)
+    }
+
+    @Test
+    fun `given a recorded entry, when a photo goes, moves, comes, or the note changes, then it is unsaved`() {
+        val saved = JournalDraft.saved("", listOf("a", "b"))
+        assertTrue(saved.remove("a").hasUnsavedChanges)
+        assertTrue(saved.makeCover("b").hasUnsavedChanges)
+        assertTrue(saved.finishLoading(0, listOf(photo(1)), 1).hasUnsavedChanges)
+        assertTrue(saved.withNote("x").hasUnsavedChanges)
+    }
 }

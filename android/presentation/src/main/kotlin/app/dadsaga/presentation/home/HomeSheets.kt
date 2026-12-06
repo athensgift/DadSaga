@@ -118,7 +118,7 @@ private fun CardSheet(
 ) {
     // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
     val saving = isSaving && isOpen
-    val unsaved = isOpen && sheet.journal.hasUnsavedChanges
+    val unsaved = isOpen && sheet.hasUnsavedChanges
     val state = rememberCardSheetState(saving, unsaved, actions)
     LaunchedEffect(isOpen) {
         if (!isOpen) {
@@ -159,13 +159,14 @@ private fun CardSheet(
             when (val card = sheet.card) {
                 is QuestDetail -> QuestSheet(card, sheet, saving, photos, actions) { viewing = it }
                 is BossDetail -> BossSheet(card, sheet, saving, photos, actions) { viewing = it }
+                is MomentCapture -> Unit
             }
         }
     }
     viewing?.let { request ->
         PhotoViewer(viewerContent(sheet, request), photos, onClose = { viewing = null })
     }
-    if (isOpen && sheet.isAskingToDiscard) DiscardChangesDialog(actions)
+    if (isOpen && sheet.discardAsk != null) DiscardChangesDialog(actions)
 }
 
 /**
@@ -205,6 +206,7 @@ private fun viewerContent(
         when (val card = sheet.card) {
             is QuestDetail -> card.title
             is BossDetail -> card.title
+            is MomentCapture -> (card.step as? MomentStep.Details)?.page?.title ?: card.title
         }
     return PhotoViewerContent.of(title, request.keys.map { drafts[it] ?: PhotoSource.Stored(it) }, request.startIndex)
 }
