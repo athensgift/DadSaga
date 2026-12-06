@@ -49,6 +49,32 @@ object HomeSheetMaker {
             lastJournal = lastJournal(ProgressEvent.Kind.Boss(boss.id), overview, zone),
         )
 
+    /** A quest of the overview, else a boss of its world, the situational ones included, as iOS's `select(cardID:)`. */
+    fun card(
+        id: String,
+        overview: HomeOverview,
+        zone: ZoneId,
+    ): SheetCard? =
+        overview.quests.firstOrNull { it.id == id }?.let { quest(it, overview, zone) }
+            ?: (overview.bosses + overview.situationalBosses)
+                .firstOrNull { it.id == id }
+                ?.let { boss(it, overview, zone) }
+
+    /**
+     * [card] made again from a new [overview], or `null` when it is gone. The grid is made again, as an Undo may have
+     * given a first back; a first's page stays as it is.
+     */
+    fun remade(
+        card: SheetCard,
+        overview: HomeOverview,
+        zone: ZoneId,
+    ): SheetCard? =
+        when (card) {
+            is QuestDetail -> overview.catalog.quest(card.id)?.let { quest(it, overview, zone) }
+            is BossDetail -> overview.catalog.boss(card.id)?.let { boss(it, overview, zone) }
+            is MomentCapture -> if (card.step is MomentStep.Choice) HomeMomentMaker.capture(overview, card.id) else card
+        }
+
     /**
      * "Last time (Nov 3) you wrote:" over a note, "Last time (Nov 3)" over photos alone; the day in the phone's zone.
      */

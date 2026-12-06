@@ -1,6 +1,5 @@
 package app.dadsaga.application
 
-import app.dadsaga.domain.CapturedMoment
 import app.dadsaga.domain.DadProgress
 import java.util.UUID
 
@@ -10,8 +9,6 @@ data class ProgressChange(
     val after: DadProgress,
     /** The event that was recorded, so the dad can undo it. `null` when nothing was recorded. */
     val eventID: UUID?,
-    /** The child's moment the event captured, when it was a first. */
-    val moment: CapturedMoment? = null,
 )
 
 /** Why recording, or changing an entry, is refused (the Swift core's `ProgressError`). */

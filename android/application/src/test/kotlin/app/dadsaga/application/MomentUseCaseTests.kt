@@ -46,14 +46,12 @@ class MomentUseCaseTests {
     private fun update(progress: ProgressRepository = repository) =
         DefaultUpdateMomentUseCase(content, dad, progress, photos) { ZoneOffset.UTC }
 
-    /** A moment captured today, then given a note and photos the way the sheet's second step does. */
+    /** A moment captured today with a note and photos, in one Save as its page does (ADR-0104 §3). */
     private suspend fun captured(
         note: String? = null,
         photos: List<ByteArray> = emptyList(),
     ): ProgressEvent {
-        capture.execute(request(), today)
-        val moment = repository.fetchEvents().first()
-        update().execute(moment.id, moment.date, note, photos.map { EntryPhoto.Added(it) }, today)
+        capture.execute(request(journal = JournalInput(note, photos)), today)
         return repository.fetchEvents().first()
     }
 
@@ -67,7 +65,8 @@ class MomentUseCaseTests {
         child: UUID = this.child,
         date: Instant = today,
         firstID: String = first.id,
-    ) = CaptureMomentRequest(firstID, child, date)
+        journal: JournalInput = JournalInput.EMPTY,
+    ) = CaptureMomentRequest(firstID, child, date, journal)
 
     private suspend fun refusal(request: CaptureMomentRequest): MomentError =
         assertThrows<MomentException> { capture.execute(request, today) }.error
@@ -91,13 +90,48 @@ class MomentUseCaseTests {
         }
 
     @Test
-    fun `given a captured first, when its second step adds a note and photos, then they are stored in order`() =
+    fun `given a first not yet captured, when capturing it with a note and photos, then they are stored in order`() =
         runTest {
             val event = captured(note = "  Γέλασε! ", photos = listOf(bytes(1, 2, 3), bytes(4)))
 
             assertEquals("Γέλασε!", event.note)
             assertEquals(2, event.photoIDs.size)
             assertEquals(listOf<Byte>(1, 2, 3), photos.stored[checkNotNull(event.coverPhotoID)])
+            assertEquals(listOf<Byte>(4), photos.stored[event.photoIDs[1]])
+        }
+
+    @Test
+    fun `given a capture refused by a rule, when it carries photos, then no photo is written`() =
+        runTest {
+            val journal = JournalInput("x", listOf(bytes(1)))
+            val tooMany = JournalInput(photos = List(ProgressEvent.PHOTO_LIMIT + 1) { bytes(1) })
+
+            assertEquals(
+                MomentError.DateInFuture,
+                refusal(request(date = today + Duration.ofDays(1), journal = journal)),
+            )
+            assertEquals(
+                MomentError.DateBeforeBirth,
+                refusal(request(date = birth - Duration.ofDays(1), journal = journal)),
+            )
+            val thrown = assertThrows<ProgressException> { capture.execute(request(journal = tooMany), today) }
+            assertEquals(ProgressError.TooManyPhotos, thrown.error)
+            assertEquals(0, photos.saveCount)
+            assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
+        }
+
+    @Test
+    fun `given a first already captured, when capturing it again with photos, then the new photos are not kept`() =
+        runTest {
+            capture.execute(request(), today)
+
+            assertEquals(
+                MomentError.AlreadyCaptured(first.id),
+                refusal(request(journal = JournalInput(photos = listOf(bytes(1))))),
+            )
+            // Stopped before any photo is written.
+            assertEquals(0, photos.saveCount)
+            assertEquals(1, repository.fetchEvents().size)
         }
 
     @Test

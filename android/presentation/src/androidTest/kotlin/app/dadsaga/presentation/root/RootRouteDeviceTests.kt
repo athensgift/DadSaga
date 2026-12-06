@@ -105,6 +105,9 @@ class RootRouteDeviceTests {
                                 override suspend fun discard(shot: CameraShot) = Unit
                             },
                             { _, _ -> null },
+                            { _, _ -> error("Nothing is captured here.") },
+                            { _, _, _, _, _ -> error("Nothing is edited here.") },
+                            { error("Nothing is deleted here.") },
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )

@@ -579,6 +579,45 @@ Sources read on 2026-12-03:
   with the viewer zoomed; `am kill` while the camera shows; on the A32 a real pick, a real shot, five 64 MP shots with
   `dumpsys meminfo`, and a HEIC pick; `ui-check-android` on both sheets.
 
+**2.6d-iii, as built:**
+- §11's two steps are ADR-0104 §8's, which replaces them: the grid lists only the firsts not yet captured, a tile
+  pushes that first's page, and a recorded first opens at its own page from its card. The three names ADR-0104 §8
+  takes out of `names.json` were already gone when this step began.
+- D1 A day from the date row becomes an instant: that day at the opened instant's time of day
+  (`ZonedDateTime.ofLocal`), limited to the range's end, so today on a recorded first never gives a future time
+  `UpdateMomentUseCase` refuses. Only the row's choice is limited; a photo's date never is. iOS's picker keeps the
+  time of the date it shows, so a day picked after a photo dated the page keeps the photo's time there and the opened
+  time here; only the day is shown, so the two agree on everything the dad sees. The date dialog's years reach back to
+  the shown day's when an old photo dated a first before birth earlier than 1900, since the dialog refuses a day
+  outside its years.
+- D2 `MomentCard` carries `photoIDs` (the viewer needs all of them) and `photoCount`, not §11's `cover: String?`;
+  the cover is the first id.
+- D3 The grid is a `LazyVerticalGrid` that is the sheet's body: a lazy grid can't sit in the quest and boss sheets'
+  scrolling column.
+- D4 `JournalDraft` has a saved baseline (`JournalDraft.saved(note, ids)`), so a recorded first's own note and
+  photos aren't "unsaved"; `HomeSheet.isAskingToDiscard` became `discardAsk` (`CLOSE` or `BACK`, Back on a new
+  page going to the grid), and `HomeSheet.hasUnsavedChanges` adds a page whose date (the instant, not only the day) differs from the one it opened at.
+- D5 A first's celebration stays 3.2 s, a quest's or boss's 2.2 s: `MOMENT_CELEBRATION_TIME` beside
+  `CELEBRATION_TIME`.
+- D6 Taken dates aren't read once the dad set the day by hand (`EntryDateDraft.mayReadPhotos`); Swift reads them
+  anyway and drops the result.
+- `CaptureMomentRequest` takes the `JournalInput`, so a first is one write with its note and photos;
+  `ProgressChange.moment` is gone (the recorder returns the event's id).
+- `MomentPage` holds `earliestDay`, `latestDay` and the `zone` the days are shown in; the instants' range is
+  `EntryDateDraft`'s.
+- For detekt's class size, the view model's pure steps live outside it: `HomeMomentMaker` (the grid and pages),
+  `HomeMomentSheets` (pick, edit, a day, what Save writes), `MarkWaits` (the skill marks held until a celebration
+  ends) and `HomeSheetMaker.card/remade`. Quest, boss, capture, update and delete share one `saving` path; a photo
+  read that fails for any reason is one `orNull`.
+- `DateRow` takes `earliestDay`, `caption` and `enabled`; `BirthDayLimit` became `DayLimit(earliest, latest)`.
+- Tests: `HomeMomentCaptureTests` (the 2.6d-iii part of Swift's `HomeMomentsTests`, whose 2.6a part is Kotlin's
+  `HomeMomentsTests`), `HomeMomentCelebrationTests`, `HomeMomentPhotoDateTests`, `EntryDateDraftTests`,
+  `HomeMomentMakerTests`, `MomentDeletionPromptTests`, `DayLimitTests`; `HomeMomentDeviceTests` on `spike36`. The
+  undo sequences of `UndoSequencesTests` now count 10,381.
+- By hand, still open: a real library pick whose EXIF day is in range (HEIC too), Back and swipe with unsaved work
+  including the predictive Back from page to grid, `am kill` with the camera open on a page, a rotation with the date
+  dialog open; `ui-check-android` on the grid, both pages, the caption and the card's cover.
+
 To confirm: the HEIC gate (§7) on API 33, on the A32 (`spike36` is API 36); on the A32, a real camera shot and a real
 pick (2.6d-ii).
 

@@ -118,7 +118,7 @@ private fun CardSheet(
 ) {
     // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
     val saving = isSaving && isOpen
-    val unsaved = isOpen && sheet.journal.hasUnsavedChanges
+    val unsaved = isOpen && sheet.hasUnsavedChanges
     val state = rememberCardSheetState(saving, unsaved, actions)
     LaunchedEffect(isOpen) {
         if (!isOpen) {
@@ -126,19 +126,20 @@ private fun CardSheet(
             onGone()
         }
     }
-    val boss = sheet.card is BossDetail
+    // A new first's page goes back to the grid on Back (ADR-0104 §8); the scrim and a swipe still close the sheet.
+    val newPage = isOpen && sheet.isNewMomentPage
     var viewing by rememberPhotoViewerRequest()
     ModalBottomSheet(
         onDismissRequest = { if (isOpen) actions.dismissSheet() else onGone() },
         sheetState = state,
         sheetGesturesEnabled = !saving,
-        // iOS's boss sheet draws on the background ground, its guide on the surface; the quest sheet on the surface.
-        containerColor = if (boss) DSColor.background else DSColor.surface,
+        // iOS's boss and first's sheets draw on the background ground, the quest sheet on the surface.
+        containerColor = if (sheet.card is QuestDetail) DSColor.surface else DSColor.background,
         properties =
             ModalBottomSheetProperties(
                 // With unsaved work Back is the sheet's own handler below, not a predictive close the veto would
                 // leave half drawn (Material 3 1.5.0 doesn't animate a vetoed Back gesture back).
-                shouldDismissOnBackPress = !saving && !unsaved,
+                shouldDismissOnBackPress = !saving && !unsaved && !newPage,
                 shouldDismissOnClickOutside = !saving,
             ),
         // The drag handle already sits below the status bar at full height: the content takes no top inset again.
@@ -148,24 +149,57 @@ private fun CardSheet(
             )
         },
     ) {
-        // Back with unsaved work asks, the sheet kept (ADR-0103 §10); while it saves Back does nothing.
-        BackHandler(enabled = unsaved && !saving) { actions.dismissSheet() }
-        CloseRow(enabled = !saving, onClose = actions::dismissSheet)
-        Column(
-            // Full height, as iOS's large sheet, whatever the card's length.
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            when (val card = sheet.card) {
-                is QuestDetail -> QuestSheet(card, sheet, saving, photos, actions) { viewing = it }
-                is BossDetail -> BossSheet(card, sheet, saving, photos, actions) { viewing = it }
-            }
-        }
+        SheetBack(unsaved, saving, newPage, actions)
+        CardSheetBody(sheet, saving, photos, actions) { viewing = it }
     }
     viewing?.let { request ->
         PhotoViewer(viewerContent(sheet, request), photos, onClose = { viewing = null })
     }
-    if (isOpen && sheet.isAskingToDiscard) DiscardChangesDialog(actions)
+    if (isOpen && sheet.discardAsk != null) DiscardChangesDialog(sheet, actions)
+}
+
+/**
+ * Back where the sheet's own dismissal doesn't take it: with unsaved work it asks, the sheet kept (ADR-0103 §10); on a
+ * new first's page it goes to the grid, asking first with a note or photos (ADR-0104 §8). While it saves Back does
+ * nothing.
+ */
+@Composable
+private fun SheetBack(
+    unsaved: Boolean,
+    saving: Boolean,
+    newPage: Boolean,
+    actions: HomeActions,
+) {
+    BackHandler(enabled = unsaved && !saving && !newPage) { actions.dismissSheet() }
+    BackHandler(enabled = newPage && !saving) { actions.backToFirsts() }
+}
+
+/** The card's own content: a first's sheet brings its own top row; a quest or boss scrolls under Close. */
+@Composable
+private fun CardSheetBody(
+    sheet: HomeSheet,
+    saving: Boolean,
+    photos: PhotoLoader,
+    actions: HomeActions,
+    onOpen: (PhotoViewerRequest) -> Unit,
+) {
+    when (val card = sheet.card) {
+        is MomentCapture -> {
+            MomentSheetContent(card, sheet, saving, photos, actions, onOpen)
+        }
+
+        is QuestDetail, is BossDetail -> {
+            CloseRow(enabled = !saving, onClose = actions::dismissSheet)
+            Column(
+                // Full height, as iOS's large sheet, whatever the card's length.
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (card is QuestDetail) QuestSheet(card, sheet, saving, photos, actions, onOpen)
+                if (card is BossDetail) BossSheet(card, sheet, saving, photos, actions, onOpen)
+            }
+        }
+    }
 }
 
 /**
@@ -205,20 +239,41 @@ private fun viewerContent(
         when (val card = sheet.card) {
             is QuestDetail -> card.title
             is BossDetail -> card.title
+            is MomentCapture -> (card.step as? MomentStep.Details)?.page?.title ?: card.title
         }
     return PhotoViewerContent.of(title, request.keys.map { drafts[it] ?: PhotoSource.Stored(it) }, request.startIndex)
 }
 
 /**
- * "Discard the changes you just made?" (ADR-0103 §10): Discard closes the sheet, Keep editing, Back or a tap outside
- * keep it. No Save: a quest or boss records only through its own button (ADR-0050 §2, ADR-0006).
+ * "Discard the changes you just made?" (ADR-0103 §10): Discard closes the sheet (or goes back to the grid), Keep
+ * editing, Back or a tap outside keep it. Save only on a recorded first's page (ADR-0104 §8); a quest or boss records
+ * only through its own button (ADR-0050 §2, ADR-0006).
+ *
+ * Save can't be tapped while a photo loads.
  */
 @Composable
-private fun DiscardChangesDialog(actions: HomeActions) {
+private fun DiscardChangesDialog(
+    sheet: HomeSheet,
+    actions: HomeActions,
+) {
+    val canSave = if (sheet.momentPage?.page?.entry is MomentEntry.Recorded) sheet.journal.canRecord else null
     AlertDialog(
         onDismissRequest = actions::keepEditing,
         title = { Text(Strings.discardChangesQuestion.text()) },
-        confirmButton = { TextButton(onClick = actions::discardChanges) { Text(Strings.discard.text()) } },
+        confirmButton = {
+            Row {
+                TextButton(onClick = actions::discardChanges) { Text(Strings.discard.text()) }
+                canSave?.let { enabled ->
+                    TextButton(
+                        onClick = {
+                            actions.keepEditing()
+                            actions.saveMoment()
+                        },
+                        enabled = enabled,
+                    ) { Text(Strings.save.text()) }
+                }
+            }
+        },
         dismissButton = { TextButton(onClick = actions::keepEditing) { Text(Strings.keepEditing.text()) } },
     )
 }

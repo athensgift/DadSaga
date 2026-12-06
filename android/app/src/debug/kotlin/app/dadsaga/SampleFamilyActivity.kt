@@ -98,16 +98,8 @@ class SampleFamilyActivity : ComponentActivity() {
         // A first that gives him a trait, so the stage draws it.
         val first = UnlockRules.firsts(catalog, overview.adventure.age).first { it.companionTrait != null }
         val day = now.minus(Duration.ofDays(MOMENT_DAYS_AGO))
-        val change = container.captureMoment.execute(CaptureMomentRequest(first.id, nikos.id, day), now)
-        change.eventID?.let {
-            container.updateMoment.execute(
-                it,
-                day,
-                "Στο μπάνιο, κοιτώντας τη μαμά.",
-                emptyList(),
-                now,
-            )
-        }
+        val journal = JournalInput("Στο μπάνιο, κοιτώντας τη μαμά.")
+        container.captureMoment.execute(CaptureMomentRequest(first.id, nikos.id, day, journal), now)
     }
 
     private companion object {

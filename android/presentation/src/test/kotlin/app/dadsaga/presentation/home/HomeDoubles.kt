@@ -1,13 +1,18 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.application.CameraShot
+import app.dadsaga.application.CaptureMomentUseCase
 import app.dadsaga.application.CompleteQuestUseCase
+import app.dadsaga.application.DefaultCaptureMomentUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
+import app.dadsaga.application.DefaultDeleteEventUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultUndoRecordUseCase
+import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
+import app.dadsaga.application.DeleteEventUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.HomeOverview
@@ -23,6 +28,7 @@ import app.dadsaga.application.SpyProgressRepository
 import app.dadsaga.application.StubContentRepository
 import app.dadsaga.application.StubError
 import app.dadsaga.application.UndoRecordUseCase
+import app.dadsaga.application.UpdateMomentUseCase
 import app.dadsaga.application.event
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.BossFight
@@ -146,16 +152,21 @@ object HomeStub {
             skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 80) },
         )
 
-    /** The stub's content with other quests or titles. */
+    /** A first before birth, and a retired first, for the grid's rules (ADR-0053 §3). */
+    val picture = FirstMoment("f-picture", 3, "🖼️", text, 30, companionTrait = null, isBeforeBirth = true)
+    val retired = FirstMoment("f-old", 4, "🧸", text, 30, companionTrait = null, isRetired = true)
+
+    /** The stub's content with other quests, titles or firsts. */
     fun catalogWith(
         quests: List<Quest> = catalog.quests,
         titles: List<DadTitle> = catalog.titles,
+        firsts: List<FirstMoment> = catalog.firsts,
     ): ContentCatalog =
         ContentCatalog(
             worlds = catalog.worlds,
             quests = quests,
             bosses = catalog.bosses,
-            firsts = catalog.firsts,
+            firsts = firsts,
             heroClasses = catalog.heroClasses,
             gear = catalog.gear,
             titles = titles,
@@ -213,6 +224,17 @@ class HomeStores(
 
     /** The real close of a title card, into these stores. */
     fun markTitleSeen(): MarkTitleSeenUseCase = DefaultMarkTitleSeenUseCase(standing)
+
+    /** The real capture of a first, into these stores, its days in UTC. */
+    fun captureMoment(): CaptureMomentUseCase =
+        DefaultCaptureMomentUseCase(content, progress, profiles, photos) { ZoneOffset.UTC }
+
+    /** The real edit of a recorded first, into these stores, its days in UTC. */
+    fun updateMoment(): UpdateMomentUseCase =
+        DefaultUpdateMomentUseCase(content, profiles, progress, photos) { ZoneOffset.UTC }
+
+    /** The real deletion of an entry, from these stores. */
+    fun deleteEvent(): DeleteEventUseCase = DefaultDeleteEventUseCase(content, profiles, progress, standing, photos)
 }
 
 /**
@@ -227,6 +249,15 @@ class ControlledRecording(
     private val defeatBase = stores.defeatBoss()
     private val undoBase = stores.undoRecord()
     private val markSeenBase = stores.markTitleSeen()
+    private val captureBase = stores.captureMoment()
+    private val updateBase = stores.updateMoment()
+    private val deleteBase = stores.deleteEvent()
+
+    /** The entries each deletion was asked for, in order. */
+    val deleted = mutableListOf<UUID>()
+
+    /** The firsts each edit was asked for, in order. */
+    val updated = mutableListOf<UUID>()
 
     /** The entries each Undo was asked for, in order. */
     val undone = mutableListOf<UUID>()
@@ -248,8 +279,8 @@ class ControlledRecording(
     var fails = false
     val held = mutableListOf<CompletableDeferred<Unit>>()
 
-    private suspend fun gate(childID: UUID) {
-        recordedWith += childID
+    private suspend fun gate(childID: UUID?) {
+        childID?.let { recordedWith += it }
         if (holds) CompletableDeferred<Unit>().also { held += it }.await()
         if (fails) throw StubError()
     }
@@ -266,6 +297,29 @@ class ControlledRecording(
             journals += journal.note to journal.photos.map { it.toList() }
             gate(child)
             defeatBase.execute(id, child, date, journal)
+        }
+
+    val captureMoment =
+        CaptureMomentUseCase { request, now ->
+            journals += request.journal.note to request.journal.photos.map { it.toList() }
+            gate(request.childID)
+            captureBase.execute(request, now)
+        }
+
+    /** An edit holds and fails with the saves. */
+    val updateMoment =
+        UpdateMomentUseCase { id, date, note, photos, now ->
+            updated += id
+            gate(null)
+            updateBase.execute(id, date, note, photos, now)
+        }
+
+    /** A deletion holds and fails with the saves. */
+    val deleteEvent =
+        DeleteEventUseCase { id ->
+            deleted += id
+            gate(null)
+            deleteBase.execute(id)
         }
 
     val undoRecord =
@@ -358,6 +412,9 @@ fun TestScope.home(
                 recording?.markTitleSeen ?: MarkTitleSeenUseCase { },
                 loadPhotos,
                 getPhoto,
+                recording?.captureMoment ?: CaptureMomentUseCase { _, _ -> error("This test captures nothing.") },
+                recording?.updateMoment ?: UpdateMomentUseCase { _, _, _, _, _ -> error("This test edits nothing.") },
+                recording?.deleteEvent ?: DeleteEventUseCase { error("This test deletes nothing.") },
             ),
         shown = shown,
         now = now,
@@ -412,6 +469,9 @@ class FakeLoadPhotos : LoadPhotosUseCase {
     /** Each file's draft copy; a file missing here can't be read. */
     val bytes = mutableMapOf<PickedFile, ByteArray>()
 
+    /** When each file says it was taken, given only when asked; a file missing here says no time. */
+    val takenDates = mutableMapOf<PickedFile, Instant>()
+
     /** Files whose read throws. */
     val throwing = mutableSetOf<PickedFile>()
 
@@ -448,7 +508,7 @@ class FakeLoadPhotos : LoadPhotosUseCase {
         }
         finished += photo
         if (photo in throwing) throw StubError()
-        return bytes[photo]?.let { LoadedPhoto(it, Instant.EPOCH) }
+        return bytes[photo]?.let { LoadedPhoto(it, takenDates[photo]?.takeIf { readsTakenDate }) }
     }
 
     /** `newCameraShot` waits, as on IO, until the test lets it go. */

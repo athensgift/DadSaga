@@ -113,7 +113,7 @@ class HomeJournalDeviceTests {
                     state.value =
                         if (open.journal.hasUnsavedChanges) {
                             loaded.copy(
-                                sheet = open.copy(isAskingToDiscard = true),
+                                sheet = open.copy(discardAsk = DiscardAsk.CLOSE),
                             )
                         } else {
                             loaded.copy(sheet = null)
@@ -122,7 +122,7 @@ class HomeJournalDeviceTests {
 
                 override fun keepEditing() {
                     actions.keepEditing()
-                    state.value = state.value.copy(sheet = state.value.sheet?.copy(isAskingToDiscard = false))
+                    state.value = state.value.copy(sheet = state.value.sheet?.copy(discardAsk = null))
                 }
 
                 override fun discardChanges() {
@@ -311,7 +311,7 @@ class HomeJournalDeviceTests {
 
     @Test
     fun givenTheQuestion_whenShown_thenDiscardAndKeepEditingAreRecorded_andBackKeepsEditing() {
-        show(HomeSheet(quest(), journal = JournalDraft(note = "x"), isAskingToDiscard = true))
+        show(HomeSheet(quest(), journal = JournalDraft(note = "x"), discardAsk = DiscardAsk.CLOSE))
 
         rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNodeWithText(Strings.discard.string()).performClick()

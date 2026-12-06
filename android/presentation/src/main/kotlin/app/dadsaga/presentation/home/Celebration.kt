@@ -117,9 +117,10 @@ internal fun CelebrationOverlay(
 }
 
 /**
- * The badge (iOS's `CelebrationBadge`): "Your patience grew" in headline in the XP tint, and a boss's badge beside its
- * medal in the boss tint, centred and wrapping, on the surface with the bar's shadow. No glass (ADR-0092), no XP, level
- * or title (ADR-0055 §6). One TalkBack node, the celebration's announcement.
+ * The badge (iOS's `CelebrationBadge`): "Your patience grew" in headline in the XP tint, a boss's badge beside its
+ * medal in the boss tint, or a first's "👣 First steps" beside a star in the legendary tint (ADR-0104 §4), centred and
+ * wrapping, on the surface with the bar's shadow. No glass (ADR-0092), no XP, level or title (ADR-0055 §6). One
+ * TalkBack node, the celebration's announcement.
  */
 @Composable
 internal fun CelebrationBadge(
@@ -144,6 +145,23 @@ internal fun CelebrationBadge(
             Text(it.text(), style = DSFont.headline.style, color = DSColor.xp, textAlign = TextAlign.Center)
         }
         celebration.badge?.let { BouncingLabel(it.text(), celebration.id, bounces) }
+        celebration.moment?.let { MomentLabel(it.text()) }
+    }
+}
+
+/** A first's title beside a star, both in the legendary tint, as iOS's `star.fill` label. */
+@Composable
+private fun MomentLabel(text: String) {
+    val color = DSColor.legendary
+    val font = DSFont.headline
+    Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp), verticalAlignment = Alignment.Top) {
+        Icon(
+            painterResource(R.drawable.symbol_star_fill),
+            contentDescription = null,
+            modifier = Modifier.size(font.lineHeight()),
+            tint = color,
+        )
+        Text(text, style = font.style, color = color, textAlign = TextAlign.Center)
     }
 }
 
@@ -183,7 +201,7 @@ private fun BouncingLabel(
     }
 }
 
-/** The burst behind the badge, for moments bigger than a quest: a boss's tint (a first's legendary one is 2.6d's). */
+/** The burst behind the badge, for moments bigger than a quest: a boss's tint, a first's legendary one. */
 private val Celebration.burstColor: Color?
     @Composable
     get() =

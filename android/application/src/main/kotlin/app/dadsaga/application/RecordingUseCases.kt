@@ -112,13 +112,15 @@ data class CaptureMomentRequest(
     val firstID: String,
     val childID: UUID,
     val date: Instant,
+    /** The note and photos saved with it, in the same write (ADR-0104 §3). */
+    val journal: JournalInput,
 )
 
 /**
- * Records a legendary moment (a first) for one child. Each first counts once per child and gives its XP then. The date
- * is when it happened, so a dad can catch up on firsts from before he had the app: any day up to today for a first
- * before birth, from the birth day for every other. Only a first offered to the child today is captured
- * (`UnlockRules.firsts`, ADR-0053 §3). Its photos and note come after, through the moment's edit (ADR-0042 §5).
+ * Records a legendary moment (a first) for one child, with its note and photos, all or nothing (ADR-0104 §3). Each
+ * first counts once per child and gives its XP then. The date is when it happened, so a dad can catch up on firsts from
+ * before he had the app: any day up to today for a first before birth, from the birth day for every other. Only a
+ * first offered to the child today is captured (`UnlockRules.firsts`, ADR-0053 §3). A refused first writes no photo.
  */
 fun interface CaptureMomentUseCase {
     suspend fun execute(
@@ -149,7 +151,7 @@ class DefaultCaptureMomentUseCase(
                 ProgressEvent.Kind.First(request.firstID),
                 request.childID,
                 request.date,
-                JournalInput.EMPTY,
+                request.journal,
                 unknown = { MomentException(MomentError.UnknownFirst(request.firstID)) },
             ) { player, catalog, kind ->
                 request.refusal(player, catalog, kind, today, zone)?.let(::refuse)

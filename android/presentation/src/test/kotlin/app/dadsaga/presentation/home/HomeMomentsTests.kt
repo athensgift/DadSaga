@@ -7,6 +7,8 @@ import app.dadsaga.localization.Strings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -64,5 +66,38 @@ class HomeMomentsTests {
 
             assertEquals(setOf(ChildTrait.WALKS), companions.first { it.id == HomeStub.niko.id }.traits)
             assertTrue(companions.first { it.id == HomeStub.eleni.id }.traits.isEmpty())
+        }
+
+    @Test
+    fun `given a moment with photos, when home loads, then its card has them all, the cover first, and their count`() =
+        runTest {
+            val withPhotos = HomeStub.entry(ProgressEvent.Kind.First("f1")).copy(photoIDs = listOf("a", "b"))
+            val without =
+                HomeStub.entry(
+                    ProgressEvent.Kind.First("f2"),
+                    date = HomeStub.today.minus(Duration.ofDays(1)),
+                )
+
+            val cards =
+                home(
+                    HomeStores(HomeStub.profile, events = listOf(withPhotos, without)).overview(),
+                ).loaded.moments.cards
+
+            assertEquals(listOf("a", "b"), cards[0].photoIDs)
+            assertEquals(Strings.photosCount(2), cards[0].photoCount)
+            assertEquals(emptyList<String>(), cards[1].photoIDs)
+            assertNull(cards[1].photoCount)
+        }
+
+    @Test
+    fun `given every first offered is captured, when home loads, then no first can be captured, with no remark`() =
+        runTest {
+            val one = listOf(HomeStub.entry(ProgressEvent.Kind.First("f1")))
+            val both = one + HomeStub.entry(ProgressEvent.Kind.First("f2"))
+
+            assertTrue(home(HomeStores(HomeStub.profile, events = one).overview()).loaded.moments.canCapture)
+            val moments = home(HomeStores(HomeStub.profile, events = both).overview()).loaded.moments
+            assertFalse(moments.canCapture)
+            assertEquals(2, moments.count)
         }
 }

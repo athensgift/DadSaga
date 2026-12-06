@@ -230,9 +230,9 @@ class HomeJournalTests {
         runCurrent()
         sut.dismissSheet()
         assertNotNull(sut.sheet)
-        assertTrue(sut.sheet?.isAskingToDiscard == true)
+        assertTrue(sut.sheet?.discardAsk == DiscardAsk.CLOSE)
         sut.dismissSheet()
-        assertTrue(sut.sheet?.isAskingToDiscard == true, "Asking again changes nothing")
+        assertTrue(sut.sheet?.discardAsk == DiscardAsk.CLOSE, "Asking again changes nothing")
         sut.discardChanges()
         runCurrent()
     }
@@ -247,7 +247,7 @@ class HomeJournalTests {
 
             sut.keepEditing()
 
-            assertFalse(sut.sheet?.isAskingToDiscard == true)
+            assertFalse(sut.sheet?.discardAsk == DiscardAsk.CLOSE)
             assertEquals("kept", sut.journal.note)
         }
 
@@ -293,7 +293,7 @@ class HomeJournalTests {
             runCurrent()
 
             sut.dismissSheet()
-            assertFalse(sut.sheet?.isAskingToDiscard == true)
+            assertFalse(sut.sheet?.discardAsk == DiscardAsk.CLOSE)
             sut.discardChanges()
             assertNotNull(sut.sheet)
             recording.release()
