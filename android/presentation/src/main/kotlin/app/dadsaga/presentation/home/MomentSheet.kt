@@ -71,6 +71,7 @@ internal fun MomentSheetContent(
         AnimatedContent(
             capture.step,
             Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
             label = "moment step",
             contentKey = { it is MomentStep.Choice },
         ) { step ->

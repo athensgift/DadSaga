@@ -133,12 +133,12 @@ private fun DayDialog(
     // Not `rememberDatePickerState`: it reads the configuration's locale, French on an `fr` phone showing English.
     val state =
         remember(locale, earliestDay, latestDay) {
-            val shown = minOf(day, latestDay)
+            val shown = minOf(day, latestDay).let { shown -> earliestDay?.let { maxOf(shown, it) } ?: shown }
             DatePickerState(
                 locale = locale,
-                initialSelectedDate = earliestDay?.let { maxOf(shown, it) } ?: shown,
-                yearRange = dayYears(earliestDay, latestDay),
-                selectableDates = DayLimit(earliestDay, latestDay),
+                initialSelectedDate = shown,
+                yearRange = dayYears(earliestDay, latestDay, shown),
+                selectableDates = DayLimit(earliestDay, latestDay, shown),
             )
         }
     DatePickerDialog(
@@ -169,20 +169,25 @@ private fun DayDialog(
 internal class DayLimit(
     private val earliest: LocalDate?,
     private val latest: LocalDate,
+    private val shown: LocalDate = latest,
 ) : SelectableDates {
     override fun isSelectableDate(utcTimeMillis: Long): Boolean {
         val day = utcDay(utcTimeMillis)
         return day <= latest && (earliest == null || day >= earliest)
     }
 
-    override fun isSelectableYear(year: Int): Boolean = year in dayYears(earliest, latest)
+    override fun isSelectableYear(year: Int): Boolean = year in dayYears(earliest, latest, shown)
 }
 
-/** The years the dialog offers: from [earliest]'s, or [FIRST_BIRTH_YEAR] if later or none, to [latest]'s. */
+/**
+ * The years the dialog offers, up to [latest]'s: from [earliest]'s, but not before [FIRST_BIRTH_YEAR] unless the day
+ * [shown] is earlier (a first before birth dated by an old photo), since the dialog refuses a day outside its years.
+ */
 internal fun dayYears(
     earliest: LocalDate?,
     latest: LocalDate,
-): IntRange = maxOf(FIRST_BIRTH_YEAR, earliest?.year ?: FIRST_BIRTH_YEAR)..latest.year
+    shown: LocalDate = latest,
+): IntRange = maxOf(earliest?.year ?: Int.MIN_VALUE, minOf(FIRST_BIRTH_YEAR, shown.year))..latest.year
 
 /** The day of a UTC midnight as the dialog gives it. */
 internal fun utcDay(utcTimeMillis: Long): LocalDate =

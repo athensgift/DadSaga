@@ -46,7 +46,7 @@ internal fun MomentChoiceGrid(
     LazyVerticalGrid(
         // Grows with the text, so large sizes get fewer, wider tiles instead of words broken mid-word.
         columns = GridCells.Adaptive(maxOf(scaled(TILE_MIN_WIDTH, DSFont.caption), TILE_MIN_WIDTH.dp)),
-        modifier = modifier.fillMaxSize().widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp),
+        modifier = modifier.widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp).fillMaxSize(),
         contentPadding = PaddingValues(DSSpacing.m.dp),
         horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
         verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),

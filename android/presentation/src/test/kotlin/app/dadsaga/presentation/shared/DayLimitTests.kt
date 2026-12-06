@@ -64,7 +64,15 @@ class DayLimitTests {
     }
 
     @Test
-    fun `given an earliest day before the first birth year, when the years are asked, then they start at that year`() {
+    fun `given an earliest day before 1900, when the years are asked, then they start at 1900`() {
         assertEquals(FIRST_BIRTH_YEAR..2026, dayYears(LocalDate.of(FIRST_BIRTH_YEAR - 5, 1, 1), today))
+    }
+
+    @Test
+    fun `given a shown day before the first birth year, when the years are asked, then they start at its year`() {
+        val old = LocalDate.of(FIRST_BIRTH_YEAR - 1, 6, 1)
+        assertEquals(FIRST_BIRTH_YEAR - 1..2026, dayYears(LocalDate.of(1, 1, 1), today, old))
+        assertTrue(DayLimit(LocalDate.of(1, 1, 1), today, old).isSelectableYear(FIRST_BIRTH_YEAR - 1))
+        assertEquals(2025..2026, dayYears(LocalDate.of(2025, 3, 10), today, LocalDate.of(2025, 3, 10)))
     }
 }
