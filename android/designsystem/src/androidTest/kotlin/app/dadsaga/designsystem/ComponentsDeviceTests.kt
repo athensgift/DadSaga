@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -42,6 +44,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * What the components show TalkBack and how they lay out at the font sizes (ADR-0092 §6). Run by hand on the emulator:
@@ -68,7 +72,7 @@ class ComponentsDeviceTests {
         QuestCard(
             title = TITLE,
             subtitle = SUBTITLE,
-            icon = painterResource(R.drawable.symbol_lightbulb_fill),
+            icon = R.drawable.symbol_lightbulb_fill,
             onClick = onClick,
             badge = BADGE,
             style = QuestCardStyle.BOSS,
@@ -126,11 +130,58 @@ class ComponentsDeviceTests {
     }
 
     @Composable
+    private fun TileCard(
+        tag: String,
+        skill: String?,
+        subtitle: String,
+    ) {
+        QuestCard(
+            title = TITLE,
+            subtitle = subtitle,
+            icon = R.drawable.symbol_lightbulb_fill,
+            modifier = Modifier.testTag(tag),
+            skill = skill,
+        )
+    }
+
+    /** The tile's pixels, each colour channel in its own place, from the top left of the card's padding. */
+    private fun tilePixels(tag: String): List<Int> {
+        val pixels = rule.onNodeWithTag(tag).captureToImage().toPixelMap()
+        val start = with(rule.density) { DSSpacing.m.dp.roundToPx() }
+        val side = with(rule.density) { 36.dp.roundToPx() }
+        return (start until start + side).flatMap { y ->
+            (start until start + side).flatMap { x ->
+                val color = pixels[x, y]
+                listOf(color.red, color.green, color.blue).map { (it * CHANNEL_MAX).roundToInt() }
+            }
+        }
+    }
+
+    @Test
+    fun givenACardWithASkillLine_whenDrawnAgain_thenItsTileIsTheTileOfACardWithout() {
+        var subtitle by mutableStateOf(SUBTITLE)
+        show {
+            Column {
+                TileCard(WITH_SKILL, SKILL, subtitle)
+                TileCard(WITHOUT_SKILL, null, subtitle)
+            }
+        }
+        // Drawn again, as scrolling or a press draws a card again on the phone. The skill line's small icon once
+        // shared the tile's painter, and the tile came back with the small copy on it.
+        subtitle = HINT
+        rule.waitForIdle()
+        val with = tilePixels(WITH_SKILL)
+        val without = tilePixels(WITHOUT_SKILL)
+        val unlike = with.indices.count { abs(with[it] - without[it]) > CHANNEL_TOLERANCE }
+        assertEquals(0, unlike)
+    }
+
+    @Composable
     private fun FoldedCard(onClick: () -> Unit) {
         QuestCard(
             title = TITLE,
             subtitle = SUBTITLE,
-            icon = painterResource(R.drawable.symbol_lightbulb_fill),
+            icon = R.drawable.symbol_lightbulb_fill,
             modifier = Modifier.testTag(TAG),
             onClick = onClick,
             badge = BADGE,
@@ -197,7 +248,7 @@ class ComponentsDeviceTests {
             QuestCard(
                 title = TITLE,
                 subtitle = SUBTITLE,
-                icon = painterResource(R.drawable.symbol_lightbulb_fill),
+                icon = R.drawable.symbol_lightbulb_fill,
                 modifier = Modifier.testTag(TAG).animateContentSize(tween(ANIMATION_MILLIS, easing = LinearEasing)),
                 onClick = { folded = false },
                 footnote = FOOTNOTE,
@@ -347,6 +398,12 @@ class ComponentsDeviceTests {
         const val FIRST = "Πρώτο"
         const val SECOND = "Δεύτερο"
         const val TAG = "subject"
+        const val WITH_SKILL = "withSkill"
+        const val WITHOUT_SKILL = "withoutSkill"
+        const val CHANNEL_MAX = 255f
+
+        /** Anti-aliasing at the tile's edge may differ by a step or two between two cards. */
+        const val CHANNEL_TOLERANCE = 8
         const val LINE = "Γραμμή"
         const val SQUEEZED = 20f
         const val MIN_TOUCH = 48f

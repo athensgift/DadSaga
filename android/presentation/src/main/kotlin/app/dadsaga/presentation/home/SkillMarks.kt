@@ -175,20 +175,20 @@ private fun MarkSymbol(
             MarkChange.SNAP -> level.snapTo(target)
         }
     }
-    val painter = painterResource(mark.symbol.drawable)
     val symbolSide = side * SkillMarkLook.SYMBOL_SCALE.toFloat()
     Box(
         Modifier.size(side).background(accent.copy(alpha = DSTint.washOpacity.toFloat()), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
+        // Each Icon its own painter: a painter holds its drawing, and two Icons sharing one overwrite each other's.
         Icon(
-            painter,
+            painterResource(mark.symbol.drawable),
             contentDescription = null,
             modifier = Modifier.size(symbolSide),
             tint = accent.copy(alpha = DSTint.ghostOpacity.toFloat()),
         )
         Icon(
-            painter,
+            painterResource(mark.symbol.drawable),
             contentDescription = null,
             modifier =
                 Modifier.size(symbolSide).drawWithContent {

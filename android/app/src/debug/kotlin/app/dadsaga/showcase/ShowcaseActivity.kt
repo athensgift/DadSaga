@@ -291,8 +291,8 @@ private const val HEROES_PER_ROW = 3
 /** iOS's `#Preview("Components")` pair, its folded done cards, and an English card with a long title. */
 @Composable
 private fun Cards(onOpen: () -> Unit) {
-    val checkCircle = painterResource(R.drawable.symbol_check_circle_fill)
-    val lightbulb = painterResource(R.drawable.symbol_lightbulb_fill)
+    val checkCircle = R.drawable.symbol_check_circle_fill
+    val lightbulb = R.drawable.symbol_lightbulb_fill
     QuestCard(
         title = "Νυχτερινή βάρδια",
         subtitle = "Ανάλαβε μια ολόκληρη νυχτερινή βάρδια.",
@@ -385,14 +385,13 @@ private fun Tints() {
             "legendary" to DSColor.legendary,
             "boss" to DSColor.boss,
         )
-    val icon = painterResource(R.drawable.symbol_check_circle_fill)
     Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
         for ((name, tint) in tints) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconTile(icon, tint)
+                IconTile(painterResource(R.drawable.symbol_check_circle_fill), tint)
                 Text(
                     name,
                     style = DSFont.body.style,

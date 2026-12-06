@@ -1,5 +1,6 @@
 package app.dadsaga.designsystem
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,8 @@ enum class QuestCardStyle {
  * alone on a line. Both are drawn by this one composable, so the row and the whole card are one node: TalkBack's focus
  * stays on it as it opens (ADR-0102 §5). The caller animates the change.
  *
- * @param icon the tile's symbol, also drawn beside [skill].
+ * @param icon the tile's symbol, also drawn beside [skill]: a drawable, not a [Painter], since a painter holds its own
+ *   drawing and two places drawing one at two sizes overwrite each other's (a small copy on the tile).
  * @param footnote an optional "done" line under the text, e.g. how many times a quest was completed.
  * @param hint an optional marker that there is more inside, e.g. the title of a tip.
  * @param skill the skill the card feeds, shown with the icon, e.g. "Care".
@@ -85,7 +87,7 @@ enum class QuestCardStyle {
 fun QuestCard(
     title: String,
     subtitle: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     badge: String? = null,
@@ -116,14 +118,14 @@ fun QuestCard(
 @Composable
 private fun FoldedCard(
     title: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     tint: Color,
     badge: String?,
     doneLine: String?,
 ) {
     val row = Modifier.fillMaxWidth().padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp)
     AdaptiveStack(DSSpacing.m.dp, row) {
-        IconTile(icon, tint)
+        IconTile(painterResource(icon), tint)
         Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
             CardTitle(title, tint, badge = badge)
             doneLine?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp) }
@@ -145,7 +147,7 @@ private fun FoldedCard(
 private fun WholeCard(
     title: String,
     subtitle: String,
-    icon: Painter,
+    @DrawableRes icon: Int,
     tint: Color,
     badge: String?,
     footnote: String?,
@@ -153,12 +155,12 @@ private fun WholeCard(
     skill: String?,
 ) {
     AdaptiveStack(DSSpacing.m.dp, Modifier.fillMaxWidth().padding(DSSpacing.m.dp), verticalAlignment = Alignment.Top) {
-        IconTile(icon, tint)
+        IconTile(painterResource(icon), tint)
         Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {
             CardTitle(title, tint, badge = badge)
             Text(subtitle, style = DSFont.subheadline.style, color = DSColor.textSecondary)
             val line = Modifier.padding(top = DSSpacing.xs.dp)
-            skill?.let { IconLabel(it, icon, DSColor.textSecondary, line) }
+            skill?.let { IconLabel(it, painterResource(icon), DSColor.textSecondary, line) }
             hint?.let { IconLabel(it, painterResource(R.drawable.symbol_lightbulb_fill), tint, line) }
             footnote?.let { IconLabel(it, painterResource(R.drawable.symbol_check_circle_fill), DSColor.xp, line) }
         }
