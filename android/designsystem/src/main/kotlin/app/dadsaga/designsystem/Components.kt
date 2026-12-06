@@ -173,7 +173,8 @@ internal const val CHEVRON_TAG = "foldedCardChevron"
 /**
  * iOS's `Label`: an icon as tall as the text's line, then the text, the icon on the first line when the text wraps
  * (ADR-0092 §4). Public since home's title line and empty firsts use it (ADR-0098), in [font]; [textAlign] lines up
- * wrapped text, as iOS's `multilineTextAlignment`. The icon is decorative.
+ * wrapped text, as iOS's `multilineTextAlignment`. The icon is decorative. Give it a painter of its own: one drawn at
+ * two sizes keeps only one cached drawing (ADR-0092 §5).
  */
 @Composable
 fun IconLabel(
@@ -193,6 +194,7 @@ fun IconLabel(
 /**
  * A card's symbol on a tinted square, growing as body text grows so the symbol stays inside it (iOS's `IconTile`).
  * Decorative: no TalkBack node, since the card's text says the same. Filled flat, without iOS's gradient (ADR-0092 §4).
+ * Give it a painter of its own: one drawn at two sizes keeps only one cached drawing (ADR-0092 §5).
  */
 @Composable
 fun IconTile(
@@ -217,4 +219,4 @@ fun IconTile(
 private const val QUARTER_TURN = 90f
 
 /** `Components.swift`'s `@ScaledMetric(relativeTo: .body)` tile, in dp at the default font size (ADR-0092 §4). */
-private const val ICON_TILE_SIZE = 36
+internal const val ICON_TILE_SIZE = 36

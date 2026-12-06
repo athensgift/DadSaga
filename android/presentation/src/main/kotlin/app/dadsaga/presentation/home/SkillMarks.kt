@@ -180,7 +180,7 @@ private fun MarkSymbol(
         Modifier.size(side).background(accent.copy(alpha = DSTint.washOpacity.toFloat()), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        // Each Icon its own painter: a painter holds its drawing, and two Icons sharing one overwrite each other's.
+        // Each Icon its own painter: a vector painter keeps one cached drawing, which two sizes would overwrite.
         Icon(
             painterResource(mark.symbol.drawable),
             contentDescription = null,

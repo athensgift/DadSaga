@@ -200,7 +200,10 @@ In `:designsystem`, under iOS's names:
 - A label with an icon (`Label` on iOS) is `internal` to QuestCard until a second component or screen needs it.
 
 ### 5. Icons: Material Symbols as drawables
-- **Passed as `Painter`.** Presentation maps a skill or a card to a drawable, as iOS maps it to an SF Symbol name.
+- **Passed as a drawable to `QuestCard`, as a `Painter` to `IconTile` and `IconLabel`.** Presentation maps a skill or a
+  card to a drawable, as iOS maps it to an SF Symbol name. Each place that draws an icon asks for its own painter: a
+  vector painter keeps one cached drawing, so one painter drawn at two sizes (the card's tile and its skill line) has
+  each overwrite the other's, and the tile showed a small copy of its icon.
 - **Each icon is a vector drawable from Google Fonts' Material Symbols,** Rounded, weight 400, grade 0, 24 px, filled
   where the SF Symbol's name ends in `.fill`. It is committed in the module that draws it: `:designsystem` for
   QuestCard's lightbulb and check circle, `:presentation` for the rest. No icon library, so no new library either.

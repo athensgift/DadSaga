@@ -148,7 +148,7 @@ class ComponentsDeviceTests {
     private fun tilePixels(tag: String): List<Int> {
         val pixels = rule.onNodeWithTag(tag).captureToImage().toPixelMap()
         val start = with(rule.density) { DSSpacing.m.dp.roundToPx() }
-        val side = with(rule.density) { 36.dp.roundToPx() }
+        val side = with(rule.density) { ICON_TILE_SIZE.dp.roundToPx() }
         return (start until start + side).flatMap { y ->
             (start until start + side).flatMap { x ->
                 val color = pixels[x, y]
@@ -170,9 +170,9 @@ class ComponentsDeviceTests {
         // shared the tile's painter, and the tile came back with the small copy on it.
         subtitle = HINT
         rule.waitForIdle()
-        val with = tilePixels(WITH_SKILL)
-        val without = tilePixels(WITHOUT_SKILL)
-        val unlike = with.indices.count { abs(with[it] - without[it]) > CHANNEL_TOLERANCE }
+        val withSkill = tilePixels(WITH_SKILL)
+        val withoutSkill = tilePixels(WITHOUT_SKILL)
+        val unlike = withSkill.indices.count { abs(withSkill[it] - withoutSkill[it]) > CHANNEL_TOLERANCE }
         assertEquals(0, unlike)
     }
 
