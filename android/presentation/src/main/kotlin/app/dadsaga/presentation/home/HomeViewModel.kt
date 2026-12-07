@@ -149,7 +149,7 @@ class HomeViewModel(
                     // every done card folded (ADR-0102 §4).
                     updateLoaded { it.newVisit() }
                     // A world or child chosen on the map while away: what home showed isn't drawn while it reads.
-                    if (choice.selection != choice.settled) updateLoaded { it.copy(awaitsChoice = true) }
+                    updateLoaded { it.copy(awaitsChoice = choice.selection != choice.settled) }
                     // A celebration that waited off screen plays its whole time now, as iOS's view task starts again.
                     loaded()?.celebration?.let { timeCelebration(it.id) }
                     load()
