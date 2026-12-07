@@ -310,6 +310,12 @@ As built (2.7-ii):
   last shown while it hides, for home and the timeline alike; `SheetTopRow` is the Close row and the first's top row.
 - `MomentPageView(page, date, journal, error, saving, photos, actions: MomentPageActions, onOpen)`.
 - `combinedClickable` is stable in the Compose the build uses: no opt-in.
+- Tried on `spike36` (`ui-check-android`, device tests): Back, the scrim and Close with an unsaved note ask, and
+  Discard, Save and Keep editing answer; TalkBack's row actions are Show photos, Note and photos and Delete. At 200 %
+  text the filter's names are cut short, as home's child picker's are. Once, a Close tapped during the Activity's
+  recreation after a font change closed the sheet without asking while the draft stayed; not reproduced since.
+- The scroll through about 200 entries with photos (`--es family long`) waits for the owner's A32; the thumbnail
+  cache is built only if it stutters.
 - The debug sample family gains a quest of Μαρία's a month back (months and a filter), and `--es family long`: about
   200 quests of Ελένη's over a year with a photo or two each, for the A32's scroll (Risks).
 
