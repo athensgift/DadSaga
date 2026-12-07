@@ -64,6 +64,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.JournalSection
 import app.dadsaga.presentation.shared.LastJournalView
+import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoSource
 import app.dadsaga.presentation.shared.PhotoViewer

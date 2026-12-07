@@ -91,6 +91,7 @@ class HomeSkillsTests {
             is LocalizedText.AndList -> text.parts.flatMap(::numbers)
             is LocalizedText.Day -> listOf(text.date)
             is LocalizedText.DayMonth -> listOf(text.date)
+            is LocalizedText.MonthYear -> listOf(text.month)
             is LocalizedText.Verbatim -> text.text.filter(Char::isDigit).toList()
             is LocalizedText.Bilingual -> (text.el + text.en).filter(Char::isDigit).toList()
         }

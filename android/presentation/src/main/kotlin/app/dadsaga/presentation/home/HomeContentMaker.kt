@@ -10,6 +10,7 @@ import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.MomentPageMaker
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
 import app.dadsaga.presentation.shared.childGender
@@ -191,7 +192,7 @@ object HomeContentMaker {
                     val day = LocalizedText.Day(moment.date.atZone(zone).toLocalDate())
                     MomentCard(
                         id = moment.eventID,
-                        title = HomeMomentMaker.title(moment.first),
+                        title = MomentPageMaker.title(moment.first),
                         subtitle = LocalizedText.Joined(listOfNotNull(day, moment.note?.let(LocalizedText::Verbatim))),
                         photoIDs = moment.photoIDs,
                         photoCount = photoCountText(moment.photoIDs.size),

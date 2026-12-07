@@ -39,8 +39,10 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.EntryDateDraft
+import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
-import app.dadsaga.presentation.shared.MomentDeletionPrompt
+import app.dadsaga.presentation.shared.MomentEntry
+import app.dadsaga.presentation.shared.MomentPage
 import app.dadsaga.presentation.shared.PhotoDraft
 import app.dadsaga.presentation.shared.PhotoDrafts
 import app.dadsaga.presentation.shared.PhotoLoader
@@ -380,7 +382,7 @@ class HomeMomentDeviceTests {
 
         fun recordedPage() =
             grid().copy(
-                step = details(MomentEntry.Recorded(UUID.randomUUID(), MomentDeletionPrompt.of(false, false))),
+                step = details(MomentEntry.Recorded(UUID.randomUUID(), EntryDeletionPrompt.of(false, false))),
             )
     }
 }

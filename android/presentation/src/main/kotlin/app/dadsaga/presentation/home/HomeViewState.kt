@@ -9,9 +9,11 @@ import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.EntryDateDraft
+import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.LastJournal
-import app.dadsaga.presentation.shared.MomentDeletionPrompt
+import app.dadsaga.presentation.shared.MomentDetails
+import app.dadsaga.presentation.shared.MomentPage
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
@@ -334,7 +336,7 @@ data class HomeSheet(
     val hasUnsavedChanges: Boolean
         get() {
             val page = (card as? MomentCapture)?.step as? MomentStep.Details
-            return journal.hasUnsavedChanges || page?.let { it.date.date(journal.photos) != it.date.opened } == true
+            return journal.hasUnsavedChanges || page?.date?.hasMoved(journal.photos) == true
         }
 }
 
@@ -423,7 +425,9 @@ sealed interface MomentStep {
     data class Details(
         val page: MomentPage,
         val date: EntryDateDraft,
-    ) : MomentStep
+    ) : MomentStep {
+        constructor(details: MomentDetails) : this(details.page, details.date)
+    }
 }
 
 /** One first on the grid: "👣" over "First steps". */
@@ -432,37 +436,3 @@ data class MomentOption(
     val emoji: String,
     val title: LocalizedText,
 )
-
-/**
- * A first's page (ADR-0104 §2), iOS's `MomentDetails`: its photos, note and date, and Save. No heading, no line, no XP.
- *
- * @property title "👣 First steps".
- * @property openedNote the note it opened with: empty for a new first.
- * @property photoIDs the photos it opened with: none for a new first.
- * @property earliestDay the first day the date row offers; `null` for a first before birth, which has no bound.
- * @property latestDay today, the last day the date row offers.
- * @property zone the zone the page's days are read in.
- */
-data class MomentPage(
-    val entry: MomentEntry,
-    val title: LocalizedText,
-    val openedNote: String,
-    val photoIDs: List<String>,
-    val earliestDay: LocalDate?,
-    val latestDay: LocalDate,
-    val zone: ZoneId,
-)
-
-/** Whether a first's page records a new first or changes a recorded one. */
-sealed interface MomentEntry {
-    /** Recorded by the page's Save, with its XP. No Delete. */
-    data class New(
-        val firstID: String,
-    ) : MomentEntry
-
-    /** Changed by Save; Delete asks [deletion] first. */
-    data class Recorded(
-        val momentID: UUID,
-        val deletion: MomentDeletionPrompt,
-    ) : MomentEntry
-}

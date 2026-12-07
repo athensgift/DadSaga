@@ -16,6 +16,7 @@ import app.dadsaga.application.DefaultDeleteEventUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetPhotoUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
+import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
@@ -23,8 +24,10 @@ import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
 import app.dadsaga.application.DefaultUndoRecordUseCase
+import app.dadsaga.application.DefaultUpdateJournalUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
+import app.dadsaga.application.DeleteEventUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.IncomingPhotoFiles
@@ -42,6 +45,8 @@ import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.home.UndoOfferTime
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
+import app.dadsaga.presentation.timeline.TimelineUseCases
+import app.dadsaga.presentation.timeline.TimelineViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -128,13 +133,36 @@ internal class AppContainer(
                         getPhoto,
                         captureMoment,
                         updateMoment,
-                        DefaultDeleteEventUseCase(content, store.profiles, store.progress, store.standing, photos),
+                        deleteEvent,
                     ),
                     shown,
                     undoTime = UndoOfferTime.reader(context),
                 )
             }
         }
+
+    /** The timeline's view model, reading again each time [shown] says its tab shows (ADR-0105 §3). */
+    fun timelineViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer {
+                TimelineViewModel(
+                    TimelineUseCases(
+                        DefaultGetProfileUseCase(store.profiles),
+                        DefaultGetTimelineUseCase(content, store.wholeSaga),
+                        getPhoto,
+                        deleteEvent,
+                        DefaultUpdateJournalUseCase(store.profiles, store.progress, photos),
+                        updateMoment,
+                        loadPhotos,
+                    ),
+                    shown,
+                )
+            }
+        }
+
+    /** Deleting an entry, his title kept (ADR-0055 §3): a first's page on home, and any entry on the timeline. */
+    val deleteEvent: DeleteEventUseCase
+        get() = DefaultDeleteEventUseCase(content, store.profiles, store.progress, store.standing, photos)
 
     /** Home's one read, and the debug build's busy family's. */
     val getHomeOverview: GetHomeOverviewUseCase

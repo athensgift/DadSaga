@@ -3,6 +3,8 @@ package app.dadsaga.presentation.home
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.MomentEntry
+import app.dadsaga.presentation.shared.MomentPageMaker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -55,7 +57,7 @@ class HomeMomentCaptureTests {
             assertEquals(id, sut.capture?.id)
             val page = checkNotNull(sut.page)
             assertEquals(MomentEntry.New("f1"), page.page.entry)
-            assertEquals(HomeMomentMaker.title(steps), page.page.title)
+            assertEquals(MomentPageMaker.title(steps), page.page.title)
             assertEquals(HomeStub.today, page.date.date(checkNotNull(sut.sheet).journal.photos))
             assertTrue(page.date.photosMayDate)
             assertTrue(events().isEmpty())
@@ -118,7 +120,7 @@ class HomeMomentCaptureTests {
             runCurrent()
 
             assertEquals(1, events().size)
-            assertEquals(HomeMomentMaker.title(steps), sut.loadedState.celebration?.moment)
+            assertEquals(MomentPageMaker.title(steps), sut.loadedState.celebration?.moment)
             assertNull(sut.loadedState.undo)
         }
 
@@ -431,7 +433,7 @@ class HomeMomentCaptureTests {
             runCurrent()
 
             assertNull(sut.sheet)
-            assertEquals(HomeMomentMaker.title(steps), sut.loadedState.celebration?.moment)
+            assertEquals(MomentPageMaker.title(steps), sut.loadedState.celebration?.moment)
             assertNotNull(sut.loadedState.undo)
             assertEquals(1, events().size)
         }

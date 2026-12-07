@@ -5,6 +5,8 @@ import app.dadsaga.application.EntryPhoto
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.JournalDraft
+import app.dadsaga.presentation.shared.MomentEntry
+import app.dadsaga.presentation.shared.MomentPageMaker
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -69,7 +71,7 @@ internal object HomeMomentSheets {
         val child = overview.profile.children.firstOrNull { it.id == capture?.childID }
         val first = overview.catalog.first(firstID)
         return if (capture != null && child != null && first != null) {
-            HomeSheet(capture.copy(step = HomeMomentMaker.newPage(first, child, now, zone)))
+            HomeSheet(capture.copy(step = MomentStep.Details(MomentPageMaker.newPage(first, child, now, zone))))
         } else {
             null
         }

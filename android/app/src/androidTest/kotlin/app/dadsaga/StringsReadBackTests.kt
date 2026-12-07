@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.TimeZone
 
 /**
@@ -224,6 +225,17 @@ class StringsReadBackTests {
             assertEquals("Dec 31", LocalizedText.DayMonth(LocalDate.of(2025, 12, 31)).resolve(resources("en")))
         } finally {
             TimeZone.setDefault(zone)
+        }
+    }
+
+    @Test
+    fun givenAMonth_whenResolved_thenItsStandAloneNameAndYear() {
+        val november = LocalizedText.MonthYear(YearMonth.of(2026, 11))
+        for (languages in listOf("en", "fr")) {
+            assertEquals(languages, "November 2026", november.resolve(resources(languages)))
+        }
+        for (languages in listOf("el", "fr,el")) {
+            assertEquals(languages, "Νοέμβριος 2026", november.resolve(resources(languages)))
         }
     }
 
