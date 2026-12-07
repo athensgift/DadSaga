@@ -1,0 +1,119 @@
+package app.dadsaga.presentation.timeline
+
+import app.dadsaga.localization.LocalizedText
+import app.dadsaga.presentation.home.CardSymbol
+import app.dadsaga.presentation.shared.EntryDeletionPrompt
+import app.dadsaga.presentation.shared.JournalDraft
+import app.dadsaga.presentation.shared.MomentDetails
+import java.util.UUID
+
+/**
+ * What the timeline shows (ADR-0105 §3), iOS's `TimelineViewState` and the view model's published fields: plain values
+ * and [LocalizedText], never a Domain type or a resolved string. The fixed labels ("Timeline", "No memories yet",
+ * "All") are read where they are drawn. No XP, no count, no streak anywhere (ADR-0006, ADR-0055 §7).
+ */
+sealed interface TimelineViewState {
+    data object Loading : TimelineViewState
+
+    /**
+     * @property editor the entry open to edit, while its sheet is open.
+     * @property deletion "Delete from the timeline?" while the dad decides.
+     * @property alert a deletion's failure, with no editor open: "Couldn't delete. Please try again."
+     * @property isSaving a write is under way: the editor neither changes nor closes.
+     */
+    data class Loaded(
+        val content: TimelineContent,
+        val editor: TimelineEditor? = null,
+        val deletion: PendingDeletion? = null,
+        val alert: LocalizedText? = null,
+        val isSaving: Boolean = false,
+    ) : TimelineViewState
+
+    data class Failed(
+        val message: LocalizedText,
+        val retry: LocalizedText,
+    ) : TimelineViewState
+}
+
+/**
+ * The family's history, newest first, by month.
+ *
+ * @property filters "All", then each child, only with several children; none with one.
+ * @property selectedFilter the child shown, `null` for everyone.
+ */
+data class TimelineContent(
+    val filters: List<TimelineFilter>,
+    val selectedFilter: UUID?,
+    val sections: List<TimelineSection>,
+)
+
+/** A filter chip: `null` is "All". */
+data class TimelineFilter(
+    val id: UUID?,
+    val title: LocalizedText,
+)
+
+/** One month: [id] is "2026-11" in the phone's zone, [title] "November 2026". */
+data class TimelineSection(
+    val id: String,
+    val title: LocalizedText,
+    val items: List<TimelineItem>,
+)
+
+/**
+ * One entry's row.
+ *
+ * @property subtitle the child (several children, "All"), the day, then the note, or a boss's badge and its note.
+ * @property symbol the quest's skill or [CardSymbol.BOSS]; `null` for a first, drawn as a star.
+ * @property photoCount "2 photos", `null` with none.
+ */
+data class TimelineItem(
+    val id: UUID,
+    val kind: Kind,
+    val title: LocalizedText,
+    val subtitle: LocalizedText,
+    val symbol: CardSymbol?,
+    val photoIDs: List<String>,
+    val photoCount: LocalizedText?,
+) {
+    enum class Kind { QUEST, BOSS, MOMENT }
+}
+
+/**
+ * The entry open to edit: a quest's or a boss's note and photos, or a first's own page (ADR-0104 §2).
+ *
+ * @property error why the last save or delete failed, shown in the sheet.
+ * @property isAskingToDiscard a close while the draft holds changes: Discard or Keep editing.
+ */
+data class TimelineEditor(
+    val page: EditorPage,
+    val journal: JournalDraft,
+    val error: LocalizedText? = null,
+    val isAskingToDiscard: Boolean = false,
+) {
+    /** Whether closing would lose something: the note or photos, or a first's date. */
+    val hasUnsavedChanges: Boolean
+        get() =
+            journal.hasUnsavedChanges ||
+                (page as? EditorPage.Moment)?.details?.date?.hasMoved(journal.photos) == true
+}
+
+/** What the editor shows above the note and photos. */
+sealed interface EditorPage {
+    /** A quest's or a boss's entry: its title, then its note and photos. */
+    data class Journal(
+        val entryID: UUID,
+        val title: LocalizedText,
+    ) : EditorPage
+
+    /** A first's own page, with its date and Delete. */
+    data class Moment(
+        val details: MomentDetails,
+    ) : EditorPage
+}
+
+/** The entry "Delete from the timeline?" asks about. */
+data class PendingDeletion(
+    val id: UUID,
+    val prompt: EntryDeletionPrompt,
+)

@@ -31,6 +31,9 @@ data class EntryDateDraft(
     /** The date the entry will be saved with. */
     fun date(photos: PhotoDrafts): Instant = setByHand ?: photoDate(photos) ?: opened
 
+    /** Whether the date to save differs from the one the entry opened with: a change to keep, or to ask about. */
+    fun hasMoved(photos: PhotoDrafts): Boolean = date(photos) != opened
+
     /** Whether the date shown is a photo's, so the row can say so. */
     fun isFromPhoto(photos: PhotoDrafts): Boolean = setByHand == null && photoDate(photos) != null
 

@@ -1,15 +1,15 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.presentation.shared.JournalActions
-import java.time.LocalDate
+import app.dadsaga.presentation.shared.MomentPageActions
 import java.util.UUID
 
 /**
  * What home's screen does (ADR-0098 §3, ADR-0099 §4, ADR-0100 §1), so its device tests pass a recorder; a sheet's note
- * and photos are [JournalActions] (ADR-0103 §9).
+ * and photos are [JournalActions] (ADR-0103 §9), a first's page [MomentPageActions] (ADR-0105 §4).
  */
 @Suppress("TooManyFunctions") // One per thing the dad does on home and its sheets, as iOS's view calls its view model.
-interface HomeActions : JournalActions {
+interface HomeActions : MomentPageActions {
     /** "Try again", after the first read failed. */
     fun retry()
 
@@ -69,15 +69,6 @@ interface HomeActions : JournalActions {
 
     /** A moment card's tap: the recorded first's page opens, with Delete. */
     fun editMoment(id: UUID)
-
-    /** A day chosen in a first's date row: it wins over every photo's. */
-    fun setMomentDay(day: LocalDate)
-
-    /** Save on a first's page: records a new first with its note and photos, or changes a recorded one. */
-    fun saveMoment()
-
-    /** Delete, confirmed, on a recorded first's page: it goes with its note and photos. */
-    fun deleteMoment()
 
     /** TalkBack has been given [news] (ADR-0100 §9): each piece is heard once. */
     fun spoke(news: SpokenNews)

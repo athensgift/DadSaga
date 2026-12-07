@@ -8,6 +8,7 @@ import android.icu.text.ListFormatter
 import android.icu.util.TimeZone
 import android.os.LocaleList
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
@@ -88,6 +89,15 @@ sealed interface LocalizedText {
     data class DayMonth(
         val date: LocalDate,
     ) : LocalizedText
+
+    /**
+     * A month and its year as a heading ("November 2026", «Νοέμβριος 2026»): iOS's timeline section title
+     * (ADR-0105 §6). The stand-alone month ("LLLL"), not ICU's `YEAR_MONTH` skeleton: "yMMMM" gives Greek's
+     * genitive («Νοεμβρίου 2026»), which reads as part of a date, not a title.
+     */
+    data class MonthYear(
+        val month: YearMonth,
+    ) : LocalizedText
 }
 
 /** The languages the catalogs have (ADR-0085): English, the default resources, and Greek. */
@@ -159,6 +169,14 @@ fun LocalizedText.resolve(resources: Resources): String =
                 .getInstanceForSkeleton(DateFormat.ABBR_MONTH_DAY, resources.configuration.locales[0])
                 .apply { timeZone = TimeZone.GMT_ZONE }
                 .format(Date(date.toEpochDay() * MILLISECONDS_PER_DAY))
+        }
+
+        is LocalizedText.MonthYear -> {
+            val locale = resources.configuration.locales[0]
+            DateTimeFormatter
+                .ofPattern("LLLL y", locale)
+                .format(month)
+                .replaceFirstChar { it.titlecase(locale) }
         }
     }
 

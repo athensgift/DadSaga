@@ -148,4 +148,13 @@ class EntryDateDraftTests {
             set.date(PhotoDrafts()).atZone(zone).toLocalDateTime(),
         )
     }
+
+    @Test
+    fun `given a day set by hand or a photo dating it, when asked, then it has moved, and with neither it hasn't`() {
+        assertFalse(draft().hasMoved(PhotoDrafts()))
+        assertFalse(draft().hasMoved(photos(null)))
+        assertTrue(draft().hasMoved(photos(taken)))
+        assertFalse(draft(photosMayDate = false).hasMoved(photos(taken)))
+        assertTrue(draft().withHandSet(LocalDate.of(1970, 3, 30), ZoneOffset.UTC).hasMoved(PhotoDrafts()))
+    }
 }

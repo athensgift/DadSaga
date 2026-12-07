@@ -9,11 +9,12 @@ import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.JournalDraft
+import app.dadsaga.presentation.shared.JournalWork
+import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
-import app.dadsaga.presentation.shared.PickedPhoto
 import app.dadsaga.presentation.shared.bilingual
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,8 +26,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -121,17 +120,24 @@ class HomeViewModel(
     /** The title whose card TalkBack was given, while the card is there. */
     private var spokenTitleID: String? = null
 
-    /**
-     * The open sheet's photo loads (ADR-0103 §9): cancelled with the sheet, so a load never outlives its draft. A
-     * supervisor, so one load's failure leaves the others.
-     */
-    private var sheetWork: CompletableJob = SupervisorJob(viewModelScope.coroutineContext[Job])
+    /** The open sheet's note and photos (ADR-0103 §9, ADR-0105 §4). */
+    private val journal =
+        JournalWork(
+            useCases.loadPhotos,
+            viewModelScope,
+            object : JournalWork.Host {
+                override fun journal() = loaded()?.sheet?.journal
 
-    /** One batch of photos read at a time, in the order picked (ADR-0103, Risks). */
-    private val photoBatches = Mutex()
+                override fun isEditable() = editableSheet() != null
 
-    /** Moves on with every sheet that goes or is replaced: a load that ends later writes nothing into a newer one. */
-    private var sheetEpoch = 0
+                // Only a first's page that its photos may still date asks when they were taken (ADR-0103 §5).
+                override fun readsTakenDate() = editableSheet()?.momentPage?.date?.mayReadPhotos == true
+
+                override fun update(change: (JournalDraft) -> JournalDraft) {
+                    updateSheet { it.copy(journal = change(it.journal)) }
+                }
+            },
+        )
 
     /** Stored photos, read as large as the screen draws them (ADR-0103 §9). */
     val photoLoader: PhotoLoader get() = useCases.getPhoto
@@ -242,9 +248,7 @@ class HomeViewModel(
 
     /** The open sheet's loads end with it, and nothing they meant for it reaches the next one. */
     private fun endSheetWork() {
-        sheetWork.cancel()
-        sheetWork = SupervisorJob(viewModelScope.coroutineContext[Job])
-        sheetEpoch += 1
+        journal.end()
     }
 
     override fun completeSelectedQuest() {
@@ -302,112 +306,19 @@ class HomeViewModel(
     /** The open sheet, when its journal may change: not while it saves (ADR-0103, D7). */
     private fun editableSheet(): HomeSheet? = loaded()?.takeUnless { it.isSaving }?.sheet
 
-    override fun noteChanged(note: String) {
-        val sheet = editableSheet() ?: return
-        // The screen reports the text it starts with, too.
-        if (sheet.journal.note == note) return
-        updateSheet { it.copy(journal = it.journal.withNote(note)) }
-    }
+    override fun noteChanged(note: String) = journal.noteChanged(note)
 
-    override fun photosPicked(files: List<PickedFile>) {
-        val sheet = editableSheet()?.takeIf { it.journal.camera == null } ?: return
-        val taken = files.take(sheet.journal.photos.remaining)
-        if (taken.isEmpty()) return
-        // Only a first's page that its photos may still date asks when they were taken (ADR-0103 §5).
-        val readsTakenDate = sheet.momentPage?.date?.mayReadPhotos == true
-        val reserved = taken.size
-        updateSheet { it.copy(journal = it.journal.startLoading(reserved)) }
-        val epoch = sheetEpoch
-        viewModelScope.launch(sheetWork) {
-            photoBatches.withLock {
-                // Each read at once, in pick order: a Uri's grant may not outlive the screen (ADR-0103, Risks).
-                val readable = taken.mapNotNull { readPicked(it, readsTakenDate) }
-                if (epoch == sheetEpoch) {
-                    updateSheet { it.copy(journal = it.journal.finishLoading(reserved, readable, picked = reserved)) }
-                }
-            }
-        }
-    }
+    override fun photosPicked(files: List<PickedFile>) = journal.photosPicked(files)
 
-    /**
-     * One picked photo's draft copy, `null` when it can't be read, with when it was taken if [readsTakenDate] (ADR-0101
-     * §1). A broad catch, as [saving]'s: whatever a file throws, the dad sees one calm outcome, the count of those left
-     * out.
-     */
-    private suspend fun readPicked(
-        file: PickedFile,
-        readsTakenDate: Boolean,
-    ): PickedPhoto? =
-        orNull {
-            useCases.loadPhotos.picked(file, readsTakenDate)
-        }?.let { PickedPhoto(it.data, it.takenDate) }
+    override fun takePhoto() = journal.takePhoto()
 
-    /** No shot for any reason is "That photo couldn't be kept." */
-    override fun takePhoto() {
-        val journal = editableSheet()?.journal ?: return
-        if (journal.photos.remaining == 0 || journal.camera != null || journal.isPreparingShot) return
-        // In the draft, not beside it: a second tap and the save both wait for it.
-        updateSheet { it.copy(journal = it.journal.copy(isPreparingShot = true)) }
-        val epoch = sheetEpoch
-        viewModelScope.launch(sheetWork) {
-            val shot = orNull { useCases.loadPhotos.newCameraShot() }
-            if (epoch == sheetEpoch) {
-                updateSheet { it.copy(journal = shot?.let(it.journal::withCamera) ?: it.journal.shotFailed()) }
-            }
-        }
-    }
+    override fun cameraLaunched() = journal.cameraLaunched()
 
-    // The camera's two reports aren't edits: they say what the camera app did, so they count even while a save runs
-    // (none can start while the camera is out), and a shot is never lost to one ignored.
-    override fun cameraLaunched() {
-        updateSheet { sheet ->
-            sheet.journal.camera?.let { sheet.copy(journal = sheet.journal.cameraLaunched()) }
-                ?: sheet
-        }
-    }
+    override fun cameraClosed(saved: Boolean) = journal.cameraClosed(saved)
 
-    /** A shot that can't be read is "That photo couldn't be kept." */
-    override fun cameraClosed(saved: Boolean) {
-        val shot =
-            loaded()
-                ?.sheet
-                ?.journal
-                ?.camera
-                ?.shot ?: return
-        if (!saved) {
-            // Nothing was taken: the place is forgotten, and nothing says so (the dad changed his mind).
-            updateSheet { it.copy(journal = it.journal.cameraEnded()) }
-            // A shot that can't be discarded now is swept at the next start (ADR-0103 §3).
-            viewModelScope.launch { orNull { useCases.loadPhotos.discard(shot) } }
-            return
-        }
-        // Its room is kept from now, not from when the camera opened (ADR-0103, D6).
-        updateSheet { it.copy(journal = it.journal.cameraEnded().startLoading(1)) }
-        val epoch = sheetEpoch
-        viewModelScope.launch(sheetWork) {
-            photoBatches.withLock {
-                val bytes = orNull { useCases.loadPhotos.cameraShot(shot) }
-                if (epoch != sheetEpoch) return@withLock
-                updateSheet {
-                    // A camera shot is never dated (ADR-0101 §1).
-                    val journal =
-                        bytes?.let { data -> it.journal.finishLoading(1, listOf(PickedPhoto(data)), 1) }
-                            ?: it.journal.finishLoading(1).copy(cameraFailed = true)
-                    it.copy(journal = journal)
-                }
-            }
-        }
-    }
+    override fun makeCover(key: String) = journal.makeCover(key)
 
-    override fun makeCover(key: String) {
-        if (editableSheet() == null) return
-        updateSheet { it.copy(journal = it.journal.makeCover(key)) }
-    }
-
-    override fun removePhoto(key: String) {
-        if (editableSheet() == null) return
-        updateSheet { it.copy(journal = it.journal.remove(key)) }
-    }
+    override fun removePhoto(key: String) = journal.removePhoto(key)
 
     override fun startCapture() {
         overview?.let { openSheet(HomeSheet(HomeMomentMaker.capture(it))) }
@@ -825,17 +736,3 @@ class HomeViewModel(
         val MOMENT_CELEBRATION_TIME: Duration = 3_200.milliseconds
     }
 }
-
-/**
- * [block]'s value, or `null` when it fails for any reason: a photo that can't be read or kept is one outcome however it
- * fails. A cancel still cancels.
- */
-@Suppress("TooGenericExceptionCaught", "SwallowedException")
-private suspend fun <T> orNull(block: suspend () -> T): T? =
-    try {
-        block()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (failure: Exception) {
-        null
-    }

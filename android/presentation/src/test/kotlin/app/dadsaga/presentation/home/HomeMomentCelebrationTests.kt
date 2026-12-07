@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.presentation.shared.MomentPageMaker
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -27,7 +28,7 @@ class HomeMomentCelebrationTests {
 
             assertNull(sut.sheet)
             val celebration = checkNotNull(sut.loadedState.celebration)
-            assertEquals(HomeMomentMaker.title(steps), celebration.moment)
+            assertEquals(MomentPageMaker.title(steps), celebration.moment)
             assertNull(celebration.skill)
             assertEquals(Celebration.Highlight.MOMENT, celebration.highlight)
             assertEquals(celebration.id, sut.loadedState.undo?.id)

@@ -24,9 +24,10 @@ import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.PrimaryButton
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.DateRow
+import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalNoteField
 import app.dadsaga.presentation.shared.JournalPhotosField
-import app.dadsaga.presentation.shared.MomentDeletionPrompt
+import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoViewerRequest
 import app.dadsaga.presentation.shared.ReadableWidth
@@ -97,7 +98,7 @@ internal fun MomentPageView(
 /** "Delete moment", destructive, then "Delete from the timeline?" with what goes; Cancel, Back or outside keep it. */
 @Composable
 private fun DeleteMoment(
-    prompt: MomentDeletionPrompt,
+    prompt: EntryDeletionPrompt,
     saving: Boolean,
     onDelete: () -> Unit,
 ) {
