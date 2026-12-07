@@ -9,11 +9,26 @@ extension HomeViewModel {
     /// Shows a world's quests and bosses on home, any world of the catalog. `nil`, or the current world, goes back to
     /// the current one.
     public func showWorld(id: String?) async {
-        guard let overview else { return }
-        if let id, overview.catalog.world(id: id) == nil { return }
+        guard chooseWorld(id: id) else { return }
+        await reload()
+    }
+
+    /// Makes a world home's choice at once, before its read: the map chooses, then Adventure shows, and home must know
+    /// by then that what it holds is no longer the choice (`awaitsChoice`). `false` for a world the catalog doesn't have.
+    @discardableResult
+    public func chooseWorld(id: String?) -> Bool {
+        guard let overview else { return false }
+        if let id, overview.catalog.world(id: id) == nil { return false }
         viewedWorldID = id == overview.adventure.currentWorld?.id ? nil : id
         homeVisit += 1
-        await reload()
+        return true
+    }
+
+    /// Home's choice of child and world is what its last read brought: no other was chosen on the map since.
+    var isChoiceRead: Bool {
+        guard let overview else { return true }
+        return selectedChildID == overview.child.id
+            && viewedWorldID == (overview.isShowingCurrentWorld ? nil : overview.shownWorld?.id)
     }
 
     func makeWorldMap(_ overview: HomeOverview) -> WorldMapContent {

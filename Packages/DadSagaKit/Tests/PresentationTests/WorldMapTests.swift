@@ -169,4 +169,62 @@ struct WorldMapTests {
         #expect(loaded(sut)?.worldTitle == before)
         #expect(loaded(sut)?.backToCurrentTitle == nil)
     }
+
+    /// A tap on a world on the map, as `WorldMapView` makes it: the choice at once, its read, and Adventure showing,
+    /// whose home reads again. Returns once both reads have started.
+    func tapOnMap(_ sut: HomeViewModel, world id: String) async -> [Task<Void, Never>] {
+        sut.chooseWorld(id: id)
+        let reads = [Task { await sut.reload() }, Task { await sut.onAppear() }]
+        await progress.waitUntilHeld(2)
+        return reads
+    }
+
+    @Test("Given a world tapped, when Adventure shows before home's read ends, then the world it showed isn't drawn")
+    func tappedWorldAwaitsItsRead() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        await progress.holdOverviews()
+
+        let reads = await tapOnMap(sut, world: "w1")
+
+        #expect(sut.awaitsChoice)
+        #expect(loaded(sut) != nil)
+        await progress.releaseAllOverviews()
+        for read in reads { await read.value }
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == "Βάλτος")
+    }
+
+    @Test("Given a world tapped, when home's read of it fails, then home is drawn again as it was")
+    func failedTapDrawsHomeAgain() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        let before = try #require(loaded(sut)?.worldTitle)
+        await progress.holdOverviews()
+
+        let reads = await tapOnMap(sut, world: "w1")
+        await progress.failOverview()
+        await progress.releaseAllOverviews()
+        for read in reads { await read.value }
+
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == before)
+        #expect(sut.worldMap?.shownWorld?.id == "w2")
+    }
+
+    @Test("Given nothing chosen on the map, when Adventure shows again, then home stays drawn while it reads")
+    func nothingChosenKeepsHomeDrawn() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        let before = try #require(loaded(sut)?.worldTitle)
+        await progress.holdOverviews()
+
+        let appear = Task { await sut.onAppear() }
+        await progress.waitUntilHeld(1)
+
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == before)
+        await progress.releaseAllOverviews()
+        await appear.value
+    }
 }

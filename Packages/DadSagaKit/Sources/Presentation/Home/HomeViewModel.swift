@@ -43,6 +43,10 @@ public final class HomeViewModel {
     var reminderAnswered = false
     /// A world the dad chose on the map, instead of the child's current one.
     var viewedWorldID: String?
+    /// The map chose another world or child while Adventure was away: what home holds is what it showed before, so
+    /// its screen draws only the background until the read of the choice ends. Home stays loaded meanwhile, so a
+    /// celebration, a save or a sheet under way carries on (ADR-0106, as built).
+    public private(set) var awaitsChoice = false
     /// The skill each celebration on screen grew, by its id, until it goes. Only home's view model knows it.
     @ObservationIgnored var celebratedSkills: [Int: Skill] = [:]
     /// Where a skill's mark waits while a card of that skill is celebrated: its growth before each such card, oldest
@@ -96,6 +100,7 @@ public final class HomeViewModel {
 
     public func onAppear() async {
         homeVisit += 1
+        awaitsChoice = !isChoiceRead
         await load()
     }
 
@@ -275,6 +280,7 @@ public final class HomeViewModel {
             self.reminderOffer = reminderOffer
             chooseWhatIsShown(in: overview)
             self.overview = overview
+            awaitsChoice = false
             state = .loaded(makeContent(overview))
             worldMap = makeWorldMap(overview)
             return overview
@@ -284,6 +290,7 @@ public final class HomeViewModel {
             // child or world chosen for this load goes with it.
             if case .loaded = state {
                 if let overview { chooseWhatIsShown(in: overview) }
+                awaitsChoice = false
                 return nil
             }
             state = .failed(failure(strings.text("Content failed to load.")))
