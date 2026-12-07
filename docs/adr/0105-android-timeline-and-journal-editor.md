@@ -317,7 +317,7 @@ As built (2.7-ii):
 - The scroll through about 200 entries with photos (`--es family long`) waits for the owner's A32; the thumbnail
   cache is built only if it stutters.
 - The debug sample family gains a quest of Μαρία's a month back (months and a filter), and `--es family long`: about
-  200 quests of Ελένη's over a year with a photo or two each, for the A32's scroll (Risks).
+  200 quests of Μαρία's over a year (Ελένη is past the last world's age: no quest) with a photo or two each, for the A32's scroll (Risks).
 
 ## Consequences
 - The timeline is the dad's whole history, by month, with its photos, where he can correct or remove an entry.
