@@ -182,11 +182,11 @@ uses too (ADR-0098 §5). All three read strings that exist:
   map reads are recorded already (`rules/screen-queries.json`, `rules/dad-progress.json`); the map's own text rules
   (§4, §7) are Presentation, as iOS tests them, and are tested in Kotlin only. `android/contract-pending.json` stays
   `[]`.
-- **Tests, JVM** (`:presentation`): `WorldMapTests`, the ports of `WorldMapTests` and the four map tests of
+- **Tests, JVM** (`:presentation`): `WorldMapTests`, iOS's suite of that name, and the four map tests of
   `BeforeBirthPresentationTests`, each as its Given/When/Then; the reads (a read when the tab shows and none after a
   recreation, the generation, a failed read keeping the map and reverting the choice, `Failed` before the first read,
-  retry); `HomeChoiceTests`; `HomeStringsTests`, as iOS's (the ranges "0–8 months", "9–24 months", "2–3½ years", "before birth",
-  "from 0½ years", the ideal lines); home's `showCurrentWorld`, ideal line and `showsAnotherWorld`; and the whole path
+  retry); `HomeChoiceTests`; `HomeStringsTests`, as iOS's (the ranges "0–8 months", "9–24 months", "2–3½ years",
+  "before birth", "from 0½ years", the ideal lines); home's `showCurrentWorld`, ideal line and `showsAnotherWorld`; and the whole path
   with two view models and one choice: the map chooses a world, Adventure shows, home reads it.
 - **Device tests** (`:presentation:connectedDebugAndroidTest`, required because `presentation/root` changes,
   `.claude/rules/android.md`): `MapScreenDeviceTests` (the heading, one button per stop with `selected` on the shown
@@ -264,9 +264,10 @@ To try:
   and the map both make from one overview.
 - Each view model's generation only orders its own reads, and the choice is shared: `HomeChoice.version` moves on
   each time the choice changes (a child or world chosen, or a failure going back), not when a read settles it. A read
-  keeps the version it started at and is dropped, neither shown, settled nor reverted, once that has moved on. So a
-  read still running in the hidden tab can't put back a child the other tab just chose, nor a map read a world just
-  tapped.
+  keeps the version it started at and is dropped, neither shown, settled nor reverted, once that has moved on; a tab on
+  screen whose latest read was dropped reads again at the choice as it is now. So a read still running in the hidden
+  tab can't put back a child the other tab just chose, nor a map read a world just tapped, and a shown tab never waits
+  in Loading for a read the other tab's failure overtook.
 - `HomeChoice` lives as long as the process; 2.9b, which builds the tabs anew after an import or a start over, gives it
   its reset.
 - `HomeContent.idealLine` and `showsAnotherWorld` come last, with defaults (`null`, `false`), so the fixtures that

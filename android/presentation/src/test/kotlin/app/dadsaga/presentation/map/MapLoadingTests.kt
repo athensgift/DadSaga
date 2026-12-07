@@ -176,4 +176,32 @@ class MapLoadingTests {
 
             assertEquals(HomeChoice.Selection(HomeStub.niko.id, "w2"), choice.selection)
         }
+
+    @Test
+    fun `given the map's first read, when home's read fails and goes back, then the map reads that child`() =
+        runTest {
+            val stores = HomeStores(HomeStub.family)
+            val choice = HomeChoice()
+            val homeShown = MutableStateFlow(true)
+            val homeRead = ControlledOverview(stores.overview())
+            val home = home(homeRead, homeShown, choice = choice)
+            val mapShown = MutableStateFlow(false)
+            val mapRead = ControlledOverview(stores.overview())
+            val sut = map(mapRead, choice, mapShown)
+            homeRead.holds = true
+            home.selectChild(HomeStub.eleni.id)
+            runCurrent()
+            mapRead.holds = true
+            homeShown.value = false
+            mapShown.value = true
+            runCurrent()
+
+            homeRead.fails = true
+            homeRead.release()
+            runCurrent()
+            mapRead.release()
+            runCurrent()
+
+            assertEquals(HomeStub.niko.id, sut.mapContent.selectedChildID)
+        }
 }

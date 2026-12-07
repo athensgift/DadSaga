@@ -688,10 +688,20 @@ class HomeViewModel(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
-                        if (number == generation && choice.version == version) failed()
+                        if (number == generation) {
+                            if (choice.version == version) {
+                                failed()
+                            } else {
+                                overtaken()
+                            }
+                        }
                         return@launch
                     }
-                if (number != generation || choice.version != version) return@launch
+                if (number != generation) return@launch
+                if (choice.version != version) {
+                    overtaken()
+                    return@launch
+                }
                 if (overview == null) {
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                     return@launch
@@ -720,6 +730,14 @@ class HomeViewModel(
             before?.copy(content = content, titleCard = titleCard)
                 ?: HomeViewState.Loaded(content, titleCard = titleCard),
         )
+    }
+
+    /**
+     * The other tab changed the choice while this read ran, or a failure there went back: the read is dropped, and a
+     * tab on screen reads what the choice is now rather than wait in what it showed (ADR-0106 §2).
+     */
+    private fun overtaken() {
+        if (isShown) load()
     }
 
     /**

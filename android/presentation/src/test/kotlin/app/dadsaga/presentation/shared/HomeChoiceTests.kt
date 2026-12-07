@@ -56,4 +56,24 @@ class HomeChoiceTests {
 
             assertEquals(HomeChoice.Selection(HomeStub.niko.id, "w2"), sut.selection)
         }
+
+    @Test
+    fun `given a choice, when it changes, settles or stays, then its version moves on only when it changes`() =
+        runTest {
+            val overview = overview()
+            val sut = HomeChoice()
+
+            sut.settle(overview)
+            assertEquals(0, sut.version)
+            sut.chooseChild(HomeStub.eleni.id)
+            assertEquals(1, sut.version)
+            sut.revert()
+            assertEquals(2, sut.version)
+            sut.showWorld("w2", overview)
+            assertEquals(3, sut.version)
+            sut.showWorld("w2", overview)
+            sut.revert()
+            sut.revert()
+            assertEquals(4, sut.version)
+        }
 }
