@@ -169,4 +169,132 @@ struct WorldMapTests {
         #expect(loaded(sut)?.worldTitle == before)
         #expect(loaded(sut)?.backToCurrentTitle == nil)
     }
+
+    /// A tap on a world on the map, as `WorldMapView` makes it once the dad left Adventure for it: the choice at once,
+    /// its read, and Adventure showing, whose home reads again. Returns once both reads have started.
+    func tapOnMap(_ sut: HomeViewModel, world id: String) async -> [Task<Void, Never>] {
+        sut.leftForAnotherTab()
+        sut.chooseWorld(id: id)
+        #expect(sut.awaitsChoice, "from Adventure's first frame, before its onAppear runs")
+        let reads = [Task { await sut.reload() }, Task { await sut.onAppear() }]
+        await progress.waitUntilHeld(2)
+        return reads
+    }
+
+    @Test("Given a world tapped, when Adventure shows before home's read ends, then the world it showed isn't drawn")
+    func tappedWorldAwaitsItsRead() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        await progress.holdOverviews()
+
+        let reads = await tapOnMap(sut, world: "w1")
+
+        #expect(sut.awaitsChoice)
+        #expect(loaded(sut) != nil)
+        // The map's read, overtaken by Adventure's, ends first and changes nothing.
+        await progress.releaseOldestOverview()
+        await reads[0].value
+        #expect(sut.awaitsChoice)
+        await progress.releaseAllOverviews()
+        for read in reads { await read.value }
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == "Βάλτος")
+    }
+
+    @Test("Given a world tapped, when home's read of it fails, then home is drawn again as it was")
+    func failedTapDrawsHomeAgain() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        let before = try #require(loaded(sut)?.worldTitle)
+        await progress.holdOverviews()
+
+        let reads = await tapOnMap(sut, world: "w1")
+        await progress.failOverview()
+        await progress.releaseAllOverviews()
+        for read in reads { await read.value }
+
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == before)
+        // The choice went back with it: Adventure showing again finds nothing to wait for.
+        await progress.mendOverview()
+        sut.leftForAnotherTab()
+        await progress.holdOverviews()
+        let appear = Task { await sut.onAppear() }
+        await progress.waitUntilHeld(1)
+        #expect(!sut.awaitsChoice)
+        await progress.releaseAllOverviews()
+        await appear.value
+    }
+
+    @Test("Given a read under way, when a world is tapped on the map, then that read's end keeps the tapped world")
+    func readUnderWayKeepsTappedWorld() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        sut.leftForAnotherTab()
+        await progress.holdOverviews()
+        let earlier = Task { await sut.reload() }
+        await progress.waitUntilHeld(1)
+
+        sut.chooseWorld(id: "w1")
+        await progress.releaseOldestOverview()
+        await earlier.value
+
+        #expect(sut.awaitsChoice)
+        await progress.releaseAllOverviews()
+        await sut.reload()
+        #expect(loaded(sut)?.worldTitle == "Βάλτος")
+    }
+
+    @Test("Given a child picked on the map, when Adventure shows before home's read ends, then the child it showed isn't drawn")
+    func childPickedOnMapAwaitsItsRead() async throws {
+        let sut = makeSUT(months: 10, profile: HeroStub.family)
+        await sut.onAppear()
+        sut.leftForAnotherTab()
+        await progress.holdOverviews()
+
+        sut.pickedChildID = HeroStub.eleni.id
+
+        #expect(sut.awaitsChoice)
+        let appear = Task { await sut.onAppear() }
+        await progress.waitUntilHeld(2)
+        #expect(sut.awaitsChoice)
+        await progress.releaseAllOverviews()
+        await appear.value
+        #expect(!sut.awaitsChoice)
+        #expect(sut.worldMap?.subtitle.hasPrefix(HeroStub.eleni.name) == true)
+    }
+
+    @Test("Given home on screen, when the dad picks another world or child there, then home stays drawn while it reads")
+    func choiceOnHomeKeepsItDrawn() async throws {
+        let sut = makeSUT(months: 10, profile: HeroStub.family)
+        await sut.onAppear()
+        await progress.holdOverviews()
+
+        let world = Task { await sut.showWorld(id: "w1") }
+        await progress.waitUntilHeld(1)
+        #expect(!sut.awaitsChoice)
+        let child = Task { await sut.selectChild(id: HeroStub.eleni.id) }
+        await progress.waitUntilHeld(2)
+        #expect(!sut.awaitsChoice)
+
+        await progress.releaseAllOverviews()
+        await world.value
+        await child.value
+    }
+
+    @Test("Given nothing chosen on the map, when Adventure shows again, then home stays drawn while it reads")
+    func nothingChosenKeepsHomeDrawn() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        let before = try #require(loaded(sut)?.worldTitle)
+        await progress.holdOverviews()
+
+        let appear = Task { await sut.onAppear() }
+        await progress.waitUntilHeld(1)
+
+        #expect(!sut.awaitsChoice)
+        #expect(loaded(sut)?.worldTitle == before)
+        await progress.releaseAllOverviews()
+        await appear.value
+    }
 }

@@ -101,7 +101,9 @@ public struct WorldMapView: View {
     private func choose(_ id: String) {
         // Back on the map later, the world home shows stands above the fold again, not this old tap.
         previewedID = nil
-        Task { await viewModel.showWorld(id: id) }
+        // Chosen before Adventure shows, so home knows not to draw the world it showed while it reads this one.
+        guard viewModel.chooseWorld(id: id) else { return }
+        Task { await viewModel.reload() }
         onWorldChosen()
     }
 }
