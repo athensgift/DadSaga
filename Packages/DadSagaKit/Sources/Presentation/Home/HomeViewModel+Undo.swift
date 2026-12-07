@@ -89,5 +89,6 @@ extension HomeViewModel {
     public func leftForAnotherTab() {
         departures += 1
         undoOffer = nil
+        isAway = true
     }
 }

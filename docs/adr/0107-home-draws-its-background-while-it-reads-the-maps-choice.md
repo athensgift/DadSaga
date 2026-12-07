@@ -16,9 +16,12 @@ doesn't draw what it showed before while it reads the choice.
 1. **The choice comes first.** `HomeViewModel.chooseWorld(id:)` makes a world home's choice at once, without reading;
    `showWorld(id:)` is it and a reload. The map calls `chooseWorld` before it moves the root to Adventure, then reloads.
    The map's child picker already chose at once (`pickedChildID`).
-2. **`awaitsChoice`.** Each time Adventure appears (`onAppear`), home sets `awaitsChoice` to whether its choice of child
-   and world differs from what its last read brought (`isChoiceRead`). While it is set, `HomeView` draws only its
-   background in place of the loaded content. The state stays `.loaded`, so a celebration, a save, a sheet or the bar's
+2. **`awaitsChoice`.** It says whether home's choice of child and world differs from what its last read brought
+   (`isChoiceRead`). Home is away from the moment the dad leaves Adventure (`leftForAnotherTab`) until it appears again
+   (`onAppear`); a world or child chosen while it is away sets the flag at once (`choiceMadeAway`), so the first frame
+   Adventure draws already has it: `.task` runs `onAppear` only after that frame. `onAppear` sets it again each time, for
+   a choice made any other way (a link). While it is set, `HomeView` draws only its background in place of the loaded
+   content. The state stays `.loaded`, so a celebration, a save, a sheet or the bar's
    Undo under way carries on.
 3. **When it clears.** The latest read clears it: a read that succeeds shows the choice; one that fails puts back the
    child and world home still holds (as before) and draws that again. An older read that ends after a newer one started
@@ -29,10 +32,12 @@ doesn't draw what it showed before while it reads the choice.
 ## Rejected
 - **`.loading` while the read runs**: the spinner instead of the background, and a celebration, a save or a sheet under
   way would lose the state they need. Android tried that first and moved to the flag.
-- **Setting the flag when the map chooses**: home's own pickers choose the same way, and there home should stay drawn.
-  Adventure appearing is where the old world would be seen.
+- **Setting the flag only in `onAppear`**: `.task` starts after Adventure's first frame, which would still draw the old
+  world. **Setting it on every choice**: home's own pickers choose the same way, and there home should stay drawn; the
+  away flag tells the two apart.
 
 ## Consequences
 - Presentation only; nothing stored, no new string, no privacy change.
-- Tests: `WorldMapTests` (a tapped world isn't drawn before its read ends; a failed read draws home again as it was;
-  Adventure showing again with nothing chosen stays drawn).
+- Tests: `WorldMapTests` (a tapped world isn't drawn before its read ends, an overtaken read changing nothing; a child
+  picked on the map the same; a failed read draws home again as it was, its choice put back; a choice on home's own
+  screen and Adventure showing again with nothing chosen leave home drawn).

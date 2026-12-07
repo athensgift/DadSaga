@@ -14,14 +14,22 @@ extension HomeViewModel {
     }
 
     /// Makes a world home's choice at once, before its read: the map chooses, then Adventure shows, and home must know
-    /// by then that what it holds is no longer the choice (`awaitsChoice`). `false` for a world the catalog doesn't have.
+    /// by then that what it holds is no longer the choice (`awaitsChoice`). `false` for a world the catalog doesn't have,
+    /// which the map, built from the same read, never offers.
     @discardableResult
     public func chooseWorld(id: String?) -> Bool {
         guard let overview else { return false }
         if let id, overview.catalog.world(id: id) == nil { return false }
         viewedWorldID = id == overview.adventure.currentWorld?.id ? nil : id
         homeVisit += 1
+        choiceMadeAway()
         return true
+    }
+
+    /// A choice made while Adventure is away isn't drawn as the world home showed before, from the first frame
+    /// Adventure shows: `onAppear` runs only after it. On home's own screen its pickers leave home drawn while it reads.
+    func choiceMadeAway() {
+        if isAway { awaitsChoice = !isChoiceRead }
     }
 
     /// Home's choice of child and world is what its last read brought: no other was chosen on the map since.
