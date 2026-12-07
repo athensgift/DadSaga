@@ -113,15 +113,19 @@ internal fun MonthNode(
     Row(
         modifier
             .railLine(rail, lineColor(), startsHere = isFirst)
-            .padding(top = if (isFirst) DSSpacing.s.dp else DSSpacing.l.dp, bottom = DSSpacing.s.dp)
-            .semantics { heading() },
+            .padding(top = if (isFirst) DSSpacing.s.dp else DSSpacing.l.dp, bottom = DSSpacing.s.dp),
         horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(rail), contentAlignment = Alignment.Center) {
             Box(Modifier.size(NODE_SIDE.dp).background(DSColor.textSecondary, CircleShape))
         }
-        Text(title, Modifier.weight(1f), style = DSFont.headline.style, color = DSColor.textSecondary)
+        Text(
+            title,
+            Modifier.weight(1f).semantics { heading() },
+            style = DSFont.headline.style,
+            color = DSColor.textSecondary,
+        )
     }
 }
 
@@ -207,9 +211,10 @@ private fun EntryCard(
                 PhotoThumbnail(
                     entry.photoIDs,
                     photos,
-                    Modifier.clearAndSetSemantics {}.pointerInput(
-                        entry.photoIDs,
-                    ) { detectTapGestures { showPhotos() } },
+                    Modifier.clearAndSetSemantics {}.pointerInput(entry.photoIDs) {
+                        // The cover's own gestures: a tap shows the photos, a long press the row's menu, as iOS's.
+                        detectTapGestures(onLongPress = { isMenuShown = true }) { showPhotos() }
+                    },
                 )
             }
             Column(Modifier.fillRest(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {

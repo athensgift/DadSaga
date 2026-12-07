@@ -29,7 +29,7 @@ import java.util.UUID
  * old. With `--es family busy`: a dad with his own look, Νίκος, Μαρία about two and a half, a child not born yet and
  * Ελένη past six; and for Νίκος his first offered quest done twice, a boss of his world got through and a first
  * captured with a note, and a quest of Μαρία's a month back, so the timeline has months and a filter. With
- * `--es family long`: the busy family, and about 200 more quests of Νίκος's over the last year, each with a photo or
+ * `--es family long`: the busy family, and about 200 more quests of Ελένη's over the last year, each with a photo or
  * two drawn here, for a scroll through the timeline on the A32 (ADR-0105, Risks). Its texts are literals and never
  * ship. With a store that doesn't open, the save throws and the
  * debug process stops: a tool's crash, not the app's.
@@ -74,7 +74,7 @@ class SampleFamilyActivity : ComponentActivity() {
             try {
                 container.saveProfile.execute(dad, now)
                 if (busy) recordAdventure(container, nikos, children[1], now)
-                if (long) recordYear(container, nikos, now)
+                if (long) recordYear(container, children.last(), now)
             } catch (stored: ProfileEditException) {
                 if (stored.error != ProfileEditError.ProfileExists) throw stored
             }
@@ -115,19 +115,19 @@ class SampleFamilyActivity : ComponentActivity() {
         container.captureMoment.execute(CaptureMomentRequest(first.id, nikos.id, day, journal), now)
     }
 
-    /** About 200 quests of Νίκος's, one or two a day back over a year, each with a photo, every third with two. */
+    /** About 200 quests of Ελένη's, one every two days back over a year, each with a photo, every third with two. */
     private suspend fun recordYear(
         container: AppContainer,
-        nikos: Child,
+        eleni: Child,
         now: Instant,
     ) {
-        val quests = checkNotNull(container.getHomeOverview.execute(nikos.id, null, now)).quests
+        val quests = checkNotNull(container.getHomeOverview.execute(eleni.id, null, now)).quests
         if (quests.isEmpty()) return
         repeat(YEAR_ENTRIES) { index ->
             val quest = quests[index % quests.size]
             val day = now.minus(Duration.ofHours(YEAR_HOURS_APART * (index + 1L)))
             val photos = List(if (index % 3 == 0) 2 else 1) { photo(index + it) }
-            container.completeQuest.execute(quest.id, nikos.id, day, JournalInput("Μέρα ${index + 1}", photos))
+            container.completeQuest.execute(quest.id, eleni.id, day, JournalInput("Μέρα ${index + 1}", photos))
         }
     }
 

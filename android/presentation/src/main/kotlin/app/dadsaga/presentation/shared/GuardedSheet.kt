@@ -47,19 +47,19 @@ import app.dadsaga.localization.Strings
 
 /**
  * A sheet that hides with its animation once [shown] goes `null`, then leaves the composition: [content] gets the
- * value last shown, whether it is still open, and what to call once it is gone. A new [key] is a new sheet.
+ * value last shown, whether it is still open, and what to call once it is gone. A new [identity] is a new sheet.
  */
 @Composable
 internal fun <T : Any> HidingSheet(
     shown: T?,
-    key: (T) -> Any,
+    identity: (T) -> Any,
     content: @Composable (drawn: T, isOpen: Boolean, onGone: () -> Unit) -> Unit,
 ) {
     // The value last shown, drawn while it hides after the view model closed it.
     var last by remember { mutableStateOf<T?>(null) }
     LaunchedEffect(shown) { if (shown != null) last = shown }
     val drawn = shown ?: last ?: return
-    key(key(drawn)) { content(drawn, shown != null) { last = null } }
+    key(identity(drawn)) { content(drawn, shown != null) { last = null } }
 }
 
 /**

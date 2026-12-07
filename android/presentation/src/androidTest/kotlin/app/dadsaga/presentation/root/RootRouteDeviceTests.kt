@@ -20,6 +20,8 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
+import app.dadsaga.presentation.timeline.TimelineUseCases
+import app.dadsaga.presentation.timeline.TimelineViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -92,18 +94,7 @@ class RootRouteDeviceTests {
                             { _, _, _, _ -> error("Nothing is recorded here.") },
                             { error("Nothing is undone here.") },
                             { error("No title card is closed here.") },
-                            object : LoadPhotosUseCase {
-                                override suspend fun picked(
-                                    photo: PickedFile,
-                                    readsTakenDate: Boolean,
-                                ) = error("No photo is picked here.")
-
-                                override suspend fun newCameraShot() = error("No photo is taken here.")
-
-                                override suspend fun cameraShot(shot: CameraShot) = error("No photo is taken here.")
-
-                                override suspend fun discard(shot: CameraShot) = Unit
-                            },
+                            NO_PHOTOS,
                             { _, _ -> null },
                             { _, _ -> error("Nothing is captured here.") },
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
@@ -139,8 +130,77 @@ class RootRouteDeviceTests {
         assertEquals(3, reads.get())
     }
 
+    @Test
+    fun givenAFamily_whenTheTimelineShows_thenItIsTheTabsSessionsAndReadsEachTimeItShows() {
+        val reads = AtomicInteger(0)
+        val made = AtomicInteger(0)
+        val root =
+            RootViewModel(
+                getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+                logUnavailable = {},
+            )
+        // No entry: it says "No memories yet", which shows it is the timeline that is drawn.
+        val timeline =
+            viewModelFactory {
+                initializer {
+                    made.incrementAndGet()
+                    TimelineViewModel(
+                        TimelineUseCases(
+                            { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+                            {
+                                reads.incrementAndGet()
+                                emptyList()
+                            },
+                            { _, _ -> null },
+                            { error("Nothing is deleted here.") },
+                            { _, _, _ -> error("Nothing is edited here.") },
+                            { _, _, _, _, _ -> error("Nothing is edited here.") },
+                            NO_PHOTOS,
+                        ),
+                        root.shows(RootTab.TIMELINE),
+                    )
+                }
+            }
+        rule.runOnIdle { root.select(RootTab.TIMELINE) }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(root, NO_FACTORY, NO_FACTORY, timeline)
+            }
+        }
+        rule.waitForIdle()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.onNodeWithText(Strings.noMemoriesYet.resolve(context.resourcesInAppLanguage())).assertIsDisplayed()
+        assertEquals(1, reads.get())
+        // The tabs session holds the one timeline the route made: asking it again makes none.
+        val session = checkNotNull(root.tabsSession())
+        rule.runOnIdle { ViewModelProvider.create(session, timeline)[TimelineViewModel::class] }
+        assertEquals(1, made.get())
+
+        // Another tab and back: it reads again, once.
+        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.runOnIdle { root.select(RootTab.TIMELINE) }
+        rule.waitForIdle()
+        assertEquals(2, reads.get())
+        assertEquals(1, made.get())
+    }
+
     private companion object {
         /** The store fails, so neither onboarding nor home opens. */
         val NO_FACTORY = object : ViewModelProvider.Factory {}
+
+        val NO_PHOTOS =
+            object : LoadPhotosUseCase {
+                override suspend fun picked(
+                    photo: PickedFile,
+                    readsTakenDate: Boolean,
+                ) = error("No photo is picked here.")
+
+                override suspend fun newCameraShot() = error("No photo is taken here.")
+
+                override suspend fun cameraShot(shot: CameraShot) = error("No photo is taken here.")
+
+                override suspend fun discard(shot: CameraShot) = Unit
+            }
     }
 }

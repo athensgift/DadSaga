@@ -20,7 +20,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -296,7 +295,9 @@ class TimelineScreenDeviceTests {
         rule.waitForIdle()
         rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNodeWithText(Strings.keepEditing.string()).assertIsDisplayed()
-        rule.onNode(hasText(Strings.save.string()) and hasAnyAncestor(isDialog())).performClick()
+        // The question's Save: the sheet is a dialog window too, so the one beside Discard.
+        val question = hasAnyDescendant(hasText(Strings.discard.string()))
+        rule.onNode(hasText(Strings.save.string()) and hasAnyAncestor(question)).performClick()
         rule.waitForIdle()
 
         assertEquals(1, actions.keptEditing)
@@ -342,11 +343,14 @@ class TimelineScreenDeviceTests {
     }
 
     @Test
-    fun givenTheLargestText_whenScrolled_thenTheLastRowAndTheEditorsSaveAreReached() {
+    fun givenTheLargestText_whenScrolled_thenTheLastRowIsReached() {
         show(TimelineViewState.Loaded(content()), fontScale = 2f)
         scrollTo(FIRST_TITLE)
         rule.onNodeWithText(FIRST_TITLE).assertIsDisplayed()
+    }
 
+    @Test
+    fun givenTheLargestText_whenTheEditorScrolls_thenSaveIsReached() {
         show(TimelineViewState.Loaded(content(), editor = journalEditor()), fontScale = 2f)
         scrollEditorTo(Strings.save.string())
         rule.onAllNodesWithText(Strings.save.string())[0].assertIsDisplayed()
