@@ -147,15 +147,15 @@ class MapViewModel(
 
     /**
      * Shows home's choice before the read for it ends (ADR-0106, as built): a world chosen on home, or its way back,
-     * is marked at once on the map shown; another child's map isn't drawn until it is read.
+     * is marked at once on the map shown; another child's map isn't drawn until it is read, unless [waits] is false.
      */
-    private fun showChoice() {
+    private fun showChoice(waits: Boolean = true) {
         val overview = overview ?: return
         if (mutableState.value !is MapViewState.Loaded) return
         val selection = choice.selection
         mutableState.value =
             if (selection.childID != null && selection.childID != overview.child.id) {
-                MapViewState.Loaded(MapContentMaker.make(overview), awaitsChoice = true)
+                MapViewState.Loaded(MapContentMaker.make(overview), awaitsChoice = waits)
             } else {
                 MapViewState.Loaded(
                     MapContentMaker.make(overview, selection.worldID ?: overview.adventure.currentWorld?.id),
@@ -167,8 +167,7 @@ class MapViewModel(
     private fun failed() {
         if (mutableState.value is MapViewState.Loaded) {
             choice.revert()
-            showChoice()
-            (mutableState.value as? MapViewState.Loaded)?.let { mutableState.value = it.copy(awaitsChoice = false) }
+            showChoice(waits = false)
         } else {
             mutableState.value = MapViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain)
         }
