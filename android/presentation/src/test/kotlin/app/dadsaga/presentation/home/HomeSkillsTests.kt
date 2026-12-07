@@ -5,6 +5,8 @@ import app.dadsaga.domain.Quest
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.SagaTexts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -227,7 +229,7 @@ class HomeSkillsTests {
 
             quests.forEachIndexed { index, quest ->
                 record(sut, quest.id)
-                assertEquals(HomeTexts.grew(quest.skill), sut.loadedState.celebration?.skill)
+                assertEquals(SagaTexts.grew(quest.skill), sut.loadedState.celebration?.skill)
                 assertEquals(0.0, sut.growths[index + 1])
                 pass(HomeViewModel.CELEBRATION_TIME)
                 assertTrue(sut.growths[index + 1] > 0.0)

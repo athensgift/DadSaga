@@ -1,14 +1,13 @@
-package app.dadsaga.presentation.home
+package app.dadsaga.presentation.shared
 
 import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
-import app.dadsaga.presentation.shared.bilingual
 
-/** Home's text, iOS's `HomeStrings`: which `Strings` member, with which argument (ADR-0098 §5). */
-object HomeTexts {
+/** Home's and the timeline's text, iOS's `HomeStrings`: which `Strings` member, with which argument (ADR-0098 §5). */
+object SagaTexts {
     private const val MONTHS_AS_MONTHS = 24
     private const val MONTHS_A_YEAR = 12
 

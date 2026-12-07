@@ -354,9 +354,10 @@ the first TestFlight build.
       what goes with it and keeps his title; home's journal loading, a first's page's model and the deletion prompt
       made shared; `LocalizedText.MonthYear`; the Swift suites ported; no screen yet, no new string, stored field,
       library or permission (ADR-0105). The screens are 2.7-ii.
-    - 2.7-ii, the timeline's screens on Android: the tab, its rows, filters and month headings, the editor sheet and
-      the deletion question, home's sheet and first's page view made shared; data-safety.md and both privacy pages
-      say the timeline keeps the journal (ADR-0105).
+    - ✅ 2.7-ii, the timeline's screens on Android: the tab, its rows on a chronology line, filters and month
+      headings, the editor sheet with the unsaved-changes question and the deletion question, home's sheet and
+      first's page view made shared; data-safety.md and both privacy pages say the timeline keeps the journal
+      (ADR-0105).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

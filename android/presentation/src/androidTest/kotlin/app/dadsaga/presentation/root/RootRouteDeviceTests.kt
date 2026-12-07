@@ -53,7 +53,7 @@ class RootRouteDeviceTests {
             DadSagaTheme(
                 darkTheme = false,
                 increasedContrast = false,
-            ) { RootRoute(root, NO_FACTORY, NO_FACTORY) }
+            ) { RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY) }
         }
         rule.waitForIdle()
 
@@ -114,7 +114,7 @@ class RootRouteDeviceTests {
                 }
             }
         rule.setContent {
-            DadSagaTheme(darkTheme = false, increasedContrast = false) { RootRoute(root, NO_FACTORY, home) }
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { RootRoute(root, NO_FACTORY, home, NO_FACTORY) }
         }
         rule.waitForIdle()
 

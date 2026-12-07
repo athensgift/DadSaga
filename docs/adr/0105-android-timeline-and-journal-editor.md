@@ -302,6 +302,16 @@ As built (2.7-i):
 - `StringsReadBackTests` on `spike36`: `MonthYear` reads "Νοέμβριος 2026" in `el` and "November 2026" in `en` and `fr`;
   java.time's stand-alone "LLLL" is kept.
 
+As built (2.7-ii):
+- PR #179's deferred nits: `CardSymbol` moves to `shared` with `STAR`, so a first's row has a symbol like the others
+  (`TimelineItem.symbol` is no longer nullable); `HomeTexts` moves to `shared` as `SagaTexts`; `confirmDeletion`
+  ignores a second tap while a deletion is under way (iOS has the same gap, left there).
+- `GuardedSheet` takes its ways out as lambdas and its question as a `DiscardQuestion`; `HidingSheet` keeps the sheet
+  last shown while it hides, for home and the timeline alike; `SheetTopRow` is the Close row and the first's top row.
+- `MomentPageView(page, date, journal, error, saving, photos, actions: MomentPageActions, onOpen)`.
+- The debug sample family gains a quest of Μαρία's a month back (months and a filter), and `--es family long`: about
+  200 quests of Νίκος's over a year with a photo or two each, for the A32's scroll (Risks).
+
 ## Consequences
 - The timeline is the dad's whole history, by month, with its photos, where he can correct or remove an entry.
 - Home and the timeline share one journal, one sheet and one first's page: a fix lands once.

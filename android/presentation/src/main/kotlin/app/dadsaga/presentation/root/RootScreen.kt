@@ -37,6 +37,8 @@ import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.onboarding.OnboardingRoute
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.shared.text
+import app.dadsaga.presentation.timeline.TimelineRoute
+import app.dadsaga.presentation.timeline.TimelineViewModel
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -45,12 +47,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
  * @param homeFactory builds home's view model in the root's tabs session (ADR-0098 §2).
+ * @param timelineFactory builds the timeline's view model in the same session (ADR-0105 §5).
  */
 @Composable
 fun RootRoute(
     viewModel: RootViewModel,
     onboardingFactory: ViewModelProvider.Factory,
     homeFactory: ViewModelProvider.Factory,
+    timelineFactory: ViewModelProvider.Factory,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
@@ -71,7 +75,9 @@ fun RootRoute(
             when (item.tab) {
                 RootTab.ADVENTURE -> Home(viewModel, homeFactory)
 
-                // 2.7–2.9a replace the placeholders one tab at a time.
+                RootTab.TIMELINE -> Timeline(viewModel, timelineFactory)
+
+                // 2.8 and 2.9a replace the placeholders one tab at a time.
                 else -> TabPlaceholder(item.title)
             }
         },
@@ -90,6 +96,17 @@ private fun Home(
     val session = remember(root) { root.tabsSession() } ?: return
     val home = remember(session) { ViewModelProvider.create(session, factory)[HomeViewModel::class] }
     HomeRoute(home)
+}
+
+/** The timeline's view model from the root's tabs session, as home's (ADR-0105 §5). */
+@Composable
+private fun Timeline(
+    root: RootViewModel,
+    factory: ViewModelProvider.Factory,
+) {
+    val session = remember(root) { root.tabsSession() } ?: return
+    val timeline = remember(session) { ViewModelProvider.create(session, factory)[TimelineViewModel::class] }
+    TimelineRoute(timeline)
 }
 
 /**
