@@ -148,9 +148,9 @@ class MapScreenDeviceTests {
     fun givenAMap_whenShown_thenNoMarkerNumberIsInTheTree() {
         show(MapViewState.Loaded(content()))
 
-        // "1" is the marker's number alone; the stops' own texts never say it by itself.
-        rule.onAllNodesWithText("1", useUnmergedTree = true).assertCountEquals(0)
-        rule.onAllNodesWithText("2", useUnmergedTree = true).assertCountEquals(0)
+        // What TalkBack reads: the marker's number is cleared, and no stop's own text is a bare number.
+        rule.onAllNodesWithText("1").assertCountEquals(0)
+        rule.onAllNodesWithText("2").assertCountEquals(0)
     }
 
     @Test
