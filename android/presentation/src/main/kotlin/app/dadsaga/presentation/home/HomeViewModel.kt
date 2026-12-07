@@ -9,6 +9,7 @@ import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.JournalWork
 import app.dadsaga.presentation.shared.MomentEntry
@@ -45,6 +46,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Compose nor `android.*`, so its tests run on the JVM. Its actions run on the main thread, as the screen's are.
  *
  * @param useCases what home reads and writes.
+ * @param choice which child and world show, shared with the map (ADR-0106 §2).
  * @param shown whether Adventure is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as iOS's
  *   `onAppear`; `false` is iOS's `leftForAnotherTab`. A recreation of the Activity emits nothing new.
  * @param now read for home's day at each read.
@@ -56,6 +58,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class HomeViewModel(
     private val useCases: HomeUseCases,
     shown: Flow<Boolean>,
+    private val choice: HomeChoice = HomeChoice(),
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val undoTime: () -> Duration = { UndoOfferTime.STANDARD },
@@ -64,12 +67,6 @@ class HomeViewModel(
     HomeActions {
     private val mutableState = MutableStateFlow<HomeViewState>(HomeViewState.Loading)
     val state: StateFlow<HomeViewState> = mutableState.asStateFlow()
-
-    /** The child whose adventure is shown; the first child until the dad picks another. */
-    private var selectedChildID: UUID? = null
-
-    /** The child of the content on screen, for a read that fails after another child was chosen. */
-    private var shownChildID: UUID? = null
 
     /**
      * Each read takes a number; only the latest may change the screen, so an older read that ends last (home shown
@@ -168,11 +165,17 @@ class HomeViewModel(
     }
 
     override fun selectChild(id: UUID) {
-        if (id == selectedChildID) return
-        selectedChildID = id
+        if (!choice.chooseChild(id)) return
         updateLoaded { it.newVisit() }
         // The read's new number makes any read still running for the child chosen before stale: it can't put that
         // child back once it ends. iOS moves the number on here too, as its setter's read starts a moment later.
+        load()
+    }
+
+    override fun showCurrentWorld() {
+        val overview = overview ?: return
+        choice.showWorld(null, overview)
+        updateLoaded { it.newVisit() }
         load()
     }
 
@@ -678,7 +681,7 @@ class HomeViewModel(
             try {
                 val overview =
                     try {
-                        useCases.getOverview.execute(selectedChildID, null, now())
+                        useCases.getOverview.execute(choice.selection.childID, choice.selection.worldID, now())
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
@@ -698,8 +701,7 @@ class HomeViewModel(
     }
 
     private fun show(overview: HomeOverview) {
-        selectedChildID = overview.child.id
-        shownChildID = overview.child.id
+        choice.settle(overview)
         // iOS keys the visit by the child and the world: a read that brings another ends it (ADR-0102 §4).
         val sameVisit =
             this.overview?.let {
@@ -719,11 +721,11 @@ class HomeViewModel(
 
     /**
      * A home that loaded once stays as it was: what it shows is still the dad's saga, only not refreshed, and a child
-     * chosen for this read goes with it. Otherwise the content failed to load.
+     * or world chosen for this read goes with it. Otherwise the content failed to load.
      */
     private fun failed() {
         if (mutableState.value is HomeViewState.Loaded) {
-            selectedChildID = shownChildID
+            choice.revert()
         } else {
             mutableState.value = HomeViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain)
         }

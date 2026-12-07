@@ -258,6 +258,18 @@ To try:
 - TalkBack on a stop: its order, "selected", the button role.
 - A world chosen, then Back from Adventure and the map again: it marks the world home shows.
 
+## As built (2.8)
+- `MapContent.subtitle` is `null` with several children (the picker and its line say who), not an empty text.
+- `ChildPicker` and its `ChildTab` moved to `shared`, with `ChildChoiceMaker`, the tabs and the "name · age" line home
+  and the map both make from one overview.
+- `MapViewModel.choose` moves the generation on: a map read still running when a world is tapped can't settle the
+  choice back to what it read before home reads the world chosen.
+- `HomeContent.idealLine` and `showsAnotherWorld` come last, with defaults (`null`, `false`), so the fixtures that
+  build a home without them still compile.
+- Tests: `MapViewModelTests` (iOS's `WorldMapTests`, through both view models and one choice), `MapLoadingTests`,
+  the four map tests of `BeforeBirthPresentationTests`, `HomeChoiceTests`, `SagaTextsTests`, `MapScreenDeviceTests`, and
+  a map case in `RootRouteDeviceTests` (whose "another tab" is now Settings).
+
 ## Consequences
 - The dad can open any world's cards from the map, and see which he is in, as on iOS.
 - Home gains the one thing it lacked to show a world ahead, its ideal line, and a way back.

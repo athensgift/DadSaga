@@ -34,6 +34,8 @@ import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.home.HomeRoute
 import app.dadsaga.presentation.home.HomeViewModel
+import app.dadsaga.presentation.map.MapRoute
+import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingRoute
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.shared.text
@@ -48,6 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
  * @param homeFactory builds home's view model in the root's tabs session (ADR-0098 §2).
  * @param timelineFactory builds the timeline's view model in the same session (ADR-0105 §5).
+ * @param mapFactory builds the map's view model in the same session (ADR-0106 §4).
  */
 @Composable
 fun RootRoute(
@@ -55,6 +58,7 @@ fun RootRoute(
     onboardingFactory: ViewModelProvider.Factory,
     homeFactory: ViewModelProvider.Factory,
     timelineFactory: ViewModelProvider.Factory,
+    mapFactory: ViewModelProvider.Factory,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
@@ -77,7 +81,9 @@ fun RootRoute(
 
                 RootTab.TIMELINE -> Timeline(viewModel, timelineFactory)
 
-                // 2.8 and 2.9a replace the placeholders one tab at a time.
+                RootTab.MAP -> Map(viewModel, mapFactory)
+
+                // 2.9a replaces the last placeholder.
                 else -> TabPlaceholder(item.title)
             }
         },
@@ -107,6 +113,17 @@ private fun Timeline(
     val session = remember(root) { root.tabsSession() } ?: return
     val timeline = remember(session) { ViewModelProvider.create(session, factory)[TimelineViewModel::class] }
     TimelineRoute(timeline)
+}
+
+/** The map's view model from the root's tabs session, as home's; a world chosen goes to Adventure (ADR-0106 §4). */
+@Composable
+private fun Map(
+    root: RootViewModel,
+    factory: ViewModelProvider.Factory,
+) {
+    val session = remember(root) { root.tabsSession() } ?: return
+    val map = remember(session) { ViewModelProvider.create(session, factory)[MapViewModel::class] }
+    MapRoute(map, root::backToAdventure)
 }
 
 /**

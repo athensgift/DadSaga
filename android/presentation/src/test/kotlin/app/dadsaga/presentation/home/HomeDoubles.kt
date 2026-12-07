@@ -50,6 +50,7 @@ import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.shared.HomeChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -401,6 +402,7 @@ fun TestScope.home(
     undoTime: Duration = UndoOfferTime.STANDARD,
     loadPhotos: LoadPhotosUseCase = FakeLoadPhotos(),
     getPhoto: GetPhotoUseCase = GetPhotoUseCase { _, _ -> null },
+    choice: HomeChoice = HomeChoice(),
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -417,6 +419,7 @@ fun TestScope.home(
                 recording?.deleteEvent ?: DeleteEventUseCase { error("This test deletes nothing.") },
             ),
         shown = shown,
+        choice = choice,
         now = now,
         zone = { zone },
         undoTime = { undoTime },

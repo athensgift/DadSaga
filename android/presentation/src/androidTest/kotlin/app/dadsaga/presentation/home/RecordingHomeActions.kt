@@ -28,6 +28,12 @@ internal class RecordingHomeActions : HomeActions {
         chosen += id
     }
 
+    var currentWorldShown = 0
+
+    override fun showCurrentWorld() {
+        currentWorldShown += 1
+    }
+
     override fun onForeground() = Unit
 
     override fun selectCard(id: String) {

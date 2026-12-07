@@ -15,7 +15,12 @@ import app.dadsaga.domain.Skill
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.map.WorldStatus
+import app.dadsaga.presentation.map.map
+import app.dadsaga.presentation.map.mapContent
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.HomeChoice
+import app.dadsaga.presentation.shared.SagaTexts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -245,4 +250,70 @@ class BeforeBirthPresentationTests {
     private companion object {
         const val EIGHT_MONTHS_IN_DAYS = 250L
     }
+
+    @Test
+    fun `given a child not born yet, when opening the map, then World 0 is current and the rest ahead, ideal starts`() =
+        runTest {
+            val map = map(HomeStores(profile(listOf(Harbour.unborn)), Harbour.catalog).overview()).mapContent
+
+            assertEquals(Text.Joined(listOf(Text.Verbatim("Μπέμπης"), Strings.onTheWay)), map.subtitle)
+            assertEquals(listOf(WorldStatus.CURRENT, WorldStatus.AHEAD, WorldStatus.AHEAD), map.stops.map { it.status })
+            assertEquals(
+                listOf(Strings.beforeBirth, Strings.monthsRange(0, 8), Strings.fromYears(Text.Verbatim("0½"))),
+                map.stops.map { it.ageRange },
+            )
+            assertEquals(
+                listOf(null, Strings.ideallyAfterTheBirth, Strings.ideallyFromMonths(9)),
+                map.stops.map { it.idealLine },
+            )
+            assertEquals(listOf(null, null), map.stops.drop(1).map { it.progress })
+        }
+
+    @Test
+    fun `given a card of World 1 done before the birth, on the map, then its progress follows the ideal line`() =
+        runTest {
+            val done = HomeStub.entry(ProgressEvent.Kind.Quest("q-w1-feed"), Harbour.unborn)
+            val stores = HomeStores(profile(listOf(Harbour.unborn)), Harbour.catalog, listOf(done))
+
+            val swamp = map(stores.overview()).mapContent.stops[1]
+
+            assertEquals(WorldStatus.AHEAD, swamp.status)
+            assertEquals(Strings.ideallyAfterTheBirth, swamp.idealLine)
+            assertEquals(SagaTexts.worldProgress(1, 0), swamp.progress)
+        }
+
+    @Test
+    fun `given a child not born yet, when the dad opens World 1 from the map, then all its cards are offered`() =
+        runTest {
+            val overview = HomeStores(profile(listOf(Harbour.unborn)), Harbour.catalog).overview()
+            val choice = HomeChoice()
+            val homeShown = MutableStateFlow(false)
+            val sut = home(overview, homeShown, choice = choice)
+            map(overview, choice).choose("w1")
+
+            homeShown.value = true
+            runCurrent()
+
+            val content = sut.loaded
+            assertEquals(Text.Bilingual("Βάλτος", "Swamp"), content.worldTitle)
+            assertEquals(Strings.ideallyAfterTheBirth, content.idealLine)
+            assertTrue(content.showsAnotherWorld)
+            assertFalse(content.cards.isEmpty())
+        }
+
+    @Test
+    fun `given a born child, when opening the map, then World 0 is a visited world that counts what was done in it`() =
+        runTest {
+            val done = HomeStub.entry(ProgressEvent.Kind.Quest("q-w0-bag"), Harbour.born)
+            val stores = HomeStores(profile(listOf(Harbour.born)), Harbour.catalog, listOf(done))
+
+            val map = map(stores.overview()).mapContent
+
+            assertEquals(
+                listOf(WorldStatus.VISITED, WorldStatus.CURRENT, WorldStatus.AHEAD),
+                map.stops.map { it.status },
+            )
+            assertEquals(SagaTexts.worldProgress(1, 0), map.stops[0].progress)
+            assertEquals(listOf(null, null, Strings.ideallyFromMonths(9)), map.stops.map { it.idealLine })
+        }
 }

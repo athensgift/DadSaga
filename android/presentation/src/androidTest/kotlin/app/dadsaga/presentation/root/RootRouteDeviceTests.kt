@@ -20,6 +20,9 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
+import app.dadsaga.presentation.map.MapUseCases
+import app.dadsaga.presentation.map.MapViewModel
+import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
 import org.junit.Assert.assertEquals
@@ -55,7 +58,7 @@ class RootRouteDeviceTests {
             DadSagaTheme(
                 darkTheme = false,
                 increasedContrast = false,
-            ) { RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY) }
+            ) { RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY, NO_FACTORY) }
         }
         rule.waitForIdle()
 
@@ -105,7 +108,10 @@ class RootRouteDeviceTests {
                 }
             }
         rule.setContent {
-            DadSagaTheme(darkTheme = false, increasedContrast = false) { RootRoute(root, NO_FACTORY, home, NO_FACTORY) }
+            DadSagaTheme(
+                darkTheme = false,
+                increasedContrast = false,
+            ) { RootRoute(root, NO_FACTORY, home, NO_FACTORY, NO_FACTORY) }
         }
         rule.waitForIdle()
 
@@ -124,7 +130,7 @@ class RootRouteDeviceTests {
         assertEquals(2, reads.get())
 
         // Another tab and back: `shows` reads once; leaving the tab is no stop for the background.
-        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.runOnIdle { root.select(RootTab.SETTINGS) }
         rule.runOnIdle { root.select(RootTab.ADVENTURE) }
         rule.waitForIdle()
         assertEquals(3, reads.get())
@@ -164,7 +170,7 @@ class RootRouteDeviceTests {
         rule.runOnIdle { root.select(RootTab.TIMELINE) }
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
-                RootRoute(root, NO_FACTORY, NO_FACTORY, timeline)
+                RootRoute(root, NO_FACTORY, NO_FACTORY, timeline, NO_FACTORY)
             }
         }
         rule.waitForIdle()
@@ -178,10 +184,63 @@ class RootRouteDeviceTests {
         assertEquals(1, made.get())
 
         // Another tab and back: it reads again, once.
-        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.runOnIdle { root.select(RootTab.SETTINGS) }
         rule.runOnIdle { root.select(RootTab.TIMELINE) }
         rule.waitForIdle()
         assertEquals(2, reads.get())
+        assertEquals(1, made.get())
+    }
+
+    @Test
+    fun givenAFamily_whenTheMapShows_thenItIsTheTabsSessionsAndReadsEachTimeItShows() {
+        val reads = AtomicInteger(0)
+        val made = AtomicInteger(0)
+        val root =
+            RootViewModel(
+                getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+                logUnavailable = {},
+            )
+        // No family for the map's read: it says so, which shows it is the map that is drawn.
+        val map =
+            viewModelFactory {
+                initializer {
+                    made.incrementAndGet()
+                    MapViewModel(
+                        MapUseCases { _, _, _ ->
+                            reads.incrementAndGet()
+                            null
+                        },
+                        root.shows(RootTab.MAP),
+                        HomeChoice(),
+                    )
+                }
+            }
+        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY, map)
+            }
+        }
+        rule.waitForIdle()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.onNodeWithText(Strings.noProfileFound.resolve(context.resourcesInAppLanguage())).assertIsDisplayed()
+        assertEquals(1, reads.get())
+        val session = checkNotNull(root.tabsSession())
+        rule.runOnIdle { ViewModelProvider.create(session, map)[MapViewModel::class] }
+        assertEquals(1, made.get())
+
+        // Back from the background: the map reads again, once.
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        assertEquals(2, reads.get())
+
+        // Another tab and back: it reads again, once.
+        rule.runOnIdle { root.select(RootTab.SETTINGS) }
+        rule.runOnIdle { root.select(RootTab.MAP) }
+        rule.waitForIdle()
+        assertEquals(3, reads.get())
         assertEquals(1, made.get())
     }
 

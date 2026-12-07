@@ -8,6 +8,7 @@ import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.ChildTab
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.EntryDateDraft
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
@@ -176,6 +177,9 @@ data class SpokenNews(
  * @property cards today's quests, then the world's bosses.
  * @property situational the shown world's bosses for when life changes (ADR-0053 §5), as boss cards in one closed row;
  *   empty, no row.
+ * @property idealLine when a world ahead is ideal, from its start (ADR-0061 §3); `null` for any other world.
+ * @property showsAnotherWorld a world chosen on the map shows, not the current one: home offers the way back
+ *   (ADR-0106 §3).
  */
 data class HomeContent(
     val heroTitle: LocalizedText,
@@ -195,6 +199,8 @@ data class HomeContent(
     val cards: List<HomeCard>,
     val situational: List<HomeCard>,
     val moments: Moments,
+    val idealLine: LocalizedText? = null,
+    val showsAnotherWorld: Boolean = false,
 )
 
 /**
@@ -221,12 +227,6 @@ data class Companion(
     val gender: ChildGender,
     val skin: AvatarSkin,
     val traits: Set<ChildTrait>,
-)
-
-/** One tab of the child picker. */
-data class ChildTab(
-    val id: UUID,
-    val name: LocalizedText,
 )
 
 /** "Level 4 · Steady hands", spoken "Level 4, Steady hands" (ADR-0059 §1). */

@@ -10,6 +10,7 @@ import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.ChildChoiceMaker
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.MomentPageMaker
 import app.dadsaga.presentation.shared.SagaTexts
@@ -40,10 +41,7 @@ object HomeContentMaker {
         val profile = overview.profile
         val child = overview.child
         val hero = overview.catalog.hero(profile)
-        val childLine =
-            LocalizedText.Joined(
-                listOf(LocalizedText.Verbatim(child.name), SagaTexts.age(overview.adventure.age)),
-            )
+        val childLine = ChildChoiceMaker.line(overview)
         val hasSiblings = profile.children.size > 1
         return HomeContent(
             heroTitle = hero?.title?.bilingual() ?: Strings.hero,
@@ -64,17 +62,7 @@ object HomeContentMaker {
                 },
             companions = companions(overview),
             selectedChildID = child.id,
-            childTabs =
-                if (hasSiblings) {
-                    profile.children.map {
-                        ChildTab(
-                            it.id,
-                            LocalizedText.Verbatim(it.name),
-                        )
-                    }
-                } else {
-                    emptyList()
-                },
+            childTabs = ChildChoiceMaker.tabs(overview),
             selectedChildLine = if (hasSiblings) childLine else null,
             title = titleLine(overview.standing),
             skills = skillMarks(overview.skills, holds),
@@ -85,6 +73,8 @@ object HomeContentMaker {
             cards = questCards(overview) + bossCards(overview.bosses, overview),
             situational = bossCards(overview.situationalBosses, overview),
             moments = moments(overview, zone),
+            idealLine = overview.shownWorld?.takeIf { overview.isShowingWorldAhead }?.let(SagaTexts::idealStart),
+            showsAnotherWorld = !overview.isShowingCurrentWorld,
         )
     }
 
