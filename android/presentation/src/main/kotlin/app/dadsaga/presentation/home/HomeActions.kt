@@ -16,6 +16,9 @@ interface HomeActions : MomentPageActions {
     /** Shows another child's adventure; nothing for the child already shown. */
     fun selectChild(id: UUID)
 
+    /** Goes back from a world chosen on the map to the child's current world (ADR-0106 §3). */
+    fun showCurrentWorld()
+
     /**
      * The screen started again after a stop, or midnight passed while it showed (iOS's `appBecameActive`): reads again,
      * unless a read is under way.

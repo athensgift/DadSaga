@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.home
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -41,6 +39,7 @@ import app.dadsaga.presentation.shared.PhotoSource
 import app.dadsaga.presentation.shared.PhotoViewer
 import app.dadsaga.presentation.shared.PhotoViewerContent
 import app.dadsaga.presentation.shared.ReadableWidth
+import app.dadsaga.presentation.shared.ScreenForegroundEffect
 import app.dadsaga.presentation.shared.rememberPhotoViewerRequest
 import app.dadsaga.presentation.shared.text
 import kotlinx.coroutines.delay
@@ -55,17 +54,8 @@ import kotlin.time.toKotlinDuration
 @Composable
 fun HomeRoute(viewModel: HomeViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LifecycleStartEffect(viewModel) {
-        viewModel.screenStarted()
-        onStopOrDispose {
-            // A dispose while started is a switch of tab, which the root's `shows` already tells the view model of.
-            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                viewModel.screenStopped(forRecreation = activity?.isChangingConfigurations == true)
-            }
-        }
-    }
+    ScreenForegroundEffect(viewModel, viewModel::screenStarted, viewModel::screenStopped)
     LaunchedEffect(viewModel, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
@@ -95,7 +85,7 @@ fun HomeScreen(
 ) {
     when (state) {
         HomeViewState.Loading -> {
-            Box(modifier.fillMaxSize().background(DSColor.background))
+            Ground(modifier)
         }
 
         is HomeViewState.Failed -> {
@@ -105,10 +95,16 @@ fun HomeScreen(
         }
 
         is HomeViewState.Loaded -> {
-            Home(state, actions, photos, modifier)
+            if (state.awaitsChoice) Ground(modifier) else Home(state, actions, photos, modifier)
             HomeSheetHost(state.sheet, state.isSaving, photos, actions)
         }
     }
+}
+
+/** Home's ground alone, while it reads (ADR-0106, as built). */
+@Composable
+private fun Ground(modifier: Modifier) {
+    Box(modifier.fillMaxSize().background(DSColor.background))
 }
 
 @Composable

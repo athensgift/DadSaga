@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,10 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -42,12 +41,14 @@ import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
+import app.dadsaga.designsystem.IconLabel
 import app.dadsaga.designsystem.QuestCard
 import app.dadsaga.designsystem.QuestCardStyle
 import app.dadsaga.designsystem.style
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.ChildPicker
 import app.dadsaga.presentation.shared.ContentUnavailableContent
 import app.dadsaga.presentation.shared.drawable
 import app.dadsaga.presentation.shared.text
@@ -66,7 +67,15 @@ internal fun LazyListScope.adventureItems(
 ) {
     val content = state.content
     if (content.childTabs.isNotEmpty()) {
-        item(key = "picker") { ChildPicker(content, actions::selectChild, itemModifier) }
+        item(key = "picker") {
+            ChildPicker(
+                content.childTabs,
+                content.selectedChildID,
+                content.selectedChildLine,
+                actions::selectChild,
+                itemModifier,
+            )
+        }
     }
     state.titleCard?.let { card ->
         // The first of the offers, after the picker and before the world (ADR-0100 §6).
@@ -79,7 +88,7 @@ internal fun LazyListScope.adventureItems(
         }
     }
     if (content.worldTitle != null) {
-        item(key = "world") { WorldHeader(content, itemModifier) }
+        item(key = "world") { WorldHeader(content, actions::showCurrentWorld, itemModifier) }
     }
     content.emptyMessage?.let { message ->
         item(key = "empty") { EmptyAdventure(message, content.arrivalLine, content.worldTitle == null, itemModifier) }
@@ -164,39 +173,14 @@ private const val SITUATIONAL_MIN_HEIGHT = 50
 /** The chevron points at the cards while they show. */
 private const val QUARTER_TURN = 90f
 
-/** Whose world and quests show: one segment per child, the name on one line, then the chosen child's name and age. */
-@Composable
-private fun ChildPicker(
-    content: HomeContent,
-    onSelect: (UUID) -> Unit,
-    modifier: Modifier,
-) {
-    Column(
-        modifier.padding(bottom = DSSpacing.s.dp * 2),
-        verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
-    ) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            content.childTabs.forEachIndexed { index, tab ->
-                SegmentedButton(
-                    selected = tab.id == content.selectedChildID,
-                    onClick = { onSelect(tab.id) },
-                    shape = SegmentedButtonDefaults.itemShape(index, content.childTabs.size),
-                    // No check mark: the selection's fill says it, and the names keep the room.
-                    icon = {},
-                    label = { Text(tab.name.text(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                )
-            }
-        }
-        content.selectedChildLine?.let {
-            Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary)
-        }
-    }
-}
-
-/** The world's name as a heading, its motto, and the arrival line under the world it is about (ADR-0053 §1). */
+/**
+ * The world's name as a heading, its motto, and the arrival line under the world it is about (ADR-0053 §1). A world
+ * ahead says when it is ideal, and a world chosen on the map offers the way back to the current one (ADR-0106 §3).
+ */
 @Composable
 private fun WorldHeader(
     content: HomeContent,
+    onShowCurrentWorld: () -> Unit,
     modifier: Modifier,
 ) {
     Column(
@@ -214,8 +198,21 @@ private fun WorldHeader(
         content.worldTagline?.let {
             Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary)
         }
+        content.idealLine?.let {
+            Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary)
+        }
         content.arrivalLine?.let {
             Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary)
+        }
+        if (content.showsAnotherWorld) {
+            TextButton(onClick = onShowCurrentWorld, contentPadding = PaddingValues(0.dp)) {
+                IconLabel(
+                    Strings.backToTheCurrentWorld.text(),
+                    painterResource(R.drawable.symbol_undo),
+                    DSColor.accent,
+                    font = DSFont.subheadline,
+                )
+            }
         }
     }
 }

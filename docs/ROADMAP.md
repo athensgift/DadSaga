@@ -358,6 +358,11 @@ the first TestFlight build.
       headings, the editor sheet with the unsaved-changes question and the deletion question, home's sheet and
       first's page view made shared; data-safety.md and both privacy pages say the timeline keeps the journal
       (ADR-0105).
+    - ✅ 2.8, the world map on Android: the Map tab lists every world as a stop on a path, each open at any time,
+      with its ages, "You are here" or "Showing now", the ideal start of a world ahead and what was kept there; a tap
+      shows the world on home, which gains its ideal line and "Back to the current world"; the map's own view model
+      shares with home which child and world show (`HomeChoice`); one column on every window; no new string, stored
+      field, library or permission (ADR-0106).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

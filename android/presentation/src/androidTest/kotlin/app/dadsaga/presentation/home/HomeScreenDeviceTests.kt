@@ -41,6 +41,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.ChildTab
 import app.dadsaga.presentation.shared.CompanionStage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -141,6 +142,26 @@ class HomeScreenDeviceTests {
         rule.onNode(hasText(WORLD) and isHeading()).assertIsDisplayed()
         rule.onNodeWithText(TAGLINE).assertIsDisplayed()
         rule.onNodeWithText(Strings.unbornHint.string()).assertIsDisplayed()
+    }
+
+    @Test
+    fun givenAnotherWorldShown_whenTheWayBackIsTapped_thenItsIdealLineShowsAndTheTapIsRecorded() {
+        val ideal = Strings.ideallyFromMonths(9)
+        show(HomeViewState.Loaded(content().copy(idealLine = ideal, showsAnotherWorld = true)))
+
+        scrollTo(hasText(Strings.backToTheCurrentWorld.string()))
+        rule.onNodeWithText(ideal.string()).assertIsDisplayed()
+        rule.onNodeWithText(Strings.backToTheCurrentWorld.string()).assert(hasClickAction()).performClick()
+
+        assertEquals(1, actions.currentWorldShown)
+    }
+
+    @Test
+    fun givenTheCurrentWorld_whenShown_thenThereIsNoWayBack() {
+        show(HomeViewState.Loaded(content()))
+
+        scrollTo(hasText(WORLD))
+        rule.onNodeWithText(Strings.backToTheCurrentWorld.string()).assertDoesNotExist()
     }
 
     @Test

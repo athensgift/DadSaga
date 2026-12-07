@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         val onboarding = container.onboardingViewModelFactory(root::onboardingFinished)
         val home = container.homeViewModelFactory(root.shows(RootTab.ADVENTURE))
         val timeline = container.timelineViewModelFactory(root.shows(RootTab.TIMELINE))
-        setContent { DadSagaTheme { RootRoute(root, onboarding, home, timeline) } }
+        val map = container.mapViewModelFactory(root.shows(RootTab.MAP))
+        setContent { DadSagaTheme { RootRoute(root, onboarding, home, timeline, map) } }
     }
 }

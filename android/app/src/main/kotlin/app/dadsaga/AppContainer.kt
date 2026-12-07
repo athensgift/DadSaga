@@ -43,8 +43,11 @@ import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.home.UndoOfferTime
+import app.dadsaga.presentation.map.MapUseCases
+import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
+import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
 import kotlinx.coroutines.CancellationException
@@ -115,6 +118,12 @@ internal class AppContainer(
         }
 
     /**
+     * Which child and world home shows: the map chooses, home reads (ADR-0106 §2). One for the process, as the
+     * container; a child who left falls back to the first, as the query says.
+     */
+    private val homeChoice = HomeChoice()
+
+    /**
      * Home's view model (ADR-0098 §2), made in the root's tabs session. [shown] is the root's `shows(ADVENTURE)`: it
      * holds the root, which outlives the Activity, never the Activity. The Undo bar's time reads the phone's
      * accessibility settings at each offer (ADR-0100 §4), through the application's context.
@@ -136,6 +145,7 @@ internal class AppContainer(
                         deleteEvent,
                     ),
                     shown,
+                    homeChoice,
                     undoTime = UndoOfferTime.reader(context),
                 )
             }
@@ -158,6 +168,14 @@ internal class AppContainer(
                     shown,
                 )
             }
+        }
+
+    /**
+     * The map's view model, reading again each time [shown] says its tab shows; it shares home's choice (ADR-0106 §4).
+     */
+    fun mapViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer { MapViewModel(MapUseCases(getHomeOverview), shown, homeChoice) }
         }
 
     /** Deleting an entry, his title kept (ADR-0055 §3): a first's page on home, and any entry on the timeline. */
