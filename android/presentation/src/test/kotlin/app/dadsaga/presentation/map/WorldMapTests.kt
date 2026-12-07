@@ -13,6 +13,7 @@ import app.dadsaga.presentation.home.ControlledOverview
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.home.HomeViewModel
+import app.dadsaga.presentation.home.HomeViewState
 import app.dadsaga.presentation.home.home
 import app.dadsaga.presentation.home.loaded
 import app.dadsaga.presentation.shared.HomeChoice
@@ -268,5 +269,37 @@ class WorldMapTests {
             sut.showAdventure()
             assertEquals(before, sut.home.loaded.worldTitle)
             assertFalse(sut.home.loaded.showsAnotherWorld)
+        }
+
+    @Test
+    fun `given a world tapped, when Adventure shows before home's read ends, then the world it showed isn't drawn`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile, catalog)
+            val overview = ControlledOverview(stores.overview())
+            val sut = Tabs(this, stores, overview)
+            sut.openMap()
+            overview.holds = true
+
+            sut.tap("w1")
+            assertEquals(HomeViewState.Loading, sut.home.state.value)
+
+            overview.release()
+            runCurrent()
+            assertEquals(Text.Bilingual("Βάλτος", "Swamp"), sut.home.loaded.worldTitle)
+        }
+
+    @Test
+    fun `given nothing chosen on the map, when Adventure shows again, then home stays drawn while it reads`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile, catalog)
+            val overview = ControlledOverview(stores.overview())
+            val sut = Tabs(this, stores, overview)
+            val before = sut.home.loaded.worldTitle
+            sut.openMap()
+            overview.holds = true
+
+            sut.showAdventure()
+
+            assertEquals(before, sut.home.loaded.worldTitle)
         }
 }
