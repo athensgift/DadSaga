@@ -271,7 +271,7 @@ To try:
 - Open question 1, answered by the owner (2026-12-07): home doesn't flash the world it showed. When Adventure shows and
   the choice is no longer what home's last read brought, `Loaded.awaitsChoice` draws only home's ground until that read
   ends. The state stays `Loaded`, so a celebration, a save or a sheet under way carries on; a failed read clears the
-  flag and reverts the choice, as before. iOS still shows the old world for a moment.
+  flag and reverts the choice, as before. iOS does the same since ADR-0107.
 - The map, likewise (the owner, 2026-12-07): shown again after home's choice changed, it marks home's world at once,
   remade from its last overview (`MapContentMaker.make(overview, shownID)`), before its read ends; another child chosen
   on home draws only the ground (`MapViewState.Loaded.awaitsChoice`) until the read for her ends.

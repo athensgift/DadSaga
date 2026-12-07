@@ -64,7 +64,8 @@ public struct HomeView: View {
                     case .loading:
                         ProgressView()
                     case .loaded(let content):
-                        loaded(content)
+                        // The background alone while home reads the map's choice, not the world it showed before.
+                        if !viewModel.awaitsChoice { loaded(content) }
                     case .failed(let failure):
                         LoadFailureView(failure: failure) { await viewModel.retry() }
                     }

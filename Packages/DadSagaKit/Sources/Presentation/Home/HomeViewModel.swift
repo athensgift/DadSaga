@@ -43,6 +43,12 @@ public final class HomeViewModel {
     var reminderAnswered = false
     /// A world the dad chose on the map, instead of the child's current one.
     var viewedWorldID: String?
+    /// The map chose another world or child while Adventure was away: what home holds is what it showed before, so
+    /// its screen draws only the background until the read of the choice ends. Home stays loaded meanwhile, so a
+    /// celebration, a save or a sheet under way carries on (ADR-0107).
+    public internal(set) var awaitsChoice = false
+    /// The dad left Adventure for another tab and hasn't come back: a choice made now is made off home's screen.
+    @ObservationIgnored var isAway = false
     /// The skill each celebration on screen grew, by its id, until it goes. Only home's view model knows it.
     @ObservationIgnored var celebratedSkills: [Int: Skill] = [:]
     /// Where a skill's mark waits while a card of that skill is celebrated: its growth before each such card, oldest
@@ -65,7 +71,7 @@ public final class HomeViewModel {
     var spokenTitleID: String?
     /// Each load takes a number; only the latest one may update the screen, so an older load that finishes last
     /// (e.g. home appearing while a widget link opens another child) cannot put back what it read.
-    @ObservationIgnored private var loadGeneration = 0
+    @ObservationIgnored var loadGeneration = 0
     /// Loads under way: coming back to the app starts none while one is.
     @ObservationIgnored private var loadsUnderWay = 0
     /// How many times the dad has left home for another tab. The bar offers an Undo only on the visit its save began
@@ -96,6 +102,8 @@ public final class HomeViewModel {
 
     public func onAppear() async {
         homeVisit += 1
+        isAway = false
+        awaitsChoice = !isChoiceRead
         await load()
     }
 
@@ -109,33 +117,6 @@ public final class HomeViewModel {
     public func appBecameActive() async {
         guard state != .loading, loadsUnderWay == 0 else { return }
         await load()
-    }
-
-    public func selectChild(id: UUID) async {
-        guard choose(childID: id) else { return }
-        await load()
-    }
-
-    /// The child every picker shows (home's and the map's): home's own choice, read and written here, so a picker never
-    /// keeps a copy that could fall out of step with what home shows. Setting it shows that child at once and loads.
-    public var pickedChildID: UUID? {
-        get { selectedChildID }
-        set {
-            guard let newValue, choose(childID: newValue) else { return }
-            Task { await load() }
-        }
-    }
-
-    /// Makes the child home's choice. `false` if it already was.
-    private func choose(childID id: UUID) -> Bool {
-        guard id != selectedChildID else { return false }
-        selectedChildID = id
-        // A load still running reads the child chosen before: it must not put that child back once it ends. The setter
-        // starts its own load a moment later, so this can't wait for `load()` to move the generation on.
-        loadGeneration += 1
-        viewedWorldID = nil
-        homeVisit += 1
-        return true
     }
 
     public func dismissSelection() {
@@ -275,6 +256,7 @@ public final class HomeViewModel {
             self.reminderOffer = reminderOffer
             chooseWhatIsShown(in: overview)
             self.overview = overview
+            awaitsChoice = false
             state = .loaded(makeContent(overview))
             worldMap = makeWorldMap(overview)
             return overview
@@ -284,6 +266,7 @@ public final class HomeViewModel {
             // child or world chosen for this load goes with it.
             if case .loaded = state {
                 if let overview { chooseWhatIsShown(in: overview) }
+                awaitsChoice = false
                 return nil
             }
             state = .failed(failure(strings.text("Content failed to load.")))
@@ -336,6 +319,38 @@ public final class HomeViewModel {
             situational: situationalCards(overview),
             moments: momentsFormatter.section(for: child, age: adventure.age, catalog: catalog, moments: overview.moments)
         )
+    }
+}
+
+// MARK: Choosing a child
+
+extension HomeViewModel {
+    public func selectChild(id: UUID) async {
+        guard choose(childID: id) else { return }
+        await load()
+    }
+
+    /// The child every picker shows (home's and the map's): home's own choice, read and written here, so a picker never
+    /// keeps a copy that could fall out of step with what home shows. Setting it shows that child at once and loads.
+    public var pickedChildID: UUID? {
+        get { selectedChildID }
+        set {
+            guard let newValue, choose(childID: newValue) else { return }
+            Task { await load() }
+        }
+    }
+
+    /// Makes the child home's choice. `false` if it already was.
+    private func choose(childID id: UUID) -> Bool {
+        guard id != selectedChildID else { return false }
+        selectedChildID = id
+        // A load still running reads the child chosen before: it must not put that child back once it ends. The setter
+        // starts its own load a moment later, so this can't wait for `load()` to move the generation on.
+        loadGeneration += 1
+        viewedWorldID = nil
+        homeVisit += 1
+        choiceMadeAway()
+        return true
     }
 }
 
