@@ -71,7 +71,7 @@ public final class HomeViewModel {
     var spokenTitleID: String?
     /// Each load takes a number; only the latest one may update the screen, so an older load that finishes last
     /// (e.g. home appearing while a widget link opens another child) cannot put back what it read.
-    @ObservationIgnored private var loadGeneration = 0
+    @ObservationIgnored var loadGeneration = 0
     /// Loads under way: coming back to the app starts none while one is.
     @ObservationIgnored private var loadsUnderWay = 0
     /// How many times the dad has left home for another tab. The bar offers an Undo only on the visit its save began

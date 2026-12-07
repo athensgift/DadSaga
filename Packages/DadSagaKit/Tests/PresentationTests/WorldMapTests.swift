@@ -226,6 +226,25 @@ struct WorldMapTests {
         await appear.value
     }
 
+    @Test("Given a read under way, when a world is tapped on the map, then that read's end keeps the tapped world")
+    func readUnderWayKeepsTappedWorld() async throws {
+        let sut = makeSUT(months: 10)
+        await sut.onAppear()
+        sut.leftForAnotherTab()
+        await progress.holdOverviews()
+        let earlier = Task { await sut.reload() }
+        await progress.waitUntilHeld(1)
+
+        sut.chooseWorld(id: "w1")
+        await progress.releaseOldestOverview()
+        await earlier.value
+
+        #expect(sut.awaitsChoice)
+        await progress.releaseAllOverviews()
+        await sut.reload()
+        #expect(loaded(sut)?.worldTitle == "Βάλτος")
+    }
+
     @Test("Given a child picked on the map, when Adventure shows before home's read ends, then the child it showed isn't drawn")
     func childPickedOnMapAwaitsItsRead() async throws {
         let sut = makeSUT(months: 10, profile: HeroStub.family)

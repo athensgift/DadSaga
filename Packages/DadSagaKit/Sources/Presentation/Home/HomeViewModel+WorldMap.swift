@@ -21,13 +21,15 @@ extension HomeViewModel {
         guard let overview else { return false }
         if let id, overview.catalog.world(id: id) == nil { return false }
         viewedWorldID = id == overview.adventure.currentWorld?.id ? nil : id
+        // A read still running holds the world chosen before: it must not put that world back once it ends.
+        loadGeneration += 1
         homeVisit += 1
         choiceMadeAway()
         return true
     }
 
-    /// A choice made while Adventure is away isn't drawn as the world home showed before, from the first frame
-    /// Adventure shows: `onAppear` runs only after it. On home's own screen its pickers leave home drawn while it reads.
+    /// A choice made while Adventure is away sets `awaitsChoice` at once, so Adventure's first frame already has it:
+    /// `onAppear` runs only after that frame. On home's own screen its pickers leave home drawn while it reads.
     func choiceMadeAway() {
         if isAway { awaitsChoice = !isChoiceRead }
     }
