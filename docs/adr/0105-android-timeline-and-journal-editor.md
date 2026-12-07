@@ -314,8 +314,8 @@ As built (2.7-ii):
   Discard, Save and Keep editing answer; TalkBack's row actions are Show photos, Note and photos and Delete. At 200 %
   text the filter's names are cut short, as home's child picker's are. Once, a Close tapped during the Activity's
   recreation after a font change closed the sheet without asking while the draft stayed; not reproduced since.
-- The scroll through about 200 entries with photos (`--es family long`) waits for the owner's A32; the thumbnail
-  cache is built only if it stutters.
+- The owner's A32 scrolls through about 200 entries with photos (`--es family long`) smoothly (2026-12-07): no
+  thumbnail cache is built.
 - The debug sample family gains a quest of Μαρία's a month back (months and a filter), and `--es family long`: about
   200 quests of Μαρία's over a year (Ελένη is past the last world's age: no quest) with a photo or two each, for the A32's scroll (Risks).
 
