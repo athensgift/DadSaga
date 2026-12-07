@@ -145,6 +145,26 @@ class HomeScreenDeviceTests {
     }
 
     @Test
+    fun givenAnotherWorldShown_whenTheWayBackIsTapped_thenItsIdealLineShowsAndTheTapIsRecorded() {
+        val ideal = Strings.ideallyFromMonths(9)
+        show(HomeViewState.Loaded(content().copy(idealLine = ideal, showsAnotherWorld = true)))
+
+        scrollTo(hasText(Strings.backToTheCurrentWorld.string()))
+        rule.onNodeWithText(ideal.string()).assertIsDisplayed()
+        rule.onNodeWithText(Strings.backToTheCurrentWorld.string()).assert(hasClickAction()).performClick()
+
+        assertEquals(1, actions.currentWorldShown)
+    }
+
+    @Test
+    fun givenTheCurrentWorld_whenShown_thenThereIsNoWayBack() {
+        show(HomeViewState.Loaded(content()))
+
+        scrollTo(hasText(WORLD))
+        rule.onNodeWithText(Strings.backToTheCurrentWorld.string()).assertDoesNotExist()
+    }
+
+    @Test
     fun givenAChildBeyondTheContent_whenShown_thenTheEmptyMessageShowsWithTheArrivalLine() {
         val empty =
             content().copy(

@@ -676,19 +676,22 @@ class HomeViewModel(
     private fun load(): Job {
         generation += 1
         val number = generation
+        // The choice is shared with the map: a read the other tab's choice overtook is dropped (ADR-0106 §2).
+        val asked = choice.selection
+        val version = choice.version
         readsUnderWay += 1
         return viewModelScope.launch {
             try {
                 val overview =
                     try {
-                        useCases.getOverview.execute(choice.selection.childID, choice.selection.worldID, now())
+                        useCases.getOverview.execute(asked.childID, asked.worldID, now())
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (failure: Exception) {
-                        if (number == generation) failed()
+                        if (number == generation && choice.version == version) failed()
                         return@launch
                     }
-                if (number != generation) return@launch
+                if (number != generation || choice.version != version) return@launch
                 if (overview == null) {
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                     return@launch

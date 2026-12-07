@@ -79,13 +79,13 @@ fun MapScreen(
         }
 
         is MapViewState.Loaded -> {
-            Map(state.content, actions, onWorldChosen, modifier)
+            WorldMap(state.content, actions, onWorldChosen, modifier)
         }
     }
 }
 
 @Composable
-private fun Map(
+private fun WorldMap(
     content: MapContent,
     actions: MapActions,
     onWorldChosen: () -> Unit,

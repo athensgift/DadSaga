@@ -24,12 +24,19 @@ class HomeChoice {
         private set
 
     /**
+     * Moves on each time the choice changes, chosen or gone back to, not when a read settles it: a read started at an
+     * older [version] was overtaken by a choice in either tab, and is dropped (ADR-0106 §2).
+     */
+    var version = 0
+        private set
+
+    /**
      * Chooses [id]'s adventure, in the child's current world. `false` when [id] is already the child chosen: nothing
      * to read.
      */
     fun chooseChild(id: UUID): Boolean {
         if (id == selection.childID) return false
-        selection = Selection(childID = id)
+        choose(Selection(childID = id))
         return true
     }
 
@@ -43,7 +50,7 @@ class HomeChoice {
     ) {
         if (id != null && overview.catalog.world(id) == null) return
         val worldID = if (id == overview.adventure.currentWorld?.id) null else id
-        selection = Selection(childID = overview.child.id, worldID = worldID)
+        choose(Selection(childID = overview.child.id, worldID = worldID))
     }
 
     /** A read was shown: its child and world are the choice now, and what a later failure goes back to. */
@@ -55,6 +62,12 @@ class HomeChoice {
 
     /** A read failed while something was shown: the choice goes back to what is on screen. */
     fun revert() {
-        selection = settled
+        choose(settled)
+    }
+
+    private fun choose(next: Selection) {
+        if (next == selection) return
+        selection = next
+        version += 1
     }
 }

@@ -4,6 +4,8 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.ControlledOverview
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.home.home
+import app.dadsaga.presentation.shared.HomeChoice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -135,5 +137,43 @@ class MapLoadingTests {
             runCurrent()
 
             assertEquals(1, overview.reads)
+        }
+
+    @Test
+    fun `given the map's read held, when home chooses another child meanwhile, then the map's read can't undo it`() =
+        runTest {
+            val stores = HomeStores(HomeStub.family)
+            val choice = HomeChoice()
+            val mapRead = ControlledOverview(stores.overview()).apply { holds = true }
+            val mapShown = MutableStateFlow(true)
+            map(mapRead, choice, mapShown)
+            mapShown.value = false
+            val homeRead = ControlledOverview(stores.overview())
+            val home = home(homeRead, choice = choice)
+            runCurrent()
+
+            home.selectChild(HomeStub.eleni.id)
+            runCurrent()
+            mapRead.release()
+            runCurrent()
+
+            assertEquals(HomeStub.eleni.id, choice.selection.childID)
+        }
+
+    @Test
+    fun `given a read held for another child, when a world is chosen meanwhile, then home reads the world chosen`() =
+        runTest {
+            val choice = HomeChoice()
+            val overview = ControlledOverview(HomeStores(HomeStub.family).overview())
+            val sut = map(overview, choice)
+            overview.holds = true
+
+            sut.selectChild(HomeStub.eleni.id)
+            runCurrent()
+            sut.choose("w2")
+            overview.release()
+            runCurrent()
+
+            assertEquals(HomeChoice.Selection(HomeStub.niko.id, "w2"), choice.selection)
         }
 }

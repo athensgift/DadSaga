@@ -81,7 +81,7 @@ fun RootRoute(
 
                 RootTab.TIMELINE -> Timeline(viewModel, timelineFactory)
 
-                RootTab.MAP -> Map(viewModel, mapFactory)
+                RootTab.MAP -> MapTab(viewModel, mapFactory)
 
                 // 2.9a replaces the last placeholder.
                 else -> TabPlaceholder(item.title)
@@ -117,7 +117,7 @@ private fun Timeline(
 
 /** The map's view model from the root's tabs session, as home's; a world chosen goes to Adventure (ADR-0106 §4). */
 @Composable
-private fun Map(
+private fun MapTab(
     root: RootViewModel,
     factory: ViewModelProvider.Factory,
 ) {

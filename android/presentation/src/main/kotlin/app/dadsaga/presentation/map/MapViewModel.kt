@@ -76,8 +76,6 @@ class MapViewModel(
 
     override fun choose(worldID: String) {
         val overview = overview ?: return
-        // A read still running can't settle the choice back to what it read once home reads the world chosen.
-        generation += 1
         choice.showWorld(worldID, overview)
     }
 
@@ -101,17 +99,21 @@ class MapViewModel(
     private fun load() {
         generation += 1
         val number = generation
+        // The choice is shared with home: a read that home's choice, or a world chosen here, overtook is dropped, so it
+        // can't settle the choice back to what it read (ADR-0106 §2).
+        val asked = choice.selection
+        val version = choice.version
         viewModelScope.launch {
             val overview =
                 try {
-                    useCases.getOverview.execute(choice.selection.childID, choice.selection.worldID, now())
+                    useCases.getOverview.execute(asked.childID, asked.worldID, now())
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
-                    if (number == generation) failed()
+                    if (number == generation && choice.version == version) failed()
                     return@launch
                 }
-            if (number != generation) return@launch
+            if (number != generation || choice.version != version) return@launch
             if (overview == null) {
                 mutableState.value = MapViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                 return@launch

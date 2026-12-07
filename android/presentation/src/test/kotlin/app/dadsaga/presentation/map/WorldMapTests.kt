@@ -34,7 +34,7 @@ import app.dadsaga.localization.LocalizedText as Text
  * `WorldMapTests.swift`: there home's presenter owns the map, here the map's view model chooses and home reads.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class MapViewModelTests {
+class WorldMapTests {
     private val text = HomeStub.text
     private val catalog =
         ContentCatalog(

@@ -182,10 +182,10 @@ uses too (ADR-0098 §5). All three read strings that exist:
   map reads are recorded already (`rules/screen-queries.json`, `rules/dad-progress.json`); the map's own text rules
   (§4, §7) are Presentation, as iOS tests them, and are tested in Kotlin only. `android/contract-pending.json` stays
   `[]`.
-- **Tests, JVM** (`:presentation`): `MapViewModelTests`, the ports of `WorldMapTests` and the four map tests of
+- **Tests, JVM** (`:presentation`): `WorldMapTests`, the ports of `WorldMapTests` and the four map tests of
   `BeforeBirthPresentationTests`, each as its Given/When/Then; the reads (a read when the tab shows and none after a
   recreation, the generation, a failed read keeping the map and reverting the choice, `Failed` before the first read,
-  retry); `HomeChoiceTests`; `SagaTextsTests` (the ranges "0–8 months", "9–24 months", "2–3½ years", "before birth",
+  retry); `HomeChoiceTests`; `HomeStringsTests`, as iOS's (the ranges "0–8 months", "9–24 months", "2–3½ years", "before birth",
   "from 0½ years", the ideal lines); home's `showCurrentWorld`, ideal line and `showsAnotherWorld`; and the whole path
   with two view models and one choice: the map chooses a world, Adventure shows, home reads it.
 - **Device tests** (`:presentation:connectedDebugAndroidTest`, required because `presentation/root` changes,
@@ -262,13 +262,19 @@ To try:
 - `MapContent.subtitle` is `null` with several children (the picker and its line say who), not an empty text.
 - `ChildPicker` and its `ChildTab` moved to `shared`, with `ChildChoiceMaker`, the tabs and the "name · age" line home
   and the map both make from one overview.
-- `MapViewModel.choose` moves the generation on: a map read still running when a world is tapped can't settle the
-  choice back to what it read before home reads the world chosen.
+- Each view model's generation only orders its own reads, and the choice is shared: `HomeChoice.version` moves on
+  each time the choice changes (a child or world chosen, or a failure going back), not when a read settles it. A read
+  keeps the version it started at and is dropped, neither shown, settled nor reverted, once that has moved on. So a
+  read still running in the hidden tab can't put back a child the other tab just chose, nor a map read a world just
+  tapped.
+- `HomeChoice` lives as long as the process; 2.9b, which builds the tabs anew after an import or a start over, gives it
+  its reset.
 - `HomeContent.idealLine` and `showsAnotherWorld` come last, with defaults (`null`, `false`), so the fixtures that
   build a home without them still compile.
-- Tests: `MapViewModelTests` (iOS's `WorldMapTests`, through both view models and one choice), `MapLoadingTests`,
-  the four map tests of `BeforeBirthPresentationTests`, `HomeChoiceTests`, `SagaTextsTests`, `MapScreenDeviceTests`, and
-  a map case in `RootRouteDeviceTests` (whose "another tab" is now Settings).
+- Tests: `WorldMapTests` (through both view models and one choice), `MapLoadingTests` (with the reads the other tab's
+  choice overtook), the four map tests of `BeforeBirthPresentationTests`, `HomeChoiceTests`, the map's texts in
+  `HomeStringsTests`, as iOS keeps them, `MapScreenDeviceTests`, home's ideal line and way back in
+  `HomeScreenDeviceTests`, and a map case in `RootRouteDeviceTests` (whose "another tab" is now Settings).
 
 ## Consequences
 - The dad can open any world's cards from the map, and see which he is in, as on iOS.
