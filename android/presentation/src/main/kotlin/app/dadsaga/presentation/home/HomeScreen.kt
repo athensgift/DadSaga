@@ -85,7 +85,7 @@ fun HomeScreen(
 ) {
     when (state) {
         HomeViewState.Loading -> {
-            Box(modifier.fillMaxSize().background(DSColor.background))
+            Ground(modifier)
         }
 
         is HomeViewState.Failed -> {
@@ -95,10 +95,16 @@ fun HomeScreen(
         }
 
         is HomeViewState.Loaded -> {
-            Home(state, actions, photos, modifier)
+            if (state.awaitsChoice) Ground(modifier) else Home(state, actions, photos, modifier)
             HomeSheetHost(state.sheet, state.isSaving, photos, actions)
         }
     }
+}
+
+/** Home's ground alone, while it reads (ADR-0106, as built). */
+@Composable
+private fun Ground(modifier: Modifier) {
+    Box(modifier.fillMaxSize().background(DSColor.background))
 }
 
 @Composable

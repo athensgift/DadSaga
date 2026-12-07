@@ -49,6 +49,8 @@ sealed interface HomeViewState {
      * @property celebration what the card just recorded grew, for 2.2 seconds.
      * @property undo "Saved · Undo" for the last card recorded, for a few seconds (ADR-0021).
      * @property news what TalkBack hasn't heard yet (ADR-0100 §9); `null` while a sheet is open.
+     * @property awaitsChoice the map chose another world or child while Adventure was away: home's content is what
+     *   it showed before, so the screen draws only the ground until the read for the choice ends (ADR-0106, as built).
      */
     data class Loaded(
         val content: HomeContent,
@@ -60,6 +62,7 @@ sealed interface HomeViewState {
         val celebration: Celebration? = null,
         val undo: UndoOffer? = null,
         val news: SpokenNews? = null,
+        val awaitsChoice: Boolean = false,
     ) : HomeViewState {
         /** A done card shows as one row, unless the dad opened it on this visit (ADR-0102). */
         fun isFolded(card: HomeCard): Boolean = card.isDone && card.id !in openedDoneCards

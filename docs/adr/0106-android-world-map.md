@@ -269,9 +269,9 @@ To try:
   tab can't put back a child the other tab just chose, nor a map read a world just tapped, and a shown tab never waits
   in Loading for a read the other tab's failure overtook.
 - Open question 1, answered by the owner (2026-12-07): home doesn't flash the world it showed. When Adventure shows and
-  the choice is no longer what home's last read brought, home shows `Loading`'s ground for that read, its last state
-  set aside; a failed read puts that state back and the choice with it, as before. iOS still shows the old world for a
-  moment.
+  the choice is no longer what home's last read brought, `Loaded.awaitsChoice` draws only home's ground until that read
+  ends. The state stays `Loaded`, so a celebration, a save or a sheet under way carries on; a failed read clears the
+  flag and reverts the choice, as before. iOS still shows the old world for a moment.
 - `HomeChoice` lives as long as the process; 2.9b, which builds the tabs anew after an import or a start over, gives it
   its reset.
 - `HomeContent.idealLine` and `showsAnotherWorld` come last, with defaults (`null`, `false`), so the fixtures that

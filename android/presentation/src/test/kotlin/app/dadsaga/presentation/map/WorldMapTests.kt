@@ -13,9 +13,9 @@ import app.dadsaga.presentation.home.ControlledOverview
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.home.HomeViewModel
-import app.dadsaga.presentation.home.HomeViewState
 import app.dadsaga.presentation.home.home
 import app.dadsaga.presentation.home.loaded
+import app.dadsaga.presentation.home.loadedState
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.SagaTexts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -281,11 +281,31 @@ class WorldMapTests {
             overview.holds = true
 
             sut.tap("w1")
-            assertEquals(HomeViewState.Loading, sut.home.state.value)
+            assertTrue(sut.home.loadedState.awaitsChoice)
 
             overview.release()
             runCurrent()
+            assertFalse(sut.home.loadedState.awaitsChoice)
             assertEquals(Text.Bilingual("Βάλτος", "Swamp"), sut.home.loaded.worldTitle)
+        }
+
+    @Test
+    fun `given a world tapped, when home's read of it fails, then home is drawn again as it was`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile, catalog)
+            val overview = ControlledOverview(stores.overview())
+            val sut = Tabs(this, stores, overview)
+            val before = sut.home.loaded.worldTitle
+            sut.openMap()
+            overview.holds = true
+
+            sut.tap("w1")
+            overview.fails = true
+            overview.release()
+            runCurrent()
+
+            assertFalse(sut.home.loadedState.awaitsChoice)
+            assertEquals(before, sut.home.loaded.worldTitle)
         }
 
     @Test
@@ -300,6 +320,7 @@ class WorldMapTests {
 
             sut.showAdventure()
 
+            assertFalse(sut.home.loadedState.awaitsChoice)
             assertEquals(before, sut.home.loaded.worldTitle)
         }
 }

@@ -87,12 +87,6 @@ class HomeViewModel(
     /** The overview of the last read shown, which a card's sheet is made from, as iOS's. */
     private var overview: HomeOverview? = null
 
-    /** The child and world of the read shown: another choice means the map chose since (ADR-0106 §2). */
-    private var shownSelection: HomeChoice.Selection? = null
-
-    /** What home showed before the map's choice, kept off screen while its read runs; a failed read puts it back. */
-    private var setAside: HomeViewState.Loaded? = null
-
     /**
      * How many times the dad has left Adventure for another tab. The bar offers an Undo only on the visit its save
      * began on (ADR-0021).
@@ -154,12 +148,8 @@ class HomeViewModel(
                     // iOS's visit number moves on as the tab appears: "When life changes" starts closed again, and
                     // every done card folded (ADR-0102 §4).
                     updateLoaded { it.newVisit() }
-                    // A world or child chosen on the map while away: what home showed is not what it shows next, so
-                    // it isn't drawn while the read runs.
-                    loaded()?.takeIf { choice.selection != shownSelection }?.let {
-                        setAside = it
-                        mutableState.value = HomeViewState.Loading
-                    }
+                    // A world or child chosen on the map while away: what home showed isn't drawn while it reads.
+                    if (choice.selection != choice.settled) updateLoaded { it.copy(awaitsChoice = true) }
                     // A celebration that waited off screen plays its whole time now, as iOS's view task starts again.
                     loaded()?.celebration?.let { timeCelebration(it.id) }
                     load()
@@ -727,8 +717,6 @@ class HomeViewModel(
 
     private fun show(overview: HomeOverview) {
         choice.settle(overview)
-        shownSelection = choice.selection
-        setAside = null
         // iOS keys the visit by the child and the world: a read that brings another ends it (ADR-0102 §4).
         val sameVisit =
             this.overview?.let {
@@ -741,7 +729,7 @@ class HomeViewModel(
         // ADR-0102 §4); the title card is made again each time.
         val before = loaded()?.let { if (sameVisit) it else it.newVisit() }
         publish(
-            before?.copy(content = content, titleCard = titleCard)
+            before?.copy(content = content, titleCard = titleCard, awaitsChoice = false)
                 ?: HomeViewState.Loaded(content, titleCard = titleCard),
         )
     }
@@ -756,18 +744,12 @@ class HomeViewModel(
 
     /**
      * A home that loaded once stays as it was: what it shows is still the dad's saga, only not refreshed, and a child
-     * or world chosen for this read goes with it, the map's too, whose home was set aside meanwhile. Otherwise the
-     * content failed to load.
+     * or world chosen for this read goes with it. Otherwise the content failed to load.
      */
     private fun failed() {
-        val kept = setAside
-        setAside = null
         if (mutableState.value is HomeViewState.Loaded) {
             choice.revert()
-        } else if (kept != null) {
-            publish(kept)
-            choice.revert()
-            kept.celebration?.let { if (isShown) timeCelebration(it.id) }
+            updateLoaded { it.copy(awaitsChoice = false) }
         } else {
             mutableState.value = HomeViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain)
         }
