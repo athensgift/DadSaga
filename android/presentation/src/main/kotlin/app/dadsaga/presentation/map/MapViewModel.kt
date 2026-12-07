@@ -58,7 +58,10 @@ class MapViewModel(
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
                 this@MapViewModel.isShown = isShown
-                if (isShown) load()
+                if (isShown) {
+                    showChoice()
+                    load()
+                }
             }
         }
     }
@@ -142,10 +145,30 @@ class MapViewModel(
         if (isShown) load()
     }
 
+    /**
+     * Shows home's choice before the read for it ends (ADR-0106, as built): a world chosen on home, or its way back,
+     * is marked at once on the map shown; another child's map isn't drawn until it is read.
+     */
+    private fun showChoice() {
+        val overview = overview ?: return
+        if (mutableState.value !is MapViewState.Loaded) return
+        val selection = choice.selection
+        mutableState.value =
+            if (selection.childID != null && selection.childID != overview.child.id) {
+                MapViewState.Loaded(MapContentMaker.make(overview), awaitsChoice = true)
+            } else {
+                MapViewState.Loaded(
+                    MapContentMaker.make(overview, selection.worldID ?: overview.adventure.currentWorld?.id),
+                )
+            }
+    }
+
     /** A map that loaded once stays as it was, and a child chosen for this read goes with it. */
     private fun failed() {
         if (mutableState.value is MapViewState.Loaded) {
             choice.revert()
+            showChoice()
+            (mutableState.value as? MapViewState.Loaded)?.let { mutableState.value = it.copy(awaitsChoice = false) }
         } else {
             mutableState.value = MapViewState.Failed(Strings.contentFailedToLoad, Strings.tryAgain)
         }

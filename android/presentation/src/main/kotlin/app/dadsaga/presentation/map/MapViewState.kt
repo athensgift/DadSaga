@@ -13,8 +13,13 @@ sealed interface MapViewState {
         val retry: LocalizedText,
     ) : MapViewState
 
+    /**
+     * @property awaitsChoice home chose another child while the map was away: the content is the child it showed
+     *   before, so the screen draws only the ground until the read for the choice ends (ADR-0106, as built).
+     */
     data class Loaded(
         val content: MapContent,
+        val awaitsChoice: Boolean = false,
     ) : MapViewState
 }
 

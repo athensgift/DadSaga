@@ -8,11 +8,14 @@ import app.dadsaga.presentation.shared.bilingual
 
 /** Home's one query as the map shows it (ADR-0106 §4): iOS's `makeWorldMap`. Pure. */
 object MapContentMaker {
-    fun make(overview: HomeOverview): MapContent {
+    /** [shownID] is the world home shows: the overview's, or one chosen since that the map marks before it reads. */
+    fun make(
+        overview: HomeOverview,
+        shownID: String? = overview.shownWorld?.id,
+    ): MapContent {
         val adventure = overview.adventure
         val reached = adventure.reachedWorlds.map { it.id }.toSet()
         val currentID = adventure.currentWorld?.id
-        val shownID = overview.shownWorld?.id
         val tabs = ChildChoiceMaker.tabs(overview)
         val childLine = ChildChoiceMaker.line(overview)
         return MapContent(

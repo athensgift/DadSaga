@@ -323,4 +323,54 @@ class WorldMapTests {
             assertFalse(sut.home.loadedState.awaitsChoice)
             assertEquals(before, sut.home.loaded.worldTitle)
         }
+
+    @Test
+    fun `given a world tapped, when the map shows again before its read ends, then it marks that world`() =
+        runTest {
+            val stores = HomeStores(HomeStub.profile, catalog)
+            val overview = ControlledOverview(stores.overview())
+            val sut = Tabs(this, stores, overview)
+            sut.openMap()
+            sut.tap("w1")
+            overview.holds = true
+
+            sut.openMap()
+
+            assertEquals(
+                listOf("w1"),
+                sut.map.mapContent.stops
+                    .filter { it.isShown }
+                    .map { it.id },
+            )
+            sut.showAdventure()
+            sut.backToCurrentWorld()
+            sut.openMap()
+            assertEquals(
+                listOf("w2"),
+                sut.map.mapContent.stops
+                    .filter { it.isShown }
+                    .map { it.id },
+            )
+        }
+
+    @Test
+    fun `given another child chosen on home, when the map shows before its read ends, then it isn't drawn till then`() =
+        runTest {
+            val stores = HomeStores(HomeStub.family, catalog)
+            val overview = ControlledOverview(stores.overview())
+            val sut = Tabs(this, stores, overview)
+            sut.openMap()
+            sut.showAdventure()
+            sut.home.selectChild(HomeStub.eleni.id)
+            runCurrent()
+            overview.holds = true
+
+            sut.openMap()
+            assertTrue((sut.map.state.value as MapViewState.Loaded).awaitsChoice)
+
+            overview.release()
+            runCurrent()
+            assertFalse((sut.map.state.value as MapViewState.Loaded).awaitsChoice)
+            assertEquals(HomeStub.eleni.id, sut.map.mapContent.selectedChildID)
+        }
 }

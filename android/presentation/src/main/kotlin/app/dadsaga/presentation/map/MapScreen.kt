@@ -79,7 +79,11 @@ fun MapScreen(
         }
 
         is MapViewState.Loaded -> {
-            WorldMap(state.content, actions, onWorldChosen, modifier)
+            if (state.awaitsChoice) {
+                Box(modifier.fillMaxSize().background(DSColor.background))
+            } else {
+                WorldMap(state.content, actions, onWorldChosen, modifier)
+            }
         }
     }
 }
