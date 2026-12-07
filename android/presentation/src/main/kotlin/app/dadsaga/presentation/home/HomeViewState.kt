@@ -7,6 +7,7 @@ import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroItem
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
+import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.EntryDateDraft
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
@@ -257,9 +258,6 @@ data class SkillMark(
     val growth: Double,
     val rises: Int = 0,
 )
-
-/** The symbol of a card or a mark; the screen maps it to a drawable, so the state holds no resource id. */
-enum class CardSymbol { CARE, PLAY, PATIENCE, RESILIENCE, BOSS }
 
 enum class CardKind { QUEST, BOSS }
 

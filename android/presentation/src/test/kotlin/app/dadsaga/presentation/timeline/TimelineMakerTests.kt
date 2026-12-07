@@ -5,6 +5,7 @@ import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.MomentPageMaker
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -84,7 +85,7 @@ class TimelineMakerTests {
     }
 
     @Test
-    fun `given a first, when making its row, then its title is its emoji and name and it has no symbol`() {
+    fun `given a first, when making its row, then its title is its emoji and name and its symbol a star`() {
         val first =
             entry(Instant.parse("1970-01-10T10:00:00Z"), kind = TimelineEntry.Kind.First(steps))
 
@@ -97,7 +98,7 @@ class TimelineMakerTests {
 
         assertEquals(MomentPageMaker.title(steps), item.title)
         assertEquals(TimelineItem.Kind.MOMENT, item.kind)
-        assertNull(item.symbol)
+        assertEquals(CardSymbol.STAR, item.symbol)
     }
 
     @Test

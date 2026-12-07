@@ -1,4 +1,4 @@
-package app.dadsaga.presentation.home
+package app.dadsaga.presentation.shared
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,38 +22,31 @@ import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.PrimaryButton
+import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
-import app.dadsaga.presentation.shared.DateRow
-import app.dadsaga.presentation.shared.EntryDeletionPrompt
-import app.dadsaga.presentation.shared.JournalNoteField
-import app.dadsaga.presentation.shared.JournalPhotosField
-import app.dadsaga.presentation.shared.MomentEntry
-import app.dadsaga.presentation.shared.PhotoLoader
-import app.dadsaga.presentation.shared.PhotoViewerRequest
-import app.dadsaga.presentation.shared.ReadableWidth
-import app.dadsaga.presentation.shared.SheetError
-import app.dadsaga.presentation.shared.text
 
 /**
  * A first's page (ADR-0104 §2), iOS's `MomentDetailsStep`: its photos, the note, the date row and Save, the journal
  * open as iOS's page has no fold. A recorded first also has Delete, which asks first. No heading, no line, no "Not now"
- * and no XP (ADR-0006, ADR-0055). Everything waits while the sheet saves.
+ * and no XP (ADR-0006, ADR-0055). Everything waits while the sheet saves. Home's sheet and the timeline's editor draw
+ * it alike (ADR-0105 §4).
  *
  * @param onOpen a photo tapped: the sheet's viewer opens at it.
  */
+@Suppress("LongParameterList") // The page, its draft, its error, the saving flag, the photos and the actions.
 @Composable
 internal fun MomentPageView(
-    details: MomentStep.Details,
-    sheet: HomeSheet,
+    page: MomentPage,
+    date: EntryDateDraft,
+    journal: JournalDraft,
+    error: LocalizedText?,
     saving: Boolean,
     photos: PhotoLoader,
-    actions: HomeActions,
+    actions: MomentPageActions,
     onOpen: (PhotoViewerRequest) -> Unit,
 ) {
-    val page = details.page
-    val journal = sheet.journal
     val day =
-        details.date
+        date
             .date(journal.photos)
             .atZone(page.zone)
             .toLocalDate()
@@ -79,7 +72,7 @@ internal fun MomentPageView(
             page.latestDay,
             actions::setMomentDay,
             earliestDay = page.earliestDay,
-            caption = if (details.date.isFromPhoto(journal.photos)) Strings.dateFromYourPhoto else null,
+            caption = if (date.isFromPhoto(journal.photos)) Strings.dateFromYourPhoto else null,
             enabled = !saving,
         )
         Column(
@@ -87,7 +80,7 @@ internal fun MomentPageView(
             verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SheetError(sheet.error?.text())
+            SheetError(error?.text())
             PrimaryButton(Strings.save.text(), onClick = actions::saveMoment, enabled = !saving && journal.canRecord)
             if (saving) CircularProgressIndicator(Modifier.size(PROGRESS_SIDE.dp))
             (page.entry as? MomentEntry.Recorded)?.let { DeleteMoment(it.deletion, saving, actions::deleteMoment) }

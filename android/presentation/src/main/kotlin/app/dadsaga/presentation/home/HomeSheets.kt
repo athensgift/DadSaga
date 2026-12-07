@@ -1,46 +1,24 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package app.dadsaga.presentation.home
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,17 +40,19 @@ import app.dadsaga.designsystem.style
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.DiscardQuestion
+import app.dadsaga.presentation.shared.GuardedSheet
+import app.dadsaga.presentation.shared.HidingSheet
 import app.dadsaga.presentation.shared.JournalSection
 import app.dadsaga.presentation.shared.LastJournalView
 import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoSource
-import app.dadsaga.presentation.shared.PhotoViewer
 import app.dadsaga.presentation.shared.PhotoViewerContent
 import app.dadsaga.presentation.shared.PhotoViewerRequest
 import app.dadsaga.presentation.shared.ReadableWidth
 import app.dadsaga.presentation.shared.SheetError
-import app.dadsaga.presentation.shared.rememberPhotoViewerRequest
+import app.dadsaga.presentation.shared.SheetTopRow
 import app.dadsaga.presentation.shared.text
 
 /**
@@ -85,10 +65,10 @@ private const val TIP_FILL_OPACITY = 0.08f
 private const val STEP_NUMBER_SIDE = 24
 
 /**
- * Home's one sheet (ADR-0099 §5): a Material modal bottom sheet, full height, for the card [sheet] holds. When the view
- * model closes it, it hides with its animation, then leaves the composition. While home saves ([isSaving]: its own
- * save, an Undo or a title card's close, ADR-0100 §2) nothing closes it: not a swipe, Back, the scrim nor its close
- * button, and its button waits. With a note or photos not saved, each of those asks first (ADR-0103 §10).
+ * Home's one sheet (ADR-0099 §5), a [GuardedSheet] for the card [sheet] holds, full height. When the view model closes
+ * it, it hides with its animation, then leaves the composition. While home saves ([isSaving]: its own save, an Undo or
+ * a title card's close, ADR-0100 §2) nothing closes it, and its button waits. With a note or photos not saved, each way
+ * out asks first (ADR-0103 §10).
  *
  * @param photos reads the stored photos the sheet shows (ADR-0103 §9).
  */
@@ -99,80 +79,24 @@ internal fun HomeSheetHost(
     photos: PhotoLoader,
     actions: HomeActions,
 ) {
-    // The sheet last shown, drawn while it hides after the view model closed it.
-    var last by remember { mutableStateOf<HomeSheet?>(null) }
-    LaunchedEffect(sheet) { if (sheet != null) last = sheet }
-    val drawn = sheet ?: last ?: return
-    key(drawn.card.id) {
-        CardSheet(drawn, isOpen = sheet != null, isSaving, photos, actions, onGone = { last = null })
-    }
-}
-
-@Composable
-private fun CardSheet(
-    sheet: HomeSheet,
-    isOpen: Boolean,
-    isSaving: Boolean,
-    photos: PhotoLoader,
-    actions: HomeActions,
-    onGone: () -> Unit,
-) {
-    // A closed sheet may close while home still saves; it is hiding, which nothing should veto.
-    val saving = isSaving && isOpen
-    val unsaved = isOpen && sheet.hasUnsavedChanges
-    val state = rememberCardSheetState(saving, unsaved, actions)
-    LaunchedEffect(isOpen) {
-        if (!isOpen) {
-            state.hide()
-            onGone()
+    HidingSheet(sheet, { it.card.id }) { drawn, isOpen, onGone ->
+        GuardedSheet(
+            isOpen = isOpen,
+            isSaving = isSaving,
+            hasUnsavedChanges = drawn.hasUnsavedChanges,
+            onDismiss = actions::dismissSheet,
+            onGone = onGone,
+            // iOS's boss and first's sheets draw on the background ground, the quest sheet on the surface.
+            containerColor = if (drawn.card is QuestDetail) DSColor.surface else DSColor.background,
+            photos = photos,
+            viewer = { viewerContent(drawn, it) },
+            question = drawn.discardAsk?.let { question(drawn, actions) },
+            // A new first's page goes back to the grid on Back (ADR-0104 §8); the scrim and a swipe still close it.
+            onBack = if (drawn.isNewMomentPage) actions::backToFirsts else null,
+        ) { onOpen ->
+            CardSheetBody(drawn, isSaving && isOpen, photos, actions, onOpen)
         }
     }
-    // A new first's page goes back to the grid on Back (ADR-0104 §8); the scrim and a swipe still close the sheet.
-    val newPage = isOpen && sheet.isNewMomentPage
-    var viewing by rememberPhotoViewerRequest()
-    ModalBottomSheet(
-        onDismissRequest = { if (isOpen) actions.dismissSheet() else onGone() },
-        sheetState = state,
-        sheetGesturesEnabled = !saving,
-        // iOS's boss and first's sheets draw on the background ground, the quest sheet on the surface.
-        containerColor = if (sheet.card is QuestDetail) DSColor.surface else DSColor.background,
-        properties =
-            ModalBottomSheetProperties(
-                // With unsaved work Back is the sheet's own handler below, not a predictive close the veto would
-                // leave half drawn (Material 3 1.5.0 doesn't animate a vetoed Back gesture back).
-                shouldDismissOnBackPress = !saving && !unsaved && !newPage,
-                shouldDismissOnClickOutside = !saving,
-            ),
-        // The drag handle already sits below the status bar at full height: the content takes no top inset again.
-        contentWindowInsets = {
-            WindowInsets.safeDrawing.only(
-                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-            )
-        },
-    ) {
-        SheetBack(unsaved, saving, newPage, actions)
-        CardSheetBody(sheet, saving, photos, actions) { viewing = it }
-    }
-    viewing?.let { request ->
-        PhotoViewer(viewerContent(sheet, request), photos, onClose = { viewing = null })
-    }
-    if (isOpen && sheet.discardAsk != null) DiscardChangesDialog(sheet, actions)
-}
-
-/**
- * Back where the sheet's own dismissal doesn't take it: with unsaved work it asks, the sheet kept (ADR-0103 §10); on a
- * new first's page it goes to the grid, asking first with a note or photos (ADR-0104 §8). While it saves Back does
- * nothing.
- */
-@Composable
-private fun SheetBack(
-    unsaved: Boolean,
-    saving: Boolean,
-    newPage: Boolean,
-    actions: HomeActions,
-) {
-    BackHandler(enabled = unsaved && !saving && !newPage) { actions.dismissSheet() }
-    BackHandler(enabled = newPage && !saving) { actions.backToFirsts() }
 }
 
 /** The card's own content: a first's sheet brings its own top row; a quest or boss scrolls under Close. */
@@ -190,7 +114,7 @@ private fun CardSheetBody(
         }
 
         is QuestDetail, is BossDetail -> {
-            CloseRow(enabled = !saving, onClose = actions::dismissSheet)
+            SheetTopRow(R.drawable.symbol_close, Strings.close.text(), null, !saving, actions::dismissSheet)
             Column(
                 // Full height, as iOS's large sheet, whatever the card's length.
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -201,31 +125,6 @@ private fun CardSheetBody(
             }
         }
     }
-}
-
-/**
- * The sheet's state, which says no to Hidden while it saves, and asks the view model (the question) when something
- * would be lost. Material 3 1.5.0 asks this before every way the dad closes the sheet: a swipe's settle, the scrim,
- * the drag handle's action and Back (`hide()` asks it too). So the veto is where the question starts (ADR-0103, D8).
- */
-@Composable
-private fun rememberCardSheetState(
-    saving: Boolean,
-    unsaved: Boolean,
-    actions: HomeActions,
-): SheetState {
-    val savingNow by rememberUpdatedState(saving)
-    val unsavedNow by rememberUpdatedState(unsaved)
-    val act by rememberUpdatedState(actions)
-    return rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        confirmValueChange = { target ->
-            val vetoed = target == SheetValue.Hidden && (savingNow || unsavedNow)
-            if (vetoed && !savingNow) act.dismissSheet()
-            !vetoed
-        },
-    )
 }
 
 /** The sheet's one viewer: its draft's photos by their keys, else the last journal's stored ones. */
@@ -246,50 +145,20 @@ private fun viewerContent(
 }
 
 /**
- * "Discard the changes you just made?" (ADR-0103 §10): Discard closes the sheet (or goes back to the grid), Keep
- * editing, Back or a tap outside keep it. Save only on a recorded first's page (ADR-0104 §8); a quest or boss records
+ * "Discard the changes you just made?": Save only on a recorded first's page (ADR-0104 §8); a quest or boss records
  * only through its own button (ADR-0050 §2, ADR-0006).
- *
- * Save can't be tapped while a photo loads.
  */
-@Composable
-private fun DiscardChangesDialog(
+private fun question(
     sheet: HomeSheet,
     actions: HomeActions,
-) {
-    val canSave = if (sheet.momentPage?.page?.entry is MomentEntry.Recorded) sheet.journal.canRecord else null
-    AlertDialog(
-        onDismissRequest = actions::keepEditing,
-        title = { Text(Strings.discardChangesQuestion.text()) },
-        confirmButton = {
-            Row {
-                TextButton(onClick = actions::discardChanges) { Text(Strings.discard.text()) }
-                canSave?.let { enabled ->
-                    TextButton(
-                        onClick = {
-                            actions.keepEditing()
-                            actions.saveMoment()
-                        },
-                        enabled = enabled,
-                    ) { Text(Strings.save.text()) }
-                }
-            }
-        },
-        dismissButton = { TextButton(onClick = actions::keepEditing) { Text(Strings.keepEditing.text()) } },
+): DiscardQuestion {
+    val recorded = sheet.momentPage?.page?.entry is MomentEntry.Recorded
+    return DiscardQuestion(
+        onDiscard = actions::discardChanges,
+        onKeepEditing = actions::keepEditing,
+        onSave = if (recorded) actions::saveMoment else null,
+        canSave = sheet.journal.canRecord,
     )
-}
-
-/** iOS's `Button(role: .close)` in the cancellation place: at the start, waiting while the sheet saves. */
-@Composable
-private fun CloseRow(
-    enabled: Boolean,
-    onClose: () -> Unit,
-) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = DSSpacing.s.dp)) {
-        IconButton(onClick = onClose, enabled = enabled) {
-            Icon(painterResource(R.drawable.symbol_close), contentDescription = Strings.close.text())
-        }
-    }
 }
 
 /** "Did you do it?" for a quest, with its tip when it has one: centred, with wide margins. */

@@ -7,6 +7,7 @@ import app.dadsaga.domain.Quest
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.LastJournal
+import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.bilingual
 import java.time.ZoneId
 
@@ -26,7 +27,7 @@ object HomeSheetMaker {
             childID = overview.child.id,
             title = quest.title.bilingual(),
             description = quest.description.bilingual(),
-            reward = HomeTexts.skill(quest.skill),
+            reward = SagaTexts.skill(quest.skill),
             tip = quest.tip?.let { tip -> TipDetail(tip.title.bilingual(), tip.steps.map { it.bilingual() }) },
             footer = if (quest.tip?.isMedical == true) Strings.medicalDisclaimer else null,
             lastJournal = lastJournal(ProgressEvent.Kind.Quest(quest.id), overview, zone),
@@ -45,7 +46,7 @@ object HomeSheetMaker {
             intro = boss.intro.bilingual(),
             guide = boss.guide.map { it.bilingual() },
             reward = boss.badge.bilingual(),
-            recorded = if (boss.id in overview.defeatedBossIDs) HomeTexts.recorded(boss) else null,
+            recorded = if (boss.id in overview.defeatedBossIDs) SagaTexts.recorded(boss) else null,
             lastJournal = lastJournal(ProgressEvent.Kind.Boss(boss.id), overview, zone),
         )
 

@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.home
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.tween
@@ -40,7 +39,7 @@ import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.DSTint
 import app.dadsaga.designsystem.scaled
 import app.dadsaga.designsystem.style
-import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.drawable
 import app.dadsaga.presentation.shared.text
 
 /**
@@ -236,18 +235,6 @@ internal fun skillsArrangement(
         else -> SkillsArrangement.COLUMN
     }
 }
-
-/** A card's or a mark's Material Symbol (ADR-0098 §9). */
-@get:DrawableRes
-internal val CardSymbol.drawable: Int
-    get() =
-        when (this) {
-            CardSymbol.CARE -> R.drawable.symbol_favorite_fill
-            CardSymbol.PLAY -> R.drawable.symbol_extension_fill
-            CardSymbol.PATIENCE -> R.drawable.symbol_hourglass
-            CardSymbol.RESILIENCE -> R.drawable.symbol_self_improvement
-            CardSymbol.BOSS -> R.drawable.symbol_local_fire_department_fill
-        }
 
 /** 36 dp at the default text size, growing with the headline style, never with the skill. */
 private const val MARK_SIDE = 36

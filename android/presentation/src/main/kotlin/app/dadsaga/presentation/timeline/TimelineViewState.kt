@@ -1,7 +1,7 @@
 package app.dadsaga.presentation.timeline
 
 import app.dadsaga.localization.LocalizedText
-import app.dadsaga.presentation.home.CardSymbol
+import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.MomentDetails
@@ -64,7 +64,7 @@ data class TimelineSection(
  * One entry's row.
  *
  * @property subtitle the child (several children, "All"), the day, then the note, or a boss's badge and its note.
- * @property symbol the quest's skill or [CardSymbol.BOSS]; `null` for a first, drawn as a star.
+ * @property symbol the quest's skill, [CardSymbol.BOSS], or [CardSymbol.STAR] for a first.
  * @property photoCount "2 photos", `null` with none.
  */
 data class TimelineItem(
@@ -72,7 +72,7 @@ data class TimelineItem(
     val kind: Kind,
     val title: LocalizedText,
     val subtitle: LocalizedText,
-    val symbol: CardSymbol?,
+    val symbol: CardSymbol,
     val photoIDs: List<String>,
     val photoCount: LocalizedText?,
 ) {

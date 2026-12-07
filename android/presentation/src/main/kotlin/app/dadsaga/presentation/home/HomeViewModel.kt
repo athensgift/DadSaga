@@ -13,6 +13,7 @@ import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.JournalWork
 import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
+import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.bilingual
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -554,7 +555,7 @@ class HomeViewModel(
         celebrationCount += 1
         val id = celebrationCount
         skill?.let { marks.celebrated(id, it) }
-        val celebration = Celebration(id, skill?.let(HomeTexts::grew), badge, moment)
+        val celebration = Celebration(id, skill?.let(SagaTexts::grew), badge, moment)
         // One it replaces has gone as surely as one whose time is up: its mark rises now.
         loaded()?.celebration?.let { raiseMark(it.id) }
         updateLoaded { it.copy(celebration = celebration) }

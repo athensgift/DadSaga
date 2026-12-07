@@ -5,6 +5,7 @@ import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.SagaTexts
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import app.dadsaga.localization.LocalizedText as Text
@@ -16,8 +17,8 @@ import app.dadsaga.localization.LocalizedText as Text
 class HomeStringsTests {
     @Test
     fun `given a quest done once and three times, then the done line is the plural with the count`() {
-        assertEquals(Strings.doneTimes(1), HomeTexts.doneTimes(1))
-        assertEquals(Strings.doneTimes(3), HomeTexts.doneTimes(3))
+        assertEquals(Strings.doneTimes(1), SagaTexts.doneTimes(1))
+        assertEquals(Strings.doneTimes(3), SagaTexts.doneTimes(3))
     }
 
     @Test
@@ -33,10 +34,10 @@ class HomeStringsTests {
 
         assertEquals(
             listOf(Strings.onTheWay, Strings.newborn, Strings.monthsOld(1), Strings.monthsOld(5), Strings.yearsOld(2)),
-            ages.map(HomeTexts::age),
+            ages.map(SagaTexts::age),
         )
-        assertEquals(Strings.monthsOld(23), HomeTexts.age(ChildAge.Months(23)))
-        assertEquals(Strings.yearsOld(2), HomeTexts.age(ChildAge.Months(24)))
+        assertEquals(Strings.monthsOld(23), SagaTexts.age(ChildAge.Months(23)))
+        assertEquals(Strings.yearsOld(2), SagaTexts.age(ChildAge.Months(24)))
     }
 
     @Test
@@ -56,7 +57,7 @@ class HomeStringsTests {
             )
         val badge = Text.Bilingual("Σταθερό έδαφος", "Solid Ground")
 
-        assertEquals(Text.Joined(listOf(Strings.youWereThere, badge)), HomeTexts.recorded(boss(isSituational = true)))
-        assertEquals(Text.Joined(listOf(Strings.defeated, badge)), HomeTexts.recorded(boss(isSituational = false)))
+        assertEquals(Text.Joined(listOf(Strings.youWereThere, badge)), SagaTexts.recorded(boss(isSituational = true)))
+        assertEquals(Text.Joined(listOf(Strings.defeated, badge)), SagaTexts.recorded(boss(isSituational = false)))
     }
 }

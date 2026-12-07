@@ -9,8 +9,10 @@ import app.dadsaga.domain.SkillGrowth
 import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.MomentPageMaker
+import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
 import app.dadsaga.presentation.shared.childGender
@@ -40,7 +42,7 @@ object HomeContentMaker {
         val hero = overview.catalog.hero(profile)
         val childLine =
             LocalizedText.Joined(
-                listOf(LocalizedText.Verbatim(child.name), HomeTexts.age(overview.adventure.age)),
+                listOf(LocalizedText.Verbatim(child.name), SagaTexts.age(overview.adventure.age)),
             )
         val hasSiblings = profile.children.size > 1
         return HomeContent(
@@ -125,8 +127,8 @@ object HomeContentMaker {
         val marks =
             skills.map {
                 SkillMark(
-                    symbol = HomeTexts.symbol(it.skill),
-                    name = HomeTexts.skill(it.skill),
+                    symbol = SagaTexts.symbol(it.skill),
+                    name = SagaTexts.skill(it.skill),
                     growth = minOf(holds.waiting[it.skill]?.firstOrNull() ?: it.value, it.value),
                     rises = holds.rises[it.skill] ?: 0,
                 )
@@ -149,10 +151,10 @@ object HomeContentMaker {
                 kind = CardKind.QUEST,
                 title = quest.title.bilingual(),
                 subtitle = quest.description.bilingual(),
-                symbol = HomeTexts.symbol(quest.skill),
-                doneLine = completions[quest.id]?.let(HomeTexts::doneTimes),
+                symbol = SagaTexts.symbol(quest.skill),
+                doneLine = completions[quest.id]?.let(SagaTexts::doneTimes),
                 hint = quest.tip?.title?.bilingual(),
-                skill = HomeTexts.skill(quest.skill),
+                skill = SagaTexts.skill(quest.skill),
             )
         }
     }
@@ -169,7 +171,7 @@ object HomeContentMaker {
                 title = boss.title.bilingual(),
                 subtitle = boss.intro.bilingual(),
                 symbol = CardSymbol.BOSS,
-                doneLine = if (boss.id in defeated) HomeTexts.recorded(boss) else null,
+                doneLine = if (boss.id in defeated) SagaTexts.recorded(boss) else null,
                 hint = null,
                 skill = null,
             )

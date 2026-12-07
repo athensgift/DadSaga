@@ -49,6 +49,7 @@ import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.ContentUnavailableContent
+import app.dadsaga.presentation.shared.drawable
 import app.dadsaga.presentation.shared.text
 import java.util.UUID
 import app.dadsaga.designsystem.R as DesignR

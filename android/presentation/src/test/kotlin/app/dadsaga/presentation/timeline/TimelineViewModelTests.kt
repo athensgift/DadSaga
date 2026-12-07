@@ -187,6 +187,21 @@ class TimelineViewModelTests {
         }
 
     @Test
+    fun `given a deletion under way, when Delete is tapped again, then the entry is deleted once`() =
+        runTest {
+            val sut = timeline(rig)
+            val quest = sut.row(TimelineItem.Kind.QUEST)
+
+            sut.requestDeletion(quest.id)
+            sut.confirmDeletion(quest.id)
+            sut.confirmDeletion(quest.id) // a second tap before the dialog leaves
+            runCurrent()
+
+            assertEquals(listOf(quest.id), rig.log.deleted)
+            assertNull(sut.loaded.alert)
+        }
+
+    @Test
     fun `given a deletion that fails, when confirmed, then an alert says so and the entry stays`() =
         runTest {
             val sut = timeline(rig)

@@ -73,6 +73,9 @@ class TimelineViewModel(
      */
     private var changeUnread = false
 
+    /** A row's deletion is under way: a second tap on Delete before the dialog leaves deletes nothing more. */
+    private var isDeleting = false
+
     /** The editor's note and photos (ADR-0103 §9, ADR-0105 §4). */
     private val journal =
         JournalWork(
@@ -218,10 +221,13 @@ class TimelineViewModel(
 
     /**
      * Deletes the entry, then reads again; a failure is an alert. Takes the id rather than reading the question: the
-     * dialog may have cleared it before its button's action runs. His title stays (ADR-0055 §3); there is no Undo.
+     * dialog may have cleared it before its button's action runs. A second tap while one deletes does nothing. His
+     * title stays (ADR-0055 §3); there is no Undo.
      */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override fun confirmDeletion(id: UUID) {
+        if (isDeleting) return
+        isDeleting = true
         updateLoaded { it.copy(deletion = null) }
         viewModelScope.launch {
             try {
@@ -231,6 +237,8 @@ class TimelineViewModel(
             } catch (failure: Exception) {
                 updateLoaded { it.copy(alert = Strings.deleteFailed) }
                 return@launch
+            } finally {
+                isDeleting = false
             }
             readAfterChange()
         }

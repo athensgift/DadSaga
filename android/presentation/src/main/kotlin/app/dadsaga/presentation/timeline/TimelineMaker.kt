@@ -5,11 +5,11 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
-import app.dadsaga.presentation.home.CardSymbol
-import app.dadsaga.presentation.home.HomeTexts
+import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.MomentPageMaker
+import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.bilingual
 import app.dadsaga.presentation.shared.photoCountText
 import java.time.Instant
@@ -68,7 +68,7 @@ object TimelineMaker {
                     Row(
                         TimelineItem.Kind.QUEST,
                         recorded.quest.title.bilingual(),
-                        HomeTexts.symbol(recorded.quest.skill),
+                        SagaTexts.symbol(recorded.quest.skill),
                         listOfNotNull(note),
                     )
                 }
@@ -83,7 +83,12 @@ object TimelineMaker {
                 }
 
                 is TimelineEntry.Kind.First -> {
-                    Row(TimelineItem.Kind.MOMENT, MomentPageMaker.title(recorded.first), null, listOfNotNull(note))
+                    Row(
+                        TimelineItem.Kind.MOMENT,
+                        MomentPageMaker.title(recorded.first),
+                        CardSymbol.STAR,
+                        listOfNotNull(note),
+                    )
                 }
             }
         val day = LocalizedText.DayMonth(entry.date.atZone(zone).toLocalDate())
@@ -102,7 +107,7 @@ object TimelineMaker {
     private data class Row(
         val kind: TimelineItem.Kind,
         val title: LocalizedText,
-        val symbol: CardSymbol?,
+        val symbol: CardSymbol,
         val detail: List<LocalizedText>,
     )
 
