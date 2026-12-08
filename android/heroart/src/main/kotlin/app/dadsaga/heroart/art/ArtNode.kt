@@ -83,13 +83,14 @@ internal sealed interface ArtShape {
 }
 
 /**
- * The wardrobe's detailed icons dash their stitching; they and their dashes come with 2.9a, so the worn items' strokes
- * carry none.
+ * [dash] alternates the lengths drawn and skipped, in design units, from the outline's start; empty is a solid line.
+ * The wardrobe's detailed icons dash their stitching.
  */
 internal data class ArtStroke(
     val width: Double,
     val cap: Cap = Cap.BUTT,
     val join: Join = Join.MITER,
+    val dash: List<Double> = emptyList(),
 ) {
     enum class Cap { BUTT, ROUND, SQUARE }
 
@@ -154,7 +155,7 @@ internal sealed interface ArtEffect {
     ) : ArtEffect
 }
 
-/** A leaf's shape, a symbol, or children. The wardrobe's block letters come with its detailed icons (2.9a). */
+/** A leaf's shape, a symbol, a line of text, or children. */
 internal sealed interface ArtContent {
     data class Shape(
         val shape: ArtShape,
@@ -165,6 +166,16 @@ internal sealed interface ArtContent {
     /** Named as on iOS (`bolt.fill`), at a point size. */
     data class Symbol(
         val name: String,
+        val pointSize: Double,
+        val color: ArtColor,
+    ) : ArtContent
+
+    /**
+     * A short string centred on the node, in the system's sans at its heaviest weight (iOS draws it black, rounded):
+     * the wardrobe's block letters (ADR-0108 §6).
+     */
+    data class Text(
+        val text: String,
         val pointSize: Double,
         val color: ArtColor,
     ) : ArtContent
@@ -224,6 +235,16 @@ internal fun shape(
         opacity = opacity,
         clip = clip,
     )
+
+/** A line of [text] at [pointSize] design units, centred at ([x], [y]) from its parent's centre. */
+internal fun text(
+    part: String,
+    text: String,
+    pointSize: Double,
+    color: ArtColor,
+    x: Double = 0.0,
+    y: Double = 0.0,
+): ArtNode = ArtNode(part = part, content = ArtContent.Text(text, pointSize, color), offset = ArtVector(x, y))
 
 /** Children drawn back to front, centred at ([x], [y]) from the parent's centre. */
 internal fun group(

@@ -26,8 +26,8 @@ import java.util.Locale
 
 /**
  * Replays `contract/hero-art/` (ADR-0093 §4, ADR-0094 §3), which iOS's suite of the same name records: the dad's
- * description over 13 figures, the children's over 10, the custom shapes' paths, and HeroArt's own colours. The numbers
- * compare by bits.
+ * description over 13 figures, the children's over 10, the wardrobe's eight icons (ADR-0108 §6), the custom shapes'
+ * paths, and HeroArt's own colours. The numbers compare by bits.
  */
 class ContractHeroArtTests {
     @Test
@@ -79,6 +79,30 @@ class ContractHeroArtTests {
                 val name = "child ${index + 1} (${figure.requireString("name")})"
                 val built = HeroArtContract.normalised(child(figure.getValue("inputs").jsonObject))
                 val described = HeroArtContract.normalised(HeroArtContract.node(figure.getValue("figure").jsonObject))
+                assertNull(HeroArtContract.firstDifference(described, built)?.let { "$name › $it" })
+                assertEquals(described, built, name)
+            }
+        }
+    }
+
+    @Test
+    fun `given the eight items, when drawn as the wardrobe's icons, then the description is the one recorded`() {
+        ContractReplay.check(ContractReplay.HERO_ART_ITEMS) {
+            val recorded = Contract.json("hero-art/geometry/items.json")
+            assertEquals(setOf("metrics", "items"), recorded.keys)
+            val metrics = recorded.getValue("metrics").jsonObject
+            HeroArtContract.requireStrings(metrics, setOf("canvas"))
+            assertEquals(
+                listOf(HeroItemArt.CANVAS.width, HeroItemArt.CANVAS.height).map(::bits),
+                HeroArtContract.numbers(metrics.requireString("canvas"), 2).map(::bits),
+            )
+            val items = recorded.cases("items")
+            assertEquals(HeroItem.entries.map(::swiftName), items.map { it.requireString("name") })
+            items.forEach { case ->
+                assertEquals(setOf("name", "icon"), case.keys)
+                val name = case.requireString("name")
+                val built = HeroArtContract.normalised(HeroItemArt.icon(entry<HeroItem>(name)))
+                val described = HeroArtContract.normalised(HeroArtContract.node(case.getValue("icon").jsonObject))
                 assertNull(HeroArtContract.firstDifference(described, built)?.let { "$name › $it" })
                 assertEquals(described, built, name)
             }

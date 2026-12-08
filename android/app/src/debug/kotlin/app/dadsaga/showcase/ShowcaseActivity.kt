@@ -63,6 +63,7 @@ import app.dadsaga.heroart.HeroAvatar
 import app.dadsaga.heroart.HeroAvatarDefaults
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroItem
+import app.dadsaga.heroart.HeroItemIcon
 import app.dadsaga.heroart.HeroStyle
 
 /**
@@ -167,7 +168,7 @@ private fun Family() {
 
 /**
  * The dad drawn from his description (ADR-0093 §7): the six styles at rest, iOS's "Looks" preview on medium skin, the
- * standard and the legendary gear, and the six styles small.
+ * standard and the legendary gear, the six styles small, then the wardrobe's item icons.
  */
 @Composable
 private fun Heroes() {
@@ -216,6 +217,12 @@ private fun Heroes() {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
         HeroStyle.entries.forEach { HeroAvatar(it, size = 56.dp) }
+    }
+    // The wardrobe's eight icons at its size (ADR-0108 §6), standard above legendary, to compare with the simulator.
+    for (tier in HeroItem.Tier.entries) {
+        Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp)) {
+            HeroItem.entries.filter { it.tier == tier }.forEach { HeroItemIcon(it, size = 60.dp) }
+        }
     }
 }
 
