@@ -26,7 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -74,9 +76,10 @@ internal fun LooksSection(
 }
 
 /**
- * One part: its name at the start, the chosen option and the menu's symbol at the end. One node for TalkBack, a
- * dropdown list named by the part with the option as its state ("Beard, Full"); the menu's items are radio buttons.
- * Each text keeps to one line while it fits and wraps to more rather than clipping at the largest sizes.
+ * One part: its name at the start, the chosen option and the menu's symbol at the end, the rows' values sharing one
+ * edge as iOS's. One node for TalkBack, a dropdown list named by the part with the option as its state ("Beard,
+ * Full"), collapsed or expanded; the menu's items are radio buttons. Each text keeps to one line while it fits and
+ * wraps to more rather than clipping at the largest sizes.
  */
 @Composable
 private fun LookMenuRow(
@@ -96,20 +99,13 @@ private fun LookMenuRow(
             Modifier
                 .fillMaxWidth()
                 .clickable { isOpen = true }
-                .clearAndSetSemantics {
-                    role = Role.DropdownList
-                    contentDescription = title
-                    stateDescription = chosen
-                    onClick {
-                        isOpen = true
-                        true
-                    }
-                }.heightIn(min = scaled(ROW_MINIMUM_HEIGHT, DSFont.body))
+                .lookRowSemantics(title, chosen, isOpen) { isOpen = it }
+                .heightIn(min = scaled(ROW_MINIMUM_HEIGHT, DSFont.body))
                 .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
             horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, Modifier.weight(1f, fill = false), style = DSFont.body.style, color = DSColor.textPrimary)
+            Text(title, Modifier.weight(1f), style = DSFont.body.style, color = DSColor.textPrimary)
             Row(
                 Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.End),
@@ -133,6 +129,35 @@ private fun LookMenuRow(
         OptionsMenu(row, isOpen, onClose = { isOpen = false }, onSelect = onSelect)
     }
 }
+
+/** One node: the part's name, the option chosen as its state, and whether its menu is open. */
+private fun Modifier.lookRowSemantics(
+    title: String,
+    chosen: String,
+    isOpen: Boolean,
+    setOpen: (Boolean) -> Unit,
+): Modifier =
+    clearAndSetSemantics {
+        role = Role.DropdownList
+        contentDescription = title
+        stateDescription = chosen
+        onClick {
+            setOpen(true)
+            true
+        }
+        // TalkBack says "collapsed" or "expanded" from the action the row offers.
+        if (isOpen) {
+            collapse {
+                setOpen(false)
+                true
+            }
+        } else {
+            expand {
+                setOpen(true)
+                true
+            }
+        }
+    }
 
 /** The part's options, the chosen one marked; each a radio button for TalkBack. */
 @Composable

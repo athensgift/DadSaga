@@ -2,6 +2,7 @@ package app.dadsaga.presentation.hero
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -128,6 +129,21 @@ class HeroSettingsScreenDeviceTests {
             .assertIsNotSelected()
         rule.onNodeWithText("None").performClick()
         assertEquals(listOf("beard none"), asked)
+    }
+
+    @Test
+    fun givenALookRow_whenItsMenuOpens_thenTalkBackHearsItExpandedThenCollapsed() {
+        show(loaded)
+        val row = lookRow("Hair", "Short")
+        row
+            .performScrollTo()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Collapse))
+        row.performClick()
+        rule.onNodeWithText("Curly").assertIsDisplayed()
+        lookRow("Hair", "Short")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Expand))
     }
 
     @Test
