@@ -62,6 +62,36 @@ data class DadAppearance(
         }
     }
 
+    /** The option chosen for [part]. */
+    fun optionID(part: Part): String =
+        when (part) {
+            Part.HAIR -> hair.rawValue
+            Part.HAIR_COLOR -> hairColor.rawValue
+            Part.BEARD -> beard.rawValue
+            Part.GLASSES -> glasses.rawValue
+        }
+
+    /** This look with option [id] for [part], or `null` when [part] has no such option. */
+    fun choosing(
+        id: String,
+        part: Part,
+    ): DadAppearance? =
+        when (part) {
+            Part.HAIR -> Hair.entries.firstOrNull { it.rawValue == id }?.let { copy(hair = it) }
+            Part.HAIR_COLOR -> HairColor.entries.firstOrNull { it.rawValue == id }?.let { copy(hairColor = it) }
+            Part.BEARD -> Beard.entries.firstOrNull { it.rawValue == id }?.let { copy(beard = it) }
+            Part.GLASSES -> Glasses.entries.firstOrNull { it.rawValue == id }?.let { copy(glasses = it) }
+        }
+
+    /**
+     * This look on a dad whose skin tone changes from [from] to [to]: a hair colour that is still the old tone's
+     * standard one follows the tone, as it did before the dad could choose; one he chose stays (ADR-0044 §1).
+     */
+    fun changingSkinTone(
+        from: SkinTone,
+        to: SkinTone,
+    ): DadAppearance = if (hairColor == standard(from).hairColor) copy(hairColor = standard(to).hairColor) else this
+
     companion object {
         /** The look before the dad chooses one: brown hair for the three lighter skin tones, black for the rest. */
         fun standard(skinTone: SkinTone): DadAppearance =
