@@ -3,7 +3,7 @@ package app.dadsaga.presentation.hero
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.localization.LocalizedText
-import app.dadsaga.presentation.onboarding.HeroOption
+import app.dadsaga.presentation.shared.HeroOption
 
 /** "Your hero" (ADR-0108 §5): reading, failed, or the dad's hero, tone and look, each shown as he changes it. */
 sealed interface HeroSettingsViewState {

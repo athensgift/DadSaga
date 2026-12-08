@@ -13,6 +13,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.ChildCardState
 import app.dadsaga.presentation.shared.ChildDraft
 import app.dadsaga.presentation.shared.FamilyDraft
+import app.dadsaga.presentation.shared.HeroOption
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
 import app.dadsaga.presentation.shared.calendarDay

@@ -1,21 +1,13 @@
 package app.dadsaga.presentation.onboarding
 
 import app.dadsaga.heroart.AvatarSkin
-import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.ChildCardState
+import app.dadsaga.presentation.shared.HeroOption
 import java.time.LocalDate
 
 /** Onboarding's two steps: the children, then the hero (ADR-0097 §3). */
 enum class OnboardingStep { CHILDREN, HERO }
-
-/** A hero class offered, in the catalog's order. Every one is a look only, and equally strong (ADR-0006). */
-data class HeroOption(
-    val id: String,
-    val title: LocalizedText,
-    val tagline: LocalizedText,
-    val style: HeroStyle,
-)
 
 /**
  * What onboarding shows (ADR-0097 §3): plain values, `:heroart`'s enums and `java.time` days, never Domain types. The

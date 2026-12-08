@@ -170,7 +170,7 @@ private fun rememberGuardedSheetState(
 }
 
 @Composable
-private fun DiscardChangesDialog(question: DiscardQuestion) {
+internal fun DiscardChangesDialog(question: DiscardQuestion) {
     AlertDialog(
         onDismissRequest = question.onKeepEditing,
         title = { Text(Strings.discardChangesQuestion.text()) },

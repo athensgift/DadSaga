@@ -1,4 +1,4 @@
-package app.dadsaga.presentation.onboarding
+package app.dadsaga.presentation.shared
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,27 +38,29 @@ import app.dadsaga.designsystem.scaled
 import app.dadsaga.designsystem.style
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.HeroAvatar
-import app.dadsaga.presentation.shared.text
+import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.designsystem.R as DesignSystemR
 
 /**
- * The heroes to choose from (iOS's `HeroPicker`, ADR-0097 §8), each drawn with the dad's skin tone in the standard
- * look: as many columns as fit cards of 150 dp, grown with the headline font, so large text gets one hero per row
- * rather than names broken mid-word. A short last row keeps its columns' width; each row is as tall as its tallest
- * card. Not lazy: six heroes, in a scrolling column. Every hero is equally strong (ADR-0006).
+ * The heroes to choose from (iOS's `HeroPicker`, ADR-0097 §8, ADR-0108 §5), each drawn with the dad's skin tone and,
+ * given [features], his look (onboarding draws the standard one): as many columns as fit cards of 150 dp, grown with
+ * the headline font, so large text gets one hero per row rather than names broken mid-word. A short last row keeps
+ * its columns' width; each row is as tall as its tallest card. Not lazy: six heroes, in a scrolling column. Every
+ * hero is equally strong (ADR-0006).
  */
 @Composable
-internal fun HeroPicker(
+fun HeroPicker(
     heroes: List<HeroOption>,
     skin: AvatarSkin,
     selectedHeroID: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
+    features: HeroFeatures? = null,
 ) {
     val minimum = maxOf(HERO_CARD_MINIMUM.dp, scaled(HERO_CARD_MINIMUM, DSFont.headline))
     val spacing = DSSpacing.m.dp
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = heroColumns(maxWidth, minimum, spacing)
+        val columns = gridColumns(maxWidth, minimum, spacing)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(spacing)) {
             heroes.chunked(columns).forEach { row ->
                 Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(spacing)) {
@@ -66,6 +68,7 @@ internal fun HeroPicker(
                         HeroOptionCard(
                             hero,
                             skin,
+                            features,
                             isSelected = hero.id == selectedHeroID,
                             onSelect = { onSelect(hero.id) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -78,8 +81,8 @@ internal fun HeroPicker(
     }
 }
 
-/** How many cards at least [minimum] wide fit in [width], [spacing] apart: at least one. */
-internal fun heroColumns(
+/** How many cards at least [minimum] wide fit in [width], [spacing] apart: at least one. The wardrobe's grid too. */
+internal fun gridColumns(
     width: Dp,
     minimum: Dp,
     spacing: Dp,
@@ -94,6 +97,7 @@ internal fun heroColumns(
 private fun HeroOptionCard(
     hero: HeroOption,
     skin: AvatarSkin,
+    features: HeroFeatures?,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,7 +117,13 @@ private fun HeroOptionCard(
             verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            HeroAvatar(hero.style, size = AVATAR_SIZE.dp, skin = skin, cheerTrigger = if (isSelected) 1 else 0)
+            HeroAvatar(
+                hero.style,
+                size = AVATAR_SIZE.dp,
+                skin = skin,
+                features = features,
+                cheerTrigger = if (isSelected) 1 else 0,
+            )
             Text(
                 hero.title.text(),
                 style = DSFont.headline.style,
