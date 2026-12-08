@@ -187,7 +187,8 @@ and the Activity's recreation, as iOS keeps the pushed page.
     names verbatim), and `HeroItemIcon(item, size)` in `:heroart`: the 24 × 24 canvas scaled to `size`.
   - **`ArtStroke.dash: List<Double>`** (empty by default) and **`ArtContent.Text(text, pointSize, color)`** in the model
     (the blocks' letters, iOS's `.text`, "black, rounded"), and their drawing in `ArtDrawing`: a dash is
-    `PathEffect.dashPathEffect(intervals × pixelsPerUnit)`, stroke only, applying to a stroke and a strokeBorder alike;
+    `PathEffect.dashPathEffect(intervals)` in design units (the leaf is drawn inside the root's scaled frame, and Skia
+    dashes the path before that scale applies), stroke only, applying to a stroke and a strokeBorder alike;
     the text is `drawText` with a `TextMeasurer` (the API is stable since Compose 1.10), `FontWeight.Black`, centred in
     the node.
   - **The letters' typeface is the system's sans at Black, not iOS's SF Rounded.** Compose has no "rounded design", and
@@ -356,14 +357,12 @@ and the Activity's recreation, as iOS keeps the pushed page.
 - Reference PNGs of the eight icons beside iOS's in `contract/hero-art/reference/` (`Tools/LaunchLogo`): the showcase
   draws them for the eye; the PNGs would join the 20 already there if the owner wants them.
 
-## Open questions for the owner
-1. **One pull request or two (§1)?** The plan is two: 2.9a-i the models and the icons (with `contract/`), 2.9a-ii the
-   screens and the root.
-2. **The blocks' letters in the system's Black sans** instead of SF Rounded (§6): yes, or bundle a rounded font?
-3. **The navigation bar stays while "My family" holds changes** (§8): yes, as the draft survives a tab switch; or the
-   root hides the bar as iOS does?
-4. **`outlineVariant` (ADR-0092 Deferred) isn't done here**: confirm it waits for a design-system step, or do it in
-   2.9a-ii.
+## Open questions, as decided (2026-12-08)
+1. **One pull request (§1).** The step's task asked for one; 2.9a-i and 2.9a-ii are a commit boundary inside it.
+2. **The blocks' letters in the system's Black sans (§6)**, measured at density 1 so the phone's font size leaves the
+   art as it is; no bundled font for three letters.
+3. **The navigation bar stays while "My family" holds changes (§8)**: the draft survives a tab switch.
+4. **`outlineVariant` waits** for a design-system step of its own.
 
 ## Verification status
 No Apple API is relied on (the change is Android's). Sources read on 2026-12-08:

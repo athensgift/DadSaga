@@ -363,6 +363,11 @@ the first TestFlight build.
       shows the world on home, which gains its ideal line and "Back to the current world"; the map's own view model
       shares with home which child and world show (`HomeChoice`); one column on every window; no new string, stored
       field, library or permission (ADR-0106).
+    - ✅ 2.9a, Settings I on Android: the Settings tab's "Hero & family" section with Your hero (the hero, the skin
+      tone and four look menus, saved at once), Wardrobe (the gear earned from titles, each item drawn as iOS draws
+      it, checked by a new golden) and My family (children, partner, removed children brought back or deleted for
+      good, the unsaved-changes question); no new string, stored field, library or permission (ADR-0108). Language,
+      appearance, haptics, about, start over, export and import are 2.9b.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
