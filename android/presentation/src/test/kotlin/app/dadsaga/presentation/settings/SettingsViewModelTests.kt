@@ -1,0 +1,195 @@
+package app.dadsaga.presentation.settings
+
+import app.dadsaga.application.GetProfileUseCase
+import app.dadsaga.application.HeroChoice
+import app.dadsaga.domain.GearItem
+import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.Skill
+import app.dadsaga.presentation.family.FamilyViewModel
+import app.dadsaga.presentation.family.SpyUpdateFamily
+import app.dadsaga.presentation.hero.HeroSettingsViewModel
+import app.dadsaga.presentation.hero.SpyUpdateHero
+import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.onboarding.OnboardingStub
+import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.wardrobe.FakeOutfit
+import app.dadsaga.presentation.wardrobe.FakeWardrobe
+import app.dadsaga.presentation.wardrobe.WardrobeViewModel
+import app.dadsaga.presentation.wardrobe.WardrobeViewState
+import app.dadsaga.presentation.wardrobe.careSelection
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/**
+ * Settings and the pages it pushes (ADR-0108 §4). iOS's `SettingsViewModelTests` covers 2.9b's rows; these are the
+ * pages' cases, which iOS's navigation holds and Android's view model does.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTests {
+    private val outfit = FakeOutfit()
+    private var wardrobeFails = false
+    private val wardrobeRead = FakeWardrobe(listOf(burpCloth), outfit) { wardrobeFails }
+    private val made = mutableMapOf<SettingsRow, Int>()
+
+    private val pages =
+        SettingsPages(
+            makeHero = { scope ->
+                count(SettingsRow.HERO)
+                HeroSettingsViewModel({ heroChoice }, SpyUpdateHero(HomeStub.profile.dadAppearance), scope)
+            },
+            makeWardrobe = { scope ->
+                count(SettingsRow.WARDROBE)
+                WardrobeViewModel(wardrobeRead, outfit, scope)
+            },
+            makeFamily = { scope, onClose ->
+                count(SettingsRow.FAMILY)
+                FamilyViewModel(
+                    getProfile = GetProfileUseCase { HomeStub.profile },
+                    updateFamily = SpyUpdateFamily(),
+                    bringBack = { },
+                    deleteForGood = { _, _ -> },
+                    onClose = onClose,
+                    now = { HomeStub.today },
+                    scope = scope,
+                )
+            },
+        )
+
+    private fun count(row: SettingsRow) {
+        made[row] = (made[row] ?: 0) + 1
+    }
+
+    private fun TestScope.settings(shown: MutableStateFlow<Boolean> = MutableStateFlow(true)): SettingsViewModel =
+        SettingsViewModel(pages, shown, childScope()).also { runCurrent() }
+
+    @Test
+    fun `given the list, when a row is tapped twice, then its page is made once and the second tap is ignored`() =
+        runTest {
+            val sut = settings()
+
+            sut.open(SettingsRow.HERO)
+            val page = sut.state.value.page
+            sut.open(SettingsRow.HERO)
+            sut.open(SettingsRow.WARDROBE)
+            runCurrent()
+
+            assertTrue(page is SettingsPage.Hero)
+            assertSame(page, sut.state.value.page)
+            assertEquals(mapOf(SettingsRow.HERO to 1), made)
+        }
+
+    @Test
+    fun `given each row, when tapped, then its own page opens, and closing goes back to the list`() =
+        runTest {
+            val sut = settings()
+
+            for ((row, kind) in listOf(
+                SettingsRow.HERO to SettingsPage.Hero::class,
+                SettingsRow.WARDROBE to SettingsPage.Wardrobe::class,
+                SettingsRow.FAMILY to SettingsPage.Family::class,
+            )) {
+                sut.open(row)
+                runCurrent()
+                assertTrue(kind.isInstance(sut.state.value.page), row.name)
+                sut.closePage()
+                assertNull(sut.state.value.page)
+            }
+        }
+
+    @Test
+    fun `given My family open, when its save closes it, then the list shows, and a late close closes no other page`() =
+        runTest {
+            val sut = settings()
+            sut.open(SettingsRow.FAMILY)
+            runCurrent()
+            val family = (sut.state.value.page as SettingsPage.Family).model
+
+            family.save()
+            runCurrent()
+            assertNull(sut.state.value.page)
+
+            sut.open(SettingsRow.HERO)
+            family.goBack()
+            assertTrue(sut.state.value.page is SettingsPage.Hero)
+        }
+
+    @Test
+    fun `given the wardrobe open, when the tab shows again, then it reads again, and not while it saves`() =
+        runTest {
+            val shown = MutableStateFlow(true)
+            val sut = settings(shown)
+            sut.open(SettingsRow.WARDROBE)
+            runCurrent()
+            val wardrobe = (sut.state.value.page as SettingsPage.Wardrobe).model
+            assertEquals(1, wardrobeRead.reads)
+
+            shown.value = false
+            runCurrent()
+            shown.value = true
+            runCurrent()
+            assertEquals(2, wardrobeRead.reads)
+
+            val slow = outfit.slowNext()
+            wardrobe.select("care", "hidden")
+            runCurrent()
+            shown.value = false
+            runCurrent()
+            shown.value = true
+            runCurrent()
+            assertEquals(2, wardrobeRead.reads)
+            slow.complete(Unit)
+            runCurrent()
+            assertEquals(listOf(false, true, false), wardrobe.careSelection)
+        }
+
+    @Test
+    fun `given a wardrobe that loaded, when the tab shows again and the read fails, then the wardrobe stays`() =
+        runTest {
+            val shown = MutableStateFlow(true)
+            val sut = settings(shown)
+            sut.open(SettingsRow.WARDROBE)
+            runCurrent()
+            val wardrobe = (sut.state.value.page as SettingsPage.Wardrobe).model
+
+            wardrobeFails = true
+            shown.value = false
+            runCurrent()
+            shown.value = true
+            runCurrent()
+
+            assertEquals(2, wardrobeRead.reads)
+            assertTrue(wardrobe.state.value is WardrobeViewState.Loaded)
+        }
+
+    @Test
+    fun `given a page open, when the screen is made again, then a new collector finds the page open`() =
+        runTest {
+            val sut = settings()
+            sut.open(SettingsRow.FAMILY)
+            runCurrent()
+            val page = sut.state.value.page
+
+            assertSame(page, sut.state.first().page)
+        }
+
+    private companion object {
+        val burpCloth = GearItem("g1", Skill.CARE, "burpCloth", LocalizedText(el = "Πανάκι", en = "Burp cloth"))
+        val heroChoice =
+            HeroChoice(
+                heroClasses = OnboardingStub.catalog.heroClasses,
+                heroClassID = "h-cool",
+                skinTone = HomeStub.profile.dadSkinTone,
+                appearance = HomeStub.profile.dadAppearance,
+                appearanceOptions = emptyList(),
+            )
+    }
+}
