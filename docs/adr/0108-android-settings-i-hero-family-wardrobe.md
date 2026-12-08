@@ -1,11 +1,11 @@
-# ADR-0108: Android's Settings, part one: the tab lists the three rows that exist (Your hero, Wardrobe, My family) and pushes each as a page held by its view model, not by a navigation library; "Your hero" saves at once, "My family" shows its removed children and asks before leaving unsaved work, the wardrobe draws iOS's detailed item icons, which come with a new golden; no new string, stored field, permission or library; two pull requests
+# ADR-0108: Android's Settings, part one: the tab lists the three rows that exist (Your hero, Wardrobe, My family) and pushes each as a page held by its view model, not by a navigation library; "Your hero" saves at once, "My family" shows its removed children and asks before leaving unsaved work, the wardrobe draws iOS's detailed item icons, which come with a new golden; no new string, stored field, permission or library; one pull request
 
 **Status:** Proposed (2026-12-08). The architect drafted it for Android roadmap step 2.9a ("Settings I: your hero, my
 family with removed children, wardrobe"), on `feature/android-settings`. It is parity with iOS's Settings pages as
 ADR-0030, ADR-0044 and ADR-0065 §4 leave them, minus the fold's panes (§9). Language, appearance, haptics, the weekly
-reminder, export and import, support, About and start over are 2.9b, and not in this ADR. The split into two pull
-requests (§1), the system font for the wardrobe's block letters (§6) and keeping the tab bar while "My family" holds
-changes (§8) are the architect's; the owner decides each.
+reminder, export and import, support, About and start over are 2.9b, and not in this ADR. The pull request (§1), the
+system font for the wardrobe's block letters (§6) and keeping the tab bar while "My family" holds changes (§8) were
+open questions; the session decided them (§Open questions, as decided).
 
 It replaces the Settings placeholder, and changes:
 - **ADR-0030 §1:** on Android the Settings tab lists one section, "Hero & family", with "Your hero", "Wardrobe" and
@@ -77,8 +77,9 @@ It replaces the Settings placeholder, and changes:
 
 ## Decision
 
-### 1. Two pull requests
-The size is the roadmap's L, and it has two independent halves, as 2.5, 2.6, 2.7 had:
+### 1. One pull request, two halves
+The size is the roadmap's L, and it has two independent halves, as 2.5, 2.6, 2.7 had; they are a commit
+boundary in one pull request, which gets both reviewers and runs both instrumented suites:
 1. **2.9a-i, the models and the icons** (no screen, nothing in the root): the three Domain rules; `FamilyDraft.of`;
    the four view models with their JVM tests; the detailed icons, their golden and their drawing. The golden changes
    `contract/`, and the renderer changes `:heroart`, so the PR gets both reviewers and runs
@@ -86,9 +87,8 @@ The size is the roadmap's L, and it has two independent halves, as 2.5, 2.6, 2.7
 2. **2.9a-ii, the screens:** `HeroPicker` to `shared`, the four screens, the root, `AppContainer`, the device tests
    and the sample for `ui-check-android`. It changes `presentation/root`, so it runs
    `:presentation:connectedDebugAndroidTest`.
-- One PR would put a contract change, a renderer change and four screens in one review; the first is read well only
-  beside Swift's side, the second by eye on a device. The plan marks the boundary; with one PR the commits are the
-  same, in the same order.
+- The architect proposed two pull requests, since a contract change is read best beside Swift's side and the screens
+  by eye on a device; the step's task asked for one, so the commits keep the two halves in order.
 
 ### 2. Where the code goes (ADR-0007)
 
@@ -215,8 +215,8 @@ and the Activity's recreation, as iOS keeps the pushed page.
   `DefaultUpdateFamilyUseCase(store.profiles)`, `DefaultBringBackChildUseCase(store.profiles)` and
   `DefaultDeleteChildForGoodUseCase(content, store.profiles, store.progress, store.standing, photos)`. As the others, a
   use case is built where it is used.
-- **New Material Symbols drawables** in `:presentation` (ADR-0092): `symbol_chevron_right` (auto-mirrored),
-  `symbol_unfold_more`, `symbol_person`, `symbol_checkroom`, `symbol_group`. No other asset.
+- **New Material Symbols drawables** in `:presentation` (ADR-0092): `symbol_unfold_more`, `symbol_person`,
+  `symbol_checkroom`, `symbol_group`; the chevron is `:designsystem`'s `symbol_chevron_right`. No other asset.
 
 ### 8. "My family"
 - **`FamilyViewModel(getProfile, updateFamily, bringBack, deleteForGood, onSaved, now, zone, scope) :
@@ -279,7 +279,9 @@ and the Activity's recreation, as iOS keeps the pushed page.
   changes.** The hero, the look, the wardrobe, the children and the removed children are stored and described
   already (`docs/play/data-safety.md`, both privacy pages, which name the removed children, the look and the
   wardrobe); this step is a screen that edits them. `manifest-allowlist.txt`, `libs.versions.toml`, `data-safety.md`
-  and both privacy pages are unchanged. The PR re-reads them for a sentence that says Settings' pages "will" come.
+  are unchanged. Both privacy pages gain a sentence, and `data-safety.md`'s log a row, on what Settings changes and
+  that a removed child is kept until deleted for good, which deletes their entries and photos, as each step has said
+  what the build does.
 - **Contract: one new golden**, `contract/hero-art/geometry/items.json`: the eight icons, `HeroItemArt.icon(item)` for
   each `HeroItem` case, in the grammar of `dad.json` (a leaf's `text` as `<text> <size> <colour>`, a stroke's `dash`),
   recorded by `ContractHeroArtTests.recordedItems` through a new `ItemsContract`. The Kotlin replay
@@ -371,7 +373,7 @@ No Apple API is relied on (the change is Android's). Sources read on 2026-12-08:
   views, view models and `HeroItemArt`, `HeroItems`, `HeroPicker`, `HeroPickerContent`, `HeroArtContract`, and the
   names of their suites.
 - Android Developers' references for `PathEffect.dashPathEffect` and `DrawScope.drawText` with a `TextMeasurer`, by
-  search; to confirm when the renderer compiles.
+  search; both compile and draw on `spike36` (the dash stays in design units, §6).
 
 To try (on `spike36`, then the owner's A32):
 - Back from an open page, then from the list; the page after a tab switch and after rotating the phone.
