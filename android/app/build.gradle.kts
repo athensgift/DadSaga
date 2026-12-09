@@ -36,11 +36,14 @@ android {
 
     // The upload key (ADR-0112 §2, docs/RELEASE-android.md): Play App Signing holds the app's key. The keystore's
     // path and alias come from `android/keystore.properties` (git-ignored) or the environment, the password from the
-    // environment only. Without all three the release is built unsigned, as CI builds it.
-    val uploadKey = UploadKey.read(rootProject.file("keystore.properties"), providers, logger::warn)
+    // environment only. Without all three the release is built unsigned, as CI builds it, with a warning when a
+    // release task was asked for and some of the key was named.
+    val releaseAsked = gradle.startParameter.taskNames.any { it.contains("Release") }
+    val uploadKey =
+        UploadKey.read(rootProject.file("keystore.properties"), providers) { if (releaseAsked) logger.warn(it) }
     if (uploadKey != null) {
         signingConfigs.create("upload") {
-            storeFile = file(uploadKey.storeFile)
+            storeFile = rootProject.file(uploadKey.storeFile)
             storePassword = uploadKey.password
             keyAlias = uploadKey.alias
             // A PKCS12 keystore, `keytool`'s default, has one password for the store and its key.
@@ -54,6 +57,9 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         signingConfig = signingConfigs.findByName("upload")
     }
+    // Every phone gets both languages: the dad picks Ελληνικά in the app on an English phone, and Play would otherwise
+    // have to fetch the Greek split afterwards (ADR-0112 §1).
+    bundle.language.enableSplit = false
 }
 
 /** The upload key's keystore, alias and password, or null when any is missing (ADR-0112 §2). */
@@ -71,15 +77,22 @@ private data class UploadKey(
             val properties = Properties()
             if (propertiesFile.isFile) propertiesFile.inputStream().use(properties::load)
 
+            // An empty value counts as missing.
             fun value(
-                property: String,
+                property: String?,
                 environment: String,
-            ) = providers.environmentVariable(environment).orNull ?: properties.getProperty(property)
-            val storeFile = value("storeFile", "DADSAGA_UPLOAD_KEYSTORE") ?: return null
-            val alias = value("keyAlias", "DADSAGA_UPLOAD_KEY_ALIAS") ?: return null
-            val password = providers.environmentVariable("DADSAGA_UPLOAD_KEYSTORE_PASSWORD").orNull
-            if (password == null) {
-                warn("The upload key is named but DADSAGA_UPLOAD_KEYSTORE_PASSWORD isn't set: the release is unsigned.")
+            ) = providers.environmentVariable(environment).orNull?.takeIf { it.isNotBlank() }
+                ?: property?.let { properties.getProperty(it) }?.takeIf { it.isNotBlank() }
+            val storeFile = value("storeFile", "DADSAGA_UPLOAD_KEYSTORE")
+            val alias = value("keyAlias", "DADSAGA_UPLOAD_KEY_ALIAS")
+            val password = value(null, "DADSAGA_UPLOAD_KEYSTORE_PASSWORD")
+            if (storeFile == null || alias == null || password == null) {
+                if (storeFile != null || alias != null || password != null) {
+                    warn(
+                        "The upload key needs its keystore, alias and DADSAGA_UPLOAD_KEYSTORE_PASSWORD; " +
+                            "one is missing, so the release is unsigned (docs/RELEASE-android.md).",
+                    )
+                }
                 return null
             }
             return UploadKey(storeFile, alias, password)

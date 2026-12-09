@@ -12,8 +12,8 @@ The commands below run from the repository's root, in a shell that has the JDK a
 
 ## Once: the upload key
 Play App Signing keeps the key that signs what phones install. The owner keeps only the **upload key**, which signs the
-AAB sent to Play; if it is lost or leaks, Play can reset it (Test and release → Setup → App signing → "Request upload
-key reset"). It never goes in git, and CI never has it (ADR-0084 §9).
+AAB sent to Play; if it is lost or leaks, Play can reset it (Test and release → App integrity → Play app signing →
+"Request upload key reset"). It never goes in git, and CI never has it (ADR-0084 §9).
 
 - [ ] Make it, outside the repository. `keytool` asks for the password twice: choose a long one and type it yourself.
   ```bash
@@ -32,6 +32,7 @@ key reset"). It never goes in git, and CI never has it (ADR-0084 §9).
   storeFile=/Users/<you>/.dadsaga/upload-key.jks
   keyAlias=upload
   ```
+  The path is absolute (a relative one is read from `android/`).
   (`DADSAGA_UPLOAD_KEYSTORE` and `DADSAGA_UPLOAD_KEY_ALIAS` in the environment do the same.)
 
 ## Once: the app in the Play Console
@@ -39,7 +40,7 @@ Done on 2026-12-01, kept here for a new account or a second app.
 - [x] **Create app:** name DadSaga, default language English (United States), App, Free; the declarations
       (developer program policies, US export laws). The package name `app.dadsaga` is fixed by the first upload and
       can never change (ADR-0084 §2).
-- [x] **Policy → App content:**
+- [x] **Policy and programs → App content:**
   - **Privacy policy:** `https://dadsaga.app/privacy/` (the Greek page, `https://dadsaga.app/el/privacy/`, is linked
     from it and from the app's Settings, ADR-0109 §6).
   - **App access:** all of the app is available with no sign-in.
@@ -59,25 +60,34 @@ Done on 2026-12-01, kept here for a new account or a second app.
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play
 hasn't seen (ADR-0112 §3).
 - [ ] `android/contract-pending.json` is `[]` on `develop`.
+- [ ] The previous build's release branch has merged back and been deleted: testing builds reuse the name
+      `release/android/0.1.0`.
 - [ ] Cut `release/android/<version>` from `develop`. On it, raise `versionCode` in `android/app/build.gradle.kts` by
       one (the first build, `0.1.0` (1), needs no change); `versionName` stays `0.1.0` until Android's first
-      production release, then follows `docs/RELEASE.md`. Commit and push: CI's `check` runs on the branch.
+      production release, then follows `docs/RELEASE.md`. Commit and push: CI's `android-tests` runs `check` on the
+      branch.
 - [ ] Build and sign it, with the password from the Keychain in this shell only:
   ```bash
   export DADSAGA_UPLOAD_KEYSTORE_PASSWORD="$(security find-generic-password -a "$USER" -s dadsaga-upload-key -w)"
   (cd android && ./gradlew :app:bundleRelease)
-  unset DADSAGA_UPLOAD_KEYSTORE_PASSWORD
   ```
-  The AAB is `android/app/build/outputs/bundle/release/app-release.aab`. A warning that the password isn't set means
-  the AAB is unsigned and Play will refuse it.
-- [ ] Check that the upload key signed it (the owner's name, not "Android Debug"):
+  The AAB is `android/app/build/outputs/bundle/release/app-release.aab`. A warning that part of the upload key is
+  missing means the AAB is unsigned and Play will refuse it.
+- [ ] Check that the upload key signed it: the line must read `Owner: O=FAFOUTIS BROTHERS E.E., C=GR`, not
+      `CN=Android Debug`, and "Not a signed jar file" means it is unsigned.
   ```bash
-  keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | head -3
+  keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep -m1 Owner
   ```
 - [ ] Walk the release build on the emulator, since R8 changes only the release (ADR-0112 §1): install it with
-      `(cd android && ./gradlew :app:installRelease)` (same password in the shell), then onboarding, a quest with a
-      note and a photo, a first, the timeline, the film, Settings (language, appearance, export and import), start
-      over. Then `adb uninstall app.dadsaga`.
+      `(cd android && ./gradlew :app:installRelease)` (the password still set in that shell), then onboarding, a quest
+      with a note and a photo, a first, the timeline, the film, Settings (language, appearance, export and import),
+      start over. Then `adb uninstall app.dadsaga` and `unset DADSAGA_UPLOAD_KEYSTORE_PASSWORD`.
+- [ ] **Before Android's first production release,** compare with the last uploaded build: its release branch's
+      commit. The build "changes the store or the ids" if Room's schema (`android/data/schemas/`), the copy's format 1
+      or a content id changed since then (ADR-0083 §4: they freeze only at the first production release). If it
+      does, its release notes say, in Greek and English, to uninstall DadSaga before updating, that what was recorded
+      in earlier builds isn't kept, and, for the copy, that older copies don't import. Play updates in place, so
+      without this a tester would be stuck on the calm screen.
 - [ ] Keep the AAB's `mapping.txt` (`android/app/build/outputs/mapping/release/`): the AAB carries it to Play too.
 
 ## Internal testing
@@ -85,7 +95,8 @@ hasn't seen (ADR-0112 §3).
   - The first time: Play App Signing is offered with a key Google makes. Accept it (the default).
   - Upload `app-release.aab`. Release name: `<versionName> (<versionCode>)`, e.g. `0.1.0 (1)`.
   - Release notes, `en-US` and `el-GR`, a line or two each, inside `<en-US>` and `<el-GR>` tags.
-  - Next, read the warnings (none should be errors), then Save and publish. Internal testing has no review wait for
+  - Next, read the warnings (none should be errors; "native debug symbols" for SQLite's prebuilt libraries is
+    expected and harmless), then Save and publish. Internal testing has no review wait for
     most builds; it reaches testers within minutes.
 - [ ] **Testers:** in the same track's Testers tab, the email list "Internal testers" (made on 2026-12-01 with the
       owner's addresses). Add a tester's Google account address to the list (up to 100), save, then send them the
@@ -94,7 +105,7 @@ hasn't seen (ADR-0112 §3).
 - [ ] On the owner's phone (the Samsung A32): install from Play, open it, and check that Settings' Version says
       `<versionName>`.
 - [ ] Merge `release/android/<version>` back into `develop` through a PR, with a merge commit, and delete the branch.
-      No tag: that waits for production.
+      A branch with no commit of its own (the first build) is only deleted. No tag: that waits for production.
 
 ## Production (Phase 5)
 To be written in Phase 5 (ADR-0084 §9): closed testing, the store listing's graphics, what Android's first production
