@@ -25,8 +25,8 @@ import java.time.ZoneId
 
 /**
  * The Swift core's `WeeklyReminderUseCaseTests` ("Weekly reminder use cases"). The cases about the system's prompt are
- * the two-step flow of ADR-0110 §4.1: the change saved, then the dialog the screen shows, then its answer. The
- * start-over tests come without the reminder's lines, which come with 3.1a-ii; the film answers' with 4.1b.
+ * the two-step flow of ADR-0111 §4.1: the change saved, then the dialog the screen shows, then its answer. Start over
+ * runs against the real reminder (Swift's `SettingsUseCaseTests` extension); its film answers' tests come with 4.1b.
  */
 class WeeklyReminderUseCaseTests : ReminderFixture() {
     private val on = WeeklyReminder.DEFAULT.changed(isEnabled = true)
@@ -285,37 +285,88 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
 
     private val copies = SpyCopyFiles()
 
+    /** Start over against the real weekly reminder, so its notes go through the one reschedule queue. */
     private fun startOver(
         wholeSaga: WholeSagaRepository,
         photos: PhotoStore,
-    ) = DefaultStartOverUseCase(wholeSaga, photos, copies)
+        schedule: ScheduleWeeklyRemindersUseCase,
+        scheduler: NotificationScheduler,
+    ) = DefaultStartOverUseCase(
+        wholeSaga,
+        photos,
+        settings,
+        DefaultRenewWeeklyRemindersUseCase(schedule, scheduler),
+        copies,
+    )
 
-    /** Swift's `startOverErasesEverything`; its reminder's lines, and its name, come with 3.1a-ii. */
+    private fun startOver(
+        wholeSaga: WholeSagaRepository,
+        photos: PhotoStore,
+    ): DefaultStartOverUseCase {
+        val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+        return startOver(wholeSaga, photos, schedule(scheduler), scheduler)
+    }
+
     @Test
-    fun `given photos, when starting over, then the store is erased once and every photo is gone`() =
+    fun `given photos, a reminder, waiting notes and one already shown, when starting over, then all of it is gone`() =
         runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            val schedule = schedule(scheduler)
+            schedule.execute(today)
+            scheduler.deliverNext()
             val photos = SpyPhotoStore()
             photos.save(bytes(1))
             val wholeSaga = SpyWholeSaga()
 
-            startOver(wholeSaga, photos).execute(today)
+            startOver(wholeSaga, photos, schedule, scheduler).execute(today)
 
             assertEquals(1, wholeSaga.callCount)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
+            assertEquals(WeeklyReminder.DEFAULT, settings.fetch())
+            assertTrue(scheduler.pending.isEmpty())
+            assertTrue(scheduler.delivered.isEmpty())
             assertEquals(1, copies.discards)
         }
 
-    /** Swift's `failedEraseKeepsTheRest`; its reminder's lines, and its name, come with 3.1a-ii. */
     @Test
-    fun `given the store cannot be erased, when starting over, then it throws and the photos stay`() =
+    fun `given the store cannot be erased, when starting over, then it throws and photos, reminder and notes stay`() =
         runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            val schedule = schedule(scheduler)
+            schedule.execute(today)
             val photos = SpyPhotoStore()
             photos.save(bytes(1))
+            val reminder = settings.fetch()
 
-            assertThrows<SpyWholeSaga.Failure> { startOver(SpyWholeSaga(fails = true), photos).execute(today) }
+            assertThrows<SpyWholeSaga.Failure> {
+                startOver(SpyWholeSaga(fails = true), photos, schedule, scheduler).execute(today)
+            }
 
             assertEquals(1, photos.stored.size)
+            assertEquals(reminder, settings.fetch())
+            assertEquals(4, scheduler.pending.size)
             assertEquals(0, copies.discards)
+        }
+
+    @Test
+    fun `given a slow reschedule already under way, when starting over, then nothing is left waiting once both end`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = SlowFirstScheduler()
+            val schedule = schedule(scheduler)
+
+            val leaving = launch { schedule.execute(today) }
+            runCurrent()
+            assertEquals(1, scheduler.calls)
+            startOver(SpyWholeSaga(), SpyPhotoStore(), schedule, scheduler).execute(today)
+            leaving.join()
+
+            assertTrue(scheduler.pending.isEmpty())
         }
 
     /**

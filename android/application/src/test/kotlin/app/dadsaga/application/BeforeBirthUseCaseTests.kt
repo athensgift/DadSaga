@@ -147,7 +147,7 @@ class BeforeBirthUseCaseTests {
             profiles.seed(profile(listOf(coming)).copy(heroClassID = "h"))
             val born = coming.copy(birthDay = CalendarDay.of(today, ZoneOffset.UTC))
 
-            DefaultUpdateFamilyUseCase(profiles) { ZoneOffset.UTC }
+            DefaultUpdateFamilyUseCase(profiles, NoReminders()) { ZoneOffset.UTC }
                 .execute(
                     FamilyEdit(changed = listOf(ChildEdit(born, setOf(ChildField.BIRTH_DAY))), hasPartner = false),
                     today,

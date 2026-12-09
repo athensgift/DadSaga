@@ -53,14 +53,15 @@ data class OpenedSagaCopy(
 }
 
 /**
- * The film's answers (4.1b) and the weekly reminder (3.1a) join the constructor in the Swift core's order; until then a
- * restore drops the copy's film answers (ADR-0090 §3).
+ * The film's answers (4.1b) join the constructor in the Swift core's order; until then a restore drops the copy's film
+ * answers (ADR-0090 §3).
  */
 class DefaultRestoreSagaUseCase(
     private val wholeSaga: WholeSagaRepository,
     private val progressRepository: ProgressRepository,
     private val photoStore: PhotoStore,
     private val files: SagaCopyFiles,
+    private val renewReminders: RenewWeeklyRemindersUseCase,
 ) : RestoreSagaUseCase {
     /**
      * Each photo is stored, and its id kept, out of reach of a cancel: a photo written but not recorded would be named
@@ -114,8 +115,9 @@ class DefaultRestoreSagaUseCase(
             withContext(NonCancellable) {
                 discardingOnFailure(opened) { wholeSaga.replaceAll(opened.copy.saga) }
                 delete(oldPhotoIDs - opened.adoptedPhotoIDs.toSet())
-                // 4.1b: the film's answers are replaced by the copy's. 3.1a: the reminders follow the restored family
-                // from `date`, and the notes shown for the old one go.
+                // 4.1b: the film's answers are replaced by the copy's.
+                // The reminders follow the restored family, and the notes shown for the old one go.
+                renewReminders.execute(date)
             }
         }
     }

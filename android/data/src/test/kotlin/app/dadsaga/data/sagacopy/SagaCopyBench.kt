@@ -2,6 +2,7 @@ package app.dadsaga.data.sagacopy
 
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultRestoreSagaUseCase
+import app.dadsaga.application.NoReminders
 import app.dadsaga.application.PhotoStore
 import app.dadsaga.application.PickedFile
 import app.dadsaga.application.SagaCopyError
@@ -136,7 +137,7 @@ internal class CopyBench(
     fun make(phone: Phone) = DefaultMakeSagaCopyUseCase(phone.store.wholeSaga, phone.photos, phone.files)
 
     fun restore(phone: Phone) =
-        DefaultRestoreSagaUseCase(phone.store.wholeSaga, phone.store.progress, phone.photos, phone.files)
+        DefaultRestoreSagaUseCase(phone.store.wholeSaga, phone.store.progress, phone.photos, phone.files, NoReminders())
 
     /** A copy made on [phone], as the file the dad would pick. */
     suspend fun copy(phone: Phone): PickedFile = make(phone).execute(madeAt) {}.file.picked()

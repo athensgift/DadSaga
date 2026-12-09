@@ -21,7 +21,8 @@ paths:
   before the PR.
 - The instrumented tests of the photo codec and the copy (ADR-0089 §6, ADR-0090 §9, ADR-0091 §8): `check` only
   compiles them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
-  anything in `data/sagacopy` (the copy's writer, reader, format or file) also runs
+  anything in `data/sagacopy` (the copy's writer, reader, format or file) or in `data/reminder` (the weekly notes'
+  alarms, channel and calendar) also runs
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,

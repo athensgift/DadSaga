@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 /**
- * A time read on the wall clock, with no time zone, and the moment it is in the phone's zone (ADR-0110 §3, ADR-0072
+ * A time read on the wall clock, with no time zone, and the moment it is in the phone's zone (ADR-0111 §3, ADR-0072
  * §3). The weekly note is due "by the clock on the wall": its time is saved as the clock reads it and turned into a
  * moment only when it is needed, in the zone of that moment. Two readings, each the Swift core's: when a note is due
  * ([instant], `WeeklyReminder.nextDates`) and when a saved note time is read back ([readBack], `Calendar.date(from:)`).

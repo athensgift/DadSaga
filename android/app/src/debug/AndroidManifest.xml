@@ -18,6 +18,12 @@
             android:name="app.dadsaga.SampleFamilyActivity"
             android:exported="true"
             android:theme="@style/Theme.DadSaga" />
+
+        <!-- Turns the weekly reminder on or off before its screens (3.1b), then closes. -->
+        <activity
+            android:name="app.dadsaga.ReminderTryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DadSaga" />
     </application>
 
 </manifest>

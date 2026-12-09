@@ -7,7 +7,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 // The Swift core's `ReminderTestDoubles`, with the system's dialog shown by the test, as the screen shows it
-// (ADR-0110 §4.1). Test fixtures, so :data's replay runs the reminder's use cases over them too.
+// (ADR-0111 §4.1). Test fixtures, so :data's replay runs the reminder's use cases over them too.
 
 /** How long a slow double takes on its first call: virtual time under `runTest`. */
 private const val SLOW_MILLIS = 200L
@@ -81,6 +81,11 @@ class FakeNotificationScheduler(
     fun showDialog() {
         promptCount += 1
         granted = allowsWhenAsked
+    }
+
+    /** A note already in the shade, as an earlier run left it. */
+    fun deliver(reminder: PendingReminder) {
+        delivered = delivered + reminder
     }
 
     /** The system showing the next waiting note. */

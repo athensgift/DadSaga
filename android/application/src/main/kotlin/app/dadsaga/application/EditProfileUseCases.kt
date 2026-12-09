@@ -62,16 +62,19 @@ class DefaultUpdateHeroUseCase(
 
 /**
  * Keeps the stored hero as it is, even one the content no longer has: editing the family never asks for a hero
- * (ADR-0048 §5). From 3.1a, a removal renews the weekly reminder, so no note names the child: `renewReminders`
- * joins the constructor between its two parameters, as in the Swift core.
+ * (ADR-0048 §5). A removal renews the weekly reminder, so no note names the child.
  *
  * @param timeZone read on every edit, so a zone changed while the app runs is the one the day is in.
  */
 class DefaultUpdateFamilyUseCase(
     private val profileRepository: ProfileRepository,
+    private val renewReminders: RenewWeeklyRemindersUseCase,
     private val timeZone: () -> ZoneId = ZoneId::systemDefault,
 ) : UpdateFamilyUseCase {
-    /** Checked against the family as it stands; an empty edit saves nothing. */
+    /**
+     * Checked against the family as it stands; an empty edit saves nothing. Removing a child leaves no note naming
+     * them.
+     */
     override suspend fun execute(
         edit: FamilyEdit,
         date: Instant,
@@ -80,5 +83,6 @@ class DefaultUpdateFamilyUseCase(
         if (edit.isEmpty) return
         val valid = ProfileRules.validated(edit, profile.children, CalendarDay.of(date, timeZone()))
         profileRepository.save(valid)
+        if (valid.removedIDs.isNotEmpty()) renewReminders.execute(date)
     }
 }

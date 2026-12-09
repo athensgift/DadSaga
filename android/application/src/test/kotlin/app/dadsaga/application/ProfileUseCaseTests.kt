@@ -36,7 +36,10 @@ class ProfileUseCaseTests {
 
     private fun save(repository: ProfileRepository) = DefaultSaveProfileUseCase(content, repository) { ZoneOffset.UTC }
 
-    private fun family(repository: ProfileRepository) = DefaultUpdateFamilyUseCase(repository) { ZoneOffset.UTC }
+    private fun family(repository: ProfileRepository) =
+        DefaultUpdateFamilyUseCase(repository, NoReminders()) {
+            ZoneOffset.UTC
+        }
 
     @Test
     fun `Given no stored profile, when getting it, then nil is returned`() =

@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDateTime
 
-// The Swift core's weekly reminder use cases (ADR-0024), ported as ADR-0110 §4 says: `Instant` for `Date`,
+// The Swift core's weekly reminder use cases (ADR-0024), ported as ADR-0111 §4 says: `Instant` for `Date`,
 // `() -> UserCalendar` read at each use for `Calendar.autoupdatingCurrent`, a fair `Mutex` for `SerialQueue`, and no
 // authorization request in a use case. A run that has taken its turn finishes, as every write does (ADR-0087 §4).
 
@@ -28,7 +28,7 @@ data class WeeklyReminderStatus(
 
     /**
      * Turned on, and the system has never asked: the screen shows the system's dialog, then calls
-     * [UpdateWeeklyReminderUseCase.permissionAnswered] (ADR-0110 §4.1).
+     * [UpdateWeeklyReminderUseCase.permissionAnswered] (ADR-0111 §4.1).
      */
     val needsPermission: Boolean
         get() = reminder.isEnabled && authorization == NotificationAuthorization.NOT_DETERMINED

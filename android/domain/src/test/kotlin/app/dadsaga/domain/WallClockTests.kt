@@ -7,7 +7,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** Kotlin only (ADR-0110 §12): a note time read back as a moment, "due by the clock on the wall" (ADR-0072 §3). */
+/** Kotlin only (ADR-0111 §12): a note time read back as a moment, "due by the clock on the wall" (ADR-0072 §3). */
 class WallClockTests {
     private fun calendar(zone: String) = UserCalendar(ZoneId.of(zone), DayOfWeek.MONDAY)
 
