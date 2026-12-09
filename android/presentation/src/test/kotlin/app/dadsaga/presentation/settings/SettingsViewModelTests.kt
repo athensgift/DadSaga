@@ -231,6 +231,38 @@ class SettingsViewModelTests {
             assertEquals(false, held.last())
         }
 
+    @Test
+    fun `given Export and import with a copy made, when another tab shows, then the page closes and the copy goes`() =
+        runTest {
+            val shown = MutableStateFlow(true)
+            val sut = settings(shown)
+            sut.open(SettingsRow.DATA)
+            (sut.state.value.page as SettingsPage.Data).model.export()
+            runCurrent()
+
+            shown.value = false
+            runCurrent()
+
+            assertNull(sut.state.value.page)
+            assertEquals(1, makeCopy.discards)
+        }
+
+    @Test
+    fun `given Export and import making a copy, when another tab shows, then the page stays`() =
+        runTest {
+            makeCopy.makeGate = CompletableDeferred()
+            val shown = MutableStateFlow(true)
+            val sut = settings(shown)
+            sut.open(SettingsRow.DATA)
+            (sut.state.value.page as SettingsPage.Data).model.export()
+            runCurrent()
+
+            shown.value = false
+            runCurrent()
+
+            assertTrue(sut.state.value.page is SettingsPage.Data)
+        }
+
     private companion object {
         val burpCloth = GearItem("g1", Skill.CARE, "burpCloth", LocalizedText(el = "Πανάκι", en = "Burp cloth"))
         val heroChoice =

@@ -131,14 +131,16 @@ class DataImportViewModel(
         scope.launch {
             try {
                 restore.restore(copy, date)
-                discardCopies()
-                mutableState.value = DataImportState.Ready
-                onImported()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 mutableState.value = DataImportState.Failed(DataTransferMessages.importFailed(error, replacesSaga))
+                return@launch
             }
+            // The saga is replaced: what follows is tidying up, never a failure to import.
+            discardCopies()
+            mutableState.value = DataImportState.Ready
+            onImported()
         }
     }
 

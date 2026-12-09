@@ -2,6 +2,7 @@ package app.dadsaga.presentation.root
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -12,8 +13,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.CameraShot
+import app.dadsaga.application.LoadContentCatalogUseCase
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.PickedFile
+import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
@@ -24,6 +27,7 @@ import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
+import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.settings.AppInfo
 import app.dadsaga.presentation.settings.AppLanguage
 import app.dadsaga.presentation.settings.LanguageChoice
@@ -38,6 +42,7 @@ import app.dadsaga.presentation.timeline.TimelineViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -306,6 +311,112 @@ class RootRouteDeviceTests {
         rule.waitForIdle()
         assertEquals(RootTab.ADVENTURE, (root.state.value as RootViewState.Home).selectedTab)
     }
+
+    @Test
+    fun givenAFamily_whenASagaIsImported_thenAdventureIsBuiltAnewAndReadsIt() {
+        val made = AtomicInteger(0)
+        val root = familyRoot()
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(root, NO_FACTORY, TabFactories(countingHome(root, made), NO_FACTORY, NO_FACTORY, SETTINGS))
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(1, made.get())
+
+        rule.runOnIdle { root.sagaImported() }
+        rule.waitForIdle()
+
+        // The ended session's home is gone: the new generation makes its own.
+        assertEquals(2, made.get())
+        assertEquals(1, (root.state.value as RootViewState.Home).generation)
+    }
+
+    @Test
+    fun givenAFamily_whenStartedOver_thenOnboardingOpens() {
+        val root = familyRoot()
+        val onboarding =
+            viewModelFactory {
+                initializer {
+                    OnboardingViewModel(
+                        loadCatalog = LoadContentCatalogUseCase { error("No catalog here.") },
+                        saveProfile = SaveProfileUseCase { _, _ -> error("Nothing is saved here.") },
+                        onFinished = {},
+                    )
+                }
+            }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(
+                    root,
+                    onboarding,
+                    TabFactories(countingHome(root, AtomicInteger()), NO_FACTORY, NO_FACTORY, SETTINGS),
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.runOnIdle { root.startedOver() }
+        rule.waitForIdle()
+
+        assertEquals(RootViewState.Onboarding, root.state.value)
+        assertNotNull(root.onboardingSession())
+    }
+
+    @Test
+    fun givenTheTabsHeld_whenShown_thenNoTabCanBeChosen() {
+        val root = familyRoot()
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(
+                    root,
+                    NO_FACTORY,
+                    TabFactories(countingHome(root, AtomicInteger()), NO_FACTORY, NO_FACTORY, SETTINGS),
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.runOnIdle { root.setTabsHeld(true) }
+        rule.waitForIdle()
+
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resourcesInAppLanguage()
+        rule.onNodeWithText(Strings.settings.resolve(resources)).assertIsNotEnabled()
+        rule.onNodeWithText(Strings.map.resolve(resources)).assertIsNotEnabled()
+    }
+
+    /** A root with a family, so home opens. */
+    private fun familyRoot() =
+        RootViewModel(
+            getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+            logUnavailable = {},
+        )
+
+    /** Home, reading no family; [made] counts the view models made. */
+    private fun countingHome(
+        root: RootViewModel,
+        made: AtomicInteger,
+    ): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer {
+                made.incrementAndGet()
+                HomeViewModel(
+                    HomeUseCases(
+                        { _, _, _ -> null },
+                        { _, _, _, _ -> error("Nothing is recorded here.") },
+                        { _, _, _, _ -> error("Nothing is recorded here.") },
+                        { error("Nothing is undone here.") },
+                        { error("No title card is closed here.") },
+                        NO_PHOTOS,
+                        { _, _ -> null },
+                        { _, _ -> error("Nothing is captured here.") },
+                        { _, _, _, _, _ -> error("Nothing is edited here.") },
+                        { error("Nothing is deleted here.") },
+                    ),
+                    root.shows(RootTab.ADVENTURE),
+                )
+            }
+        }
 
     /** Settings whose "Your hero" opens, reading no profile; no other page opens. */
     private fun heroOnlySettings(root: RootViewModel): ViewModelProvider.Factory =

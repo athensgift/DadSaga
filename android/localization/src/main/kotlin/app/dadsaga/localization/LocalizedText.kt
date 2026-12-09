@@ -213,6 +213,7 @@ fun LocalizedText.resolve(resources: Resources): String =
 
 private const val MILLISECONDS_PER_DAY = 86_400_000L
 private const val THOUSAND = 1000.0
+private const val HALF = 0.5
 private val SIZE_UNITS = listOf("kB", "MB", "GB", "TB")
 
 /** Decimal units, as iOS's file style: below a thousand bytes in bytes, then kB, MB, GB, one decimal at most. */
@@ -223,7 +224,8 @@ internal fun fileSize(
     if (bytes < THOUSAND) return "$bytes B"
     var value = bytes / THOUSAND
     var unit = 0
-    while (value >= THOUSAND && unit < SIZE_UNITS.lastIndex) {
+    // A value that would round to a thousand is the next unit: 999,999 bytes is "1 MB", never "1,000 kB".
+    while (value >= THOUSAND - HALF && unit < SIZE_UNITS.lastIndex) {
         value /= THOUSAND
         unit += 1
     }

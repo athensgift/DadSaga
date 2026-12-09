@@ -41,7 +41,7 @@ class DataExportViewModelTests {
     private val exported =
         DataExportState.Exported(
             readyLine = Strings.yourCopyIsReady(LocalizedText.FileSize(412_400_000)),
-            fileName = "DadSaga 2027-03-12.dadsaga-android",
+            fileName = makeCopy.file.name,
         )
 
     @Test
@@ -154,6 +154,52 @@ class DataExportViewModelTests {
             runCurrent()
 
             assertEquals(1, makeCopy.made)
+        }
+
+    @Test
+    fun `given a copy being saved, when cancelled, then Save is offered again`() =
+        runTest {
+            val sut = page()
+            sut.export()
+            runCurrent()
+            makeCopy.saveGate = CompletableDeferred()
+
+            sut.saveTo(document)
+            runCurrent()
+            sut.cancel()
+            runCurrent()
+
+            assertEquals(exported, sut.state.value)
+        }
+
+    @Test
+    fun `given the copy in the cache gone, when saving fails, then only Make a copy is offered`() =
+        runTest {
+            makeCopy.saveFails = SagaCopyException(SagaCopyError.Failed)
+            val sut = page()
+            sut.export()
+            runCurrent()
+            makeCopy.file.delete()
+
+            sut.saveTo(document)
+            runCurrent()
+
+            assertTrue(sut.state.value is DataExportState.Failed)
+        }
+
+    @Test
+    fun `given an import being read, when Make a copy is tapped, then it is ignored`() =
+        runTest {
+            restore.openGate = CompletableDeferred()
+            val sut = page()
+            sut.importer.picked(document)
+            runCurrent()
+
+            sut.export()
+            runCurrent()
+
+            assertEquals(0, makeCopy.made)
+            assertEquals(DataExportState.Ready, sut.state.value)
         }
 
     @Test

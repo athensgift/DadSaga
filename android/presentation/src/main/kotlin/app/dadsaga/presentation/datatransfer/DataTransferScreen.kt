@@ -1,7 +1,9 @@
 package app.dadsaga.presentation.datatransfer
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,9 +84,9 @@ fun DataExportRoute(
         actions =
             DataTransferActions(
                 makeCopy = viewModel::export,
-                save = { (export as? DataExportState.Exported)?.let { save.launch(it.fileName) } },
+                save = { (export as? DataExportState.Exported)?.let { save.launchOrIgnore(it.fileName) } },
                 cancelExport = viewModel::cancel,
-                chooseCopy = { choose.launch(ANY_FILE) },
+                chooseCopy = { choose.launchOrIgnore(ANY_FILE) },
                 cancelImport = viewModel.importer::cancel,
                 confirmImport = viewModel.importer::confirm,
                 declineImport = viewModel.importer::decline,
@@ -263,7 +265,7 @@ fun ImportSheet(
             makeCopy = {},
             save = {},
             cancelExport = {},
-            chooseCopy = { choose.launch(ANY_FILE) },
+            chooseCopy = { choose.launchOrIgnore(ANY_FILE) },
             cancelImport = viewModel::cancel,
             confirmImport = viewModel::confirm,
             declineImport = viewModel::decline,
@@ -362,6 +364,14 @@ private fun Working(
         LinearProgressIndicator(Modifier.fillMaxWidth())
     }
     if (onCancel != null) OutlinedButton(onClick = onCancel) { Text(Strings.cancel.text()) }
+}
+
+/** The system's file picker; a phone without one (none is known) leaves the button doing nothing. */
+private fun <I> ActivityResultLauncher<I>.launchOrIgnore(input: I) {
+    try {
+        launch(input)
+    } catch (_: ActivityNotFoundException) {
+    }
 }
 
 /** Any file: an iPhone's copy must be pickable to be refused in calm words (ADR-0091's deferral). */

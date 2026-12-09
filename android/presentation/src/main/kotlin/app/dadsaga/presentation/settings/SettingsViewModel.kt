@@ -86,8 +86,12 @@ class SettingsViewModel(
     init {
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
-                if (!isShown) return@collect
-                mutableState.update { it.copy(language = language.current()) }
+                if (!isShown) {
+                    // Another tab: Export and import, unless it works, closes and its copy in the cache goes (§8).
+                    if (mutableState.value.page is SettingsPage.Data) closePage()
+                    return@collect
+                }
+                readLanguage()
                 (mutableState.value.page as? SettingsPage.Wardrobe)?.model?.settingsShown()
             }
         }
@@ -137,9 +141,25 @@ class SettingsViewModel(
         mutableState.update { it.copy(page = null) }
     }
 
-    /** Shown here at once; the system then recreates the Activity in the new language (ADR-0109 §5). */
+    /**
+     * The screen started again, back from Android's own per-app language page, say: the language is read again, as
+     * the tab showing reads it (ADR-0109 §5).
+     */
+    fun screenStarted() = readLanguage()
+
+    private fun readLanguage() {
+        mutableState.update { it.copy(language = language.current()) }
+    }
+
+    /**
+     * Shown here at once; the system then recreates the Activity in the new language (ADR-0109 §5). Compared with
+     * Android's choice, not the row's, which the system's page may have changed behind it.
+     */
     override fun setLanguage(choice: LanguageChoice) {
-        if (choice == mutableState.value.language) return
+        if (choice == language.current()) {
+            readLanguage()
+            return
+        }
         mutableState.update { it.copy(language = choice) }
         language.set(choice)
     }

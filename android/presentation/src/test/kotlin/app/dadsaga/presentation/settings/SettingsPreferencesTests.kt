@@ -305,6 +305,40 @@ class SettingsPreferencesTests {
             assertEquals(LanguageChoice.GREEK, sut.state.value.language)
         }
 
+    @Test
+    fun `given Settings shown, when the language changed elsewhere and the screen starts again, then it reads it`() =
+        runTest {
+            val sut = settings()
+
+            language.set = LanguageChoice.GREEK
+            sut.screenStarted()
+
+            assertEquals(LanguageChoice.GREEK, sut.state.value.language)
+        }
+
+    @Test
+    fun `given a row behind the system's choice, when the dad picks what the row shows, then Android is told`() =
+        runTest {
+            val sut = settings()
+            sut.setLanguage(LanguageChoice.GREEK)
+            language.set = LanguageChoice.AUTOMATIC
+
+            sut.setLanguage(LanguageChoice.GREEK)
+
+            assertEquals(listOf(LanguageChoice.GREEK, LanguageChoice.GREEK), language.calls)
+        }
+
+    @Test
+    fun `given the language Android has, when picked again, then nothing is asked of Android`() =
+        runTest {
+            language.set = LanguageChoice.ENGLISH
+            val sut = settings()
+
+            sut.setLanguage(LanguageChoice.ENGLISH)
+
+            assertEquals(emptyList<LanguageChoice>(), language.calls)
+        }
+
     private companion object {
         val NOW: Instant = Instant.ofEpochSecond(1_800_000_000)
 

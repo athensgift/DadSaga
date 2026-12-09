@@ -15,6 +15,8 @@ class FileSizeTests {
         assertEquals("12.3 MB", fileSize(12_345_678, Locale.ENGLISH))
         assertEquals("412 MB", fileSize(412_400_000, Locale.ENGLISH))
         assertEquals("1.2 GB", fileSize(1_240_000_000, Locale.ENGLISH))
+        assertEquals("1 MB", fileSize(999_999, Locale.ENGLISH))
+        assertEquals("1 GB", fileSize(999_700_000, Locale.ENGLISH))
     }
 
     @Test

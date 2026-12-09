@@ -10,15 +10,25 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.dadsaga.application.MadeSagaCopy
+import app.dadsaga.application.MakeSagaCopyUseCase
+import app.dadsaga.application.OpenedSagaCopy
+import app.dadsaga.application.PickedFile
+import app.dadsaga.application.RestoreSagaUseCase
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -104,9 +114,84 @@ class DataExportScreenDeviceTests {
     }
 
     @Test
+    fun givenACopyBeingMade_whenBackIsPressed_thenThePageStays_andOnceDoneBackCloses() {
+        val gate = CompletableDeferred<Unit>()
+        val makeCopy =
+            object : MakeSagaCopyUseCase {
+                override suspend fun execute(
+                    date: Instant,
+                    progress: (Double) -> Unit,
+                ): MadeSagaCopy {
+                    gate.await()
+                    return MadeSagaCopy(File("/nowhere"), 1_000)
+                }
+
+                override suspend fun save(
+                    made: MadeSagaCopy,
+                    to: PickedFile,
+                    progress: (Double) -> Unit,
+                ) = error("Nothing is saved here.")
+
+                override suspend fun discardCopies() = Unit
+            }
+        lateinit var model: DataExportViewModel
+        rule.runOnUiThread {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+            model =
+                DataExportViewModel(
+                    makeCopy,
+                    DataImportViewModel(
+                        NO_RESTORE,
+                        replacesSaga = true,
+                        onImported = {},
+                        discardCopies = {},
+                        scope = scope,
+                    ),
+                    onWorking = {},
+                    scope = scope,
+                )
+        }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                DataExportRoute(model, onBack = { calls += "back" })
+            }
+        }
+        rule.runOnUiThread { model.export() }
+        rule.waitForIdle()
+
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(emptyList<String>(), calls)
+
+        gate.complete(Unit)
+        rule.waitForIdle()
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(listOf("back"), calls)
+    }
+
+    @Test
     fun givenAnImportUnderWay_whenShown_thenMakeACopyIsDisabled() {
         show(import = DataImportState.Importing)
         rule.onNodeWithText(Strings.importingYourSaga.string()).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(Strings.makeACopy.string()).assertIsNotEnabled()
+    }
+
+    private companion object {
+        /** An import never reached. */
+        val NO_RESTORE =
+            object : RestoreSagaUseCase {
+                override suspend fun open(
+                    file: PickedFile,
+                    progress: (Double) -> Unit,
+                ): OpenedSagaCopy = error("No copy is opened here.")
+
+                override suspend fun restore(
+                    opened: OpenedSagaCopy,
+                    date: Instant,
+                ) = error("No copy is imported here.")
+
+                override suspend fun discard(opened: OpenedSagaCopy) = Unit
+            }
     }
 }

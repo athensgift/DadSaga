@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
@@ -75,6 +76,10 @@ import app.dadsaga.designsystem.R as DesignSystemR
 @Composable
 fun SettingsRoute(viewModel: SettingsViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.screenStarted()
+        onStopOrDispose {}
+    }
     when (val page = state.page) {
         null -> {
             val preferences by viewModel.preferences.collectAsStateWithLifecycle()

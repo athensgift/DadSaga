@@ -4,11 +4,15 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -49,8 +53,8 @@ import app.dadsaga.designsystem.R as DesignSystemR
  * appearance. Its title at the start, the chosen option and the menu's symbol at the end, the rows' values sharing one
  * edge as iOS's. One node for TalkBack, a dropdown list named by the title with the option as its state ("Beard,
  * Full"), collapsed or expanded; the menu's items are radio buttons. [icon], when given, is Settings' symbol at the
- * start, which TalkBack skips. Each text keeps to one line while it fits and wraps to more rather than clipping at the
- * largest sizes.
+ * start, which TalkBack skips. Each text keeps to one line while it fits and wraps by words rather than clipping at
+ * the largest sizes; the menu opens from the value.
  */
 @Composable
 fun MenuRow(
@@ -69,7 +73,9 @@ fun MenuRow(
             ?.title
             ?.text()
             .orEmpty()
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        // The value keeps its words whole: it may take up to this share of the row, and the title wraps by words.
+        val valueWidth = maxWidth * VALUE_SHARE
         Row(
             Modifier
                 .fillMaxWidth()
@@ -80,31 +86,40 @@ fun MenuRow(
             horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) RowIcon(icon)
+            if (icon != null) {
+                RowIcon(icon)
+                // Settings' other rows put a wider gap after their symbol: the titles start on one edge.
+                Spacer(Modifier.width((DSSpacing.m - DSSpacing.s).dp))
+            }
             Text(titleText, Modifier.weight(1f), style = DSFont.body.style, color = DSColor.textPrimary)
-            Row(
-                Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    chosen,
-                    Modifier.weight(1f, fill = false),
-                    style = DSFont.body.style,
-                    color = DSColor.accent,
-                    textAlign = TextAlign.End,
-                )
-                Icon(
-                    painterResource(R.drawable.symbol_unfold_more),
-                    contentDescription = null,
-                    modifier = Modifier.size(DSFont.caption.lineHeight()),
-                    tint = DSColor.accent,
-                )
+            // The menu opens from the value, where it was tapped, not from the row's start.
+            Box(Modifier.widthIn(max = valueWidth)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        chosen,
+                        Modifier.weight(1f, fill = false),
+                        style = DSFont.body.style,
+                        color = DSColor.accent,
+                        textAlign = TextAlign.End,
+                    )
+                    Icon(
+                        painterResource(R.drawable.symbol_unfold_more),
+                        contentDescription = null,
+                        modifier = Modifier.size(DSFont.caption.lineHeight()),
+                        tint = DSColor.accent,
+                    )
+                }
+                OptionsMenu(options, selectedID, isOpen, onClose = { isOpen = false }, onSelect = onSelect)
             }
         }
-        OptionsMenu(options, selectedID, isOpen, onClose = { isOpen = false }, onSelect = onSelect)
     }
 }
+
+/** The most of the row the chosen option takes before it wraps. */
+private const val VALUE_SHARE = 0.6f
 
 /** One node: the title, the option chosen as its state, and whether its menu is open. */
 private fun Modifier.menuRowSemantics(

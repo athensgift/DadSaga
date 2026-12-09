@@ -78,6 +78,10 @@ class ScriptedMakeCopy(
     val saved = mutableListOf<PickedFile>()
     var discards = 0
 
+    /** The copy in the cache: a real file, which a test deletes as Android would. */
+    val file: File =
+        File.createTempFile("DadSaga", ".dadsaga-android").also { it.deleteOnExit() }
+
     override suspend fun execute(
         date: Instant,
         progress: (Double) -> Unit,
@@ -86,7 +90,7 @@ class ScriptedMakeCopy(
         progress(0.5)
         makeGate?.await()
         makeFails?.let { throw it }
-        return MadeSagaCopy(File("/cache/SagaCopies/1/DadSaga 2027-03-12.dadsaga-android"), 412_400_000)
+        return MadeSagaCopy(file, 412_400_000)
     }
 
     override suspend fun save(

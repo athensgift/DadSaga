@@ -146,6 +146,12 @@ class DataExportViewModel(
                         saving(CopySaving.Idle)
                         throw cancelled
                     } catch (error: Exception) {
+                        if (!copy.file.exists()) {
+                            // Android cleared the cache while the picker was open: only a new copy can be saved.
+                            made = null
+                            mutableState.value = DataExportState.Failed(DataTransferMessages.exportFailed(error))
+                            return@launch
+                        }
                         CopySaving.Failed(DataTransferMessages.exportFailed(error))
                     }
                 saving(saving)
