@@ -27,14 +27,14 @@ It executes what ADR-0096, ADR-0097, ADR-0100 and ADR-0108 deferred to 2.9b, and
   `Android.xcstrings` (§12).
 - **ADR-0087 §8:** Start over also deletes the copy in the cache, after the photo folder (§7).
 - **ADR-0091:**
-  - **§1:** `SagaCopyFiles` and `MakeSagaCopyUseCase` gain `save`; `StartOverUseCase` takes `SagaCopyFiles` (§8, §9).
+  - **§1:** `SagaCopyFiles` and `MakeSagaCopyUseCase` gain `save`; `StartOverUseCase` takes `SagaCopyFiles` (§7, §8).
   - **§2:** the copy is deleted when the Export and import page closes, besides before a new copy, after an import, at
     the next start and by Start over. §2's reason against it, an app that received a shared copy, no longer exists.
   - **Deferred, 2.9b:** `ACTION_SEND` with the `FileProvider`'s `cache-path` is not built; the picker opened with `*/*`,
     the messages, `discardCopies()` after an import and the support pages are (§8, §11, §13).
 - **ADR-0096:**
   - **§3:** the root reads the preferences, before the profile, as iOS's does, and gains `preferences`,
-    `preferencesChanged`, `sagaImported`, `startedOver` and `setTabsHeld` (§3, §9, §10).
+    `preferencesChanged`, `sagaImported`, `startedOver` and `setTabsHeld` (§3, §9, §11).
   - **§6:** the look isn't `UiModeManager.setApplicationNightMode` (§4). The language needs no code at start; it gains
     the generated locale config.
   - **Deferred, "the appearance choice through `setApplicationNightMode`, its value after a device transfer, and the
@@ -489,6 +489,8 @@ runs `:app:connectedDebugAndroidTest` (`.claude/rules/android.md`).
 - **Opening a copy by tapping the file in a files app** ("Open with DadSaga"; ADR-0084 Deferred): a component and a link
   arriving while a page holds changes, 3.2.
 - **The fold's panes for Settings:** after Android 1.0 (ADR-0108 §9).
+- **The phone's 12- or 24-hour setting in a copy's time** ("Made on …"): `LocalizedText` resolves from `Resources`
+  alone, and `DateFormat.is24HourFormat` needs a `Context`; the locale's own pattern is used until then.
 
 ## Open questions
 Answered by the owner on 2026-12-09:

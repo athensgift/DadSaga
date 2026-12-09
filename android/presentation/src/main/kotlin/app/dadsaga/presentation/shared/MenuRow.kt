@@ -4,15 +4,12 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -54,7 +51,7 @@ import app.dadsaga.designsystem.R as DesignSystemR
  * edge as iOS's. One node for TalkBack, a dropdown list named by the title with the option as its state ("Beard,
  * Full"), collapsed or expanded; the menu's items are radio buttons. [icon], when given, is Settings' symbol at the
  * start, which TalkBack skips. Each text keeps to one line while it fits and wraps by words rather than clipping at
- * the largest sizes; the menu opens from the value.
+ * the largest sizes, the value moving under the title when both don't fit; the menu opens from the value.
  */
 @Composable
 fun MenuRow(
@@ -73,29 +70,31 @@ fun MenuRow(
             ?.title
             ?.text()
             .orEmpty()
-    BoxWithConstraints(modifier) {
-        // The value keeps its words whole: it may take up to this share of the row, and the title wraps by words.
-        val valueWidth = maxWidth * VALUE_SHARE
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable { isOpen = true }
-                .menuRowSemantics(titleText, chosen, isOpen) { isOpen = it }
-                .heightIn(min = scaled(MENU_ROW_MINIMUM_HEIGHT, DSFont.body))
-                .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable { isOpen = true }
+            .menuRowSemantics(titleText, chosen, isOpen) { isOpen = it }
+            .heightIn(min = scaled(MENU_ROW_MINIMUM_HEIGHT, DSFont.body))
+            .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            // Settings' other rows leave this gap after their symbol: the titles start on one edge.
+            Box(Modifier.padding(end = DSSpacing.m.dp)) { RowIcon(icon) }
+        }
+        // The title and the value share a line while both fit whole; otherwise the value moves under the title, at
+        // the end, and no word is broken.
+        FlowRow(
+            Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
-                RowIcon(icon)
-                // Settings' other rows put a wider gap after their symbol: the titles start on one edge.
-                Spacer(Modifier.width((DSSpacing.m - DSSpacing.s).dp))
-            }
-            Text(titleText, Modifier.weight(1f), style = DSFont.body.style, color = DSColor.textPrimary)
+            Text(titleText, style = DSFont.body.style, color = DSColor.textPrimary)
             // The menu opens from the value, where it was tapped, not from the row's start.
-            Box(Modifier.widthIn(max = valueWidth)) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -117,9 +116,6 @@ fun MenuRow(
         }
     }
 }
-
-/** The most of the row the chosen option takes before it wraps. */
-private const val VALUE_SHARE = 0.6f
 
 /** One node: the title, the option chosen as its state, and whether its menu is open. */
 private fun Modifier.menuRowSemantics(
