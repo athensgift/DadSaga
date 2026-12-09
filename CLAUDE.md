@@ -54,10 +54,8 @@ Everything in the main session's context is paid for again on every later call. 
 - Read a file in ranges of at most ~80 lines after `grep -n`; never `cat` a whole ADR, `index.html` or generated file.
 - Cut every command whose output is long or unknown: `| tail`, `| head`, `grep -m`, `-q`, `--stat | tail`.
 - A question one search or one read answers is answered here, not by a subagent.
-- `/compact` is the owner's to type. Stop and ask for it in one line once the plan is written down (the ADR, or
-  `.claude/plans/<branch>.md`, which git ignores) and again once the first full build is green, giving the line:
-  `/compact keep the plan, every decision and why, open review findings, failing tests with their errors, the files
-  changed and the branch; drop tool output already acted on`. Carry on after it from the files and the branch.
+- Never stop to ask the owner for `/compact`: automatic compaction handles a full context. Write the plan down
+  (the ADR, or `.claude/plans/<branch>.md`, which git ignores) so nothing depends on the conversation.
 - A coordinator session lasts one day; the next starts fresh from the memory's "Current state", kept current.
 - The claude.ai connectors and the plugins and skills this project doesn't use are off in `.claude/settings.json`
   (`env`, `enabledPlugins`, `skillOverrides`); the owner turns a connector on per session from the connectors menu;
