@@ -28,7 +28,8 @@ of ADR-0083 §2 or §3.
   languages cost little.
 - Checked on 2026-12-09 on `spike36` with the release APK: onboarding, a quest with a note and a title, the timeline,
   the map, a copy made, saved and imported back, the language set to Greek and the appearance to dark, a cold start
-  reading both back. No crash. Not walked: a photo, a first and the film; the checklist walks them for every build. Every native library is 16 KB aligned (`zipalign -c -P 16`).
+  reading both back. No crash. Not walked: a photo, a first and the film; the checklist walks them for every build.
+  Every native library is 16 KB aligned (`zipalign -c -P 16`).
 - The mapping file goes into the AAB (`BUNDLE-METADATA`), so Play shows readable stack traces with no extra upload.
 
 ### 2. The upload key
