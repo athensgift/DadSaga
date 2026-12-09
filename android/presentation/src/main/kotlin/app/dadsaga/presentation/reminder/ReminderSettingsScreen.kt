@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +19,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,11 +37,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
@@ -184,7 +192,11 @@ private fun TimeRow(
     }
 }
 
-/** Material's clock, in 24 hours when the phone is. It scrolls where a large font or a low window leaves no room. */
+/**
+ * Material's clock, in 24 hours when the phone is. On a wide window the time stands beside the dial. On a low one too
+ * (a phone on its side) an alert's title and row of buttons leave no room for the dial, and dragging on it turns the
+ * hand rather than scroll: there the buttons stand beside the clock, and the title is TalkBack's alone.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(
@@ -193,21 +205,57 @@ private fun TimeDialog(
     onChoose: (hour: Int, minute: Int) -> Unit,
     onCancel: () -> Unit,
 ) {
+    val window = LocalWindowInfo.current.containerDpSize
+    val isWide = window.width > window.height && window.width >= WIDE_WINDOW.dp
     val clock = rememberTimePickerState(hour, minute, DateFormat.is24HourFormat(LocalContext.current))
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(Strings.time.text()) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) { TimePicker(clock) }
-        },
-        confirmButton = {
-            TextButton(onClick = { onChoose(clock.hour, clock.minute) }) { Text(Strings.ok.text()) }
-        },
-        dismissButton = { TextButton(onClick = onCancel) { Text(Strings.cancel.text()) } },
-    )
+    val picker = @Composable {
+        Box(Modifier.verticalScroll(rememberScrollState())) {
+            TimePicker(
+                clock,
+                layoutType = if (isWide) TimePickerLayoutType.Horizontal else TimePickerLayoutType.Vertical,
+            )
+        }
+    }
+    val ok = @Composable {
+        TextButton(onClick = { onChoose(clock.hour, clock.minute) }) { Text(Strings.ok.text()) }
+    }
+    val cancel = @Composable { TextButton(onClick = onCancel) { Text(Strings.cancel.text()) } }
+    // The platform's own width is too narrow for the time beside the dial.
+    val properties = DialogProperties(usePlatformDefaultWidth = false)
+    if (isWide && window.height < LOW_WINDOW.dp) {
+        Dialog(onCancel, properties) { LowTimeDialog(picker, ok, cancel) }
+    } else {
+        AlertDialog(
+            onDismissRequest = onCancel,
+            title = { Text(Strings.time.text()) },
+            text = picker,
+            confirmButton = ok,
+            dismissButton = cancel,
+            properties = properties,
+        )
+    }
+}
+
+@Composable
+private fun LowTimeDialog(
+    picker: @Composable () -> Unit,
+    ok: @Composable () -> Unit,
+    cancel: @Composable () -> Unit,
+) {
+    val title = Strings.time.text()
+    Surface(
+        Modifier.semantics { paneTitle = title },
+        shape = AlertDialogDefaults.shape,
+        color = AlertDialogDefaults.containerColor,
+    ) {
+        Row(Modifier.padding(DSSpacing.m.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f, fill = false)) { picker() }
+            Column(Modifier.padding(start = DSSpacing.s.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                ok()
+                cancel()
+            }
+        }
+    }
 }
 
 /** The phone doesn't allow notifications: said once, calmly, with the way to its settings (ADR-0111 §7). */
@@ -247,3 +295,9 @@ private fun phoneTime(
         .ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         .format(LocalTime.of(hour, minute))
 }
+
+/** Room for the time beside the dial (508), the two buttons beside them, and the dialog's padding. */
+private const val WIDE_WINDOW = 640
+
+/** Below this an alert's title and buttons, about 170 with the system's bars, leave less than the dial's 256. */
+private const val LOW_WINDOW = 480

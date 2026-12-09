@@ -560,3 +560,5 @@ Built as §4, §7, §8, §9 and §11 say, with these details:
   which follows the phone's first language (ADR-0097 §10).
 - **Swift's `WeeklyReminderPresentationTests` is split** over `HomeReminderOfferTests`, `ReminderSettingsViewModelTests`
   and `WeeklyReminderTextDeviceTests`, beside what each tests.
+- **The time dialog on a phone on its side** isn't §8's `AlertDialog`: its title and buttons leave too little height for
+  the dial. There the buttons stand beside the clock, and "Time" is the pane's title for TalkBack.
