@@ -1,6 +1,7 @@
 import app.dadsaga.buildlogic.StringCatalogId
 import app.dadsaga.buildlogic.StringCatalogsForTests
 import app.dadsaga.buildlogic.StringNames
+import java.util.Properties
 
 plugins {
     id("dadsaga.android-application")
@@ -32,6 +33,58 @@ android {
     buildFeatures.buildConfig = true
     // The hero art's reference set, read in place by the debug build's showcase (ADR-0094 §5); the release has none.
     sourceSets.getByName("debug").assets.srcDir(rootDir.resolve("../contract/hero-art/reference"))
+
+    // The upload key (ADR-0112 §2, docs/RELEASE-android.md): Play App Signing holds the app's key. The keystore's
+    // path and alias come from `android/keystore.properties` (git-ignored) or the environment, the password from the
+    // environment only. Without all three the release is built unsigned, as CI builds it.
+    val uploadKey = UploadKey.read(rootProject.file("keystore.properties"), providers, logger::warn)
+    if (uploadKey != null) {
+        signingConfigs.create("upload") {
+            storeFile = file(uploadKey.storeFile)
+            storePassword = uploadKey.password
+            keyAlias = uploadKey.alias
+            // A PKCS12 keystore, `keytool`'s default, has one password for the store and its key.
+            keyPassword = uploadKey.password
+        }
+    }
+    buildTypes.getByName("release") {
+        // R8 and the resource shrinker (ADR-0112 §1); each library brings its own keep rules, and the app has none.
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        signingConfig = signingConfigs.findByName("upload")
+    }
+}
+
+/** The upload key's keystore, alias and password, or null when any is missing (ADR-0112 §2). */
+private data class UploadKey(
+    val storeFile: String,
+    val alias: String,
+    val password: String,
+) {
+    companion object {
+        fun read(
+            propertiesFile: File,
+            providers: ProviderFactory,
+            warn: (String) -> Unit,
+        ): UploadKey? {
+            val properties = Properties()
+            if (propertiesFile.isFile) propertiesFile.inputStream().use(properties::load)
+
+            fun value(
+                property: String,
+                environment: String,
+            ) = providers.environmentVariable(environment).orNull ?: properties.getProperty(property)
+            val storeFile = value("storeFile", "DADSAGA_UPLOAD_KEYSTORE") ?: return null
+            val alias = value("keyAlias", "DADSAGA_UPLOAD_KEY_ALIAS") ?: return null
+            val password = providers.environmentVariable("DADSAGA_UPLOAD_KEYSTORE_PASSWORD").orNull
+            if (password == null) {
+                warn("The upload key is named but DADSAGA_UPLOAD_KEYSTORE_PASSWORD isn't set: the release is unsigned.")
+                return null
+            }
+            return UploadKey(storeFile, alias, password)
+        }
+    }
 }
 
 // The catalogs and names.json, read by the read-back of every string on the emulator (ADR-0096 §10).
