@@ -7,6 +7,7 @@ import app.dadsaga.application.PickedFile
 import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
 import app.dadsaga.data.files.PickedFileOpener
+import app.dadsaga.data.files.PickedFileSink
 import app.dadsaga.data.persistence.FakePhotoCodec
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.ImageHeader
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertThrows
 import java.io.File
+import java.io.OutputStream
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
@@ -47,6 +49,16 @@ internal fun File.picked(): PickedFile = toPath().picked()
 
 /** Opens a `file://` [PickedFile] straight from the disk: `ContentResolverOpener`'s twin on the JVM. */
 internal val fileOpener = PickedFileOpener { Files.newInputStream(Path.of(URI(it.uri))) }
+
+/** A document the dad created, as a file: written from its start, deleted quietly (ADR-0109 §8). */
+internal val fileSink =
+    object : PickedFileSink {
+        override fun open(file: PickedFile): OutputStream = Files.newOutputStream(Path.of(URI(file.uri)))
+
+        override fun delete(file: PickedFile) {
+            Files.deleteIfExists(Path.of(URI(file.uri)))
+        }
+    }
 
 /** The people of [CopyBench.fill]'s saga, the same across a suite's phones. */
 internal object SagaCopyPeople {
@@ -105,6 +117,7 @@ internal class CopyBench(
         name: String,
         codec: PhotoCodec = FakePhotoCodec(),
         opener: PickedFileOpener = fileOpener,
+        sink: PickedFileSink = fileSink,
         zone: ZoneId = ZoneOffset.UTC,
         photos: (FilePhotoStore) -> PhotoStore = { it },
     ): Phone {
@@ -116,7 +129,7 @@ internal class CopyBench(
             photoFolder = photoFolder,
             photos = photos(FilePhotoStore(photoFolder, codec)),
             copies = copies,
-            files = ZipSagaCopyFiles(copies, "test", { zone }, opener),
+            files = ZipSagaCopyFiles(copies, "test", { zone }, opener, sink),
         )
     }
 

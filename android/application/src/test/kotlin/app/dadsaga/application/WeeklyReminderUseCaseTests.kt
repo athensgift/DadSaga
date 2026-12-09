@@ -108,6 +108,12 @@ class WeeklyReminderUseCaseTests {
             progress: (Double) -> Unit,
         ): SagaCopy = error("not called")
 
+        override suspend fun save(
+            made: MadeSagaCopy,
+            to: PickedFile,
+            progress: (Double) -> Unit,
+        ) = error("not called")
+
         override suspend fun discardTemporaryFiles() {
             discards += 1
         }

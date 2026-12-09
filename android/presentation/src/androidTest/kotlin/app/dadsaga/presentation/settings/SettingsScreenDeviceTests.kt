@@ -150,7 +150,7 @@ class SettingsScreenDeviceTests {
         show()
         rule.onNodeWithText(Strings.settings.string()).assert(isHeading())
         val tops =
-            listOf(Strings.preferences, Strings.heroFamily, Strings.support, Strings.about).map { title ->
+            SECTIONS.map { title ->
                 val heading = rule.onNodeWithText(title.string())
                 heading.assert(isHeading())
                 heading.fetchSemanticsNode().boundsInRoot.top
@@ -176,7 +176,8 @@ class SettingsScreenDeviceTests {
         rule.onNodeWithText(Strings.wardrobe.string()).performClick()
         rule.onNodeWithText(Strings.myFamily.string()).performClick()
         rule.onNodeWithText(Strings.yourHero.string()).performClick()
-        assertEquals(listOf(SettingsRow.WARDROBE, SettingsRow.FAMILY, SettingsRow.HERO), opened)
+        rule.onNodeWithText(Strings.exportAndImport.string()).performScrollTo().performClick()
+        assertEquals(listOf(SettingsRow.WARDROBE, SettingsRow.FAMILY, SettingsRow.HERO, SettingsRow.DATA), opened)
     }
 
     @Test
@@ -272,5 +273,10 @@ class SettingsScreenDeviceTests {
         ).forEach {
             rule.onNodeWithText(it.string(), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         }
+    }
+
+    private companion object {
+        /** Settings' section headings, in iOS's order. */
+        val SECTIONS = listOf(Strings.preferences, Strings.heroFamily, Strings.yourData, Strings.support, Strings.about)
     }
 }

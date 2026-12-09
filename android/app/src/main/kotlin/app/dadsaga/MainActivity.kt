@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         val container = (application as DadSagaApplication).container
         container.startOnce()
         val root = ViewModelProvider.create(this, container.rootViewModelFactory)[RootViewModel::class]
-        val onboarding = container.onboardingViewModelFactory(root::onboardingFinished)
+        val onboarding = container.onboardingViewModelFactory(root::onboardingFinished, root::sagaImported)
         val tabs =
             TabFactories(
                 home = container.homeViewModelFactory(root.shows(RootTab.ADVENTURE)),

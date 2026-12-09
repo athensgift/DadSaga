@@ -8,13 +8,16 @@ import app.dadsaga.application.SagaCopyException
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.data.deleteTreeQuietly
 import app.dadsaga.data.files.ContentResolverOpener
+import app.dadsaga.data.files.ContentResolverSink
 import app.dadsaga.data.files.PickedFileOpener
+import app.dadsaga.data.files.PickedFileSink
 import app.dadsaga.data.persistence.PhotoFileError
 import app.dadsaga.data.persistence.PhotoFileException
 import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -41,6 +44,7 @@ class ZipSagaCopyFiles internal constructor(
     /** The phone's zone when the copy is named. */
     private val zone: () -> ZoneId,
     private val opener: PickedFileOpener,
+    private val sink: PickedFileSink,
 ) : SagaCopyFiles {
     /**
      * Any copy made before goes first. Whatever stops the writing, a cancel included, the copy's folder goes with it.
@@ -99,6 +103,49 @@ class ZipSagaCopyFiles internal constructor(
             }
         }
 
+    /**
+     * Streams the copy into the document, a buffer at a time, with its progress; the stream is closed before it
+     * returns, so a failure at close surfaces. Whatever stops it, a cancel included, the document is deleted again. A
+     * full disk is `NotEnoughSpace`; anything else passes through for the use case to map.
+     */
+    @Suppress("TooGenericExceptionCaught") // A provider may throw any unchecked exception from its stream.
+    override suspend fun save(
+        made: MadeSagaCopy,
+        to: PickedFile,
+        progress: (Double) -> Unit,
+    ) {
+        var saved = false
+        try {
+            withContext(Dispatchers.IO) {
+                sink.open(to).use { output ->
+                    Files.newInputStream(made.file.toPath()).use { input ->
+                        val buffer = ByteArray(SAVE_BUFFER_BYTES)
+                        var written = 0L
+                        val total = made.byteCount.coerceAtLeast(1)
+                        while (true) {
+                            ensureActive()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            written += read
+                            progress((written.toDouble() / total).coerceAtMost(1.0))
+                        }
+                    }
+                }
+            }
+            saved = true
+            progress(1.0)
+        } catch (error: Exception) {
+            throw if (error !is CancellationException && isDiskFull(error)) {
+                SagaCopyException(SagaCopyError.NotEnoughSpace, cause = error)
+            } else {
+                error
+            }
+        } finally {
+            if (!saved) withContext(NonCancellable + Dispatchers.IO) { sink.delete(to) }
+        }
+    }
+
     override suspend fun discardTemporaryFiles() {
         withContext(Dispatchers.IO) { deleteTreeQuietly(folder) }
     }
@@ -137,7 +184,12 @@ class ZipSagaCopyFiles internal constructor(
     }
 
     companion object {
-        /** The copies in `cacheDir/SagaCopies`, the picked file read through [resolver]. For the container (2.5a). */
+        private const val SAVE_BUFFER_BYTES = 64 * 1024
+
+        /**
+         * The copies in `cacheDir/SagaCopies`, the picked file read and the saved document written through [resolver].
+         * For the container (2.5a, 2.9b).
+         */
         fun inCache(
             cacheDir: File,
             resolver: ContentResolver,
@@ -148,6 +200,7 @@ class ZipSagaCopyFiles internal constructor(
                 app,
                 ZoneId::systemDefault,
                 ContentResolverOpener(resolver),
+                ContentResolverSink(resolver),
             )
     }
 }

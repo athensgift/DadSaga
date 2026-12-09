@@ -368,6 +368,11 @@ the first TestFlight build.
       it, checked by a new golden) and My family (children, partner, removed children brought back or deleted for
       good, the unsaved-changes question); no new string, stored field, library or permission (ADR-0108). Language,
       appearance, haptics, about, start over, export and import are 2.9b.
+    - ✅ 2.9b, Settings II on Android: Preferences (an in-app language menu over Android's per-app locale, the
+      appearance and haptics, saved in DataStore and kept by Start over), Your data (Export and import: the copy saved
+      with the system's file picker, a copy imported after a question), Support (Contact us, Rate DadSaga and Tell a
+      friend on the Play listing), About, Start over, and onboarding's Import data; no new permission, component or
+      library (ADR-0109).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

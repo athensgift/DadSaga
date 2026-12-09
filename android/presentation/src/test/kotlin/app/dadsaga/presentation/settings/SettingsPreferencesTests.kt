@@ -73,7 +73,12 @@ class SettingsPreferencesTests {
         shown: MutableStateFlow<Boolean> = MutableStateFlow(true),
     ): SettingsViewModel =
         SettingsViewModel(
-            SettingsPages({ error("No page here.") }, { error("No page here.") }, { _, _ -> error("No page here.") }),
+            SettingsPages(
+                { error("No page here.") },
+                { error("No page here.") },
+                { _, _ -> error("No page here.") },
+                { _, _, _ -> error("No page here.") },
+            ),
             shown,
             root,
             SettingsUseCases(save, startOver),

@@ -97,9 +97,23 @@ class SettingsViewModel(
         if (mutableState.value.page != null) return
         val page =
             when (row) {
-                SettingsRow.HERO -> SettingsPage.Hero(pages.makeHero(viewModelScope))
-                SettingsRow.WARDROBE -> SettingsPage.Wardrobe(pages.makeWardrobe(viewModelScope))
-                SettingsRow.FAMILY -> SettingsPage.Family(family())
+                SettingsRow.HERO -> {
+                    SettingsPage.Hero(pages.makeHero(viewModelScope))
+                }
+
+                SettingsRow.WARDROBE -> {
+                    SettingsPage.Wardrobe(pages.makeWardrobe(viewModelScope))
+                }
+
+                SettingsRow.FAMILY -> {
+                    SettingsPage.Family(family())
+                }
+
+                SettingsRow.DATA -> {
+                    SettingsPage.Data(
+                        pages.makeDataExport(viewModelScope, root.onWorking, root.onSagaImported),
+                    )
+                }
             }
         mutableState.update { it.copy(page = page) }
     }
@@ -115,6 +129,11 @@ class SettingsViewModel(
     }
 
     override fun closePage() {
+        val data = (mutableState.value.page as? SettingsPage.Data)?.model
+        if (data != null) {
+            if (data.isWorking) return
+            data.closed()
+        }
         mutableState.update { it.copy(page = null) }
     }
 

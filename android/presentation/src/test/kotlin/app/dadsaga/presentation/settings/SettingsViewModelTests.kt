@@ -5,6 +5,10 @@ import app.dadsaga.application.HeroChoice
 import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.Skill
+import app.dadsaga.presentation.datatransfer.DataExportViewModel
+import app.dadsaga.presentation.datatransfer.DataImportViewModel
+import app.dadsaga.presentation.datatransfer.ScriptedMakeCopy
+import app.dadsaga.presentation.datatransfer.ScriptedRestore
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.family.SpyUpdateFamily
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
@@ -18,6 +22,7 @@ import app.dadsaga.presentation.wardrobe.FakeWardrobe
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
 import app.dadsaga.presentation.wardrobe.WardrobeViewState
 import app.dadsaga.presentation.wardrobe.careSelection
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -40,6 +45,7 @@ class SettingsViewModelTests {
     private var wardrobeFails = false
     private val wardrobeRead = FakeWardrobe(listOf(burpCloth), outfit) { wardrobeFails }
     private val made = mutableMapOf<SettingsRow, Int>()
+    private val makeCopy = ScriptedMakeCopy()
 
     private val pages =
         SettingsPages(
@@ -63,7 +69,18 @@ class SettingsViewModelTests {
                     scope = scope,
                 )
             },
+            makeDataExport = { scope, onWorking, onImported ->
+                count(SettingsRow.DATA)
+                DataExportViewModel(
+                    makeCopy,
+                    DataImportViewModel(ScriptedRestore(), true, onImported, discardCopies = {}, scope = scope),
+                    onWorking,
+                    scope,
+                )
+            },
         )
+
+    private val held = mutableListOf<Boolean>()
 
     private fun count(row: SettingsRow) {
         made[row] = (made[row] ?: 0) + 1
@@ -73,7 +90,7 @@ class SettingsViewModelTests {
         SettingsViewModel(
             pages,
             shown,
-            SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, {}),
+            SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, { held += it }),
             SettingsUseCases({ }, { }),
             FakeLanguage(),
             AppInfo(version = "0.1.0", build = "1", androidRelease = "16"),
@@ -188,6 +205,30 @@ class SettingsViewModelTests {
             val page = sut.state.value.page
 
             assertSame(page, sut.state.first().page)
+        }
+
+    @Test
+    fun `given Export and import making a copy, when going back, then the page stays until it is done, then closes`() =
+        runTest {
+            makeCopy.makeGate = CompletableDeferred()
+            val sut = settings()
+            sut.open(SettingsRow.DATA)
+            val page = (sut.state.value.page as SettingsPage.Data).model
+            page.export()
+            runCurrent()
+
+            sut.closePage()
+            assertSame(page, (sut.state.value.page as SettingsPage.Data).model)
+            assertEquals(listOf(true), held)
+
+            makeCopy.makeGate?.complete(Unit)
+            runCurrent()
+            sut.closePage()
+            runCurrent()
+
+            assertNull(sut.state.value.page)
+            assertEquals(1, makeCopy.discards)
+            assertEquals(false, held.last())
         }
 
     private companion object {

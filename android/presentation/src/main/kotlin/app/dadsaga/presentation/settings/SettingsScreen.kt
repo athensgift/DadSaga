@@ -55,6 +55,7 @@ import app.dadsaga.designsystem.style
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.datatransfer.DataExportRoute
 import app.dadsaga.presentation.family.FamilyRoute
 import app.dadsaga.presentation.hero.HeroSettingsRoute
 import app.dadsaga.presentation.shared.AppearanceChoice
@@ -95,13 +96,18 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
             BackHandler(onBack = page.model::goBack)
             FamilyRoute(page.model)
         }
+
+        is SettingsPage.Data -> {
+            // Its own Back handler consumes Back while a copy works (ADR-0109 §8).
+            DataExportRoute(page.model, onBack = viewModel::closePage)
+        }
     }
 }
 
 /**
  * Settings' list, stateless (ADR-0108 §3, ADR-0109 §6): the map's column, at most [ReadableWidth] wide and centred,
- * with the large title, then iOS's sections in iOS's order: Preferences, Hero & family, Support, About, then Start
- * over. Each is a heading, a card of rows and, for some, a footer. A row whose link isn't configured is hidden.
+ * with the large title, then iOS's sections in iOS's order: Preferences, Hero & family, Your data, Support, About,
+ * then Start over. Each is a heading, a card of rows and, for some, a footer. A row whose link isn't set is hidden.
  */
 @Suppress("LongParameterList") // The state, the root's preferences, the content, the actions and the links.
 @Composable
@@ -139,6 +145,12 @@ fun SettingsScreen(
                     if (index > 0) RowDivider()
                     SettingsRowButton(row.title, row.icon) { actions.open(row.row) }
                 }
+            }
+            SettingsSection(Strings.yourData) {
+                SettingsRowButton(
+                    Strings.exportAndImport,
+                    R.drawable.symbol_hard_drive,
+                ) { actions.open(SettingsRow.DATA) }
             }
             SupportSection(content, actions, links)
             AboutSection(content, links)

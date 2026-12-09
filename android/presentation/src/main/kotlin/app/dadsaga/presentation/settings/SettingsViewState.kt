@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.settings
 
 import app.dadsaga.localization.LocalizedText
+import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.shared.AppearanceChoice
@@ -40,10 +41,15 @@ sealed interface SettingsPage {
     data class Family(
         val model: FamilyViewModel,
     ) : SettingsPage
+
+    /** "Export and import" (ADR-0109 §8). */
+    data class Data(
+        val model: DataExportViewModel,
+    ) : SettingsPage
 }
 
-/** The rows of "Hero & family", in iOS's order. */
-enum class SettingsRow { HERO, WARDROBE, FAMILY }
+/** The rows that push a page: "Hero & family"'s, in iOS's order, and "Export and import". */
+enum class SettingsRow { HERO, WARDROBE, FAMILY, DATA }
 
 /**
  * What Settings' rows open outside the app (ADR-0109 §6), built once from [AppInfo]; each `null` hides its row.
@@ -104,6 +110,7 @@ interface SettingsActions {
     /** Opens [row]'s page; ignored while a page is open. */
     fun open(row: SettingsRow)
 
+    /** Back from the page; ignored while Export and import works. */
     fun closePage()
 
     fun setLanguage(choice: LanguageChoice)

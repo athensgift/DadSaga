@@ -20,6 +20,7 @@ import app.dadsaga.data.BundledContentLoader
 import app.dadsaga.data.sagacopy.SagaCopyFormat
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.data.sagacopy.fileOpener
+import app.dadsaga.data.sagacopy.fileSink
 import app.dadsaga.data.sagacopy.picked
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
@@ -108,7 +109,13 @@ class RemovedChildTests {
 
     /** A phone's copies, in their own folder under [name]. */
     private fun files(name: String) =
-        ZipSagaCopyFiles(directory.toPath().resolve("$name/${SagaCopyFormat.FOLDER_NAME}"), "test", utc, fileOpener)
+        ZipSagaCopyFiles(
+            directory.toPath().resolve("$name/${SagaCopyFormat.FOLDER_NAME}"),
+            "test",
+            utc,
+            fileOpener,
+            fileSink,
+        )
 
     /** A copy of [store]'s saga, as the file the dad would pick. */
     private suspend fun copyOf(

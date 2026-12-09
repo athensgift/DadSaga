@@ -27,6 +27,7 @@ import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
+import app.dadsaga.application.DefaultRestoreSagaUseCase
 import app.dadsaga.application.DefaultSavePreferencesUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
 import app.dadsaga.application.DefaultSetOutfitChoiceUseCase
@@ -43,7 +44,9 @@ import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
+import app.dadsaga.application.MakeSagaCopyUseCase
 import app.dadsaga.application.PreferencesRepository
+import app.dadsaga.application.RestoreSagaUseCase
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.application.UpdateFamilyUseCase
@@ -54,6 +57,8 @@ import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.data.settings.DataStorePreferencesRepository
+import app.dadsaga.presentation.datatransfer.DataExportViewModel
+import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.home.HomeUseCases
@@ -85,7 +90,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * The composition root (ADR-0007, ADR-0084 §2, ADR-0096 §7): plain constructor injection, one per process, held by
  * [DadSagaApplication]. Each part is built on first use, and once. A use case is built where it is used, behind a
- * getter, unless it keeps turns across calls (`RestoreSagaUseCase`), which is one instance. The preferences'
+ * getter, unless it keeps turns across calls (`restoreSaga`), which is one instance. The preferences'
  * DataStore comes with its first reader.
  */
 internal class AppContainer(
@@ -162,12 +167,48 @@ internal class AppContainer(
 
     /**
      * Onboarding's view model (ADR-0097 §5), made in the root's onboarding session. [onFinished] is the root's
-     * `onboardingFinished`: it holds the root, which outlives the Activity, never the Activity.
+     * `onboardingFinished` and [onImported] its `sagaImported` (ADR-0109 §11): they hold the root, which outlives the
+     * Activity, never the Activity.
      */
-    fun onboardingViewModelFactory(onFinished: () -> Unit): ViewModelProvider.Factory =
+    fun onboardingViewModelFactory(
+        onFinished: () -> Unit,
+        onImported: () -> Unit,
+    ): ViewModelProvider.Factory =
         viewModelFactory {
-            initializer { OnboardingViewModel(DefaultLoadContentCatalogUseCase(content), saveProfile, onFinished) }
+            initializer {
+                OnboardingViewModel(
+                    DefaultLoadContentCatalogUseCase(content),
+                    saveProfile,
+                    onFinished,
+                    makeImport = { scope -> dataImport(replacesSaga = false, onImported, scope) },
+                )
+            }
         }
+
+    /**
+     * The one restore (ADR-0109 §12): it keeps turns across calls, so a discard never takes photos from a restore under
+     * way (ADR-0091 §5).
+     */
+    private val restoreSaga: RestoreSagaUseCase by lazy {
+        DefaultRestoreSagaUseCase(store.wholeSaga, store.progress, photos, copyFiles)
+    }
+
+    /** Making, saving and deleting the copies (ADR-0091, ADR-0109 §8). */
+    private val makeSagaCopy: MakeSagaCopyUseCase
+        get() = DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, copyFiles)
+
+    /** Importing a copy, on Settings' page or in onboarding's sheet (ADR-0109 §8, §11). */
+    private fun dataImport(
+        replacesSaga: Boolean,
+        onImported: () -> Unit,
+        scope: CoroutineScope,
+    ) = DataImportViewModel(
+        restore = restoreSaga,
+        replacesSaga = replacesSaga,
+        onImported = onImported,
+        discardCopies = makeSagaCopy::discardCopies,
+        scope = scope,
+    )
 
     /**
      * Which child and world home shows: the map chooses, home reads (ADR-0106 §2). One for the process, as the
@@ -230,6 +271,62 @@ internal class AppContainer(
             initializer { MapViewModel(MapUseCases(getHomeOverview), shown, homeChoice) }
         }
 
+    /** Settings' pages, each made when its row is tapped (ADR-0108 §7, ADR-0109 §8). */
+    private val settingsPages: SettingsPages
+        get() =
+            SettingsPages(
+                makeHero = { scope ->
+                    HeroSettingsViewModel(
+                        DefaultGetHeroChoiceUseCase(content, store.profiles),
+                        DefaultUpdateHeroUseCase(content, store.profiles),
+                        scope,
+                    )
+                },
+                makeWardrobe = { scope ->
+                    WardrobeViewModel(
+                        DefaultGetWardrobeUseCase(
+                            content,
+                            store.profiles,
+                            store.progress,
+                            store.outfit,
+                            store.standing,
+                        ),
+                        DefaultSetOutfitChoiceUseCase(
+                            content,
+                            store.profiles,
+                            store.progress,
+                            store.outfit,
+                            store.standing,
+                        ),
+                        scope,
+                    )
+                },
+                makeFamily = { scope, onClose ->
+                    FamilyViewModel(
+                        DefaultGetProfileUseCase(store.profiles),
+                        updateFamily,
+                        DefaultBringBackChildUseCase(store.profiles),
+                        DefaultDeleteChildForGoodUseCase(
+                            content,
+                            store.profiles,
+                            store.progress,
+                            store.standing,
+                            photos,
+                        ),
+                        onClose,
+                        scope = scope,
+                    )
+                },
+                makeDataExport = { scope, onWorking, onImported ->
+                    DataExportViewModel(
+                        makeSagaCopy,
+                        dataImport(replacesSaga = true, onImported, scope),
+                        onWorking,
+                        scope,
+                    )
+                },
+            )
+
     /**
      * Settings' view model (ADR-0108 §7, ADR-0109): its pages, "Your hero", the wardrobe and "My family", each made
      * when its row is tapped; the preferences, the language, Start over. The wardrobe and the language read again each
@@ -242,50 +339,7 @@ internal class AppContainer(
         viewModelFactory {
             initializer {
                 SettingsViewModel(
-                    SettingsPages(
-                        makeHero = { scope ->
-                            HeroSettingsViewModel(
-                                DefaultGetHeroChoiceUseCase(content, store.profiles),
-                                DefaultUpdateHeroUseCase(content, store.profiles),
-                                scope,
-                            )
-                        },
-                        makeWardrobe = { scope ->
-                            WardrobeViewModel(
-                                DefaultGetWardrobeUseCase(
-                                    content,
-                                    store.profiles,
-                                    store.progress,
-                                    store.outfit,
-                                    store.standing,
-                                ),
-                                DefaultSetOutfitChoiceUseCase(
-                                    content,
-                                    store.profiles,
-                                    store.progress,
-                                    store.outfit,
-                                    store.standing,
-                                ),
-                                scope,
-                            )
-                        },
-                        makeFamily = { scope, onClose ->
-                            FamilyViewModel(
-                                DefaultGetProfileUseCase(store.profiles),
-                                updateFamily,
-                                DefaultBringBackChildUseCase(store.profiles),
-                                DefaultDeleteChildForGoodUseCase(
-                                    content,
-                                    store.profiles,
-                                    store.progress,
-                                    store.standing,
-                                    photos,
-                                ),
-                                onClose,
-                                scope = scope,
-                            )
-                        },
-                    ),
+                    settingsPages,
                     shown,
                     root,
                     SettingsUseCases(
@@ -344,7 +398,7 @@ internal class AppContainer(
         if (!started.compareAndSet(false, true)) return
         startScope.launch {
             logged("discarding the copies") {
-                DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, copyFiles).discardCopies()
+                makeSagaCopy.discardCopies()
             }
             logged("discarding the photos left in the cache") { incomingPhotos.discardLeftovers() }
             logged("sweeping the orphan photos") {

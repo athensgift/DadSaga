@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -40,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.LoadContentCatalogUseCase
+import app.dadsaga.application.OpenedSagaCopy
+import app.dadsaga.application.PickedFile
+import app.dadsaga.application.RestoreSagaUseCase
 import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.domain.ContentCatalog
@@ -52,11 +56,14 @@ import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.shared.ChildCardState
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.HeroOption
 import app.dadsaga.presentation.shared.title
+import kotlinx.coroutines.CoroutineScope
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -85,8 +92,27 @@ class OnboardingScreenDeviceTests {
 
     private val saves = mutableListOf<PlayerProfile>()
 
+    /** An import never reached: the sheet is only drawn. */
+    private val noRestore =
+        object : RestoreSagaUseCase {
+            override suspend fun open(
+                file: PickedFile,
+                progress: (Double) -> Unit,
+            ): OpenedSagaCopy = error("No copy is opened here.")
+
+            override suspend fun restore(
+                opened: OpenedSagaCopy,
+                date: Instant,
+            ) = error("No copy is imported here.")
+
+            override suspend fun discard(opened: OpenedSagaCopy) = Unit
+        }
+
     /** Onboarding with its view model, today 2 December 2026 in UTC. */
-    private fun showRoute(fontScale: Float = 1f): OnboardingViewModel {
+    private fun showRoute(
+        fontScale: Float = 1f,
+        makeImport: ((CoroutineScope) -> DataImportViewModel)? = null,
+    ): OnboardingViewModel {
         val viewModel =
             OnboardingViewModel(
                 loadCatalog = LoadContentCatalogUseCase { CATALOG },
@@ -94,6 +120,7 @@ class OnboardingScreenDeviceTests {
                 onFinished = {},
                 now = { NOW },
                 zone = { ZoneOffset.UTC },
+                makeImport = makeImport,
             )
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
@@ -150,6 +177,27 @@ class OnboardingScreenDeviceTests {
         text(Strings.welcomeHero).assert(isHeading())
         toHeroStep()
         text(Strings.chooseYourHero).assert(isHeading())
+    }
+
+    @Test
+    fun givenNoImport_whenShown_thenThereIsNoImportData() {
+        showRoute()
+        text(Strings.importData).assertDoesNotExist()
+    }
+
+    @Test
+    fun givenAnImport_whenImportDataIsTapped_thenItsSheetOffersToChooseACopy() {
+        val viewModel =
+            showRoute(makeImport = { scope ->
+                DataImportViewModel(noRestore, replacesSaga = false, onImported = {}, discardCopies = {}, scope = scope)
+            })
+
+        text(Strings.importData).performScrollTo().performClick()
+        rule.waitForIdle()
+
+        text(Strings.chooseACopy).assertIsDisplayed()
+        text(Strings.importExplainer).assertIsDisplayed()
+        assertNotNull(viewModel.importer.value)
     }
 
     @Test
