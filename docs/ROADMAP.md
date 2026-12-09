@@ -373,7 +373,7 @@ the first TestFlight build.
       with the system's file picker, a copy imported after a question), Support (Contact us, Rate DadSaga and Tell a
       friend on the Play listing), About, Start over, and onboarding's Import data; no new permission, component or
       library (ADR-0109).
-    - 3.1a-i, the weekly reminder's rules on Android: the reminder's ports and use cases (`ScheduleWeeklyReminders`,
+    - ✅ 3.1a-i, the weekly reminder's rules on Android: the reminder's ports and use cases (`ScheduleWeeklyReminders`,
       `UpdateWeeklyReminder`, `RenewWeeklyReminders`) and `GetWeeklyHighlightsUseCase` in `:application`, the Swift suites
       ported, and one golden of the notes scheduled for a family (ADR-0110). No screen, no manifest change.
     - 3.1a-ii, the weekly reminder's machinery on Android: four notes ahead as inexact `AlarmManager` alarms (not
