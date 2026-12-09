@@ -7,8 +7,9 @@ name: Re-run unstarted CI
 # repository is public, and it would run fork code.
 #
 # `workflow_run` runs this file as it is on the default branch, with the default branch's code, never a pull
-# request's: it checks out only its own script, and the token can write nothing but a re-run of Actions jobs. The
+# request's: it checks out only its own script, and its token has `actions: write` and read access, nothing more. The
 # run's branch name, which a fork chooses, is never put into a shell command; the script reads it from the API.
+# A fork's pull request could add a workflow named "CI": at worst it gets its own run re-run twice, read-only.
 
 on:
   workflow_run:
@@ -24,6 +25,7 @@ permissions:
 jobs:
   rerun-unstarted:
     if: >-
+      github.repository == 'athensgift/DadSaga' &&
       github.event.workflow_run.run_attempt < 3 &&
       contains(fromJSON('["failure", "cancelled", "startup_failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest

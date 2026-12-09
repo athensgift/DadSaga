@@ -34,7 +34,8 @@ image; it changes no workflow those ADRs describe.
   A job that truly failed in the same attempt runs again too; for the jobs no runner took, that's what a person did.
 - **The least the token needs:** `actions: write` (re-run), `checks: read` (the annotation), `contents: read` (the
   checkout) and nothing else. The job checks out only the script, from the default branch, with no credentials
-  kept; no pull request's code is read or run. The branch name, which a fork chooses, goes into no shell command: the script reads it from the API as data.
+  kept; no pull request's code is read or run. The branch name, which a fork chooses, goes into no shell command:
+  the script reads it from the API as data.
 - **It is not a required check and has no effect on the ruleset** (ADR-0076): its job name, `rerun-unstarted`, is
   none of the required names.
 
@@ -60,6 +61,8 @@ image; it changes no workflow those ADRs describe.
   run that bot re-ran, a run gets one automatic re-run instead of two; the attempt limit holds either way. Which of
   the two happens is seen on the first real outage after the merge.
 - A person who cancels a queued run by hand has no "not acquired" annotation on its jobs, so it is not re-run.
-- `release-build` runs on the same image after a merge into `develop` (ADR-0062) and is re-run the same way.
+- `release-build` runs on the same image after a merge into `develop` (ADR-0062) and is re-run the same way, unless
+  a later push to that branch has started a run: that run checks the newer commit, and a re-run would wait behind it
+  in the same concurrency group and be replaced while pending.
 - To check a decision against a past attempt without re-running it:
   `AS_OF=<the attempt's updated_at> REPO=athensgift/DadSaga DRY_RUN=1 .github/scripts/rerun-unstarted.sh <run> <attempt>`.

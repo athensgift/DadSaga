@@ -36,8 +36,11 @@ if (( attempt >= max_attempts )); then
   skip "attempt $attempt of at most $max_attempts"
 fi
 # Someone already re-ran it.
-if [[ -z "${AS_OF:-}" ]] && (( "$(gh api "repos/$repo/actions/runs/$run_id" --jq '.run_attempt')" != attempt )); then
-  skip "a later attempt exists"
+if [[ -z "${AS_OF:-}" ]]; then
+  latest="$(gh api "repos/$repo/actions/runs/$run_id" --jq '.run_attempt')"
+  if (( latest != attempt )); then
+    skip "a later attempt exists"
+  fi
 fi
 
 # The jobs that ended cancelled with no step started, and of those, the ones GitHub says no runner took. A job that a
@@ -57,8 +60,9 @@ if (( ${#not_taken[@]} == 0 )); then
 fi
 echo "Jobs no runner took: ${not_taken[*]}"
 
-# `concurrency: cancel-in-progress` (ci.yml) leaves only the newest run of a pull request. If a newer run of the same
-# branch exists, it is the one that counts; re-running this one would only check an older commit.
+# A run created after this attempt started, for the same branch and event, is the one that counts. On a pull request
+# `cancel-in-progress` (ci.yml) leaves only the newest; on a push branch a re-run would queue behind it in the same
+# concurrency group and be replaced while pending. Either way re-running this one would only check an older commit.
 workflow_id="$(jq -r '.workflow_id' <<<"$run")"
 branch="$(jq -r '.head_branch' <<<"$run")"
 event="$(jq -r '.event' <<<"$run")"
@@ -79,4 +83,5 @@ if [[ "${DRY_RUN:-}" == 1 ]]; then
 fi
 # `--failed` re-runs every job that failed or was cancelled, and the jobs that depend on them.
 echo "Re-running the failed and cancelled jobs of run $run_id"
-gh run rerun "$run_id" --failed --repo "$repo"
+# A person may have re-run it since the check above; GitHub then refuses, and that is no failure.
+gh run rerun "$run_id" --failed --repo "$repo" || skip "GitHub refused the re-run (already re-run?)"
