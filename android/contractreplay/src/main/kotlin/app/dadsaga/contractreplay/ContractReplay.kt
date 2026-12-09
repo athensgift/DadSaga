@@ -36,6 +36,7 @@ object ContractReplay {
     const val GEAR_RULES = "contract/rules/gear-rules.json"
     const val WEEKLY_REMINDER = "contract/rules/weekly-reminder.json"
     const val SAGA_COPY_RULES = "contract/rules/saga-copy-rules.json"
+    const val WEEKLY_REMINDER_SCHEDULE = "contract/rules/weekly-reminder-schedule.json"
     const val SCREEN_QUERIES = "contract/rules/screen-queries.json"
     const val SMOKE_SCREEN_QUERIES = "contract/smoke/screen-queries.json"
     const val LINKS = "contract/links.json"
@@ -75,6 +76,7 @@ object ContractReplay {
             GEAR_RULES,
             WEEKLY_REMINDER,
             SAGA_COPY_RULES,
+            WEEKLY_REMINDER_SCHEDULE,
             SCREEN_QUERIES,
             SMOKE_SCREEN_QUERIES,
             LINKS,

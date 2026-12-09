@@ -27,6 +27,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/gear-rules.json` | `GearRules.ordered` and `GearRules.equipped` | `ContractGearRulesTests.recordedGear` (DataTests) |
 | `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
+| `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0110 §12): one child, siblings taking turns with one past the content, this week's note already arrived, this week's quest done, Athens across both clock changes and Lord Howe's half hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
@@ -115,6 +116,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
 | `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
+| `ContractWeeklyReminderScheduleTests.recordedSchedule` | `:application`'s `DefaultScheduleWeeklyRemindersUseCase` over its test fixtures and the loader's fixture catalog, the note's words written by `EchoReminderText` |
 | `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
 | `ContractHeroArtTests.recordedDad`, `.recordedItems`, `.recordedShapes`, `.recordedPalette` | `:heroart`'s `HeroFigureArt.figure` over each figure's inputs, `HeroItemArt.icon` over each item, `HeroShapePaths`' elements and the palette's values, the figures and paths read back into the model and compared by bits (its `HeroArtContract` names the first part that differs), the palette compared as JSON |
 | `ContractDesignTokensTests.recordedTokens` | read by the build, not replayed: `:designsystem:generateDesignTokens` generates Android's values from it in every build, and `DSTintContrastTests`, `DSTextContrastTests` and `DSFilmContrastTests` run iOS's rules on them |
@@ -276,7 +278,12 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   whole week at some changes (Lord Howe's half hour, Nuuk, Chatham) and gave the next whole hour in a gap that doesn't
   start on one (Chatham's 02:45 became 04:00, not 03:45); a repeating trigger drifts across clock changes (ADR-0024 §2).
 - The weekday is mapped to `DayOfWeek` in `Weekday.kt` alone; the first weekday changes no date, and every calendar
-  system gives the Gregorian dates. The four notes ahead are the scheduler's, which comes with Android's 3.1a.
+  system gives the Gregorian dates.
+- **The four notes ahead** (`rules/weekly-reminder-schedule.json`) are recorded through the use case. Each scenario is
+  `{name, playerID, children, events, reminder, noteTimes, zone, firstWeekday, now, pending, savedNoteTimes}`; a note
+  waiting is `{time, questID, childID, body}`. **A wall-clock time** (a note time) is `yyyy-MM-ddTHH:mm` with no zone:
+  what the clock reads, turned into a moment only in the zone of the run (ADR-0072 §3). The body is the quest's English
+  title, after the child's name and ` · ` when there are several children: both sides' test text, not the app's.
 
 ## A saga from a copy
 - **What every copy must be, whatever its format,** is `SagaCopyRules`: at least one child in the family, any number
