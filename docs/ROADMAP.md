@@ -373,6 +373,8 @@ the first TestFlight build.
       with the system's file picker, a copy imported after a question), Support (Contact us, Rate DadSaga and Tell a
       friend on the Play listing), About, Start over, and onboarding's Import data; no new permission, component or
       library (ADR-0109).
+    - ✅ 2.10, the release build for internal testing: R8 and the resource shrinker, the upload key read from outside
+      git, versionCode raised only on a release branch, `docs/RELEASE-android.md` up to internal testing (ADR-0112).
     - ✅ 3.1a-i, the weekly reminder's rules on Android: the reminder's ports and use cases (`ScheduleWeeklyReminders`,
       `UpdateWeeklyReminder`, `RenewWeeklyReminders`) and `GetWeeklyHighlightsUseCase` in `:application`, the Swift suites
       ported, and one golden of the notes scheduled for a family (ADR-0110). No screen, no manifest change.

@@ -34,3 +34,7 @@ android/local.properties
 android/.idea/
 android/**/*.iml
 .claude/plans/
+# Android's upload key (ADR-0112): the keystore lives outside the repository; its path and alias are local
+android/keystore.properties
+*.jks
+*.keystore

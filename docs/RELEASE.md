@@ -9,7 +9,7 @@ Each app releases on its own, from the one trunk, `develop`
 | Tag, on the commit that shipped | `ios/v<version>`, at App Store approval | `android/v<version>`, at the Play production rollout |
 | Hotfix branch, from that app's last tag | `hotfix/ios/<version>` | `hotfix/android/<version>` |
 | Build number, which only goes up | `CURRENT_PROJECT_VERSION` | versionCode |
-| Checklist | this file | `docs/RELEASE-android.md`, written before Android 1.0 ([ADR-0084](adr/0084-android-native-client.md) §9) |
+| Checklist | this file | [`docs/RELEASE-android.md`](RELEASE-android.md) ([ADR-0084](adr/0084-android-native-client.md) §9, [ADR-0112](adr/0112-android-release-build-signing-and-versions.md)) |
 
 - There is no `main`. A tag says what each app shipped, and a GitHub Release is made for each tag. A release or hotfix
   branch merges back into `develop` through a PR and is then deleted.
