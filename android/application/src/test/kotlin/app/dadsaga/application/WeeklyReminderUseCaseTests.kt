@@ -1,22 +1,287 @@
 package app.dadsaga.application
 
+import app.dadsaga.application.ReminderFixture.Companion.tenOClock
+import app.dadsaga.application.WeeklyHighlightsUseCaseTests.Companion.calendar
+import app.dadsaga.application.WeeklyHighlightsUseCaseTests.Companion.date
+import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.StoredSaga
+import app.dadsaga.domain.UserCalendar
+import app.dadsaga.domain.WallClock
+import app.dadsaga.domain.WeeklyReminder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.ZoneId
 
 /**
- * The Swift core's `WeeklyReminderUseCaseTests`: so far only its start-over tests, without the reminder's lines, which
- * come with 3.1a; the film answers' with 4.1b.
+ * The Swift core's `WeeklyReminderUseCaseTests` ("Weekly reminder use cases"). The cases about the system's prompt are
+ * the two-step flow of ADR-0110 §4.1: the change saved, then the dialog the screen shows, then its answer. The
+ * start-over tests come without the reminder's lines, which come with 3.1a-ii; the film answers' with 4.1b.
  */
-class WeeklyReminderUseCaseTests {
-    private val today = Instant.ofEpochSecond(1_000_000)
+class WeeklyReminderUseCaseTests : ReminderFixture() {
+    private val on = WeeklyReminder.DEFAULT.changed(isEnabled = true)
+
+    @Test
+    fun `given the reminder on and allowed, when scheduling, then the next four Saturdays carry their week's quest`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(today)
+
+            val pending = scheduler.pending
+            val saturdays =
+                listOf(date(2026, 11, 21, 10), date(2026, 11, 28, 10), date(2026, 12, 5, 10), date(2026, 12, 12, 10))
+            assertEquals(saturdays.map { WallClock.time(it, calendar) }, pending.map { it.time })
+            assertEquals(saturdays, pending.map { it.due })
+            assertEquals(saturdays.map { AppLink.Quest(weeklyQuest(lena, it) ?: "", lena.id) }, pending.map { it.link })
+            assertEquals("This week's quest", pending.first().title)
+            assertEquals(weeklyQuest(lena, saturdays[0]), pending.first().body)
+        }
+
+    @Test
+    fun `given this week's quest is done, when scheduling, then this Saturday is skipped and the next three stay`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val questID = checkNotNull(weeklyQuest(lena, today))
+            progress.add(event(ProgressEvent.Kind.Quest(questID), lena.id, today))
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(today)
+
+            assertEquals(
+                listOf(tenOClock(2026, 11, 28), tenOClock(2026, 12, 5), tenOClock(2026, 12, 12)),
+                scheduler.pending.map { it.time },
+            )
+        }
+
+    @Test
+    fun `given the reminder is off, or the system does not allow it, when scheduling, then nothing is waiting`() =
+        runTest {
+            onboard(listOf(lena))
+            val off = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            schedule(off).execute(today)
+            assertTrue(off.pending.isEmpty())
+
+            enable()
+            val denied = FakeNotificationScheduler(NotificationAuthorization.DENIED)
+            schedule(denied).execute(today)
+            assertTrue(denied.pending.isEmpty())
+        }
+
+    @Test
+    fun `given no family yet, when scheduling, then nothing is waiting`() =
+        runTest {
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            schedule(scheduler).execute(today)
+            assertTrue(scheduler.pending.isEmpty())
+        }
+
+    @Test
+    fun `given two children, when scheduling, then the weeks take turns and the body names the child`() =
+        runTest {
+            onboard(listOf(lena, nikos))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(today)
+
+            val pending = scheduler.pending
+            assertEquals(4, pending.size)
+            val children = pending.map { it.link.childID }
+            assertEquals(setOf(lena.id, nikos.id), children.toSet())
+            assertTrue(children.zipWithNext().all { (one, next) -> one != next })
+            for (reminder in pending) {
+                val child = if (reminder.link.childID == lena.id) lena else nikos
+                assertEquals(reminder.due, WallClock.instant(reminder.time, calendar))
+                assertEquals("${child.name} · ${weeklyQuest(child, reminder.due) ?: ""}", reminder.body)
+            }
+        }
+
+    @Test
+    fun `given one child past every world, when scheduling, then every week goes to the child who has quests`() =
+        runTest {
+            onboard(listOf(older, lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(today)
+
+            assertEquals(List(4) { lena.id }, scheduler.pending.map { it.link.childID })
+        }
+
+    @Test
+    fun `given the system never asked, when the dad turns it on, then it asks once and the notes are scheduled`() =
+        runTest {
+            onboard(listOf(lena))
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.NOT_DETERMINED)
+            val sut = update(scheduler)
+
+            val saved = sut.execute(on, today)
+            assertTrue(saved.needsPermission)
+            assertTrue(scheduler.pending.isEmpty())
+            scheduler.showDialog()
+            val status = sut.permissionAnswered(today)
+            val again = turnOn(scheduler, on)
+
+            assertEquals(1, scheduler.promptCount)
+            assertFalse(status.canOffer)
+            assertFalse(again.needsPermission)
+            assertEquals(4, scheduler.pending.size)
+        }
+
+    @Test
+    fun `given the dad says no to the offer, when saving, then the system isn't asked and the offer never returns`() =
+        runTest {
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.NOT_DETERMINED)
+
+            val status = turnOn(scheduler, WeeklyReminder.DEFAULT)
+
+            assertEquals(0, scheduler.promptCount)
+            assertFalse(status.needsPermission)
+            assertFalse(status.canOffer)
+            assertFalse(DefaultGetWeeklyReminderUseCase(settings, scheduler).execute().canOffer)
+        }
+
+    @Test
+    fun `given the system refuses, when the dad turns it on, then it is saved on and nothing waits`() =
+        runTest {
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.NOT_DETERMINED, allowsWhenAsked = false)
+
+            val status = turnOn(scheduler, on)
+
+            assertEquals(NotificationAuthorization.DENIED, status.authorization)
+            assertTrue(status.reminder.isEnabled)
+            assertFalse(status.needsPermission)
+            assertTrue(scheduler.pending.isEmpty())
+        }
+
+    @Test
+    fun `given Saturday after 10_00, when scheduling, then the first note is next Saturday with next week's quest`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(date(2026, 11, 21, 11))
+
+            val first = scheduler.pending.first()
+            assertEquals(tenOClock(2026, 11, 28), first.time)
+            assertEquals(AppLink.Quest(weeklyQuest(lena, date(2026, 11, 28)) ?: "", lena.id), first.link)
+        }
+
+    @Test
+    fun `given a dad in Athens, when scheduling, then each note is due at 10_00 on the clock, in no fixed zone`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val athens = UserCalendar(ZoneId.of("Europe/Athens"), DayOfWeek.MONDAY)
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            schedule(scheduler, athens).execute(today)
+
+            val first = scheduler.pending.first()
+            assertEquals(tenOClock(2026, 11, 21), first.time)
+            assertEquals(Instant.parse("2026-11-21T08:00:00Z"), first.due)
+        }
+
+    @Test
+    fun `given three children and the middle one past every world, when scheduling, then only the other two come up`() =
+        runTest {
+            onboard(listOf(lena, older, nikos))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+
+            schedule(scheduler).execute(today)
+
+            assertEquals(4, scheduler.pending.size)
+            assertTrue(setOf(lena.id, nikos.id).containsAll(scheduler.pending.map { it.link.childID }))
+        }
+
+    @Test
+    fun `given a slow run that started first, when a newer run turns it off, then nothing is left pending`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = SlowFirstScheduler()
+            val slow = schedule(scheduler)
+
+            val first = launch { slow.execute(today) }
+            runCurrent()
+            assertEquals(1, scheduler.calls)
+            settings.save(WeeklyReminder.DEFAULT)
+            slow.execute(today)
+            first.join()
+
+            assertTrue(scheduler.pending.isEmpty())
+        }
+
+    /**
+     * Kotlin only: a reschedule that has taken its turn finishes (ADR-0087 §4). A run cancelled while the system sets
+     * its notes must still save their times, or the next run would not know this week has had its note.
+     */
+    @Test
+    fun `given a run cancelled while its notes are set, when it finishes, then the notes and their times stay`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = SlowFirstScheduler()
+
+            val job = launch { schedule(scheduler).execute(today) }
+            runCurrent()
+            assertEquals(1, scheduler.calls)
+            job.cancel()
+            job.join()
+
+            assertEquals(4, scheduler.pending.size)
+            assertEquals(scheduler.pending.map { it.time }, settings.noteTimes())
+        }
+
+    @Test
+    fun `given the family cannot be read, when rescheduling, then the notes already waiting stay as they were`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            schedule(scheduler).execute(today)
+            val waiting = scheduler.pending
+
+            schedule(scheduler, profileRepository = UnreadableProfiles()).execute(today)
+
+            assertNotEquals(emptyList<PendingReminder>(), waiting)
+            assertEquals(waiting, scheduler.pending)
+        }
+
+    @Test
+    fun `given a slow first change, when the dad changes the time again meanwhile, then the newer time is saved`() =
+        runTest {
+            onboard(listOf(lena))
+            val slowSettings = SlowFirstSettings()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            val sut = update(scheduler, slowSettings)
+            val eleven = on.changed(hour = 11)
+            val halfPast = eleven.changed(minute = 30)
+
+            val first = launch { sut.execute(eleven, today) }
+            runCurrent()
+            assertEquals(1, slowSettings.calls)
+            sut.execute(halfPast, today)
+            first.join()
+
+            assertEquals(30, slowSettings.fetch().minute)
+        }
 
     private val copies = SpyCopyFiles()
 
@@ -25,7 +290,7 @@ class WeeklyReminderUseCaseTests {
         photos: PhotoStore,
     ) = DefaultStartOverUseCase(wholeSaga, photos, copies)
 
-    /** Swift's `startOverErasesEverything`; its reminder's lines, and its name, come with 3.1a. */
+    /** Swift's `startOverErasesEverything`; its reminder's lines, and its name, come with 3.1a-ii. */
     @Test
     fun `given photos, when starting over, then the store is erased once and every photo is gone`() =
         runTest {
@@ -40,7 +305,7 @@ class WeeklyReminderUseCaseTests {
             assertEquals(1, copies.discards)
         }
 
-    /** Swift's `failedEraseKeepsTheRest`; its reminder's lines, and its name, come with 3.1a. */
+    /** Swift's `failedEraseKeepsTheRest`; its reminder's lines, and its name, come with 3.1a-ii. */
     @Test
     fun `given the store cannot be erased, when starting over, then it throws and the photos stay`() =
         runTest {

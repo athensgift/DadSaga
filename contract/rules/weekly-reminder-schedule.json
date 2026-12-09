@@ -1,0 +1,577 @@
+{
+  "scenarios" : [
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-09-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "oneChild",
+      "noteTimes" : [
+
+      ],
+      "now" : "2026-11-18T12:00:00Z",
+      "pending" : [
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-11-21T10:00"
+        },
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-11-28T10:00"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-12-05T10:00"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-12-12T10:00"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : true,
+        "weekday" : 7
+      },
+      "savedNoteTimes" : [
+        "2026-11-21T10:00",
+        "2026-11-28T10:00",
+        "2026-12-05T10:00",
+        "2026-12-12T10:00"
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-09-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2025-10-18",
+          "gender" : "girl",
+          "id" : "CC000000-0000-4000-8000-0000000000C1",
+          "name" : "Cleo",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2026-04-18",
+          "gender" : "boy",
+          "id" : "CB000000-0000-4000-8000-0000000000B1",
+          "name" : "Ben",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 1,
+      "name" : "siblings",
+      "noteTimes" : [
+
+      ],
+      "now" : "2026-11-18T12:00:00Z",
+      "pending" : [
+        {
+          "body" : "Ben · Up again",
+          "childID" : "CB000000-0000-4000-8000-0000000000B1",
+          "questID" : "q-w2-fall",
+          "time" : "2026-11-22T09:30"
+        },
+        {
+          "body" : "Ben · Nap time for two",
+          "childID" : "CB000000-0000-4000-8000-0000000000B1",
+          "questID" : "q-w1-nap",
+          "time" : "2026-11-29T09:30"
+        },
+        {
+          "body" : "Ada · Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-12-06T09:30"
+        },
+        {
+          "body" : "Ben · Hum a tune",
+          "childID" : "CB000000-0000-4000-8000-0000000000B1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-12-13T09:30"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 9,
+        "isEnabled" : true,
+        "minute" : 30,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-11-22T09:30",
+        "2026-11-29T09:30",
+        "2026-12-06T09:30",
+        "2026-12-13T09:30"
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-09-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "noteArrived",
+      "noteTimes" : [
+        "2026-11-21T10:00",
+        "2026-11-28T10:00",
+        "2026-12-05T10:00",
+        "2026-12-12T10:00"
+      ],
+      "now" : "2026-11-21T11:00:00Z",
+      "pending" : [
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-11-29T10:00"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-12-06T10:00"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-12-13T10:00"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-11-21T10:00",
+        "2026-11-29T10:00",
+        "2026-12-06T10:00",
+        "2026-12-13T10:00"
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-09-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "contentID" : "q-w0-song",
+          "date" : "2026-11-18T11:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000700",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "firstWeekday" : 2,
+      "name" : "questDone",
+      "noteTimes" : [
+
+      ],
+      "now" : "2026-11-18T12:00:00Z",
+      "pending" : [
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-11-28T10:00"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-12-05T10:00"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-12-12T10:00"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : true,
+        "weekday" : 7
+      },
+      "savedNoteTimes" : [
+        "2026-11-28T10:00",
+        "2026-12-05T10:00",
+        "2026-12-12T10:00"
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-01-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2025-08-18",
+          "gender" : "boy",
+          "id" : "CB000000-0000-4000-8000-0000000000B1",
+          "name" : "Ben",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "athensSpring",
+      "noteTimes" : [
+        "2026-03-15T03:30"
+      ],
+      "now" : "2026-03-18T12:00:00Z",
+      "pending" : [
+        {
+          "body" : "Ben · The first spoon",
+          "childID" : "CB000000-0000-4000-8000-0000000000B1",
+          "questID" : "q-w2-spoon",
+          "time" : "2026-03-22T03:30"
+        },
+        {
+          "body" : "Ada · Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-03-29T04:00"
+        },
+        {
+          "body" : "Ben · Hum a tune",
+          "childID" : "CB000000-0000-4000-8000-0000000000B1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-04-05T03:30"
+        },
+        {
+          "body" : "Ada · Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-04-12T03:30"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 3,
+        "isEnabled" : true,
+        "minute" : 30,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-03-22T03:30",
+        "2026-03-29T04:00",
+        "2026-04-05T03:30",
+        "2026-04-12T03:30"
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-08-21",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "athensAutumn",
+      "noteTimes" : [
+
+      ],
+      "now" : "2026-10-21T12:00:00Z",
+      "pending" : [
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-10-25T03:30"
+        },
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-11-01T03:30"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-11-08T03:30"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-11-15T03:30"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 3,
+        "isEnabled" : true,
+        "minute" : 30,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-10-25T03:30",
+        "2026-11-01T03:30",
+        "2026-11-08T03:30",
+        "2026-11-15T03:30"
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-07-30",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 1,
+      "name" : "lordHowe",
+      "noteTimes" : [
+
+      ],
+      "now" : "2026-09-30T00:00:00Z",
+      "pending" : [
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-10-04T02:30"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-10-11T02:15"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-10-18T02:15"
+        },
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-10-25T02:15"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 2,
+        "isEnabled" : true,
+        "minute" : 15,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-10-04T02:30",
+        "2026-10-11T02:15",
+        "2026-10-18T02:15",
+        "2026-10-25T02:15"
+      ],
+      "zone" : "Australia/Lord_Howe"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-09-18",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "dueLaterToday",
+      "noteTimes" : [
+        "2026-11-21T10:00",
+        "2026-11-28T10:00",
+        "2026-12-05T10:00",
+        "2026-12-12T10:00"
+      ],
+      "now" : "2026-11-21T09:00:00Z",
+      "pending" : [
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-11-21T10:00"
+        },
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-11-28T10:00"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-12-05T10:00"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-12-12T10:00"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : true,
+        "weekday" : 7
+      },
+      "savedNoteTimes" : [
+        "2026-11-21T10:00",
+        "2026-11-28T10:00",
+        "2026-12-05T10:00",
+        "2026-12-12T10:00"
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2026-01-29",
+          "gender" : "girl",
+          "id" : "CA000000-0000-4000-8000-0000000000A1",
+          "name" : "Ada",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+
+      ],
+      "firstWeekday" : 2,
+      "name" : "savedTimeInAGap",
+      "noteTimes" : [
+        "2026-03-29T03:30"
+      ],
+      "now" : "2026-03-29T01:15:00Z",
+      "pending" : [
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-03-29T10:00"
+        },
+        {
+          "body" : "Choose a song together",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w0-song",
+          "time" : "2026-04-05T10:00"
+        },
+        {
+          "body" : "Rock gently",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-rock",
+          "time" : "2026-04-12T10:00"
+        },
+        {
+          "body" : "Hum a tune",
+          "childID" : "CA000000-0000-4000-8000-0000000000A1",
+          "questID" : "q-w1-hum",
+          "time" : "2026-04-19T10:00"
+        }
+      ],
+      "playerID" : "D0000000-0000-4000-8000-00000000000D",
+      "reminder" : {
+        "hour" : 10,
+        "isEnabled" : true,
+        "minute" : 0,
+        "wasOffered" : true,
+        "weekday" : 1
+      },
+      "savedNoteTimes" : [
+        "2026-03-29T10:00",
+        "2026-04-05T10:00",
+        "2026-04-12T10:00",
+        "2026-04-19T10:00"
+      ],
+      "zone" : "Europe/Athens"
+    }
+  ]
+}
