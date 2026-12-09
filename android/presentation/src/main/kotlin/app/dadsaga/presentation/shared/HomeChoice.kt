@@ -65,6 +65,16 @@ class HomeChoice {
         choose(settled)
     }
 
+    /**
+     * The saga the choice was about is gone, by a start over or an import (ADR-0106 §8, ADR-0109 §9): the next home
+     * asks for the first child in its current world, and a read still on its way is dropped.
+     */
+    fun reset() {
+        settled = Selection()
+        selection = Selection()
+        version += 1
+    }
+
     private fun choose(next: Selection) {
         if (next == selection) return
         selection = next

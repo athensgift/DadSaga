@@ -10,6 +10,7 @@ import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.HeroOption
+import app.dadsaga.presentation.shared.MenuOption
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
 import app.dadsaga.presentation.shared.heroFeatures
@@ -180,7 +181,7 @@ class HeroSettingsViewModel(
             LookRow(
                 part = part.rawValue,
                 title = part.title,
-                options = options.filter { it.part == part }.map { LookOption(it.id, it.title.bilingual()) },
+                options = options.filter { it.part == part }.map { MenuOption(it.id, it.title.bilingual()) },
                 selectedID = appearance.optionID(part),
             )
         }

@@ -20,8 +20,19 @@ interface MakeSagaCopyUseCase {
     ): MadeSagaCopy
 
     /**
-     * Deletes the copies made so far and what a stopped copy left: at the app's start and after an import, never when
-     * the share sheet closes, since the app it was sent to may still be reading it (ADR-0091 §2).
+     * Saves [made] into [to], the document the dad created in the system's file picker (ADR-0109 §8): Android's step,
+     * which iOS's `ShareLink` takes. Nothing records that a copy was saved, or when (ADR-0057 §1). Throws
+     * `SagaCopyException`, or `CancellationException`; either way the document is deleted again.
+     */
+    suspend fun save(
+        made: MadeSagaCopy,
+        to: PickedFile,
+        progress: (Double) -> Unit,
+    )
+
+    /**
+     * Deletes the copies made so far and what a stopped copy left: at the app's start, when Export and import closes,
+     * after an import and by Start over (ADR-0091 §2, ADR-0109 §7, §8).
      */
     suspend fun discardCopies()
 }
@@ -56,6 +67,19 @@ class DefaultMakeSagaCopyUseCase(
         } catch (error: Exception) {
             throw error.asSagaCopyFailure()
         }
+
+    @Suppress("TooGenericExceptionCaught") // As `execute`: whatever the file throws is the copy's failure.
+    override suspend fun save(
+        made: MadeSagaCopy,
+        to: PickedFile,
+        progress: (Double) -> Unit,
+    ) {
+        try {
+            files.save(made, to, progress)
+        } catch (error: Exception) {
+            throw error.asSagaCopyFailure()
+        }
+    }
 
     override suspend fun discardCopies() {
         files.discardTemporaryFiles()

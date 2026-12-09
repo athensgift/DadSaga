@@ -10,6 +10,7 @@ import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.shared.ChildCardState
 import app.dadsaga.presentation.shared.ChildDraft
 import app.dadsaga.presentation.shared.FamilyDraft
@@ -45,6 +46,8 @@ import java.util.UUID
  * @param now read for "today" at start, on [addChild] and on [onForeground], and for the save's date.
  * @param zone the zone "today" is read in.
  * @param newID the ids of the player and of each child.
+ * @param makeImport builds "Import data"'s view model in this one's scope (ADR-0109 §11), iOS's `MakeImport`; `null`
+ *   hides the button.
  * @param scope where the load and the save run, cancelled when the view model is cleared.
  */
 @Suppress("TooManyFunctions") // The screen's actions, one function each (ADR-0097 §2).
@@ -55,11 +58,33 @@ class OnboardingViewModel(
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val newID: () -> UUID = UUID::randomUUID,
+    private val makeImport: ((CoroutineScope) -> DataImportViewModel)? = null,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope),
     OnboardingActions {
     private val mutableState = MutableStateFlow<OnboardingViewState>(OnboardingViewState.Loading)
     val state: StateFlow<OnboardingViewState> = mutableState.asStateFlow()
+    private val mutableImporter = MutableStateFlow<DataImportViewModel?>(null)
+
+    /** "Import data"'s sheet while it is open; kept here, so a recreation keeps the open sheet (ADR-0109 §11). */
+    val importer: StateFlow<DataImportViewModel?> = mutableImporter.asStateFlow()
+
+    /** Whether step 1 offers "Import data". */
+    val canImport: Boolean get() = makeImport != null
+
+    /** "Import data": opens the sheet with a new import; ignored while one is open. */
+    fun openImport() {
+        if (mutableImporter.value != null) return
+        mutableImporter.value = makeImport?.invoke(viewModelScope)
+    }
+
+    /** The sheet closed; ignored while its import works. A copy read but not answered is let go. */
+    fun closeImport() {
+        val open = mutableImporter.value ?: return
+        if (open.isWorking) return
+        open.closed()
+        mutableImporter.value = null
+    }
 
     private var today: CalendarDay = readToday()
     private var family = FamilyDraft(children = listOf(ChildDraft(id = newID(), birthDay = today)))

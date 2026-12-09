@@ -273,6 +273,17 @@ interface SagaCopyFiles {
         progress: (Double) -> Unit,
     ): SagaCopy
 
+    /**
+     * Copies [made] into [to], a new document the dad chose in the system's file picker (ADR-0109 §8). [progress] goes
+     * from 0 to 1. A failure or a cancel deletes the document again, best effort; a full disk is `NotEnoughSpace`.
+     * Throws `SagaCopyException`, or `CancellationException`. The copy in the cache stays, to be saved again.
+     */
+    suspend fun save(
+        made: MadeSagaCopy,
+        to: PickedFile,
+        progress: (Double) -> Unit,
+    )
+
     /** Deletes every file [write] left in the cache. Never throws. */
     suspend fun discardTemporaryFiles()
 }
@@ -287,7 +298,15 @@ value class PickedFile(
 data class MadeSagaCopy(
     val file: File,
     val byteCount: Long,
-)
+) {
+    companion object {
+        /**
+         * The copy's own media type (ADR-0090 §2), its `mimetype` entry and the type the file picker saves it as
+         * (ADR-0109 §8).
+         */
+        const val MEDIA_TYPE = "application/vnd.dadsaga.android-copy+zip"
+    }
+}
 
 /** One photo the phone's camera app writes: [uri] is the app's own provider's Uri as text, parsed only where the
  *  camera opens (ADR-0103 §3). */

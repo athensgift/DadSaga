@@ -59,6 +59,23 @@
         }
       }
     },
+    "Couldn't open an email app. Write to us at %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν άνοιξε εφαρμογή email. Γράψε μας στο %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open an email app. Write to us at %@"
+          }
+        }
+      }
+    },
     "DadSaga" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -76,6 +93,74 @@
         }
       }
     },
+    "DadSaga has no account and no tracking. Your family, quests, moments and photos stay on this phone, and in any copy of your saga you make." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το DadSaga δεν έχει λογαριασμό ούτε παρακολούθηση. Η οικογένεια, οι αποστολές, οι στιγμές και οι φωτογραφίες σου μένουν σε αυτό το κινητό, και σε όποιο αντίγραφο της ιστορίας σου φτιάξεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DadSaga has no account and no tracking. Your family, quests, moments and photos stay on this phone, and in any copy of your saga you make."
+          }
+        }
+      }
+    },
+    "Deletes everything on this phone and opens the first screen again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαγράφει τα πάντα σε αυτό το κινητό και ανοίγει ξανά την πρώτη οθόνη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes everything on this phone and opens the first screen again."
+          }
+        }
+      }
+    },
+    "Everything on this phone now will be replaced by what's in the copy: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. This can't be undone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ό,τι υπάρχει τώρα σε αυτό το κινητό θα αντικατασταθεί από όσα έχει το αντίγραφο: η οικογένεια και ο ήρωάς σου, ο τίτλος και η ντουλάπα σου, κάθε αποστολή, boss και στιγμή με τις σημειώσεις και τις φωτογραφίες τους. Δεν αναιρείται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything on this phone now will be replaced by what's in the copy: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. This can't be undone."
+          }
+        }
+      }
+    },
+    "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, and your wardrobe. This can't be undone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα διαγραφούν όλα από αυτό το κινητό: η οικογένεια και ο ήρωάς σου, κάθε αποστολή, boss και στιγμή με τις σημειώσεις και τις φωτογραφίες τους, και η ντουλάπα σου. Δεν αναιρείται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, and your wardrobe. This can't be undone."
+          }
+        }
+      }
+    },
     "Everything you've recorded is still on this phone, and nothing was changed. Try again in a moment. If it keeps happening, check that your phone has some free storage." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -89,6 +174,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything you've recorded is still on this phone, and nothing was changed. Try again in a moment. If it keeps happening, check that your phone has some free storage."
+          }
+        }
+      }
+    },
+    "One file with your saga: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. Keep it on your phone, in your cloud storage or on a computer. It opens only in DadSaga on Android." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα αρχείο με την ιστορία σου: την οικογένεια και τον ήρωά σου, τον τίτλο και την ντουλάπα σου, κάθε αποστολή, boss και στιγμή με τις σημειώσεις και τις φωτογραφίες τους. Κράτα το στο κινητό σου, στο cloud ή σε έναν υπολογιστή. Ανοίγει μόνο στο DadSaga για Android."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One file with your saga: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. Keep it on your phone, in your cloud storage or on a computer. It opens only in DadSaga on Android."
+          }
+        }
+      }
+    },
+    "Puts the saga from a copy in place of the one on this phone. We'll ask before anything changes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάζει την ιστορία ενός αντιγράφου στη θέση αυτής που έχεις σε αυτό το κινητό. Πριν αλλάξει οτιδήποτε, θα σε ρωτήσουμε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts the saga from a copy in place of the one on this phone. We'll ask before anything changes."
+          }
+        }
+      }
+    },
+    "Saving your copy…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το αντίγραφό σου αποθηκεύεται…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving your copy…"
+          }
+        }
+      }
+    },
+    "The file couldn't be opened. If it's in cloud storage, check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το αρχείο δεν άνοιξε. Αν είναι σε υπηρεσία cloud, έλεγξε τη σύνδεσή σου και δοκίμασε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file couldn't be opened. If it's in cloud storage, check your connection and try again."
+          }
+        }
+      }
+    },
+    "There isn't enough free space on this phone. Free up some space and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτό το κινητό. Ελευθέρωσε λίγο χώρο και δοκίμασε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn't enough free space on this phone. Free up some space and try again."
+          }
+        }
+      }
+    },
+    "This copy was made on an iPhone, and DadSaga on Android can't open it. Copies don't move between an iPhone and an Android phone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το αντίγραφο φτιάχτηκε σε iPhone και το DadSaga για Android δεν μπορεί να το ανοίξει. Τα αντίγραφα δεν περνούν από iPhone σε Android ούτε αντίστροφα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy was made on an iPhone, and DadSaga on Android can't open it. Copies don't move between an iPhone and an Android phone."
           }
         }
       }

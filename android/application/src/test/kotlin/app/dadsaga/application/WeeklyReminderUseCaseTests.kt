@@ -1,5 +1,6 @@
 package app.dadsaga.application
 
+import app.dadsaga.domain.SagaCopy
 import app.dadsaga.domain.StoredSaga
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -17,10 +18,12 @@ import java.time.Instant
 class WeeklyReminderUseCaseTests {
     private val today = Instant.ofEpochSecond(1_000_000)
 
+    private val copies = SpyCopyFiles()
+
     private fun startOver(
         wholeSaga: WholeSagaRepository,
         photos: PhotoStore,
-    ) = DefaultStartOverUseCase(wholeSaga, photos)
+    ) = DefaultStartOverUseCase(wholeSaga, photos, copies)
 
     /** Swift's `startOverErasesEverything`; its reminder's lines, and its name, come with 3.1a. */
     @Test
@@ -34,6 +37,7 @@ class WeeklyReminderUseCaseTests {
 
             assertEquals(1, wholeSaga.callCount)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
+            assertEquals(1, copies.discards)
         }
 
     /** Swift's `failedEraseKeepsTheRest`; its reminder's lines, and its name, come with 3.1a. */
@@ -46,6 +50,7 @@ class WeeklyReminderUseCaseTests {
             assertThrows<SpyWholeSaga.Failure> { startOver(SpyWholeSaga(fails = true), photos).execute(today) }
 
             assertEquals(1, photos.stored.size)
+            assertEquals(0, copies.discards)
         }
 
     /**
@@ -69,6 +74,7 @@ class WeeklyReminderUseCaseTests {
 
             assertEquals(1, wholeSaga.callCount)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
+            assertEquals(1, copies.discards)
         }
 
     /** Erases through [base], then waits at [gate]: a store that has committed and is on its way back. */
@@ -84,5 +90,32 @@ class WeeklyReminderUseCaseTests {
         }
 
         override suspend fun replaceAll(saga: StoredSaga): Unit = error("Not expected")
+    }
+
+    /** The copy files, counting the deletions of the copy made in the cache (ADR-0109 §7); nothing else is called. */
+    private class SpyCopyFiles : SagaCopyFiles {
+        var discards = 0
+
+        override suspend fun write(
+            copy: SagaCopy,
+            photo: suspend (id: String) -> ByteArray,
+            progress: (Double) -> Unit,
+        ): MadeSagaCopy = error("not called")
+
+        override suspend fun read(
+            file: PickedFile,
+            adopt: suspend (photo: ByteArray) -> String,
+            progress: (Double) -> Unit,
+        ): SagaCopy = error("not called")
+
+        override suspend fun save(
+            made: MadeSagaCopy,
+            to: PickedFile,
+            progress: (Double) -> Unit,
+        ) = error("not called")
+
+        override suspend fun discardTemporaryFiles() {
+            discards += 1
+        }
     }
 }

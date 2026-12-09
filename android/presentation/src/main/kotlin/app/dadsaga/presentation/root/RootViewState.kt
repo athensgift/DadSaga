@@ -24,10 +24,17 @@ sealed interface RootViewState {
     /** No profile yet: onboarding, which hands back through `RootViewModel.onboardingFinished()` (ADR-0097 §5). */
     data object Onboarding : RootViewState
 
-    /** The four tabs, one of them selected. */
+    /**
+     * The four tabs, one of them selected (ADR-0109 §9).
+     *
+     * @property generation counts the sagas imported: a new one builds every tab and its saved state anew.
+     * @property tabsHeld a copy is being made, saved or imported: no other tab can be chosen until it ends.
+     */
     data class Home(
         val tabs: List<RootTabItem>,
         val selectedTab: RootTab,
+        val generation: Int = 0,
+        val tabsHeld: Boolean = false,
     ) : RootViewState
 
     /** The calm screen: the store didn't open, and nothing was deleted or recreated (ADR-0026, ADR-0088 §4). */

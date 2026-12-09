@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.datatransfer.ImportSheet
 import app.dadsaga.presentation.shared.ContentUnavailable
 import app.dadsaga.presentation.shared.text
 import java.util.concurrent.atomic.AtomicBoolean
@@ -42,7 +43,9 @@ fun OnboardingRoute(
         if (stopped.getAndSet(false)) viewModel.onForeground()
         onStopOrDispose { stopped.set(true) }
     }
-    OnboardingScreen(state, viewModel, modifier)
+    val importer by viewModel.importer.collectAsStateWithLifecycle()
+    OnboardingScreen(state, viewModel, modifier, onImport = viewModel::openImport.takeIf { viewModel.canImport })
+    importer?.let { ImportSheet(it, onClose = viewModel::closeImport) }
 }
 
 /**
@@ -55,6 +58,7 @@ fun OnboardingScreen(
     state: OnboardingViewState,
     actions: OnboardingActions,
     modifier: Modifier = Modifier,
+    onImport: (() -> Unit)? = null,
 ) {
     when (state) {
         OnboardingViewState.Loading -> {
@@ -68,7 +72,7 @@ fun OnboardingScreen(
         }
 
         is OnboardingViewState.Loaded -> {
-            Steps(state, actions, modifier)
+            Steps(state, actions, modifier, onImport)
         }
     }
 }
@@ -78,6 +82,7 @@ private fun Steps(
     state: OnboardingViewState.Loaded,
     actions: OnboardingActions,
     modifier: Modifier,
+    onImport: (() -> Unit)?,
 ) {
     val holder = rememberSaveableStateHolder()
     BackHandler(enabled = state.step == OnboardingStep.HERO, onBack = actions::backToChildren)
@@ -93,7 +98,7 @@ private fun Steps(
     ) { step ->
         holder.SaveableStateProvider(step) {
             when (step) {
-                OnboardingStep.CHILDREN -> ChildrenStep(state, actions)
+                OnboardingStep.CHILDREN -> ChildrenStep(state, actions, onImport = onImport)
                 OnboardingStep.HERO -> HeroStep(state, actions)
             }
         }

@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ internal fun ChildrenStep(
     state: OnboardingViewState.Loaded,
     actions: OnboardingActions,
     modifier: Modifier = Modifier,
+    onImport: (() -> Unit)? = null,
 ) {
     Column(
         modifier
@@ -105,6 +107,8 @@ internal fun ChildrenStep(
             }
             PartnerRow(state.hasPartner, actions::setHasPartner)
             PrimaryButton(Strings.continueAction.text(), actions::continueToHero, enabled = state.canContinue)
+            // A dad with a copy of his saga picks up where he left off (ADR-0109 §11).
+            if (onImport != null) TextButton(onClick = onImport) { Text(Strings.importData.text()) }
         }
     }
 }

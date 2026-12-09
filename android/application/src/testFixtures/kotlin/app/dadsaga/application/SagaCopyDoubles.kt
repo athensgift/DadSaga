@@ -71,7 +71,11 @@ class ScriptedCopyFiles(
     private val photos: List<String> = emptyList(),
     private val failsAt: Int? = null,
     private val failure: Exception = SagaCopyException(SagaCopyError.Damaged),
+    private val saveFails: Exception? = null,
 ) : SagaCopyFiles {
+    /** Where each copy was saved. */
+    val saved = mutableListOf<Pair<MadeSagaCopy, PickedFile>>()
+
     var written: SagaCopy? = null
         private set
 
@@ -105,6 +109,16 @@ class ScriptedCopyFiles(
             newIDs[id] = adopt(bytes.encodeToByteArray())
         }
         return copy.copy(saga = copy.saga.replacingPhotoIDs(newIDs))
+    }
+
+    override suspend fun save(
+        made: MadeSagaCopy,
+        to: PickedFile,
+        progress: (Double) -> Unit,
+    ) {
+        saveFails?.let { throw it }
+        progress(1.0)
+        saved += made to to
     }
 
     override suspend fun discardTemporaryFiles() {

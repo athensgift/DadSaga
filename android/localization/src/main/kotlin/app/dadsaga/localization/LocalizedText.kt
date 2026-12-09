@@ -7,8 +7,11 @@ import android.icu.text.DateFormat
 import android.icu.text.ListFormatter
 import android.icu.util.TimeZone
 import android.os.LocaleList
+import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Date
@@ -98,6 +101,23 @@ sealed interface LocalizedText {
     data class MonthYear(
         val month: YearMonth,
     ) : LocalizedText
+
+    /**
+     * A day with its time, iOS's `Date.FormatStyle(date: .long, time: .shortened)` (ADR-0109 §10): when a copy was
+     * made, in [zone], the phone's, written in the language shown.
+     */
+    data class DateTime(
+        val instant: Instant,
+        val zone: ZoneId,
+    ) : LocalizedText
+
+    /**
+     * A file's size, iOS's `.byteCount(style: .file)` (ADR-0109 §10): decimal units, at most one decimal, the
+     * language's separator ("412 MB", «1,2 GB»).
+     */
+    data class FileSize(
+        val bytes: Long,
+    ) : LocalizedText
 }
 
 /** The languages the catalogs have (ADR-0085): English, the default resources, and Greek. */
@@ -171,6 +191,17 @@ fun LocalizedText.resolve(resources: Resources): String =
                 .format(Date(date.toEpochDay() * MILLISECONDS_PER_DAY))
         }
 
+        is LocalizedText.DateTime -> {
+            DateTimeFormatter
+                .ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+                .withLocale(resources.configuration.locales[0])
+                .format(instant.atZone(zone))
+        }
+
+        is LocalizedText.FileSize -> {
+            fileSize(bytes, resources.configuration.locales[0])
+        }
+
         is LocalizedText.MonthYear -> {
             val locale = resources.configuration.locales[0]
             DateTimeFormatter
@@ -181,6 +212,26 @@ fun LocalizedText.resolve(resources: Resources): String =
     }
 
 private const val MILLISECONDS_PER_DAY = 86_400_000L
+private const val THOUSAND = 1000.0
+private const val HALF = 0.5
+private val SIZE_UNITS = listOf("kB", "MB", "GB", "TB")
+
+/** Decimal units, as iOS's file style: below a thousand bytes in bytes, then kB, MB, GB, one decimal at most. */
+internal fun fileSize(
+    bytes: Long,
+    locale: Locale,
+): String {
+    if (bytes < THOUSAND) return "$bytes B"
+    var value = bytes / THOUSAND
+    var unit = 0
+    // A value that would round to a thousand is the next unit: 999,999 bytes is "1 MB", never "1,000 kB".
+    while (value >= THOUSAND - HALF && unit < SIZE_UNITS.lastIndex) {
+        value /= THOUSAND
+        unit += 1
+    }
+    val number = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = if (value < 100) 1 else 0 }
+    return "${number.format(value)} ${SIZE_UNITS[unit]}"
+}
 
 private fun resolved(
     args: List<Any>,

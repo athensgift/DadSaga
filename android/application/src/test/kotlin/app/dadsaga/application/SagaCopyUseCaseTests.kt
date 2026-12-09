@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.io.File
 import java.io.IOException
 import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
@@ -182,6 +183,45 @@ class SagaCopyUseCaseTests {
             DefaultMakeSagaCopyUseCase(MemorySaga(null), SpyPhotoStore(), files).discardCopies()
 
             assertEquals(1, files.discards)
+        }
+
+    // Saving (Kotlin only: iOS's ShareLink saves, ADR-0109 §8)
+
+    @Test
+    fun `Given a made copy, when saving it to the picked document, then the file saves it there`() =
+        runTest {
+            val files = ScriptedCopyFiles()
+            val made = MadeSagaCopy(File("/cache/copy.dadsaga-android"), 6)
+
+            DefaultMakeSagaCopyUseCase(MemorySaga(null), SpyPhotoStore(), files).save(made, picked) {}
+
+            assertEquals(listOf(made to picked), files.saved)
+        }
+
+    @Test
+    fun `Given the document fails to write, when saving, then it is Failed, and a full disk stays NotEnoughSpace`() =
+        runTest {
+            val made = MadeSagaCopy(File("/cache/copy.dadsaga-android"), 6)
+
+            val failed =
+                assertThrows<SagaCopyException> {
+                    DefaultMakeSagaCopyUseCase(
+                        MemorySaga(null),
+                        SpyPhotoStore(),
+                        ScriptedCopyFiles(saveFails = IOException("broken pipe")),
+                    ).save(made, picked) {}
+                }
+            val full =
+                assertThrows<SagaCopyException> {
+                    DefaultMakeSagaCopyUseCase(
+                        MemorySaga(null),
+                        SpyPhotoStore(),
+                        ScriptedCopyFiles(saveFails = SagaCopyException(SagaCopyError.NotEnoughSpace)),
+                    ).save(made, picked) {}
+                }
+
+            assertEquals(SagaCopyError.Failed, failed.error)
+            assertEquals(SagaCopyError.NotEnoughSpace, full.error)
         }
 
     // Importing

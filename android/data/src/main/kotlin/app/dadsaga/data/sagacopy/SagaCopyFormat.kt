@@ -1,5 +1,6 @@
 package app.dadsaga.data.sagacopy
 
+import app.dadsaga.application.MadeSagaCopy
 import app.dadsaga.domain.uuidOrNull
 import java.time.Instant
 import java.time.ZoneId
@@ -13,7 +14,7 @@ import java.time.ZoneId
  */
 internal object SagaCopyFormat {
     /** The first entry's content, so the file's first bytes say what it is (ADR-0090 §2). */
-    const val MEDIA_TYPE = "application/vnd.dadsaga.android-copy+zip"
+    const val MEDIA_TYPE = MadeSagaCopy.MEDIA_TYPE
 
     /** What the manifest calls itself. Not iOS's `app.dadsaga.saga-copy`: the two formats share nothing. */
     const val KIND = "app.dadsaga.android-copy"

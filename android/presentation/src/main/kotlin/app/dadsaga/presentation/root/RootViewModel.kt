@@ -2,8 +2,11 @@ package app.dadsaga.presentation.root
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dadsaga.application.GetPreferencesUseCase
 import app.dadsaga.application.GetProfileUseCase
+import app.dadsaga.domain.Preferences
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.shared.ViewModelSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -19,20 +22,32 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The root (ADR-0096 §3): reads the profile once it is made, and opens onboarding, the four tabs or the calm screen.
- * Any throw of the read shows the calm screen and is logged; only `null` opens onboarding (ADR-0088 §4). It imports
- * neither Compose nor `android.*`, so its tests run on the JVM.
+ * The root (ADR-0096 §3, ADR-0109 §3, §9): reads the dad's preferences, then the profile, once it is made, and opens
+ * onboarding, the four tabs or the calm screen. Any throw of the profile's read shows the calm screen and is logged;
+ * only `null` opens onboarding (ADR-0088 §4). It holds the preferences every screen draws with. It imports neither
+ * Compose nor `android.*`, so its tests run on the JVM.
  *
  * @param logUnavailable logs why the store didn't open; never given the dad's data.
+ * @param getPreferences never throws: a preference that can't be read is its default (ADR-0089 §7).
+ * @param onSagaGone called when the saga the tabs showed is gone, by a start over or an import: the container forgets
+ *   the child and world home showed (ADR-0106 §8).
  * @param scope where the reads run, cancelled when the view model is cleared.
  */
+@Suppress("TooManyFunctions") // The screen's actions and the tabs' and onboarding's hand-backs, one function each.
 class RootViewModel(
     private val getProfile: GetProfileUseCase,
     private val logUnavailable: (Throwable) -> Unit,
+    private val getPreferences: GetPreferencesUseCase = GetPreferencesUseCase { Preferences.DEFAULT },
+    private val onSagaGone: () -> Unit = {},
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow<RootViewState>(RootViewState.Loading)
     val state: StateFlow<RootViewState> = mutableState.asStateFlow()
+    private val mutablePreferences = MutableStateFlow(PreferencesChoice())
+
+    /** The dad's look and haptics: the defaults until read, then each change Settings makes, shown at once. */
+    val preferences: StateFlow<PreferencesChoice> = mutablePreferences.asStateFlow()
+    private var preferencesRead = false
     private var onboarding: ViewModelSession? = null
     private var tabs: ViewModelSession? = null
 
@@ -53,9 +68,47 @@ class RootViewModel(
     /** The screen started again (iOS's `scenePhase == .active`): while unavailable, reads again, as [retry] does. */
     fun onForeground() = retry()
 
-    /** Selects a tab; only the tabs have one. */
+    /** Selects a tab; only the tabs have one, and not while they are held. */
     fun select(tab: RootTab) {
-        mutableState.update { if (it is RootViewState.Home) it.copy(selectedTab = tab) else it }
+        mutableState.update { if (it is RootViewState.Home && !it.tabsHeld) it.copy(selectedTab = tab) else it }
+    }
+
+    /** Settings changed a preference: shown at once; Settings stores it. */
+    fun preferencesChanged(choice: PreferencesChoice) {
+        mutablePreferences.value = choice
+    }
+
+    /**
+     * The saga was deleted (ADR-0109 §9): the tabs' session ends and onboarding opens, with a session of its own. Does
+     * nothing outside the tabs.
+     */
+    fun startedOver() {
+        if (mutableState.value !is RootViewState.Home) return
+        endTabs()
+        onSagaGone()
+        mutableState.value = RootViewState.Onboarding
+    }
+
+    /**
+     * An imported saga took the place of the one shown (ADR-0109 §9): the tabs' session, or onboarding's, ends, and the
+     * tabs open on Adventure as a new generation, so each is built anew. Does nothing elsewhere.
+     */
+    fun sagaImported() {
+        val generation =
+            when (val current = mutableState.value) {
+                is RootViewState.Home -> current.generation + 1
+                RootViewState.Onboarding -> 0
+                else -> return
+            }
+        endTabs()
+        endOnboarding()
+        onSagaGone()
+        mutableState.value = home().copy(generation = generation)
+    }
+
+    /** A copy is being made, saved or imported: the tabs can't be changed until it ends (ADR-0109 §8). */
+    fun setTabsHeld(held: Boolean) {
+        mutableState.update { if (it is RootViewState.Home) it.copy(tabsHeld = held) else it }
     }
 
     /** Back from Map, Timeline or Settings (ADR-0096 §5). */
@@ -75,8 +128,8 @@ class RootViewModel(
 
     /**
      * Where the tabs' view models live (ADR-0098 §2): home's now, the timeline's and Settings' later. Made when a tab
-     * first asks while the tabs show, kept across the Activity's recreations, and ended when the root is cleared (and,
-     * from 2.9b, when it leaves the tabs). `null` outside the tabs.
+     * first asks while the tabs show, kept across the Activity's recreations, and ended when the root is cleared or
+     * leaves the tabs, by a start over or an import (ADR-0109 §9). `null` outside the tabs.
      */
     fun tabsSession(): ViewModelSession? =
         if (mutableState.value is RootViewState.Home) {
@@ -121,6 +174,11 @@ class RootViewModel(
     @Suppress("TooGenericExceptionCaught")
     private fun load() {
         viewModelScope.launch {
+            // Once, before the profile, as iOS's: a retry from the calm screen doesn't read them again.
+            if (!preferencesRead) {
+                mutablePreferences.value = PreferencesChoice.of(getPreferences.execute())
+                preferencesRead = true
+            }
             val next =
                 try {
                     if (getProfile.execute() == null) RootViewState.Onboarding else home()

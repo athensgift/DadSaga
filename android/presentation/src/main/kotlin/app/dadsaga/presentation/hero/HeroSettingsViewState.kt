@@ -4,6 +4,7 @@ import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.HeroOption
+import app.dadsaga.presentation.shared.MenuOption
 
 /** "Your hero" (ADR-0108 §5): reading, failed, or the dad's hero, tone and look, each shown as he changes it. */
 sealed interface HeroSettingsViewState {
@@ -40,13 +41,8 @@ sealed interface HeroSettingsViewState {
 data class LookRow(
     val part: String,
     val title: LocalizedText,
-    val options: List<LookOption>,
+    val options: List<MenuOption>,
     val selectedID: String,
-)
-
-data class LookOption(
-    val id: String,
-    val title: LocalizedText,
 )
 
 /** What "Your hero" does: each change shows and is stored at once (ADR-0044 §2). */

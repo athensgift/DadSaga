@@ -16,10 +16,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import java.util.TimeZone
 
 /**
@@ -194,6 +197,26 @@ class StringsReadBackTests {
         for (languages in listOf("el", "fr,el")) {
             assertEquals(languages, "5 Μαρ 2026", day.resolve(resources(languages)))
         }
+    }
+
+    /** A copy's day and time (ADR-0109 §10): long date, short time, in the language shown and the zone given. */
+    @Test
+    fun givenADayWithItsTime_whenResolved_thenTheLongDateAndTheTimeInTheLanguageShown() {
+        val made = LocalizedText.DateTime(Instant.parse("2027-03-12T08:15:00Z"), ZoneId.of("Europe/Athens"))
+
+        val english = made.resolve(resources("en"))
+        assertTrue(english, english.contains("March 12, 2027") && english.contains("10:15"))
+        val greek = made.resolve(resources("el"))
+        assertTrue(greek, greek.contains("12 Μαρτίου 2027") && greek.contains("10:15"))
+    }
+
+    /** A copy's size (ADR-0109 §10): decimal units, the language's separator. */
+    @Test
+    fun givenASize_whenResolved_thenDecimalUnitsWithTheLanguagesSeparator() {
+        val size = LocalizedText.FileSize(1_240_000_000)
+
+        assertEquals("1.2 GB", size.resolve(resources("en")))
+        assertEquals("1,2 GB", size.resolve(resources("el")))
     }
 
     @Test

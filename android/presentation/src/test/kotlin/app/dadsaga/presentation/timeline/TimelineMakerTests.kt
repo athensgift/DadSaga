@@ -185,6 +185,14 @@ class TimelineMakerTests {
                 listOf(text.month.year)
             }
 
+            is LocalizedText.DateTime -> {
+                listOf(text.instant.atZone(text.zone).dayOfMonth)
+            }
+
+            is LocalizedText.FileSize -> {
+                listOf(text.bytes.toInt())
+            }
+
             is LocalizedText.Verbatim -> {
                 digits(text.text)
             }

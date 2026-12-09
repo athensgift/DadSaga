@@ -1,8 +1,10 @@
 package app.dadsaga.data.sagacopy
 
+import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.provider.MediaStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.PickedFile
@@ -152,5 +154,48 @@ class SagaCopyFilesDeviceTests {
             }
             assertTrue(target.storedPhotos().isEmpty())
             assertFalse(File(root, "target").exists())
+        }
+
+    /**
+     * Saving through the provider (ADR-0109 §8): a document in Downloads that the app makes itself, as the file picker
+     * would, needs no permission. The copy's bytes arrive, and it opens again from there.
+     */
+    @Test
+    fun givenADocumentInDownloads_whenACopyIsSavedThere_thenItHoldsTheCopyAndOpensAgain() =
+        runBlocking {
+            val ids = listOf(source.save(picture(400, 300)))
+            val made = files.write(copyOf(ids), photo = { source.storedData(it) }, progress = {})
+            val resolver = context.contentResolver
+            val values =
+                ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, made.file.name)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/vnd.dadsaga.android-copy+zip")
+                }
+            val document = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
+            try {
+                files.save(made, PickedFile(document.toString()), progress = {})
+
+                val saved = checkNotNull(resolver.openInputStream(document)).use { it.readBytes() }
+                assertArrayEquals(made.file.readBytes(), saved)
+                val read = files.read(PickedFile(document.toString()), adopt = { target.adopt(it) }, progress = {})
+                assertEquals(1, read.saga.photoIDs.size)
+            } finally {
+                resolver.delete(document, null, null)
+            }
+        }
+
+    @Suppress("TooGenericExceptionCaught") // A provider refuses with any exception; only the full disk's is wrong.
+    @Test
+    fun givenADocumentThatDoesntExist_whenSaving_thenItFails() =
+        runBlocking {
+            val made = files.write(copyOf(emptyList()), photo = { error("no photo") }, progress = {})
+            val missing = PickedFile("content://media/external/downloads/2147483646")
+
+            try {
+                files.save(made, missing, progress = {})
+                fail("A document that doesn't exist can't be written.")
+            } catch (expected: Exception) {
+                assertFalse(expected is SagaCopyException && expected.error == SagaCopyError.NotEnoughSpace)
+            }
         }
 }
