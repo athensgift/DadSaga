@@ -55,16 +55,7 @@ data class WeeklyReminder private constructor(
     private fun due(
         day: LocalDate,
         calendar: UserCalendar,
-    ): Instant {
-        val wallClock = LocalDateTime.of(day, LocalTime.of(hour, minute))
-        val transition = calendar.timeZone.rules.getTransition(wallClock)
-        // In an overlap `atZone` takes the earlier offset, the first time the clock reads it.
-        return if (transition != null && transition.isGap) {
-            transition.instant
-        } else {
-            wallClock.atZone(calendar.timeZone).toInstant()
-        }
-    }
+    ): Instant = WallClock.instant(LocalDateTime.of(day, LocalTime.of(hour, minute)), calendar)
 
     companion object {
         private const val DAYS_IN_WEEK = 7L
