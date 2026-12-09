@@ -33,6 +33,9 @@ struct ContractWeeklyReminderScheduleTests {
         #expect(try #require(scenarios["athensSpring"]).pending.contains { $0.time == "2026-03-29T04:00" })
         #expect(try #require(scenarios["athensAutumn"]).pending.contains { $0.time == "2026-10-25T03:30" })
         #expect(try #require(scenarios["lordHowe"]).pending.contains { $0.time == "2026-10-04T02:30" })
+        #expect(try #require(scenarios["dueLaterToday"]).pending.first?.time == "2026-11-21T10:00")
+        let gap = try #require(scenarios["savedTimeInAGap"])
+        #expect(gap.pending.first?.time == "2026-03-29T10:00" && gap.savedNoteTimes.count == 4)
     }
 
     private func fixtureRecord() async throws -> WeeklyReminderScheduleContract {
@@ -195,6 +198,9 @@ struct WeeklyReminderScheduleContract: Codable, Equatable {
         let athensSpring = "2026-03-18T12:00:00Z"
         let athensAutumn = "2026-10-21T12:00:00Z"
         let lordHowe = "2026-09-30T00:00:00Z"
+        let saturdayMorning = "2026-11-21T09:00:00Z"
+        // 04:15 in Athens, a quarter of an hour after the clocks jumped from 03:00 to 04:00.
+        let afterTheJump = "2026-03-29T01:15:00Z"
         let athens = "Europe/Athens"
         let howe = "Australia/Lord_Howe"
         let spring = try family(athensSpring, athens)
@@ -217,12 +223,26 @@ struct WeeklyReminderScheduleContract: Codable, Equatable {
                   events: [], reminder: reminder(1, 3, 30),
                   noteTimes: [DateComponents(year: 2026, month: 3, day: 15, hour: 3, minute: 30)],
                   zone: athens, firstWeekday: 2, now: athensSpring),
-            // Sunday 03:30 on 25 October 2026 is read twice: the note is due the first time.
+            // Sunday 03:30 on 25 October 2026 is read twice. The golden holds the wall-clock time only; which of the
+            // two moments is due is `weekly-reminder.json`'s, through `nextDates`.
             Input(name: "athensAutumn", children: [try family(athensAutumn, athens).ada], events: [],
                   reminder: reminder(1, 3, 30), noteTimes: [], zone: athens, firstWeekday: 2, now: athensAutumn),
             // Lord Howe's clocks go from 02:00 to 02:30 on Sunday 4 October 2026: 02:15 is due at 02:30.
             Input(name: "lordHowe", children: [try family(lordHowe, howe).ada], events: [],
-                  reminder: reminder(1, 2, 15), noteTimes: [], zone: howe, firstWeekday: 1, now: lordHowe)
+                  reminder: reminder(1, 2, 15), noteTimes: [], zone: howe, firstWeekday: 1, now: lordHowe),
+            // This Saturday's note was set for 10:00 and it is 09:00: it hasn't arrived, so it stays waiting.
+            Input(name: "dueLaterToday", children: [plain.ada], events: [], reminder: reminder(7, 10, 0),
+                  noteTimes: [(2026, 11, 21), (2026, 11, 28), (2026, 12, 5), (2026, 12, 12)].map {
+                      DateComponents(year: $0.0, month: $0.1, day: $0.2, hour: 10, minute: 0)
+                  },
+                  zone: utc, firstWeekday: 2, now: saturdayMorning),
+            // A note time saved in a time Athens skips (03:30 on 29 March 2026, saved before a zone change), read back
+            // as `Calendar.date(from:)` reads it, a quarter of an hour after the jump: the note has not arrived, so
+            // today's at 10:00 is waiting.
+            Input(name: "savedTimeInAGap", children: [try family(afterTheJump, athens).ada], events: [],
+                  reminder: reminder(1, 10, 0),
+                  noteTimes: [DateComponents(year: 2026, month: 3, day: 29, hour: 3, minute: 30)],
+                  zone: athens, firstWeekday: 2, now: afterTheJump)
         ]
     }
 

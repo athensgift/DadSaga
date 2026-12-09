@@ -2,7 +2,7 @@ package app.dadsaga.data
 
 import app.dadsaga.application.DefaultGetWeeklyHighlightsUseCase
 import app.dadsaga.application.DefaultScheduleWeeklyRemindersUseCase
-import app.dadsaga.application.EchoReminderText
+import app.dadsaga.application.EnglishReminderText
 import app.dadsaga.application.FakeNotificationScheduler
 import app.dadsaga.application.FakeReminderSettings
 import app.dadsaga.application.NotificationAuthorization
@@ -48,7 +48,7 @@ import java.time.format.DateTimeFormatter
  * `DefaultScheduleWeeklyRemindersUseCase` on the fixture catalog (ADR-0110 §12). Each scenario seeds `:application`'s
  * test fixtures with its family, settings and note times and runs the Kotlin use case of the same name, so a Swift
  * change to what is scheduled, or when, fails here. The body is the quest's English title, after the child's name with
- * siblings, as both sides' echo of the note's words writes it.
+ * siblings, as both sides' `EnglishReminderText` writes it.
  */
 class ContractWeeklyReminderScheduleTests {
     private val recorded = Contract.json("rules/weekly-reminder-schedule.json")
@@ -108,7 +108,7 @@ class ContractWeeklyReminderScheduleTests {
             scheduler,
             profiles,
             highlights,
-            EchoReminderText(),
+            EnglishReminderText(),
         ) { calendar }
             .execute(instant(case.requireString("now")))
 

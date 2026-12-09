@@ -64,7 +64,13 @@ abstract class ReminderFixture {
         calendar: UserCalendar = WeeklyHighlightsUseCaseTests.calendar,
         profileRepository: ProfileRepository = profiles,
         highlights: GetWeeklyHighlightsUseCase = highlights(calendar),
-    ) = DefaultScheduleWeeklyRemindersUseCase(settings, scheduler, profileRepository, highlights, EchoReminderText()) {
+    ) = DefaultScheduleWeeklyRemindersUseCase(
+        settings,
+        scheduler,
+        profileRepository,
+        highlights,
+        EnglishReminderText(),
+    ) {
         calendar
     }
 

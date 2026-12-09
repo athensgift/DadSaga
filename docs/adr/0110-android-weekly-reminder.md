@@ -162,7 +162,7 @@ WorkManager before the manifest and the timing were read.
 
 | Layer | Adds | Changes |
 |---|---|---|
-| Domain (`:domain`) | `WallClock.instant(of: LocalDateTime, calendar)` (the gap rule `WeeklyReminder.due` has, shared) | `WeeklyReminder.due` uses it |
+| Domain (`:domain`) | `WallClock.instant(of: LocalDateTime, calendar)` (the gap rule `WeeklyReminder.due` has, shared), `WallClock.readBack` (a saved note time as Foundation's `Calendar.date(from:)` reads it) | `WeeklyReminder.due` uses `instant` |
 | Application (`:application`) | `WeeklyReminderPorts.kt`: `ReminderSettingsRepository`, `NotificationAuthorization`, `PendingReminder`, `NotificationScheduler`, `ReminderTextProvider`; `WeeklyReminderUseCases.kt`: `WeeklyReminderStatus`, `GetWeeklyReminderUseCase` + `DefaultGetWeeklyReminderUseCase`, `UpdateWeeklyReminderUseCase` + `Default…`, `ScheduleWeeklyRemindersUseCase` + `Default…`, `RenewWeeklyRemindersUseCase` + `Default…`; `GetWeeklyHighlightsUseCase.kt`: `WeeklyHighlights`, `GetWeeklyHighlightsUseCase` + `Default…`; testFixtures `ReminderTestDoubles.kt` | in 3.1a-ii: `DefaultStartOverUseCase` (+ `reminderSettings`, `renewReminders`), `DefaultRestoreSagaUseCase` (+ `renewReminders`), `DefaultDeleteChildForGoodUseCase` (+ `renewReminders`), `DefaultUpdateFamilyUseCase` (+ `renewReminders`, between its two parameters, as Swift) |
 | Data (`:data`, package `reminder`) | `ReminderDataStore`, `DataStoreReminderSettingsRepository`, `AlarmNotificationScheduler`, `AlarmPort` + `AndroidAlarmPort`, `ReminderNotifier`, `PendingNote` (the alarm's extras), `SystemUserCalendar` | none |
 | `:localization` | `LocalizedText.WeekdayName`, `LocalizedText.WeekdayTime` (§8) | |
@@ -186,9 +186,15 @@ names. The differences:
    no `requestAuthorization`.
 3. **`PendingReminder(time: LocalDateTime, due: Instant, title, body, link: AppLink.Quest)`.** iOS lets the system turn
    the wall-clock components into a moment; Android needs the moment now, from `nextDates`. `time` is the wall clock of
-   `due` in the phone's zone, saved as a note time. A note time is read back by `WallClock.instant`, so
-   ADR-0072 §3 holds: "due by the clock on the wall".
+   `due` in the phone's zone, saved as a note time. A note time is read back by `WallClock.readBack`, as Swift's
+   `Calendar.date(from:)` reads it (a time the clocks skip shifted later by the gap's length, which the golden's
+   `savedTimeInAGap` pins; a due date is the jump itself), so ADR-0072 §3 holds: "due by the clock on the wall".
 4. **The rotation is `Math.floorMod`**, where Swift writes `((n % c) + c) % c`.
+
+**The caller's scope (3.1b).** Swift's `SerialQueue` runs each change in a task of its own, so a page that closes never
+drops a change already asked for. A Kotlin call waiting on the `Mutex` is dropped if its caller is cancelled (a run that
+has its turn finishes, in `NonCancellable`). So 3.1b calls `update` and `permissionAnswered` from a scope that outlives
+the page, the container's application scope, never `viewModelScope`, and the page reads the status they return.
 
 `DefaultScheduleWeeklyRemindersUseCase.weeksAhead` is 4. `GetWeeklyHighlightsUseCase` is ported whole, with the thumbnail
 (`PhotoStore.thumbnail` exists), because 3.3a needs it and a second pull request would touch the same file.
@@ -407,8 +413,9 @@ changes, so no Swift change and no `names.json` move for a shared key.
 
 ## Risks
 - **Swift 6 strict concurrency, SwiftData migrations, iOS 26 API availability:** not touched. The one Swift file is a
-  test-only suite in the existing `.serialized` contract pattern, with `Sendable` fakes (`ReminderTestDoubles`); no
-  Swift production code, schema or API changes; nothing is stored that SwiftData holds.
+  test-only suite in the existing `.serialized` contract pattern, with its own private `Sendable` fakes
+  (`RecordedSettings`, `AllowedScheduler`, `EnglishReminderText`, `NoPhotos`); no Swift production code, schema or API
+  changes; nothing is stored that SwiftData holds.
 - **Kotlin concurrency:**
   - one `ScheduleWeeklyRemindersUseCase` and one `UpdateWeeklyReminderUseCase` instance per process, each on a fair
     `Mutex`, so a slow run can't set notes after a newer run cancelled them (ADR-0024 §2);

@@ -36,7 +36,7 @@ enum class NotificationAuthorization {
  * One notification waiting to be delivered.
  *
  * @property time the wall-clock day and time it is due, with no time zone: what the clock reads at [due] in the
- *   phone's zone, saved as a note time and read back by `WallClock.instant`, so it is "due by the clock on the wall"
+ *   phone's zone, saved as a note time and read back by `WallClock.readBack`, so it is "due by the clock on the wall"
  *   (ADR-0072 §3).
  * @property due the moment it is set for. iOS lets the system turn [time] into a moment; Android needs it now
  *   (ADR-0110 §4.3).

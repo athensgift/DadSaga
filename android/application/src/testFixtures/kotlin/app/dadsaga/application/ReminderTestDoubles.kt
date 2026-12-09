@@ -95,7 +95,7 @@ class NoReminders : RenewWeeklyRemindersUseCase {
     override suspend fun execute(date: Instant) = Unit
 }
 
-class EchoReminderText : ReminderTextProvider {
+class EnglishReminderText : ReminderTextProvider {
     override fun title(): String = "This week's quest"
 
     override fun body(

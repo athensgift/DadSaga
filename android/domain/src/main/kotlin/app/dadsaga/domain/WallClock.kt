@@ -7,7 +7,9 @@ import java.time.temporal.ChronoUnit
 /**
  * A time read on the wall clock, with no time zone, and the moment it is in the phone's zone (ADR-0110 §3, ADR-0072
  * §3). The weekly note is due "by the clock on the wall": its time is saved as the clock reads it and turned into a
- * moment only when it is needed, in the zone of that moment.
+ * moment only when it is needed, in the zone of that moment. Two readings, each the Swift core's: when a note is due
+ * ([instant], `WeeklyReminder.nextDates`) and when a saved note time is read back ([readBack], `Calendar.date(from:)`).
+ * They part only in a time the clocks skip, which a saved time is in only after the zone changed.
  */
 object WallClock {
     /**
@@ -27,6 +29,17 @@ object WallClock {
             of.atZone(calendar.timeZone).toInstant()
         }
     }
+
+    /**
+     * The moment a saved note time is read back at, as the Swift core's `Calendar.date(from:)` reads it: in a time the
+     * clocks skip, shifted later by the gap's length (Athens' 03:30 on 29 March 2026 is 04:30), as
+     * `contract/rules/weekly-reminder-schedule.json`'s `savedTimeInAGap` records; in a repeated hour, `atZone`'s
+     * earlier offset (no golden pins that one). Only what has arrived this week reads it.
+     */
+    fun readBack(
+        of: LocalDateTime,
+        calendar: UserCalendar,
+    ): Instant = of.atZone(calendar.timeZone).toInstant()
 
     /** What the clock in [calendar]'s zone reads at [instant], to the minute, as Swift's year-to-minute components. */
     fun time(

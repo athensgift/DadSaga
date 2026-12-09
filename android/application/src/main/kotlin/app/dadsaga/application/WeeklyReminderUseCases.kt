@@ -143,14 +143,17 @@ class DefaultScheduleWeeklyRemindersUseCase(
         settings.saveNoteTimes(arrived + pending.map { it.time })
     }
 
-    /** The notes that were scheduled for this week and are due by now. By the clock on the wall (ADR-0072 §3). */
+    /**
+     * The notes that were scheduled for this week and are due by now. By the clock on the wall (ADR-0072 §3), each
+     * read back as Swift's `Calendar.date(from:)` reads it ([WallClock.readBack]).
+     */
     private suspend fun arrivedThisWeek(
         date: Instant,
         calendar: UserCalendar,
     ): List<LocalDateTime> {
         val week = WeeklyQuest.week(date, calendar)
         return settings.noteTimes().filter { time ->
-            val due = WallClock.instant(time, calendar)
+            val due = WallClock.readBack(time, calendar)
             due >= week.start && due <= date
         }
     }

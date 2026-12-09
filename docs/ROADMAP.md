@@ -383,7 +383,8 @@ the first TestFlight build.
       data-safety.md and both privacy pages (ADR-0110).
     - 3.1b, the weekly reminder's screens on Android: Settings' "Weekly reminder" page (switch, day, time, a calm line
       when notifications are off), the permission asked only when he turns it on or says "Yes, send it" on home's
-      offer after a first quest, a tap opening the app; both privacy pages (ADR-0110).
+      offer after a first quest, a tap opening the app; both privacy pages and `docs/play/data-safety.md` v17
+      (ADR-0110).
     - 3.2, links on Android: `AppLink`'s `dadsaga://` filter on `MainActivity`, a tapped note opening the quest's
       sheet, and a link waiting while something saves or an editor holds changes (`UnsavedWork`, ADR-0050 §4).
     - 3.3a, the widget's presenter on Android: `:widget`'s content and links from `WeeklyHighlights`, the Swift

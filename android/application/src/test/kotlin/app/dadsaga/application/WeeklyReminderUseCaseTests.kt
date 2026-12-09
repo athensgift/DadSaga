@@ -228,6 +228,27 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
             assertTrue(scheduler.pending.isEmpty())
         }
 
+    /**
+     * Kotlin only: a reschedule that has taken its turn finishes (ADR-0087 §4). A run cancelled while the system sets
+     * its notes must still save their times, or the next run would not know this week has had its note.
+     */
+    @Test
+    fun `given a run cancelled while its notes are set, when it finishes, then the notes and their times stay`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = SlowFirstScheduler()
+
+            val job = launch { schedule(scheduler).execute(today) }
+            runCurrent()
+            assertEquals(1, scheduler.calls)
+            job.cancel()
+            job.join()
+
+            assertEquals(4, scheduler.pending.size)
+            assertEquals(scheduler.pending.map { it.time }, settings.noteTimes())
+        }
+
     @Test
     fun `given the family cannot be read, when rescheduling, then the notes already waiting stay as they were`() =
         runTest {
