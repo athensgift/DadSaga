@@ -538,3 +538,17 @@ To check on `spike36` (Android 16), then the owner's A32:
 - **The notes may be late.** That is stated here and on no screen.
 - **Phase 3 is placed:** the "app left the foreground" function is the one place the widget's refresh joins (3.3b), the
   link the note carries is what 3.2 reads, and `GetWeeklyHighlightsUseCase` is what 3.3a draws.
+
+## As built in 3.1b (2026-12-10)
+Built as §4, §7, §8, §9 and §11 say, with these details:
+- **`ReminderUseCases` (`:presentation`) holds the application scope,** so neither view model can forget it: each change
+  starts undispatched in that scope, which puts it in the use case's queue before the caller goes on, and two quick
+  changes keep their order on a pool of threads.
+- **A page asks for the permission at most once,** whatever the store kept: if the "asked" flag can't be written, the
+  dialog's answer would otherwise raise the dialog again.
+- **Home reads the offer with every read, and shows it only when no title card does,** so closing the title card
+  brings it with no second read. An Undo that takes the title card down drops the offer until the read that follows.
+- **`LocalizedText.WeekdayName` and `WeekdayTime` take `DayOfWeek` and `LocalTime`,** not Swift's numbers: `Weekday`
+  stays the one place that maps them.
+- **Settings' section, divider and switch row are shared** (`presentation/shared/SettingsRows.kt`) with the new page.
+- **`ReminderTryActivity` is deleted:** the page does what it did.

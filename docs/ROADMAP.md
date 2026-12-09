@@ -383,7 +383,7 @@ the first TestFlight build.
       language, a channel with no badge, the reminder's own DataStore file, and the reminder renewed by start over, a
       restore and a child removed; `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and the receiver in the allow-list,
       data-safety.md and both privacy pages (ADR-0111).
-    - 3.1b, the weekly reminder's screens on Android: Settings' "Weekly reminder" page (switch, day, time, a calm line
+    - ✅ 3.1b, the weekly reminder's screens on Android: Settings' "Weekly reminder" page (switch, day, time, a calm line
       when notifications are off), the permission asked only when he turns it on or says "Yes, send it" on home's
       offer after a first quest, a tap opening the app; both privacy pages and `docs/play/data-safety.md` v17
       (ADR-0111).

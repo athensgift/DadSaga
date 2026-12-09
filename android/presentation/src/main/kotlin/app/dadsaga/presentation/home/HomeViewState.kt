@@ -46,6 +46,9 @@ sealed interface HomeViewState {
      * @property isSaving iOS's `isCompleting` (ADR-0100 §2): a sheet's save, an Undo or a title card's close is under
      *   way. A second write does nothing meanwhile, and an open sheet neither closes nor records.
      * @property titleCard the calm card for a new title (ADR-0055 §6), until the dad closes it.
+     * @property reminderOffer the one offer of a weekly reminder (ADR-0024 §3), until the dad answers it; it waits
+     *   behind a title card, so home shows one at a time.
+     * @property asksForNotifications the dad said yes: the screen shows the system's dialog, once (ADR-0111 §7).
      * @property celebration what the card just recorded grew, for 2.2 seconds.
      * @property undo "Saved · Undo" for the last card recorded, for a few seconds (ADR-0021).
      * @property news what TalkBack hasn't heard yet (ADR-0100 §9); `null` while a sheet is open.
@@ -59,6 +62,8 @@ sealed interface HomeViewState {
         val openedDoneCards: Set<String> = emptySet(),
         val isSaving: Boolean = false,
         val titleCard: TitleCard? = null,
+        val reminderOffer: ReminderOffer? = null,
+        val asksForNotifications: Boolean = false,
         val celebration: Celebration? = null,
         val undo: UndoOffer? = null,
         val news: SpokenNews? = null,
@@ -155,6 +160,16 @@ data class TitleCard(
                 " ",
             )
 }
+
+/**
+ * The one calm offer of a weekly reminder, shown once the dad has done his first quest (ADR-0024 §3). Its title and
+ * its two answers are read where drawn.
+ *
+ * @property message when it would come, and that nothing more does.
+ */
+data class ReminderOffer(
+    val message: LocalizedText,
+)
 
 /**
  * What TalkBack reads of home's news (ADR-0100 §9), iOS's `SpokenNews`: the celebration, a new title's card, or both

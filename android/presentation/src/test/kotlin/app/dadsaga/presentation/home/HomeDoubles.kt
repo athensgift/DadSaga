@@ -52,6 +52,8 @@ import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.reminder.ReminderUseCases
+import app.dadsaga.presentation.reminder.neverOffered
 import app.dadsaga.presentation.shared.HomeChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -410,6 +412,7 @@ fun TestScope.home(
     loadPhotos: LoadPhotosUseCase = FakeLoadPhotos(),
     getPhoto: GetPhotoUseCase = GetPhotoUseCase { _, _ -> null },
     choice: HomeChoice = HomeChoice(),
+    reminder: ReminderUseCases = neverOffered(),
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -424,6 +427,7 @@ fun TestScope.home(
                 recording?.captureMoment ?: CaptureMomentUseCase { _, _ -> error("This test captures nothing.") },
                 recording?.updateMoment ?: UpdateMomentUseCase { _, _, _, _, _ -> error("This test edits nothing.") },
                 recording?.deleteEvent ?: DeleteEventUseCase { error("This test deletes nothing.") },
+                reminder,
             ),
         shown = shown,
         choice = choice,

@@ -34,7 +34,7 @@ data class WeeklyReminderStatus(
         get() = reminder.isEnabled && authorization == NotificationAuthorization.NOT_DETERMINED
 }
 
-interface GetWeeklyReminderUseCase {
+fun interface GetWeeklyReminderUseCase {
     suspend fun execute(): WeeklyReminderStatus
 }
 
@@ -101,7 +101,7 @@ class DefaultUpdateWeeklyReminderUseCase(
  * its note gets no other, whatever the dad changes. Run whenever the app leaves the foreground, after every settings
  * change, and when permission or the family changed.
  */
-interface ScheduleWeeklyRemindersUseCase {
+fun interface ScheduleWeeklyRemindersUseCase {
     suspend fun execute(date: Instant)
 }
 

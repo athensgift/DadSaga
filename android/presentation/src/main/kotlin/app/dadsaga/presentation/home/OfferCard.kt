@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +29,7 @@ import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.IconLabel
 import app.dadsaga.designsystem.style
+import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.text
@@ -50,12 +53,57 @@ internal fun OfferCard(
         grown = true
         scale.animateTo(1f, iosSpring(GROW_RESPONSE, GROW_DAMPING))
     }
-    Column(
-        modifier
-            .graphicsLayer {
+    OfferCardFrame(
+        title = card.title,
+        icon = R.drawable.symbol_workspace_premium_fill,
+        detail = card.level,
+        message = card.message,
+        modifier =
+            modifier.graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
-            }.fillMaxWidth()
+            },
+    ) {
+        Button(onClick = onClose) { Text(Strings.nice.text(), style = DSFont.subheadline.style) }
+    }
+}
+
+/**
+ * The weekly reminder's offer (iOS's `OfferCard` with a `ReminderOffer`, ADR-0024 §3, ADR-0111 §8): what it would be,
+ * then "Yes, send it" and "No, thanks". Either hides it for good.
+ */
+@Composable
+internal fun OfferCard(
+    offer: ReminderOffer,
+    onAnswer: (accept: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OfferCardFrame(
+        title = Strings.aReminderOnceAWeek,
+        icon = R.drawable.symbol_notifications,
+        detail = null,
+        message = offer.message,
+        modifier = modifier,
+    ) {
+        Button(onClick = { onAnswer(true) }) { Text(Strings.yesSendIt.text(), style = DSFont.subheadline.style) }
+        TextButton(onClick = { onAnswer(false) }) { Text(Strings.noThanks.text(), style = DSFont.subheadline.style) }
+    }
+}
+
+/** What every offer's card shares: its texts, one TalkBack node, then its buttons, each its own. */
+@Suppress("LongParameterList") // The card's three texts, its symbol, the modifier and the buttons.
+@Composable
+private fun OfferCardFrame(
+    title: LocalizedText,
+    @DrawableRes icon: Int,
+    detail: LocalizedText?,
+    message: LocalizedText?,
+    modifier: Modifier,
+    buttons: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
             .background(DSColor.surface, DSShape.card)
             .padding(DSSpacing.m.dp),
         verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
@@ -64,21 +112,11 @@ internal fun OfferCard(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
         ) {
-            IconLabel(
-                card.title.text(),
-                painterResource(R.drawable.symbol_workspace_premium_fill),
-                DSColor.textPrimary,
-                font = DSFont.headline,
-            )
-            Text(card.level.text(), style = DSFont.subheadline.style, color = DSColor.textPrimary)
-            card.message?.let {
-                Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary)
-            }
+            IconLabel(title.text(), painterResource(icon), DSColor.textPrimary, font = DSFont.headline)
+            detail?.let { Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textPrimary) }
+            message?.let { Text(it.text(), style = DSFont.subheadline.style, color = DSColor.textSecondary) }
         }
-        // iOS's `.glassProminent` in an AdaptiveStack, ready for a decline button (3.1b, 4.4b).
-        AdaptiveStack(DSSpacing.s.dp, Modifier.padding(top = DSSpacing.xs.dp)) {
-            Button(onClick = onClose) { Text(Strings.nice.text(), style = DSFont.subheadline.style) }
-        }
+        AdaptiveStack(DSSpacing.s.dp, Modifier.padding(top = DSSpacing.xs.dp)) { buttons() }
     }
 }
 

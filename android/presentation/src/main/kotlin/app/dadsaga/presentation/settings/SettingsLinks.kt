@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +28,9 @@ interface SettingsLinks {
 
     /** The system's share sheet, with iOS's message and the listing's page: text only, no file. */
     fun tellAFriend(listing: PlayListing)
+
+    /** DadSaga's notifications in the phone's settings (ADR-0111 §7); nothing if no activity answers. */
+    fun openNotificationSettings()
 }
 
 /** [SettingsLinks] through intents from this composition's context; the texts in the language shown. */
@@ -65,6 +69,13 @@ private class IntentSettingsLinks(
                 .putExtra(Intent.EXTRA_SUBJECT, SHARE_SUBJECT)
                 .putExtra(Intent.EXTRA_TEXT, "${Strings.aboutDescription.resolve(resources)}\n${listing.webUrl}")
         started(Intent.createChooser(send, Strings.tellAFriend.resolve(resources)))
+    }
+
+    override fun openNotificationSettings() {
+        started(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+        )
     }
 
     private fun started(intent: Intent): Boolean =

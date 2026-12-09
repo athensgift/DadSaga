@@ -112,6 +112,12 @@ class HomeViewModel(
      */
     private val closedTitles = mutableSetOf<String>()
 
+    /** The reminder's offer as last read; [publish] shows it only when no title card does. */
+    private var reminderOffer: ReminderOffer? = null
+
+    /** The dad answered the reminder's offer in this session: a read while the answer is saved can't bring it back. */
+    private var reminderAnswered = false
+
     /** The last celebration TalkBack was given. */
     private var spokenCelebrationID: Int? = null
 
@@ -460,6 +466,29 @@ class HomeViewModel(
         }
     }
 
+    /**
+     * iOS's `answerReminderOffer`. "Yes" turns the reminder on, and the screen then shows the system's dialog if the
+     * dad was never asked (ADR-0111 §7); "No" keeps it off, and no dialog.
+     */
+    override fun answerReminderOffer(accept: Boolean) {
+        if (loaded()?.reminderOffer == null) return
+        reminderAnswered = true
+        reminderOffer = null
+        updateLoaded { it }
+        viewModelScope.launch {
+            val status = useCases.reminder.answerOffer(accept, now())
+            if (status.needsPermission) updateLoaded { it.copy(asksForNotifications = true) }
+        }
+    }
+
+    /** The system's dialog is on its way: the flag is used up, so a recreated screen doesn't ask again. */
+    fun notificationsAsked() = updateLoaded { it.copy(asksForNotifications = false) }
+
+    /** The dialog closed, whatever the answer: home says nothing about it (ADR-0111 §7). */
+    fun permissionAnswered() {
+        viewModelScope.launch { useCases.reminder.permissionAnswered(now()) }
+    }
+
     override fun spoke(news: SpokenNews) {
         news.celebrationID?.let { spokenCelebrationID = it }
         val titleID = news.titleID
@@ -490,7 +519,9 @@ class HomeViewModel(
     private fun publish(loaded: HomeViewState.Loaded) {
         // A card taken down, by its close or by an Undo, is heard again when it comes back.
         if (loaded.titleCard == null) spokenTitleID = null
-        mutableState.value = loaded.copy(news = news(loaded))
+        // One card at a time: the offer waits behind a title's (ADR-0055 §6).
+        val offer = reminderOffer.takeIf { loaded.titleCard == null }
+        mutableState.value = loaded.copy(reminderOffer = offer, news = news(loaded))
     }
 
     /**
@@ -639,7 +670,13 @@ class HomeViewModel(
         closedTitles.retainAll(isStillHeld)
         updateLoaded { loaded ->
             val card = loaded.titleCard
-            if (card != null && !isStillHeld(card.titleID)) loaded.copy(titleCard = null) else loaded
+            if (card != null && !isStillHeld(card.titleID)) {
+                // The offer behind it may have gone with the quest: the read that follows brings it back if not.
+                reminderOffer = null
+                loaded.copy(titleCard = null)
+            } else {
+                loaded
+            }
         }
     }
 
@@ -699,6 +736,7 @@ class HomeViewModel(
                         }
                         return@launch
                     }
+                val offer = overview?.let { readReminderOffer(it) }
                 if (number != generation) return@launch
                 if (choice.version != version) {
                     overtaken()
@@ -708,12 +746,21 @@ class HomeViewModel(
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                     return@launch
                 }
+                reminderOffer = offer.takeUnless { reminderAnswered }
                 show(overview)
             } finally {
                 readsUnderWay -= 1
             }
         }
     }
+
+    /** Read only once a quest is done, and never after the dad answered: otherwise home opens no settings. */
+    private suspend fun readReminderOffer(overview: HomeOverview): ReminderOffer? =
+        if (reminderAnswered || !HomeContentMaker.hasDoneAQuest(overview)) {
+            null
+        } else {
+            HomeContentMaker.reminderOffer(useCases.reminder.status())
+        }
 
     private fun show(overview: HomeOverview) {
         choice.settle(overview)

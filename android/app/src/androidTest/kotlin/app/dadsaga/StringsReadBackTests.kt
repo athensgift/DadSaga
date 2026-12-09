@@ -19,8 +19,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.TimeZone
@@ -208,6 +210,20 @@ class StringsReadBackTests {
         assertTrue(english, english.contains("March 12, 2027") && english.contains("10:15"))
         val greek = made.resolve(resources("el"))
         assertTrue(greek, greek.contains("12 Μαρτίου 2027") && greek.contains("10:15"))
+    }
+
+    /** The reminder's day and time (ADR-0111 §8): the day's own name, the time as the language writes it. */
+    @Test
+    fun givenAWeekdayAndATime_whenResolved_thenTheyAreWrittenInTheLanguageShown() {
+        val day = LocalizedText.WeekdayName(DayOfWeek.SATURDAY)
+        val whole = LocalizedText.WeekdayTime(DayOfWeek.SATURDAY, LocalTime.of(10, 0))
+
+        assertEquals("Saturday", day.resolve(resources("en")))
+        assertEquals("Σάββατο", day.resolve(resources("el")))
+        val english = whole.resolve(resources("en"))
+        assertTrue(english, english.startsWith("Saturday 10:00") && english.endsWith("AM"))
+        val greek = whole.resolve(resources("el"))
+        assertTrue(greek, greek.startsWith("Σάββατο 10:00"))
     }
 
     /** A copy's size (ADR-0109 §10): decimal units, the language's separator. */
