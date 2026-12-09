@@ -16,6 +16,13 @@
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
 
+    <!--
+        The weekly note (ADR-0110 §7, §10): asked for only when the dad turns the reminder on. Alarms don't survive a
+        restart, so the receiver sets the notes again after one. No exact-alarm permission: the notes are inexact (§2).
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".DadSagaApplication"
         android:allowBackup="true"
@@ -50,6 +57,22 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/camera_shots" />
         </provider>
+
+        <!--
+            Shows a due weekly note, which its alarm brings by an explicit intent, and sets the notes again after a
+            restart, a changed clock, zone or system language: broadcasts exempt from the implicit-broadcast limit, which
+            reach a receiver that isn't exported (ADR-0110 §6, §10).
+        -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!--
             Room's, for a database shared across processes. Nothing enables it, so it isn't in the app (ADR-0088 §9).

@@ -479,6 +479,22 @@ changes, so no Swift change and no `names.json` move for a shared key.
 4. **The Swift golden of the schedule** (§12) stays in 3.1a-i: Kotlin replays what Swift records, as for every other
    rule (ADR-0083).
 
+## As built in 3.1a-ii (2026-12-09)
+Built as §1, §5, §6 and §10 say, with these departures, none of which changes a decision:
+- **`WeeklyReminderText` arrives here, title and body only** (`:presentation`, package `reminder`): the one reschedule
+  needs a `ReminderTextProvider` to run at all. Its weekdays and "when" come with the screens in 3.1b.
+- **`AlarmNotificationScheduler(store, alarms, notifications: ReminderNotifications)`**, not `(context, store, alarms,
+  notifier)`: `ReminderNotifications` (`enabled`, `ensureChannel`, `removeDelivered`) is the second seam, which
+  `ReminderNotifier` implements, so `authorization`'s three states are JVM tests as §12 asks.
+- **`ReminderNotifier.renameChannel()`** for `LOCALE_CHANGED`: it renames the channel only if it was ever made, so a
+  phone whose reminder was never on gets no channel.
+- **A debug-only `ReminderTryActivity`** turns the reminder on through `UpdateWeeklyReminderUseCase` (built once in the
+  container now, as §6 says), for the device run before the screens exist; the release build never has it.
+- **The device tests are one class,** `ReminderDeviceTests` in `:data`, with its own test manifest declaring
+  `POST_NOTIFICATIONS`.
+- **`SystemUserCalendar`** reads ICU's `Calendar.getInstance(Locale)` with the system's first locale; the `-u-fw-`
+  setting exists from Android 14, so the A32 (Android 13) checks only that the app's language doesn't change it.
+
 ## Verification status
 Read on 2026-12-09, before it was built:
 - Google's pages: "Schedule alarms", the `AlarmManager` reference (`setAndAllowWhileIdle`, `cancel`, `filterEquals`),

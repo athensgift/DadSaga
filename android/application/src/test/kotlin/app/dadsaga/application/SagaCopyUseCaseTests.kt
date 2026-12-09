@@ -21,6 +21,7 @@ import org.junit.jupiter.api.assertThrows
 import java.io.File
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -230,7 +231,19 @@ class SagaCopyUseCaseTests {
         val sut: DefaultRestoreSagaUseCase,
         val store: MemorySaga,
         val photos: SpyPhotoStore,
+        val scheduler: FakeNotificationScheduler,
+        val schedule: CountingSchedule,
     )
+
+    /** Counts the reschedules a restore asks for. */
+    private class CountingSchedule : ScheduleWeeklyRemindersUseCase {
+        var runs = 0
+            private set
+
+        override suspend fun execute(date: Instant) {
+            runs += 1
+        }
+    }
 
     /** A phone with Λένα's saga and one photo, about to import a copy of Νίκος's with two photos. */
     private suspend fun restore(
@@ -240,7 +253,26 @@ class SagaCopyUseCaseTests {
         val photos = SpyPhotoStore()
         val old = photos.save("old".encodeToByteArray())
         val store = MemorySaga(saga(lena, listOf(listOf(old))), replaceFails)
-        return Restore(DefaultRestoreSagaUseCase(store, store, photos, files), store, photos)
+        val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+        scheduler.deliver(
+            PendingReminder(
+                time = LocalDateTime.of(2026, 12, 1, 9, 0),
+                due = Instant.parse("2026-12-01T07:00:00Z"),
+                title = "Λένα",
+                body = "",
+                link = AppLink.Quest("q1", lena.id),
+            ),
+        )
+        val schedule = CountingSchedule()
+        val sut =
+            DefaultRestoreSagaUseCase(
+                store,
+                store,
+                photos,
+                files,
+                DefaultRenewWeeklyRemindersUseCase(schedule, scheduler),
+            )
+        return Restore(sut, store, photos, scheduler, schedule)
     }
 
     private val nikosCopy get() = SagaCopy(saga(nikos, listOf(listOf("p1", "p2"))), setOf("nikos/world/w1"), today)
@@ -264,7 +296,7 @@ class SagaCopyUseCaseTests {
         }
 
     @Test
-    fun `Given an opened copy, when the dad confirms, then it replaces the saga and its photos`() =
+    fun `Given an opened copy, when the dad confirms, then it replaces the saga, its photos and renews the notes`() =
         runTest {
             val restore = restore(nikosFile())
             val opened = restore.sut.open(picked) {}
@@ -275,6 +307,8 @@ class SagaCopyUseCaseTests {
             assertEquals(listOf(nikos), restored.children)
             assertEquals(restored.photoIDs.toSet(), restore.photos.stored.keys)
             assertEquals(listOf("a", "b"), restored.photoIDs.map { restore.photos.storedData(it).decodeToString() })
+            assertEquals(1, restore.schedule.runs)
+            assertTrue(restore.scheduler.delivered.isEmpty())
         }
 
     @Test
@@ -323,7 +357,7 @@ class SagaCopyUseCaseTests {
         }
 
     @Test
-    fun `Given a replace that fails, when the dad confirms, then the old saga and photos stay`() =
+    fun `Given a replace that fails, when the dad confirms, then the old saga, photos and notes stay`() =
         runTest {
             val restore = restore(nikosFile(), replaceFails = true)
             val opened = restore.sut.open(picked) {}
@@ -334,6 +368,8 @@ class SagaCopyUseCaseTests {
             assertEquals(SagaCopyError.Failed, thrown.error)
             assertEquals(before, restore.store.saga)
             assertEquals(listOf("old"), restore.photos.texts())
+            assertEquals(0, restore.schedule.runs)
+            assertEquals(1, restore.scheduler.delivered.size)
         }
 
     @Test
@@ -378,7 +414,8 @@ class SagaCopyUseCaseTests {
     fun `Given entries that can't be read, when a copy is discarded, then no photo is deleted`() =
         runTest {
             val photos = SpyPhotoStore()
-            val sut = DefaultRestoreSagaUseCase(MemorySaga(null), UnreadableProgress(), photos, nikosFile())
+            val sut =
+                DefaultRestoreSagaUseCase(MemorySaga(null), UnreadableProgress(), photos, nikosFile(), NoReminders())
             val opened = sut.open(picked) {}
 
             sut.discard(opened)
@@ -394,7 +431,7 @@ class SagaCopyUseCaseTests {
             val photos = SpyPhotoStore()
             val gate = CompletableDeferred<Unit>()
             val store = AdoptsThenWaits(YieldingPhotos(photos), gate)
-            val sut = DefaultRestoreSagaUseCase(MemorySaga(null), MemorySaga(null), store, nikosFile())
+            val sut = DefaultRestoreSagaUseCase(MemorySaga(null), MemorySaga(null), store, nikosFile(), NoReminders())
             val opening = launch { sut.open(picked) {} }
             runCurrent()
             assertEquals(1, photos.stored.size)
@@ -415,7 +452,7 @@ class SagaCopyUseCaseTests {
             val old = photos.save("old".encodeToByteArray())
             val store = MemorySaga(saga(lena, listOf(listOf(old))))
             val gate = CompletableDeferred<Unit>()
-            val sut = DefaultRestoreSagaUseCase(store, ReferencesAfter(store, gate), photos, nikosFile())
+            val sut = DefaultRestoreSagaUseCase(store, ReferencesAfter(store, gate), photos, nikosFile(), NoReminders())
             val opened = sut.open(picked) {}
             val confirming = launch { sut.restore(opened, today) }
             runCurrent()
@@ -436,7 +473,8 @@ class SagaCopyUseCaseTests {
             val old = photos.save("old".encodeToByteArray())
             val store = MemorySaga(saga(lena, listOf(listOf(old))))
             val gate = CompletableDeferred<Unit>()
-            val sut = DefaultRestoreSagaUseCase(ReplacesThenWaits(store, gate), store, photos, nikosFile())
+            val sut =
+                DefaultRestoreSagaUseCase(ReplacesThenWaits(store, gate), store, photos, nikosFile(), NoReminders())
             val opened = sut.open(picked) {}
             val confirming = launch { sut.restore(opened, today) }
             runCurrent()
@@ -456,7 +494,8 @@ class SagaCopyUseCaseTests {
             val old = photos.save("old".encodeToByteArray())
             val store = MemorySaga(saga(lena, listOf(listOf(old))))
             val gate = CompletableDeferred<Unit>()
-            val sut = DefaultRestoreSagaUseCase(WaitsThenReplaces(store, gate), store, photos, nikosFile())
+            val sut =
+                DefaultRestoreSagaUseCase(WaitsThenReplaces(store, gate), store, photos, nikosFile(), NoReminders())
             val opened = sut.open(picked) {}
             val confirming = launch { sut.restore(opened, today) }
             runCurrent()

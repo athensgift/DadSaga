@@ -41,7 +41,7 @@ class RemovedChildUseCaseTests {
         progress: ProgressRepository,
         standing: StandingRepository,
         photoStore: PhotoStore = photos,
-    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, photoStore)
+    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, photoStore, NoReminders())
 
     @Test
     fun `Given a removed child, when bringing them back, then they are in the family and no longer removed`() =

@@ -8,6 +8,7 @@ import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultRestoreSagaUseCase
 import app.dadsaga.application.DefaultUpdateFamilyUseCase
 import app.dadsaga.application.HomeOverview
+import app.dadsaga.application.NoReminders
 import app.dadsaga.application.PhotoStore
 import app.dadsaga.application.PickedFile
 import app.dadsaga.application.ProfileEditError
@@ -85,10 +86,18 @@ class RemovedChildTests {
 
     private suspend fun timeline() = DefaultGetTimelineUseCase(content, store.wholeSaga).execute()
 
-    private val updateFamily get() = DefaultUpdateFamilyUseCase(store.profiles, utc)
+    private val updateFamily get() = DefaultUpdateFamilyUseCase(store.profiles, NoReminders(), utc)
 
     private val deleteForGood
-        get() = DefaultDeleteChildForGoodUseCase(content, store.profiles, store.progress, store.standing, photos)
+        get() =
+            DefaultDeleteChildForGoodUseCase(
+                content,
+                store.profiles,
+                store.progress,
+                store.standing,
+                photos,
+                NoReminders(),
+            )
 
     private data class Standing(
         val totalXP: Int,
@@ -138,7 +147,8 @@ class RemovedChildTests {
     ): Imported {
         val other = LocalStore.at(storeFile(directory.resolve(name)))
         val otherPhotos = SpyPhotoStore()
-        val restore = DefaultRestoreSagaUseCase(other.wholeSaga, other.progress, otherPhotos, files(name))
+        val restore =
+            DefaultRestoreSagaUseCase(other.wholeSaga, other.progress, otherPhotos, files(name), NoReminders())
         val opened = restore.open(file) {}
         restore.restore(opened, madeAt)
         return Imported(other, otherPhotos, opened.childNames)

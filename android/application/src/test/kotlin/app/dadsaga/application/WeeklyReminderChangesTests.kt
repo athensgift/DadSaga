@@ -2,6 +2,10 @@ package app.dadsaga.application
 
 import app.dadsaga.application.ReminderFixture.Companion.tenOClock
 import app.dadsaga.application.WeeklyHighlightsUseCaseTests.Companion.date
+import app.dadsaga.domain.ChildEdit
+import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.PlayerProfile
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -9,12 +13,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 import java.util.UUID
 
 /**
  * The Swift core's `WeeklyReminderChangesTests`, an extension of `WeeklyReminderUseCaseTests`: one note a week,
- * whatever the dad changes after this week's has arrived (ADR-0024 §1). Its three tests of a family edit and a
- * deletion for good come with 3.1a-ii, whose use cases gain `renewReminders` (ADR-0110 §1).
+ * whatever the dad changes after this week's has arrived (ADR-0024 §1); and no note names a child who left the family.
  */
 class WeeklyReminderChangesTests : ReminderFixture() {
     /** Saturday 21 November, an hour after the note arrived at 10:00. */
@@ -105,6 +109,78 @@ class WeeklyReminderChangesTests : ReminderFixture() {
 
             assertNotEquals(emptyList<PendingReminder>(), waiting)
             assertEquals(waiting, scheduler.pending)
+        }
+
+    private fun renew(
+        scheduler: FakeNotificationScheduler,
+        schedule: ScheduleWeeklyRemindersUseCase = schedule(scheduler),
+    ) = DefaultRenewWeeklyRemindersUseCase(schedule, scheduler)
+
+    @Test
+    fun `given waiting notes and one shown, when a child is removed, then no note names them`() =
+        runTest {
+            onboard(listOf(lena, nikos))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            val schedule = schedule(scheduler)
+            schedule.execute(today)
+            scheduler.deliverNext()
+            val family = DefaultUpdateFamilyUseCase(profiles, renew(scheduler, schedule)) { ZoneOffset.UTC }
+
+            family.execute(FamilyEdit(removedIDs = setOf(nikos.id)), today)
+
+            assertEquals(emptyList<PendingReminder>(), scheduler.delivered)
+            val pending = scheduler.pending
+            assertTrue(pending.isNotEmpty())
+            assertTrue(pending.all { it.link.childID == lena.id && !it.body.contains(nikos.name) })
+        }
+
+    @Test
+    fun `given a shown note, when the dad renames a child, then the note stays`() =
+        runTest {
+            onboard(listOf(lena))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            val schedule = schedule(scheduler)
+            schedule.execute(today)
+            scheduler.deliverNext()
+            val renamed = lena.copy(name = "Eleni")
+            val family = DefaultUpdateFamilyUseCase(profiles, renew(scheduler, schedule)) { ZoneOffset.UTC }
+
+            family.execute(FamilyEdit(changed = listOf(ChildEdit(renamed, setOf(ChildField.NAME)))), today)
+
+            assertEquals(1, scheduler.delivered.size)
+        }
+
+    @Test
+    fun `given notes of the family, when a removed child is deleted for good, then the notes are renewed`() =
+        runTest {
+            profiles.seed(PlayerProfile(testDad, listOf(lena), "chef", removedChildren = listOf(nikos)))
+            enable()
+            val scheduler = FakeNotificationScheduler(NotificationAuthorization.ALLOWED)
+            scheduler.deliver(
+                PendingReminder(
+                    time = tenOClock(2026, 11, 14),
+                    due = date(2026, 11, 14, 10),
+                    title = "",
+                    body = nikos.name,
+                    link = AppLink.Quest("q1", nikos.id),
+                ),
+            )
+            val sut =
+                DefaultDeleteChildForGoodUseCase(
+                    StubContentRepository(catalog),
+                    profiles,
+                    progress,
+                    InMemoryStanding(),
+                    SpyPhotoStore(),
+                    renew(scheduler),
+                )
+
+            sut.execute(nikos.id, today)
+
+            assertEquals(emptyList<PendingReminder>(), scheduler.delivered)
+            assertEquals(4, scheduler.pending.size)
         }
 
     /** A saga whose entries cannot be read. */

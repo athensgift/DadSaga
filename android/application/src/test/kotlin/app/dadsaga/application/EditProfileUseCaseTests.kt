@@ -83,7 +83,8 @@ class EditProfileUseCaseTests {
         content: ContentRepository = this.content,
     ) = DefaultUpdateHeroUseCase(content, profiles)
 
-    private fun family(profiles: ProfileRepository) = DefaultUpdateFamilyUseCase(profiles) { ZoneOffset.UTC }
+    private fun family(profiles: ProfileRepository) =
+        DefaultUpdateFamilyUseCase(profiles, NoReminders()) { ZoneOffset.UTC }
 
     @Test
     fun `Given a family of two, when changing the hero, tone and look, then all three are stored, the children stay`() =

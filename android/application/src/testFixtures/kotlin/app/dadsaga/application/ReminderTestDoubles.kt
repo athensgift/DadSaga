@@ -83,6 +83,11 @@ class FakeNotificationScheduler(
         granted = allowsWhenAsked
     }
 
+    /** A note already in the shade, as an earlier run left it. */
+    fun deliver(reminder: PendingReminder) {
+        delivered = delivered + reminder
+    }
+
     /** The system showing the next waiting note. */
     fun deliverNext() {
         if (pending.isEmpty()) return

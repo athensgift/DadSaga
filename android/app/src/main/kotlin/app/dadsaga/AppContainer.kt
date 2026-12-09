@@ -1,9 +1,15 @@
 package app.dadsaga
 
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -23,13 +29,16 @@ import app.dadsaga.application.DefaultGetPreferencesUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultGetWardrobeUseCase
+import app.dadsaga.application.DefaultGetWeeklyHighlightsUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
+import app.dadsaga.application.DefaultRenewWeeklyRemindersUseCase
 import app.dadsaga.application.DefaultRestoreSagaUseCase
 import app.dadsaga.application.DefaultSavePreferencesUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
+import app.dadsaga.application.DefaultScheduleWeeklyRemindersUseCase
 import app.dadsaga.application.DefaultSetOutfitChoiceUseCase
 import app.dadsaga.application.DefaultStartOverUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
@@ -38,6 +47,7 @@ import app.dadsaga.application.DefaultUpdateFamilyUseCase
 import app.dadsaga.application.DefaultUpdateHeroUseCase
 import app.dadsaga.application.DefaultUpdateJournalUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
+import app.dadsaga.application.DefaultUpdateWeeklyReminderUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.DeleteEventUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
@@ -45,18 +55,32 @@ import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.MakeSagaCopyUseCase
+import app.dadsaga.application.NotificationScheduler
 import app.dadsaga.application.PreferencesRepository
+import app.dadsaga.application.ReminderSettingsRepository
+import app.dadsaga.application.RenewWeeklyRemindersUseCase
 import app.dadsaga.application.RestoreSagaUseCase
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SaveProfileUseCase
+import app.dadsaga.application.ScheduleWeeklyRemindersUseCase
 import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.application.UpdateMomentUseCase
+import app.dadsaga.application.UpdateWeeklyReminderUseCase
 import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
+import app.dadsaga.data.reminder.AlarmNotificationScheduler
+import app.dadsaga.data.reminder.AndroidAlarmPort
+import app.dadsaga.data.reminder.DataStoreReminderSettingsRepository
+import app.dadsaga.data.reminder.ReminderDataStore
+import app.dadsaga.data.reminder.ReminderNotifier
+import app.dadsaga.data.reminder.SystemUserCalendar
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.data.settings.DataStorePreferencesRepository
+import app.dadsaga.localization.Strings
+import app.dadsaga.localization.resolve
+import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
@@ -67,6 +91,7 @@ import app.dadsaga.presentation.home.UndoOfferTime
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.reminder.WeeklyReminderText
 import app.dadsaga.presentation.root.RootViewModel
 import app.dadsaga.presentation.settings.AppInfo
 import app.dadsaga.presentation.settings.LocaleManagerLanguage
@@ -84,6 +109,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -161,6 +187,98 @@ internal class AppContainer(
         )
     }
 
+    /** The weekly reminder's own file, one DataStore for the process (ADR-0110 §5), opened with its first read. */
+    private val reminderStore: ReminderDataStore by lazy { ReminderDataStore.inFiles(this.context.filesDir) }
+
+    private val reminderSettings: ReminderSettingsRepository by lazy {
+        DataStoreReminderSettingsRepository(reminderStore)
+    }
+
+    /**
+     * Shows a due note. It opens nothing of the saga, so a process started for a note reads no database
+     * (ADR-0110 §6). A tap opens the app on whatever it showed (ADR-0110 §9).
+     */
+    internal val reminderNotifier: ReminderNotifier by lazy {
+        ReminderNotifier(
+            this.context,
+            channelName = { Strings.thisWeeksQuest.resolve(this.context.resourcesInAppLanguage()) },
+            smallIcon = R.drawable.symbol_notifications,
+            launchIntent = {
+                Intent
+                    .makeMainActivity(ComponentName(this.context, MainActivity::class.java))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+    }
+
+    private val notificationScheduler: NotificationScheduler by lazy {
+        AlarmNotificationScheduler(
+            reminderStore,
+            AndroidAlarmPort(this.context, ComponentName(this.context, ReminderReceiver::class.java)),
+            reminderNotifier,
+        )
+    }
+
+    /** The one reschedule (ADR-0110 §6): its `Mutex` orders every run of the process. */
+    private val scheduleReminders: ScheduleWeeklyRemindersUseCase by lazy {
+        DefaultScheduleWeeklyRemindersUseCase(
+            reminderSettings,
+            notificationScheduler,
+            store.profiles,
+            DefaultGetWeeklyHighlightsUseCase(
+                content,
+                store.profiles,
+                store.progress,
+                photos,
+                SystemUserCalendar::current,
+            ),
+            WeeklyReminderText { this.context.resourcesInAppLanguage() },
+            SystemUserCalendar::current,
+        )
+    }
+
+    /** The notes follow the family: start over, a restore, a child removed or deleted for good. */
+    private val renewReminders: RenewWeeklyRemindersUseCase
+        get() = DefaultRenewWeeklyRemindersUseCase(scheduleReminders, notificationScheduler)
+
+    /**
+     * The dad's changes to the reminder and his answer to the system's dialog, one at a time: one instance for the
+     * process (ADR-0110 §4). Settings' page and home's offer call it from 3.1b; the debug build's `ReminderTryActivity`
+     * now.
+     */
+    internal val updateWeeklyReminder: UpdateWeeklyReminderUseCase by lazy {
+        DefaultUpdateWeeklyReminderUseCase(reminderSettings, notificationScheduler, scheduleReminders)
+    }
+
+    /**
+     * The app left the foreground (ADR-0024 §2, ADR-0110 §6): the notes are written again, so a quest done this week
+     * drops its note, an Undo brings it back, and the text is in the language the app speaks now. The widget's refresh
+     * joins here (3.3b).
+     */
+    private fun onLeftForeground() {
+        startScope.launch { logged("scheduling the weekly notes") { scheduleReminders.execute(Instant.now()) } }
+    }
+
+    /**
+     * [ReminderReceiver]'s run for a system broadcast (ADR-0110 §6): the notes set again, within
+     * [SYSTEM_RUN_LIMIT_MILLIS], and [pending] always finished. [renamesChannel] for a changed system language.
+     */
+    fun rescheduleReminders(
+        pending: BroadcastReceiver.PendingResult,
+        renamesChannel: Boolean,
+    ) {
+        startScope.launch {
+            try {
+                if (renamesChannel) reminderNotifier.renameChannel()
+                withTimeoutOrNull(SYSTEM_RUN_LIMIT_MILLIS) {
+                    logged("setting the weekly notes again") { scheduleReminders.execute(Instant.now()) }
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     /** Onboarding's save, and the debug build's sample family's. */
     val saveProfile: SaveProfileUseCase
         get() = DefaultSaveProfileUseCase(content, store.profiles)
@@ -190,7 +308,7 @@ internal class AppContainer(
      * way (ADR-0091 §5).
      */
     private val restoreSaga: RestoreSagaUseCase by lazy {
-        DefaultRestoreSagaUseCase(store.wholeSaga, store.progress, photos, copyFiles)
+        DefaultRestoreSagaUseCase(store.wholeSaga, store.progress, photos, copyFiles, renewReminders)
     }
 
     /** Making, saving and deleting the copies (ADR-0091, ADR-0109 §8). */
@@ -312,6 +430,7 @@ internal class AppContainer(
                             store.progress,
                             store.standing,
                             photos,
+                            renewReminders,
                         ),
                         onClose,
                         scope = scope,
@@ -344,7 +463,14 @@ internal class AppContainer(
                     root,
                     SettingsUseCases(
                         savePreferences = DefaultSavePreferencesUseCase(preferences),
-                        startOver = DefaultStartOverUseCase(store.wholeSaga, photos, copyFiles),
+                        startOver =
+                            DefaultStartOverUseCase(
+                                store.wholeSaga,
+                                photos,
+                                reminderSettings,
+                                renewReminders,
+                                copyFiles,
+                            ),
                     ),
                     LocaleManagerLanguage(context),
                     appInfo,
@@ -354,7 +480,7 @@ internal class AppContainer(
 
     /** Saving "My family"'s edit (ADR-0108 §8), and the debug build's busy family's removed child. */
     val updateFamily: UpdateFamilyUseCase
-        get() = DefaultUpdateFamilyUseCase(store.profiles)
+        get() = DefaultUpdateFamilyUseCase(store.profiles, renewReminders)
 
     /** Deleting an entry, his title kept (ADR-0055 §3): a first's page on home, and any entry on the timeline. */
     val deleteEvent: DeleteEventUseCase
@@ -392,10 +518,16 @@ internal class AppContainer(
      * Once per process, from `MainActivity` and never from the `Application` (ADR-0096 §7): deletes the copies left
      * from before (ADR-0091 §2) and the photos picked or taken that an earlier run left in the cache (ADR-0103 §3),
      * then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when the store can't be read. Each
-     * failure is logged and dropped. The films' leftovers join with the film.
+     * failure is logged and dropped. The films' leftovers join with the film. And it follows the app leaving the
+     * foreground, which writes the weekly notes again (ADR-0110 §6).
      */
     fun startOnce() {
         if (!started.compareAndSet(false, true)) return
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStop(owner: LifecycleOwner) = onLeftForeground()
+            },
+        )
         startScope.launch {
             logged("discarding the copies") {
                 makeSagaCopy.discardCopies()
@@ -427,7 +559,10 @@ internal class AppContainer(
         Log.e(TAG, "The saga's store didn't open.", error)
     }
 
-    private companion object {
-        const val TAG = "DadSaga"
+    internal companion object {
+        private const val TAG = "DadSaga"
+
+        /** A system broadcast's run; `goAsync` allows about ten seconds (ADR-0110 §6). */
+        const val SYSTEM_RUN_LIMIT_MILLIS = 8_000L
     }
 }
