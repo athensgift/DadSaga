@@ -375,16 +375,16 @@ the first TestFlight build.
       library (ADR-0109).
     - ✅ 3.1a-i, the weekly reminder's rules on Android: the reminder's ports and use cases (`ScheduleWeeklyReminders`,
       `UpdateWeeklyReminder`, `RenewWeeklyReminders`) and `GetWeeklyHighlightsUseCase` in `:application`, the Swift suites
-      ported, and one golden of the notes scheduled for a family (ADR-0110). No screen, no manifest change.
+      ported, and one golden of the notes scheduled for a family (ADR-0111). No screen, no manifest change.
     - ✅ 3.1a-ii, the weekly reminder's machinery on Android: four notes ahead as inexact `AlarmManager` alarms (not
       WorkManager), one receiver that shows a note and sets them again after a restart or a changed clock, zone or
       language, a channel with no badge, the reminder's own DataStore file, and the reminder renewed by start over, a
       restore and a child removed; `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and the receiver in the allow-list,
-      data-safety.md and both privacy pages (ADR-0110).
+      data-safety.md and both privacy pages (ADR-0111).
     - 3.1b, the weekly reminder's screens on Android: Settings' "Weekly reminder" page (switch, day, time, a calm line
       when notifications are off), the permission asked only when he turns it on or says "Yes, send it" on home's
       offer after a first quest, a tap opening the app; both privacy pages and `docs/play/data-safety.md` v17
-      (ADR-0110).
+      (ADR-0111).
     - 3.2, links on Android: `AppLink`'s `dadsaga://` filter on `MainActivity`, a tapped note opening the quest's
       sheet, and a link waiting while something saves or an editor holds changes (`UnsavedWork`, ADR-0050 §4).
     - 3.3a, the widget's presenter on Android: `:widget`'s content and links from `WeeklyHighlights`, the Swift

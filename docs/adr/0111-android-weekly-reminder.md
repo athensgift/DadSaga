@@ -1,4 +1,4 @@
-# ADR-0110: Android's weekly reminder: four notes ahead as inexact AlarmManager alarms (not WorkManager), one receiver, `POST_NOTIFICATIONS` asked only when the dad says yes, the use cases ported from Swift, Settings' "Weekly reminder" page and home's offer; three pull requests
+# ADR-0111: Android's weekly reminder: four notes ahead as inexact AlarmManager alarms (not WorkManager), one receiver, `POST_NOTIFICATIONS` asked only when the dad says yes, the use cases ported from Swift, Settings' "Weekly reminder" page and home's offer; three pull requests
 
 **Status:** Proposed (2026-12-09). The architect drafted it for Android roadmap step 3.1, on
 `feature/android-weekly-reminder`, after ADR-0109 (2.9b, merged as PR #184). It is parity with iOS's reminder as
@@ -338,7 +338,7 @@ tap (which opens the quest), and the ADR says so rather than hide it.
 
 The allow-list gains:
 ```
-permission android.permission.POST_NOTIFICATIONS         # the weekly note; asked only when the dad turns the reminder on (ADR-0110)
+permission android.permission.POST_NOTIFICATIONS         # the weekly note; asked only when the dad turns the reminder on (ADR-0111)
 permission android.permission.RECEIVE_BOOT_COMPLETED     # sets the notes again after the phone restarts: alarms don't survive it
 receiver app.dadsaga.ReminderReceiver exported=false     # shows a due note; sets the notes again after a restart, a changed clock, zone or system language
 ```
@@ -491,9 +491,20 @@ Built as §1, §5, §6 and §10 say, with these departures, none of which change
 - **A debug-only `ReminderTryActivity`** turns the reminder on through `UpdateWeeklyReminderUseCase` (built once in the
   container now, as §6 says), for the device run before the screens exist; the release build never has it.
 - **The device tests are one class,** `ReminderDeviceTests` in `:data`, with its own test manifest declaring
-  `POST_NOTIFICATIONS`.
-- **`SystemUserCalendar`** reads ICU's `Calendar.getInstance(Locale)` with the system's first locale; the `-u-fw-`
-  setting exists from Android 14, so the A32 (Android 13) checks only that the app's language doesn't change it.
+  `POST_NOTIFICATIONS`: the four alarms found and gone, the channel and a posted note, and the first weekday under
+  another app language. `WeeklyReminderTextDeviceTests` in `:presentation` ports Swift's `notificationText`. The
+  `TIMEZONE_CHANGED` and `dumpsys alarm` checks are done by hand on the devices, not as tests.
+- **`SystemUserCalendar` is a class over `LocaleManager.systemLocales`,** not `Resources.getSystem()`: from API 33 a
+  per-app language reaches the system's resources too, which is the trap §5 names.
+- **A note carries its due time** and the receiver drops one whose week is over: a clock set forward fires every alarm
+  it passed at once, and ADR-0006 allows no catch-up notes.
+- **The scheduler drops a system service's refusal** (`RuntimeException`) in `replacePending` and `removeDelivered`, as
+  Swift's port does, so a start over, restore or family edit that has committed always finishes its tidy-up.
+- **The 8 s limit bounds the broadcast's wait, not the run:** the run is its own job on the start scope and finishes
+  (ADR-0087 §4); `finish()` comes when it ends or at the limit.
+- **On the devices:** `BOOT_COMPLETED` reaches an app only after the phone's first unlock (its files are encrypted
+  until then), and Android 16 delivered it about three minutes after boot on `spike36`; the four alarms came back the
+  same.
 
 ## Verification status
 Read on 2026-12-09, before it was built:

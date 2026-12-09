@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The test APK's own: the weekly note's device tests grant it and post a note (ADR-0110 §12). Never in the app. -->
+<!-- The test APK's own: the weekly note's device tests grant it and post a note (ADR-0111 §12). Never in the app. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

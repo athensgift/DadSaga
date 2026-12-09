@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
 import java.time.ZoneId
 
-/** Kotlin only (ADR-0110 §12): ICU's first day of the week, 1 = Sunday, as `java.time`'s day. */
+/** Kotlin only (ADR-0111 §12): ICU's first day of the week, 1 = Sunday, as `java.time`'s day. */
 class SystemUserCalendarTests {
     private val athens = ZoneId.of("Europe/Athens")
 

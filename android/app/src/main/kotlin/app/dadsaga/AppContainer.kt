@@ -187,7 +187,7 @@ internal class AppContainer(
         )
     }
 
-    /** The weekly reminder's own file, one DataStore for the process (ADR-0110 §5), opened with its first read. */
+    /** The weekly reminder's own file, one DataStore for the process (ADR-0111 §5), opened with its first read. */
     private val reminderStore: ReminderDataStore by lazy { ReminderDataStore.inFiles(this.context.filesDir) }
 
     private val reminderSettings: ReminderSettingsRepository by lazy {
@@ -196,7 +196,7 @@ internal class AppContainer(
 
     /**
      * Shows a due note. It opens nothing of the saga, so a process started for a note reads no database
-     * (ADR-0110 §6). A tap opens the app on whatever it showed (ADR-0110 §9).
+     * (ADR-0111 §6). A tap opens the app on whatever it showed (ADR-0111 §9).
      */
     internal val reminderNotifier: ReminderNotifier by lazy {
         ReminderNotifier(
@@ -219,7 +219,9 @@ internal class AppContainer(
         )
     }
 
-    /** The one reschedule (ADR-0110 §6): its `Mutex` orders every run of the process. */
+    private val phoneCalendar: SystemUserCalendar by lazy { SystemUserCalendar(this.context) }
+
+    /** The one reschedule (ADR-0111 §6): its `Mutex` orders every run of the process. */
     private val scheduleReminders: ScheduleWeeklyRemindersUseCase by lazy {
         DefaultScheduleWeeklyRemindersUseCase(
             reminderSettings,
@@ -230,10 +232,10 @@ internal class AppContainer(
                 store.profiles,
                 store.progress,
                 photos,
-                SystemUserCalendar::current,
+                phoneCalendar::current,
             ),
             WeeklyReminderText { this.context.resourcesInAppLanguage() },
-            SystemUserCalendar::current,
+            phoneCalendar::current,
         )
     }
 
@@ -243,7 +245,7 @@ internal class AppContainer(
 
     /**
      * The dad's changes to the reminder and his answer to the system's dialog, one at a time: one instance for the
-     * process (ADR-0110 §4). Settings' page and home's offer call it from 3.1b; the debug build's `ReminderTryActivity`
+     * process (ADR-0111 §4). Settings' page and home's offer call it from 3.1b; the debug build's `ReminderTryActivity`
      * now.
      */
     internal val updateWeeklyReminder: UpdateWeeklyReminderUseCase by lazy {
@@ -251,7 +253,7 @@ internal class AppContainer(
     }
 
     /**
-     * The app left the foreground (ADR-0024 §2, ADR-0110 §6): the notes are written again, so a quest done this week
+     * The app left the foreground (ADR-0024 §2, ADR-0111 §6): the notes are written again, so a quest done this week
      * drops its note, an Undo brings it back, and the text is in the language the app speaks now. The widget's refresh
      * joins here (3.3b).
      */
@@ -260,19 +262,22 @@ internal class AppContainer(
     }
 
     /**
-     * [ReminderReceiver]'s run for a system broadcast (ADR-0110 §6): the notes set again, within
-     * [SYSTEM_RUN_LIMIT_MILLIS], and [pending] always finished. [renamesChannel] for a changed system language.
+     * [ReminderReceiver]'s run for a system broadcast (ADR-0111 §6): the notes set again, and [pending] finished once
+     * the run ends or after [SYSTEM_RUN_LIMIT_MILLIS], whichever is first. A run that has its turn finishes on its own
+     * (ADR-0087 §4); the broadcast only stops waiting for it. [renamesChannel] for a changed system language.
      */
     fun rescheduleReminders(
         pending: BroadcastReceiver.PendingResult,
         renamesChannel: Boolean,
     ) {
+        val run =
+            startScope.launch {
+                if (renamesChannel) logged("renaming the weekly channel") { reminderNotifier.renameChannel() }
+                logged("setting the weekly notes again") { scheduleReminders.execute(Instant.now()) }
+            }
         startScope.launch {
             try {
-                if (renamesChannel) reminderNotifier.renameChannel()
-                withTimeoutOrNull(SYSTEM_RUN_LIMIT_MILLIS) {
-                    logged("setting the weekly notes again") { scheduleReminders.execute(Instant.now()) }
-                }
+                withTimeoutOrNull(SYSTEM_RUN_LIMIT_MILLIS) { run.join() }
             } finally {
                 pending.finish()
             }
@@ -519,7 +524,7 @@ internal class AppContainer(
      * from before (ADR-0091 §2) and the photos picked or taken that an earlier run left in the cache (ADR-0103 §3),
      * then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when the store can't be read. Each
      * failure is logged and dropped. The films' leftovers join with the film. And it follows the app leaving the
-     * foreground, which writes the weekly notes again (ADR-0110 §6).
+     * foreground, which writes the weekly notes again (ADR-0111 §6).
      */
     fun startOnce() {
         if (!started.compareAndSet(false, true)) return
@@ -562,7 +567,7 @@ internal class AppContainer(
     internal companion object {
         private const val TAG = "DadSaga"
 
-        /** A system broadcast's run; `goAsync` allows about ten seconds (ADR-0110 §6). */
+        /** A system broadcast's run; `goAsync` allows about ten seconds (ADR-0111 §6). */
         const val SYSTEM_RUN_LIMIT_MILLIS = 8_000L
     }
 }

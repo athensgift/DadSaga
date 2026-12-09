@@ -8,7 +8,7 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.domain.LocalizedText as ContentText
 
 /**
- * The words of the weekly note, in the language the app speaks when the notes are written (ADR-0024, ADR-0110 §11):
+ * The words of the weekly note, in the language the app speaks when the notes are written (ADR-0024, ADR-0111 §11):
  * "This week's quest", and the quest's title, after the child's name only with siblings («Λένα · Διάβασε ένα βιβλίο
  * μαζί»). No count, no "you haven't", nothing left: it only suggests (ADR-0006). The settings page's day and time join
  * it with 3.1b.

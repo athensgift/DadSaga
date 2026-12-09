@@ -1,14 +1,17 @@
 package app.dadsaga.data.reminder
 
 import android.Manifest
+import android.app.LocaleManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
+import android.os.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.AppLink
 import app.dadsaga.application.PendingReminder
+import app.dadsaga.domain.Weekday
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,12 +25,15 @@ import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import java.util.UUID
+import android.icu.util.Calendar as IcuCalendar
 
 /**
- * The weekly notes on a real system (ADR-0110 §12): the alarms set and cancelled through `AlarmManager`, the channel,
- * a posted note and its removal. Run by hand on the emulator (`./gradlew :data:connectedDebugAndroidTest`); `check`
- * compiles it. The receiver named is a class that doesn't exist here: nothing goes off within the test.
+ * The weekly notes on a real system (ADR-0111 §12): the alarms set and cancelled through `AlarmManager`, the channel,
+ * a posted note and its removal, and the phone's first weekday under another app language. Run by hand on the
+ * emulator (`./gradlew :data:connectedDebugAndroidTest`); `check` compiles it. The receiver named is a class that
+ * doesn't exist here: nothing goes off within the test.
  */
 @RunWith(AndroidJUnit4::class)
 class ReminderDeviceTests {
@@ -80,7 +86,8 @@ class ReminderDeviceTests {
     @Test
     fun givenNotificationsAllowed_whenANoteIsPosted_thenItShowsWithoutABadgeAndRemovingTakesItAway() {
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
-        val note = PendingNote(1, "This week's quest", "Lena · Read a book", AppLink.Quest("q1", UUID.randomUUID()).url)
+        val link = AppLink.Quest("q1", UUID.randomUUID()).url
+        val note = PendingNote(1, "This week's quest", "Lena · Read a book", link, System.currentTimeMillis())
 
         notifier.post(note)
 
@@ -93,6 +100,45 @@ class ReminderDeviceTests {
         assertTrue(shown.notification.contentIntent != null)
 
         notifier.removeDelivered()
-        assertTrue(manager.activeNotifications.none { it.tag == ReminderNotifier.TAG })
+        // The system takes the cancel on its own thread: a moment, not at once.
+        assertTrue(eventually { manager.activeNotifications.none { it.tag == ReminderNotifier.TAG } })
+    }
+
+    private fun eventually(condition: () -> Boolean): Boolean {
+        repeat(POLLS) {
+            if (condition()) return true
+            Thread.sleep(POLL_MILLIS)
+        }
+        return condition()
+    }
+
+    private companion object {
+        const val POLLS = 50
+        const val POLL_MILLIS = 100L
+    }
+
+    /**
+     * The trap of ADR-0084 §3: an app language whose week starts on another day than the phone's changes nothing. The
+     * app's language is set to one whose first day differs from the phone's first language's.
+     */
+    @Test
+    fun givenAnAppLanguageWithAnotherFirstDay_whenReadingTheCalendar_thenThePhonesFirstDayIsKept() {
+        val locales = context.getSystemService(LocaleManager::class.java)
+        val phone = locales.systemLocales[0]
+        val phonesFirstDay = IcuCalendar.getInstance(phone).firstDayOfWeek
+        val other =
+            listOf(Locale.US, Locale.forLanguageTag("el-GR")).first {
+                IcuCalendar.getInstance(it).firstDayOfWeek != phonesFirstDay
+            }
+        try {
+            locales.applicationLocales = LocaleList(other)
+            instrumentation.waitForIdleSync()
+
+            val calendar = SystemUserCalendar(context).current()
+
+            assertEquals(Weekday.dayOfWeek(phonesFirstDay), calendar.firstWeekday)
+        } finally {
+            locales.applicationLocales = LocaleList.getEmptyLocaleList()
+        }
     }
 }

@@ -17,7 +17,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.util.UUID
 
-/** Kotlin only (ADR-0110 §12): the notes as alarms, over a fake `AlarmManager`, and what the system allows. */
+/** Kotlin only (ADR-0111 §12): the notes as alarms, over a fake `AlarmManager`, and what the system allows. */
 class AlarmNotificationSchedulerTests {
     @TempDir
     lateinit var directory: File
@@ -59,7 +59,13 @@ class AlarmNotificationSchedulerTests {
             assertEquals(notes.indices.map { "set $it" }, alarms.calls.drop(4))
             assertEquals(notes.map { it.due.toEpochMilli() }, alarms.set.values.map { it.first })
             assertEquals(
-                PendingNote(2, "This week's quest", "Lena · q2", AppLink.Quest("q2", lena).url),
+                PendingNote(
+                    2,
+                    "This week's quest",
+                    "Lena · q2",
+                    AppLink.Quest("q2", lena).url,
+                    note(2).due.toEpochMilli(),
+                ),
                 alarms.set[2]?.second,
             )
             assertEquals(1, notifications.channelsEnsured)
@@ -105,8 +111,40 @@ class AlarmNotificationSchedulerTests {
             assertEquals(1, notifications.removals)
         }
 
+    @Test
+    fun `given the system refusing an alarm, when replacing, then nothing is thrown to the change that renews them`() =
+        runTest {
+            val refusing =
+                object : AlarmPort by alarms {
+                    override fun set(
+                        index: Int,
+                        atMillis: Long,
+                        note: PendingNote,
+                    ): Unit = throw SecurityException("refused")
+                }
+
+            AlarmNotificationScheduler(
+                store,
+                refusing,
+                FakeNotifications(enabled = true),
+            ).replacePending(listOf(note(0)))
+
+            assertEquals(emptyMap<Int, Pair<Long, PendingNote>>(), alarms.set)
+        }
+
+    @Test
+    fun `given a note, when its alarm goes off late in its week or after it, then only one in its week shows`() {
+        val due = note(0).due.toEpochMilli()
+        val pending = PendingNote(0, "This week's quest", "q0", AppLink.Quest("q0", lena).url, due)
+
+        assertEquals(false, pending.isPast(due + HOUR_MILLIS))
+        assertEquals(false, pending.isPast(due + WEEK_SECONDS * 1000 - 1))
+        assertEquals(true, pending.isPast(due + WEEK_SECONDS * 1000))
+    }
+
     private companion object {
         const val WEEK_SECONDS = 7L * 24 * 60 * 60
+        const val HOUR_MILLIS = 60L * 60 * 1000
     }
 }
 

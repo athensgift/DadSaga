@@ -15,7 +15,7 @@ import java.io.File
 import java.io.IOException
 
 /**
- * The weekly reminder's own file, `filesDir/datastore/weekly_reminder.preferences_pb` (ADR-0110 §5): its settings, the
+ * The weekly reminder's own file, `filesDir/datastore/weekly_reminder.preferences_pb` (ADR-0111 §5): its settings, the
  * due times of the notes and whether the dad was asked for notifications. Not the preferences file: the reminder is no
  * part of the saga or a copy, and a save in one must not rewrite the other's keys. Build one per process: two
  * DataStores on one file break both (ADR-0089 §7). A damaged file reads as empty and is replaced.
@@ -31,7 +31,7 @@ class ReminderDataStore internal constructor(
             emptyMap()
         }
 
-    /** A write that fails is dropped: nothing here is worth an error on the dad's screen (ADR-0110 §5). */
+    /** A write that fails is dropped: nothing here is worth an error on the dad's screen (ADR-0111 §5). */
     internal suspend fun write(change: (MutablePreferences) -> Unit) {
         try {
             store.edit(change)

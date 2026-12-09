@@ -8,7 +8,7 @@ import Foundation
 import Testing
 
 /// `contract/rules/weekly-reminder-schedule.json`, replayed by Android's suite of the same name through its use cases
-/// (ADR-0110 §12). In DataTests, since the fixture catalog loads through Data. `.serialized`, as a suite that records
+/// (ADR-0111 §12). In DataTests, since the fixture catalog loads through Data. `.serialized`, as a suite that records
 /// (ADR-0084 §3).
 @Suite("Contract weekly reminder schedule", .serialized)
 struct ContractWeeklyReminderScheduleTests {

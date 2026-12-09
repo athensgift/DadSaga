@@ -5,7 +5,7 @@ import app.dadsaga.domain.WeeklyReminder
 import java.time.Instant
 import java.time.LocalDateTime
 
-/** Port for the dad's weekly reminder settings (ADR-0024, ADR-0110 §4). */
+/** Port for the dad's weekly reminder settings (ADR-0024, ADR-0111 §4). */
 interface ReminderSettingsRepository {
     /** [WeeklyReminder.DEFAULT] until something was saved. */
     suspend fun fetch(): WeeklyReminder
@@ -39,7 +39,7 @@ enum class NotificationAuthorization {
  *   phone's zone, saved as a note time and read back by `WallClock.readBack`, so it is "due by the clock on the wall"
  *   (ADR-0072 §3).
  * @property due the moment it is set for. iOS lets the system turn [time] into a moment; Android needs it now
- *   (ADR-0110 §4.3).
+ *   (ADR-0111 §4.3).
  * @property link what a tap opens.
  */
 data class PendingReminder(
@@ -53,7 +53,7 @@ data class PendingReminder(
 /**
  * Port for the system's local notifications. Nothing leaves the device (ADR-0004). The system's permission dialog
  * needs an Activity, so no use case asks: the screen does, then tells [UpdateWeeklyReminderUseCase.permissionAnswered]
- * (ADR-0110 §4.1).
+ * (ADR-0111 §4.1).
  */
 interface NotificationScheduler {
     suspend fun authorization(): NotificationAuthorization

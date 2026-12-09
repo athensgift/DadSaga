@@ -6,7 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 
-/** The one seam over `AlarmManager` (ADR-0110 §5): a note's alarm by its index, 0 to [SLOTS] - 1. */
+/** The one seam over `AlarmManager` (ADR-0111 §5): a note's alarm by its index, 0 to [SLOTS] - 1. */
 interface AlarmPort {
     /** Sets, or replaces, alarm [index] to go off at [atMillis] (the epoch's milliseconds) with [note]. */
     fun set(
@@ -26,7 +26,7 @@ interface AlarmPort {
 
 /**
  * Inexact alarms that may go off while the phone idles, `setAndAllowWhileIdle(RTC_WAKEUP)`, no exact-alarm
- * permission (ADR-0110 §2). Each is an immutable broadcast to [receiver], request code = the index: a second one with
+ * permission (ADR-0111 §2). Each is an immutable broadcast to [receiver], request code = the index: a second one with
  * the same code replaces the first, extras and all.
  */
 class AndroidAlarmPort(

@@ -20,12 +20,12 @@ interface ReminderNotifications {
 }
 
 /**
- * Shows the weekly note (ADR-0110 §5) with the platform's own `Notification.Builder`: no library. One channel,
+ * Shows the weekly note (ADR-0111 §5) with the platform's own `Notification.Builder`: no library. One channel,
  * `weekly_quest`, at the default importance (the default sound, ADR-0024 §1), with no badge, no vibration or lights
  * asked for. The note carries no count, no number, no action and no group (ADR-0006).
  *
  * What only `:app` has is passed in: [channelName] in the app's language, read at each use; the [smallIcon]; and
- * [launchIntent], the app's own screen, which a tap opens on whatever it showed (ADR-0110 §9).
+ * [launchIntent], the app's own screen, which a tap opens on whatever it showed (ADR-0111 §9).
  */
 class ReminderNotifier(
     context: Context,
@@ -38,7 +38,7 @@ class ReminderNotifier(
 
     override fun enabled(): Boolean = manager.areNotificationsEnabled()
 
-    /** Its sound, importance and badge are fixed once it exists; running it again only renames it (ADR-0110 §5). */
+    /** Its sound, importance and badge are fixed once it exists; running it again only renames it (ADR-0111 §5). */
     override fun ensureChannel() {
         val channel =
             NotificationChannel(CHANNEL_ID, channelName(), NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -47,7 +47,7 @@ class ReminderNotifier(
         manager.createNotificationChannel(channel)
     }
 
-    /** The channel in the app's language now, if it was ever made: the system's language changed (ADR-0110 §6). */
+    /** The channel in the app's language now, if it was ever made: the system's language changed (ADR-0111 §6). */
     fun renameChannel() {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) ensureChannel()
     }

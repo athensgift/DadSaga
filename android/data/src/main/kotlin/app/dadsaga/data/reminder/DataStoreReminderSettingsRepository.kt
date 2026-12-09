@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeParseException
 
 /**
- * The weekly reminder's settings and its notes' due times in [ReminderDataStore] (ADR-0024 §4, ADR-0110 §5). One key
+ * The weekly reminder's settings and its notes' due times in [ReminderDataStore] (ADR-0024 §4, ADR-0111 §5). One key
  * per field; anything missing, of another type or damaged reads as the default. It never throws: a save that fails is
  * dropped.
  */
@@ -50,7 +50,7 @@ class DataStoreReminderSettingsRepository(
         store.write { it[NOTE_TIMES] = times.joinToString(SEPARATOR) { time -> time.toString() } }
     }
 
-    /** The settings and the times; that the dad was asked stays, as the system keeps his answer (ADR-0110 §4). */
+    /** The settings and the times; that the dad was asked stays, as the system keeps his answer (ADR-0111 §4). */
     override suspend fun deleteAll() {
         store.write { stored -> REMINDER_KEYS.forEach { stored.remove(it) } }
     }

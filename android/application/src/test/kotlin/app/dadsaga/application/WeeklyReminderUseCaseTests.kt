@@ -25,7 +25,7 @@ import java.time.ZoneId
 
 /**
  * The Swift core's `WeeklyReminderUseCaseTests` ("Weekly reminder use cases"). The cases about the system's prompt are
- * the two-step flow of ADR-0110 §4.1: the change saved, then the dialog the screen shows, then its answer. Start over
+ * the two-step flow of ADR-0111 §4.1: the change saved, then the dialog the screen shows, then its answer. Start over
  * runs against the real reminder (Swift's `SettingsUseCaseTests` extension); its film answers' tests come with 4.1b.
  */
 class WeeklyReminderUseCaseTests : ReminderFixture() {

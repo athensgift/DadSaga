@@ -11,7 +11,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 
 /**
- * The debug build's way to the weekly reminder before its screens (3.1b, ADR-0110 §1): turns it on through the use
+ * The debug build's way to the weekly reminder before its screens (3.1b, ADR-0111 §1): turns it on through the use
  * case the page will call, by default for two minutes from now, today, then closes. No screen of its own. Grant the
  * permission first, or the system shows nothing:
  * ```

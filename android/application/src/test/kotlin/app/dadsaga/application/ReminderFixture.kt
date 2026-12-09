@@ -87,7 +87,7 @@ abstract class ReminderFixture {
 
     /**
      * The dad turns the reminder on as the screen does it: the change saved, then, if the system never asked, its
-     * dialog shown and answered (ADR-0110 §4.1).
+     * dialog shown and answered (ADR-0111 §4.1).
      */
     suspend fun turnOn(
         scheduler: FakeNotificationScheduler,

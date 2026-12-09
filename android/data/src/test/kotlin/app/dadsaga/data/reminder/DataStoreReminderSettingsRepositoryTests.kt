@@ -89,7 +89,7 @@ class DataStoreReminderSettingsRepositoryTests {
             assertEquals(emptyList<LocalDateTime>(), makeRepository().noteTimes())
         }
 
-    /** Kotlin only: start over deletes the reminder, and the system still knows the dad was asked (ADR-0110 §4). */
+    /** Kotlin only: start over deletes the reminder, and the system still knows the dad was asked (ADR-0111 §4). */
     @Test
     fun `given the dad was asked, when the settings are deleted, then he still counts as asked`() =
         runTest {

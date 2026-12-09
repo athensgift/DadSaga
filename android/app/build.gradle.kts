@@ -65,7 +65,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.kotlinx.coroutines.core)
-    // The app leaving the foreground writes the weekly notes again (ADR-0110 §6); already in the build through Compose,
+    // The app leaving the foreground writes the weekly notes again (ADR-0111 §6); already in the build through Compose,
     // named here at the same version.
     implementation(libs.androidx.lifecycle.process)
     // `FileProvider`, which `CameraShotProvider` is (ADR-0103 §3).
