@@ -4,13 +4,13 @@
 `feature/android-settings-ii`, after ADR-0108 (2.9a, merged as PR #183). It is parity with iOS's Settings as ADR-0030,
 ADR-0057, ADR-0063 and ADR-0049 leave it, with Android's own mechanisms where the platform differs (§3, §5, §8). The
 pull request (§1), saving through the file picker instead of a share sheet (§8), the in-app language menu (§5) and
-leaving "Rate" and "Tell a friend" out (§6) are open questions for the owner (§Open questions).
+"Rate" and "Tell a friend" linking to the Play listing now (§6) were decided by the owner on 2026-12-09 (§Open questions).
 
 It executes what ADR-0096, ADR-0097, ADR-0100 and ADR-0108 deferred to 2.9b, and changes:
 - **ADR-0030:**
   - **§1:** on Android the Settings tab lists, in iOS's order, "Preferences" (Language, Appearance, Haptics), "Hero &
-    family", "Your data" (Export and import), "Support" (Contact us), "About" (Version, Privacy policy) and "Start over".
-    "Weekly reminder" waits for 3.1; "Rate DadSaga" and "Tell a friend" wait for the Play listing (§6).
+    family", "Your data" (Export and import), "Support" (Contact us, Rate DadSaga, Tell a friend), "About" (Version, Privacy policy) and "Start over".
+    "Support" holds Contact us, Rate DadSaga and Tell a friend (§6). "Weekly reminder" waits for 3.1.
   - **§2:** the language is chosen in the app, through the platform's per-app locale, not by opening the system's page
     (§5).
   - **§3, §4:** the root holds the preferences as iOS's does, but applies the look through the Compose theme, and haptics
@@ -229,9 +229,13 @@ No new module and no arrow in `ModuleRules`; no new library, permission, manifes
   `<queries>`: package visibility restricts queries, not `startActivity`. Copying to the clipboard needs no permission.
 - **Privacy policy:** `ACTION_VIEW` with the URL, the same way; no browser opens nothing and says nothing (a phone with no
   browser has no Play Store either). The app still has no `INTERNET`: the browser loads the page.
-- **Left out: "Rate DadSaga" and "Tell a friend"** (ADR-0030 §6). Both would link to a Play listing that doesn't exist
-  before the first release, so a tap would 404; iOS hides them until the App Store id is configured, and Android has no
-  equivalent switch yet. They come with the release step (open question 3). Nothing here asks for a review (ADR-0006).
+- **"Rate DadSaga" and "Tell a friend"** (ADR-0030 §6; the owner, 2026-12-09: now, not at the release step). The Play
+  listing is `https://play.google.com/store/apps/details?id=app.dadsaga`, built from the `applicationId`, so Android needs
+  no switch like iOS's App Store id. "Rate DadSaga" opens `market://details?id=app.dadsaga` with `ACTION_VIEW`, and the
+  https listing if no store app takes it; nothing asks for a review in a flow (ADR-0006). "Tell a friend" sends
+  `ACTION_SEND` `text/plain` through `Intent.createChooser`, with iOS's message and the listing's URL, subject
+  "DadSaga": text only, so no `FileProvider` or grant. Until the listing is public a tap shows Play's "not found"; the
+  owner accepts that. No `<queries>`: `startActivity` isn't restricted by package visibility.
 - **About's statement** (own text, §11) as the footer.
 
 ### 7. Start over
@@ -475,31 +479,24 @@ runs `:app:connectedDebugAndroidTest` (`.claude/rules/android.md`).
   service is a permission and a component for a rare case.
 - **Reading the preferences in Settings and the root separately:** two sources for one choice; the root's is the one
   (ADR-0030 §3).
-- **"Rate DadSaga" and "Tell a friend" now:** links to a listing that doesn't exist (§6).
 - **A "last copy" date, a count of copies or a reminder to make one:** pressure (ADR-0006, ADR-0057 §1).
 
 ## Deferred
 - **"Weekly reminder" row and page, and the reminder in Start over's and the import's text:** 3.1.
-- **"Rate DadSaga" and "Tell a friend":** the release step, once the listing exists; they follow `AppInfo`'s rule (hidden
-  while their link isn't configured).
 - **The film's answers in a copy and a start over:** 4.1b (ADR-0090 §3).
 - **Opening a copy by tapping the file in a files app** ("Open with DadSaga"; ADR-0084 Deferred): a component and a link
   arriving while a page holds changes, 3.2.
 - **The fold's panes for Settings:** after Android 1.0 (ADR-0108 §9).
 
 ## Open questions
-1. **Save through the file picker only, with no share sheet?** Recommended (§8). The alternative adds a `FileProvider`
-   for `SagaCopies/`, an allow-list line, a data-safety line and a grant to the chosen app, for "send straight to another
-   phone" in one step.
-2. **Language chosen in the app with three choices (Automatic, English, Ελληνικά)?** Recommended (§5). The alternative
-   only opens the system's page.
-3. **"Rate DadSaga" and "Tell a friend" left to the release step?** Recommended (§6): they would link to a missing
-   listing.
-4. **Onboarding's "Import data" in this pull request?** ADR-0097 put it in 2.9b, and the brief for this step left it out.
-   Recommended: included, as the second commit half (§11), since it is the same flow and the only way back on a new phone
-   without first making a saga. The alternative is its own small pull request.
-5. **A line on the page when a copy stopped because the app left the screen?** Not built (Risks); revisit only if the
-   emulator or the A32 shows copies dying in the background.
+Answered by the owner on 2026-12-09:
+1. Save through the file picker only, no share sheet: **yes** (§8).
+2. Language chosen in the app (Automatic, English, Ελληνικά): **yes** (§5).
+3. "Rate DadSaga" and "Tell a friend": **now**, linking to the Play listing before it is public (§6).
+4. Onboarding's "Import data" in this pull request: **yes**, as the second commit half (§11).
+
+Still open: 5. A line on the page when a copy stopped because the app left the screen? Not built (Risks); revisit only
+if the emulator or the A32 shows copies dying in the background.
 
 ## Verification status
 Not built. Read on 2026-12-09:
