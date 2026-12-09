@@ -372,7 +372,8 @@ changes, so no Swift change and no `names.json` move for a shared key.
 
 ### 12. Tests (`.claude/rules/android.md`)
 - **Ported from Swift, same names, Given/When/Then:** `WeeklyReminderUseCaseTests` (15, the three start-over tests
-  already there), `WeeklyReminderChangesTests` (8), `WeeklyHighlightsUseCaseTests` (13), `WeeklyQuestOrderTests` (5),
+  already there), `WeeklyReminderChangesTests` (8: 5 in 3.1a-i, the family-edit and delete-for-good three in 3.1a-ii, with
+  `renewReminders` in those use cases), `WeeklyHighlightsUseCaseTests` (13), `WeeklyQuestOrderTests` (5),
   `ReminderTestDoubles` (testFixtures), `ReminderSettingsRepositoryTests` (3, as `DataStoreReminderSettingsRepositoryTests`),
   `WeeklyReminderPresentationTests` (12), the reminder cases of `SettingsUseCaseTests`, `SagaCopyUseCaseTests` and
   `RemovedChildUseCaseTests`. Cases about the system's prompt become the two-step flow of §4.1.
@@ -385,9 +386,9 @@ changes, so no Swift change and no `names.json` move for a shared key.
   - `HomeViewModelTests`' offer cases: after the first quest only, never with a title card, once, a reload during the
     answer doesn't bring it back.
 - **The golden (3.1a-i; kept, the owner's answer 4):** `ContractWeeklyReminderScheduleTests` in Swift
-  (`ApplicationTests`, `.serialized`, `DADSAGA_RECORD_CONTRACT=1`) records `contract/rules/weekly-reminder-schedule.json`
-  on the frozen fixture catalog: four scenarios (one child; two children taking turns, one past the content; this week's
-  note already due and a quest done; Athens across the clock change and Lord Howe), each with the family, the settings,
+  (`DataTests`, where the fixture catalog loads, as `ContractScreenQueriesTests`; `.serialized`, `DADSAGA_RECORD_CONTRACT=1`) records `contract/rules/weekly-reminder-schedule.json`
+  on the frozen fixture catalog: seven scenarios (one child; two children taking turns, one past the content; this
+  week's note already arrived; a quest done; Athens across both clock changes; Lord Howe), each with the family, the settings,
   the note times, the zone and first weekday, and `now`, and the pending notes out as wall-clock time, quest id, child
   id and body. Kotlin's `ContractWeeklyReminderScheduleTests` in `:data` replays it through the use cases over
   `:application`'s fixtures, as `ContractScreenQueriesTests` does. `ContractCoverageTests` finds it.
