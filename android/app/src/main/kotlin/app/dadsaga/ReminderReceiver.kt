@@ -9,9 +9,8 @@ import java.util.TimeZone
 /**
  * The weekly reminder's one receiver (ADR-0111 §6, §10), not exported. A note's own alarm reaches it by an explicit
  * intent and it shows the note it carries, opening no database. The system's broadcasts that clear or move the alarms
- * (a restart, a clock set, a zone changed, a system language changed) have it set the notes again, within
- * [AppContainer.SYSTEM_RUN_LIMIT_MILLIS]; a run that doesn't finish is repeated when the app next leaves the
- * foreground.
+ * (a restart, a clock set, a zone changed, a system language changed) have it set the notes again; the broadcast waits
+ * for that run at most [AppContainer.SYSTEM_RUN_LIMIT_MILLIS], and the run finishes on its own (ADR-0087 §4).
  */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(

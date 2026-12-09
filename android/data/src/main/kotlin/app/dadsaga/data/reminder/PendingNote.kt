@@ -18,8 +18,9 @@ data class PendingNote(
     val dueMillis: Long,
 ) {
     /**
-     * Whether its week is over at [nowMillis]: a clock set forward fires every alarm it passed at once, and only the
-     * note of the week it lands in is shown (ADR-0006: no catch-up notes). A late inexact alarm is still in its week.
+     * Whether a week has passed since it was due at [nowMillis]: a clock set forward fires every alarm it passed at
+     * once, and only a note less than a week late is shown, so at most one (ADR-0006: no catch-up notes). A late
+     * inexact alarm is shown.
      */
     fun isPast(nowMillis: Long): Boolean = nowMillis >= dueMillis + WEEK_MILLIS
 
