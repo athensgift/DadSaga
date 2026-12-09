@@ -45,7 +45,7 @@ class ReminderUseCases(
     suspend fun schedule(date: Instant) = outlivingTheCaller { schedule.execute(date) }
 
     /**
-     * Undispatched, so a change takes its place in the use case's queue before the caller goes on: two quick changes
+     * Undispatched, so an [update] takes its place in the use case's queue before the caller goes on: two quick changes
      * from the main thread keep their order, which a pool of threads wouldn't promise.
      */
     private suspend fun <T> outlivingTheCaller(change: suspend () -> T): T =

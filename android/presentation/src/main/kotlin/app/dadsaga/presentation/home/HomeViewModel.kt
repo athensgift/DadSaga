@@ -468,7 +468,8 @@ class HomeViewModel(
 
     /**
      * iOS's `answerReminderOffer`. "Yes" turns the reminder on, and the screen then shows the system's dialog if the
-     * dad was never asked (ADR-0111 §7); "No" keeps it off, and no dialog.
+     * dad was never asked (ADR-0111 §7); "No" keeps it off, and no dialog. If he has left Adventure by then, home asks
+     * nothing: the reminder's page asks when he opens it, and an old flag here would ask him twice.
      */
     override fun answerReminderOffer(accept: Boolean) {
         if (loaded()?.reminderOffer == null) return
@@ -477,7 +478,7 @@ class HomeViewModel(
         updateLoaded { it }
         viewModelScope.launch {
             val status = useCases.reminder.answerOffer(accept, now())
-            if (status.needsPermission) updateLoaded { it.copy(asksForNotifications = true) }
+            if (status.needsPermission && isShown) updateLoaded { it.copy(asksForNotifications = true) }
         }
     }
 
@@ -505,6 +506,7 @@ class HomeViewModel(
     private fun leftForAnotherTab() {
         departures += 1
         endUndoOffer()
+        updateLoaded { it.copy(asksForNotifications = false) }
         celebrationTimer?.cancel()
     }
 

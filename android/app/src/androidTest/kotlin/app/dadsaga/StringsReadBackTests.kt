@@ -224,6 +224,8 @@ class StringsReadBackTests {
         assertTrue(english, english.startsWith("Saturday 10:00") && english.endsWith("AM"))
         val greek = whole.resolve(resources("el"))
         assertTrue(greek, greek.startsWith("Σάββατο 10:00"))
+        val offer = Strings.reminderExplainer(whole).resolve(resources("en"))
+        assertTrue(offer, offer.startsWith("Once a week ($english), this week's quest."))
     }
 
     /** A copy's size (ADR-0109 §10): decimal units, the language's separator. */

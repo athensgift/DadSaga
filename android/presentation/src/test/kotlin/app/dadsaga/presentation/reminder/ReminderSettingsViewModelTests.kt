@@ -8,8 +8,10 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.childScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -208,6 +210,19 @@ class ReminderSettingsViewModelTests {
 
             assertFalse(sut.state.value.isEnabled)
             assertFalse(sut.state.value.asksForNotifications)
+        }
+
+    @Test
+    fun `given a change asked for, when the caller goes on, then the change is already in the queue`() =
+        runTest {
+            val fake = FakeReminder(NotificationAuthorization.ALLOWED).apply { holds = true }
+            val useCases = fake.useCases(childScope())
+
+            // As the main thread runs a tap: nothing else is dispatched before the next one.
+            val tap = launch(start = CoroutineStart.UNDISPATCHED) { useCases.update(fake.reminder, HomeStub.today) }
+
+            fake.held.single().complete(Unit)
+            tap.join()
         }
 
     @Test

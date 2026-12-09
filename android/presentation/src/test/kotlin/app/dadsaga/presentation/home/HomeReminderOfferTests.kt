@@ -6,6 +6,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.onboarding.childScope
 import app.dadsaga.presentation.reminder.FakeReminder
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -25,8 +26,10 @@ class HomeReminderOfferTests {
     private val recording = ControlledRecording(stores)
     private val overview = ControlledOverview(stores.overview())
 
+    private val shown = MutableStateFlow(true)
+
     private fun TestScope.homeWith(fake: FakeReminder): HomeViewModel =
-        home(overview, recording = recording, reminder = fake.useCases(childScope()))
+        home(overview, shown, recording = recording, reminder = fake.useCases(childScope()))
 
     /** The first quest brings the first title: its card shows first, and the dad closes it (ADR-0055 §6). */
     private fun TestScope.completeFirstQuest(sut: HomeViewModel) {
@@ -123,6 +126,42 @@ class HomeReminderOfferTests {
             fake.held.single().complete(Unit)
             runCurrent()
             assertEquals(listOf(true), fake.updates.map { it.isEnabled })
+        }
+
+    @Test
+    fun `given yes, when the dad leaves Adventure before the dialog shows, then home doesn't ask on his return`() =
+        runTest {
+            val fake = FakeReminder()
+            val sut = homeWith(fake)
+            completeFirstQuest(sut)
+            fake.holds = true
+
+            sut.answerReminderOffer(accept = true)
+            runCurrent()
+            shown.value = false
+            runCurrent()
+            fake.held.single().complete(Unit)
+            runCurrent()
+            shown.value = true
+            runCurrent()
+
+            assertTrue(fake.reminder.isEnabled)
+            assertFalse(sut.loadedState.asksForNotifications)
+        }
+
+    @Test
+    fun `given the dialog asked for but not shown, when the dad leaves Adventure, then the flag goes`() =
+        runTest {
+            val sut = homeWith(FakeReminder())
+            completeFirstQuest(sut)
+            sut.answerReminderOffer(accept = true)
+            runCurrent()
+            assertTrue(sut.loadedState.asksForNotifications)
+
+            shown.value = false
+            runCurrent()
+
+            assertFalse(sut.loadedState.asksForNotifications)
         }
 
     @Test

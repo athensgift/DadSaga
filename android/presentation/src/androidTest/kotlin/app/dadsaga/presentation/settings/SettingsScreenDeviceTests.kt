@@ -157,7 +157,8 @@ class SettingsScreenDeviceTests {
             SECTIONS.map { title ->
                 val heading = rule.onNodeWithText(title.string())
                 heading.assert(isHeading())
-                heading.fetchSemanticsNode().boundsInRoot.top
+                // Not `boundsInRoot`, which is clipped: the last sections are below the window.
+                heading.fetchSemanticsNode().positionInRoot.y
             }
         assertTrue(tops.zipWithNext().all { (a, b) -> a < b })
     }

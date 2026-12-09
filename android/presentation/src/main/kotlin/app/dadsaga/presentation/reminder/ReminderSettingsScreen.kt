@@ -54,9 +54,10 @@ import app.dadsaga.presentation.shared.RowDivider
 import app.dadsaga.presentation.shared.SETTINGS_ROW_MINIMUM_HEIGHT
 import app.dadsaga.presentation.shared.SettingsSection
 import app.dadsaga.presentation.shared.SwitchRow
+import app.dadsaga.presentation.shared.appLocale
 import app.dadsaga.presentation.shared.text
-import java.util.Date
-import java.util.TimeZone
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * The weekly reminder's page with its view model (ADR-0111 §8), pushed from Settings: it reads again whenever the page
@@ -161,7 +162,13 @@ private fun TimeRow(
         verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(Strings.time.text(), style = DSFont.body.style, color = DSColor.textPrimary)
+        // Its own gap before the time, as `DateRow`'s: spaced between, the two touch at large text.
+        Text(
+            Strings.time.text(),
+            Modifier.padding(end = DSSpacing.s.dp),
+            style = DSFont.body.style,
+            color = DSColor.textPrimary,
+        )
         Text(phoneTime(hour, minute), style = DSFont.body.style, color = DSColor.accent)
     }
     if (isChoosing) {
@@ -225,16 +232,18 @@ private fun DeniedSection(
     }
 }
 
-/** [hour]:[minute] as the phone writes a time, 12 or 24 hours. In GMT, where no clock change skips it. */
+/**
+ * [hour]:[minute] in 12 or 24 hours as the phone is set, in the language the app speaks: not `getTimeFormat`, which
+ * writes AM and PM in the phone's first language under an English page.
+ */
 @Composable
 private fun phoneTime(
     hour: Int,
     minute: Int,
-): String =
-    DateFormat
-        .getTimeFormat(LocalContext.current)
-        .apply { timeZone = TimeZone.getTimeZone("GMT") }
-        .format(Date((hour * MINUTES_PER_HOUR + minute) * MILLIS_PER_MINUTE))
-
-private const val MINUTES_PER_HOUR = 60L
-private const val MILLIS_PER_MINUTE = 60_000L
+): String {
+    val locale = appLocale()
+    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+    return DateTimeFormatter
+        .ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+        .format(LocalTime.of(hour, minute))
+}
