@@ -1,0 +1,42 @@
+name: Re-run unstarted CI
+
+# Why this exists (ADR-0110): CI's macOS jobs run on the `xcode-27` preview image, which has few machines. A job can
+# wait 15 minutes for one, then end cancelled with no step run ("The job was not acquired by Runner..."), the run
+# ends `failure`, and the pull request stays blocked on the checks a merge requires (ADR-0076). This workflow re-runs
+# such a run, unless a newer push replaced it, up to its third attempt. A self-hosted runner was rejected: the
+# repository is public, and it would run fork code.
+#
+# `workflow_run` runs this file as it is on the default branch, with the default branch's code, never a pull
+# request's: it checks out only its own script, and the token can write nothing but a re-run of Actions jobs. The
+# run's branch name, which a fork chooses, is never put into a shell command; the script reads it from the API.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+# Re-running jobs, reading the annotation that says no runner took one, and checking out the script. Nothing else.
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  rerun-unstarted:
+    if: >-
+      github.event.workflow_run.run_attempt < 3 &&
+      contains(fromJSON('["failure", "cancelled", "startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts/rerun-unstarted.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Re-run the jobs no runner picked up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: .github/scripts/rerun-unstarted.sh "$RUN_ID" "$ATTEMPT"
