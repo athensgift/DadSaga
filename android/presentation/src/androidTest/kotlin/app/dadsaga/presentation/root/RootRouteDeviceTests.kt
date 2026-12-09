@@ -24,11 +24,18 @@ import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
+import app.dadsaga.presentation.settings.AppInfo
+import app.dadsaga.presentation.settings.AppLanguage
+import app.dadsaga.presentation.settings.LanguageChoice
 import app.dadsaga.presentation.settings.SettingsPages
+import app.dadsaga.presentation.settings.SettingsRoot
+import app.dadsaga.presentation.settings.SettingsUseCases
 import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.HomeChoice
+import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -257,21 +264,7 @@ class RootRouteDeviceTests {
                 logUnavailable = {},
             )
         // No profile for the hero page's read: it says so, which shows the page is drawn.
-        val settings =
-            viewModelFactory {
-                initializer {
-                    SettingsViewModel(
-                        SettingsPages(
-                            makeHero = { scope ->
-                                HeroSettingsViewModel({ null }, { error("Nothing is saved here.") }, scope)
-                            },
-                            makeWardrobe = { error("The wardrobe isn't opened here.") },
-                            makeFamily = { _, _ -> error("My family isn't opened here.") },
-                        ),
-                        root.shows(RootTab.SETTINGS),
-                    )
-                }
-            }
+        val settings = heroOnlySettings(root)
         val home =
             viewModelFactory {
                 initializer {
@@ -314,7 +307,39 @@ class RootRouteDeviceTests {
         assertEquals(RootTab.ADVENTURE, (root.state.value as RootViewState.Home).selectedTab)
     }
 
+    /** Settings whose "Your hero" opens, reading no profile; no other page opens. */
+    private fun heroOnlySettings(root: RootViewModel): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer {
+                SettingsViewModel(
+                    SettingsPages(
+                        makeHero = { scope ->
+                            HeroSettingsViewModel({ null }, { error("Nothing is saved here.") }, scope)
+                        },
+                        makeWardrobe = { error("The wardrobe isn't opened here.") },
+                        makeFamily = { _, _ -> error("My family isn't opened here.") },
+                    ),
+                    root.shows(RootTab.SETTINGS),
+                    NO_ROOT,
+                    NO_USE_CASES,
+                    AUTOMATIC,
+                    NO_INFO,
+                )
+            }
+        }
+
     private companion object {
+        /** Settings' list only: nothing is stored, started over or imported here. */
+        val NO_ROOT = SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, {})
+        val NO_USE_CASES = SettingsUseCases({ error("Nothing is stored here.") }, { error("Nothing is deleted here.") })
+        val NO_INFO = AppInfo(version = "0.1.0", build = "1", androidRelease = "16")
+        val AUTOMATIC =
+            object : AppLanguage {
+                override fun current() = LanguageChoice.AUTOMATIC
+
+                override fun set(choice: LanguageChoice) = error("The language isn't changed here.")
+            }
+
         /** The store fails, so neither onboarding nor home opens. */
         val NO_FACTORY = object : ViewModelProvider.Factory {}
 
@@ -329,6 +354,10 @@ class RootRouteDeviceTests {
                             makeFamily = { _, _ -> error("No page is opened here.") },
                         ),
                         flowOf(false),
+                        NO_ROOT,
+                        NO_USE_CASES,
+                        AUTOMATIC,
+                        NO_INFO,
                     )
                 }
             }

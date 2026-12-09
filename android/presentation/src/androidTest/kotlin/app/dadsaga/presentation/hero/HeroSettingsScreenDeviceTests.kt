@@ -28,6 +28,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.HeroOption
+import app.dadsaga.presentation.shared.MenuOption
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -70,7 +71,7 @@ class HeroSettingsScreenDeviceTests {
         part: String,
         title: String,
         vararg options: Pair<String, String>,
-    ) = LookRow(part, Verbatim(title), options.map { LookOption(it.first, Verbatim(it.second)) }, options[0].first)
+    ) = LookRow(part, Verbatim(title), options.map { MenuOption(it.first, Verbatim(it.second)) }, options[0].first)
 
     private val loaded =
         HeroSettingsViewState.Loaded(

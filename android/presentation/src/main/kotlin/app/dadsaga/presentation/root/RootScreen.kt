@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
@@ -166,17 +167,30 @@ fun RootScreen(
     modifier: Modifier = Modifier,
 ) {
     when (state) {
-        RootViewState.Loading -> Box(modifier.fillMaxSize().background(DSColor.background))
-        RootViewState.Onboarding -> Box(modifier.fillMaxSize()) { onboardingContent() }
-        is RootViewState.Home -> HomeTabs(state, windowSize, onSelect, onBackToAdventure, tabContent, modifier)
-        is RootViewState.Unavailable -> StoreUnavailableScreen(state, onRetry, modifier)
+        RootViewState.Loading -> {
+            Box(modifier.fillMaxSize().background(DSColor.background))
+        }
+
+        RootViewState.Onboarding -> {
+            Box(modifier.fillMaxSize()) { onboardingContent() }
+        }
+
+        // A new generation, after an import, builds every tab, its view model and its saved state anew (ADR-0109 §9).
+        is RootViewState.Home -> {
+            key(state.generation) { HomeTabs(state, windowSize, onSelect, onBackToAdventure, tabContent, modifier) }
+        }
+
+        is RootViewState.Unavailable -> {
+            StoreUnavailableScreen(state, onRetry, modifier)
+        }
     }
 }
 
 /**
  * The four tabs in a bar or a rail, with the theme's roles and no colour of their own (ADR-0092 §3). Labels always
  * show, on one line; no badge, count or dot (ADR-0006). Each tab keeps its saved state, a scroll for instance, across
- * a switch and a recreation. Back from another tab returns to Adventure; on Adventure it leaves the app.
+ * a switch and a recreation. Back from another tab returns to Adventure; on Adventure it leaves the app. While the
+ * tabs are held (a copy at work, ADR-0109 §9) each item is disabled; nothing is hidden.
  */
 @Suppress("LongParameterList") // RootScreen's, less what the calm screen takes.
 @Composable
@@ -208,6 +222,7 @@ private fun HomeTabs(
                                 selected = isSelected,
                                 onClick = { onSelect(item.tab) },
                                 icon = { TabIcon(item.tab.icon(isSelected)) },
+                                enabled = !state.tabsHeld,
                                 label = { TabLabel(item) },
                             )
                         }
@@ -225,6 +240,7 @@ private fun HomeTabs(
                             selected = isSelected,
                             onClick = { onSelect(item.tab) },
                             icon = { TabIcon(item.tab.icon(isSelected)) },
+                            enabled = !state.tabsHeld,
                             label = { TabLabel(item) },
                         )
                     }

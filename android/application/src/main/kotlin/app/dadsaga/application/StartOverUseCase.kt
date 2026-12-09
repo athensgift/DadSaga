@@ -18,10 +18,12 @@ fun interface StartOverUseCase {
 class DefaultStartOverUseCase(
     private val wholeSaga: WholeSagaRepository,
     private val photoStore: PhotoStore,
+    private val copies: SagaCopyFiles,
 ) : StartOverUseCase {
     /**
      * The store goes first, in one write. If it fails nothing else is touched, so the saga is still whole. Once it has
-     * started, the rest follows, cancelled or not (ADR-0087 §4).
+     * started, the rest follows, cancelled or not (ADR-0087 §4): the photos, then the copy made in the cache, which
+     * holds the whole saga with its photos (ADR-0109 §7). The dad's preferences and language stay (ADR-0030 §3).
      */
     override suspend fun execute(date: Instant) {
         withContext(NonCancellable) {
@@ -29,6 +31,7 @@ class DefaultStartOverUseCase(
             // 3.1a: the reminder's settings are deleted here. 4.1b: then the film's answers, which were about the saga
             // that is gone (ADR-0036 §7). 3.1a: then the reminder is renewed from `date`, found off.
             photoStore.deleteAll()
+            copies.discardTemporaryFiles()
         }
     }
 }

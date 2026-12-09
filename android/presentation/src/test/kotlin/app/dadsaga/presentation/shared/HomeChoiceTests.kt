@@ -76,4 +76,19 @@ class HomeChoiceTests {
             sut.revert()
             assertEquals(4, sut.version)
         }
+
+    @Test
+    fun `given a child settled, when the saga is gone, then the first child again and reads are dropped`() =
+        runTest {
+            val sut = HomeChoice()
+            sut.chooseChild(HomeStub.eleni.id)
+            sut.settle(overview())
+            val before = sut.version
+
+            sut.reset()
+
+            assertEquals(HomeChoice.Selection(), sut.selection)
+            assertEquals(HomeChoice.Selection(), sut.settled)
+            assertEquals(before + 1, sut.version)
+        }
 }

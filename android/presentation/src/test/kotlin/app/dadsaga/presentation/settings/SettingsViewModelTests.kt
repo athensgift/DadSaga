@@ -12,6 +12,7 @@ import app.dadsaga.presentation.hero.SpyUpdateHero
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.OnboardingStub
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.wardrobe.FakeOutfit
 import app.dadsaga.presentation.wardrobe.FakeWardrobe
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
@@ -69,7 +70,15 @@ class SettingsViewModelTests {
     }
 
     private fun TestScope.settings(shown: MutableStateFlow<Boolean> = MutableStateFlow(true)): SettingsViewModel =
-        SettingsViewModel(pages, shown, childScope()).also { runCurrent() }
+        SettingsViewModel(
+            pages,
+            shown,
+            SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, {}),
+            SettingsUseCases({ }, { }),
+            FakeLanguage(),
+            AppInfo(version = "0.1.0", build = "1", androidRelease = "16"),
+            scope = childScope(),
+        ).also { runCurrent() }
 
     @Test
     fun `given the list, when a row is tapped twice, then its page is made once and the second tap is ignored`() =
