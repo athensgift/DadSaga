@@ -41,6 +41,7 @@ object ContractReplay {
     const val LINKS = "contract/links.json"
     const val HERO_ART_DAD = "contract/hero-art/geometry/dad.json"
     const val HERO_ART_CHILDREN = "contract/hero-art/geometry/children.json"
+    const val HERO_ART_ITEMS = "contract/hero-art/geometry/items.json"
     const val HERO_ART_SHAPES = "contract/hero-art/geometry/shapes.json"
     const val HERO_ART_PALETTE = "contract/hero-art/palette.json"
 
@@ -79,6 +80,7 @@ object ContractReplay {
             LINKS,
             HERO_ART_DAD,
             HERO_ART_CHILDREN,
+            HERO_ART_ITEMS,
             HERO_ART_SHAPES,
             HERO_ART_PALETTE,
         )

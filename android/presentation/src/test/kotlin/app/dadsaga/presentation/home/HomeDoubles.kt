@@ -9,6 +9,7 @@ import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultDeleteEventUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
+import app.dadsaga.application.DefaultSetOutfitChoiceUseCase
 import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
@@ -21,6 +22,7 @@ import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.LoadedPhoto
 import app.dadsaga.application.MarkTitleSeenUseCase
 import app.dadsaga.application.PickedFile
+import app.dadsaga.application.SetOutfitChoiceUseCase
 import app.dadsaga.application.SpyOutfitRepository
 import app.dadsaga.application.SpyPhotoStore
 import app.dadsaga.application.SpyProfileRepository
@@ -192,6 +194,7 @@ class HomeStores(
     val profiles = SpyProfileRepository().also { spy -> profile?.let(spy::seed) }
     val progress = SpyProgressRepository()
     val standing = InMemoryStanding()
+    val outfit = SpyOutfitRepository()
     private val content = StubContentRepository(catalog)
 
     /** The photos the recordings keep. */
@@ -209,7 +212,7 @@ class HomeStores(
             contentRepository = content,
             profileRepository = profiles,
             progressRepository = progress,
-            outfitRepository = SpyOutfitRepository(),
+            outfitRepository = outfit,
             standingRepository = standing,
             timeZone = { ZoneOffset.UTC },
         )
@@ -236,6 +239,10 @@ class HomeStores(
 
     /** The real deletion of an entry, from these stores. */
     fun deleteEvent(): DeleteEventUseCase = DefaultDeleteEventUseCase(content, profiles, progress, standing, photos)
+
+    /** The real wardrobe choice, into these stores. */
+    fun setOutfitChoice(): SetOutfitChoiceUseCase =
+        DefaultSetOutfitChoiceUseCase(content, profiles, progress, outfit, standing)
 }
 
 /**

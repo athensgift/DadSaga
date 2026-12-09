@@ -41,10 +41,27 @@ data class ChildDraft(
     /** The child as stored: no day before birth. */
     fun child(): Child =
         Child(id = id, name = name, birthDay = birthDay.takeIf { isBorn }, gender = gender, skinTone = skinTone)
+
+    companion object {
+        /** A stored [child] to edit: a stored day is chosen; a child not born yet starts the dialog at [today]. */
+        fun of(
+            child: Child,
+            today: CalendarDay,
+        ): ChildDraft =
+            ChildDraft(
+                id = child.id,
+                name = child.name,
+                birthDay = child.birthDay ?: today,
+                isDayChosen = child.birthDay != null,
+                isBorn = child.isBorn,
+                gender = child.gender,
+                skinTone = child.skinTone,
+            )
+    }
 }
 
 /**
- * The family being entered (onboarding) or edited (My family, 2.9a), iOS's `FamilyDraft`: one to four children, the
+ * The family being entered (onboarding) or edited (My family), iOS's `FamilyDraft`: one to four children, the
  * dad's skin tone and whether he raises them with a partner. Immutable: each change gives a new draft.
  *
  * @property hasPartner "I have a partner" (ADR-0053 §4): on unless he turns it off.
@@ -97,4 +114,17 @@ data class FamilyDraft(
         } else {
             copy(children = children.map { if (it.id == id) it.change() else it })
         }
+
+    companion object {
+        /** The stored family of [profile] to edit (My family), its children's days as [ChildDraft.of] gives them. */
+        fun of(
+            profile: PlayerProfile,
+            today: CalendarDay,
+        ): FamilyDraft =
+            FamilyDraft(
+                children = profile.children.map { ChildDraft.of(it, today) },
+                dadSkinTone = profile.dadSkinTone,
+                hasPartner = profile.hasPartner,
+            )
+    }
 }

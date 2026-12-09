@@ -159,4 +159,7 @@ enum HeroArtCases {
         child(.kid, .boy, .medium, [], "low", cheering: true),
         child(.kid, .girl, .mediumDark, ["tooth", "partyHat"], "high")
     ]
+
+    /// Every item, each drawn as the wardrobe's detailed icon (ADR-0108 §6).
+    static let items: [HeroItem] = HeroItem.allCases
 }

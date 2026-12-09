@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -185,12 +186,26 @@ private fun style(paint: ArtPaint): DrawStyle =
         is ArtPaint.StrokeBorder -> paint.stroke.compose
     }
 
-/** Core Graphics' miter limit, 10, where Compose's default is 4. */
+/**
+ * The dash's intervals as drawn: in design units, as the stroke's width, since the leaf is drawn in the root's scaled
+ * frame and Skia dashes the path before the canvas's matrix maps it; null for a solid line.
+ */
+internal fun ArtStroke.dashIntervals(): FloatArray? =
+    if (dash.isEmpty()) {
+        null
+    } else {
+        FloatArray(dash.size) {
+            dash[it].toFloat()
+        }
+    }
+
+/** Core Graphics' miter limit, 10, where Compose's default is 4. A dash starts at the outline's start, as iOS's. */
 private val ArtStroke.compose: Stroke
     get() =
         Stroke(
             width = width.toFloat(),
             miter = MITER_LIMIT,
+            pathEffect = dashIntervals()?.let { PathEffect.dashPathEffect(it) },
             cap =
                 when (cap) {
                     ArtStroke.Cap.BUTT -> StrokeCap.Butt

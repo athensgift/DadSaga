@@ -12,6 +12,7 @@ import app.dadsaga.application.ProfileEditException
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.DadAppearance
+import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.UnlockRules
@@ -28,7 +29,8 @@ import java.util.UUID
  * `adb shell am start -n app.dadsaga/.SampleFamilyActivity`: a dad of the first hero class and Νίκος about four months
  * old. With `--es family busy`: a dad with his own look, Νίκος, Μαρία about two and a half, a child not born yet and
  * Ελένη past six; and for Νίκος his first offered quest done twice, a boss of his world got through and a first
- * captured with a note, and a quest of Μαρία's a month back, so the timeline has months and a filter. With
+ * captured with a note, and a quest of Μαρία's a month back, so the timeline has months and a filter; then Ελένη is
+ * removed from the family, so "My family" shows a removed child and room to bring her back (ADR-0108 §8). With
  * `--es family long`: the busy family, and about 200 more quests of Μαρία's over the last year, each with a photo or
  * two drawn here, for a scroll through the timeline on the A32 (ADR-0105, Risks). Its texts are literals and never
  * ship. With a store that doesn't open, the save throws and the
@@ -73,7 +75,10 @@ class SampleFamilyActivity : ComponentActivity() {
                 ).let { if (busy) it.copy(dadAppearance = BUSY_LOOK) else it }
             try {
                 container.saveProfile.execute(dad, now)
-                if (busy) recordAdventure(container, nikos, children[1], now)
+                if (busy) {
+                    recordAdventure(container, nikos, children[1], now)
+                    container.updateFamily.execute(FamilyEdit(removedIDs = setOf(children.last().id)), now)
+                }
                 if (long) recordYear(container, children[1], now)
             } catch (stored: ProfileEditException) {
                 if (stored.error != ProfileEditError.ProfileExists) throw stored

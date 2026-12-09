@@ -9,6 +9,7 @@ import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.presentation.root.RootRoute
 import app.dadsaga.presentation.root.RootTab
 import app.dadsaga.presentation.root.RootViewModel
+import app.dadsaga.presentation.root.TabFactories
 
 /**
  * The app's one Activity, opened from the launcher (ADR-0096 §8). A change of night mode or language recreates it;
@@ -22,9 +23,13 @@ class MainActivity : ComponentActivity() {
         container.startOnce()
         val root = ViewModelProvider.create(this, container.rootViewModelFactory)[RootViewModel::class]
         val onboarding = container.onboardingViewModelFactory(root::onboardingFinished)
-        val home = container.homeViewModelFactory(root.shows(RootTab.ADVENTURE))
-        val timeline = container.timelineViewModelFactory(root.shows(RootTab.TIMELINE))
-        val map = container.mapViewModelFactory(root.shows(RootTab.MAP))
-        setContent { DadSagaTheme { RootRoute(root, onboarding, home, timeline, map) } }
+        val tabs =
+            TabFactories(
+                home = container.homeViewModelFactory(root.shows(RootTab.ADVENTURE)),
+                timeline = container.timelineViewModelFactory(root.shows(RootTab.TIMELINE)),
+                map = container.mapViewModelFactory(root.shows(RootTab.MAP)),
+                settings = container.settingsViewModelFactory(root.shows(RootTab.SETTINGS)),
+            )
+        setContent { DadSagaTheme { RootRoute(root, onboarding, tabs) } }
     }
 }

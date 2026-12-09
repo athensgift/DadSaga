@@ -54,6 +54,7 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.ChildCardState
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.HeroOption
 import app.dadsaga.presentation.shared.title
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

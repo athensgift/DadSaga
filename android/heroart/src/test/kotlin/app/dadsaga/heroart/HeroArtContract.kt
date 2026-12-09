@@ -112,7 +112,7 @@ internal object HeroArtContract {
     private fun content(json: JsonObject): ArtContent {
         val children = json["children"]
         val symbol = json.string("symbol")
-        require(json.string("text") == null) { "Text comes with the wardrobe's detailed icons (2.9a): $json" }
+        val text = json.string("text")
         return when {
             children != null -> {
                 ArtContent.Group(children.jsonArray.map { node(it.jsonObject) })
@@ -122,6 +122,17 @@ internal object HeroArtContract {
                 val words = symbol.split(' ')
                 require(words.size == 3) { "Not a symbol: $symbol" }
                 ArtContent.Symbol(words[0], decimal(words[1]), color(words[2]))
+            }
+
+            text != null -> {
+                // `<text> <size> <colour>`: the text itself may hold spaces, the last two words can't.
+                val words = text.split(' ')
+                require(words.size >= 3) { "Not a text: $text" }
+                ArtContent.Text(
+                    words.dropLast(2).joinToString(" "),
+                    decimal(words[words.size - 2]),
+                    color(words.last()),
+                )
             }
 
             else -> {
@@ -221,15 +232,19 @@ internal object HeroArtContract {
         }
     }
 
-    /** `<colour> <width>`, then the cap and the join unless both are butt and miter. A dash is 2.9a's. */
+    /** `<colour> <width>`, then the cap and the join unless both are butt and miter, then `dash` and its lengths. */
     private fun stroke(text: String): Pair<ArtColor, ArtStroke> {
-        val words = text.split(' ')
-        require(words.size == 2 || words.size == 4) { "Not a stroke the worn art has: $text" }
+        val all = text.split(' ')
+        val dashAt = all.indexOf("dash")
+        val words = if (dashAt < 0) all else all.take(dashAt)
+        val dash = if (dashAt < 0) emptyList() else all.drop(dashAt + 1).map(::decimal)
+        require(words.size == 2 || words.size == 4) { "Not a stroke: $text" }
+        require(dashAt < 0 || dash.isNotEmpty()) { "A dash without lengths: $text" }
         val stroke =
             if (words.size == 4) {
-                ArtStroke(decimal(words[1]), entry(words[2]), entry(words[3]))
+                ArtStroke(decimal(words[1]), entry(words[2]), entry(words[3]), dash)
             } else {
-                ArtStroke(decimal(words[1]))
+                ArtStroke(decimal(words[1]), dash = dash)
             }
         return color(words[0]) to stroke
     }

@@ -42,7 +42,7 @@ import org.junit.runner.RunWith
 
 /**
  * The root's screen with fixed states and no view model (ADR-0096 §10): the bar and the rail, a tap, Back, the calm
- * screen, the placeholders and onboarding's slot (ADR-0097 §5). Run by hand on the emulator:
+ * screen, the tabs' slot and onboarding's (ADR-0097 §5). Run by hand on the emulator:
  * `./gradlew :presentation:connectedDebugAndroidTest`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -89,7 +89,7 @@ class RootScreenDeviceTests {
                         onSelect = { selected += it },
                         onBackToAdventure = { backs += 1 },
                         onboardingContent = { Text(ONBOARDING_STUB) },
-                        tabContent = { TabPlaceholder(it.title) },
+                        tabContent = { Text(it.title.string()) },
                     )
                 }
             }
@@ -104,7 +104,7 @@ class RootScreenDeviceTests {
         outside: @Composable () -> Unit = {},
     ) = show(mutableStateOf(state), size, fontScale, frame, outside)
 
-    /** The tab's item: its label is one of two nodes with its text, the other the placeholder's heading. */
+    /** The tab's item: its label is one of two nodes with its text, the other the slot's stand-in for the tab. */
     private fun item(tab: RootTabItem) = rule.onAllNodesWithText(tab.title.string()).filterToOne(hasClickAction())
 
     /** The four items in order, Adventure selected: in a row for the bar, in a column for the rail. */
@@ -185,13 +185,13 @@ class RootScreenDeviceTests {
     }
 
     @Test
-    fun givenThePlaceholders_whenShown_thenTheirTitlesAreHeadings() {
+    fun givenEachTab_whenSelected_thenTheSlotDrawsIt() {
         val state = mutableStateOf<RootViewState>(RootViewState.Home(tabs, RootTab.ADVENTURE))
         show(state)
 
         for (item in tabs) {
             state.value = RootViewState.Home(tabs, item.tab)
-            rule.onAllNodesWithText(item.title.string()).filterToOne(isHeading()).assertExists()
+            rule.onAllNodesWithText(item.title.string()).filterToOne(!hasClickAction()).assertExists()
         }
     }
 

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
@@ -18,13 +19,17 @@ import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
+import app.dadsaga.presentation.settings.SettingsPages
+import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -58,7 +63,7 @@ class RootRouteDeviceTests {
             DadSagaTheme(
                 darkTheme = false,
                 increasedContrast = false,
-            ) { RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY, NO_FACTORY) }
+            ) { RootRoute(root, NO_FACTORY, TabFactories(NO_FACTORY, NO_FACTORY, NO_FACTORY, NO_FACTORY)) }
         }
         rule.waitForIdle()
 
@@ -111,7 +116,7 @@ class RootRouteDeviceTests {
             DadSagaTheme(
                 darkTheme = false,
                 increasedContrast = false,
-            ) { RootRoute(root, NO_FACTORY, home, NO_FACTORY, NO_FACTORY) }
+            ) { RootRoute(root, NO_FACTORY, TabFactories(home, NO_FACTORY, NO_FACTORY, SETTINGS)) }
         }
         rule.waitForIdle()
 
@@ -170,7 +175,7 @@ class RootRouteDeviceTests {
         rule.runOnIdle { root.select(RootTab.TIMELINE) }
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
-                RootRoute(root, NO_FACTORY, NO_FACTORY, timeline, NO_FACTORY)
+                RootRoute(root, NO_FACTORY, TabFactories(NO_FACTORY, timeline, NO_FACTORY, SETTINGS))
             }
         }
         rule.waitForIdle()
@@ -218,7 +223,7 @@ class RootRouteDeviceTests {
         rule.runOnIdle { root.select(RootTab.MAP) }
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
-                RootRoute(root, NO_FACTORY, NO_FACTORY, NO_FACTORY, map)
+                RootRoute(root, NO_FACTORY, TabFactories(NO_FACTORY, NO_FACTORY, map, SETTINGS))
             }
         }
         rule.waitForIdle()
@@ -244,9 +249,89 @@ class RootRouteDeviceTests {
         assertEquals(1, made.get())
     }
 
+    @Test
+    fun givenSettingsWithYourHeroOpen_whenBackThenBackAgain_thenTheListShowsThenAdventure() {
+        val root =
+            RootViewModel(
+                getProfile = { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
+                logUnavailable = {},
+            )
+        // No profile for the hero page's read: it says so, which shows the page is drawn.
+        val settings =
+            viewModelFactory {
+                initializer {
+                    SettingsViewModel(
+                        SettingsPages(
+                            makeHero = { scope ->
+                                HeroSettingsViewModel({ null }, { error("Nothing is saved here.") }, scope)
+                            },
+                            makeWardrobe = { error("The wardrobe isn't opened here.") },
+                            makeFamily = { _, _ -> error("My family isn't opened here.") },
+                        ),
+                        root.shows(RootTab.SETTINGS),
+                    )
+                }
+            }
+        val home =
+            viewModelFactory {
+                initializer {
+                    HomeViewModel(
+                        HomeUseCases(
+                            { _, _, _ -> null },
+                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { error("Nothing is undone here.") },
+                            { error("No title card is closed here.") },
+                            NO_PHOTOS,
+                            { _, _ -> null },
+                            { _, _ -> error("Nothing is captured here.") },
+                            { _, _, _, _, _ -> error("Nothing is edited here.") },
+                            { error("Nothing is deleted here.") },
+                        ),
+                        root.shows(RootTab.ADVENTURE),
+                    )
+                }
+            }
+        rule.runOnIdle { root.select(RootTab.SETTINGS) }
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                RootRoute(root, NO_FACTORY, TabFactories(home, NO_FACTORY, NO_FACTORY, settings))
+            }
+        }
+        val resources = InstrumentationRegistry.getInstrumentation().targetContext.resourcesInAppLanguage()
+        val yourHero = Strings.yourHero.resolve(resources)
+        rule.onNodeWithText(yourHero).performClick()
+        rule.onNodeWithText(Strings.noProfileFound.resolve(resources)).assertIsDisplayed()
+
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        rule.onNodeWithText(yourHero).assertIsDisplayed()
+        rule.onNodeWithText(Strings.noProfileFound.resolve(resources)).assertDoesNotExist()
+        assertEquals(RootTab.SETTINGS, (root.state.value as RootViewState.Home).selectedTab)
+
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(RootTab.ADVENTURE, (root.state.value as RootViewState.Home).selectedTab)
+    }
+
     private companion object {
         /** The store fails, so neither onboarding nor home opens. */
         val NO_FACTORY = object : ViewModelProvider.Factory {}
+
+        /** Settings, as "another tab": its list only, no page opened. */
+        val SETTINGS =
+            viewModelFactory {
+                initializer {
+                    SettingsViewModel(
+                        SettingsPages(
+                            makeHero = { error("No page is opened here.") },
+                            makeWardrobe = { error("No page is opened here.") },
+                            makeFamily = { _, _ -> error("No page is opened here.") },
+                        ),
+                        flowOf(false),
+                    )
+                }
+            }
 
         val NO_PHOTOS =
             object : LoadPhotosUseCase {

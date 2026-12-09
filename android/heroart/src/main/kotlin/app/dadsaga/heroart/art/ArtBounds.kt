@@ -20,6 +20,12 @@ internal object ArtBounds {
                 Rect(-half, -half, half, half)
             }
 
+            is ArtContent.Text -> {
+                val halfWidth = (content.pointSize * (TEXT_ADVANCE * content.text.length / 2 + TEXT_SLACK)).toFloat()
+                val halfHeight = (content.pointSize * TEXT_HALF_LINE).toFloat()
+                Rect(-halfWidth, -halfHeight, halfWidth, halfHeight)
+            }
+
             is ArtContent.Group -> {
                 content.children
                     .map { child ->
@@ -74,4 +80,11 @@ internal object ArtBounds {
 
     /** Half the symbol's box, as the renderer draws it, and a little more. */
     private const val SYMBOL_REACH = 0.9
+
+    /** A heavy capital's advance against the point size, generously. */
+    private const val TEXT_ADVANCE = 0.9
+
+    /** Half a line's height against the point size, generously: the font's ascent and descent. */
+    private const val TEXT_HALF_LINE = 0.75
+    private const val TEXT_SLACK = 0.2
 }

@@ -39,6 +39,7 @@ import app.dadsaga.designsystem.PrimaryButton
 import app.dadsaga.designsystem.style
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.shared.HeroPicker
 import app.dadsaga.presentation.shared.ReadableWidth
 import app.dadsaga.presentation.shared.SheetError
 import app.dadsaga.presentation.shared.SkinToneRow

@@ -2,6 +2,8 @@ package app.dadsaga.heroart
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.dadsaga.heroart.art.ART_SYMBOLS
 import app.dadsaga.heroart.art.ArtBounds
@@ -10,21 +12,27 @@ import app.dadsaga.heroart.art.ArtEffect
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtScale
 import app.dadsaga.heroart.art.ArtShape
+import app.dadsaga.heroart.art.ArtStroke
 import app.dadsaga.heroart.art.ArtTransform
 import app.dadsaga.heroart.art.ArtVector
+import app.dadsaga.heroart.art.artTextStyle
+import app.dadsaga.heroart.art.dashIntervals
 import app.dadsaga.heroart.art.degrees
 import app.dadsaga.heroart.art.group
 import app.dadsaga.heroart.art.ink
 import app.dadsaga.heroart.art.shape
 import app.dadsaga.heroart.art.solid
+import app.dadsaga.heroart.art.text
 import app.dadsaga.heroart.art.toMatrix
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
  * What the Compose renderer computes before it draws (ADR-0093 §5): its matrix, the effects' layer bounds, the symbols
- * it knows and the avatar's metrics.
+ * it knows, a dash's intervals, a text's style and the avatar's metrics.
  */
 class ArtRendererTests {
     private val leaf = shape("leaf", ArtShape.Rectangle, 10.0, 4.0, solid(ink(HeroInk.INK)))
@@ -118,7 +126,7 @@ class ArtRendererTests {
                                 HeroPose.REST,
                                 isCheering,
                             )
-                        symbols(figure) + HeroItem.entries.flatMap { symbols(HeroItemArt.item(it)) }
+                        symbols(figure) + HeroItem.entries.flatMap { symbols(HeroItemArt.icon(it)) }
                     }
                 }
         assertTrue(names.isNotEmpty())
@@ -135,6 +143,27 @@ class ArtRendererTests {
     fun givenAChild120High_whenItsGroundIsTaken_thenItIs6Over120OfIt() {
         assertEquals(6f, ChildAvatarDefaults.groundInset(120.dp).value, EPSILON)
         assertEquals(80.0 / 120.0, ChildAvatarDefaults.ASPECT_RATIO)
+    }
+
+    @Test
+    fun givenADashedStroke_whenItsIntervalsAreTaken_thenTheyAreItsLengthsInDesignUnits() {
+        assertArrayEquals(floatArrayOf(0.8f, 0.8f), ArtStroke(0.4, dash = listOf(0.8, 0.8)).dashIntervals())
+        assertNull(ArtStroke(1.0).dashIntervals())
+    }
+
+    @Test
+    fun givenALetterAt5Point5_whenStyledAt3PixelsAUnit_thenItIs16Point5PixelsOfBlackSans() {
+        val style = artTextStyle(ArtContent.Text("A", 5.5, ink(HeroInk.HIGHLIGHT)), pixelsPerUnit = 3f)
+        assertEquals(16.5f, style.fontSize.value, EPSILON)
+        assertEquals(FontWeight.Black, style.fontWeight)
+        assertEquals(FontFamily.Default, style.fontFamily)
+    }
+
+    @Test
+    fun givenALetter_whenBounded_thenItsBoxHoldsAHeavyCapitalCentred() {
+        val bounds = ArtBounds.of(text("letter", "A", 5.5, ink(HeroInk.HIGHLIGHT)))
+        assertEquals(Offset.Zero, bounds.center)
+        assertTrue(bounds.width >= 5.5f * 0.8f && bounds.height >= 5.5f * 1.2f, "$bounds")
     }
 
     private fun symbols(node: ArtNode): List<String> =

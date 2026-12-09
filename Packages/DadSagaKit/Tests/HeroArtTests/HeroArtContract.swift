@@ -241,6 +241,29 @@ struct ChildrenContract: Encodable {
     }
 }
 
+// MARK: - items.json
+
+/// The wardrobe's icons (`HeroItemArt.icon`), each item on the 24 x 24 canvas (ADR-0108 §6).
+struct ItemsContract: Encodable {
+    struct Metrics: Encodable {
+        let canvas: String
+    }
+
+    struct Item: Encodable {
+        let name: String
+        let icon: NodeRecord
+    }
+
+    let metrics: Metrics
+    let items: [Item]
+
+    init(_ items: [HeroItem]) throws {
+        let canvas = HeroItemArt.canvas
+        metrics = try Metrics(canvas: HeroArtText.numbers(canvas.width, canvas.height))
+        self.items = try items.map { try Item(name: "\($0)", icon: NodeRecord(HeroItemArt.icon($0))) }
+    }
+}
+
 // MARK: - shapes.json
 
 struct ShapesContract: Encodable {

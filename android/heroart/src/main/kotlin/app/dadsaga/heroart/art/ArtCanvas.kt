@@ -26,7 +26,16 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
 import app.dadsaga.designsystem.ColorPair
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.heroart.R
@@ -52,13 +61,14 @@ internal fun ArtCanvas(
     val palette = remember(colors) { ArtPalette { colors.pair(it) } }
     val textSecondary = colors.textSecondary
     val symbols = buildMap { for ((name, drawable) in ART_SYMBOLS) put(name, painterResource(drawable)) }
+    val textMeasurer = rememberTextMeasurer()
     val graphics = LocalGraphicsContext.current
     val layers = remember(graphics) { EffectLayers(graphics) }
     Canvas(modifier) {
         val root = node()
         val pixelsPerUnit = size.height / canvas.height.toFloat()
         layers.keepOnly(effectPaths(root, ROOT))
-        val drawing = ArtDrawing(palette, textSecondary, symbols, layers, pixelsPerUnit)
+        val drawing = ArtDrawing(palette, textSecondary, symbols, textMeasurer, layers, pixelsPerUnit)
         // Centred, as iOS's frame centres the figure, whatever width the composable is given.
         translate(size.width / 2, size.height / 2) {
             scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero) {
@@ -155,8 +165,11 @@ private class ArtDrawing(
     private val palette: ArtPalette,
     private val textSecondary: Color,
     private val symbols: Map<String, Painter>,
+    private val textMeasurer: TextMeasurer,
     private val layers: EffectLayers,
-    /** Device pixels per design unit at the root, for the glow's offscreen layer and the symbols' rasters. */
+    /**
+     * Device pixels per design unit at the root, for the glow's offscreen layer and the symbols' and text's rasters.
+     */
     private val pixelsPerUnit: Float,
 ) {
     fun color(color: ArtColor): Color {
@@ -282,7 +295,7 @@ private class ArtDrawing(
         inner()
     }
 
-    /** The content in the node's frame, clipped and faded: a shape, a symbol, or the children back to front. */
+    /** The content in the node's frame, clipped and faded: a shape, a symbol, text, or the children back to front. */
     private fun DrawScope.drawContent(
         node: ArtNode,
         path: String,
@@ -290,6 +303,7 @@ private class ArtDrawing(
         when (val content = node.content) {
             is ArtContent.Shape -> drawLeaf(content, node.clip, node.opacity.toFloat(), ::color)
             is ArtContent.Symbol -> drawSymbol(content, node.opacity.toFloat())
+            is ArtContent.Text -> drawTextLine(content, node.opacity.toFloat())
             is ArtContent.Group -> content.children.forEach { drawNode(it, path) }
         }
     }
@@ -314,6 +328,25 @@ private class ArtDrawing(
         }
     }
 
+    /**
+     * A line of text centred on the node, laid out at the root's resolution (an ancestor's own scale aside) with a
+     * density of one, so the art's size doesn't follow the phone's font size, then scaled back into design units.
+     */
+    private fun DrawScope.drawTextLine(
+        text: ArtContent.Text,
+        opacity: Float,
+    ) {
+        val layout = textMeasurer.measure(text.text, artTextStyle(text, pixelsPerUnit), density = ART_TEXT_DENSITY)
+        scale(1 / pixelsPerUnit, 1 / pixelsPerUnit, pivot = Offset.Zero) {
+            drawText(
+                layout,
+                color = color(text.color),
+                topLeft = Offset(-layout.size.width / 2f, -layout.size.height / 2f),
+                alpha = opacity,
+            )
+        }
+    }
+
     private companion object {
         /** +width and −width horizontally, then vertically, as `heroOutline` chained them. */
         val OUTLINE_SHIFTS = listOf(1f to 0f, -1f to 0f, 0f to 1f, 0f to -1f)
@@ -326,6 +359,24 @@ private class ArtDrawing(
         const val SYMBOL_BOX = 1.6
     }
 }
+
+/**
+ * The text's style at [pixelsPerUnit], for a measurer at [ART_TEXT_DENSITY]: its point size in pixels, the system's
+ * sans at its heaviest weight (iOS's black, rounded; Compose has no rounded design, ADR-0108 §6), one line.
+ */
+internal fun artTextStyle(
+    text: ArtContent.Text,
+    pixelsPerUnit: Float,
+): TextStyle =
+    TextStyle(
+        fontSize = (text.pointSize.toFloat() * pixelsPerUnit).sp,
+        fontWeight = FontWeight.Black,
+        fontFamily = FontFamily.Default,
+        textAlign = TextAlign.Center,
+    )
+
+/** One pixel a point, whatever the phone's density and font size: the art scales with its canvas alone. */
+private val ART_TEXT_DENSITY = Density(1f, 1f)
 
 /** The affine map as Compose's 4 × 4 matrix. */
 internal fun Affine.toMatrix(): Matrix =

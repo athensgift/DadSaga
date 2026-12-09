@@ -1,6 +1,13 @@
 package app.dadsaga.presentation.onboarding
 
 import app.dadsaga.application.day
+import app.dadsaga.application.testDad
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.presentation.family.SpyUpdateFamily
+import app.dadsaga.presentation.family.form
+import app.dadsaga.presentation.family.myFamily
 import app.dadsaga.presentation.shared.ChildDraft
 import app.dadsaga.presentation.shared.calendarDay
 import app.dadsaga.presentation.shared.localDate
@@ -8,15 +15,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
 
 /**
- * The birth day in onboarding (ADR-0097 §4, §13), named as iOS's suite "Birth day in the editors" in
- * `BirthDayEditorTests.swift`. My family's cases come with 2.9a.
+ * The birth day in onboarding (ADR-0097 §4, §13) and in My family (ADR-0108 §8), named as iOS's suite "Birth day in
+ * the editors" in `BirthDayEditorTests.swift`: the day the dad picked, wherever the phone is (ADR-0048 §2).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BirthDayEditorTests {
@@ -103,5 +113,92 @@ class BirthDayEditorTests {
             sut.pickBirthDay(child.id, today.minusYears(1))
             sut.pickBirthDay(child.id, today)
             assertEquals(today, sut.loaded.children[0].birthDay)
+        }
+
+    @Test
+    fun `given a child born on 15 March, when My family opens in Los Angeles and saves, then 15 March stays`() =
+        runTest {
+            val update = SpyUpdateFamily()
+            val anna = Child(name = "Άννα", birthDay = day(2025, 3, 15))
+            val sut =
+                myFamily(
+                    getProfile = { PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool") },
+                    update = update,
+                    zone = { ZoneId.of("America/Los_Angeles") },
+                )
+
+            assertEquals(LocalDate.of(2025, 3, 15), sut.form.children[0].birthDay)
+            sut.save()
+            runCurrent()
+
+            // Saved unchanged: the day stays as stored, so the edit sets none.
+            assertTrue(update.saved!!.isEmpty)
+        }
+
+    @Test
+    fun `given My family opened in Athens, when the phone moves to London and a name changes, then the days stay`() =
+        runTest {
+            val update = SpyUpdateFamily()
+            val children =
+                listOf(
+                    Child(name = "Άννα", birthDay = day(2025, 3, 15)),
+                    Child(name = "Λευτέρης", birthDay = day(2026, 5, 21)),
+                )
+            var zone = ZoneId.of("Europe/Athens")
+            val sut =
+                myFamily(
+                    getProfile = { PlayerProfile(id = testDad, children = children, heroClassID = "h-cool") },
+                    update = update,
+                    clock = TestClock(ZonedDateTime.of(2026, 6, 1, 0, 30, 0, 0, zone).toInstant()),
+                    zone = { zone },
+                )
+
+            zone = ZoneId.of("Europe/London")
+            sut.screenStarted()
+            sut.setName(children[0].id, "Αννούλα")
+            sut.save()
+            runCurrent()
+
+            val saved = update.saved!!
+            assertEquals(listOf(children[0].id), saved.changed.map { it.child.id })
+            assertEquals(setOf(ChildField.NAME), saved.changed.first().fields)
+        }
+
+    @Test
+    fun `given a child not born yet in My family, when unticking it the next day, then the dialog is at that day`() =
+        runTest {
+            val clock = TestClock(ZonedDateTime.of(2025, 3, 15, 12, 0, 0, 0, auckland).toInstant())
+            val baby = Child(name = "Μωρό", birthDay = null)
+            val sut =
+                myFamily(
+                    getProfile = { PlayerProfile(id = testDad, children = listOf(baby), heroClassID = "h-cool") },
+                    clock = clock,
+                    zone = { auckland },
+                )
+            assertEquals(LocalDate.of(2025, 3, 15), sut.form.children[0].birthDay)
+
+            clock.now = clock.now.plus(Duration.ofDays(1))
+            sut.screenStarted()
+            sut.setBorn(baby.id, true)
+
+            assertTrue(sut.form.children[0].isBorn)
+            assertEquals(LocalDate.of(2025, 3, 16), sut.form.children[0].birthDay)
+        }
+
+    @Test
+    fun `given a stored birth day in My family, when ticking not born and unticking it, then that day is back`() =
+        runTest {
+            val anna = Child(name = "Άννα", birthDay = day(2025, 3, 15))
+            val sut =
+                myFamily(
+                    getProfile = { PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool") },
+                    clock = TestClock(ZonedDateTime.of(2025, 6, 1, 12, 0, 0, 0, ZoneId.of("UTC")).toInstant()),
+                )
+
+            sut.setBorn(anna.id, false)
+            sut.setBorn(anna.id, true)
+
+            assertEquals(LocalDate.of(2025, 3, 15), sut.form.children[0].birthDay)
+            assertFalse(sut.form.hasUnsavedChanges)
         }
 }

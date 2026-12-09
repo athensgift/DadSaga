@@ -60,6 +60,10 @@ internal object ArtLerp {
                 b is ArtContent.Symbol && a.name == b.name && a.color.ref == b.color.ref
             }
 
+            is ArtContent.Text -> {
+                b is ArtContent.Text && a.text == b.text && a.color.ref == b.color.ref
+            }
+
             is ArtContent.Group -> {
                 b is ArtContent.Group && a.children.map { it.part } == b.children.map { it.part }
             }
@@ -102,7 +106,7 @@ internal object ArtLerp {
     private fun sameStrokeKind(
         a: ArtStroke,
         b: ArtStroke,
-    ): Boolean = a.cap == b.cap && a.join == b.join
+    ): Boolean = a.cap == b.cap && a.join == b.join && a.dash == b.dash
 
     private fun sameClip(
         a: ArtClip?,
@@ -158,6 +162,11 @@ internal object ArtLerp {
 
             is ArtContent.Symbol -> {
                 b as ArtContent.Symbol
+                a.copy(pointSize = length(a.pointSize, b.pointSize, f), color = color(a.color, b.color, f))
+            }
+
+            is ArtContent.Text -> {
+                b as ArtContent.Text
                 a.copy(pointSize = length(a.pointSize, b.pointSize, f), color = color(a.color, b.color, f))
             }
 

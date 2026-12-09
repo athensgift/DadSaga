@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * What a child's card does (ADR-0097 §3), the same in onboarding and My family (2.9a). Each names its child by id: a
+ * What a child's card does (ADR-0097 §3), the same in onboarding and My family. Each names its child by id: a
  * card still drawn while it leaves may report after its child is gone, and that report is dropped.
  */
 interface ChildEditorActions {

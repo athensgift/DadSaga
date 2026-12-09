@@ -38,6 +38,8 @@ import app.dadsaga.presentation.map.MapRoute
 import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingRoute
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.settings.SettingsRoute
+import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.text
 import app.dadsaga.presentation.timeline.TimelineRoute
 import app.dadsaga.presentation.timeline.TimelineViewModel
@@ -48,17 +50,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * screen starts again after a stop it tells the view model, which reads again only from the calm screen.
  *
  * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
- * @param homeFactory builds home's view model in the root's tabs session (ADR-0098 §2).
- * @param timelineFactory builds the timeline's view model in the same session (ADR-0105 §5).
- * @param mapFactory builds the map's view model in the same session (ADR-0106 §4).
+ * @param tabs build the tabs' view models in the root's tabs session.
  */
 @Composable
 fun RootRoute(
     viewModel: RootViewModel,
     onboardingFactory: ViewModelProvider.Factory,
-    homeFactory: ViewModelProvider.Factory,
-    timelineFactory: ViewModelProvider.Factory,
-    mapFactory: ViewModelProvider.Factory,
+    tabs: TabFactories,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
@@ -77,14 +75,10 @@ fun RootRoute(
         onboardingContent = { Onboarding(viewModel, onboardingFactory) },
         tabContent = { item ->
             when (item.tab) {
-                RootTab.ADVENTURE -> Home(viewModel, homeFactory)
-
-                RootTab.TIMELINE -> Timeline(viewModel, timelineFactory)
-
-                RootTab.MAP -> MapTab(viewModel, mapFactory)
-
-                // 2.9a replaces the last placeholder.
-                else -> TabPlaceholder(item.title)
+                RootTab.ADVENTURE -> Home(viewModel, tabs.home)
+                RootTab.TIMELINE -> Timeline(viewModel, tabs.timeline)
+                RootTab.MAP -> MapTab(viewModel, tabs.map)
+                RootTab.SETTINGS -> Settings(viewModel, tabs.settings)
             }
         },
     )
@@ -124,6 +118,20 @@ private fun MapTab(
     val session = remember(root) { root.tabsSession() } ?: return
     val map = remember(session) { ViewModelProvider.create(session, factory)[MapViewModel::class] }
     MapRoute(map, root::backToAdventure)
+}
+
+/**
+ * Settings' view model from the root's tabs session, as home's: the page open in it stays open across a tab switch
+ * and a recreation (ADR-0108 §4, §7).
+ */
+@Composable
+private fun Settings(
+    root: RootViewModel,
+    factory: ViewModelProvider.Factory,
+) {
+    val session = remember(root) { root.tabsSession() } ?: return
+    val settings = remember(session) { ViewModelProvider.create(session, factory)[SettingsViewModel::class] }
+    SettingsRoute(settings)
 }
 
 /**

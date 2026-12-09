@@ -1,10 +1,17 @@
 package app.dadsaga.presentation.shared
 
 import app.dadsaga.application.day
+import app.dadsaga.application.testDad
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.Gender
+import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.SkinTone
 import app.dadsaga.presentation.onboarding.loaded
 import app.dadsaga.presentation.onboarding.onboarding
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -52,4 +59,29 @@ class FamilyDraftBindingTests {
             sut.setName(first, "Λένα")
             assertEquals(listOf("Νικόλας"), sut.loaded.children.map { it.name })
         }
+
+    @Test
+    fun `given a stored family, when it is drafted to edit, then a stored day is chosen and comes back as it was`() {
+        val lena = Child(name = "Λένα", birthDay = day(2024, 3, 1), gender = Gender.GIRL, skinTone = SkinTone.DARK)
+        val coming = Child(name = "Μωρό", birthDay = null)
+        val stored =
+            PlayerProfile(
+                id = testDad,
+                children = listOf(lena, coming),
+                heroClassID = "h1",
+                dadSkinTone = SkinTone.MEDIUM,
+                hasPartner = false,
+            )
+        val today = day(2025, 6, 10)
+
+        val draft = FamilyDraft.of(stored, today)
+
+        assertTrue(draft.children[0].isDayChosen && draft.children[0].isBorn)
+        assertEquals(day(2024, 3, 1), draft.children[0].birthDay)
+        assertFalse(draft.children[1].isDayChosen || draft.children[1].isBorn)
+        assertEquals(today, draft.children[1].birthDay)
+        assertEquals(SkinTone.MEDIUM, draft.dadSkinTone)
+        assertFalse(draft.hasPartner)
+        assertEquals(stored.children, draft.children.map { it.child() })
+    }
 }

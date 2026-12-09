@@ -108,7 +108,13 @@ private fun DayButton(
         verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp, Alignment.CenterVertically),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = DSFont.body.style, color = DSColor.textPrimary)
+        // Its own gap before the day: spaced between, the two touch once they fill the line at large text.
+        Text(
+            label,
+            Modifier.padding(end = DSSpacing.s.dp),
+            style = DSFont.body.style,
+            color = DSColor.textPrimary,
+        )
         Text(
             written,
             Modifier

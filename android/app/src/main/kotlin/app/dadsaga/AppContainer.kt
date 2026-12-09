@@ -9,21 +9,28 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.dadsaga.application.CaptureMomentUseCase
 import app.dadsaga.application.CompleteQuestUseCase
 import app.dadsaga.application.ContentRepository
+import app.dadsaga.application.DefaultBringBackChildUseCase
 import app.dadsaga.application.DefaultCaptureMomentUseCase
 import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
+import app.dadsaga.application.DefaultDeleteChildForGoodUseCase
 import app.dadsaga.application.DefaultDeleteEventUseCase
+import app.dadsaga.application.DefaultGetHeroChoiceUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetPhotoUseCase
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
+import app.dadsaga.application.DefaultGetWardrobeUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultMarkTitleSeenUseCase
 import app.dadsaga.application.DefaultSaveProfileUseCase
+import app.dadsaga.application.DefaultSetOutfitChoiceUseCase
 import app.dadsaga.application.DefaultSweepOrphanPhotosUseCase
 import app.dadsaga.application.DefaultUndoRecordUseCase
+import app.dadsaga.application.DefaultUpdateFamilyUseCase
+import app.dadsaga.application.DefaultUpdateHeroUseCase
 import app.dadsaga.application.DefaultUpdateJournalUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
@@ -34,12 +41,15 @@ import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SaveProfileUseCase
+import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.application.UpdateMomentUseCase
 import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
+import app.dadsaga.presentation.family.FamilyViewModel
+import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.home.UndoOfferTime
@@ -47,9 +57,12 @@ import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.root.RootViewModel
+import app.dadsaga.presentation.settings.SettingsPages
+import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
+import app.dadsaga.presentation.wardrobe.WardrobeViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -177,6 +190,67 @@ internal class AppContainer(
         viewModelFactory {
             initializer { MapViewModel(MapUseCases(getHomeOverview), shown, homeChoice) }
         }
+
+    /**
+     * Settings' view model (ADR-0108 §7): its pages, "Your hero", the wardrobe and "My family", each made when its row
+     * is tapped. The wardrobe reads again each time [shown] says the tab shows.
+     */
+    fun settingsViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+        viewModelFactory {
+            initializer {
+                SettingsViewModel(
+                    SettingsPages(
+                        makeHero = { scope ->
+                            HeroSettingsViewModel(
+                                DefaultGetHeroChoiceUseCase(content, store.profiles),
+                                DefaultUpdateHeroUseCase(content, store.profiles),
+                                scope,
+                            )
+                        },
+                        makeWardrobe = { scope ->
+                            WardrobeViewModel(
+                                DefaultGetWardrobeUseCase(
+                                    content,
+                                    store.profiles,
+                                    store.progress,
+                                    store.outfit,
+                                    store.standing,
+                                ),
+                                DefaultSetOutfitChoiceUseCase(
+                                    content,
+                                    store.profiles,
+                                    store.progress,
+                                    store.outfit,
+                                    store.standing,
+                                ),
+                                scope,
+                            )
+                        },
+                        makeFamily = { scope, onClose ->
+                            FamilyViewModel(
+                                DefaultGetProfileUseCase(store.profiles),
+                                updateFamily,
+                                DefaultBringBackChildUseCase(store.profiles),
+                                DefaultDeleteChildForGoodUseCase(
+                                    content,
+                                    store.profiles,
+                                    store.progress,
+                                    store.standing,
+                                    photos,
+                                ),
+                                onClose,
+                                scope = scope,
+                            )
+                        },
+                    ),
+                    shown,
+                )
+            }
+        }
+
+    /** Saving "My family"'s edit (ADR-0108 §8), and the debug build's busy family's removed child. */
+    val updateFamily: UpdateFamilyUseCase
+        get() = DefaultUpdateFamilyUseCase(store.profiles)
 
     /** Deleting an entry, his title kept (ADR-0055 §3): a first's page on home, and any entry on the timeline. */
     val deleteEvent: DeleteEventUseCase

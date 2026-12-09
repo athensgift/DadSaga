@@ -32,8 +32,8 @@ import app.dadsaga.designsystem.style
 
 /**
  * A screen that has nothing to show yet, and one way on (iOS's `ContentUnavailableView`, ADR-0097 §9): a decorative
- * symbol, the title as a heading, an optional message and the [action]. Centred while it fits, it scrolls at large text
- * sizes so the action is always reachable.
+ * symbol, the title as a heading, an optional message and the [action], if any (Settings' pages have none, ADR-0108
+ * §5). Centred while it fits, it scrolls at large text sizes so the action is always reachable.
  */
 @Composable
 fun ContentUnavailable(
@@ -41,7 +41,7 @@ fun ContentUnavailable(
     title: String,
     modifier: Modifier = Modifier,
     message: String? = null,
-    action: @Composable () -> Unit,
+    action: (@Composable () -> Unit)? = null,
 ) {
     BoxWithConstraints(
         modifier
