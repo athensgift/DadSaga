@@ -24,7 +24,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 ## Once, before the first upload
 - [ ] The app record in App Store Connect, with bundle id `com.athinodoros.dadsaga` (and the widget's
       `com.athinodoros.dadsaga.widget`) under the organization's team.
-- [ ] `DEVELOPMENT_TEAM` in `project.yml` (ADR-0051 §4).
+- [x] `DEVELOPMENT_TEAM` in `project.yml` (ADR-0051 §4).
 - [ ] The App Group `group.com.athinodoros.dadsaga` registered for both ids.
 - [ ] Trader details for the EU (Digital Services Act): name, address, phone and email, entered and verified in App
       Store Connect. Verification can take weeks: start early.
