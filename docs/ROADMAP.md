@@ -432,6 +432,14 @@ the first TestFlight build.
       refreshed when the app leaves the foreground and when the week changes; Glance's and WorkManager's lines, its
       receiver and its configuration activity in the allow-list, `docs/play/data-safety.md` v19 and both privacy pages
       (ADR-0114).
+    - ✅ 4.1a, the film's first rules on Android: `SagaPeriod`, `SagaOccasions` and `SagaPacing` in `:domain`, the Swift
+      tests ported, and one golden of the periods, the offers and the pacing (ADR-0036, ADR-0078). No screen.
+    - 4.1b, the storyboard with its photos, `GetSagaFilmUseCase`, the offers' answers and the film's choices.
+    - 4.2a, the frame writer (`MediaCodec`, `Surface`, `MediaMuxer`), the slow zoom and the cross-fades, from the spike.
+    - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
+    - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.
+    - 4.4a, the film's renderer: its cards on `Canvas`.
+    - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)
