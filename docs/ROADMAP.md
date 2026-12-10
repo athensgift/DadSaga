@@ -161,8 +161,8 @@ the first TestFlight build.
   - ✅ The film spike (2026-12-10; ADR-0084 §1): **go, by the owner's decision**; the film stays in Android 1.0.
     Time and memory passed. The heat threshold did not pass as written; the owner accepted it after seeing the phone.
     - What ran: a separate release build on the owner's Galaxy A32 5G (SM-A326B, Android 13, 4 GB), at 100%
-      battery and plugged in to the Mac. The film: 90 s, 1080 × 1920, 30 fps, 28 scenes, 22 generated 12 MP photos, one bundled track.
-      22 films were finished on the A32.
+      battery and plugged in to the Mac. The film: 90 s, 1080 × 1920, 30 fps, 28 scenes, 22 generated 12 MP
+      photos, one bundled track. 22 films were finished on the A32.
 
       | Threshold | Result on the A32 | |
       |---|---|---|
@@ -177,9 +177,9 @@ the first TestFlight build.
         10-minute rests. In the other three the status rose during the film, out of 13 that started at 0.
       - Status 1 came at about 38.4 °C on the system's skin sensor. In the rests the phone was between 34.8 and
         38.5 °C, and a film added up to about 2 °C. At full speed the pictures took 40–47 s at either status.
-      - After 10 minutes of rest, five of six films at full speed reported it, three of them from the start. In a second series with lighter
-        measuring, the four films that started at 0 stayed there, two at 30 fps and two at full speed. A last series of
-        five at 30 fps was stopped during its first film, when the owner decided.
+      - After 10 minutes of rest, five of six films at full speed reported it, three of them from the
+        start. In a second series with lighter measuring, the four films that started at 0 stayed there, two at 30 fps
+        and two at full speed. A last series of five at 30 fps was stopped during its first film, when the owner decided.
     - For the frame writer (4.2a):
       - `lockHardwareCanvas()` can lose a frame without an error: 105 of 2,700 at full speed. At least 4 ms between two
         posts brought that to one lost frame in 2 of 13 films. Drawing at 30 fps lost none in three films, and neither
@@ -188,7 +188,7 @@ the first TestFlight build.
         frame's number, and at full speed the encoder spends too few bits (3.6 Mbit/s for the 6 asked).
     - The files: apart from those lost frames, every film checked had its 2,700 frames in order and on time, and the
       sound within 2 ms of the source track from start to end.
-    - The emulator, for comparison: 21–25 s a film. Its memory figure leaves the graphics out.
+    - The emulator, for comparison: 21–25 s for each of the four complete films. Its memory figure leaves the graphics out.
     - Not measured: the phone unplugged, another phone, the real hero art on the opening card.
   - The Play Console organization account: the owner's, in parallel with Phase 1.
   - "Two apps, one repository": the two ADRs, releases per platform (`docs/RELEASE.md`), CI's triggers and scope step,
