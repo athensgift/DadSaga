@@ -6,7 +6,7 @@ Connect's, in brackets; the counts are in `README.md`.
 ## Name (30)
 
 ```text
-DadSaga: RPG για μπαμπάδες
+DadSaga: Για νέους μπαμπάδες
 ```
 
 ## Subtitle (30)
