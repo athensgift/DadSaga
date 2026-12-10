@@ -430,11 +430,13 @@ Read on 2026-12-10 (no Apple API is relied on):
 - The launcher's `TextView` cuts the tonos of a line that starts with «Έ»: such a text gets a thin space before it
   (`withRoomForItsTonos`).
 
+On the owner's A32 (Android 13, Samsung's launcher): placing at 2 x 2, a resize to 4 x 2 and back, a tap on each half, the page
+from the widget's menu and a saved child, and a per-app language change with the app dead all work.
+
 **Not verified:**
 - The cap's width and height: Glance's page gives the formula and not its terms.
-- Samsung's launcher: the build installs over the app on the owner's A32 (Android 13), but the phone was locked, so no
-  widget was placed, resized, tapped or refreshed there.
-- Android 13, 14 and 15, and any launcher other than Pixel's on Android 16.
+- Android 14 and 15, and launchers other than Pixel's (Android 16) and Samsung's (Android 13).
+- On Samsung's launcher: the week's end, a restart and a moment with a photo.
 
 ## Consequences
 - **3.3a** gives the widget its tested content and its words, ready for the views; the build rule gains one arrow.
