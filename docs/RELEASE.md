@@ -29,9 +29,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [ ] Trader details for the EU (Digital Services Act): name, address, phone and email, entered and verified in App
       Store Connect. Verification can take weeks: start early.
 - [ ] Privacy label: "Data Not Collected". It must match `web/privacy` and the privacy manifests.
-- [ ] Age rating: "Medical or Treatment Information" is **Infrequent**, and "Health or Wellness Topics" is **Yes**
-      (self-care advice: the Resilience skill, sleep, feeding). Read the live table in App Store Connect for the tier it
-      gives before relying on one.
+- [x] Age rating: 13+, with the answers in `docs/appstore/README.md`.
 - [ ] Accessibility Nutrition Labels: claim only what has been checked on every screen, in light and dark (the
       accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too.
 - [ ] App Store listing from `docs/appstore/` (text, screenshots, settings): the price is Free (ADR-0071), and the
@@ -40,7 +38,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       show World 2 as "9–24 months"; the app says 9–23.
 - [ ] App Review contact (name, phone, email) and notes: no sign-in; where the film (Timeline), the copy of the saga
       (Settings › Export and import) and the widget are.
-- [ ] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
+- [x] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.
 - [ ] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show.
 - [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)

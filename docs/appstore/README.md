@@ -60,8 +60,8 @@ Count again after any change, for example:
 | Marketing URL | en `https://dadsaga.app/`, el `https://dadsaga.app/el/` |
 | Copyright | `2026 FAFOUTIS BROTHERS E.E.` |
 | App Privacy | **Data Not Collected**. It must match `web/privacy`, `web/el/privacy` and the privacy manifests (ADR-0051) |
-| Age rating | "Medical or Treatment Information": **Infrequent**. "Health or Wellness Topics": **Yes** (self-care advice: the Resilience skill, sleep, feeding). Read the live table in App Store Connect for the tier these give. Everything else None or No: no violence, no mature themes, no gambling or contests, no unrestricted web access, no user-generated content shared with others (notes and photos stay on the iPhone), no messaging, no ads. Not "Made for Kids": the app is for parents |
-| Category | The owner's choice; Lifestyle fits a parenting app best |
+| Age rating | "Medical or Treatment Information": **Infrequent**. "Health or Wellness Topics": **Yes** (self-care advice: the Resilience skill, sleep, feeding). "Alcohol, Tobacco, or Drug Use or References": **Infrequent** (the safe-sleep tips, the smoke-free quest). "Mature or Suggestive Themes": **Infrequent** (sex after the birth, a child's questions about death). App Store Connect gives 13+ (2026-12-10). Everything else None or No: no violence, no gambling or contests, no unrestricted web access, no user-generated content shared with others (notes and photos stay on the iPhone), no messaging, no ads. Not "Made for Kids": the app is for parents |
+| Category | Lifestyle, no secondary (the owner, 2026-12-10) |
 
 ## Screenshots
 
