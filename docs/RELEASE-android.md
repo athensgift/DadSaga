@@ -112,10 +112,10 @@ To be written in Phase 5 (ADR-0084 §9): closed testing, the store listing's gra
 release freezes (Room's schema, the copy's format 1, the content record of `docs/RELEASE.md`), the staged rollout, the
 tag `android/v<version>` and its GitHub Release.
 
-Already known for it, the website in both languages (ADR-0031), whose hero has shown Google Play's badge since
-2026-12-11 (the owner's choice, before Android is on Play):
-- [ ] The film sentence (`web/index.html`, `web/el/index.html`, "made on your iPhone") once Android makes films, and
-      "Films (iPhone only)" in both privacy pages.
-- [ ] The accessibility line ("VoiceOver and Reduce Motion") names Android's too (TalkBack), once checked there.
-- [ ] The support pages (`web/support`, `web/el/support`): the answers that speak only of iPhone, iOS, AirDrop and
-      iCloud, and "once it is out" for Android.
+Already known for it: the website (both languages, ADR-0031) has been written for both phones since 2026-12-11, the
+owner's choice before Android is out: Google Play's badge, the film made "on your phone", TalkBack in the
+accessibility line, the support answers' Android steps and the privacy pages' film section.
+- [ ] Check every Android step and button name on the support pages (`web/support`, `web/el/support`) against the
+      released app: saving a copy, the language, notifications, keeping a film.
+- [ ] Check the privacy pages' film section against Android's film: faces found by the platform's detector, no
+      child/adult guess (ADR-0084).
