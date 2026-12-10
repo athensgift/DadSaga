@@ -33,15 +33,6 @@ object SagaTexts {
     /** "Done 3 times". */
     fun doneTimes(times: Int): LocalizedText = Strings.doneTimes(times)
 
-    /** The skill's name, e.g. "Care". */
-    fun skill(skill: Skill): LocalizedText =
-        when (skill) {
-            Skill.CARE -> Strings.care
-            Skill.PLAY -> Strings.play
-            Skill.PATIENCE -> Strings.patience
-            Skill.RESILIENCE -> Strings.resilience
-        }
-
     /** "Your patience grew", what a celebration says a card grew (ADR-0100 §3). */
     fun grew(skill: Skill): LocalizedText =
         when (skill) {

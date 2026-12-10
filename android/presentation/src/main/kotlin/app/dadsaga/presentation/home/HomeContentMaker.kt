@@ -11,6 +11,7 @@ import app.dadsaga.domain.Weekday
 import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.localization.skillName
 import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.ChildChoiceMaker
 import app.dadsaga.presentation.shared.CompanionStage
@@ -121,7 +122,7 @@ object HomeContentMaker {
             skills.map {
                 SkillMark(
                     symbol = SagaTexts.symbol(it.skill),
-                    name = SagaTexts.skill(it.skill),
+                    name = skillName(it.skill),
                     growth = minOf(holds.waiting[it.skill]?.firstOrNull() ?: it.value, it.value),
                     rises = holds.rises[it.skill] ?: 0,
                 )
@@ -147,7 +148,7 @@ object HomeContentMaker {
                 symbol = SagaTexts.symbol(quest.skill),
                 doneLine = completions[quest.id]?.let(SagaTexts::doneTimes),
                 hint = quest.tip?.title?.bilingual(),
-                skill = SagaTexts.skill(quest.skill),
+                skill = skillName(quest.skill),
             )
         }
     }
