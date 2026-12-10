@@ -30,7 +30,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [x] Privacy label: "Data Not Collected" (published 2026-12-10). It must match `web/privacy` and the privacy manifests.
 - [x] Age rating: 13+, with the answers in `docs/appstore/README.md`.
 - [ ] Accessibility Nutrition Labels: claim only what has been checked on every screen, in light and dark (the
-      accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too.
+      accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too. Owner,
+      2026-12-11: the audit and the snapshots wait until after 1.0, so 1.0 claims no label.
 - [ ] App Store listing from `docs/appstore/` (text, screenshots, settings): the price is Free (ADR-0071), and the
       text claims only what the build does (no iCloud, no co-op, no restore from an iCloud backup).
 - [x] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el):
@@ -41,16 +42,19 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.
 - [x] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show: 6845707094
       (2026-12-11), from build 2 on; build 1 in TestFlight has none.
-- [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
-      holds after the accessibility audit; otherwise soften it with the description's.
+- [x] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
+      holds after the accessibility audit; otherwise soften it with the description's. Owner, 2026-12-11: kept, as the
+      description's.
 - [ ] The website's video and screens drawn again (`docs/demo/README.md`) if what they show has changed. Known: the boss
       sheet's title is in the column since PR 109, and `worlds-en.jpg` shows the top of "9–24 months" (now 9–23).
 - [ ] Privacy policy and support URLs per language, as `docs/appstore/README.md` lists them.
-- [ ] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
-      otherwise soften it in `docs/appstore/` before submitting.
+- [x] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
+      otherwise soften it in `docs/appstore/` before submitting. Owner, 2026-12-11: kept as it is without the audit
+      (built in from the start, VoiceOver tried on the Duo); the audit comes after 1.0.
 - [ ] ADR-0042 §7, never written: snapshots of the grid of firsts and a first's page (with three photos, ADR-0104),
       the photo viewer and the timeline with photos; the audit of a first's page and the viewer, from a debug launch argument that starts on a saga with
       photos (`DeviceData`). Today the audit opens no moment, boss sheet, "My family", reminder or Export and import.
+      Owner, 2026-12-11: after 1.0, with the audit.
       Write them when the snapshots and the audit come back (`.claude/rules/ios.md`), or drop them in an ADR.
 
 ## Once the app is live
@@ -123,12 +127,13 @@ after it names what was done when only part was, and what is left.
       message, VoiceOver. ADR-0049: the appearance choice with a sheet open. Duo, 2026-11-26: all but the failure
       message, which can't be made by hand (tests cover it). The shaved head's shadow stood out above the scalp and the
       short beard began below the top of the smile; both fixed (`HeroFaceDrawingTests`) and checked again.
-- [ ] ADR-0047, the film's photos: the time to make a film on the oldest iPhone at hand, and the child/adult
+- [x] ADR-0047, the film's photos: the time to make a film on the oldest iPhone at hand, and the child/adult
       classification on real photos; write the numbers here. Also: leave the app for a minute mid-film and come back.
-      Duo, 2026-11-26: leaving mid-film. Left: the time and the classification (no older iPhone at hand).
-- [ ] ADR-0023: restoring an offloaded app keeps the saga and the widget. ADR-0046: a preview with the silent switch on.
-      Duo, 2026-11-26: the silent switch. Left: the offloaded app, on the first TestFlight build (an app installed from
-      Xcode can't be downloaded again).
+      Duo, 2026-11-26: leaving mid-film. Owner, 2026-12-11: the time and the classification passed on a real iPhone
+      (no numbers recorded).
+- [x] ADR-0023: restoring an offloaded app keeps the saga and the widget. ADR-0046: a preview with the silent switch on.
+      Duo, 2026-11-26: the silent switch. Owner, 2026-12-11: the offloaded app restored with its saga and widget, and a
+      restore from a copy, on a real iPhone.
 - [x] The website in Safari on an iPhone (ADR-0039, ADR-0040, ADR-0070): motion, the family, the demo video. Duo,
       2026-11-26.
 - [x] PR 121's screens with VoiceOver: a celebration and its title heard once, the delete question of a first. Duo,
@@ -136,7 +141,8 @@ after it names what was done when only part was, and what is left.
 - [ ] From the audit of 2026-11-25: the weekly notification with the app closed; adding a photo from the camera; saving
       with the disk full. Duo, 2026-11-26: the notification and the camera. Tapping the notification with the app
       closed crashed it (its handler finished off the main thread); fixed in `App/NotificationDelegate.swift`, and the
-      tap checked again. Left: the full disk (skipped: too much free space to fill by hand).
+      tap checked again. Owner, 2026-12-11: notification and camera passed again on a real iPhone. Left: the full disk
+      (skipped: too much free space to fill by hand).
 
 ## Every TestFlight build before the first App Store release
 - [ ] Compare with the last uploaded build: the release branch's commit that set its build number (ADR-0060 §6). The
