@@ -37,15 +37,18 @@
   calls are `Canvas`'s either way (ADR-0084 §7).
 - **Our own vsync times:** each request carries `setVsyncTime(max(now + 10 ms, last + 5 ms))`. HWUI declines a frame
   within about 2 ms of one any window of the process drew; on `SYNC_FRAME_DROPPED` the same content is requested again
-  with a later time until it is not declined. A frame that is drawn twice is the risk of that loop (the documentation
-  says the renderer also re-schedules itself): the read-back test (§6) is what guards it.
+  with a later time, up to ten times; a renderer that keeps declining fails the film. A frame that is drawn twice is
+  the risk of that loop (the documentation says the renderer also re-schedules itself): it would make the count one
+  too many and fail the film (§3), never keep a wrong one; the read-back test (§6) is what watches for it.
 - **Closed at the end:** the last frame, then `signalEndOfInputStream()`, then the muxer after the end of stream, and
   `HardwareRenderer.destroy()` and `Surface.release()` always. A cancelled or failed film destroys the renderer first,
-  so the shared render thread is never left waiting on an encoder that has stopped.
+  so the shared render thread is never left waiting on an encoder that has stopped; then the encoder is stopped and
+  its drain thread finished before the encoder and the muxer are freed. The drain thread gives every output buffer
+  back whatever happens, and a failure there is seen after the next frame, not at the film's end.
 
 ### 2. Posts are paced at the film's frame rate
-- A frame is posted no earlier than `start + n / fps` (a schedule from one start, so a slow frame is not followed by a
-  burst) and no sooner than 5 ms after the last. At 30 fps that is the film's own length for the pictures.
+- A frame is posted no earlier than `start + n / fps` and no sooner than 5 ms after the last. A frame more than a frame
+  late moves `start`, so a stall is never followed by a burst to catch up. At 30 fps that is the film's own length for the pictures.
 - **Why:** the stamps are then the film's rate, so the encoder spends the 6 Mbit/s it was asked for; no loss was seen
   at 30 fps with either path; the renderer is not outrun; and the phone runs cooler (the spike's heat reading was the
   one threshold it missed).
@@ -59,9 +62,11 @@
 - **A frame lost anywhere** makes the count that comes out differ from `timeline.frameCount`. The writer then deletes
   the file and throws `FilmError.FramesLost(expected, written)`, which the sheet will offer to make again (4.4b). A film
   whose frames come early is never kept.
-- **Errors:** what fails in the writer (the encoder, the muxer, the renderer) is a `FilmError`; a loader's own error
-  comes back as it was thrown, as Swift's `FilmEncoder` does. A failure with under 16 MB left beside the file is
-  `FilmError.NotEnoughSpace`. Whatever ends a film early, its file is deleted.
+- **Errors:** what fails in the writer (the encoder, the muxer, the renderer, a hardware copy) is a `FilmError`; a
+  loader's own error comes back as it was thrown, as Swift's `FilmEncoder` does. A failure with under 16 MB left in
+  the film's folder is `FilmError.NotEnoughSpace`. Whatever ends a film early, an error of any kind or a cancel, its
+  file is deleted and every bitmap it loaded is recycled, one whose load ends after the cancel included. The film owns
+  the bitmaps its loaders return.
 - **Test-only marker:** a hook on the internal writer, `null` in production, draws a frame's number on it so a test can
   read it back (§6). No marker is in a production frame.
 
@@ -97,9 +102,12 @@
 ### 6. The tests
 - **JVM:** the timing (Domain and the replay), the cameras, placement, backdrop, sequencing and cleanup (§4).
 - **Instrumented, in `:filmkit`'s `androidTest`, run by hand on `spike36`** (as ADR-0089 §6): the golden's longest film
-  (2,985 frames, 99.5 s, of firsts past the length), of generated 2,048-pixel photos gliding and Canvas-drawn cards, is written with the marker and every frame read back with `MediaExtractor` and a
-  decoder: the count is the golden's `frameCount`, the numbers are 0 to n − 1 once each, and the presentation times are
-  `n × 1,000,000 / fps` to within the muxer's tick. The same test, run with an argument on a phone, measures the time,
+  (2,985 frames, 99.5 s, of firsts past the length), of generated 2,048-pixel photos gliding and Canvas-drawn cards,
+  is written with the marker and every frame read back with `MediaExtractor` and a decoder: the count is the golden's
+  `frameCount`, the numbers are 0 to n − 1 once each, and the presentation times are `n × 1,000,000 / fps` to within
+  the muxer's tick. A short film reads colours back, as Swift's `FilmPictureTests` do: a mid-grey, red and blue in
+  BT.709's limited range, a cross-fade's middle between them, a card over its picture. A photo or a card that fails
+  and a cancel each leave no file. The same test, run with an argument on a phone, measures the time,
   the peak memory with the dma-bufs, the thermal status and the lost frames, as the spike did.
 
 ### 7. Where Android's look differs, on purpose
@@ -136,7 +144,7 @@
 `HardwareRenderer`, `FrameRenderRequest` (`setVsyncTime`, `setWaitForPresent`, `syncAndDraw`) and
 `MediaCodec.createInputSurface` were read in the Android reference on 2026-12-10. The spike's code is in
 `DadSaga-planning/spike-film-android`. Measured with this writer on 2026-12-10, the golden's longest film (2,985 frames,
-99.5 s; generated 2,048-pixel photos, no music), plugged in: on the Galaxy A32 5G, 100.0 s, a peak of 231 MB (PSS 112 MB
-and dma-bufs 127 MB), thermal status 0, no frame lost or redrawn; on `spike36`, 99.8 s, 77 MB, none lost. The
+99.5 s; generated 2,048-pixel photos, no music), plugged in: on the Galaxy A32 5G, in two runs, 100.0 s and 100.2 s, a peak of
+231 MB and 223 MB (PSS about 115 MB and dma-bufs about 125 MB), thermal status 0, no frame lost or redrawn; on `spike36`, 99.8 s, 77 MB, none lost. The
 read-back on `spike36` found every frame once, in order, at its number's time. Not measured: the phone unplugged, another phone, the real cards; whether a
 redrawn frame is ever drawn twice (the read-back test says).

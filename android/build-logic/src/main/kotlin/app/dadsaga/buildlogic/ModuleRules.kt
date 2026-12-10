@@ -31,7 +31,7 @@ object ModuleRules {
                 Module(
                     ModuleKind.ANDROID_LIBRARY,
                     setOf(":application", ":domain"),
-                    // The film's timing golden counts its fades with `:filmkit`'s clips (ADR-0118 §4).
+                    // The film's timing golden counts its fades with `:filmkit`'s clips (ADR-0118 §5).
                     mayTestWith = setOf(CONTRACT_REPLAY, ":filmkit"),
                 ),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),

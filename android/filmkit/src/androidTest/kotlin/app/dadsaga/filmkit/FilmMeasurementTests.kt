@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 @RunWith(AndroidJUnit4::class)
 class FilmMeasurementTests {
     @Test
-    fun theLongestGoldenFilm() =
+    fun givenTheGoldensLongestFilm_whenWrittenOnThisDevice_thenItsTimeMemoryHeatAndLossesAreLogged() =
         runBlocking<Unit> {
             assumeTrue(InstrumentationRegistry.getArguments().getString("measure") == "true")
             val context = InstrumentationRegistry.getInstrumentation().targetContext

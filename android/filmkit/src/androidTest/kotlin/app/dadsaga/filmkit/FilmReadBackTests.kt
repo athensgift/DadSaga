@@ -1,5 +1,9 @@
 package app.dadsaga.filmkit
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.media.MediaFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -26,7 +30,7 @@ class FilmReadBackTests {
     private val folder = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
 
     @Test
-    fun everyFrameIsWrittenOnceInOrderAtItsNumbersTime() =
+    fun givenTheGoldensLongestFilm_whenWrittenAndReadBack_thenEveryFrameIsThereOnceInOrderAtItsNumbersTime() =
         runBlocking<Unit> {
             val (name, clips) = TestFilms.longestGoldenFilm()
             val timeline = TestFilms.timeline(clips)
@@ -57,7 +61,7 @@ class FilmReadBackTests {
         }
 
     @Test
-    fun aPhotoThatCantBeReadFailsTheFilmAndLeavesNoFile() =
+    fun givenAPhotoThatCantBeRead_whenWriting_thenItFailsWithThatErrorAndLeavesNoFile() =
         runBlocking<Unit> {
             val file = File(folder, "failing.mp4")
             val timeline = TestFilms.timeline(List(8) { 20 to 12 }, failAt = 5)
@@ -72,7 +76,7 @@ class FilmReadBackTests {
         }
 
     @Test
-    fun aCancelledFilmStopsAndLeavesNoFile() =
+    fun givenAFilmBeingWritten_whenCancelled_thenItStopsAndLeavesNoFile() =
         runBlocking<Unit> {
             val file = File(folder, "cancelled.mp4")
             val timeline = TestFilms.timeline(List(10) { 60 to 12 })
@@ -96,6 +100,88 @@ class FilmReadBackTests {
             } catch (_: CancellationException) {
             }
             assertFalse(file.exists())
+        }
+
+    @Test
+    fun givenACardThatCantBeDrawn_whenWriting_thenItFailsWithThatErrorAndLeavesNoFile() =
+        runBlocking<Unit> {
+            val file = File(folder, "failing-card.mp4")
+            val timeline = TestFilms.timeline(List(8) { 20 to 12 }, failCardAt = 3)
+
+            try {
+                FilmEncoder().encode(timeline, file)
+                fail("the film was made")
+            } catch (error: IllegalStateException) {
+                assertEquals("card 3 can't be drawn", error.message)
+            }
+            assertFalse(file.exists())
+        }
+
+    /**
+     * The Swift core's `FilmPictureTests` of colour: a mid-grey plays back mid-grey, red and blue as themselves, a
+     * cross-fade between them in between, and a card over its picture.
+     */
+    @Test
+    fun givenGreyRedBlueAndACardOverGreen_whenWrittenAndReadBack_thenEachPlaysBackAsItsOwnColour() =
+        runBlocking<Unit> {
+            val spec = FilmSpec.VERTICAL
+            val centre = spec.width / 2 to spec.height / 2
+            val below = spec.width / 2 to spec.height * 3 / 4
+            val card = {
+                Bitmap.createBitmap(spec.width, spec.height, Bitmap.Config.ARGB_8888).also {
+                    Canvas(it).drawRect(
+                        spec.width / 2 - 100f,
+                        spec.height / 2 - 100f,
+                        spec.width / 2 + 100f,
+                        spec.height / 2 + 100f,
+                        Paint().apply { color = Color.WHITE },
+                    )
+                }
+            }
+            val timeline =
+                FilmTimeline(
+                    spec,
+                    listOf(
+                        FilmClip(30, FilmPicture.Solid(FilmColor(0.5, 0.5, 0.5))),
+                        FilmClip(30, FilmPicture.Solid(FilmColor(1.0, 0.0, 0.0))),
+                        FilmClip(
+                            30,
+                            FilmPicture.Solid(FilmColor(0.0, 0.0, 1.0)),
+                            transitionIn = FilmTransition.Crossfade(12),
+                        ),
+                        FilmClip(30, FilmPicture.Solid(FilmColor(0.0, 1.0, 0.0)), overlay = card),
+                    ),
+                )
+            val file = File(folder, "colours.mp4")
+
+            FilmEncoder(TestFilms.marker).encode(timeline, file)
+            val film = TestFilms.readBack(file, listOf(centre, below))
+
+            fun at(frame: Int) = film.colours[film.numbers.indexOf(frame)]
+
+            val grey = at(15)[0]
+            val red = at(45)[0]
+            val blue = at(85)[0]
+            val middle = at(65)[0]
+            // sRGB 0.5 is 128 of 255: Y 126 in limited range, and no colour.
+            assertEquals(126.0, grey.y.toDouble(), 6.0)
+            assertEquals(128.0, grey.cb.toDouble(), 4.0)
+            assertEquals(128.0, grey.cr.toDouble(), 4.0)
+            // BT.709: red is Y 63, Cr 240; blue is Y 32, Cb 240. Tagged BT.601 instead, red would be Y 81.
+            assertEquals(63.0, red.y.toDouble(), 8.0)
+            assertTrue("red $red", red.cr > 220 && red.cb < 128)
+            assertEquals(32.0, blue.y.toDouble(), 8.0)
+            assertTrue("blue $blue", blue.cb > 220 && blue.cr < 140)
+            // Six of the fade's thirteen steps in: between the two, on every channel.
+            assertTrue(
+                "middle $middle",
+                middle.y in blue.y..red.y && middle.cb in red.cb..blue.cb && middle.cr in blue.cr..red.cr,
+            )
+            // The card is white over the green it covers only where it is drawn.
+            val (over, beside) = at(105)
+            assertTrue("card $over", over.y > 225)
+            assertEquals(173.0, beside.y.toDouble(), 8.0)
+            file.delete()
         }
 
     private companion object {

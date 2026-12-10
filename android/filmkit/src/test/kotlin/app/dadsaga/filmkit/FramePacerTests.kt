@@ -17,13 +17,23 @@ class FramePacerTests {
     }
 
     @Test
-    fun `given a frame late, when the next comes, then it is not rushed after it but keeps a gap`() {
+    fun `given a frame late, when the next comes, then the schedule moves and it waits a whole frame`() {
         val pacer = FramePacer(30)
         pacer.wait(0, 0)
 
         assertEquals(0, pacer.wait(1, 100 * ms))
-        // Frame 2 was due at 66 ms: it is late too, but waits 5 ms after frame 1.
-        assertEquals(5 * ms, pacer.wait(2, 100 * ms))
+        // Frame 2 was due at 66 ms: rather than rushing after frame 1, it comes a frame after it.
+        assertEquals(33_333_333L, pacer.wait(2, 100 * ms))
+    }
+
+    @Test
+    fun `given a frame a little late, when the next comes, then it keeps its place and a gap of 5 ms`() {
+        val pacer = FramePacer(30)
+        pacer.wait(0, 0)
+
+        assertEquals(0, pacer.wait(1, 64 * ms))
+        // Frame 2 was due at 66 ms, under 5 ms after frame 1: it waits until 69 ms.
+        assertEquals(4 * ms, pacer.wait(2, 65 * ms))
     }
 
     @Test

@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Testing
 
-/// A saga film's scenes in frames, and the fades between them (ADR-0036 §5, ADR-0118 §4).
+/// A saga film's scenes in frames, and the fades between them (ADR-0036 §5, ADR-0118 §5).
 @Suite("Saga film timing")
 struct SagaFilmTimingTests {
     private let fixtures = SagaFixtures()
@@ -33,9 +33,8 @@ struct SagaFilmTimingTests {
         // Opening, the first over its cover, its two further photos, the walk with a photo, credits: one world, so no
         // chapter, and the walk without a photo isn't in the film.
         #expect(clips.map(\.transitionFrames) == [nil, 12, 12, 9, 9, 12])
-        #expect(clips.map(\.frames) == storyboard.scenes.map {
-            SagaFilmTiming.frames(seconds: $0.seconds, framesPerSecond: 30)
-        })
+        // 3.5 s, 4.5 s, then 2.5 s for each photo alone, and 6 s of credits (SagaPacing).
+        #expect(clips.map(\.frames) == [105, 135, 75, 75, 75, 180])
     }
 
     @Test("Given each kind of scene, when asked, then a further photo and a quest are photos alone, and nothing else is")
@@ -59,6 +58,5 @@ struct SagaFilmTimingTests {
         #expect(alone == [
             "opening false", "chapter false", "a false", "b true", "c false", "chapter false", "d true", "credits false"
         ])
-        #expect(storyboard.scenes.allSatisfy { $0.isShown })
     }
 }

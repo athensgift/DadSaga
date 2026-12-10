@@ -37,7 +37,10 @@ data class FilmColor(
 
 /** A clip's photo, and how the clip moves now that the photo is known. */
 class FilmPhoto(
-    /** Upright, software (it is blurred for the backdrop), and no larger than a little over the film's size. */
+    /**
+     * Upright, software (it is blurred for the backdrop), and no larger than a little over the film's size. The film
+     * owns it from here and recycles it: never a bitmap a cache keeps.
+     */
     val bitmap: Bitmap,
     /** Replaces the clip's own motion: one that depends on the photo, such as [FilmCamera.closest]. `null` keeps it. */
     val motion: FilmMotion? = null,
@@ -74,7 +77,8 @@ class FilmClip(
     val motion: FilmMotion = FilmMotion.Still,
     /**
      * Drawn over the picture: a card's words, a title; transparent where the picture shows. Loaded with the picture.
-     * At the film's size it is drawn pixel for pixel; any other size is scaled evenly to fit the frame and centred.
+     * At the film's size it is drawn pixel for pixel; any other size is scaled evenly to fit the frame and centred. The
+     * film owns the bitmap the loader returns and recycles it.
      */
     val overlay: (suspend () -> Bitmap)? = null,
     val transitionIn: FilmTransition = FilmTransition.Cut,

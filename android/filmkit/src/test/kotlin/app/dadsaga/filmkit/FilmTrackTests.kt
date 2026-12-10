@@ -1,9 +1,11 @@
 package app.dadsaga.filmkit
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -156,5 +158,36 @@ class FilmTrackTests {
             assertTrue(writing.isCancelled)
             assertTrue(sink.frames.size < 100)
             assertTrue(source.loaded.all { it.recycled })
+        }
+
+    @Test
+    fun `given a photo still loading, when the film is cancelled and the load ends after, then its shot is let go`() =
+        runTest {
+            val clips = clips(20 to 0, 20 to 12)
+            val loaded = CompletableDeferred<Unit>()
+            val shots = mutableListOf<Shot>()
+            val live = mutableSetOf<Int>()
+            // The second clip's photo takes its time and doesn't stop when asked, as a decode in progress doesn't.
+            val source =
+                ShotSource { clip ->
+                    val number = clips.indexOf(clip)
+                    if (number == 1) withContext(NonCancellable) { loaded.await() }
+                    live += number
+                    Shot(number, live).also { shots += it }
+                }
+            val reached = CompletableDeferred<Unit>()
+            val writing =
+                async {
+                    FilmTrack(FilmTimeline(FilmSpec.VERTICAL, clips), source, Sink(), EmptyCoroutineContext).write {
+                        if (it == 3) reached.complete(Unit)
+                    }
+                }
+            reached.await()
+            writing.cancel()
+            loaded.complete(Unit)
+            writing.join()
+
+            assertEquals(listOf(0, 1), shots.map { it.clip })
+            assertTrue(shots.all { it.recycled })
         }
 }

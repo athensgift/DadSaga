@@ -1,15 +1,16 @@
 import Application
 import Domain
+import FilmKit
 import Foundation
 import Testing
 @testable import Presentation
 
-/// Domain's `SagaFilmTiming` decides the fades from the scenes, the renderer from the cards (ADR-0118 §4): the two
-/// must say the same of every scene, or Android's golden would record a film iOS doesn't draw.
+/// Domain's `SagaFilmTiming` is what Android's golden records; iOS's renderer builds its timeline from the cards
+/// (ADR-0118 §5). The two must give the same clips, or the golden would record a film iOS doesn't draw.
 @Suite("Saga film timing and the cards")
 struct SagaFilmTimingCardsTests {
-    @Test("Given every kind of scene, when scripted, then each shown scene has a card and is a photo alone as its card is")
-    func scenesAndCardsAgree() throws {
+    @Test("Given every kind of scene, when the film's timeline is built, then its clips are SagaFilmTiming's")
+    func timelineIsTheTiming() throws {
         let events = FilmStub.annasSaga + [
             ProgressEvent(kind: .boss(id: "b1"), childID: FilmStub.anna.id, date: FilmStub.months(7),
                           photoIDs: ["p-boss", "p-boss-2"]),
@@ -30,11 +31,31 @@ struct SagaFilmTimingCardsTests {
             for: film, format: .vertical, reduceMotion: false, showsDates: true, music: FilmStub.theme
         )
 
-        let shown = storyboard.scenes.filter(\.isShown)
-        #expect(shown.map(\.showsPhotoAlone) == script.scenes.map(\.card.isPhotoAlone))
-        #expect(shown.map(\.seconds) == script.scenes.map(\.seconds))
-        // Both sides of the mapping are exercised: photos alone, and cards.
-        #expect(Set(shown.map(\.showsPhotoAlone)) == [true, false])
-        #expect(shown.contains { if case .photo = $0.kind { true } else { false } })
+        let timeline = SagaFilmTimelineBuilder(
+            spec: .vertical,
+            photos: SagaFilmPhotoLoader(getPhoto: StubPhotos(), findSubject: FixedPhotoSubject(subject: nil))
+        ).timeline(for: script)
+        let timing = SagaFilmTiming.clips(for: storyboard.scenes, framesPerSecond: 30)
+
+        // Every scene has its card, in order: the photo-alone mapping is the cards' own.
+        #expect(storyboard.scenes.map(\.showsPhotoAlone) == script.scenes.map(\.card.isPhotoAlone))
+        #expect(timeline.clips.map(\.frames) == timing.map(\.frames))
+        #expect(timeline.clips.map(\.fadeFrames) == timing.map { $0.transitionFrames ?? 0 })
+        // Every kind of scene is in the film: opening, chapters, a first, a boss and a quest, further photos, credits.
+        let kinds = Set(storyboard.scenes.map { scene -> String in
+            switch scene.kind {
+            case .opening: "opening"
+            case .chapter: "chapter"
+            case .entry(let entry):
+                switch entry.kind {
+                case .first: "first"
+                case .boss: "boss"
+                case .quest: "quest"
+                }
+            case .photo: "photo"
+            case .credits: "credits"
+            }
+        })
+        #expect(kinds == ["opening", "chapter", "first", "boss", "quest", "photo", "credits"])
     }
 }

@@ -9,11 +9,12 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.view.Surface
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import java.io.File
 
 /**
  * One H.264 encoder fed through its input surface, and the muxer that writes what it gives to an MP4 file: each
- * picture under its number's time, never the clock's the surface stamped it with (ADR-0118 §2). The encoder's output
+ * picture under its number's time, never the clock's the surface stamped it with (ADR-0118 §3). The encoder's output
  * is drained on a thread of its own, which does nothing else, so the encoder is never kept waiting.
  */
 internal class EncoderSession private constructor(
@@ -27,13 +28,23 @@ internal class EncoderSession private constructor(
     private val ended = CompletableDeferred<Int>()
     private var track = -1
     private var written = 0
-    private var muxing = false
+
+    @Volatile private var muxing = false
 
     init {
         codec.setCallback(Drain(), Handler(drain.looper))
         codec.configure(format(spec, highProfile), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         surface = codec.createInputSurface()
         codec.start()
+    }
+
+    /**
+     * Throws the encoder's or the muxer's failure if one has happened: checked after every frame, so a film whose
+     * writing failed stops at once, instead of drawing to its end into an encoder that no longer takes pictures.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun checkWriting() {
+        if (ended.isCompleted) ended.getCompletionExceptionOrNull()?.let { throw it }
     }
 
     /** Every frame has been drawn and presented: the encoder may finish. Returns how many pictures it gave. */
@@ -56,14 +67,19 @@ internal class EncoderSession private constructor(
         throw FilmError.WriterFailed("$step failed", error)
     }
 
-    /** Lets everything go; the file stays as it is. Safe after a failure, and to call twice. */
+    /**
+     * Lets everything go; the file stays as it is. Safe after a failure, and to call twice. The encoder is stopped and
+     * its drain thread finished before the encoder and the muxer are freed, so no callback is still writing a buffer
+     * the encoder has let go.
+     */
     fun release() {
         runCatching { codec.stop() }
+        drain.quitSafely()
+        drain.join()
         runCatching { codec.release() }
         runCatching { surface.release() }
         if (muxing) runCatching { muxer.stop() }
         runCatching { muxer.release() }
-        drain.quitSafely()
     }
 
     private inner class Drain : MediaCodec.Callback() {
@@ -76,9 +92,15 @@ internal class EncoderSession private constructor(
             codec: MediaCodec,
             format: MediaFormat,
         ) {
-            track = muxer.addTrack(format)
-            muxer.start()
-            muxing = true
+            try {
+                track = muxer.addTrack(format)
+                muxer.start()
+                muxing = true
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: RuntimeException,
+            ) {
+                ended.completeExceptionally(FilmError.WriterFailed("the film's format was refused", error))
+            }
         }
 
         override fun onOutputBufferAvailable(
@@ -93,12 +115,15 @@ internal class EncoderSession private constructor(
                     muxer.writeSampleData(track, checkNotNull(codec.getOutputBuffer(index)), info)
                     written++
                 }
-                codec.releaseOutputBuffer(index, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) ended.complete(written)
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: RuntimeException,
             ) {
                 ended.completeExceptionally(FilmError.WriterFailed("writing the film failed", error))
+            } finally {
+                // Given back whatever happened, so the encoder never runs out of buffers and backs up into the
+                // renderer, whose thread the app's windows share.
+                runCatching { codec.releaseOutputBuffer(index, false) }
             }
         }
 

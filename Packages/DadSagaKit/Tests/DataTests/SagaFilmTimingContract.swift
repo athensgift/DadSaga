@@ -4,7 +4,7 @@ import FilmKit
 import Foundation
 
 /// `contract/rules/saga-film-timing.json`: every film of `saga-storyboard.json`, and each of its photo choices, in
-/// frames (ADR-0118 §4). A clip's frames and the fade it asks for are Domain's `SagaFilmTiming`; the fade it gets and
+/// frames (ADR-0118 §5). A clip's frames and the fade it asks for are Domain's `SagaFilmTiming`; the fade it gets and
 /// the film's length are `FilmKit`'s, which cuts a fade short so a clip always ends as itself.
 struct SagaFilmTimingContract: Codable, Equatable {
     /// The first clip has neither a transition nor a fade: a missing key.

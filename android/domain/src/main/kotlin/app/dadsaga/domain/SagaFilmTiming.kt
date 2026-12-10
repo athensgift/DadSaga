@@ -2,7 +2,7 @@ package app.dadsaga.domain
 
 /**
  * How long each of a saga film's scenes lasts in frames, and how many frames it takes to fade in from the one before
- * (ADR-0036 §5, ADR-0118 §4). The Swift core's `SagaFilmTiming`, replayed against
+ * (ADR-0036 §5, ADR-0118 §5). The Swift core's `SagaFilmTiming`, replayed against
  * `contract/rules/saga-film-timing.json`.
  */
 object SagaFilmTiming {
@@ -30,13 +30,13 @@ object SagaFilmTiming {
         toPhotoAlone: Boolean,
     ): Int = if (fromPhotoAlone && toPhotoAlone) MONTAGE_FADE_FRAMES else FADE_FRAMES
 
-    /** The film's clips, one per scene that shows something: a quest without a cover has nothing to show. */
+    /** The film's clips, one per scene. */
     fun clips(
         scenes: List<SagaScene>,
         framesPerSecond: Int,
     ): List<Clip> {
         var previous: Boolean? = null
-        return scenes.filter { it.isShown }.map { scene ->
+        return scenes.map { scene ->
             val alone = scene.showsPhotoAlone
             Clip(
                 frames(scene.seconds, framesPerSecond),
@@ -46,7 +46,10 @@ object SagaFilmTiming {
     }
 }
 
-/** A photo with no words over it: one of an entry's further photos, or a quest's cover. */
+/**
+ * A photo with no words over it: one of an entry's further photos, or a quest's cover (the storyboard keeps only
+ * quests with one).
+ */
 val SagaScene.showsPhotoAlone: Boolean
     get() =
         when (kind) {
@@ -54,9 +57,3 @@ val SagaScene.showsPhotoAlone: Boolean
             is SagaScene.Kind.Entry -> kind.entry.kind is TimelineEntry.Kind.Quest
             SagaScene.Kind.Opening, is SagaScene.Kind.Chapter, is SagaScene.Kind.Credits -> false
         }
-
-/** Whether the film draws the scene: all but a quest without a cover, which the storyboard never keeps. */
-val SagaScene.isShown: Boolean
-    get() =
-        kind !is SagaScene.Kind.Entry || kind.entry.kind !is TimelineEntry.Kind.Quest ||
-            kind.entry.coverPhotoID != null

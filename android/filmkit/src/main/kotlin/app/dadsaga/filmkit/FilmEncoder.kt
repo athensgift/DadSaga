@@ -41,20 +41,21 @@ class FilmEncoder internal constructor(
         output.delete()
         // The renderer is driven from one thread, as a window's is; the images load elsewhere meanwhile.
         val drawing = Executors.newSingleThreadExecutor { Thread(it, "film-draw") }.asCoroutineDispatcher()
+        var whole = false
         try {
             withContext(drawing) { write(timeline, output, progress) }
+            whole = true
         } catch (cancelled: CancellationException) {
-            output.delete()
             throw cancelled
         } catch (
             @Suppress("TooGenericExceptionCaught") error: Exception,
         ) {
-            val full = output.parentFile?.let { it.usableSpace < FULL_DISK_BYTES } == true
-            output.delete()
             // The writer's own failures are already `FilmError`s; a loader's comes back as it was thrown.
-            throw if (full) FilmError.NotEnoughSpace(error) else error
+            throw if (isFull(output.parentFile)) FilmError.NotEnoughSpace(error) else error
         } finally {
             drawing.close()
+            // Whatever ended it early, an error of any kind or a cancel, leaves no film.
+            if (!whole) output.delete()
         }
         progress(1.0)
     }
@@ -70,6 +71,7 @@ class FilmEncoder internal constructor(
         try {
             sink = HardwareFrameSink(timeline.spec, session.surface, frameCount, hook)
             FilmTrack(timeline, BitmapShotSource(timeline.spec), sink, Dispatchers.Default).write { written ->
+                session.checkWriting()
                 // Finishing the file is the last step, so the last frame stops short of 1.
                 progress(written / (frameCount + 1.0))
             }
@@ -78,14 +80,20 @@ class FilmEncoder internal constructor(
             if (written != frameCount) throw FilmError.FramesLost(frameCount, written)
         } finally {
             withContext(NonCancellable) {
-                sink?.close()
-                session.release()
+                try {
+                    sink?.close()
+                } finally {
+                    session.release()
+                }
             }
         }
     }
 
-    private companion object {
+    internal companion object {
         /** Less room than this left beside a film that failed: the disk filled up. */
-        const val FULL_DISK_BYTES = 16L * 1024 * 1024
+        private const val FULL_DISK_BYTES = 16L * 1024 * 1024
+
+        /** Whether [folder], where a film failed, has too little room left: a folder that isn't there isn't full. */
+        fun isFull(folder: File?): Boolean = folder?.isDirectory == true && folder.usableSpace < FULL_DISK_BYTES
     }
 }

@@ -2,11 +2,13 @@ package app.dadsaga.filmkit
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.CoroutineContext
 
 /** A clip with its images loaded, ready to draw; its images are let go with [recycle]. */
@@ -79,42 +81,40 @@ internal class FilmTrack<S : FilmShot>(
                     current = shots.next() ?: current
                 }
             } finally {
-                shots.letGoOfAll()
+                withContext(NonCancellable) { shots.letGoOfAll() }
             }
         }
 
-    /** The shots loaded and not yet let go, and the one loading ahead. */
+    /**
+     * The shots loaded and not yet let go, and the one loading ahead. A shot counts as loaded the moment its source
+     * returns it, on whatever thread, so one that arrives after the film was cancelled is let go too.
+     */
     private inner class Shots(
         private val scope: CoroutineScope,
     ) {
-        private val live = mutableListOf<S>()
+        private val live = ConcurrentLinkedQueue<S>()
         private var upcoming: Deferred<S>? = null
 
-        suspend fun load(clip: FilmClip): S = withContext(loading) { source.load(clip) }.also { live += it }
+        suspend fun load(clip: FilmClip): S = withContext(loading) { source.load(clip).also(live::add) }
 
         fun loadAhead(clip: FilmClip?) {
-            upcoming = clip?.let { scope.async(loading) { source.load(it) } }
+            upcoming = clip?.let { scope.async(loading) { source.load(it).also(live::add) } }
         }
 
         /** The shot loading ahead, once it has loaded; `null` if none is. */
         suspend fun next(): S? {
             val next = upcoming ?: return null
             upcoming = null
-            return next.await().also { live += it }
+            return next.await()
         }
 
         fun letGo(shot: S?) {
             if (shot != null && live.remove(shot)) shot.recycle()
         }
 
-        @OptIn(ExperimentalCoroutinesApi::class)
-        fun letGoOfAll() {
-            upcoming?.let { next ->
-                when {
-                    !next.isCompleted -> next.cancel()
-                    next.getCompletionExceptionOrNull() == null -> next.getCompleted().recycle()
-                }
-            }
+        /** Waits for a load still running to end, then lets every shot go. */
+        suspend fun letGoOfAll() {
+            upcoming?.cancelAndJoin()
             upcoming = null
             live.toList().forEach(::letGo)
         }

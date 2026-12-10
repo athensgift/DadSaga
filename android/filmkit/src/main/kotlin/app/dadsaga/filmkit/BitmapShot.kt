@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlin.math.roundToInt
@@ -35,21 +37,51 @@ internal class BitmapShotSource(
     override suspend fun load(clip: FilmClip): BitmapShot =
         coroutineScope {
             val overlay = clip.overlay?.let { async { it() } }
-            val photo = (clip.picture as? FilmPicture.Image)?.load?.invoke()
-            val backdrop = photo?.let { Backdrop.make(it.bitmap, spec).hardware() }
-            BitmapShot(
-                frames = clip.frames,
-                color = (clip.picture as? FilmPicture.Solid)?.color ?: FilmColor.BLACK,
-                photo = photo?.bitmap?.hardware(),
-                backdrop = backdrop,
-                overlay = overlay?.await()?.hardware(),
-                motion = photo?.motion ?: clip.motion,
-            )
+            // Whatever is made before a later step fails or is cancelled is let go here, not left to the collector.
+            val made = mutableListOf<Bitmap>()
+            try {
+                val photo = (clip.picture as? FilmPicture.Image)?.load?.invoke()
+                photo?.let { made += it.bitmap }
+                val backdrop = photo?.let { Backdrop.make(it.bitmap, spec).hardware().also(made::add) }
+                val picture = photo?.bitmap?.hardware()?.also(made::add)
+                val card =
+                    overlay
+                        ?.await()
+                        ?.also(made::add)
+                        ?.hardware()
+                        ?.also(made::add)
+                BitmapShot(
+                    frames = clip.frames,
+                    color = (clip.picture as? FilmPicture.Solid)?.color ?: FilmColor.BLACK,
+                    photo = picture,
+                    backdrop = backdrop,
+                    overlay = card,
+                    motion = photo?.motion ?: clip.motion,
+                )
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Throwable,
+            ) {
+                overlay?.let { pending -> if (pending.isCompleted) pending.result()?.recycle() else pending.cancel() }
+                made.forEach(Bitmap::recycle)
+                throw error
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun Deferred<Bitmap>.result(): Bitmap? =
+        if (getCompletionExceptionOrNull() ==
+            null
+        ) {
+            getCompleted()
+        } else {
+            null
         }
 
     private fun Bitmap.hardware(): Bitmap {
         if (config == Bitmap.Config.HARDWARE) return this
-        return checkNotNull(copy(Bitmap.Config.HARDWARE, false)) { "no hardware copy" }.also { recycle() }
+        val copy = copy(Bitmap.Config.HARDWARE, false) ?: throw FilmError.WriterFailed("no hardware copy of a picture")
+        recycle()
+        return copy
     }
 }
 

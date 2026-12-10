@@ -1,7 +1,6 @@
 package app.dadsaga.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** The Swift core's `SagaFilmTimingTests`: a saga film's scenes in frames, and the fades between them. */
@@ -37,7 +36,8 @@ class SagaFilmTimingTests {
         // Opening, the first over its cover, its two further photos, the walk with a photo, credits: one world, so no
         // chapter, and the walk without a photo isn't in the film.
         assertEquals(listOf(null, 12, 12, 9, 9, 12), clips.map { it.transitionFrames })
-        assertEquals(storyboard.scenes.map { SagaFilmTiming.frames(it.seconds, 30) }, clips.map { it.frames })
+        // 3.5 s, 4.5 s, then 2.5 s for each photo alone, and 6 s of credits (SagaPacing).
+        assertEquals(listOf(105, 135, 75, 75, 75, 180), clips.map { it.frames })
     }
 
     @Test
@@ -75,6 +75,5 @@ class SagaFilmTimingTests {
             ),
             alone,
         )
-        assertTrue(storyboard.scenes.all { it.isShown })
     }
 }

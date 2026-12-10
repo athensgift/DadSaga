@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** The blurred, darkened copy behind a photo (ADR-0037 §2, ADR-0118 §3). */
+/** The blurred, darkened copy behind a photo (ADR-0037 §2, ADR-0118 §7). */
 class BackdropTests {
     @Test
     fun `given each film's shape, when sizing the backdrop, then it is a tenth of the film and blurs as far as iOS`() {

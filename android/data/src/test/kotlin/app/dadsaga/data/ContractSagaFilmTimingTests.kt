@@ -16,8 +16,6 @@ import app.dadsaga.filmkit.FilmTransition
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -25,7 +23,7 @@ import org.junit.jupiter.api.Test
 /**
  * `contract/rules/saga-film-timing.json`, recorded by the Swift suite of the same name: every film of
  * `saga-storyboard.json` in frames, with the fade each clip asks for and the one `:filmkit` gives it, and the film's
- * length (ADR-0118 §4). Also a few lengths on half a frame, rounded as Swift rounds.
+ * length (ADR-0118 §5). Also a few lengths on half a frame, rounded as Swift rounds.
  */
 class ContractSagaFilmTimingTests {
     private val recorded = Contract.json("rules/saga-film-timing.json")
@@ -44,7 +42,7 @@ class ContractSagaFilmTimingTests {
     }
 
     private fun replayed(): JsonObject {
-        val framesPerSecond = recorded.getValue("framesPerSecond").jsonPrimitive.int
+        val framesPerSecond = FilmSpec.VERTICAL.framesPerSecond
         val rounding =
             recorded.cases("rounding").map { case ->
                 val seconds = Double.fromBits(case.requireString("seconds").toULong(radix = 16).toLong())

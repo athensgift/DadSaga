@@ -1,7 +1,7 @@
 import Foundation
 
 /// How long each of a saga film's scenes lasts in frames, and how many frames it takes to fade in from the one before
-/// (ADR-0036 §5, ADR-0118 §4). The renderer's timeline asks it, and `contract/rules/saga-film-timing.json` records it
+/// (ADR-0036 §5, ADR-0118 §5). The renderer's timeline asks it, and `contract/rules/saga-film-timing.json` records it
 /// for Android.
 public enum SagaFilmTiming {
     /// How many frames a scene takes to fade in from the one before.
@@ -25,11 +25,11 @@ public enum SagaFilmTiming {
         previous && current ? montageFadeFrames : fadeFrames
     }
 
-    /// The film's clips, one per scene that shows something: a quest without a cover has nothing to show.
+    /// The film's clips, one per scene.
     public static func clips(for scenes: [SagaScene], framesPerSecond: Int) -> [Clip] {
         var clips: [Clip] = []
         var previous: Bool?
-        for scene in scenes where scene.isShown {
+        for scene in scenes {
             let alone = scene.showsPhotoAlone
             clips.append(Clip(
                 frames: frames(seconds: scene.seconds, framesPerSecond: framesPerSecond),
@@ -42,18 +42,13 @@ public enum SagaFilmTiming {
 }
 
 public extension SagaScene {
-    /// A photo with no words over it: one of an entry's further photos, or a quest's cover.
+    /// A photo with no words over it: one of an entry's further photos, or a quest's cover (the storyboard keeps only
+    /// quests with one).
     var showsPhotoAlone: Bool {
         switch kind {
         case .photo: true
         case .entry(let entry): if case .quest = entry.kind { true } else { false }
         case .opening, .chapter, .credits: false
         }
-    }
-
-    /// Whether the film draws the scene: all but a quest without a cover, which the storyboard never keeps.
-    var isShown: Bool {
-        guard case .entry(let entry) = kind, case .quest = entry.kind else { return true }
-        return entry.coverPhotoID != nil
     }
 }

@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /**
  * The blurred, darkened copy of a photo behind it, filling the frame (ADR-0037 §2). It never moves, so it is made once
- * per photo at a tenth of the film's size and drawn scaled up; nothing is blurred per frame (ADR-0118 §3).
+ * per photo at a tenth of the film's size and drawn scaled up; nothing is blurred per frame (ADR-0118 §7).
  *
  * iOS blurs with a Gaussian of `width × 0.04` and lowers the brightness by 0.12 in linear light. Here three box blurs
  * of the radius that gives the same spread stand in for the Gaussian, and the darkening is the same subtraction in

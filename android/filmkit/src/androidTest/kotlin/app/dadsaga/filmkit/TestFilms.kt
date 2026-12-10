@@ -39,6 +39,7 @@ internal object TestFilms {
         clips: List<Pair<Int, Int?>>,
         spec: FilmSpec = FilmSpec.VERTICAL,
         failAt: Int? = null,
+        failCardAt: Int? = null,
     ): FilmTimeline =
         FilmTimeline(
             spec,
@@ -63,7 +64,15 @@ internal object TestFilms {
                     } else {
                         FilmMotion.KenBurns(closeUp, FilmCamera())
                     },
-                    overlay = if (index % 3 == 0) ({ card(spec, index) }) else null,
+                    overlay =
+                        if (index % 3 == 0) {
+                            {
+                                check(index != failCardAt) { "card $index can't be drawn" }
+                                card(spec, index)
+                            }
+                        } else {
+                            null
+                        },
                     transitionIn = fade?.let(FilmTransition::Crossfade) ?: FilmTransition.Cut,
                 )
             },
@@ -137,10 +146,25 @@ internal object TestFilms {
         val numbers: List<Int>,
         /** Each picture's time in microseconds, in the same order. */
         val times: List<Long>,
+        /** Each picture's Y, Cb and Cr at each of the points asked for, in the same order. */
+        val colours: List<List<Yuv>>,
     )
 
-    /** Decodes every picture of [file] and reads its marker back from the luma of each square's middle. */
-    fun readBack(file: File): ReadBack {
+    /** A pixel as the film keeps it: BT.709, limited range, 16 to 235 for Y and 16 to 240 for Cb and Cr. */
+    data class Yuv(
+        val y: Int,
+        val cb: Int,
+        val cr: Int,
+    )
+
+    /**
+     * Decodes every picture of [file], reads its marker back from the luma of each square's middle, and the colour at
+     * each of [points] (x, y in the film's pixels).
+     */
+    fun readBack(
+        file: File,
+        points: List<Pair<Int, Int>> = emptyList(),
+    ): ReadBack {
         val extractor = MediaExtractor().apply { setDataSource(file.path) }
         val track =
             (0 until extractor.trackCount).first {
@@ -151,8 +175,7 @@ internal object TestFilms {
         val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
         decoder.configure(format, null, null, 0)
         decoder.start()
-        val numbers = mutableListOf<Int>()
-        val times = mutableListOf<Long>()
+        val frames = mutableListOf<Frame>()
         val info = MediaCodec.BufferInfo()
         var inputDone = false
         var outputDone = false
@@ -161,10 +184,7 @@ internal object TestFilms {
                 if (!inputDone) inputDone = feed(decoder, extractor)
                 val output = decoder.dequeueOutputBuffer(info, TIMEOUT_US)
                 if (output >= 0) {
-                    if (info.size > 0) {
-                        numbers += decoder.getOutputImage(output)!!.use(::marker)
-                        times += info.presentationTimeUs
-                    }
+                    if (info.size > 0) frames += frame(decoder, output, info.presentationTimeUs, points)
                     decoder.releaseOutputBuffer(output, false)
                     outputDone = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                 }
@@ -174,7 +194,7 @@ internal object TestFilms {
             decoder.release()
             extractor.release()
         }
-        return ReadBack(format, numbers, times)
+        return ReadBack(format, frames.map { it.number }, frames.map { it.time }, frames.map { it.colours })
     }
 
     /** Gives the decoder the file's next sample, if it has room; true once the file is all given. */
@@ -210,6 +230,37 @@ internal object TestFilms {
             val value = luma.buffer.get(y * luma.rowStride + x * luma.pixelStride).toInt() and 0xFF
             if (value > MID_LUMA) 1 shl bit else 0
         }
+    }
+
+    private class Frame(
+        val number: Int,
+        val time: Long,
+        val colours: List<Yuv>,
+    )
+
+    private fun frame(
+        decoder: MediaCodec,
+        output: Int,
+        time: Long,
+        points: List<Pair<Int, Int>>,
+    ) = decoder.getOutputImage(output)!!.use { image ->
+        Frame(marker(image), time, points.map { (x, y) -> colour(image, x, y) })
+    }
+
+    private fun colour(
+        image: Image,
+        x: Int,
+        y: Int,
+    ): Yuv {
+        fun sample(
+            plane: Int,
+            atX: Int,
+            atY: Int,
+        ): Int {
+            val pixels = image.planes[plane]
+            return pixels.buffer.get(atY * pixels.rowStride + atX * pixels.pixelStride).toInt() and 0xFF
+        }
+        return Yuv(sample(0, x, y), sample(1, x / 2, y / 2), sample(2, x / 2, y / 2))
     }
 
     private const val BITS = 12

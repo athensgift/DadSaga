@@ -334,9 +334,10 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   choices as `"<film> / <choice>"`, made again from that file's inputs on both sides. `{framesPerSecond, rounding,
   films}`; a film is `{name, clips, frameCount}` and a clip `{frames, transitionFrames?, fadeFrames?}`, the first clip
   with neither (it cuts in). `transitionFrames` is the fade asked for (12, or 9 between two photos alone),
-  `fadeFrames` the one `:filmkit` gives (cut short so a clip ends as itself).
-- **A scene's frames** are `max(1, seconds × 30)` rounded half away from zero, each scene on its own: a 90 s film can be
-  2,701 frames. `rounding` holds lengths no case has, as bits, with their frames: 0.75 s and 2.75 s are where rounding
+  `fadeFrames` the one `:filmkit` gives (cut short so a clip ends as itself; no case's clip is short enough for that,
+  so the unit tests on both sides hold the cut).
+- **A scene's frames** are its seconds × 30 rounded half away from zero, at least 1, each scene on its own: a 90 s film
+  can be 2,701 frames. `rounding` holds lengths no case has, as bits, with their frames: 0.75 s and 2.75 s are where rounding
   to even would differ.
 - **Not recorded:** the camera's motion, the cards, the photos and the music; the read-back on a device checks what is
   drawn and when (`:filmkit`'s `FilmReadBackTests`).
