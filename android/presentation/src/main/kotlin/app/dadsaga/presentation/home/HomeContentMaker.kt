@@ -1,11 +1,13 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.application.HomeOverview
+import app.dadsaga.application.WeeklyReminderStatus
 import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.DadStanding
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkillGrowth
+import app.dadsaga.domain.Weekday
 import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
@@ -22,6 +24,7 @@ import app.dadsaga.presentation.shared.heroFeatures
 import app.dadsaga.presentation.shared.heroItem
 import app.dadsaga.presentation.shared.heroStyle
 import app.dadsaga.presentation.shared.photoCountText
+import java.time.LocalTime
 import java.time.ZoneId
 
 /**
@@ -215,6 +218,20 @@ object HomeContentMaker {
                 } else {
                     Strings.youGot(LocalizedText.AndList(news.gear.map { it.title.bilingual() }))
                 },
+        )
+    }
+
+    /** Whether the dad has recorded a quest with any of his children: the reminder is offered only after that. */
+    fun hasDoneAQuest(overview: HomeOverview): Boolean =
+        overview.profile.children.any { overview.progress.questCompletions(it.id).isNotEmpty() }
+
+    /** iOS's `makeReminderOffer`: only while the dad has not answered it and the system has never asked him. */
+    fun reminderOffer(status: WeeklyReminderStatus): ReminderOffer? {
+        if (!status.canOffer) return null
+        val reminder = status.reminder
+        val time = LocalTime.of(reminder.hour, reminder.minute)
+        return ReminderOffer(
+            Strings.reminderExplainer(LocalizedText.WeekdayTime(Weekday.dayOfWeek(reminder.weekday), time)),
         )
     }
 

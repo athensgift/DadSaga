@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -42,6 +43,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.DayOfWeek
+import java.time.LocalTime
 
 /**
  * Home's celebrations, Undo bar, title card and news on the screen (ADR-0100 §11), with fixed states, a recorder of the
@@ -88,10 +91,12 @@ class HomeCelebrationDeviceTests {
         celebration: Celebration? = null,
         undo: UndoOffer? = null,
         titleCard: TitleCard? = null,
+        reminderOffer: ReminderOffer? = null,
         news: SpokenNews? = null,
     ) = HomeViewState.Loaded(
         content(),
         titleCard = titleCard,
+        reminderOffer = reminderOffer,
         celebration = celebration,
         undo = undo,
         news = news,
@@ -205,6 +210,23 @@ class HomeCelebrationDeviceTests {
         rule.onNodeWithText(Strings.nice.string()).performClick()
 
         assertEquals(1, actions.titleCardsClosed)
+    }
+
+    // The reminder's offer
+
+    @Test
+    fun givenTheReminderOffer_whenShown_thenItsTextsAreOneNodeBeforeTheWorldAndEachAnswerAButton() {
+        val message = Strings.reminderExplainer(LocalizedText.WeekdayTime(DayOfWeek.SATURDAY, LocalTime.of(10, 0)))
+        show({ loaded(reminderOffer = ReminderOffer(message)) })
+
+        val texts = rule.onNode(hasText(Strings.aReminderOnceAWeek.string()) and hasText(message.string()))
+        texts.assertIsDisplayed()
+        assertTrue(texts.getBoundsInRoot().top < rule.onNodeWithText(WORLD).getBoundsInRoot().top)
+
+        rule.onNodeWithText(Strings.noThanks.string()).assert(hasClickAction()).performClick()
+        rule.onNodeWithText(Strings.yesSendIt.string()).assert(hasClickAction()).performClick()
+
+        assertEquals(listOf(false, true), actions.reminderAnswers)
     }
 
     // The news

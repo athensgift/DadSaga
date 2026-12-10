@@ -110,6 +110,10 @@ class SettingsScreenDeviceTests {
             override fun tellAFriend(listing: PlayListing) {
                 linked += "share ${listing.packageName}"
             }
+
+            override fun openNotificationSettings() {
+                linked += "notifications"
+            }
         }
 
     private val content =
@@ -153,7 +157,8 @@ class SettingsScreenDeviceTests {
             SECTIONS.map { title ->
                 val heading = rule.onNodeWithText(title.string())
                 heading.assert(isHeading())
-                heading.fetchSemanticsNode().boundsInRoot.top
+                // Not `boundsInRoot`, which is clipped: the last sections are below the window.
+                heading.fetchSemanticsNode().positionInRoot.y
             }
         assertTrue(tops.zipWithNext().all { (a, b) -> a < b })
     }
@@ -178,6 +183,18 @@ class SettingsScreenDeviceTests {
         rule.onNodeWithText(Strings.yourHero.string()).performClick()
         rule.onNodeWithText(Strings.exportAndImport.string()).performScrollTo().performClick()
         assertEquals(listOf(SettingsRow.WARDROBE, SettingsRow.FAMILY, SettingsRow.HERO, SettingsRow.DATA), opened)
+    }
+
+    @Test
+    fun givenThePreferences_whenTheWeeklyReminderIsTapped_thenItsPageOpensFromTheRowAfterHaptics() {
+        show()
+        val haptics = rule.onNodeWithText(Strings.haptics.string()).fetchSemanticsNode().boundsInRoot
+        val row = rule.onNodeWithText(Strings.weeklyReminder.string())
+        val hero = rule.onNodeWithText(Strings.heroFamily.string()).fetchSemanticsNode().boundsInRoot
+        val bounds = row.fetchSemanticsNode().boundsInRoot
+        assertTrue(haptics.top < bounds.top && bounds.top < hero.top)
+        row.performClick()
+        assertEquals(listOf(SettingsRow.REMINDER), opened)
     }
 
     @Test

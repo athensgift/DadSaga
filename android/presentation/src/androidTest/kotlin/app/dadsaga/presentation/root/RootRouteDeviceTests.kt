@@ -17,8 +17,10 @@ import app.dadsaga.application.LoadContentCatalogUseCase
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.PickedFile
 import app.dadsaga.application.SaveProfileUseCase
+import app.dadsaga.application.UpdateWeeklyReminderUseCase
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.domain.WeeklyReminder
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
@@ -28,6 +30,7 @@ import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.settings.AppInfo
 import app.dadsaga.presentation.settings.AppLanguage
 import app.dadsaga.presentation.settings.LanguageChoice
@@ -39,6 +42,8 @@ import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
@@ -46,6 +51,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -119,6 +125,7 @@ class RootRouteDeviceTests {
                             { _, _ -> error("Nothing is captured here.") },
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
                             { error("Nothing is deleted here.") },
+                            NO_REMINDER,
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )
@@ -285,6 +292,7 @@ class RootRouteDeviceTests {
                             { _, _ -> error("Nothing is captured here.") },
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
                             { error("Nothing is deleted here.") },
+                            NO_REMINDER,
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )
@@ -412,6 +420,7 @@ class RootRouteDeviceTests {
                         { _, _ -> error("Nothing is captured here.") },
                         { _, _, _, _, _ -> error("Nothing is edited here.") },
                         { error("Nothing is deleted here.") },
+                        NO_REMINDER,
                     ),
                     root.shows(RootTab.ADVENTURE),
                 )
@@ -430,6 +439,7 @@ class RootRouteDeviceTests {
                         makeWardrobe = { error("The wardrobe isn't opened here.") },
                         makeFamily = { _, _ -> error("My family isn't opened here.") },
                         makeDataExport = { _, _, _ -> error("Export and import isn't opened here.") },
+                        makeReminder = { error("The reminder isn't opened here.") },
                     ),
                     root.shows(RootTab.SETTINGS),
                     NO_ROOT,
@@ -465,6 +475,7 @@ class RootRouteDeviceTests {
                             makeWardrobe = { error("No page is opened here.") },
                             makeFamily = { _, _ -> error("No page is opened here.") },
                             makeDataExport = { _, _, _ -> error("No page is opened here.") },
+                            makeReminder = { error("The reminder isn't opened here.") },
                         ),
                         flowOf(false),
                         NO_ROOT,
@@ -474,6 +485,22 @@ class RootRouteDeviceTests {
                     )
                 }
             }
+
+        /** Never read: no quest is done here, so home asks nothing about the reminder. */
+        val NO_REMINDER =
+            ReminderUseCases(
+                { error("The reminder isn't read here.") },
+                object : UpdateWeeklyReminderUseCase {
+                    override suspend fun execute(
+                        reminder: WeeklyReminder,
+                        date: Instant,
+                    ) = error("The reminder isn't changed here.")
+
+                    override suspend fun permissionAnswered(date: Instant) = error("Nobody is asked here.")
+                },
+                { error("No note is scheduled here.") },
+                CoroutineScope(SupervisorJob()),
+            )
 
         val NO_PHOTOS =
             object : LoadPhotosUseCase {

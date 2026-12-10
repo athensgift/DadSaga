@@ -538,3 +538,27 @@ To check on `spike36` (Android 16), then the owner's A32:
 - **The notes may be late.** That is stated here and on no screen.
 - **Phase 3 is placed:** the "app left the foreground" function is the one place the widget's refresh joins (3.3b), the
   link the note carries is what 3.2 reads, and `GetWeeklyHighlightsUseCase` is what 3.3a draws.
+
+## As built in 3.1b (2026-12-10)
+Built as §4, §7, §8, §9 and §11 say, with these details:
+- **`ReminderUseCases` (`:presentation`) holds the application scope,** so neither view model can forget it: each change
+  starts undispatched in that scope, which puts the page's change in the use case's queue before the caller goes on, so
+  two quick changes keep their order on a pool of threads.
+- **A page asks for the permission at most once,** whatever the store kept: if the "asked" flag can't be written, the
+  dialog's answer would otherwise raise the dialog again.
+- **Home reads the offer with every read, and shows it only when no title card does,** so closing the title card
+  brings it with no second read. An Undo that takes the title card down drops the offer until the read that follows.
+- **`LocalizedText.WeekdayName` and `WeekdayTime` take `DayOfWeek` and `LocalTime`,** not Swift's numbers: `Weekday`
+  stays the one place that maps them.
+- **Settings' section, divider and switch row are shared** (`presentation/shared/SettingsRows.kt`) with the new page.
+- **`ReminderTryActivity` is deleted:** the page does what it did.
+- **`symbol_notifications` moved from `:app` to `:presentation`,** whose row and offer draw it; the note's small icon is
+  the same drawable. The start-over text keeps Android's «η ντουλάπα σου».
+- **Home asks for the permission only while Adventure shows:** a dad who said yes and left first is asked by the
+  reminder's page (§7), never by both.
+- **The page's time is written in the app's language,** in 12 or 24 hours as the phone is set: not by `getTimeFormat`,
+  which follows the phone's first language (ADR-0097 §10).
+- **Swift's `WeeklyReminderPresentationTests` is split** over `HomeReminderOfferTests`, `ReminderSettingsViewModelTests`
+  and `WeeklyReminderTextDeviceTests`, beside what each tests.
+- **The time dialog on a phone on its side** isn't §8's `AlertDialog`: its title and buttons leave too little height for
+  the dial. There the buttons stand beside the clock, and "Time" is the pane's title for TalkBack.

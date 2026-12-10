@@ -189,6 +189,10 @@ class TimelineMakerTests {
                 listOf(text.instant.atZone(text.zone).dayOfMonth)
             }
 
+            is LocalizedText.WeekdayName, is LocalizedText.WeekdayTime -> {
+                emptyList()
+            }
+
             is LocalizedText.FileSize -> {
                 listOf(text.bytes.toInt())
             }

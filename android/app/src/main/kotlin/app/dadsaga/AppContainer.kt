@@ -30,6 +30,7 @@ import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultGetWardrobeUseCase
 import app.dadsaga.application.DefaultGetWeeklyHighlightsUseCase
+import app.dadsaga.application.DefaultGetWeeklyReminderUseCase
 import app.dadsaga.application.DefaultLoadContentCatalogUseCase
 import app.dadsaga.application.DefaultLoadPhotosUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
@@ -65,7 +66,6 @@ import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.application.ScheduleWeeklyRemindersUseCase
 import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.application.UpdateMomentUseCase
-import app.dadsaga.application.UpdateWeeklyReminderUseCase
 import app.dadsaga.data.BundledContentRepository
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.data.persistence.FilePhotoStore
@@ -91,6 +91,8 @@ import app.dadsaga.presentation.home.UndoOfferTime
 import app.dadsaga.presentation.map.MapUseCases
 import app.dadsaga.presentation.map.MapViewModel
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
+import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
+import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.reminder.WeeklyReminderText
 import app.dadsaga.presentation.root.RootViewModel
 import app.dadsaga.presentation.settings.AppInfo
@@ -112,6 +114,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
+import app.dadsaga.presentation.R as PresentationR
 
 /**
  * The composition root (ADR-0007, ADR-0084 §2, ADR-0096 §7): plain constructor injection, one per process, held by
@@ -149,7 +152,10 @@ internal class AppContainer(
         }
     }
 
-    /** The start-up's clean-ups: they outlive any screen, and a failure in one never stops the app. */
+    /**
+     * The start-up's clean-ups and the reminder's changes: they outlive any screen, and a failure in one never stops
+     * the app.
+     */
     private val startScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val started = AtomicBoolean(false)
 
@@ -202,7 +208,7 @@ internal class AppContainer(
         ReminderNotifier(
             this.context,
             channelName = { Strings.thisWeeksQuest.resolve(this.context.resourcesInAppLanguage()) },
-            smallIcon = R.drawable.symbol_notifications,
+            smallIcon = PresentationR.drawable.symbol_notifications,
             launchIntent = {
                 Intent
                     .makeMainActivity(ComponentName(this.context, MainActivity::class.java))
@@ -244,12 +250,16 @@ internal class AppContainer(
         get() = DefaultRenewWeeklyRemindersUseCase(scheduleReminders, notificationScheduler)
 
     /**
-     * The dad's changes to the reminder and his answer to the system's dialog, one at a time: one instance for the
-     * process (ADR-0111 §4). Settings' page and home's offer call it from 3.1b; the debug build's `ReminderTryActivity`
-     * now.
+     * What Settings' page and home's offer do with the reminder. One instance for the process: the dad's changes and
+     * his answer to the system's dialog take turns, and each outlives the screen that asked for it (ADR-0111 §4).
      */
-    internal val updateWeeklyReminder: UpdateWeeklyReminderUseCase by lazy {
-        DefaultUpdateWeeklyReminderUseCase(reminderSettings, notificationScheduler, scheduleReminders)
+    private val reminder: ReminderUseCases by lazy {
+        ReminderUseCases(
+            DefaultGetWeeklyReminderUseCase(reminderSettings, notificationScheduler),
+            DefaultUpdateWeeklyReminderUseCase(reminderSettings, notificationScheduler, scheduleReminders),
+            scheduleReminders,
+            startScope,
+        )
     }
 
     /**
@@ -359,6 +369,7 @@ internal class AppContainer(
                         captureMoment,
                         updateMoment,
                         deleteEvent,
+                        reminder,
                     ),
                     shown,
                     homeChoice,
@@ -449,6 +460,7 @@ internal class AppContainer(
                         scope,
                     )
                 },
+                makeReminder = { scope -> ReminderSettingsViewModel(reminder, phoneCalendar::current, scope) },
             )
 
     /**

@@ -3,6 +3,7 @@ package app.dadsaga.presentation.settings
 import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
+import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
 import kotlinx.coroutines.CoroutineScope
 
@@ -22,4 +23,5 @@ class SettingsPages(
         onWorking: (Boolean) -> Unit,
         onImported: () -> Unit,
     ) -> DataExportViewModel,
+    val makeReminder: (CoroutineScope) -> ReminderSettingsViewModel,
 )

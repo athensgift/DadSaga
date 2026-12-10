@@ -16,6 +16,9 @@ import app.dadsaga.presentation.hero.SpyUpdateHero
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.OnboardingStub
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.reminder.FakeReminder
+import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
+import app.dadsaga.presentation.reminder.mondayFirst
 import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.wardrobe.FakeOutfit
 import app.dadsaga.presentation.wardrobe.FakeWardrobe
@@ -78,6 +81,10 @@ class SettingsViewModelTests {
                     scope,
                 )
             },
+            makeReminder = { scope ->
+                count(SettingsRow.REMINDER)
+                ReminderSettingsViewModel(FakeReminder().useCases(scope), { mondayFirst }, scope)
+            },
         )
 
     private val held = mutableListOf<Boolean>()
@@ -122,6 +129,7 @@ class SettingsViewModelTests {
                 SettingsRow.HERO to SettingsPage.Hero::class,
                 SettingsRow.WARDROBE to SettingsPage.Wardrobe::class,
                 SettingsRow.FAMILY to SettingsPage.Family::class,
+                SettingsRow.REMINDER to SettingsPage.Reminder::class,
             )) {
                 sut.open(row)
                 runCurrent()

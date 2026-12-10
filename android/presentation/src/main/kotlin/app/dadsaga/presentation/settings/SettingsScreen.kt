@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,27 +19,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -48,7 +41,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
-import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.lineHeight
 import app.dadsaga.designsystem.scaled
@@ -59,12 +51,17 @@ import app.dadsaga.presentation.R
 import app.dadsaga.presentation.datatransfer.DataExportRoute
 import app.dadsaga.presentation.family.FamilyRoute
 import app.dadsaga.presentation.hero.HeroSettingsRoute
+import app.dadsaga.presentation.reminder.ReminderSettingsRoute
 import app.dadsaga.presentation.shared.AppearanceChoice
 import app.dadsaga.presentation.shared.MenuOption
 import app.dadsaga.presentation.shared.MenuRow
 import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.shared.ReadableWidth
+import app.dadsaga.presentation.shared.RowDivider
 import app.dadsaga.presentation.shared.RowIcon
+import app.dadsaga.presentation.shared.SETTINGS_ROW_MINIMUM_HEIGHT
+import app.dadsaga.presentation.shared.SettingsSection
+import app.dadsaga.presentation.shared.SwitchRow
 import app.dadsaga.presentation.shared.text
 import app.dadsaga.presentation.wardrobe.WardrobeRoute
 import app.dadsaga.designsystem.R as DesignSystemR
@@ -105,6 +102,15 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
         is SettingsPage.Data -> {
             // Its own Back handler consumes Back while a copy works (ADR-0109 §8).
             DataExportRoute(page.model, onBack = viewModel::closePage)
+        }
+
+        is SettingsPage.Reminder -> {
+            BackHandler(onBack = viewModel::closePage)
+            ReminderSettingsRoute(
+                page.model,
+                onBack = viewModel::closePage,
+                onOpenPhoneSettings = rememberSettingsLinks()::openNotificationSettings,
+            )
         }
     }
 }
@@ -167,7 +173,7 @@ fun SettingsScreen(
     state.mailFallback?.let { MailFallbackAlert(it, actions) }
 }
 
-/** Language, Appearance and Haptics (ADR-0109 §4, §5). */
+/** Language, Appearance, Haptics (ADR-0109 §4, §5) and the weekly reminder's page (ADR-0111 §8). */
 @Composable
 private fun PreferencesSection(
     language: LanguageChoice,
@@ -191,28 +197,17 @@ private fun PreferencesSection(
             icon = R.drawable.symbol_contrast,
         )
         RowDivider()
-        HapticsRow(preferences.isHapticsEnabled, actions::setHapticsEnabled)
-    }
-}
-
-/** A switch on the row's whole width, one node for TalkBack. */
-@Composable
-private fun HapticsRow(
-    isEnabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(value = isEnabled, role = Role.Switch, onValueChange = onChange)
-            .heightIn(min = scaled(ROW_MINIMUM_HEIGHT, DSFont.body))
-            .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
-        horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RowIcon(R.drawable.symbol_vibration)
-        Text(Strings.haptics.text(), Modifier.weight(1f), style = DSFont.body.style, color = DSColor.textPrimary)
-        Switch(checked = isEnabled, onCheckedChange = null)
+        SwitchRow(
+            Strings.haptics,
+            preferences.isHapticsEnabled,
+            actions::setHapticsEnabled,
+            icon = R.drawable.symbol_vibration,
+        )
+        RowDivider()
+        SettingsRowButton(
+            Strings.weeklyReminder,
+            R.drawable.symbol_notifications,
+        ) { actions.open(SettingsRow.REMINDER) }
     }
 }
 
@@ -254,7 +249,7 @@ private fun AboutSection(
             Modifier
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {}
-                .heightIn(min = scaled(ROW_MINIMUM_HEIGHT, DSFont.body))
+                .heightIn(min = scaled(SETTINGS_ROW_MINIMUM_HEIGHT, DSFont.body))
                 .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
             horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -332,42 +327,6 @@ private fun MailFallbackAlert(
     )
 }
 
-/** A section: its heading (none for Start over), its card of rows, and a footer in secondary text under it. */
-@Composable
-private fun SettingsSection(
-    title: LocalizedText?,
-    footer: LocalizedText? = null,
-    isError: Boolean = false,
-    rows: @Composable ColumnScope.() -> Unit,
-) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
-        if (title != null) {
-            Text(
-                title.text(),
-                Modifier.padding(start = DSSpacing.m.dp).semantics { heading() },
-                style = DSFont.subheadline.style,
-                color = DSColor.textSecondary,
-            )
-        }
-        Column(Modifier.fillMaxWidth().clip(DSShape.card).background(DSColor.surface), content = rows)
-        if (footer != null) {
-            Text(
-                footer.text(),
-                Modifier
-                    .padding(horizontal = DSSpacing.m.dp)
-                    .semantics { if (isError) liveRegion = LiveRegionMode.Polite },
-                style = DSFont.caption.style,
-                color = if (isError) MaterialTheme.colorScheme.error else DSColor.textSecondary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RowDivider() {
-    HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
-}
-
 /** A row: a button with its symbol and title and, when it opens a page, a chevron; TalkBack skips both symbols. */
 @Suppress("LongParameterList") // The title, the symbol, the chevron, the two colours, whether it works, the tap.
 @Composable
@@ -384,7 +343,7 @@ private fun SettingsRowButton(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = scaled(ROW_MINIMUM_HEIGHT, DSFont.body))
+            .heightIn(min = scaled(SETTINGS_ROW_MINIMUM_HEIGHT, DSFont.body))
             .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
         horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -435,6 +394,3 @@ private val APPEARANCE_OPTIONS =
         MenuOption(AppearanceChoice.LIGHT.name, Strings.light),
         MenuOption(AppearanceChoice.DARK.name, Strings.dark),
     )
-
-/** iOS's `.frame(minHeight: 52)`, grown with the text. */
-private const val ROW_MINIMUM_HEIGHT = 52

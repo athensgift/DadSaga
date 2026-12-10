@@ -4,6 +4,7 @@ import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
+import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
 import app.dadsaga.presentation.shared.AppearanceChoice
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
 
@@ -46,10 +47,15 @@ sealed interface SettingsPage {
     data class Data(
         val model: DataExportViewModel,
     ) : SettingsPage
+
+    /** "Weekly reminder" (ADR-0111 §8). */
+    data class Reminder(
+        val model: ReminderSettingsViewModel,
+    ) : SettingsPage
 }
 
-/** The rows that push a page: "Hero & family"'s, in iOS's order, and "Export and import". */
-enum class SettingsRow { HERO, WARDROBE, FAMILY, DATA }
+/** The rows that push a page: "Weekly reminder", "Hero & family"'s, in iOS's order, and "Export and import". */
+enum class SettingsRow { REMINDER, HERO, WARDROBE, FAMILY, DATA }
 
 /**
  * What Settings' rows open outside the app (ADR-0109 §6), built once from [AppInfo]; each `null` hides its row.

@@ -61,6 +61,9 @@ interface HomeActions : MomentPageActions {
     /** "Nice" on the title card: closed for good; nothing while a write is under way. */
     fun closeTitleCard()
 
+    /** "Yes, send it" or "No, thanks" on the weekly reminder's offer: either hides it for good (ADR-0024 §3). */
+    fun answerReminderOffer(accept: Boolean)
+
     /** The moments' "+" or the empty prompt: the grid of firsts opens, for the child shown. */
     fun startCapture()
 

@@ -110,6 +110,23 @@
         }
       }
     },
+    "DadSaga notifications are turned off in your phone's settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ειδοποιήσεις του DadSaga είναι κλειστές στις ρυθμίσεις του κινητού σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DadSaga notifications are turned off in your phone's settings."
+          }
+        }
+      }
+    },
     "Deletes everything on this phone and opens the first screen again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -144,19 +161,19 @@
         }
       }
     },
-    "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, and your wardrobe. This can't be undone." : {
+    "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, your wardrobe and the weekly reminder. This can't be undone." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Θα διαγραφούν όλα από αυτό το κινητό: η οικογένεια και ο ήρωάς σου, κάθε αποστολή, boss και στιγμή με τις σημειώσεις και τις φωτογραφίες τους, και η ντουλάπα σου. Δεν αναιρείται."
+            "value" : "Θα διαγραφούν όλα από αυτό το κινητό: η οικογένεια και ο ήρωάς σου, κάθε αποστολή, boss και στιγμή με τις σημειώσεις και τις φωτογραφίες τους, η ντουλάπα σου και η εβδομαδιαία υπενθύμιση. Δεν αναιρείται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, and your wardrobe. This can't be undone."
+            "value" : "Everything will be deleted from this phone: your family and hero, every quest, boss and moment with their notes and photos, your wardrobe and the weekly reminder. This can't be undone."
           }
         }
       }
@@ -191,6 +208,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One file with your saga: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. Keep it on your phone, in your cloud storage or on a computer. It opens only in DadSaga on Android."
+          }
+        }
+      }
+    },
+    "Open phone settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα ρυθμίσεων κινητού"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open phone settings"
           }
         }
       }

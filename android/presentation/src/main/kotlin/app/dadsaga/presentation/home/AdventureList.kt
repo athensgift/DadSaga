@@ -87,6 +87,16 @@ internal fun LazyListScope.adventureItems(
             )
         }
     }
+    state.reminderOffer?.let { offer ->
+        // Where the title's card was: home shows one at a time.
+        item(key = "reminder") {
+            OfferCard(
+                offer,
+                actions::answerReminderOffer,
+                Modifier.animateItem().then(itemModifier).padding(bottom = DSSpacing.m.dp),
+            )
+        }
+    }
     if (content.worldTitle != null) {
         item(key = "world") { WorldHeader(content, actions::showCurrentWorld, itemModifier) }
     }

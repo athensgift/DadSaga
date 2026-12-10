@@ -101,6 +101,10 @@ class SettingsViewModel(
         if (mutableState.value.page != null) return
         val page =
             when (row) {
+                SettingsRow.REMINDER -> {
+                    SettingsPage.Reminder(pages.makeReminder(viewModelScope))
+                }
+
                 SettingsRow.HERO -> {
                     SettingsPage.Hero(pages.makeHero(viewModelScope))
                 }

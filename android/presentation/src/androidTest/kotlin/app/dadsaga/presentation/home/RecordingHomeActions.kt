@@ -118,6 +118,12 @@ internal class RecordingHomeActions : HomeActions {
     val covers = mutableListOf<String>()
     val removed = mutableListOf<String>()
 
+    val reminderAnswers = mutableListOf<Boolean>()
+
+    override fun answerReminderOffer(accept: Boolean) {
+        reminderAnswers += accept
+    }
+
     override fun discardChanges() {
         discards += 1
     }

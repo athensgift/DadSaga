@@ -33,6 +33,7 @@ import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.style
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.reminder.NotificationPermissionRequest
 import app.dadsaga.presentation.shared.ContentUnavailable
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoSource
@@ -64,15 +65,20 @@ fun HomeRoute(viewModel: HomeViewModel) {
             }
         }
     }
+    NotificationPermissionRequest(
+        (state as? HomeViewState.Loaded)?.asksForNotifications == true,
+        onAsked = viewModel::notificationsAsked,
+        onAnswered = viewModel::permissionAnswered,
+    )
     HomeScreen(state, viewModel, viewModel.photoLoader)
 }
 
 /**
  * Home, stateless (ADR-0098 §7): the ground while loading, the error with "Try again", or one column on every window,
- * at most [ReadableWidth] wide and centred: the hero's title, his panel, a new title's card, the adventure and the
- * firsts; and the sheet of a card the dad opened (ADR-0099 §5). Over the list, what a card just grew, and the news
- * TalkBack reads; under it, "Saved · Undo" in its own room (ADR-0100 §6). Its scroll is saved, so it outlives a switch
- * of tab and a recreation.
+ * at most [ReadableWidth] wide and centred: the hero's title, his panel, a new title's card or the reminder's offer,
+ * the adventure and the firsts; and the sheet of a card the dad opened (ADR-0099 §5). Over the list, what a card just
+ * grew, and the news TalkBack reads; under it, "Saved · Undo" in its own room (ADR-0100 §6). Its scroll is saved, so it
+ * outlives a switch of tab and a recreation.
  *
  * @param photos reads the stored photos a sheet shows (ADR-0103 §9).
  */

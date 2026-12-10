@@ -75,7 +75,7 @@ fun MenuRow(
             .fillMaxWidth()
             .clickable { isOpen = true }
             .menuRowSemantics(titleText, chosen, isOpen) { isOpen = it }
-            .heightIn(min = scaled(MENU_ROW_MINIMUM_HEIGHT, DSFont.body))
+            .heightIn(min = scaled(SETTINGS_ROW_MINIMUM_HEIGHT, DSFont.body))
             .padding(horizontal = DSSpacing.m.dp, vertical = DSSpacing.s.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -185,9 +185,6 @@ private fun OptionsMenu(
         }
     }
 }
-
-/** iOS's `.frame(minHeight: 52)`, grown with the text. */
-private const val MENU_ROW_MINIMUM_HEIGHT = 52
 
 /** A Settings row's symbol at its start, as large as the body's line, in the accent; TalkBack skips it. */
 @Composable
