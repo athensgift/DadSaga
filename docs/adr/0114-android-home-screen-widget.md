@@ -2,7 +2,7 @@
 
 **Status:** Proposed (2026-12-10). The architect drafted it for Android roadmap step 3.3, in the two pull requests
 ADR-0111 §1 planned: 3.3a on `feature/android-widget-presenter` (the content and the presenter, no Glance, no manifest, no
-new library) and 3.3b, the next session (the widget). It is parity with iOS (ADR-0023), with Android's own mechanisms
+new library) and 3.3b (the widget). It is parity with iOS (ADR-0023), with Android's own mechanisms
 where the platform differs. 3.3b is built on `feature/android-widget`, from §4 to §11, with the owner's answers
 of 2026-12-10 (below) and what its devices showed (Verification status).
 
@@ -89,8 +89,8 @@ It builds what ADR-0023, ADR-0084 §7, ADR-0111 §1 and ADR-0113 §2 leave to 3.
 ### 1. The two pull requests
 | | Adds | Changes |
 |---|---|---|
-| **3.3a** (this one) | `:widget`: `HomeWidgetContent.kt`, `HomeWidgetPresenter.kt`, `HomeWidgetPresenterTests`; `:localization`: `SkillName.kt`, `SkillNameTests` | `ModuleRules` (one arrow), `:localization`'s build file, `SagaTexts` (loses `skill`) and its callers; this ADR and its index row |
-| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `WidgetDependencies`, `HomeGlanceWidget`, `HomeWidgetView`, the error layout; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-v36` | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
+| **3.3a** | `:widget`: `HomeWidgetContent.kt`, `HomeWidgetPresenter.kt`, `HomeWidgetPresenterTests`; `:localization`: `SkillName.kt`, `SkillNameTests` | `ModuleRules` (one arrow), `:localization`'s build file, `SagaTexts` (loses `skill`) and its callers; this ADR and its index row |
+| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `WidgetDependencies`, `HomeGlanceWidget`, `HomeWidgetView`, the error layout; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-v36`, the debug build's `PinWidgetActivity` | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
 
 3.3a touches no manifest, stored field, library or permission, so neither privacy page nor `data-safety.md` changes with it
 (ADR-0083 §7). No Swift file changes in either pull request.
@@ -149,7 +149,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   1.3.0-alpha02: it adds nothing the widget uses.
 - **WorkManager cannot be left out:** `provideGlance` runs as a `CoroutineWorker`. `androidx.work:work-runtime:2.12.0`
   is declared in `:app` (`libs.androidx.work.runtime`), which raises Glance's 2.7.1 and is what `Configuration.Provider`
-  needs. If the resolved `datastore-preferences` stays at 1.0.0 beside the 1.3.0 core, it is pinned to 1.3.0 too.
+  needs. `datastore-preferences` resolves to 1.3.0, our core's version, with no pin.
 - **On-demand initialization:** `WorkManagerInitializer` is removed from the start-up provider and
   `DadSagaApplication` implements `Configuration.Provider` with the default configuration. WorkManager then starts only
   when a widget first updates: a dad with no widget runs none of it and gets no work database.
@@ -175,7 +175,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `widgetCategory=home_screen|not_keyguard`. The host is what respects it, so no text promises "never".
 - **How it gets what it needs:** Glance makes the receiver by reflection, with no `Context`, and reads its
   `glanceAppWidget`. So there is one form, `HomeGlanceWidget(dependencies: (Context) -> WidgetDependencies)`, called only in
-  `provideGlance` and `providePreview`; `WidgetDependencies` is the source, the refresh flow, the intents and `onLoaded`
+  `provideGlance`, `providePreview` and `onCompositionError`; `WidgetDependencies` is the source, the refresh flow, the intents and `onLoaded`
   (§8), and `:app` builds it from the container.
 - **Look:** colours from `:designsystem`'s tokens as `ColorProvider(day, night)`, the container's corner
   `system_app_widget_background_radius`, our own padding (no content margins on Android); no accent or tint mode (Android
@@ -202,8 +202,8 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
 - **Which widget:** the id in the intent must be one of `AppWidgetManager.getAppWidgetIds(HomeWidgetReceiver)`:
   `getGlanceIdBy` accepts any number, and a Save for an unknown one would leave a state file nothing deletes. Any other id,
   or an extra that throws when read (ADR-0113 §3), answers `RESULT_CANCELED` and finishes.
-- **Its own task:** `taskAffinity=""` and `excludeFromRecents`. Otherwise another app could start it as the root of
-  DadSaga's task, and the `MainActivity` the icon then starts over it would close itself as a second one (ADR-0113).
+- **Its own task:** `taskAffinity=""` and `excludeFromRecents`. Otherwise the launcher could start it as the root
+  of DadSaga's task, and the `MainActivity` the icon then starts over it would close itself as a second one (ADR-0113).
 
 | Case | What happens |
 |---|---|
@@ -211,7 +211,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
 | Reconfigured | the page shows the stored choice, or the first child when that one is gone |
 | The chosen child was removed, or start over, or a restore | `GetWeeklyHighlightsUseCase` falls back to the first child (ADR-0023); the stored id stays, so a restored child comes back |
 | A widget is removed | its state goes with it; the last one cancels the alarms (`onDisabled`) |
-| The phone is restored by device transfer | widget ids are new: the first child, photo on |
+| The phone is restored by device transfer | widget ids are new: the first child, photo on, unless Android copied the app's files and an old widget had the same id, whose choice it then takes; he changes it on the page |
 | Two widgets | each has its choice |
 
 ### 7. Process, data and photos (3.3b)
@@ -229,7 +229,8 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `refreshes`, a process-wide `StateFlow<Long>` the container owns, and loads again when either changes: a Save made
   within a session shows at once, a photo turned off included. The refresh count is also a key where the text is resolved:
   after a change of language `load` returns equal `LocalizedText`s, which alone would recompose nothing.
-- **The photo's bitmap** is decoded once per load, in the load's step and off the main thread, never in the composition,
+- **The photo's bitmap** is decoded once per load, and a session loads once per refresh or choice though Glance composes both
+  sizes (`SessionLoads`), in the load's step and off the main thread, never in the composition,
   with `ImageDecoder` as `PhotoImages.kt` does: `BitmapFactory` ignores EXIF rotation, and `thumbnail` returns a small
   stored file as it is. Only the medium layout draws it. At most 720 x 720 x 4 bytes, about 2 MB, against a cap of
   `6 x w x h` that is 5.5 MB even for a 720 x 1280 screen. A decode that fails is the tile without a photo.

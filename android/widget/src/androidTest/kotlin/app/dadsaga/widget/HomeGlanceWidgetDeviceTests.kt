@@ -43,7 +43,8 @@ import java.util.UUID
 
 /**
  * The widget composed by Glance and inflated as a launcher does (ADR-0114 §11): each content in each size, in both
- * languages, and a running session that follows a refresh and a saved choice. Run by hand on the emulator
+ * languages, the stored choice, and a running session that follows a refresh. A choice saved within a session is
+ * checked by hand: `runComposition` takes one state. Run by hand on the emulator
  * (`./gradlew :widget:connectedDebugAndroidTest`); `check` compiles it.
  */
 @OptIn(ExperimentalGlanceApi::class)
@@ -219,6 +220,23 @@ class HomeGlanceWidgetDeviceTests {
                 }
                 assertEquals(listOf(false, true, false), seen)
             }
+        }
+
+    @Test
+    fun givenBothSizesInASession_whenRefreshed_thenItIsReadOnce() =
+        runBlocking {
+            withTimeout(TIMEOUT_MILLIS) {
+                val sizes = listOf(HomeGlanceWidget.SMALL, HomeGlanceWidget.MEDIUM)
+                widget.runComposition(inLanguage("en"), sizes = sizes, state = mutablePreferencesOf()).first { views ->
+                    val isDrawnDone = inflate(views).texts().any { it.startsWith("✓") }
+                    if (!isDone) {
+                        isDone = true
+                        refreshes.value += 1
+                    }
+                    isDrawnDone
+                }
+            }
+            assertEquals(2, retries.size)
         }
 
     @Test

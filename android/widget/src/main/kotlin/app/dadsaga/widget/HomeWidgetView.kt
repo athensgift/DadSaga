@@ -101,13 +101,13 @@ private fun QuestTile(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Symbol(R.drawable.symbol_escalator_warning, DSTint.accent, HEADER_SYMBOL)
             Spacer(GlanceModifier.width(DSSpacing.xs.dp))
-            Line(quest.header.text(), DSFont.caption, DSTint.accent.provider())
+            Line(quest.header.text(), DSFont.caption, DSTint.accent.provider(), maxLines = LABEL_LINES)
         }
         if (childName != null) Line(childName, DSFont.caption, DSText.secondary.provider())
         Spacer(GlanceModifier.defaultWeight())
         Line(quest.title.text(), DSFont.headline, DSText.primary.provider(), maxLines = TITLE_LINES)
         quest.skill?.let { Line(it.text(), DSFont.caption, DSTint.xp.provider()) }
-        quest.doneText?.let { Line(it.text(), DSFont.caption, DSTint.xp.provider()) }
+        quest.doneText?.let { Line(it.text(), DSFont.caption, DSTint.xp.provider(), maxLines = LABEL_LINES) }
     }
 }
 
@@ -224,6 +224,9 @@ private fun ColorPair.provider(opacity: Double = 1.0): ColorProvider =
 internal const val OPAQUE = 0xFF shl 24
 
 private const val TITLE_LINES = 3
+
+/** One in English; «Αποστολή της εβδομάδας» and «✓ Έγινε αυτή την εβδομάδα» need a second at two cells. */
+private const val LABEL_LINES = 2
 
 /** iOS's line limit for the sentence shown when there is no moment yet. */
 private const val EMPTY_LINES = 4

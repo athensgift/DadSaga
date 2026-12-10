@@ -45,10 +45,11 @@ class WidgetSettingsViewModel(
         viewModelScope.launch { load() }
     }
 
-    override fun selectChild(id: UUID) {
-        chosenID = id
-        change { copy(selectedID = id, error = null) }
-    }
+    override fun selectChild(id: UUID) =
+        change {
+            chosenID = id
+            copy(selectedID = id, error = null)
+        }
 
     override fun setShowsPhoto(showsPhoto: Boolean) = change { copy(showsPhoto = showsPhoto, error = null) }
 

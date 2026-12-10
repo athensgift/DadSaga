@@ -138,6 +138,32 @@ class WidgetSettingsViewModelTests {
         }
 
     @Test
+    fun `given a tap during a save that fails, when saving again, then the child shown is the one stored`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val sut =
+                page { child, photo ->
+                    if (!gate.isCompleted) {
+                        gate.await()
+                        throw IOException()
+                    }
+                    saved += child to photo
+                }
+            sut.selectChild(nikos.id)
+            sut.save()
+            runCurrent()
+            sut.selectChild(lena.id)
+            gate.complete(Unit)
+            runCurrent()
+            assertEquals(nikos.id, sut.loaded.selectedID)
+
+            sut.save()
+            runCurrent()
+
+            assertEquals(listOf<Pair<UUID?, Boolean>>(nikos.id to true), saved)
+        }
+
+    @Test
     fun `given a save under way, when the page closes, then the save finishes`() =
         runTest {
             val gate = CompletableDeferred<Unit>()

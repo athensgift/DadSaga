@@ -131,6 +131,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
 import app.dadsaga.presentation.R as PresentationR
@@ -327,7 +328,14 @@ internal class AppContainer(
     /** One widget's page (ADR-0114 §6), over the choice stored for [widgetID], which must be a placed widget's. */
     suspend fun widgetSettingsViewModelFactory(widgetID: Int): ViewModelProvider.Factory {
         val glanceID = GlanceAppWidgetManager(context).getGlanceIdBy(widgetID)
-        val stored = WidgetChoice.of(getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceID))
+        val stored =
+            try {
+                WidgetChoice.of(getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceID))
+            } catch (error: IOException) {
+                // A damaged file opens the page as a widget never configured, instead of closing the app.
+                Log.e(TAG, "The widget's choice wasn't read.", error)
+                WidgetChoice()
+            }
         return viewModelFactory {
             initializer {
                 WidgetSettingsViewModel(
@@ -670,7 +678,7 @@ internal class AppContainer(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            Log.e(TAG, "Failed $what at start.", error)
+            Log.e(TAG, "Failed $what.", error)
         }
     }
 

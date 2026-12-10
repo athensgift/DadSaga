@@ -31,6 +31,8 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -76,11 +78,12 @@ class HomeGlanceWidget(
         val dependencies = dependencies(context)
         val stored = WidgetChoice.of(getAppWidgetState<Preferences>(context, id))
         val first = dependencies.load(stored, dependencies.refreshes.value)
+        val loads = SessionLoads(dependencies, first)
         provideContent {
             val choice = WidgetChoice.of(currentState<Preferences>())
             val refresh by dependencies.refreshes.collectAsState()
             val shown by produceState(first, choice, refresh) {
-                if (value.choice != choice || value.refresh != refresh) value = dependencies.load(choice, refresh)
+                value = loads.shown(choice, refresh)
             }
             HomeWidgetView(shown, dependencies.intent)
         }
@@ -149,6 +152,26 @@ internal data class ShownWidget(
     val choice: WidgetChoice,
     val refresh: Long,
 )
+
+/**
+ * One session's loads. Glance composes the content once for each size, so each size asks for the same choice and
+ * refresh: the first reads, and the other gets what it read.
+ */
+private class SessionLoads(
+    private val dependencies: WidgetDependencies,
+    private var last: ShownWidget,
+) {
+    private val turns = Mutex()
+
+    suspend fun shown(
+        choice: WidgetChoice,
+        refresh: Long,
+    ): ShownWidget =
+        turns.withLock {
+            if (last.choice != choice || last.refresh != refresh) last = dependencies.load(choice, refresh)
+            last
+        }
+}
 
 /** Off the main thread, where Glance composes: the read, and the photo's one decode. */
 private suspend fun WidgetDependencies.load(
