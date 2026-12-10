@@ -118,8 +118,12 @@ class DSColors(
     }
 }
 
-/** By eye, light and dark; twice as strong while the contrast is raised (ADR-0117). */
-internal fun dividerOpacity(appearance: DSAppearance): Float = if (appearance.isIncreasedContrast) 0.5f else 0.25f
+/** The divider's, by eye, light and dark; twice as strong while the contrast is raised (ADR-0117). */
+internal fun dividerOpacity(appearance: DSAppearance): Float =
+    if (appearance.isIncreasedContrast) DIVIDER_OPACITY_INCREASED else DIVIDER_OPACITY
+
+private const val DIVIDER_OPACITY = 0.25f
+private const val DIVIDER_OPACITY_INCREASED = 0.5f
 
 // No default: a component drawn outside DadSagaTheme fails at once rather than in light colours.
 private val LocalDSColors = staticCompositionLocalOf<DSColors> { error("DSColor is read outside DadSagaTheme.") }

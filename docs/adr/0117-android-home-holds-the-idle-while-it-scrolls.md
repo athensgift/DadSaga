@@ -31,7 +31,7 @@
 
 ### 2. One line between rows
 - **`DSDivider`** in `:designsystem` draws `DSColor.divider`: the secondary text at 25 % opacity, chosen by eye in light
-  and dark, and at 50 % of its stronger value while the contrast is raised.
+  and dark, and the stronger secondary text at 50 % while the contrast is raised.
 - **Every screen uses it,** and the date picker's own line takes the same colour. detekt refuses an import of Material's
   `HorizontalDivider`.
 
