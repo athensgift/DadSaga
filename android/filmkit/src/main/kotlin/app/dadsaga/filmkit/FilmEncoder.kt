@@ -1,0 +1,91 @@
+package app.dadsaga.filmkit
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.Executors
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Writes a [FilmTimeline]'s pictures to an MP4 file (ADR-0036 §3, ADR-0118): each frame drawn on the encoder's input
+ * surface by the GPU, one clip's images loading while the one before is written. The music is added afterwards (4.2b).
+ *
+ * Cancelling the calling coroutine stops it before the next frame, deletes the file and rethrows the cancellation; any
+ * failure deletes the file too. A film whose encoder gave a picture too few or too many fails with
+ * [FilmError.FramesLost]: a film is whole, or there is none.
+ */
+class FilmEncoder internal constructor(
+    private val hook: FilmFrameHook?,
+) {
+    constructor() : this(null)
+
+    /** How many frames the renderer reported dropped and drew again, in the last film. For the measurements. */
+    internal var redrawn = 0
+        private set
+
+    /**
+     * Anything already at [output] is deleted first, once the timeline has passed its checks.
+     *
+     * @param progress called on the drawing thread after each frame with a rising value below 1, and with 1 once the
+     *   file is complete. A film that fails or is cancelled never reaches 1.
+     */
+    suspend fun encode(
+        timeline: FilmTimeline,
+        output: File,
+        progress: (Double) -> Unit = {},
+    ) {
+        timeline.validate()
+        output.delete()
+        // The renderer is driven from one thread, as a window's is; the images load elsewhere meanwhile.
+        val drawing = Executors.newSingleThreadExecutor { Thread(it, "film-draw") }.asCoroutineDispatcher()
+        try {
+            withContext(drawing) { write(timeline, output, progress) }
+        } catch (cancelled: CancellationException) {
+            output.delete()
+            throw cancelled
+        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+            val full = output.parentFile?.let { it.usableSpace < FULL_DISK_BYTES } == true
+            output.delete()
+            throw when {
+                full -> FilmError.NotEnoughSpace(error)
+                error is FilmError -> error
+                else -> FilmError.WriterFailed(error.message ?: error.javaClass.name, error)
+            }
+        } finally {
+            drawing.close()
+        }
+        progress(1.0)
+    }
+
+    private suspend fun write(
+        timeline: FilmTimeline,
+        output: File,
+        progress: (Double) -> Unit,
+    ) {
+        val frameCount = timeline.frameCount
+        val session = EncoderSession.start(timeline.spec, output)
+        var sink: HardwareFrameSink? = null
+        try {
+            sink = HardwareFrameSink(timeline.spec, session.surface, frameCount, hook)
+            FilmTrack(timeline, BitmapShotSource(timeline.spec), sink, Dispatchers.Default).write { written ->
+                // Finishing the file is the last step, so the last frame stops short of 1.
+                progress(written / (frameCount + 1.0))
+            }
+            redrawn = sink.redrawn
+            val written = session.finish()
+            if (written != frameCount) throw FilmError.FramesLost(frameCount, written)
+        } finally {
+            withContext(NonCancellable) {
+                sink?.close()
+                session.release()
+            }
+        }
+    }
+
+    private companion object {
+        /** Less room than this left beside a film that failed: the disk filled up. */
+        const val FULL_DISK_BYTES = 16L * 1024 * 1024
+    }
+}

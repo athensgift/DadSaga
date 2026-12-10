@@ -31,7 +31,8 @@ object ModuleRules {
                 Module(
                     ModuleKind.ANDROID_LIBRARY,
                     setOf(":application", ":domain"),
-                    mayTestWith = setOf(CONTRACT_REPLAY),
+                    // The film's timing golden counts its fades with `:filmkit`'s clips (ADR-0118 §4).
+                    mayTestWith = setOf(CONTRACT_REPLAY, ":filmkit"),
                 ),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             // The twin of iOS's Localization target: the generated strings, their `Strings` and `LocalizedText`

@@ -1,14 +1,11 @@
 import CoreGraphics
+import Domain
 import FilmKit
 import Foundation
 
 /// Turns a film's script into what `FilmKit` writes: one clip per scene, with its photo, its card and how it moves
 /// (ADR-0037 §3). The same script always gives the same film.
 struct SagaFilmTimelineBuilder {
-    /// How many frames a scene takes to fade in from the one before.
-    static let fadeFrames = 12
-    /// The same between two photos alone, where the montage moves faster.
-    static let montageFadeFrames = 9
     static let musicFadeOutSeconds = 3.0
 
     let spec: FilmSpec
@@ -29,7 +26,7 @@ struct SagaFilmTimelineBuilder {
             }
             clips.append(
                 FilmClip(
-                    frames: max(1, Int((scene.seconds * Double(spec.framesPerSecond)).rounded())),
+                    frames: SagaFilmTiming.frames(seconds: scene.seconds, framesPerSecond: spec.framesPerSecond),
                     picture: picture(for: card, glide: glide),
                     overlay: overlay(for: card),
                     transitionIn: transition(from: previous, to: card)
@@ -65,12 +62,14 @@ struct SagaFilmTimelineBuilder {
 
     private func transition(from previous: SagaFilmCard?, to card: SagaFilmCard) -> FilmTransition {
         guard let previous else { return .cut }
-        return .crossfade(frames: previous.isPhotoAlone && card.isPhotoAlone ? Self.montageFadeFrames : Self.fadeFrames)
+        return .crossfade(
+            frames: SagaFilmTiming.transitionFrames(fromPhotoAlone: previous.isPhotoAlone, toPhotoAlone: card.isPhotoAlone)
+        )
     }
 }
 
-private extension SagaFilmCard {
-    /// A photo alone: nothing is drawn over it.
+extension SagaFilmCard {
+    /// A photo alone: nothing is drawn over it. Domain's `SagaScene.showsPhotoAlone` says the same of the scene.
     var isPhotoAlone: Bool {
         if case .photo = self { true } else { false }
     }
