@@ -6,6 +6,7 @@ import java.util.Properties
 plugins {
     id("dadsaga.android-application")
     id("dadsaga.compose")
+    id("dadsaga.launch-resources")
 }
 
 android {

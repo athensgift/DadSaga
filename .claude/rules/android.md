@@ -42,6 +42,9 @@ paths:
   `android/localization/build/tmp/generateStrings/names-suggested.json`).
 - The design tokens: `./gradlew :designsystem:generateDesignTokens` (output in
   `android/designsystem/build/generated/designTokens/kotlin`).
+- The launcher icon and the launch's ground: `./gradlew :app:generateLaunchResources` (output in
+  `android/app/build/generated/launch/res`), from iOS's `App/Resources/AppIcon.icon` and the design tokens. When iOS's
+  icon changes, Play's is drawn again too (`docs/play/listing/README.md`).
 - Formatting: `./gradlew ktlintFormat` (and `./gradlew -p build-logic ktlintFormat` for build-logic), then read the
   diff.
 - The tools on the Mac are the Swift-SDK spike's leftovers, in the folder `env.sh` is in: the JDK, the Android SDK and

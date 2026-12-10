@@ -432,6 +432,9 @@ the first TestFlight build.
       refreshed when the app leaves the foreground and when the week changes; Glance's and WorkManager's lines, its
       receiver and its configuration activity in the allow-list, `docs/play/data-safety.md` v19 and both privacy pages
       (ADR-0114).
+    - ✅ The icon on Android: the adaptive and themed launcher icon generated in the build from iOS's `AppIcon.icon`, the
+      splash and the window on the app's ground in light and dark, and Play's 512 px icon in `docs/play/listing`
+      (ADR-0025, ADR-0096's Deferred item).
     - ✅ 4.1a, the film's first rules on Android: `SagaPeriod`, `SagaOccasions` and `SagaPacing` in `:domain`, the Swift
       tests ported, and one golden of the periods, the offers and the pacing (ADR-0036, ADR-0078). No screen.
     - 4.1b, the storyboard with its photos, `GetSagaFilmUseCase`, the offers' answers and the film's choices.

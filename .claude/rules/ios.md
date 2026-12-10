@@ -31,3 +31,5 @@ xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme 
     `xcodebuild test -project DadSaga.xcodeproj -scheme DadSaga -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -only-testing:DadSagaUITests`
 - While iterating, run only the suite you're changing (`--filter`); run the whole package once before the PR.
 - `DadSaga.xcodeproj`, `Info.plist` and the entitlements are generated: change `project.yml`, then `xcodegen generate`.
+- Android's icon is made from `App/Resources/AppIcon.icon`: after changing it, draw Play's again and run Android's checks
+  (`docs/play/listing/README.md`, "The icon").
