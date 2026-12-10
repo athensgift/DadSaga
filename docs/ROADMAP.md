@@ -392,7 +392,7 @@ the first TestFlight build.
       privacy pages and `docs/play/data-safety.md` v18 (ADR-0113).
     - ✅ 3.3a, the widget's presenter on Android: `:widget`'s content and links from `WeeklyHighlights`, the Swift
       presenter tests ported (ADR-0023, ADR-0114).
-    - 3.3b, the home-screen widget on Android: a Glance widget, small and medium, the child chosen per widget,
+    - ✅ 3.3b, the home-screen widget on Android: a Glance widget, small and medium, the child chosen per widget,
       refreshed when the app leaves the foreground and when the week changes; Glance's and WorkManager's lines, its
       receiver and its configuration activity in the allow-list, `docs/play/data-safety.md` v19 and both privacy pages
       (ADR-0114).

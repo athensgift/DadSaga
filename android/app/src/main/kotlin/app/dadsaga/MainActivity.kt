@@ -99,6 +99,13 @@ class MainActivity : ComponentActivity() {
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 )
 
+        /** Opens the app as its icon does, on whatever it showed. */
+        fun iconIntent(context: Context): Intent =
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setClass(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         private fun Intent.link(): String? = dataString.takeIf { action == Intent.ACTION_VIEW }
     }
 }

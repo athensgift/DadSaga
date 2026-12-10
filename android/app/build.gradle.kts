@@ -136,6 +136,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     // `FileProvider`, which `CameraShotProvider` is (ADR-0103 §3).
     implementation(libs.androidx.core)
+    // Glance runs the widget's updates on it; `DadSagaApplication` configures it, so it starts on first use (ADR-0114 §4).
+    implementation(libs.androidx.work.runtime)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

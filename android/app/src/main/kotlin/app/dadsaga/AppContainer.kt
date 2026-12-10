@@ -1,5 +1,6 @@
 package app.dadsaga
 
+import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -7,6 +8,11 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.appwidget.updateAll
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -53,6 +59,7 @@ import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.DeleteEventUseCase
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.GetPhotoUseCase
+import app.dadsaga.application.GetWeeklyHighlightsUseCase
 import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.MakeSagaCopyUseCase
@@ -78,6 +85,7 @@ import app.dadsaga.data.reminder.ReminderNotifier
 import app.dadsaga.data.reminder.SystemUserCalendar
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.data.settings.DataStorePreferencesRepository
+import app.dadsaga.domain.WeeklyQuest
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
@@ -103,15 +111,24 @@ import app.dadsaga.presentation.settings.SettingsRoot
 import app.dadsaga.presentation.settings.SettingsUseCases
 import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.HomeChoice
+import app.dadsaga.presentation.shared.PreferencesChoice
 import app.dadsaga.presentation.shared.UnsavedWork
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
+import app.dadsaga.presentation.widgetsettings.WidgetSettingsViewModel
+import app.dadsaga.widget.HomeWidgetPresenter
+import app.dadsaga.widget.HomeWidgetSource
+import app.dadsaga.widget.WidgetChoice
+import app.dadsaga.widget.WidgetDependencies
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
@@ -225,19 +242,18 @@ internal class AppContainer(
 
     private val phoneCalendar: SystemUserCalendar by lazy { SystemUserCalendar(this.context) }
 
+    /** The weekly note's quest, and the widget's, with the latest moment (ADR-0023). */
+    private val getWeeklyHighlights: GetWeeklyHighlightsUseCase
+        get() =
+            DefaultGetWeeklyHighlightsUseCase(content, store.profiles, store.progress, photos, phoneCalendar::current)
+
     /** The one reschedule (ADR-0111 §6): its `Mutex` orders every run of the process. */
     private val scheduleReminders: ScheduleWeeklyRemindersUseCase by lazy {
         DefaultScheduleWeeklyRemindersUseCase(
             reminderSettings,
             notificationScheduler,
             store.profiles,
-            DefaultGetWeeklyHighlightsUseCase(
-                content,
-                store.profiles,
-                store.progress,
-                photos,
-                phoneCalendar::current,
-            ),
+            getWeeklyHighlights,
             WeeklyReminderText { this.context.resourcesInAppLanguage() },
             phoneCalendar::current,
         )
@@ -262,27 +278,98 @@ internal class AppContainer(
 
     /**
      * The app left the foreground (ADR-0024 §2, ADR-0111 §6): the notes are written again, so a quest done this week
-     * drops its note, an Undo brings it back, and the text is in the language the app speaks now. The widget's refresh
-     * joins here (3.3b).
+     * drops its note, an Undo brings it back, and the text is in the language the app speaks now. So are the widgets
+     * (ADR-0023 §4, ADR-0114 §8).
      */
     private fun onLeftForeground() {
         startScope.launch { logged("scheduling the weekly notes") { scheduleReminders.execute(Instant.now()) } }
+        startScope.launch { refreshWidgets() }
     }
 
+    /** The widget's alarms, set by its loads and cancelled with the last widget (ADR-0114 §8). */
+    val widgetAlarms: WidgetAlarms by lazy { WidgetAlarms(this.context) }
+
+    /** Raised at every refresh: a widget whose Glance session still runs loads again (ADR-0114 §7). */
+    private val widgetRefreshes = MutableStateFlow(0L)
+
+    /** What the home-screen widget reads, opens and tells (ADR-0114 §5). */
+    val widgetDependencies: WidgetDependencies by lazy {
+        WidgetDependencies(
+            HomeWidgetSource(getWeeklyHighlights, HomeWidgetPresenter()),
+            widgetRefreshes,
+            intent = { context, link ->
+                if (link == null) MainActivity.iconIntent(context) else MainActivity.linkIntent(context, link.url)
+            },
+            onLoaded = { retryAt ->
+                widgetAlarms.set(WeeklyQuest.week(Instant.now(), phoneCalendar.current()).end, retryAt)
+            },
+        )
+    }
+
+    /** The widgets on the home screen, by the system's ids. */
+    fun placedWidgets(): IntArray =
+        AppWidgetManager
+            .getInstance(context)
+            .getAppWidgetIds(ComponentName(context, HomeWidgetReceiver::class.java))
+
+    /** Draws every widget again. With none placed it never touches Glance, which would write a file. */
+    private suspend fun refreshWidgets() =
+        logged("drawing the widgets again") {
+            if (placedWidgets().isEmpty()) return@logged
+            widgetRefreshes.update { it + 1 }
+            homeWidget().updateAll(context)
+        }
+
+    /** [ReminderReceiver]'s run for a widget's alarm: the week changed, or a failed read is tried again. */
+    fun refreshWidgets(pending: BroadcastReceiver.PendingResult) =
+        finishing(pending, startScope.launch { refreshWidgets() })
+
+    /** One widget's page (ADR-0114 §6), over the choice stored for [widgetID], which must be a placed widget's. */
+    suspend fun widgetSettingsViewModelFactory(widgetID: Int): ViewModelProvider.Factory {
+        val glanceID = GlanceAppWidgetManager(context).getGlanceIdBy(widgetID)
+        val stored = WidgetChoice.of(getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceID))
+        return viewModelFactory {
+            initializer {
+                WidgetSettingsViewModel(
+                    DefaultGetProfileUseCase(store.profiles),
+                    stored.childID,
+                    stored.showsPhoto,
+                    store = { childID, showsPhoto ->
+                        updateAppWidgetState(context, glanceID) { WidgetChoice(childID, showsPhoto).writeTo(it) }
+                        homeWidget().update(context, glanceID)
+                    },
+                )
+            }
+        }
+    }
+
+    /** The dad's look, for a page outside the root. */
+    suspend fun preferencesChoice(): PreferencesChoice =
+        PreferencesChoice.of(DefaultGetPreferencesUseCase(preferences).execute())
+
     /**
-     * [ReminderReceiver]'s run for a system broadcast (ADR-0111 §6): the notes set again, and [pending] finished once
-     * the run ends or after [SYSTEM_RUN_LIMIT_MILLIS], whichever is first. A run that has its turn finishes on its own
-     * (ADR-0087 §4); the broadcast only stops waiting for it. [renamesChannel] for a changed system language.
+     * [ReminderReceiver]'s run for a system broadcast (ADR-0111 §6, ADR-0114 §8): the notes set again, then the widgets
+     * drawn again, whose load sets their own alarm, and [pending] finished once the run ends or after
+     * [SYSTEM_RUN_LIMIT_MILLIS], whichever is first. A run that has its turn finishes on its own (ADR-0087 §4); the
+     * broadcast only stops waiting for it. [renamesChannel] for a changed system language.
      */
-    fun rescheduleReminders(
+    fun rescheduleAndRefresh(
         pending: BroadcastReceiver.PendingResult,
         renamesChannel: Boolean,
+    ) = finishing(
+        pending,
+        startScope.launch {
+            if (renamesChannel) logged("renaming the weekly channel") { reminderNotifier.renameChannel() }
+            logged("setting the weekly notes again") { scheduleReminders.execute(Instant.now()) }
+            refreshWidgets()
+        },
+    )
+
+    /** Finishes [pending] when [run] ends or after [SYSTEM_RUN_LIMIT_MILLIS]; the run itself goes on. */
+    private fun finishing(
+        pending: BroadcastReceiver.PendingResult,
+        run: Job,
     ) {
-        val run =
-            startScope.launch {
-                if (renamesChannel) logged("renaming the weekly channel") { reminderNotifier.renameChannel() }
-                logged("setting the weekly notes again") { scheduleReminders.execute(Instant.now()) }
-            }
         startScope.launch {
             try {
                 withTimeoutOrNull(SYSTEM_RUN_LIMIT_MILLIS) { run.join() }
@@ -542,7 +629,7 @@ internal class AppContainer(
      * from before (ADR-0091 §2) and the photos picked or taken that an earlier run left in the cache (ADR-0103 §3),
      * then sweeps the photos no entry points to (ADR-0048 §6), which deletes nothing when the store can't be read. Each
      * failure is logged and dropped. The films' leftovers join with the film. And it follows the app leaving the
-     * foreground, which writes the weekly notes again (ADR-0111 §6).
+     * foreground, which writes the weekly notes again (ADR-0111 §6). And it gives the widget picker its preview.
      */
     fun startOnce() {
         if (!started.compareAndSet(false, true)) return
@@ -559,7 +646,17 @@ internal class AppContainer(
             logged("sweeping the orphan photos") {
                 DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos).execute(Instant.now())
             }
+            logged("publishing the widget's preview") { publishWidgetPreview() }
         }
+    }
+
+    /**
+     * The widget picker's preview, from Android 15 (ADR-0114 §9): made-up content. Published at every start, so a
+     * change of language reaches it; the system limits how often, and a refusal waits for the next start.
+     */
+    private suspend fun publishWidgetPreview() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        GlanceAppWidgetManager(context).setWidgetPreviews(HomeWidgetReceiver::class)
     }
 
     // A start-up clean-up that fails, whatever the reason, is tried again at the next start.

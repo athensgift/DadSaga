@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The home-screen widget (ADR-0114 §5, §6): placed at 2 x 2 with the first child and no question, stretched to 4 x 2 for
+    the moment. No updatePeriodMillis: the app and its alarms refresh it (§8). No previewImage or previewLayout: the
+    preview is generated, from Android 15 (§9). xml-v36 has the same, off the lock screen.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="app.dadsaga.WidgetSettingsActivity"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
