@@ -59,8 +59,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 
 ## Once the app is live
 - [x] The website, in both languages (ADR-0031): the App Store badge instead of "coming to the App Store", and the
-      Smart App Banner (`apple-itunes-app`). Put up before launch, with Google Play's badge beside it (the owner, 2026-12-11):
-      each link shows its store's "not available" page until that app is released.
+      Smart App Banner (`apple-itunes-app`). Put up before launch, with Google Play's badge beside it (the owner,
+      2026-12-11): each link shows its store's "not available" page until that app is released.
 - [ ] Before the first update goes to TestFlight: decide whether a schema version or an id that has only been in
       TestFlight builds since the release may still change (ADR-0060, Deferred).
 

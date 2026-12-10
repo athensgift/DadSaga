@@ -83,8 +83,8 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02
 .family-hint { text-align: center; color: var(--text-2); font-size: 14px; margin: 8px 0 0; }
 
 /* Store links: Apple's and Google's official badges at the same height, Apple's at its 40 pt minimum or more; Apple's
-   black on light and white on dark (ADR-0031). */
-.stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+   black on light and white on dark. Google asks for clear space of a quarter of the badge's height (ADR-0031). */
+.stores { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
 .store { display: inline-block; line-height: 0; border-radius: 10px; }
 .store img { display: block; height: 60px; width: auto; }
 .note { color: var(--text-2); font-size: 14px; margin: 12px 0 0; }

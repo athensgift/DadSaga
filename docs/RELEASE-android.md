@@ -111,3 +111,11 @@ hasn't seen (ADR-0112 §3).
 To be written in Phase 5 (ADR-0084 §9): closed testing, the store listing's graphics, what Android's first production
 release freezes (Room's schema, the copy's format 1, the content record of `docs/RELEASE.md`), the staged rollout, the
 tag `android/v<version>` and its GitHub Release.
+
+Already known for it, the website in both languages (ADR-0031), whose hero has shown Google Play's badge since
+2026-12-11 (the owner's choice, before Android is on Play):
+- [ ] The film sentence (`web/index.html`, `web/el/index.html`, "made on your iPhone") once Android makes films, and
+      "Films (iPhone only)" in both privacy pages.
+- [ ] The accessibility line ("VoiceOver and Reduce Motion") names Android's too (TalkBack), once checked there.
+- [ ] The support pages (`web/support`, `web/el/support`): the answers that speak only of iPhone, iOS, AirDrop and
+      iCloud, and "once it is out" for Android.
