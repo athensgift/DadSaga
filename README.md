@@ -1,6 +1,6 @@
 # DadSaga
 
-> An RPG for new dads. You're the hero, your kid is your companion, and real life is the campaign.
+> An RPG for new dads. You're the hero, your kid is your companion, and real life is the adventure.
 
 DadSaga turns the first years of fatherhood into a game, without turning your child into a scoreboard.
 

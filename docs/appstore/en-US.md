@@ -30,7 +30,7 @@ father,newborn,pregnancy,parenting,dad to be,daddy,toddler,journal,memories,phot
 ## Description (4000)
 
 ```text
-An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the campaign.
+An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the adventure.
 
 DadSaga turns fatherhood into a game, from the months before the birth to age six, without turning your child into a scoreboard.
 
