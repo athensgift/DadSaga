@@ -7,8 +7,7 @@ import java.util.UUID
 
 /**
  * The Swift tests' `SagaFixtures`: a child born on 15 January 2024 (UTC), and content with the app's five worlds at
- * their ages in `worlds.json` (ADR-0078): the second and the sixth birthday fall on the day a world ends. Its
- * storyboard comes with 4.1b.
+ * their ages in `worlds.json` (ADR-0078): the second and the sixth birthday fall on the day a world ends.
  */
 internal class SagaFixtures(
     birthDay: CalendarDay = day(2024, 1, 15),
@@ -21,8 +20,8 @@ internal class SagaFixtures(
         ContentCatalog(
             worlds = worlds,
             quests = listOf(quest("q1", world = "w1")),
-            bosses = listOf(boss("b1")),
-            firsts = listOf(first("f1", order = 1), first("f2", order = 2)),
+            bosses = (1..40).map { boss("b$it") },
+            firsts = (1..30).map { first("f$it", order = it) },
         )
 
     /** The world a child leaves, as an occasion names it. */
@@ -45,14 +44,46 @@ internal class SagaFixtures(
         days: Int = 0,
         child: Child = this.child,
         author: UUID = testDad,
-    ): ProgressEvent = ProgressEvent(authorID = author, kind = kind, childID = child.id, date = date(months, days))
+        photos: List<String> = emptyList(),
+    ): ProgressEvent =
+        ProgressEvent(
+            authorID = author,
+            kind = kind,
+            childID = child.id,
+            date = date(months, days),
+            photoIDs = photos,
+        )
 
     fun quest(
         months: Int,
         days: Int = 0,
         child: Child = this.child,
         author: UUID = testDad,
-    ): ProgressEvent = event(ProgressEvent.Kind.Quest("q1"), months, days, child, author)
+        photos: List<String> = emptyList(),
+    ): ProgressEvent = event(ProgressEvent.Kind.Quest("q1"), months, days, child, author, photos)
+
+    fun boss(
+        number: Int,
+        months: Int,
+        days: Int = 0,
+        photos: List<String> = emptyList(),
+    ): ProgressEvent = event(ProgressEvent.Kind.Boss("b$number"), months, days, photos = photos)
+
+    fun first(
+        number: Int,
+        months: Int,
+        days: Int = 0,
+        photos: List<String> = emptyList(),
+    ): ProgressEvent = event(ProgressEvent.Kind.First("f$number"), months, days, photos = photos)
+
+    /** The test dad's film, 80 months after the birth unless [now] says otherwise; a film there is none of fails. */
+    fun storyboard(
+        events: List<ProgressEvent>,
+        period: SagaPeriod = SagaPeriod.Everything,
+        now: Instant = date(80),
+        child: Child = this.child,
+    ): SagaStoryboard =
+        checkNotNull(SagaStoryboard.make(events, SagaCast(testDadProfile, child), period, catalog, now, zone))
 
     fun interval(
         period: SagaPeriod,
@@ -91,3 +122,18 @@ internal class SagaFixtures(
         ): World = World(id, order, text, text, span)
     }
 }
+
+/** The ids of the entries with a scene of their own, in the film's order. */
+internal val SagaStoryboard.entryIDs: List<UUID>
+    get() = scenes.mapNotNull { (it.kind as? SagaScene.Kind.Entry)?.entry?.id }
+
+/** The further photos shown alone, in the film's order. */
+internal val SagaStoryboard.furtherPhotoIDs: List<String>
+    get() = scenes.mapNotNull { (it.kind as? SagaScene.Kind.Photo)?.id }
+
+/** Each chapter card's world and number, in the film's order. */
+internal val SagaStoryboard.chapters: List<Pair<String, Int>>
+    get() = scenes.mapNotNull { scene -> (scene.kind as? SagaScene.Kind.Chapter)?.let { it.world.id to it.number } }
+
+internal val SagaStoryboard.credits: SagaCredits?
+    get() = (scenes.last().kind as? SagaScene.Kind.Credits)?.credits

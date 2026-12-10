@@ -10,8 +10,7 @@ import java.time.ZoneOffset
 
 /**
  * The Swift core's `SagaBeforeBirthTests`: World 0 in the film (ADR-0053 §2), a period that ends on the birth day and
- * its offer on that day. `wholeSagaChapters`, `notBornFilm` and the chapters of `birthDayInThePhonesZone` come with the
- * storyboard (4.1b).
+ * its offer on that day.
  */
 class SagaBeforeBirthTests {
     private val saga =
@@ -59,6 +58,24 @@ class SagaBeforeBirthTests {
     }
 
     @Test
+    fun `given entries before and after the birth, when the whole saga is cut, then the ones before get World 0's`() {
+        val storyboard = saga.storyboard(listOf(saga.first(1, months = -3), saga.first(2, months = 2)))
+
+        assertEquals(listOf("w0" to 1, "w1" to 2), storyboard.chapters)
+        assertEquals(saga.date(-3), storyboard.span.start)
+    }
+
+    @Test
+    fun `given a child not born yet, when their film is cut, then it is before birth, from the first entry's day`() {
+        val entry = saga.first(1, months = 1, days = 3).copy(date = saga.date(1, days = 3, hours = 9))
+
+        val storyboard = saga.storyboard(listOf(entry), now = saga.date(4), child = notBorn)
+
+        assertEquals(ChildAge.BeforeBirth, storyboard.childAge)
+        assertEquals(saga.date(1, days = 3), storyboard.span.start)
+    }
+
+    @Test
     fun `given an entry on the birth day in Athens, the day before in UTC, when read there, then it is World 1's`() {
         val athens = ZoneId.of("Europe/Athens")
         val birthDay = day(2026, 6, 10)
@@ -72,5 +89,19 @@ class SagaBeforeBirthTests {
         val cave = checkNotNull(SagaPeriod.World("w1").interval(child, saga.catalog, now, athens))
         assertFalse(harbour.holds(entry))
         assertTrue(cave.holds(entry))
+
+        val events =
+            listOf(
+                ProgressEvent(authorID = testDad, kind = first, childID = child.id, date = entry),
+                ProgressEvent(
+                    authorID = testDad,
+                    kind = ProgressEvent.Kind.First("f2"),
+                    childID = child.id,
+                    date = entry.minusSeconds(86_400),
+                ),
+            )
+        val cast = SagaCast(testDadProfile, child)
+        val film = SagaStoryboard.make(events, cast, SagaPeriod.Everything, saga.catalog, now, athens)
+        assertEquals(listOf("w0" to 1, "w1" to 2), film?.chapters)
     }
 }

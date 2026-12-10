@@ -9,8 +9,7 @@ import java.util.UUID
 
 /**
  * The Swift core's `AuthorshipTests`: a parent's standing comes only from their own entries, the family's story from
- * everyone's (ADR-0065 §3). `bossBeatenByBoth` here is its progress line; its film lines, and
- * `filmIsTheFamilysCreditsMine`, join with the film's storyboard (4.1b).
+ * everyone's (ADR-0065 §3).
  */
 class AuthorshipTests {
     private val anna = UUID.randomUUID()
@@ -105,15 +104,33 @@ class AuthorshipTests {
     }
 
     @Test
-    fun `given a boss both beat with one child, when counting mine, then it counts once`() {
+    fun `given a boss both beat with one child, when counting and filming, then mine counts once and both play`() {
+        val saga = SagaFixtures()
+        val mine = saga.boss(1, months = 1)
+        val theirs = saga.boss(1, months = 2).copy(authorID = partner)
+        val events = listOf(mine, theirs, saga.boss(1, months = 3))
+
+        val film = saga.storyboard(events)
+
+        assertEquals(1, progress(events, saga.catalog).cardsDone)
+        assertEquals(listOf(mine.id, theirs.id), film.entryIDs)
+        assertEquals(SagaCredits(questsDone = 0, bossesBeaten = 1), film.credits)
+    }
+
+    @Test
+    fun `given the partner's quest with a photo and a first, when making my film, then they play, the credits mine`() {
+        val saga = SagaFixtures()
         val events =
             listOf(
-                mine(ProgressEvent.Kind.Boss("b1"), anna, 1),
-                partners(ProgressEvent.Kind.Boss("b1"), anna, 2),
-                mine(ProgressEvent.Kind.Boss("b1"), anna, 3),
+                saga.quest(months = 1, photos = listOf("p1")),
+                saga.quest(months = 2, author = partner, photos = listOf("p2")),
+                saga.first(1, months = 3).copy(authorID = partner),
             )
 
-        assertEquals(1, progress(events).cardsDone)
+        val film = saga.storyboard(events)
+
+        assertEquals(events.map { it.id }, film.entryIDs)
+        assertEquals(SagaCredits(questsDone = 1, bossesBeaten = 0), film.credits)
     }
 
     @Test
