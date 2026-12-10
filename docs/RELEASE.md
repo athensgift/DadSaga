@@ -39,7 +39,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       (Settings › Export and import) and the widget are.
 - [x] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.
-- [ ] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show.
+- [x] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show: 6845707094
+      (2026-12-11), from build 2 on; build 1 in TestFlight has none.
 - [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
       holds after the accessibility audit; otherwise soften it with the description's.
 - [ ] The website's video and screens drawn again (`docs/demo/README.md`) if what they show has changed. Known: the boss
