@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -27,6 +30,7 @@ import app.dadsaga.domain.FirstMoment
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.Quest
 import app.dadsaga.domain.Skill
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -135,7 +139,8 @@ class HomeGlanceWidgetDeviceTests {
     private fun View.all(): List<View> =
         listOf(this) + if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).all() } else emptyList()
 
-    private fun View.texts() = all().filterIsInstance<TextView>().map { it.text.toString() }
+    /** Without the thin space before a tonos. */
+    private fun View.texts() = all().filterIsInstance<TextView>().map { it.text.toString().trim() }
 
     private fun View.photos() =
         all().filterIsInstance<ImageView>().filter {
@@ -233,11 +238,27 @@ class HomeGlanceWidgetDeviceTests {
                         isDone = true
                         refreshes.value += 1
                     }
+                    // The session still runs: time for the other size to read too, if it would.
+                    if (isDrawnDone) delay(SECOND_READ_MILLIS)
                     isDrawnDone
                 }
             }
             assertEquals(2, retries.size)
         }
+
+    @Test
+    fun givenATitleStartingWithATonos_whenDrawn_thenNothingIsLeftOfItsLine() {
+        val paint = Paint().apply { textSize = 100f }
+        for (typeface in listOf(Typeface.DEFAULT, Typeface.DEFAULT_BOLD)) {
+            paint.typeface = typeface
+            for (capital in TONOS_CAPITALS) {
+                val text = "$capital".withRoomForItsTonos()
+                val bounds = Rect()
+                paint.getTextBounds(text, 0, text.length, bounds)
+                assertTrue("$capital starts at ${bounds.left}", bounds.left >= 0)
+            }
+        }
+    }
 
     @Test
     fun givenAChoiceInTheState_whenDrawn_thenTheChosenChildShowsWithoutThePhoto() =
@@ -256,5 +277,6 @@ class HomeGlanceWidgetDeviceTests {
 
     private companion object {
         const val TIMEOUT_MILLIS = 20_000L
+        const val SECOND_READ_MILLIS = 1_000L
     }
 }

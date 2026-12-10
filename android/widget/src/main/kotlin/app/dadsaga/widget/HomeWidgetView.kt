@@ -187,8 +187,14 @@ private fun Line(
     color: ColorProvider,
     maxLines: Int = 1,
 ) {
-    Text(text, style = font.glanceStyle(color), maxLines = maxLines)
+    Text(text.withRoomForItsTonos(), style = font.glanceStyle(color), maxLines = maxLines)
 }
+
+/**
+ * The tonos of «Έ» is drawn to the left of where the line starts, and the launcher's `TextView` cuts what is outside
+ * its text area, padding or not. A thin space moves the letter in.
+ */
+internal fun String.withRoomForItsTonos(): String = if (firstOrNull() in TONOS_CAPITALS) THIN_SPACE + this else this
 
 /** In the app's language, not the launcher's: resolved here, at every refresh. */
 @Composable
@@ -223,6 +229,8 @@ private fun ColorPair.provider(opacity: Double = 1.0): ColorProvider =
 /** The alpha over a token's 0xRRGGBB. */
 internal const val OPAQUE = 0xFF shl 24
 
+internal val TONOS_CAPITALS = "ΆΈΉΊΌΎΏ".toSet()
+private const val THIN_SPACE = "\u2009"
 private const val TITLE_LINES = 3
 
 /** One in English; «Αποστολή της εβδομάδας» and «✓ Έγινε αυτή την εβδομάδα» need a second at two cells. */

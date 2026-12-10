@@ -21,6 +21,7 @@ It changes:
 - **ADR-0092:** WorkManager does come, its initializer removed (§4).
 - **ADR-0105, Deferred:** the widget's moment link opens the first's page on the Adventure tab, as ADR-0113 §5 has every
   moment link do; nothing in the widget opens the timeline.
+- **ADR-0113, Deferred:** the widget's links are done (§5).
 - **ADR-0023 (on Android):**
   - **§1:** the child is chosen on a configuration page, and the widget is placed without asking (§6). In place of
     `privacySensitive()`, the widget asks not to be offered on the lock screen (§5).
@@ -425,6 +426,8 @@ Read on 2026-12-10 (no Apple API is relied on):
 - The week's alarm changed the quest with the app dead, a minute after the week's end. An app update and a restart keep
   the widget, and the alarm is set again.
 - `SizeMode.Responsive`: a resize shows the other layout with no update.
+- The launcher's `TextView` cuts the tonos of a line that starts with «Έ»: such a text gets a thin space before it
+  (`withRoomForItsTonos`).
 
 **Not verified:** the cap's width and height: Glance's page gives the formula and not its terms.
 
