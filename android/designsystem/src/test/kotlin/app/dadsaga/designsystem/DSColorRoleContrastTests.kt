@@ -17,7 +17,7 @@ class DSColorRoleContrastTests {
     }
 
     @Test
-    fun `given the outline on each ground, when measured, then it reaches 3 to 1 in every appearance`() {
+    fun `given the outlines on each ground, when measured, then they reach 3 to 1 in every appearance`() {
         for (appearance in DSAppearance.all) {
             for ((outline, ground) in DSColorRolePairs.graphics) {
                 val ratio = WCAG.contrast(outline.rgb(appearance), ground.rgb(appearance))

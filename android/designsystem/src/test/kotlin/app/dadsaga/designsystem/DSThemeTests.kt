@@ -33,7 +33,11 @@ class DSThemeTests {
             val outline = appearance.colorScheme().outlineVariant
 
             assertEquals(1f, outline.alpha, "$appearance")
-            assertEquals(outline.copy(alpha = DIVIDER_OPACITY), DSColors.of(appearance).divider, "$appearance")
+            assertEquals(
+                outline.copy(alpha = dividerOpacity(appearance)),
+                DSColors.of(appearance).divider,
+                "$appearance",
+            )
         }
     }
 

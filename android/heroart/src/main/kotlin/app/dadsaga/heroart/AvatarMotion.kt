@@ -127,12 +127,20 @@ internal fun rememberIdleClock(): IdleClock {
         val motion = coroutineContext[MotionDurationScale]
         snapshotFlow { (motion?.scaleFactor == 0f) to clock.isHeld() }.collectLatest { (off, held) ->
             when {
-                off -> clock.rest()
+                off -> {
+                    clock.rest()
+                }
 
-                held -> clock.hold()
+                held -> {
+                    // A clock with no pose yet, as home's when the family first appears during a scroll, takes one.
+                    if (clock.seconds == null) withInfiniteAnimationFrameNanos(clock::tick)
+                    clock.hold()
+                }
 
                 // Infinite, so a test whose clock auto-advances cancels it, and the avatars stay at rest there.
-                else -> while (true) withInfiniteAnimationFrameNanos(clock::tick)
+                else -> {
+                    while (true) withInfiniteAnimationFrameNanos(clock::tick)
+                }
             }
         }
     }

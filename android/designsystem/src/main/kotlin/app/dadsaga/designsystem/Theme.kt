@@ -104,7 +104,7 @@ class DSColors(
                 surface = composeColor(DSGround.surface.resolve(appearance)),
                 textPrimary = composeColor(DSText.primary.resolve(appearance)),
                 textSecondary = composeColor(secondaryText(appearance)),
-                divider = composeColor(secondaryText(appearance)).copy(alpha = DIVIDER_OPACITY),
+                divider = composeColor(secondaryText(appearance)).copy(alpha = dividerOpacity(appearance)),
                 accent = composeColor(DSTint.accent.resolve(appearance)),
                 xp = composeColor(DSTint.xp.resolve(appearance)),
                 legendary = composeColor(DSTint.legendary.resolve(appearance)),
@@ -118,8 +118,8 @@ class DSColors(
     }
 }
 
-/** By eye, light and dark, near iOS's separator (ADR-0117). */
-internal const val DIVIDER_OPACITY = 0.25f
+/** By eye, light and dark; twice as strong while the contrast is raised (ADR-0117). */
+internal fun dividerOpacity(appearance: DSAppearance): Float = if (appearance.isIncreasedContrast) 0.5f else 0.25f
 
 // No default: a component drawn outside DadSagaTheme fails at once rather than in light colours.
 private val LocalDSColors = staticCompositionLocalOf<DSColors> { error("DSColor is read outside DadSagaTheme.") }

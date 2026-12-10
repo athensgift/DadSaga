@@ -15,7 +15,6 @@ naming:
     ignoreAnnotated: ['Composable']
 
 style:
-  # A line between rows is `DSDivider`, so one place decides its strength (ADR-0117).
   # Text reaches a screen through the generated `Strings` (ADR-0096 §2). `:localization`'s own files are in its package
   # and import nothing; the manifest's `@string/app_name` is XML. A fully qualified `R` gets past it, left to review.
   ForbiddenImport:
@@ -25,5 +24,6 @@ style:
         reason: 'Text goes through app.dadsaga.localization.Strings (ADR-0096 §2).'
       - value: 'app.dadsaga.localization.R.*'
         reason: 'Text goes through app.dadsaga.localization.Strings (ADR-0096 §2).'
+      # One place decides the line's strength.
       - value: 'androidx.compose.material3.HorizontalDivider'
         reason: 'A line between rows is app.dadsaga.designsystem.DSDivider (ADR-0117).'

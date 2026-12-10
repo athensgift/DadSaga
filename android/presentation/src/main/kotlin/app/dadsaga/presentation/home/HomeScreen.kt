@@ -40,6 +40,7 @@ import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoSource
 import app.dadsaga.presentation.shared.PhotoViewer
 import app.dadsaga.presentation.shared.PhotoViewerContent
+import app.dadsaga.presentation.shared.PhotoViewerRequest
 import app.dadsaga.presentation.shared.ReadableWidth
 import app.dadsaga.presentation.shared.ScreenForegroundEffect
 import app.dadsaga.presentation.shared.rememberPhotoViewerRequest
@@ -124,13 +125,6 @@ private fun Home(
     val content = state.content
     // The cards' photos open over home, where no sheet is open.
     var viewing by rememberPhotoViewerRequest()
-    val item =
-        Modifier
-            // ReadableWidth for the content, as iOS's frame(maxWidth: readableWidth).padding(m).
-            .widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp)
-            .fillMaxWidth()
-            .padding(horizontal = DSSpacing.m.dp)
-    val list = rememberLazyListState()
     // The bar under the list, in its own room, so it never covers the last card or the title card's button
     // (ADR-0059 §3, ADR-0100 §6).
     Column(
@@ -141,35 +135,7 @@ private fun Home(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            // The family holds its pose while the list scrolls, and goes on from it (ADR-0117).
-            HoldingAvatars({ list.isScrollInProgress }) {
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    state = list,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    item(key = "title") {
-                        // iOS's large title, which scrolls away with the column here.
-                        Text(
-                            content.heroTitle.text(),
-                            item.padding(top = DSSpacing.m.dp).semantics { heading() },
-                            style = DSFont.largeTitle.style,
-                            color = DSColor.textPrimary,
-                        )
-                    }
-                    item(key = "hero") {
-                        HeroPanel(
-                            content,
-                            state.celebration?.id,
-                            actions::selectChild,
-                            item.padding(bottom = DSSpacing.l.dp),
-                        )
-                    }
-                    adventureItems(state, actions, item)
-                    momentsItems(content.moments, item, photos, actions) { viewing = it }
-                    item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
-                }
-            }
+            HomeList(state, actions, photos) { viewing = it }
             // Centred and fixed over the list, as iOS's overlay over its scroll view.
             CelebrationOverlay(state.celebration)
             HomeNews(state.news, actions::spoke, Modifier.align(Alignment.TopStart))
@@ -187,6 +153,52 @@ private fun Home(
                 photos,
                 onClose = { viewing = null },
             )
+        }
+    }
+}
+
+/** Home's list. The family holds its pose while it scrolls, and goes on from it (ADR-0117). */
+@Composable
+private fun HomeList(
+    state: HomeViewState.Loaded,
+    actions: HomeActions,
+    photos: PhotoLoader,
+    onView: (PhotoViewerRequest) -> Unit,
+) {
+    val content = state.content
+    val list = rememberLazyListState()
+    val item =
+        Modifier
+            // ReadableWidth for the content, as iOS's frame(maxWidth: readableWidth).padding(m).
+            .widthIn(max = ReadableWidth + (DSSpacing.m * 2).dp)
+            .fillMaxWidth()
+            .padding(horizontal = DSSpacing.m.dp)
+    HoldingAvatars({ list.isScrollInProgress }) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = list,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item(key = "title") {
+                // iOS's large title, which scrolls away with the column here.
+                Text(
+                    content.heroTitle.text(),
+                    item.padding(top = DSSpacing.m.dp).semantics { heading() },
+                    style = DSFont.largeTitle.style,
+                    color = DSColor.textPrimary,
+                )
+            }
+            item(key = "hero") {
+                HeroPanel(
+                    content,
+                    state.celebration?.id,
+                    actions::selectChild,
+                    item.padding(bottom = DSSpacing.l.dp),
+                )
+            }
+            adventureItems(state, actions, item)
+            momentsItems(content.moments, item, photos, actions, onView)
+            item(key = "end") { Box(Modifier.padding(bottom = DSSpacing.m.dp)) }
         }
     }
 }

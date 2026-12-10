@@ -1,5 +1,6 @@
 package app.dadsaga.heroart
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 
 /**
  * The avatars moving, with the system's animations on, on the test's clock (ADR-0095): they grow in, idle, and spring
@@ -34,13 +36,14 @@ class AvatarMotionDeviceTests {
     val rule = createComposeRule()
 
     private var trigger by mutableIntStateOf(0)
+    private var held by mutableStateOf(false)
 
     @Before
     fun stopTheClock() {
         rule.mainClock.autoAdvance = false
     }
 
-    private fun capture(): PixelMap = rule.onNodeWithTag(TAG).captureToImage().toPixelMap()
+    private fun capture(tag: String = TAG): PixelMap = rule.onNodeWithTag(tag).captureToImage().toPixelMap()
 
     private fun drawDad() =
         rule.setContent {
@@ -52,14 +55,16 @@ class AvatarMotionDeviceTests {
     private fun drawKid() =
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
-                ChildAvatar(
-                    ChildStage.KID,
-                    ChildGender.BOY,
-                    AvatarSkin.MEDIUM,
-                    Modifier.testTag(TAG),
-                    size = SIZE,
-                    cheerTrigger = trigger,
-                )
+                HoldingAvatars({ held }) {
+                    ChildAvatar(
+                        ChildStage.KID,
+                        ChildGender.BOY,
+                        AvatarSkin.MEDIUM,
+                        Modifier.testTag(TAG),
+                        size = SIZE,
+                        cheerTrigger = trigger,
+                    )
+                }
             }
         }
 
@@ -97,23 +102,37 @@ class AvatarMotionDeviceTests {
 
     @Test
     fun givenSuperDadIdling_whenHeIsHeld_thenHeStandsStillAndGoesOnFromThatPose() {
-        var held by mutableStateOf(false)
+        drawHoldingDad()
+        rule.mainClock.advanceTimeBy(GROWN_MILLIS)
+
+        held = true
+        repeat(2) { rule.mainClock.advanceTimeByFrame() }
+        assertHoldsThenGoesOn()
+    }
+
+    @Test
+    fun givenAHold_whenSuperDadFirstAppears_thenHeGrowsInAndGoesOnFromThePoseHeHeld() {
+        held = true
+        drawHoldingDad()
+        rule.mainClock.advanceTimeBy(GROWN_MILLIS)
+
+        assertHoldsThenGoesOn()
+    }
+
+    private fun drawHoldingDad() =
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) {
                 HoldingAvatars({ held }) { HeroAvatar(HeroStyle.HERO, Modifier.testTag(TAG), size = SIZE) }
             }
         }
-        rule.mainClock.advanceTimeBy(GROWN_MILLIS)
 
-        held = true
-        rule.mainClock.advanceTimeByFrame()
-        rule.mainClock.advanceTimeByFrame()
+    /** Held, he doesn't move; let go, the first pose that differs is a frame's step away, not [IDLE_MILLIS] of idle. */
+    private fun assertHoldsThenGoesOn() {
         val holding = capture()
         rule.mainClock.advanceTimeBy(IDLE_MILLIS)
         assertTrue("he holds", holding.buffer.contentEquals(capture().buffer))
 
         held = false
-        // Frame by frame, the first pose that differs is the next one, not the one 700 ms on.
         var next = capture()
         var frames = 0
         while (holding.buffer.contentEquals(next.buffer) && frames < RESUME_FRAMES) {
@@ -123,12 +142,52 @@ class AvatarMotionDeviceTests {
         }
         assertFalse("he goes on", holding.buffer.contentEquals(next.buffer))
         rule.mainClock.advanceTimeBy(IDLE_MILLIS)
-        val later = capture()
-        assertTrue("with no jump", difference(holding, next) * JUMP < difference(holding, later))
+        val step = difference(holding, next)
+        val idle = difference(holding, capture())
+        assertTrue("with no jump: $step of $idle", step * JUMP < idle)
     }
 
     @Test
-    fun givenAKidGrownIn_whenTheTriggerRises_thenItSpringsIntoTheCheerAndBack() {
+    fun givenAHold_whenOneOfTwoLeavesAndReturns_thenTheyAreInStep() {
+        var both by mutableStateOf(true)
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) {
+                HoldingAvatars({ held }) {
+                    Row {
+                        HeroAvatar(HeroStyle.HERO, Modifier.testTag(TAG), size = PAIR_SIZE)
+                        if (both) HeroAvatar(HeroStyle.HERO, Modifier.testTag(OTHER_TAG), size = PAIR_SIZE)
+                    }
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(GROWN_MILLIS)
+        held = true
+        rule.mainClock.advanceTimeBy(IDLE_MILLIS)
+        val holding = capture(OTHER_TAG)
+        both = false
+        rule.mainClock.advanceTimeBy(IDLE_MILLIS)
+        both = true
+        rule.mainClock.advanceTimeBy(GROWN_MILLIS)
+        assertTrue("the pose he left", holding.buffer.contentEquals(capture(OTHER_TAG).buffer))
+
+        held = false
+        rule.mainClock.advanceTimeBy(IDLE_MILLIS)
+        // Not to the pixel: the two are rasterized at different places.
+        val apart = difference(capture(), capture(OTHER_TAG))
+        val idle = difference(holding, capture(OTHER_TAG))
+        assertTrue("in step afterwards: $apart of $idle", apart * JUMP < idle)
+    }
+
+    @Test
+    fun givenAKidGrownIn_whenTheTriggerRises_thenItSpringsIntoTheCheerAndBack() = assertCheers()
+
+    @Test
+    fun givenAHold_whenTheTriggerRises_thenTheKidCheersAllTheSame() {
+        held = true
+        assertCheers()
+    }
+
+    private fun assertCheers() {
         // The shadow narrows from 40 to 26 when cheering and ignores the pose, so the idle doesn't move it.
         val edge = ArtVector(ChildFigureArt.CANVAS.width / 2 + SHADOW_EDGE_X, ChildFigureArt.CANVAS.height / 2 + 54)
         drawKid()
@@ -147,14 +206,20 @@ class AvatarMotionDeviceTests {
         assertNotEquals("back at rest", ground, capture().at(edge, ChildFigureArt.CANVAS))
     }
 
+    /** How far apart the two are, over every pixel's channels. */
     private fun difference(
         a: PixelMap,
         b: PixelMap,
-    ): Int = a.buffer.indices.count { a.buffer[it] != b.buffer[it] }
+    ): Long =
+        a.buffer.indices.sumOf { i ->
+            CHANNELS.sumOf { abs((a.buffer[i] shr it and 0xFF) - (b.buffer[i] shr it and 0xFF)).toLong() }
+        }
 
     private companion object {
         const val TAG = "avatar"
+        const val OTHER_TAG = "other"
         val SIZE = 320.dp
+        val PAIR_SIZE = 160.dp
         const val FOREHEAD_Y = -33.0
         const val SHADOW_EDGE_X = 17.5
 
@@ -166,8 +231,11 @@ class AvatarMotionDeviceTests {
 
         const val RESUME_FRAMES = 10
 
-        /** One frame's step changes far fewer pixels than [IDLE_MILLIS] of idle. */
-        const val JUMP = 2
+        /** One frame's step changes far less than [IDLE_MILLIS] of idle. */
+        const val JUMP = 4
+
+        /** Blue, green and red in an ARGB pixel. */
+        val CHANNELS = listOf(0, 8, 16)
 
         /** Past the cheer spring's first peak (168 ms), inside its 450 ms. */
         const val SPRUNG_MILLIS = 250L
