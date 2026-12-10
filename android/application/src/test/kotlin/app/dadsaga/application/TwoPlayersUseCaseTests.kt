@@ -56,6 +56,7 @@ class TwoPlayersUseCaseTests {
             progress,
             SpyOutfitRepository(),
             InMemoryStanding(),
+            FakeSagaOffers(),
         ) { ZoneOffset.UTC }
 
     @Test

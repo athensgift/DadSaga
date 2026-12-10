@@ -61,6 +61,28 @@ struct ContractScreenQueriesTests {
         #expect(overviews.contains { !$0.family.hasPartner } && overviews.contains { $0.family.hasPartner })
     }
 
+    @Test("Given Ada left a world today, when reading home, then her film is offered until it is answered, and not in UTC")
+    func filmOffer() async throws {
+        let catalog = try await ContractCatalog.load()
+        let left = try #require(catalog.worlds.first { !$0.isBeforeBirth })
+        let homes = try family(try await fixtureRecord()).homes
+        let offer = { (answered: [String], zone: String) throws in
+            try #require(homes.first { $0.answered == answered.sorted() && $0.zone == zone }?.overview).sagaOffer
+        }
+        let offered = try #require(try offer([], ScreenQueriesSagas.athens))
+        #expect(offered.childID == ScreenQueriesSagas.childA.uuidString)
+        #expect(offered.worldID == left.id)
+        #expect(try offer([], ScreenQueriesSagas.utc) == nil)
+        let answers = ScreenQueriesSagas.answers(leaving: left)
+        #expect(answers[0] == [offered.id])
+        #expect(try offer(answers[0], ScreenQueriesSagas.athens) == nil)
+        #expect(try offer(answers[1], ScreenQueriesSagas.athens) == offered)
+        #expect(try offer(answers[2], ScreenQueriesSagas.athens) == offered)
+        // Home about Ben still offers Ada's: the offer is the family's.
+        let ben = try #require(homes.first { $0.childID == ScreenQueriesSagas.childB.uuidString }?.overview)
+        #expect(ben.childID == ScreenQueriesSagas.childB.uuidString && ben.sagaOffer == offered)
+    }
+
     @Test("Given the family saga, when listing its timeline, then the removed, rowless and unknown are out, the partner's kept")
     func timelineLeavesOut() async throws {
         let saga = try family(try await fixtureRecord())

@@ -52,14 +52,12 @@ data class OpenedSagaCopy(
             .map { it.name }
 }
 
-/**
- * The film's answers (4.1b) join the constructor in the Swift core's order; until then a restore drops the copy's film
- * answers (ADR-0090 §3).
- */
+@Suppress("LongParameterList") // The Swift core's initializer.
 class DefaultRestoreSagaUseCase(
     private val wholeSaga: WholeSagaRepository,
     private val progressRepository: ProgressRepository,
     private val photoStore: PhotoStore,
+    private val sagaOffers: SagaOfferRepository,
     private val files: SagaCopyFiles,
     private val renewReminders: RenewWeeklyRemindersUseCase,
 ) : RestoreSagaUseCase {
@@ -99,7 +97,8 @@ class DefaultRestoreSagaUseCase(
 
     /**
      * The replace is the commit. An opened copy whose photos are gone (it was discarded) is refused before it. What
-     * follows only tidies up and can't fail; a kill before it is done leaves at worst old photos for the sweep.
+     * follows only tidies up and can't fail; a kill before it is done leaves at worst old photos for the sweep
+     * and one film offer back.
      */
     override suspend fun restore(
         opened: OpenedSagaCopy,
@@ -115,7 +114,10 @@ class DefaultRestoreSagaUseCase(
             withContext(NonCancellable) {
                 discardingOnFailure(opened) { wholeSaga.replaceAll(opened.copy.saga) }
                 delete(oldPhotoIDs - opened.adoptedPhotoIDs.toSet())
-                // 4.1b: the film's answers are replaced by the copy's.
+                sagaOffers.deleteAll()
+                opened.copy.answeredOccasionIDs
+                    .sorted()
+                    .forEach { sagaOffers.markAnswered(it) }
                 // The reminders follow the restored family, and the notes shown for the old one go.
                 renewReminders.execute(date)
             }

@@ -173,7 +173,12 @@ struct Phone {
 // MARK: - Helpers
 
 actor MemoryOffers: SagaOfferRepository {
-    private var answered: Set<String> = []
+    private var answered: Set<String>
+
+    init(_ answered: Set<String> = []) {
+        self.answered = answered
+    }
+
     func answeredOccasionIDs() async -> Set<String> { answered }
     func markAnswered(_ occasionID: String) async { answered.insert(occasionID) }
     func forget(childID: UUID) async { answered = answered.filter { !SagaOccasion.isID($0, ofChild: childID) } }

@@ -10,10 +10,15 @@ import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Quest
+import app.dadsaga.domain.SagaOccasion
+import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkillCurve
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -26,7 +31,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** The Swift core's `HomeOverviewUseCaseTests`, without the film offer's five tests (4.1b). */
+/** The Swift core's `HomeOverviewUseCaseTests`. */
 class HomeOverviewUseCaseTests {
     private val text = Stub.text
     private val swamp = World("w1", 1, text, text, WorldSpan.Months(min = 0, max = 8))
@@ -86,6 +91,7 @@ class HomeOverviewUseCaseTests {
     private val profiles = SpyProfileRepository()
     private val progress = SpyProgressRepository()
     private val outfit = SpyOutfitRepository()
+    private val offers = FakeSagaOffers()
 
     private val sut: DefaultGetHomeOverviewUseCase
         get() =
@@ -95,6 +101,7 @@ class HomeOverviewUseCaseTests {
                 progressRepository = progress,
                 outfitRepository = outfit,
                 standingRepository = InMemoryStanding(),
+                sagaOfferRepository = offers,
                 timeZone = { ZoneOffset.UTC },
             )
 
@@ -265,6 +272,105 @@ class HomeOverviewUseCaseTests {
             assertNull(overview.standing.news)
         }
 
+    // The film offer
+
+    /** Turned one [days] ago. */
+    private fun oneYearOld(
+        days: Long,
+        name: String = "Άννα",
+    ) = Child(name = name, birthDay = daysBefore(365 + days))
+
+    private fun quest(
+        child: Child,
+        daysAgo: Long,
+    ) = event(ProgressEvent.Kind.Quest("q-swamp"), child.id, today.minus(Duration.ofDays(daysAgo)))
+
+    @Test
+    fun `Given a first birthday five days ago and a quest in that year, when reading home, then its film is offered`() =
+        runTest {
+            val anna = oneYearOld(days = 5)
+            family(listOf(anna))
+            progress.add(quest(anna, daysAgo = 100))
+
+            val offer = checkNotNull(home().sagaOffer)
+
+            assertEquals(anna.id, offer.childID)
+            assertEquals(SagaOccasion.Kind.Birthday(years = 1), offer.kind)
+            assertEquals(SagaPeriod.Year(1), offer.period)
+        }
+
+    @Test
+    fun `Given home shows the baby, when his sister had a birthday five days ago, then her film is offered anyway`() =
+        runTest {
+            val anna = oneYearOld(days = 5)
+            family(listOf(baby, anna))
+            progress.add(quest(anna, daysAgo = 100))
+
+            val overview = home(childID = baby.id)
+
+            assertEquals(baby, overview.child)
+            assertEquals(anna.id, overview.sagaOffer?.childID)
+        }
+
+    @Test
+    fun `Given the offer, when the dad answers it, then home no longer offers it`() =
+        runTest {
+            val anna = oneYearOld(days = 5)
+            family(listOf(anna))
+            progress.add(quest(anna, daysAgo = 100))
+            val offer = checkNotNull(home().sagaOffer)
+
+            DefaultAnswerSagaOfferUseCase(offers).execute(offer.id)
+
+            assertNull(home().sagaOffer)
+        }
+
+    /** Kotlin only: he answers and leaves home at once. It fails if the answer is written out of `NonCancellable`. */
+    @Test
+    fun `Given an answer cancelled as it is written, when it ends, then it is remembered`() =
+        runTest {
+            val job =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    DefaultAnswerSagaOfferUseCase(offers).execute("lena/birthday/1")
+                }
+            assertEquals(emptySet<String>(), offers.answered)
+            job.cancelAndJoin()
+
+            assertEquals(setOf("lena/birthday/1"), offers.answered)
+        }
+
+    @Test
+    fun `Given a birthday with nothing done in that year, or one 31 days ago, when reading home, then no offer`() =
+        runTest {
+            val anna = oneYearOld(days = 5)
+            family(listOf(anna))
+            assertNull(home().sagaOffer)
+
+            // Done after the birthday: it belongs to the second year.
+            progress.add(quest(anna, daysAgo = 2))
+            assertNull(home().sagaOffer)
+
+            val older = oneYearOld(days = 31, name = "Νίκος")
+            family(listOf(older))
+            progress.add(quest(older, daysAgo = 100))
+            assertNull(home().sagaOffer)
+        }
+
+    @Test
+    fun `Given a child who completes a world today, when home loads, then the new world and its offer show`() =
+        runTest {
+            val child = Child(name = "Νίκος", birthDay = day(2026, 1, 10))
+            family(listOf(child))
+            progress.add(
+                event(ProgressEvent.Kind.Quest("q-swamp"), child.id, Instant.parse("2026-02-10T15:00:00Z")),
+            )
+
+            val overview = checkNotNull(sut.execute(null, null, Instant.parse("2026-10-10T09:00:00Z")))
+
+            assertEquals(SagaOccasion.Kind.NewWorld(left = swamp), overview.sagaOffer?.kind)
+            assertEquals(plains, overview.adventure.currentWorld)
+        }
+
     /**
      * Kotlin only: Swift's `autoupdatingCurrent` follows the phone's zone; here the zone is read on every call. It
      * fails if the zone is read once, when the use case is made.
@@ -281,6 +387,7 @@ class HomeOverviewUseCaseTests {
                     progress,
                     outfit,
                     InMemoryStanding(),
+                    offers,
                     timeZone = { zone },
                 )
             val instant = Instant.parse("2026-01-14T22:30:00Z")
@@ -300,7 +407,7 @@ class HomeOverviewUseCaseTests {
     fun `Given no family and unreadable content, when reading home, then there is nothing to show, not an error`() =
         runTest {
             val unreadable = StubContentRepository(Result.failure(StubError()))
-            val sut = DefaultGetHomeOverviewUseCase(unreadable, profiles, progress, outfit, InMemoryStanding())
+            val sut = DefaultGetHomeOverviewUseCase(unreadable, profiles, progress, outfit, InMemoryStanding(), offers)
 
             assertNull(sut.execute(null, null, today))
         }

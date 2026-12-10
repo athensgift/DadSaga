@@ -26,7 +26,7 @@ import java.time.ZoneId
 /**
  * The Swift core's `WeeklyReminderUseCaseTests` ("Weekly reminder use cases"). The cases about the system's prompt are
  * the two-step flow of ADR-0111 §4.1: the change saved, then the dialog the screen shows, then its answer. Start over
- * runs against the real reminder (Swift's `SettingsUseCaseTests` extension); its film answers' tests come with 4.1b.
+ * runs against the real reminder (Swift's `SettingsUseCaseTests` extension).
  */
 class WeeklyReminderUseCaseTests : ReminderFixture() {
     private val on = WeeklyReminder.DEFAULT.changed(isEnabled = true)
@@ -284,6 +284,7 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
         }
 
     private val copies = SpyCopyFiles()
+    private val offers = FakeSagaOffers()
 
     /** Start over against the real weekly reminder, so its notes go through the one reschedule queue. */
     private fun startOver(
@@ -295,6 +296,7 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
         wholeSaga,
         photos,
         settings,
+        offers,
         DefaultRenewWeeklyRemindersUseCase(schedule, scheduler),
         copies,
     )
@@ -353,6 +355,32 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
         }
 
     @Test
+    fun `given film offers the dad answered, when starting over, then none is remembered`() =
+        runTest {
+            onboard(listOf(lena))
+            val answer = DefaultAnswerSagaOfferUseCase(offers)
+            answer.execute("lena/birthday/1")
+            answer.execute("lena/world/w1")
+
+            startOver(SpyWholeSaga(), SpyPhotoStore()).execute(today)
+
+            assertEquals(emptySet<String>(), offers.answered)
+        }
+
+    @Test
+    fun `given the store cannot be erased, when starting over, then the answered film offers stay answered`() =
+        runTest {
+            onboard(listOf(lena))
+            DefaultAnswerSagaOfferUseCase(offers).execute("lena/birthday/1")
+
+            assertThrows<SpyWholeSaga.Failure> {
+                startOver(SpyWholeSaga(fails = true), SpyPhotoStore()).execute(today)
+            }
+
+            assertEquals(setOf("lena/birthday/1"), offers.answered)
+        }
+
+    @Test
     fun `given a slow reschedule already under way, when starting over, then nothing is left waiting once both end`() =
         runTest {
             onboard(listOf(lena))
@@ -371,12 +399,13 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
 
     /**
      * Kotlin only: a start over that has started finishes (ADR-0087 §4). A store that erased the saga and is cancelled
-     * on its way back must still see the photos go. The photo store yields before it deletes, as a real one suspends,
+     * on its way back must still see the film answers and the photos go. The photo store yields before it deletes, as a real one suspends,
      * so a deletion outside the block would see the cancel.
      */
     @Test
-    fun `given start over cancelled while the store is erased, when the store finishes, then the photos go too`() =
+    fun `given start over cancelled while the store is erased, when the store finishes, then the rest goes too`() =
         runTest {
+            offers.markAnswered("lena/birthday/1")
             val photos = SpyPhotoStore()
             photos.save(bytes(1))
             val wholeSaga = SpyWholeSaga()
@@ -389,6 +418,7 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
             job.join()
 
             assertEquals(1, wholeSaga.callCount)
+            assertEquals(emptySet<String>(), offers.answered)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
             assertEquals(1, copies.discards)
         }

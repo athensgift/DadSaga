@@ -3,6 +3,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 9,
@@ -77,6 +80,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
 
@@ -133,6 +150,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -275,6 +295,9 @@
           "zone" : "UTC"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CB000000-0000-4000-8000-00000000000B",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -336,6 +359,20 @@
             "reachedWorldIDs" : [
               "w0-harbour"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w0-harbour",
             "situationalBossIDs" : [
 
@@ -392,6 +429,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CC000000-0000-4000-8000-00000000000C",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -442,6 +482,20 @@
               "w3-no-land",
               "w4-why-kingdom"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "situationalBossIDs" : [
 
             ],
@@ -497,6 +551,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CE000000-0000-4000-8000-00000000000E",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -572,6 +629,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
 
@@ -629,6 +700,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CF000000-0000-4000-8000-00000000000F",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -704,6 +778,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
 
@@ -760,6 +848,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -825,6 +916,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w0-harbour",
             "situationalBossIDs" : [
 
@@ -882,6 +987,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -969,6 +1077,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w1-swamp",
             "situationalBossIDs" : [
               "b-w1-early-start"
@@ -1026,6 +1148,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -1101,6 +1226,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
 
@@ -1158,6 +1297,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -1255,6 +1397,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w3-no-land",
             "situationalBossIDs" : [
               "b-w3-new-sibling"
@@ -1312,6 +1468,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -1411,6 +1570,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w4-why-kingdom",
             "situationalBossIDs" : [
               "b-w4-two-homes",
@@ -1470,7 +1643,489 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 9,
+            "bossIDs" : [
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
+            ],
+            "capturedFirstIDs" : [
+              "f-first-hold"
+            ],
+            "cardsDone" : 6,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
+            "defeatedBossIDs" : [
+              "b-w1-early-start",
+              "b-w2-first-daycare"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
+            ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
+            "shownWorldID" : "w2-plains",
+            "situationalBossIDs" : [
+
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w-unknown",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+
+          ],
+          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "bossIDs" : [
+              "b-w4-nightmares",
+              "b-w4-first-lie",
+              "b-w4-kindergarten",
+              "b-w4-are-we-there-yet",
+              "b-w4-big-school",
+              "b-w1-double-shift",
+              "b-w2-long-grind"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CB000000-0000-4000-8000-00000000000B",
+            "currentWorldID" : "w0-harbour",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : false
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : true,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w4-underwear-rule",
+              "q-w4-board-game",
+              "q-w4-one-on-one",
+              "q-w4-story-maker",
+              "q-w4-why-hour",
+              "q-w4-move",
+              "q-w4-feelings-jar",
+              "q-w4-yes-when",
+              "q-w4-if-lost",
+              "q-w4-real-job",
+              "q-w4-seat-level-up",
+              "q-w4-where-from",
+              "q-w4-real-tools",
+              "q-w4-street",
+              "q-w4-chapter-book",
+              "q-w4-screen-rules",
+              "q-w4-three-jars",
+              "q-w0-first-aid",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-solo-walk",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-toothbrush",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w2-argue-like-a-pro",
+              "q-w2-swim",
+              "q-w3-friends-night",
+              "q-w3-quote-book",
+              "q-w3-repair",
+              "q-w3-engine-check",
+              "q-w3-keep-one-change-one",
+              "q-w3-shade-first",
+              "q-w3-your-language",
+              "q-w3-let-them-climb"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour"
+            ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
+            "shownWorldID" : "w4-why-kingdom",
+            "situationalBossIDs" : [
+              "b-w4-two-homes",
+              "b-w4-big-goodbye",
+              "b-w4-big-move"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w4-why-kingdom",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+
+          ],
+          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 72,
+            "bossIDs" : [
+              "b-w1-endless-cry",
+              "b-w1-first-fever",
+              "b-w1-double-shift",
+              "b-w1-first-night",
+              "b-w1-fourth-trimester",
+              "b-w1-the-wall",
+              "b-w1-sleep-regression",
+              "b-w1-teething",
+              "b-w1-first-spoon"
+            ],
+            "capturedFirstIDs" : [
+
+            ],
+            "cardsDone" : 6,
+            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "defeatedBossIDs" : [
+
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : false,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-burp-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : true,
+            "isShowingCurrentWorld" : false,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-burp-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-dad-with-tricks"
+            },
+            "questIDs" : [
+              "q-w1-bath-master",
+              "q-w1-cot-check",
+              "q-w1-lullaby",
+              "q-w1-narrator",
+              "q-w1-night-shift",
+              "q-w1-skin-to-skin",
+              "q-w1-bottle-engineer",
+              "q-w1-call-a-friend",
+              "q-w1-car-seat",
+              "q-w1-early-night",
+              "q-w1-feeding-wingman",
+              "q-w1-nappy-detective",
+              "q-w1-pet-intro",
+              "q-w1-solo-walk",
+              "q-w1-speed-dial",
+              "q-w1-thermostat",
+              "q-w1-checkup",
+              "q-w1-brief-the-backup",
+              "q-w1-invisible-jobs",
+              "q-w1-money-talk",
+              "q-w1-first-outing",
+              "q-w1-mirror",
+              "q-w1-check-in",
+              "q-w1-close-again",
+              "q-w1-find-your-party",
+              "q-w1-date-night",
+              "q-w1-floor-scout",
+              "q-w1-toothbrush",
+              "q-w0-first-aid"
+            ],
+            "reachedWorldIDs" : [
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains",
+              "w3-no-land",
+              "w4-why-kingdom"
+            ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
+            "shownWorldID" : "w1-swamp",
+            "situationalBossIDs" : [
+              "b-w1-early-start"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "play",
+                "value" : "3fd0000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fe2492492492492"
+              }
+            ],
+            "titleID" : "t-dad-with-tricks",
+            "today" : "2026-01-15",
+            "totalXP" : 300,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-harbour"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w1-swamp"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w2-plains"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w3-no-land"
+              },
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w4-why-kingdom"
+              }
+            ]
+          },
+          "worldID" : "w1-swamp",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+            "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 9,
@@ -1598,30 +2253,33 @@
               }
             ]
           },
-          "worldID" : "w-unknown",
           "zone" : "Europe/Athens"
         },
         {
-          "childID" : "CB000000-0000-4000-8000-00000000000B",
+          "answered" : [
+            "ca000000-0000-4000-8000-00000000000a/world/w1-swamp"
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
+            "ageMonths" : 9,
             "bossIDs" : [
-              "b-w4-nightmares",
-              "b-w4-first-lie",
-              "b-w4-kindergarten",
-              "b-w4-are-we-there-yet",
-              "b-w4-big-school",
-              "b-w1-double-shift",
-              "b-w2-long-grind"
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
             ],
             "capturedFirstIDs" : [
-
+              "f-first-hold"
             ],
             "cardsDone" : 6,
-            "childID" : "CB000000-0000-4000-8000-00000000000B",
-            "currentWorldID" : "w0-harbour",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
             "defeatedBossIDs" : [
-
+              "b-w1-early-start",
+              "b-w2-first-daycare"
             ],
             "equippedGearIDs" : [
               "g-duck",
@@ -1630,7 +2288,7 @@
             "family" : {
               "hasOlderSibling" : true,
               "hasPartner" : true,
-              "hasYoungerSibling" : false
+              "hasYoungerSibling" : true
             },
             "gearIDs" : [
               "g-burp-cloth",
@@ -1638,8 +2296,8 @@
               "g-mug"
             ],
             "isBeyondContent" : false,
-            "isShowingCurrentWorld" : false,
-            "isShowingWorldAhead" : true,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
             "news" : {
               "gearIDs" : [
                 "g-mug",
@@ -1649,23 +2307,12 @@
               "titleID" : "t-dad-with-tricks"
             },
             "questIDs" : [
-              "q-w4-underwear-rule",
-              "q-w4-board-game",
-              "q-w4-one-on-one",
-              "q-w4-story-maker",
-              "q-w4-why-hour",
-              "q-w4-move",
-              "q-w4-feelings-jar",
-              "q-w4-yes-when",
-              "q-w4-if-lost",
-              "q-w4-real-job",
-              "q-w4-seat-level-up",
-              "q-w4-where-from",
-              "q-w4-real-tools",
-              "q-w4-street",
-              "q-w4-chapter-book",
-              "q-w4-screen-rules",
-              "q-w4-three-jars",
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
               "q-w0-first-aid",
               "q-w1-call-a-friend",
               "q-w1-car-seat",
@@ -1679,29 +2326,30 @@
               "q-w1-close-again",
               "q-w1-find-your-party",
               "q-w1-date-night",
-              "q-w1-toothbrush",
-              "q-w2-me-time",
-              "q-w2-phone-away",
-              "q-w2-water-watcher",
-              "q-w2-argue-like-a-pro",
-              "q-w2-swim",
-              "q-w3-friends-night",
-              "q-w3-quote-book",
-              "q-w3-repair",
-              "q-w3-engine-check",
-              "q-w3-keep-one-change-one",
-              "q-w3-shade-first",
-              "q-w3-your-language",
-              "q-w3-let-them-climb"
+              "q-w1-toothbrush"
             ],
             "reachedWorldIDs" : [
-              "w0-harbour"
+              "w0-harbour",
+              "w1-swamp",
+              "w2-plains"
             ],
-            "shownWorldID" : "w4-why-kingdom",
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
+            "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
-              "b-w4-two-homes",
-              "b-w4-big-goodbye",
-              "b-w4-big-move"
+
             ],
             "skills" : [
               {
@@ -1731,13 +2379,13 @@
                 "worldID" : "w0-harbour"
               },
               {
-                "bossesDone" : 0,
+                "bossesDone" : 1,
                 "questsDone" : 0,
                 "worldID" : "w1-swamp"
               },
               {
-                "bossesDone" : 0,
-                "questsDone" : 0,
+                "bossesDone" : 1,
+                "questsDone" : 1,
                 "worldID" : "w2-plains"
               },
               {
@@ -1752,39 +2400,41 @@
               }
             ]
           },
-          "worldID" : "w4-why-kingdom",
           "zone" : "Europe/Athens"
         },
         {
-          "childID" : "CC000000-0000-4000-8000-00000000000C",
+          "answered" : [
+            "CB000000-0000-4000-8000-00000000000B/world/w1-swamp",
+            "CC000000-0000-4000-8000-00000000000C/world/w1-swamp"
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
-            "ageMonths" : 72,
+            "ageMonths" : 9,
             "bossIDs" : [
-              "b-w1-endless-cry",
-              "b-w1-first-fever",
-              "b-w1-double-shift",
-              "b-w1-first-night",
-              "b-w1-fourth-trimester",
-              "b-w1-the-wall",
-              "b-w1-sleep-regression",
-              "b-w1-teething",
-              "b-w1-first-spoon"
+              "b-w2-first-daycare",
+              "b-w2-big-fall",
+              "b-w2-double-dragon",
+              "b-w2-three-am",
+              "b-w2-velcro",
+              "b-w2-virus-season",
+              "b-w1-double-shift"
             ],
             "capturedFirstIDs" : [
-
+              "f-first-hold"
             ],
             "cardsDone" : 6,
-            "childID" : "CC000000-0000-4000-8000-00000000000C",
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-plains",
             "defeatedBossIDs" : [
-
+              "b-w1-early-start",
+              "b-w2-first-daycare"
             ],
             "equippedGearIDs" : [
               "g-duck",
               "g-mug"
             ],
             "family" : {
-              "hasOlderSibling" : false,
+              "hasOlderSibling" : true,
               "hasPartner" : true,
               "hasYoungerSibling" : true
             },
@@ -1793,8 +2443,8 @@
               "g-duck",
               "g-mug"
             ],
-            "isBeyondContent" : true,
-            "isShowingCurrentWorld" : false,
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
             "isShowingWorldAhead" : false,
             "news" : {
               "gearIDs" : [
@@ -1805,46 +2455,49 @@
               "titleID" : "t-dad-with-tricks"
             },
             "questIDs" : [
-              "q-w1-bath-master",
-              "q-w1-cot-check",
-              "q-w1-lullaby",
-              "q-w1-narrator",
-              "q-w1-night-shift",
-              "q-w1-skin-to-skin",
-              "q-w1-bottle-engineer",
+              "q-w2-book-hero",
+              "q-w2-kitchen-band",
+              "q-w2-height-check",
+              "q-w2-me-time",
+              "q-w2-phone-away",
+              "q-w2-water-watcher",
+              "q-w0-first-aid",
               "q-w1-call-a-friend",
               "q-w1-car-seat",
               "q-w1-early-night",
-              "q-w1-feeding-wingman",
-              "q-w1-nappy-detective",
-              "q-w1-pet-intro",
               "q-w1-solo-walk",
-              "q-w1-speed-dial",
-              "q-w1-thermostat",
               "q-w1-checkup",
               "q-w1-brief-the-backup",
               "q-w1-invisible-jobs",
               "q-w1-money-talk",
-              "q-w1-first-outing",
-              "q-w1-mirror",
               "q-w1-check-in",
               "q-w1-close-again",
               "q-w1-find-your-party",
               "q-w1-date-night",
-              "q-w1-floor-scout",
-              "q-w1-toothbrush",
-              "q-w0-first-aid"
+              "q-w1-toothbrush"
             ],
             "reachedWorldIDs" : [
               "w0-harbour",
               "w1-swamp",
-              "w2-plains",
-              "w3-no-land",
-              "w4-why-kingdom"
+              "w2-plains"
             ],
-            "shownWorldID" : "w1-swamp",
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
+            "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
-              "b-w1-early-start"
+
             ],
             "skills" : [
               {
@@ -1874,13 +2527,13 @@
                 "worldID" : "w0-harbour"
               },
               {
-                "bossesDone" : 0,
+                "bossesDone" : 1,
                 "questsDone" : 0,
                 "worldID" : "w1-swamp"
               },
               {
-                "bossesDone" : 0,
-                "questsDone" : 0,
+                "bossesDone" : 1,
+                "questsDone" : 1,
                 "worldID" : "w2-plains"
               },
               {
@@ -1895,7 +2548,6 @@
               }
             ]
           },
-          "worldID" : "w1-swamp",
           "zone" : "Europe/Athens"
         }
       ],
@@ -2069,6 +2721,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 9,
@@ -2139,6 +2794,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w2-plains",
             "situationalBossIDs" : [
 
@@ -2195,6 +2864,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 9,
@@ -2251,6 +2923,20 @@
               "w1-swamp",
               "w2-plains"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-swamp"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-swamp",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-swamp"
+              },
+              "worldID" : "w1-swamp"
+            },
             "shownWorldID" : "w0-harbour",
             "situationalBossIDs" : [
 
@@ -2458,6 +3144,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "zone" : "Europe/Athens"
         }
@@ -2601,6 +3290,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "zone" : "Europe/Athens"
         }

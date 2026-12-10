@@ -14,6 +14,7 @@ import app.dadsaga.application.DefaultUndoRecordUseCase
 import app.dadsaga.application.DefaultUpdateMomentUseCase
 import app.dadsaga.application.DefeatBossUseCase
 import app.dadsaga.application.DeleteEventUseCase
+import app.dadsaga.application.FakeSagaOffers
 import app.dadsaga.application.GetHomeOverviewUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.HomeOverview
@@ -217,6 +218,7 @@ class HomeStores(
             progressRepository = progress,
             outfitRepository = outfit,
             standingRepository = standing,
+            sagaOfferRepository = FakeSagaOffers(),
             timeZone = { ZoneOffset.UTC },
         )
 

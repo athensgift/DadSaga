@@ -7,6 +7,7 @@ import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultRestoreSagaUseCase
 import app.dadsaga.application.DefaultUpdateFamilyUseCase
+import app.dadsaga.application.FakeSagaOffers
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.NoReminders
 import app.dadsaga.application.PhotoStore
@@ -35,6 +36,7 @@ import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.Timeline
+import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -60,6 +62,7 @@ class RemovedChildTests {
 
     private val store: LocalStore by lazy { LocalStore.at(storeFile(directory)) }
     private val photos = SpyPhotoStore()
+    private val offers = FakeSagaOffers()
     private val content = StubContentRepository(BundledContentLoader.load())
 
     /** Swift's `Date(timeIntervalSinceReferenceDate: 815_000_000)`. */
@@ -81,8 +84,15 @@ class RemovedChildTests {
     ) = ProgressEvent(authorID = dadID, kind = kind, childID = childID, date = date, photoIDs = photoIDs)
 
     private suspend fun home(childID: UUID?): HomeOverview? =
-        DefaultGetHomeOverviewUseCase(content, store.profiles, store.progress, store.outfit, store.standing, utc)
-            .execute(childID, null, madeAt)
+        DefaultGetHomeOverviewUseCase(
+            content,
+            store.profiles,
+            store.progress,
+            store.outfit,
+            store.standing,
+            offers,
+            utc,
+        ).execute(childID, null, madeAt)
 
     private suspend fun timeline() = DefaultGetTimelineUseCase(content, store.wholeSaga).execute()
 
@@ -95,6 +105,7 @@ class RemovedChildTests {
                 store.profiles,
                 store.progress,
                 store.standing,
+                offers,
                 photos,
                 NoReminders(),
             )
@@ -131,12 +142,14 @@ class RemovedChildTests {
         store: LocalStore,
         photos: PhotoStore,
         name: String,
-    ): PickedFile = DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, files(name)).execute(madeAt) {}.file.picked()
+    ): PickedFile =
+        DefaultMakeSagaCopyUseCase(store.wholeSaga, offers, photos, files(name)).execute(madeAt) {}.file.picked()
 
     /** A phone that imported a copy, and the names its restore asked about. */
     private class Imported(
         val store: LocalStore,
         val photos: PhotoStore,
+        val offers: FakeSagaOffers,
         val childNames: List<String>,
     )
 
@@ -147,11 +160,19 @@ class RemovedChildTests {
     ): Imported {
         val other = LocalStore.at(storeFile(directory.resolve(name)))
         val otherPhotos = SpyPhotoStore()
+        val otherOffers = FakeSagaOffers()
         val restore =
-            DefaultRestoreSagaUseCase(other.wholeSaga, other.progress, otherPhotos, files(name), NoReminders())
+            DefaultRestoreSagaUseCase(
+                other.wholeSaga,
+                other.progress,
+                otherPhotos,
+                otherOffers,
+                files(name),
+                NoReminders(),
+            )
         val opened = restore.open(file) {}
         restore.restore(opened, madeAt)
-        return Imported(other, otherPhotos, opened.childNames)
+        return Imported(other, otherPhotos, otherOffers, opened.childNames)
     }
 
     private suspend fun remove(child: Child) = updateFamily.execute(FamilyEdit(removedIDs = setOf(child.id)), madeAt)
@@ -425,6 +446,10 @@ class RemovedChildTests {
         runTest {
             family()
             remove(lena)
+            val lenas = "${lena.id.uuidString}/birthday/1"
+            val unborns = "${unborn.id.uuidString}/world/w0"
+            offers.markAnswered(lenas)
+            offers.markAnswered(unborns)
 
             val first = imported(copyOf(store, photos, "this"), "first")
             deleteForGood.execute(lena.id, madeAt)
@@ -438,10 +463,12 @@ class RemovedChildTests {
                     ?.map { it.id },
             )
             assertEquals(1, first.photos.storedPhotos().size)
+            assertEquals(setOf(lenas, unborns), first.offers.answered)
             val afterDeletion = checkNotNull(second.store.wholeSaga.readAll())
             assertTrue(afterDeletion.profile.removedChildren.isEmpty())
             assertEquals(listOf(unborn.id), afterDeletion.profile.children.map { it.id })
             assertTrue(afterDeletion.events.isEmpty())
             assertTrue(second.photos.storedPhotos().isEmpty())
+            assertEquals(setOf(unborns), second.offers.answered)
         }
 }
