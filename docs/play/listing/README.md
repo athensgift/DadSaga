@@ -18,7 +18,7 @@ Play counts characters, not bytes, so a Greek letter counts as one. Each file wr
 | --- | --- | --- | --- | --- |
 | App name | 30 | 7 | 7 | Grow users → Store presence → Store listings → Default store listing → App details |
 | Short description | 80 | 78 | 77 | The same page; the first lines a visitor sees under the screenshots |
-| Full description | 4000 | 2733 | 3188 | The same page |
+| Full description | 4000 | 2734 | 3188 | The same page |
 
 The Greek text goes in the same page's "Manage translations" → "Add your own translation text" → Greek (el-GR).
 
