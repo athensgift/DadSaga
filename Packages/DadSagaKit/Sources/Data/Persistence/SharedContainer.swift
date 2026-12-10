@@ -8,7 +8,7 @@ public enum SharedContainerError: Error, Equatable {
 
 /// The folder the app and the widget share through an App Group (ADR-0023): the database and the moment photos.
 enum SharedContainer {
-    static let appGroupID = "group.com.athinodoros.dadsaga"
+    static let appGroupID = "group.app.dadsaga"
 
     /// `Library/Application Support` inside the App Group container. Without the entitlement, a debug build falls
     /// back to the process's own Application Support (the widget then finds no data); a release build throws.

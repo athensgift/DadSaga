@@ -85,8 +85,8 @@ child avatars, hero gear and wardrobe, world map, timeline, Liquid Glass and ada
 - At the first store release of either app: record the content ids that ship (ADR-0083 §4). At the first App Store
   release: record iOS's store and copy (ADR-0060 §5). Both in `docs/RELEASE.md`
 - ✅ Privacy manifests, export compliance key, privacy URL, Release build in CI (ADR-0051, `docs/RELEASE.md`)
-- Team ID in `project.yml`, App Store Connect record, trader details (EU DSA): the record waits on the D-U-N-S
-  number
+- ✅ Team ID in `project.yml` and the identifiers registered to the organization (ADR-0116)
+- App Store Connect record, trader details (EU DSA)
 - ✅ Export and import of the saga: one `.dadsaga` file from Settings › Export and import, imported there or on
   onboarding's first step (ADR-0057). A v1 requirement; checked on a device with a large saga (2026-11-22)
 - Restore from an iCloud backup tested on a device: not tested, and hard for the owner to test. Until it is, the support

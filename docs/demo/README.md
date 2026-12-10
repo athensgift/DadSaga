@@ -21,9 +21,9 @@ worlds follow today's date, so after a few months Lena leaves the Swamp (0–8 m
 UDID=<your booted iPhone 17's UDID>   # xcrun simctl list devices booted
 FILES="$(xcrun simctl get_app_container $UDID com.apple.DocumentsApp groups | awk -F'\t' '/FileProvider.LocalStorage/{print $2}')/File Provider Storage"
 cp docs/demo/demo-en.dadsaga "$FILES/"          # shows in Files › On My iPhone
-xcrun simctl uninstall $UDID com.athinodoros.dadsaga
+xcrun simctl uninstall $UDID app.dadsaga
 xcrun simctl install $UDID <path to the built DadSaga.app>
-xcrun simctl launch $UDID com.athinodoros.dadsaga -AppleLanguages '(en)' -AppleLocale en_US
+xcrun simctl launch $UDID app.dadsaga -AppleLanguages '(en)' -AppleLocale en_US
 #   Greek: -AppleLanguages '(el)' -AppleLocale el_GR
 ```
 

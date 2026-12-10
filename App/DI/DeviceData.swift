@@ -43,7 +43,7 @@ struct DeviceData {
     /// Empty and thrown away: a store in memory, photos in a fresh temporary folder, cleared defaults of its own and
     /// no notifications at all. Only in debug builds, so a release build has one way to open its data.
     private static func uiTesting() -> DeviceData {
-        let suite = "com.athinodoros.dadsaga.uitesting"
+        let suite = "app.dadsaga.uitesting"
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         return DeviceData(

@@ -6,13 +6,13 @@ Connect's, in brackets; the counts are in `README.md`.
 ## Name (30)
 
 ```text
-DadSaga: RPG for New Dads
+DadSaga: New Dad Adventure
 ```
 
 ## Subtitle (30)
 
 ```text
-Fatherhood as a calm adventure
+Quests, guides and baby firsts
 ```
 
 ## Promotional text (170)
@@ -24,7 +24,7 @@ Free, with no ads and no account. Quests for every week, calm guides for the har
 ## Keywords (100 bytes, comma-separated, no spaces)
 
 ```text
-father,baby,newborn,pregnancy,parenting,dad to be,daddy,toddler,journal,memories,quest,photos
+father,newborn,pregnancy,parenting,dad to be,daddy,toddler,journal,memories,photos,rpg
 ```
 
 ## Description (4000)
