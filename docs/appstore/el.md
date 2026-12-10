@@ -6,13 +6,13 @@ Connect's, in brackets; the counts are in `README.md`.
 ## Name (30)
 
 ```text
-DadSaga: RPG για μπαμπάδες
+DadSaga: Για νέους μπαμπάδες
 ```
 
 ## Subtitle (30)
 
 ```text
-Πατρότητα σαν ήρεμη περιπέτεια
+Αποστολές, οδηγοί, αναμνήσεις
 ```
 
 ## Promotional text (170)

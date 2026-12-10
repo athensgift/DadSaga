@@ -1,7 +1,7 @@
 name: DadSaga
 
 options:
-  bundleIdPrefix: com.athinodoros
+  bundleIdPrefix: app.dadsaga
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -14,6 +14,9 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # The organization's team, FAFOUTIS BROTHERS E.E. (ADR-0051 §4). Not a secret.
+    DEVELOPMENT_TEAM: 23ZJ9LTFML
+    CODE_SIGN_STYLE: Automatic
 
 packages:
   DadSagaKit:
@@ -47,7 +50,7 @@ targets:
     entitlements:
       path: App/DadSaga.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.athinodoros.dadsaga]
+        com.apple.security.application-groups: [group.app.dadsaga]
     info:
       path: App/Info.plist
       properties:
@@ -57,7 +60,7 @@ targets:
         # No encryption of its own, only Apple's: no export compliance question for each build (ADR-0051).
         ITSAppUsesNonExemptEncryption: false
         CFBundleURLTypes:
-          - CFBundleURLName: com.athinodoros.dadsaga
+          - CFBundleURLName: app.dadsaga
             CFBundleURLSchemes: [dadsaga]
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [el, en]
@@ -90,7 +93,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.athinodoros.dadsaga
+        PRODUCT_BUNDLE_IDENTIFIER: app.dadsaga
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     scheme:
@@ -114,7 +117,7 @@ targets:
       base:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/DadSaga.app/DadSaga
         BUNDLE_LOADER: $(TEST_HOST)
-        PRODUCT_BUNDLE_IDENTIFIER: com.athinodoros.dadsaga.snapshottests
+        PRODUCT_BUNDLE_IDENTIFIER: app.dadsaga.snapshottests
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
 
@@ -128,7 +131,7 @@ targets:
       - target: DadSaga
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.athinodoros.dadsaga.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: app.dadsaga.uitests
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
 
@@ -152,7 +155,7 @@ targets:
     entitlements:
       path: Widget/DadSagaWidget.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.athinodoros.dadsaga]
+        com.apple.security.application-groups: [group.app.dadsaga]
     info:
       path: Widget/Info.plist
       properties:
@@ -165,7 +168,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.athinodoros.dadsaga.widget
+        PRODUCT_BUNDLE_IDENTIFIER: app.dadsaga.widget
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_EMIT_LOC_STRINGS: YES
 
