@@ -61,7 +61,8 @@ object ManifestRules {
         val unlisted =
             (present - allowed - "permission $INTERNET").sorted().map {
                 "\"$it\" is in the merged manifest but not in manifest-allowlist.txt. Adding it also changes " +
-                    "docs/play/data-safety.md and both privacy pages (ADR-0083 §7)."
+                    "docs/play/data-safety.md, and both privacy pages when something they say stops being true or " +
+                    "complete (ADR-0083 §7, ADR-0115)."
             }
         val stale =
             (allowed - present).sorted().map {
