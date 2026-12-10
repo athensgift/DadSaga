@@ -6,8 +6,8 @@
         library. The debug build's showcase and sample family use it too.
 
         The ground is the one the root draws (DSColor.background, light and dark), on the system's splash and on the
-        window under it, so the launch shows one colour; the splash's icon is the launcher's. AppLook sets the window's
-        ground again when the dad's look isn't the phone's (ADR-0109 §4).
+        window under it, so the launch shows one colour; the splash's icon is the launcher's. AppLook then sets the
+        window's ground to the dad's own look, which may not be the phone's (ADR-0109 §4).
     -->
     <style name="Theme.DadSaga" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>

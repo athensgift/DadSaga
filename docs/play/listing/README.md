@@ -43,7 +43,7 @@ is made from. It keeps to [Play's specification](https://developer.android.com/d
 or shadow, which Play adds itself.
 
 `./gradlew check` fails when iOS's icon changes and this file doesn't. To draw it again, from `android/`:
-`DADSAGA_RECORD_PLAY_ICON=1 ./gradlew -p build-logic test --tests '*PlayIconTests'`.
+`DADSAGA_RECORD_PLAY_ICON=1 ./gradlew -p build-logic test --tests '*PlayIconTests' --rerun`.
 
 ## What the text keeps to
 

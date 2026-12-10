@@ -107,6 +107,10 @@ class AppIconTests {
                     icon(back = """<circle cx="1" cy="1" r="1" fill="#FFFFFF" opacity="0.5"/>""").let(::refusal),
                 "must have a #RRGGBB fill and no stroke" to
                     icon(back = """<circle cx="1" cy="1" r="1"/>""").let(::refusal),
+                "back.svg: a <rect>'s rx must be at most half" to
+                    icon(back = """<rect x="0" y="0" width="72" height="99" rx="38" fill="#FFFFFF"/>""").let(::refusal),
+                "back.svg: <rect> has no number for rx" to
+                    icon(back = """<rect x="0" y="0" width="72" height="99" fill="#FFFFFF"/>""").let(::refusal),
                 "isn't translate(x y)" to icon(back = """<g transform="scale(2)"/>""").let(::refusal),
                 "isn't one M and one Q" to
                     icon(back = """<path d="M0 0 L1 1" fill="none" stroke="#FFFFFF"/>""").let(::refusal),
@@ -133,6 +137,25 @@ class AppIconTests {
             foreground,
         )
         assertTrue(files.getValue(AppIconResources.ICON).contains("<monochrome"), files.toString())
+    }
+
+    @Test
+    fun `given a rectangle and a line, when they are written, then the corners and the line's ends are round`() {
+        val rectangle = IconPart(IconShape.RoundedRectangle(10.0, 20.0, 30.0, 40.0, 5.0), 0xFFFFFF)
+        val line = IconPart(IconShape.Line(1.5 to 2.0, 3.0 to 4.0, 5.0 to 6.0, 7.0), 0xFFFFFF)
+
+        val foreground =
+            AppIconResources.write(AppIcon(0, 0, listOf(rectangle, line))).getValue(AppIconResources.FOREGROUND)
+
+        assertEquals(
+            listOf(
+                "<path android:pathData=\"M15,20h20a5,5 0,0 1,5 5v30a5,5 0,0 1,-5 5h-20a5,5 0,0 1,-5 -5v-30" +
+                    "a5,5 0,0 1,5 -5z\" android:fillColor=\"#FFFFFF\" />",
+                "<path android:pathData=\"M1.5,2Q3,4 5,6\" android:strokeColor=\"#FFFFFF\" " +
+                    "android:strokeWidth=\"7\" android:strokeLineCap=\"round\" />",
+            ),
+            foreground.lines().map(String::trim).filter { it.startsWith("<path") },
+        )
     }
 
     private companion object {

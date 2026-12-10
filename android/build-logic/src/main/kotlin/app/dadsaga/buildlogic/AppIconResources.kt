@@ -5,7 +5,8 @@ import java.math.BigDecimal
 /**
  * Android's launcher icon from iOS's (ADR-0025): an adaptive icon, whose launcher cuts its own shape out of the two
  * layers. Of a layer's 108 dp a launcher shows the middle 72, so iOS's square is drawn at those 72 and the ground goes
- * on to the edges. The themed icon is the same drawing, which the launcher paints in one colour.
+ * on to the edges. The figures keep iOS's proportions: about 40 dp of the 66 that every launcher shows, under the 48
+ * Android's guide suggests. The themed icon is the same drawing, which the launcher paints in one colour.
  */
 object AppIconResources {
     const val ICON = "mipmap-anydpi/ic_launcher.xml"

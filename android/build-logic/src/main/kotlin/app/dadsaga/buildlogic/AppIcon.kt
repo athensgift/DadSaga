@@ -187,25 +187,33 @@ object AppIconReader {
         }
         val shape =
             when (tagName) {
-                "circle" -> {
-                    IconShape.Circle(context.x + number("cx"), context.y + number("cy"), number("r"))
-                }
-
-                "rect" -> {
-                    IconShape.RoundedRectangle(
-                        x = context.x + number("x"),
-                        y = context.y + number("y"),
-                        width = number("width"),
-                        height = number("height"),
-                        radius = number("rx"),
-                    )
-                }
-
-                else -> {
-                    line(context)
-                }
+                "circle" -> circle(context)
+                "rect" -> rectangle(context)
+                else -> line(context)
             }
         return IconPart(shape, rgb.drop(1).toInt(HEX))
+    }
+
+    private fun Element.circle(context: Context) =
+        IconShape.Circle(
+            x = context.x + number(context, "cx"),
+            y = context.y + number(context, "cy"),
+            radius = number(context, "r"),
+        )
+
+    private fun Element.rectangle(context: Context): IconShape.RoundedRectangle {
+        val rectangle =
+            IconShape.RoundedRectangle(
+                x = context.x + number(context, "x"),
+                y = context.y + number(context, "y"),
+                width = number(context, "width"),
+                height = number(context, "height"),
+                radius = number(context, "rx"),
+            )
+        require(2 * rectangle.radius <= minOf(rectangle.width, rectangle.height)) {
+            "${context.file}: a <rect>'s rx must be at most half its shorter side."
+        }
+        return rectangle
     }
 
     private fun Element.line(context: Context): IconShape.Line {
@@ -223,6 +231,9 @@ object AppIconReader {
         return IconShape.Line(from, control, to, width)
     }
 
-    private fun Element.number(name: String): Double =
-        requireNotNull(getAttribute(name).toDoubleOrNull()) { "<$tagName> has no number for $name." }
+    private fun Element.number(
+        context: Context,
+        name: String,
+    ): Double =
+        requireNotNull(getAttribute(name).toDoubleOrNull()) { "${context.file}: <$tagName> has no number for $name." }
 }
