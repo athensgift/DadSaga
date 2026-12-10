@@ -89,7 +89,7 @@ It builds what ADR-0023, ADR-0084 §7, ADR-0111 §1 and ADR-0113 §2 leave to 3.
 | | Adds | Changes |
 |---|---|---|
 | **3.3a** (this one) | `:widget`: `HomeWidgetContent.kt`, `HomeWidgetPresenter.kt`, `HomeWidgetPresenterTests`; `:localization`: `SkillName.kt`, `SkillNameTests` | `ModuleRules` (one arrow), `:localization`'s build file, `SagaTexts` (loses `skill`) and its callers; this ADR and its index row |
-| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `HomeGlanceWidget`, `HomeWidgetView`; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-36`, the error layout | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
+| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `WidgetDependencies`, `HomeGlanceWidget`, `HomeWidgetView`, the error layout; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-v36` | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
 
 3.3a touches no manifest, stored field, library or permission, so neither privacy page nor `data-safety.md` changes with it
 (ADR-0083 §7). No Swift file changes in either pull request.
@@ -170,7 +170,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `widgetFeatures=reconfigurable|configuration_optional` (§6), `previewImage` and `previewLayout` absent (§9). The
   receiver's label is `@string/widget_name`.
 - **Not on the lock screen** (ADR-0023, Deferred): `home_screen` alone doesn't keep it off, since from Android 16 a host may
-  offer every widget there. `res/xml-36/home_widget_info.xml` is the same provider with
+  offer every widget there. `res/xml-v36/home_widget_info.xml` is the same provider with
   `widgetCategory=home_screen|not_keyguard`. The host is what respects it, so no text promises "never".
 - **How it gets what it needs:** Glance makes the receiver by reflection, with no `Context`, and reads its
   `glanceAppWidget`. So there is one form, `HomeGlanceWidget(dependencies: (Context) -> WidgetDependencies)`, called only in
@@ -180,11 +180,10 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `system_app_widget_background_radius`, our own padding (no content margins on Android); no accent or tint mode (Android
   has none). The moment tile with a photo is the photo, `ContentScale.Crop`, with a translucent band under the caption;
   without one, the tint, the emoji and the caption. Whole tile one `contentDescription` ("title, day").
-- **Taps:** `actionStartActivity(MainActivity.linkIntent(context, link.url))` on each half in the medium size, on the
+- **Taps:** `actionStartActivity` with the intent `:app` gives for the tile's link, on each half in the medium size, on the
   whole quest tile in the small; the message tile, and a content with `link == null`, start the icon's intent, with
-  `FLAG_ACTIVITY_NEW_TASK`. The widget
-  never records (ADR-0006, ADR-0023). `:widget` does not know `MainActivity`: the intents come in from `:app` as
-  `(Context, AppLink?) -> Intent`.
+  `FLAG_ACTIVITY_NEW_TASK`. The widget never records (ADR-0006, ADR-0023). `:widget` does not know `MainActivity`: the intents come in from `:app` as
+  `(Context, AppLink?) -> Intent`, which is `MainActivity.linkIntent(context, link.url)` or the icon's.
 
 ### 6. One child per widget: the configuration page (3.3b)
 - **Placed with no question** (`configuration_optional`): the first child, the photo on, as iOS's `defaultResult` and
@@ -193,9 +192,11 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `onDelete` returns), as the platform's `getAppWidgetId` note asks: keys `child` (the id text, read by `uuidOrNull`)
   and `showsPhoto` (default true), as `WidgetChoice(childID: UUID?, showsPhoto: Boolean)`. It holds no name.
 - **The page:** the view model, state and view are in `:presentation`, beside `AppLook` (ADR-0007); `:app` has only
-  `WidgetSettingsActivity`. It shows `widget_settings` as its title, `widget_child` with `widget_child_explainer` over one
+  `WidgetSettingsActivity`. `:presentation` doesn't see `:widget`, and needs no port for it: the view model takes the stored
+  child id and photo switch as plain values, reads the children through `GetProfileUseCase`, and gets a `save: suspend (UUID?, Boolean) -> Unit`. The Activity checks the id, reads `WidgetChoice` and passes a
+  `save` that writes it. The page shows `widget_settings` as its title, `widget_child` with `widget_child_explainer` over one
   radio row per child (the family's names), `widget_show_photo` as a switch, and "Save"; no string is new. With no family
-  yet, or a store that can't be read, it shows the widget's own line, `open_dadsaga_to_start_the`, and no Save. Save
+  yet, or a store that can't be read, it shows the widget's own line, `open_dadsaga_to_start_the`, and no Save. `save`
   writes the state, calls `update` for that widget and answers `RESULT_OK` with `EXTRA_APPWIDGET_ID`. Back changes nothing.
 - **Which widget:** the id in the intent must be one of `AppWidgetManager.getAppWidgetIds(HomeWidgetReceiver)`:
   `getGlanceIdBy` accepts any number, and a Save for an unknown one would leave a state file nothing deletes. Any other id,
