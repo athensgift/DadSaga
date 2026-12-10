@@ -91,14 +91,15 @@ waits for are.
 - A link to the quest already open finds the same sheet hiding: `GuardedSheet` shows it again.
 
 ### 6. The other tabs
-iOS tells each tab that a link will open. Here the tab hears that it no longer shows, which it already did: the
-timeline's clean editor, its deletion's question and its "Couldn't delete", Settings' "Start over?", the mail fallback and "My family"'s
-deletion's question are modal, so only a link can take the dad away from one, and none is there when he comes back.
-"Export and import" already closed on leaving, its import's question with it. Other pages stay open.
+iOS tells each tab that a link will open. Here the tab hears that it no longer shows, which it already did. These are
+modal, so only a link can take the dad away from one, and none is there when he comes back: the timeline's clean editor,
+its deletion's question and its "Couldn't delete"; Settings' "Start over?" and mail fallback; "My family"'s deletion's
+question. "Export and import" already closed on leaving, its import's question with it. Other pages stay open.
 
-What a screen keeps open itself (a photo, a date or time picker, a row's menu, a first's "Delete?") is in saved state, not
-in a view model. `rememberUntilLink` names it after the number of links opened (`RootViewModel.linksOpened`), so a link ends
-it on every tab, whether it is on screen or saved with a tab the dad was taken from.
+What a screen keeps open itself (a photo, a date or time picker, a row's menu, a first's "Delete?") is in saved state,
+not in a view model. `rememberUntilLink` names it after the number of links opened (`RootViewModel.linksOpened`), so a
+link ends it on every tab, on screen or saved with a tab the dad was taken from, even if home then finds nothing to
+open. Proved by `UntilLinkDeviceTests`.
 
 ### 7. The weekly note's tap
 `ReminderNotifier` takes `linkIntent`, so a tap is the same intent as any link of the app's own, and opens the quest's
