@@ -38,11 +38,22 @@ internal class EncoderSession private constructor(
 
     /** Every frame has been drawn and presented: the encoder may finish. Returns how many pictures it gave. */
     suspend fun finish(): Int {
-        codec.signalEndOfInputStream()
+        wrapped("ending the encoder's input") { codec.signalEndOfInputStream() }
         val count = ended.await()
-        muxer.stop()
+        wrapped("finishing the file") { muxer.stop() }
         muxing = false
         return count
+    }
+
+    private inline fun wrapped(
+        step: String,
+        block: () -> Unit,
+    ) = try {
+        block()
+    } catch (
+        @Suppress("TooGenericExceptionCaught") error: RuntimeException,
+    ) {
+        throw FilmError.WriterFailed("$step failed", error)
     }
 
     /** Lets everything go; the file stays as it is. Safe after a failure, and to call twice. */
@@ -84,7 +95,9 @@ internal class EncoderSession private constructor(
                 }
                 codec.releaseOutputBuffer(index, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) ended.complete(written)
-            } catch (@Suppress("TooGenericExceptionCaught") error: RuntimeException) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: RuntimeException,
+            ) {
                 ended.completeExceptionally(FilmError.WriterFailed("writing the film failed", error))
             }
         }
@@ -100,8 +113,22 @@ internal class EncoderSession private constructor(
     companion object {
         private const val KEY_FRAME_SECONDS = 2
 
-        /** An encoder for [spec], writing to [output]. */
+        /** An encoder for [spec], writing to [output]; what fails to start is a [FilmError]. */
         fun start(
+            spec: FilmSpec,
+            output: File,
+        ): EncoderSession =
+            try {
+                open(spec, output)
+            } catch (error: FilmError) {
+                throw error
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception,
+            ) {
+                throw FilmError.WriterFailed("the encoder couldn't start", error)
+            }
+
+        private fun open(
             spec: FilmSpec,
             output: File,
         ): EncoderSession {
@@ -124,7 +151,7 @@ internal class EncoderSession private constructor(
                 }.getOrThrow()
         }
 
-        /** What an encoder must take: H.264 from a surface, High profile if [profile]. No frame rate, as the lookup asks. */
+        /** What an encoder must take: H.264 from a surface, High profile if [profile]; no frame rate, for lookups. */
         private fun lookup(
             spec: FilmSpec,
             profile: Boolean,
@@ -137,7 +164,7 @@ internal class EncoderSession private constructor(
             }
         }
 
-        /** The film's format: BT.709 in limited range, as iOS tags its films, a key frame every two seconds, no B-frames. */
+        /** The film's format: BT.709 limited, as iOS tags its films; a key frame every two seconds; no B-frames. */
         private fun format(
             spec: FilmSpec,
             profile: Boolean,

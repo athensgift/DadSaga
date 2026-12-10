@@ -65,7 +65,10 @@ internal class HardwareFrameSink(
                     .setVsyncTime(vsync)
                     .setWaitForPresent(number == frameCount - 1)
                     .syncAndDraw()
-            if (result and (HardwareRenderer.SYNC_LOST_SURFACE_REWARD_IF_FOUND or HardwareRenderer.SYNC_CONTEXT_IS_STOPPED) != 0) {
+            if (result and
+                (HardwareRenderer.SYNC_LOST_SURFACE_REWARD_IF_FOUND or HardwareRenderer.SYNC_CONTEXT_IS_STOPPED) !=
+                0
+            ) {
                 throw FilmError.WriterFailed("the renderer lost the encoder's surface ($result)")
             }
             if (result and HardwareRenderer.SYNC_FRAME_DROPPED == 0) return

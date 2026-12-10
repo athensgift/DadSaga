@@ -2,7 +2,8 @@ package app.dadsaga.domain
 
 /**
  * How long each of a saga film's scenes lasts in frames, and how many frames it takes to fade in from the one before
- * (ADR-0036 §5, ADR-0118 §4). The Swift core's `SagaFilmTiming`, replayed against `contract/rules/saga-film-timing.json`.
+ * (ADR-0036 §5, ADR-0118 §4). The Swift core's `SagaFilmTiming`, replayed against
+ * `contract/rules/saga-film-timing.json`.
  */
 object SagaFilmTiming {
     /** How many frames a scene takes to fade in from the one before. */
@@ -56,4 +57,6 @@ val SagaScene.showsPhotoAlone: Boolean
 
 /** Whether the film draws the scene: all but a quest without a cover, which the storyboard never keeps. */
 val SagaScene.isShown: Boolean
-    get() = kind !is SagaScene.Kind.Entry || kind.entry.kind !is TimelineEntry.Kind.Quest || kind.entry.coverPhotoID != null
+    get() =
+        kind !is SagaScene.Kind.Entry || kind.entry.kind !is TimelineEntry.Kind.Quest ||
+            kind.entry.coverPhotoID != null

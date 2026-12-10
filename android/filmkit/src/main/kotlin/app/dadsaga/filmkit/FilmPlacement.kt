@@ -15,7 +15,8 @@ internal object FilmPlacement {
         height: Int,
         spec: FilmSpec,
         camera: FilmCamera,
-    ): Placement = aimed(width, height, spec, minOf(widthScale(width, spec), heightScale(height, spec)) * camera.zoom, camera)
+    ): Placement =
+        aimed(width, height, spec, minOf(widthScale(width, spec), heightScale(height, spec)) * camera.zoom, camera)
 
     /** The photo filling the frame, centred: what its blurred backdrop is made of. */
     fun filling(
@@ -30,7 +31,8 @@ internal object FilmPlacement {
         height: Int,
         spec: FilmSpec,
     ): Placement {
-        if (width <= 0 || height <= 0 || (width == spec.width && height == spec.height)) return Placement(1.0, 0.0, 0.0)
+        val isFilmSize = width == spec.width && height == spec.height
+        if (width <= 0 || height <= 0 || isFilmSize) return Placement(1.0, 0.0, 0.0)
         val scale = minOf(widthScale(width, spec), heightScale(height, spec))
         return Placement(scale, (spec.width - width * scale) / 2, (spec.height - height * scale) / 2)
     }
@@ -45,7 +47,14 @@ internal object FilmPlacement {
         length: Double,
         frame: Double,
         center: Double,
-    ): Double = if (length <= frame) (frame - length) / 2 else minOf(0.0, maxOf(frame - length, frame / 2 - center * length))
+    ): Double =
+        if (length <=
+            frame
+        ) {
+            (frame - length) / 2
+        } else {
+            minOf(0.0, maxOf(frame - length, frame / 2 - center * length))
+        }
 
     private fun aimed(
         width: Int,

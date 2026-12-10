@@ -9,7 +9,7 @@ class SagaFilmTimingTests {
     private val fixtures = SagaFixtures()
 
     @Test
-    fun `given seconds on a half frame, when counted in frames, then the half goes up, where rounding to even goes down`() {
+    fun `given seconds on a half frame, when counted, then the half goes up where rounding to even goes down`() {
         // 0.75 s × 30 is 22.5 frames: 23 away from zero, 22 to even.
         assertEquals(23, SagaFilmTiming.frames(0.75, 30))
         assertEquals(75, SagaFilmTiming.frames(2.5, 30))
@@ -22,7 +22,7 @@ class SagaFilmTimingTests {
     }
 
     @Test
-    fun `given a first with further photos and two quests with photos, when timed, then photos alone fade in faster`() {
+    fun `given a first with further photos and a quest's photo, when timed, then photos alone fade in faster`() {
         val storyboard =
             fixtures.storyboard(
                 listOf(
@@ -41,7 +41,7 @@ class SagaFilmTimingTests {
     }
 
     @Test
-    fun `given each kind of scene, when asked, then a further photo and a quest are photos alone, and nothing else is`() {
+    fun `given each kind of scene, when asked, then only a further photo and a quest are photos alone`() {
         val storyboard =
             fixtures.storyboard(
                 listOf(
@@ -63,7 +63,16 @@ class SagaFilmTimingTests {
             }
 
         assertEquals(
-            listOf("opening false", "chapter false", "a false", "b true", "c false", "chapter false", "d true", "credits false"),
+            listOf(
+                "opening false",
+                "chapter false",
+                "a false",
+                "b true",
+                "c false",
+                "chapter false",
+                "d true",
+                "credits false",
+            ),
             alone,
         )
         assertTrue(storyboard.scenes.all { it.isShown })

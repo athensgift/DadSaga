@@ -1,5 +1,6 @@
 package app.dadsaga.filmkit
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -18,7 +19,7 @@ internal fun interface ShotSource<S : FilmShot> {
     suspend fun load(clip: FilmClip): S
 }
 
-/** An earlier shot that a clip's first frames dissolve in from: its frame [local], and how far the dissolve has come. */
+/** An earlier shot a clip's first frames dissolve in from: its frame [local], and how far the dissolve has come. */
 internal class Fade<S : FilmShot>(
     val from: S,
     val local: Int,
@@ -51,20 +52,12 @@ internal class FilmTrack<S : FilmShot>(
     private val loading: CoroutineContext,
 ) {
     /** @param written called after each frame with the number of frames drawn so far. */
-    @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun write(written: (Int) -> Unit) =
         coroutineScope {
             val clips = timeline.clips
-            val live = mutableListOf<S>()
-            var upcoming: Deferred<S>? = null
-
-            fun load(clip: FilmClip) = async(loading) { source.load(clip) }
-
-            fun letGo(shot: S?) {
-                if (shot != null && live.remove(shot)) shot.recycle()
-            }
+            val shots = Shots(this)
             try {
-                var current = withContext(loading) { source.load(clips.first()) }.also { live += it }
+                var current = shots.load(clips.first())
                 var previous: S? = null
                 var previousFrames = 0
                 var number = 0
@@ -73,31 +66,57 @@ internal class FilmTrack<S : FilmShot>(
                     for (local in 0 until clip.frames) {
                         ensureActive()
                         if (local == fadeFrames) {
-                            letGo(previous)
+                            shots.letGo(previous)
                             previous = null
-                            clips.getOrNull(index + 1)?.let { upcoming = load(it) }
+                            shots.loadAhead(clips.getOrNull(index + 1))
                         }
                         val fade = previous?.let { Fade(it, previousFrames - 1, (local + 1.0) / (fadeFrames + 1)) }
                         sink.draw(number, current, local, fade)
-                        number++
-                        written(number)
+                        written(++number)
                     }
                     previous = current
                     previousFrames = clip.frames
-                    upcoming?.let { next ->
-                        upcoming = null
-                        current = next.await().also { live += it }
-                    }
+                    current = shots.next() ?: current
                 }
-                letGo(previous)
             } finally {
-                upcoming?.let { next ->
-                    when {
-                        !next.isCompleted -> next.cancel()
-                        next.getCompletionExceptionOrNull() == null -> next.getCompleted().recycle()
-                    }
-                }
-                live.toList().forEach(::letGo)
+                shots.letGoOfAll()
             }
         }
+
+    /** The shots loaded and not yet let go, and the one loading ahead. */
+    private inner class Shots(
+        private val scope: CoroutineScope,
+    ) {
+        private val live = mutableListOf<S>()
+        private var upcoming: Deferred<S>? = null
+
+        suspend fun load(clip: FilmClip): S = withContext(loading) { source.load(clip) }.also { live += it }
+
+        fun loadAhead(clip: FilmClip?) {
+            upcoming = clip?.let { scope.async(loading) { source.load(it) } }
+        }
+
+        /** The shot loading ahead, once it has loaded; `null` if none is. */
+        suspend fun next(): S? {
+            val next = upcoming ?: return null
+            upcoming = null
+            return next.await().also { live += it }
+        }
+
+        fun letGo(shot: S?) {
+            if (shot != null && live.remove(shot)) shot.recycle()
+        }
+
+        @OptIn(ExperimentalCoroutinesApi::class)
+        fun letGoOfAll() {
+            upcoming?.let { next ->
+                when {
+                    !next.isCompleted -> next.cancel()
+                    next.getCompletionExceptionOrNull() == null -> next.getCompleted().recycle()
+                }
+            }
+            upcoming = null
+            live.toList().forEach(::letGo)
+        }
+    }
 }

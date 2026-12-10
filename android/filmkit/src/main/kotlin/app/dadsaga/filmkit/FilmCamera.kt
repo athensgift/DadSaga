@@ -60,13 +60,15 @@ class FilmCamera(
             length: Double,
             seen: Double,
         ): Double {
-            if (seen >= 1) return 0.5
             val half = seen / 2
             val lowest = maxOf(half, start + length - half)
             val highest = minOf(1 - half, start + half)
             val middle = start + length / 2
-            if (lowest > highest) return minOf(1 - half, maxOf(half, middle))
-            return minOf(highest, maxOf(lowest, middle))
+            return when {
+                seen >= 1 -> MIDDLE
+                lowest > highest -> minOf(1 - half, maxOf(half, middle))
+                else -> minOf(highest, maxOf(lowest, middle))
+            }
         }
     }
 }
@@ -98,7 +100,8 @@ sealed interface FilmMotion {
     ): FilmCamera {
         if (this !is KenBurns) return FilmCamera()
         val linear = if (frames > 1) local.toDouble() / (frames - 1) else 0.0
-        val eased = linear * linear * (3 - 2 * linear)
+        // Smoothstep: 3t² − 2t³.
+        val eased = linear * linear * (SMOOTHSTEP_A - 2 * linear)
 
         fun blend(
             first: Double,
@@ -111,3 +114,8 @@ sealed interface FilmMotion {
         )
     }
 }
+
+private const val SMOOTHSTEP_A = 3.0
+
+/** The middle of a picture's side, in unit coordinates. */
+private const val MIDDLE = 0.5

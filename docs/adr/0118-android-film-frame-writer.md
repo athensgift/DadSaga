@@ -30,7 +30,7 @@
 
 ### 1. One drawing path: `HardwareRenderer` and a `RenderNode`
 - Each frame is recorded into one `RenderNode` and drawn with `HardwareRenderer.createRenderRequest().syncAndDraw()` on
-  the encoder's input `Surface`, with the renderer opaque and its name set. `lockHardwareCanvas()` is not used.
+  the encoder's input `Surface`, with the renderer opaque. `lockHardwareCanvas()` is not used.
 - **Why:** a frame the renderer declines is reported, so the writer redraws it, where the canvas drops it unseen; the
   last frame is drawn with `setWaitForPresent(true)`, so the writer knows it has reached the surface, where the canvas's
   post returns before the frame is drawn and the spike slept 250 ms; and it measured no loss in five films. The drawing
@@ -59,6 +59,9 @@
 - **A frame lost anywhere** makes the count that comes out differ from `timeline.frameCount`. The writer then deletes
   the file and throws `FilmError.FramesLost(expected, written)`, which the sheet will offer to make again (4.4b). A film
   whose frames come early is never kept.
+- **Errors:** what fails in the writer (the encoder, the muxer, the renderer) is a `FilmError`; a loader's own error
+  comes back as it was thrown, as Swift's `FilmEncoder` does. A failure with under 16 MB left beside the file is
+  `FilmError.NotEnoughSpace`. Whatever ends a film early, its file is deleted.
 - **Test-only marker:** a hook on the internal writer, `null` in production, draws a frame's number on it so a test can
   read it back (§6). No marker is in a production frame.
 
@@ -79,19 +82,22 @@
   `clips(for:framesPerSecond:)`: per scene its frames and the fade it asks for (none for the first; 9 between two
   photos alone, 12 otherwise); a quest with no photo is left out, as `SagaFilmScriptBuilder` leaves it. The half goes
   away from zero. `SagaFilmTimelineBuilder` calls it instead of its own arithmetic, so the golden and the film cannot
-  drift: a Presentation test holds `SagaFilmCard.isPhotoAlone` to `showsPhotoAlone` over the golden's films.
+  drift: a Presentation test holds `SagaFilmCard.isPhotoAlone` to `showsPhotoAlone` over a film with every kind of
+  scene.
 - **`FilmClip.fadeFrames`** (what the film really fades: the request, at least 0 and under the clip's length) and
   **`FilmTimeline.frameCount`** are FilmKit's, `fadeFrames` made public on iOS for the recorder.
 - **Golden** `contract/rules/saga-film-timing.json`: for each film of `saga-storyboard.json` by name, and for each of
-  its photo choices, `{name, clips: [{frames, transitionFrames?, fadeFrames}], frameCount}` and the frame rate. Whole
-  numbers only, no seconds, no XP. Swift records it from `SagaStoryboardCases` through the real code; Kotlin runs
-  `SagaStoryboard.make` on the inputs of `saga-storyboard.json` and answers it. A checklist holds a clip whose
-  seconds × 30 ends in a half, so rounding to even would differ.
+  its photo choices, `{name, clips: [{frames, transitionFrames?, fadeFrames?}], frameCount}` and the frame rate, plus
+  `rounding`: a few lengths in seconds (as bits) with their frames. No film of the cases lands on half a frame, so that
+  list holds two that do where rounding to even would differ (0.75 s, 2.75 s), and a film's 90.00000000000003 s. Swift
+  records it from `SagaStoryboardCases` through the real code; Kotlin runs `SagaStoryboard.make` on the inputs of
+  `saga-storyboard.json` and answers it. A 90 s film is not always 2,700 frames: each scene is rounded on its own, and
+  two of the cases' 90 s films take 2,701 and 2,703.
 
 ### 6. The tests
 - **JVM:** the timing (Domain and the replay), the cameras, placement, backdrop, sequencing and cleanup (§4).
-- **Instrumented, in `:filmkit`'s `androidTest`, run by hand on `spike36`** (as ADR-0089 §6): the golden's own 90 s film,
-  of generated photos and overlays, is written with the marker and every frame read back with `MediaExtractor` and a
+- **Instrumented, in `:filmkit`'s `androidTest`, run by hand on `spike36`** (as ADR-0089 §6): the golden's longest film
+  (2,985 frames, 99.5 s, of firsts past the length), of generated 2,048-pixel photos gliding and Canvas-drawn cards, is written with the marker and every frame read back with `MediaExtractor` and a
   decoder: the count is the golden's `frameCount`, the numbers are 0 to n − 1 once each, and the presentation times are
   `n × 1,000,000 / fps` to within the muxer's tick. The same test, run with an argument on a phone, measures the time,
   the peak memory with the dma-bufs, the thermal status and the lost frames, as the spike did.
@@ -129,5 +135,8 @@
 ## Verification status
 `HardwareRenderer`, `FrameRenderRequest` (`setVsyncTime`, `setWaitForPresent`, `syncAndDraw`) and
 `MediaCodec.createInputSurface` were read in the Android reference on 2026-12-10. The spike's code is in
-`DadSaga-planning/spike-film-android`. Not measured: the phone unplugged, another phone, the real cards; whether a
+`DadSaga-planning/spike-film-android`. Measured with this writer on 2026-12-10, the golden's longest film (2,985 frames,
+99.5 s; generated 2,048-pixel photos, no music), plugged in: on the Galaxy A32 5G, 100.0 s, a peak of 231 MB (PSS 112 MB
+and dma-bufs 127 MB), thermal status 0, no frame lost or redrawn; on `spike36`, 99.8 s, 77 MB, none lost. The
+read-back on `spike36` found every frame once, in order, at its number's time. Not measured: the phone unplugged, another phone, the real cards; whether a
 redrawn frame is ever drawn twice (the read-back test says).

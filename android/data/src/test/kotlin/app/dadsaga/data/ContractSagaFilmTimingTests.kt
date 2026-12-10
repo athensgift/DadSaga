@@ -32,7 +32,7 @@ class ContractSagaFilmTimingTests {
     private val storyboards = Contract.json("rules/saga-storyboard.json")
 
     @Test
-    fun `given the storyboards of the film cases, when timing them in frames, then they are what the recorded file holds`() {
+    fun `given the film cases, when timing them in frames, then they are what the recorded file holds`() {
         ContractReplay.check(ContractReplay.SAGA_FILM_TIMING) {
             assertNull(firstDifference(recorded, replayed()))
         }

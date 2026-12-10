@@ -48,4 +48,6 @@ internal class FramePacer(
 internal fun presentationMicros(
     number: Int,
     framesPerSecond: Int,
-): Long = number * 1_000_000L / framesPerSecond
+): Long = number * MICROS_PER_SECOND / framesPerSecond
+
+private const val MICROS_PER_SECOND = 1_000_000L

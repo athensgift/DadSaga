@@ -13,8 +13,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * surface by the GPU, one clip's images loading while the one before is written. The music is added afterwards (4.2b).
  *
  * Cancelling the calling coroutine stops it before the next frame, deletes the file and rethrows the cancellation; any
- * failure deletes the file too. A film whose encoder gave a picture too few or too many fails with
- * [FilmError.FramesLost]: a film is whole, or there is none.
+ * failure deletes the file too, and comes back as it was: a loader's own error, or the writer's as a [FilmError]. A
+ * film whose encoder gave a picture too few or too many fails with [FilmError.FramesLost]: a film is whole, or there
+ * is none.
  */
 class FilmEncoder internal constructor(
     private val hook: FilmFrameHook?,
@@ -45,14 +46,13 @@ class FilmEncoder internal constructor(
         } catch (cancelled: CancellationException) {
             output.delete()
             throw cancelled
-        } catch (@Suppress("TooGenericExceptionCaught") error: Exception) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
             val full = output.parentFile?.let { it.usableSpace < FULL_DISK_BYTES } == true
             output.delete()
-            throw when {
-                full -> FilmError.NotEnoughSpace(error)
-                error is FilmError -> error
-                else -> FilmError.WriterFailed(error.message ?: error.javaClass.name, error)
-            }
+            // The writer's own failures are already `FilmError`s; a loader's comes back as it was thrown.
+            throw if (full) FilmError.NotEnoughSpace(error) else error
         } finally {
             drawing.close()
         }

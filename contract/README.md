@@ -29,6 +29,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
 | `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
 | `rules/saga-storyboard.json` | `SagaStoryboard.make` (the scenes, each one's seconds, the film's days and the child's age), and the photos chosen for it: `photosShownAlone`, `photoChoices` and `choosingPhotos`, on the recorder's own cards | `ContractSagaStoryboardTests.recordedStoryboards` (DataTests) |
+| `rules/saga-film-timing.json` | `SagaFilmTiming` (each scene's frames and the fade it asks for), `FilmClip.fadeFrames` and `FilmTimeline.frameCount` for every film and photo choice of `saga-storyboard.json`, and a few lengths rounded to frames | `ContractSagaFilmTimingTests.recordedTiming` (DataTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter, the day in the phone's zone and the film offered | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
@@ -327,6 +328,18 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **Each of a film's `choices`** is `{name, ratings, unreadable, photoChoices, storyboard}`: the photos as rated and
   read, and the film with them chosen. Ratings go by photo id, and the sets are ascending. A score of `-0` ties with
   `0`, as Swift's `==`; Kotlin's `compareTo` and a data class's `equals` tell them apart.
+
+## The film's timing
+- **The films are the storyboard's** (ADR-0118 §5): each film of `saga-storyboard.json` that has one, then each of its
+  choices as `"<film> / <choice>"`, made again from that file's inputs on both sides. `{framesPerSecond, rounding,
+  films}`; a film is `{name, clips, frameCount}` and a clip `{frames, transitionFrames?, fadeFrames?}`, the first clip
+  with neither (it cuts in). `transitionFrames` is the fade asked for (12, or 9 between two photos alone),
+  `fadeFrames` the one `:filmkit` gives (cut short so a clip ends as itself).
+- **A scene's frames** are `max(1, seconds × 30)` rounded half away from zero, each scene on its own: a 90 s film can be
+  2,701 frames. `rounding` holds lengths no case has, as bits, with their frames: 0.75 s and 2.75 s are where rounding
+  to even would differ.
+- **Not recorded:** the camera's motion, the cards, the photos and the music; the read-back on a device checks what is
+  drawn and when (`:filmkit`'s `FilmReadBackTests`).
 
 ## Screen queries
 - **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then

@@ -31,8 +31,9 @@ internal object Backdrop {
     /** The box radius whose [PASSES] passes spread as far as iOS's Gaussian does, at the backdrop's size. */
     fun radius(spec: FilmSpec): Int {
         val sigma = spec.width * SIGMA_PER_WIDTH / SHRINK
-        // Three boxes of width w spread as a Gaussian of sigma² = 3 (w² − 1) / 12.
-        return ((sqrt(4 * sigma * sigma + 1) - 1) / 2).roundToInt()
+        // Boxes of width w, n times over, spread as a Gaussian of sigma² = n (w² − 1) / 12.
+        val width = sqrt(BOX_VARIANCE * sigma * sigma / PASSES + 1)
+        return ((width - 1) / 2).roundToInt()
     }
 
     /** The blurred and darkened backdrop of [photo], a software bitmap. */
@@ -114,9 +115,29 @@ internal object Backdrop {
             (encode(maxOf(0.0, decode(value / BYTE.toDouble()) - DARKENING)) * BYTE).roundToInt()
         }
 
-    private fun decode(value: Double) = if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+    /** An sRGB value in linear light. */
+    private fun decode(value: Double) =
+        if (value <=
+            SRGB_LINEAR_LIMIT
+        ) {
+            value / SRGB_SLOPE
+        } else {
+            ((value + SRGB_OFFSET) / (1 + SRGB_OFFSET)).pow(SRGB_GAMMA)
+        }
 
-    private fun encode(value: Double) = if (value <= 0.0031308) value * 12.92 else 1.055 * value.pow(1 / 2.4) - 0.055
+    /** A value in linear light in sRGB. */
+    private fun encode(value: Double) =
+        if (value <= SRGB_LINEAR_LIMIT / SRGB_SLOPE) {
+            value * SRGB_SLOPE
+        } else {
+            (1 + SRGB_OFFSET) * value.pow(1 / SRGB_GAMMA) - SRGB_OFFSET
+        }
+
+    private const val BOX_VARIANCE = 12.0
+    private const val SRGB_LINEAR_LIMIT = 0.04045
+    private const val SRGB_SLOPE = 12.92
+    private const val SRGB_OFFSET = 0.055
+    private const val SRGB_GAMMA = 2.4
 
     private const val OPAQUE = -0x1000000
     private const val RED = 16
