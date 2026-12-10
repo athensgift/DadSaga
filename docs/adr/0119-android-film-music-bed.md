@@ -46,12 +46,17 @@
 - **Sources:** a track under 0.5 s (its `KEY_DURATION`) is `MusicTooShort`, even under a shorter film, as on iOS. One
   whose first pass decodes more than 100 ms short of its `KEY_DURATION` (iOS allows 50 ms against the film's end; a
   file's length may count its encoder's priming, about 45 ms, which a decoder may leave out), whose later pass gives
-  nothing, or whose decoder or extractor fails, is `MusicUnreadable`. A source with no `audio/` track is `MusicHasNoAudio`. These are found by opening the source before
-  the first picture is drawn, where iOS finds them when the music is reached.
+  nothing, whose rate or channels change on the way, or whose decoder or extractor fails, is `MusicUnreadable`. A
+  source with no `audio/` track is `MusicHasNoAudio`. A source that has no sound, says it is too short or can't be
+  decoded at all is found by opening it and decoding its first block before the first picture is drawn; what only
+  shows at the music's end (a first pass too short, or short of its word) or later fails the film when it is reached,
+  as on iOS, and only when the film outlasts the first pass.
 - **Mono and stereo only:** a mono source is duplicated to both channels; more than two channels is `MusicUnreadable`.
   16-bit and float PCM decoder output are read; any other encoding is `MusicUnreadable`.
-- **A different rate is resampled**, never refused: a windowed-sinc filter (64 taps, 256 sub-phases, linear between
-  them, cut-off at the lower of the two rates), pure Kotlin, one state across the loop's seam. Equal rates skip it.
+- **A different rate is resampled**, never refused: a windowed-sinc filter (64 taps, a Blackman-Harris window, 256
+  sub-phases, linear between them, closing from 0.9 of the lower rate's half: for 44.1 to 48 kHz it is 1 dB down at
+  19 kHz and 59 dB at 22.05 kHz; halving a rate it reaches 60 dB only 9 % above the new half, so a little of the
+  highest octave's top can fold back), pure Kotlin, one state across the loop's seam. Equal rates skip it.
   Why: the spec's rate then means what it means on iOS, and a track recorded at another rate has a path; the shipped
   tracks (44.1 kHz) need it every time. A cost of about 100 lines and the JVM tests that hold them.
 - **Priming and padding of the source** are trimmed by whoever trims them: the extractor gives `encoder-delay` and
@@ -60,7 +65,8 @@
 
 ### 3. One pipeline, two threads, the pictures first
 - **Decode → convert → fade → encode → mux** is one coroutine on `Dispatchers.IO` (its waits on the codecs block, and
-  synchronous codecs are bound to no thread, so it needs none of its own), in synchronous mode: the decoder (`MediaCodecList.findDecoderForFormat` of the track's format) reads the extractor; on
+  synchronous codecs are bound to no thread, so it needs none of its own), in synchronous mode:
+  the decoder (`MediaCodec.createDecoderByType` of the track's type) reads the extractor; on
   its end of stream, when the film needs more, `seekTo(0, SEEK_TO_CLOSEST_SYNC)` and `flush()` (allowed on a decoder, and
   resumes at the next `dequeueInputBuffer`); the AAC-LC encoder (`audio/mp4a-latm`, `AACObjectLC`, the spec's rate and
   bit rate, 2 channels) is fed 16-bit PCM stamped `samples × 1,000,000 / rate`, and its output goes to the gate. The
@@ -72,15 +78,15 @@
   before the first picture, the file's two tracks far apart; two seconds gives MP4's usual one-second interleave. It
   costs nothing, the pictures being paced. Dropping it, if the emulator or a phone shows it matters, changes no other
   rule.
-- **The film's length:** the audio ends at exactly the film's duration, so its last packet starts before it and its
+- **The film's length:** the audio ends at exactly the film's duration, so its last packet starts within two packets of it and its
   track ends at most three AAC frames (1,024 samples each, 21 ms at 48 kHz) after: the encoder's own priming is in
   the track too, and is not cut. The movie's duration may be that much longer than the pictures'.
 - **A film without music has one track:** the gate expects one, and no audio codec is opened.
 
 ### 4. The muxer is the gate's: tracks added from any thread, started when all are in, never blocking a drain
-- `MuxerGate` (internal) owns the `MediaMuxer`, over a two-method interface the JVM can double. `addTrack(format)` is
+- `MuxerGate` (internal) owns the `MediaMuxer`, over a small interface the JVM can double. `addTrack(format)` is
   called from the video drain thread and from the audio thread; the call that adds the expected last track calls
-  `start()`. `write(track, buffer, info)` before `start()` copies the sample into a queue, which is written in order
+  `start()`. `write(track, data, micros, flags)` before `start()` copies the sample into a queue, which is written in order
   at `start()`; after it, it writes. One lock covers all of it (the documentation says nothing of two threads). The video
   drain thread never waits (ADR-0118 §1): it copies and gives its buffer back.
 - `EncoderSession` no longer owns the muxer; its `finish()` gives the pictures' count and the gate stops the muxer after
@@ -89,8 +95,10 @@
 - **Order of a film:** open the source (§2) → start the gate and the video session → `coroutineScope { audio async;
   pictures }` → the audio is awaited → the video's end of stream → `gate.stop()`.
 - **Failure and cancel:** either track failing cancels the other (the scope's first failure is what comes back: a music
-  error is `FilmError.Music…`, not `CancellationException`); the audio coroutine's `finally` stops and releases its
-  decoder, encoder and extractor and closes the descriptor under `NonCancellable`; the file is deleted as before; a full
+  error is `FilmError.Music…`, not `CancellationException`); the scope waits for the audio coroutine, and the film's
+  own `finally` then releases the decoder, extractor and both encoders under `NonCancellable` (the descriptor was
+  closed as soon as the extractor had it); an AAC encoder that takes and gives nothing for five seconds is
+  `WriterFailed`, never a film that hangs; the file is deleted as before; a full
   disk is still `NotEnoughSpace`.
 
 ### 5. The timing rule: nothing new in Domain
@@ -105,10 +113,10 @@
 
 ### 6. The tests
 - **JVM:** the gain (n, N, F), the sample counts and times (including one frame at 30 fps), channel mixing, the resampler
-  (a sine at 44.1, 22.05 and 48 kHz comes out at the same pitch within a cent, level within 0.5 dB, a tone above the new
-  Nyquist 60 dB down, the count within one, a seam with no step), `MusicBed` with a double source and a double sink
+  (a sine at 44.1, 22.05 and 96 kHz comes out at its pitch, level within 0.1 dB, a tone well above the new Nyquist
+  60 dB down, the count within one, the same output for any block sizes), `MusicBed` with a double source and a double sink
   (loops, trims at the exact count, applies the fade, `MusicTooShort`, a short first pass is `MusicUnreadable`, the
-  lead, cancel and failure close the source), and the gate (video first, audio first, one track, samples before the
+  lead, a loop through the resampler with no step at its seam, a cancel stops it), and the gate (video first, audio first, one track, samples before the
   start written in order, a copy independent of the codec's buffer).
 - **Instrumented, in `:filmkit`'s `androidTest`, run by hand on `spike36`**, with fixtures made in the test (a WAV
   written as bytes; an AAC `.m4a` encoded from the same PCM at 44.1 kHz in the test's setup; none committed): a film with
@@ -157,6 +165,8 @@ synchronous mode; an encoder's `flush()` is undefined, so none is flushed), `Med
 on 2026-12-11 by the tests of §6, all passing: `audio/raw` has a decoder (the WAV fixtures); a one-second WAV loops
 with no twentieth of a second quieter than the rest; a one-second `.m4a` made by the platform's own encoder loops with
 no tenth of a second under half its level; a fade of a second is half way down at its middle within a tenth; the
-track's length is the film's or up to three packets more. Not measured: the interleave of the muxed file as its bytes
+track's length is the film's or up to three packets more. The read-back decodes with the film's own reader and makes its `.m4a` with the
+film's own AAC writer, so a fault the two share would not show; the tones' levels and pitches are measured on the
+PCM itself. Not measured: the interleave of the muxed file as its bytes
 lie (the two-second lead is by construction; nothing reads the file's chunk offsets), and a phone without an AAC
 encoder or with a limit on codecs at once. The A32's numbers are in the pull request of Phase 4.2b.

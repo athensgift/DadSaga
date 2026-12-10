@@ -34,15 +34,19 @@ internal class AacEncoderSession private constructor(
         val context = currentCoroutineContext()
         val samples = frames * FILM_CHANNELS
         var given = 0
+        var idle = 0
         try {
             do {
                 context.ensureActive()
-                given += give(pcm, given, samples, first, last)
-                while (take(0)) Unit
+                val taken = give(pcm, given, samples, first, last)
+                given += taken
+                var passed = false
+                while (take(0)) passed = true
+                idle = stalled(idle, moved = taken > 0 || passed)
             } while (given < samples)
             while (last && !ended) {
                 context.ensureActive()
-                take(TIMEOUT_US)
+                idle = stalled(idle, moved = take(TIMEOUT_US))
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -51,6 +55,16 @@ internal class AacEncoderSession private constructor(
         ) {
             throw FilmError.WriterFailed("writing the film's sound failed", error)
         }
+    }
+
+    /** The waits in a row that moved nothing: an encoder that takes and gives nothing for this long never will. */
+    private fun stalled(
+        idle: Int,
+        moved: Boolean,
+    ): Int {
+        if (moved) return 0
+        if (idle >= IDLE_LIMIT) throw FilmError.WriterFailed("the sound's encoder stopped")
+        return idle + 1
     }
 
     /** Gives the encoder as many of [pcm]'s samples from [from] as its next buffer holds; how many it took. */
@@ -101,6 +115,7 @@ internal class AacEncoderSession private constructor(
     companion object {
         private const val TIMEOUT_US = 10_000L
         private const val BYTES = 2
+        private const val IDLE_LIMIT = 500
         private const val INPUT_BYTES = 16_384
 
         /** An AAC encoder for [spec]'s sound, writing through [gate]; a phone without one is a [FilmError]. */

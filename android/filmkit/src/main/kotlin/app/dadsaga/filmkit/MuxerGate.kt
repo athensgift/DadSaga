@@ -29,7 +29,8 @@ internal interface SampleMuxer<F> {
  * The film's one muxer, shared by its tracks (ADR-0119 §4). A muxer takes every track before it starts, and each
  * encoder learns its track's format only with its first output, on its own thread: so the gate starts the muxer when
  * the last of the [expected] tracks is added, and keeps a copy of every sample that comes before that, written in
- * order at the start. No caller ever waits for another track, and the muxer is only touched under the gate's lock.
+ * order at the start. No caller waits for another track to begin, only for a write in progress: the muxer is
+ * touched under one lock.
  */
 internal class MuxerGate<F>(
     private val muxer: SampleMuxer<F>,

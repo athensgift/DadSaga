@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** The film's sound (ADR-0119 §2), with music and an encoder that are lists: iOS's `FilmMusicTests`, on the JVM. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -124,6 +128,38 @@ class MusicBedTests {
             assertEquals(sink.left, sink.right)
             // The music's frame 500 is the film's sample 1,000.
             assertEquals(501.0, sink.left[1_000].toDouble(), 2.0)
+        }
+
+    @Test
+    fun `given a tone at another rate that ends where it began, when looped, then its seam is like any other moment`() =
+        runTest {
+            // A second of 10 Hz at 800 samples a second, under three seconds at 1,000.
+            val tone =
+                object : PcmSource {
+                    override val sampleRate = 800
+                    override val channels = 1
+                    override val declaredMicros = 1_000_000L
+                    private var at = 0
+
+                    override fun read(): ShortArray? =
+                        if (at >= 800) {
+                            null
+                        } else {
+                            ShortArray(100) { (10_000 * sin(2 * PI * 10 * (at + it) / 800)).roundToInt().toShort() }
+                                .also { at += 100 }
+                        }
+
+                    override fun rewind() {
+                        at = 0
+                    }
+                }
+            val sink = Written()
+
+            bed(tone, sink).write(3_000)
+
+            // After the tone's own beginning, which comes out of silence.
+            val worst = (100 until 3_000).maxOf { abs(sink.left[it] - 10_000 * sin(2 * PI * 10 * it / 1_000)) }
+            assertTrue(worst < 20, "furthest from the unbroken tone: $worst")
         }
 
     @Test

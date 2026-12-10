@@ -16,6 +16,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.io.RandomAccessFile
 import kotlin.math.abs
 
 /**
@@ -169,6 +170,37 @@ class FilmMusicReadBackTests {
             assertEquals(2, TestTones.mimes(written(music(whole))).size)
         }
 
+    /** The Swift core's `pictureFailureStopsTheMusic`, and its other way round. */
+    @Test
+    fun givenAPhotoOrMusicThatFailsMidFilm_whenWriting_thenTheOtherStopsItsErrorComesBackAndNoFileIsLeft() =
+        runBlocking<Unit> {
+            val file = File(folder, "failing.mp4")
+            val tone = TestTones.wav(File(folder, "long.wav"), 10.0, 440.0)
+            try {
+                FilmEncoder().encode(TestFilms.timeline(List(8) { 20 to 12 }, failAt = 5, music = music(tone)), file)
+                fail("the film was made")
+            } catch (error: IllegalStateException) {
+                assertEquals("photo 5 can't be read", error.message)
+            }
+            assertFalse(file.exists())
+
+            // Music that loses its ending while the film is written: found when its sound runs out, mid-film.
+            val losing = TestTones.wav(File(folder, "losing.wav"), 10.0, 440.0)
+            try {
+                FilmEncoder().encode(TestFilms.timeline(List(10) { 60 to 12 }, music = music(losing)), file) {
+                    if (it > 0 &&
+                        losing.length() > LEFT_BYTES
+                    ) {
+                        RandomAccessFile(losing, "rw").use { cut -> cut.setLength(LEFT_BYTES) }
+                    }
+                }
+                fail("the film was made")
+            } catch (error: FilmError.MusicUnreadable) {
+                assertFalse(error.toString(), file.exists())
+            }
+            assertEquals(2, TestTones.mimes(written(music(tone))).size)
+        }
+
     @Test
     fun givenAFilmWithMusicBeingWritten_whenCancelled_thenItStopsLeavesNoFileAndTheNextIsWhole() =
         runBlocking<Unit> {
@@ -205,5 +237,8 @@ class FilmMusicReadBackTests {
 
         /** One AAC packet: 1,024 samples at 48 kHz. */
         const val PACKET_MICROS = 21_334L
+
+        /** What is left of ten seconds of music cut while it plays: its first three seconds. */
+        const val LEFT_BYTES = 3 * 48_000 * 4L
     }
 }

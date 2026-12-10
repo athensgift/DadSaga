@@ -19,7 +19,7 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * Cancelling the calling coroutine stops it before the next frame, deletes the file and rethrows the cancellation; any
  * failure deletes the file too, and comes back as it was: a loader's own error, or the writer's or the music's as a
- * [FilmError]. Music that can't be used fails before the first picture. A film whose encoder gave a picture too few
+ * [FilmError]. Music that can't be opened fails before the first picture. A film whose encoder gave a picture too few
  * or too many fails with [FilmError.FramesLost]: a film is whole, or there is none.
  */
 class FilmEncoder internal constructor(

@@ -83,8 +83,11 @@ internal class DecodedMusic private constructor(
     }
 
     private fun learn(format: MediaFormat) {
+        val known = sampleRate to channels
         sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        // Music that changes its rate or channels on the way would play at the wrong pitch from there.
+        if (known != 0 to 0 && known != sampleRate to channels) throw FilmError.MusicUnreadable()
         val encoding =
             if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                 format.getInteger(MediaFormat.KEY_PCM_ENCODING)
@@ -105,11 +108,8 @@ internal class DecodedMusic private constructor(
         return if (float) {
             val floats = buffer.asFloatBuffer()
             ShortArray(floats.remaining() / channels * channels) {
-                (
-                    floats.get(
-                        it,
-                    ) * Short.MAX_VALUE
-                ).roundToInt().coerceIn(-Short.MAX_VALUE, Short.MAX_VALUE.toInt()).toShort()
+                val sample = (floats.get(it) * Short.MAX_VALUE).roundToInt()
+                sample.coerceIn(-Short.MAX_VALUE, Short.MAX_VALUE.toInt()).toShort()
             }
         } else {
             val shorts = buffer.asShortBuffer()
@@ -134,7 +134,7 @@ internal class DecodedMusic private constructor(
 
         /**
          * Opens [music] and decodes its first block: music with no sound, under half a second by its own word, or
-         * that can't be decoded fails here, before the film's first picture.
+         * that can't be decoded at all fails here, before the film's first picture.
          */
         fun open(music: MusicSource): DecodedMusic {
             val extractor = MediaExtractor()
@@ -143,13 +143,8 @@ internal class DecodedMusic private constructor(
                 music.open().use { extractor.setDataSource(it) }
                 val track = extractor.audioTrack()
                 val format = extractor.getTrackFormat(track)
-                val declared =
-                    format
-                        .takeIf {
-                            it.containsKey(
-                                MediaFormat.KEY_DURATION,
-                            )
-                        }?.getLong(MediaFormat.KEY_DURATION)
+                val timed = format.containsKey(MediaFormat.KEY_DURATION)
+                val declared = if (timed) format.getLong(MediaFormat.KEY_DURATION) else null
                 if (declared != null && declared < MusicBed.SHORTEST_LOOP_MICROS) throw FilmError.MusicTooShort()
                 extractor.selectTrack(track)
                 decoder = MediaCodec.createDecoderByType(extractor.mime(track))

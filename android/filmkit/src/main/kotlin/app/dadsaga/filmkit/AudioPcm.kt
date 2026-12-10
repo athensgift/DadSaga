@@ -66,8 +66,8 @@ internal fun toStereo(
 
 /**
  * Stereo sound at one rate made into the same sound at another (ADR-0119 §2): each output sample is the input around
- * its moment under a windowed sinc, cut off below the lower of the two rates so nothing folds back. It keeps what it
- * still needs between calls, so the blocks may be of any size, and a loop's seam is heard as any other moment.
+ * its moment under a windowed sinc, cut off below the lower of the two rates (ADR-0119 §2 has how steeply). It keeps
+ * what it still needs between calls, so the blocks may be of any size, and a loop's seam is heard as any other moment.
  *
  * An output sample needs the 32 input frames after its moment: what comes out lags what went in by that much, and the
  * music's last 32 frames never come out. The bed stops at the film's length, never at the music's, so nothing is lost.
