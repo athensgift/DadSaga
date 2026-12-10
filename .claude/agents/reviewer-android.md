@@ -34,10 +34,10 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
 5. ADR-0006 product rules (no penalties, no streaks, no deadlines, XP for the dad's actions only; a notification channel
    that shows no badge, no catch-up notes, no review or update prompts) and ADR-0004 (child data and photos stay on
    the device).
-6. Privacy (ADR-0084 §6, ADR-0083 §7): no `INTERNET` permission, no Google Play services, ML Kit, Firebase or Play
+6. Privacy (ADR-0084 §6, ADR-0083 §7, ADR-0115): no `INTERNET` permission, no Google Play services, ML Kit, Firebase or Play
    Core; cloud backup excludes everything. A new stored field, library, permission or manifest component means the
-   merged-manifest allow-list, `docs/play/data-safety.md` and both privacy pages (`web/privacy`, `web/el/privacy`)
-   change in the same PR.
+   merged-manifest allow-list and `docs/play/data-safety.md` change in the same PR. Check that both privacy pages
+   (`web/privacy`, `web/el/privacy`) are still true and complete; they change only when they aren't.
 7. Strings (ADR-0084 §3): every key has el and en and a stable name in `android/strings/names.json`; a name never
    changes once given; Android-only text is in `android/strings/Android.xcstrings`; no shared string that names iPhone,
    iOS, App Store, AirDrop, Files or iCloud is used.

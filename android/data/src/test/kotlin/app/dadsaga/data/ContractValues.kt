@@ -25,10 +25,13 @@ import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.UserCalendar
 import app.dadsaga.domain.Weekday
+import app.dadsaga.domain.World
+import app.dadsaga.domain.WorldSpan
 import app.dadsaga.domain.uuidString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -225,6 +228,39 @@ internal object ContractValues {
             "gender" to json(child.gender.rawValue),
             "skinTone" to json(child.skinTone.rawValue),
         )
+
+    fun strings(
+        case: JsonObject,
+        key: String,
+    ): List<String> = case.getValue(key).jsonArray.map { it.jsonPrimitive.content }
+
+    /** A case's own worlds, `{id, order, min?, max?, formerIDs}`: no `min` is before birth, no `max` open-ended. */
+    fun worlds(case: JsonObject): List<World> {
+        val text = LocalizedText("x", "x")
+        return case.cases("worlds").map { world ->
+            val span = world.int("min")?.let { WorldSpan.Months(it, world.int("max")) } ?: WorldSpan.BeforeBirth
+            World(world.requireString("id"), world.requireInt("order"), text, text, span, strings(world, "formerIDs"))
+        }
+    }
+
+    /** A film's period, `{kind, number?, worldID?}`. */
+    fun period(json: JsonObject): SagaPeriod =
+        when (val kind = json.requireString("kind")) {
+            "year" -> SagaPeriod.Year(json.requireInt("number"))
+            "world" -> SagaPeriod.World(json.requireString("worldID"))
+            "everything" -> SagaPeriod.Everything
+            else -> error("Not a period: $kind")
+        }
+
+    fun json(period: SagaPeriod): JsonObject {
+        val (kind, value) =
+            when (period) {
+                is SagaPeriod.Year -> "year" to ("number" to json(period.number))
+                is SagaPeriod.World -> "world" to ("worldID" to json(period.id))
+                SagaPeriod.Everything -> "everything" to null
+            }
+        return JsonObject(emptyMap()).answered(emptyList(), "kind" to json(kind), *listOfNotNull(value).toTypedArray())
+    }
 
     fun json(children: List<Child>): JsonArray = JsonArray(children.map(::json))
 

@@ -437,7 +437,12 @@ the first TestFlight build.
       (ADR-0025, ADR-0096's Deferred item).
     - ✅ 4.1a, the film's first rules on Android: `SagaPeriod`, `SagaOccasions` and `SagaPacing` in `:domain`, the Swift
       tests ported, and one golden of the periods, the offers and the pacing (ADR-0036, ADR-0078). No screen.
-    - 4.1b, the storyboard with its photos, `GetSagaFilmUseCase`, the offers' answers and the film's choices.
+    - 4.1b, in two pull requests:
+      - ✅ 4.1b-i, the storyboard on Android: `SagaStoryboard` with the photos chosen for it and `PhotoAnalysis` in
+        `:domain`, the Swift tests ported, and a golden of the scenes, their seconds and the photos (ADR-0036, ADR-0047,
+        ADR-0075). Nothing stored, no screen.
+      - 4.1b-ii, `GetSagaFilmUseCase` and the film's other use cases, the offers' answers and the film's choices with
+        their storage, and `sagaOffer` in the screen queries' golden.
     - 4.2a, the frame writer (`MediaCodec`, `Surface`, `MediaMuxer`), the slow zoom and the cross-fades, from the spike.
     - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
     - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.

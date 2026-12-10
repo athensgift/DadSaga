@@ -6,7 +6,8 @@ import Foundation
 
 /// `contract/rules/saga-film-rules.json`: what a film can tell (`SagaPeriod`), when home may offer one
 /// (`SagaOccasions`), which child an occasion's id is of (`SagaOccasion.isID`), and `SagaPacing.standard`. On the
-/// fixture catalog, or its cards with a case's own worlds. The scenes cut from these are the storyboard's.
+/// fixture catalog, or its cards with a case's own worlds. The scenes cut from these are in
+/// `saga-storyboard.json`.
 struct SagaFilmRulesContract: Codable, Equatable {
     /// A world by what the rules read of it: no months is before birth, no `max` open-ended.
     struct WorldCase: Codable, Equatable {

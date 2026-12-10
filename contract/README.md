@@ -28,6 +28,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
 | `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
+| `rules/saga-storyboard.json` | `SagaStoryboard.make` (the scenes, each one's seconds, the film's days and the child's age), and the photos chosen for it: `photosShownAlone`, `photoChoices` and `choosingPhotos`, on the recorder's own cards | `ContractSagaStoryboardTests.recordedStoryboards` (DataTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
@@ -313,8 +314,19 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   answered one is replaced by no older one. Of two worlds that end on one day, the first in the catalog's order: Swift's
   `max(by:)` and Kotlin's `maxWithOrNull` both keep the first of equals.
 - **The 30 days are days on the calendar,** recorded across both clock changes, where 720 hours would be an hour off.
-- **The pacing** is the standard one, its seconds as bits. How long each scene of a film gets is the storyboard's, and
-  comes with it (4.1b).
+- **The pacing** is the standard one, its seconds as bits.
+- **A film** is `{name, worlds, zone, child, heroID, events, period, now, storyboard?, choices}`; the credits count the
+  hero's entries alone. Its storyboard is `{asOf, ageMonths?, spanStart, spanEnd, seconds, scenes, photosShownAlone}`, a
+  missing one a period with no film. A scene is `{kind, seconds, worldID?, number?, entryID?, photoID?, questsDone?,
+  bossesBeaten?}`, `kind` being `opening`, `chapter`, `entry`, `photo` or `credits`. Seconds and a rating's score are
+  bits: the film's length is added in the scenes' order, and the firsts' share of the time left is one division.
+- **The storyboard's cards** are the recorder's own, since `catalog/` has too few to fill a film: the quest `q1`, the
+  bosses `b1` to `b40` and the firsts `f1` to `f30`, all from birth, with each case's own `worlds`.
+- **Thinning rounds a half away from zero,** as Swift's `.rounded()`: the place kept is `i × (n − 1) ÷ (keep − 1)`, and
+  4.5 is 5. Kotlin's `round` takes it to 4. Four films show the difference, one for each kind of scene thinned.
+- **Each of a film's `choices`** is `{name, ratings, unreadable, photoChoices, storyboard}`: the photos as rated and
+  read, and the film with them chosen. Ratings go by photo id, and the sets are ascending. A score of `-0` ties with
+  `0`, as Swift's `==`; Kotlin's `compareTo` and a data class's `equals` tell them apart.
 
 ## Screen queries
 - **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then

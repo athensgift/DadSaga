@@ -5,42 +5,38 @@ import app.dadsaga.contractreplay.ContractNumbers.fractionText
 import app.dadsaga.contractreplay.ContractReplay
 import app.dadsaga.contractreplay.answered
 import app.dadsaga.contractreplay.cases
-import app.dadsaga.contractreplay.int
 import app.dadsaga.contractreplay.json
 import app.dadsaga.contractreplay.replayed
-import app.dadsaga.contractreplay.requireInt
 import app.dadsaga.contractreplay.requireString
-import app.dadsaga.contractreplay.string
 import app.dadsaga.data.ContractValues.child
 import app.dadsaga.data.ContractValues.events
 import app.dadsaga.data.ContractValues.instant
+import app.dadsaga.data.ContractValues.json
+import app.dadsaga.data.ContractValues.period
+import app.dadsaga.data.ContractValues.strings
 import app.dadsaga.data.ContractValues.text
 import app.dadsaga.data.ContractValues.uuid
+import app.dadsaga.data.ContractValues.worlds
 import app.dadsaga.data.ContractValues.zone
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DateInterval
-import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.SagaOccasion
 import app.dadsaga.domain.SagaOccasions
 import app.dadsaga.domain.SagaPacing
 import app.dadsaga.domain.SagaPeriod
-import app.dadsaga.domain.World
-import app.dadsaga.domain.WorldSpan
 import app.dadsaga.domain.uuidString
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
  * `contract/rules/saga-film-rules.json`, recorded by the Swift suite of the same name: what a film can tell, when home
- * may offer one, whose an occasion's id is, and the film's pacing. The scenes cut from these come with the storyboard
- * (4.1b).
+ * may offer one, whose an occasion's id is, and the film's pacing. The scenes cut from these are
+ * `saga-storyboard.json`'s.
  */
 class ContractSagaFilmRulesTests {
     private val recorded = Contract.json("rules/saga-film-rules.json")
@@ -151,40 +147,10 @@ class ContractSagaFilmRulesTests {
             "firstFloor" to json(fractionText(SagaPacing.FIRST_FLOOR)),
         )
 
-    /** The fixture catalog, or its cards with the case's own worlds: no `min` is before birth, no `max` open-ended. */
+    /** The fixture catalog, or its cards with the case's own worlds. */
     private fun catalog(case: JsonObject): ContentCatalog {
         if ("worlds" !in case) return fixture
-        val text = LocalizedText("x", "x")
-        val worlds =
-            case.cases("worlds").map { world ->
-                val span = world.int("min")?.let { WorldSpan.Months(it, world.int("max")) } ?: WorldSpan.BeforeBirth
-                val formerIDs = strings(world, "formerIDs")
-                World(world.requireString("id"), world.requireInt("order"), text, text, span, formerIDs)
-            }
-        return ContentCatalog(worlds, fixture.quests, fixture.bosses, fixture.firsts)
-    }
-
-    private fun strings(
-        case: JsonObject,
-        key: String,
-    ): List<String> = case.getValue(key).jsonArray.map { it.jsonPrimitive.content }
-
-    private fun period(json: JsonObject): SagaPeriod =
-        when (val kind = json.requireString("kind")) {
-            "year" -> SagaPeriod.Year(json.requireInt("number"))
-            "world" -> SagaPeriod.World(json.requireString("worldID"))
-            "everything" -> SagaPeriod.Everything
-            else -> error("Not a period: $kind")
-        }
-
-    private fun json(period: SagaPeriod): JsonObject {
-        val (kind, value) =
-            when (period) {
-                is SagaPeriod.Year -> "year" to ("number" to json(period.number))
-                is SagaPeriod.World -> "world" to ("worldID" to json(period.id))
-                SagaPeriod.Everything -> "everything" to null
-            }
-        return JsonObject(emptyMap()).answered(emptyList(), "kind" to json(kind), *listOfNotNull(value).toTypedArray())
+        return ContentCatalog(worlds(case), fixture.quests, fixture.bosses, fixture.firsts)
     }
 
     /** An end that is open is a missing key. */
