@@ -25,6 +25,9 @@ import java.util.UUID
  * Domain type or a resolved string. The fixed labels ("BOSS", "Legendary moments") are read where they are drawn.
  */
 sealed interface HomeViewState {
+    /** Something saves, or the sheet holds changes the dad hasn't saved: a link waits (ADR-0050 §4). */
+    val holdsLinks: Boolean get() = this is Loaded && (isSaving || sheet?.hasUnsavedChanges == true)
+
     /** Home's query is being read: the ground only. */
     data object Loading : HomeViewState
 

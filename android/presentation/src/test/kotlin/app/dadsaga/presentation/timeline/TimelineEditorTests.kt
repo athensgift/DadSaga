@@ -3,6 +3,8 @@ package app.dadsaga.presentation.timeline
 import app.dadsaga.application.PickedFile
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -201,5 +203,52 @@ class TimelineEditorTests {
 
             assertEquals(EditorPage.Journal(quest.id, quest.title), sut.editor?.page)
             assertEquals("x", sut.editor?.journal?.note)
+        }
+
+    @Test
+    fun `given the editor, when it has changes or saves, then links are held, and not once saved or discarded`() =
+        runTest {
+            val work = UnsavedWork()
+            val sut = timeline(rig, unsavedWork = work)
+            val quest = sut.row(TimelineItem.Kind.QUEST).id
+            sut.edit(quest)
+            runCurrent()
+            assertFalse(work.isHeldNow)
+            sut.noteChanged("x")
+            runCurrent()
+            assertTrue(work.isHeldNow(UnsavedScope.TIMELINE))
+
+            sut.dismissEditor()
+            sut.discardChanges()
+            runCurrent()
+            assertFalse(work.isHeldNow)
+
+            sut.edit(quest)
+            sut.noteChanged("y")
+            rig.log.holdWrites()
+            sut.saveJournal()
+            runCurrent()
+            assertTrue(work.isHeldNow)
+            rig.log.release()
+            runCurrent()
+            assertFalse(work.isHeldNow)
+        }
+
+    @Test
+    fun `given a clean editor or a deletion's question, when a link takes the dad away, then it is gone on return`() =
+        runTest {
+            val sut = timeline(rig)
+            val quest = sut.row(TimelineItem.Kind.QUEST).id
+            sut.edit(quest)
+            rig.leave()
+            runCurrent()
+            assertNull(sut.editor)
+
+            rig.appear()
+            runCurrent()
+            sut.requestDeletion(quest)
+            rig.leave()
+            runCurrent()
+            assertNull(sut.loaded.deletion)
         }
 }

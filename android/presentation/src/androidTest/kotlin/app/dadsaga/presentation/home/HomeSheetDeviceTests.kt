@@ -2,7 +2,9 @@ package app.dadsaga.presentation.home
 
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -68,6 +70,27 @@ class HomeSheetDeviceTests {
             }
         }
         rule.waitForIdle()
+    }
+
+    /** A link to the quest already open closes its sheet and opens it again at once (ADR-0113 §5). */
+    @Test
+    fun givenASheetHiding_whenTheSameCardOpensAgain_thenItShowsAndStays() {
+        val content = HomeScreenDeviceTests.content()
+        val sheet = HomeSheet(quest())
+        var state by mutableStateOf(HomeViewState.Loaded(content, sheet = sheet))
+        rule.setContent {
+            DadSagaTheme(darkTheme = false, increasedContrast = false) { HomeScreen(state, actions, NoPhotos) }
+        }
+        rule.waitForIdle()
+
+        rule.mainClock.autoAdvance = false
+        state = state.copy(sheet = null)
+        rule.mainClock.advanceTimeBy(HALF_HIDDEN_MILLIS)
+        state = state.copy(sheet = sheet)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+
+        rule.onNodeWithText(QUEST_TITLE).assertIsDisplayed()
     }
 
     @Test
@@ -213,6 +236,7 @@ class HomeSheetDeviceTests {
     private fun sheetColumn(): SemanticsMatcher = hasAnyDescendant(hasText(QUEST_TITLE) or hasText(BOSS_TITLE))
 
     private companion object {
+        const val HALF_HIDDEN_MILLIS = 100L
         const val QUEST_TITLE = "Ο καναπές"
         const val TIP_TITLE = "Ο καναπές είναι παγίδα"
         const val STEP_ONE = "Ξάπλωσε στο κρεβάτι"

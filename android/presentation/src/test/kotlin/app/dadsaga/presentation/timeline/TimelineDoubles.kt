@@ -22,6 +22,7 @@ import app.dadsaga.presentation.home.FakeLoadPhotos
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -229,10 +230,12 @@ fun TestScope.timeline(
     rig: TimelineRig,
     appearing: Boolean = true,
     scope: CoroutineScope = childScope(),
+    unsavedWork: UnsavedWork = UnsavedWork(),
 ): TimelineViewModel =
     TimelineViewModel(
         useCases = rig.useCases,
         shown = rig.shown,
+        unsavedWork = unsavedWork,
         now = { TimelineStub.now },
         zone = { ZoneOffset.UTC },
         scope = scope,

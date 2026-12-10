@@ -41,8 +41,12 @@ class ReminderDeviceTests {
     private val context = instrumentation.targetContext
     private val receiver = ComponentName(context, "app.dadsaga.data.reminder.NoReceiver")
     private val alarms = AndroidAlarmPort(context, receiver)
+
+    /** The links the posted notes open. */
+    private val tapped = mutableListOf<String>()
     private val notifier =
-        ReminderNotifier(context, { "This week's quest" }, android.R.drawable.ic_popup_reminder) {
+        ReminderNotifier(context, { "This week's quest" }, android.R.drawable.ic_popup_reminder) { link ->
+            tapped += link
             Intent(Intent.ACTION_MAIN).setPackage(context.packageName)
         }
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -98,6 +102,7 @@ class ReminderDeviceTests {
         assertEquals(1, shown.id)
         assertEquals("Lena · Read a book", shown.notification.extras.getString("android.text"))
         assertTrue(shown.notification.contentIntent != null)
+        assertEquals(listOf(link), tapped)
 
         notifier.removeDelivered()
         // The system takes the cancel on its own thread: a moment, not at once.

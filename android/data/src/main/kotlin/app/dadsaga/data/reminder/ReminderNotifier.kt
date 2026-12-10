@@ -25,13 +25,13 @@ interface ReminderNotifications {
  * asked for. The note carries no count, no number, no action and no group (ADR-0006).
  *
  * What only `:app` has is passed in: [channelName] in the app's language, read at each use; the [smallIcon]; and
- * [launchIntent], the app's own screen, which a tap opens on whatever it showed (ADR-0111 §9).
+ * [linkIntent], which opens a link in the app's own screen: a tap opens the note's quest (ADR-0113 §7).
  */
 class ReminderNotifier(
     context: Context,
     private val channelName: () -> String,
     private val smallIcon: Int,
-    private val launchIntent: () -> Intent,
+    private val linkIntent: (link: String) -> Intent,
 ) : ReminderNotifications {
     private val context = context.applicationContext
     private val manager = this.context.getSystemService(NotificationManager::class.java)
@@ -60,7 +60,7 @@ class ReminderNotifier(
             PendingIntent.getActivity(
                 context,
                 note.index,
-                launchIntent().putExtra(PendingNote.EXTRA_LINK, note.link),
+                linkIntent(note.link),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         val notification =

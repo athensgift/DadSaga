@@ -29,7 +29,8 @@ paths:
   its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
   `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes the strings'
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
-  read-back of every string (ADR-0096 §10). One that changes the root (`presentation/root`) or `LocalizedText.text()`
+  read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8).
+  One that changes the root (`presentation/root`) or `LocalizedText.text()`
   runs `./gradlew :presentation:connectedDebugAndroidTest -q` (ADR-0096 §10).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.

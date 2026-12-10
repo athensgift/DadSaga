@@ -13,6 +13,9 @@ import java.util.UUID
  * "All") are read where they are drawn. No XP, no count, no streak anywhere (ADR-0006, ADR-0055 §7).
  */
 sealed interface TimelineViewState {
+    /** The editor saves, or holds changes the dad hasn't saved: a link waits (ADR-0050 §4). */
+    val holdsLinks: Boolean get() = this is Loaded && (isSaving || editor?.hasUnsavedChanges == true)
+
     data object Loading : TimelineViewState
 
     /**

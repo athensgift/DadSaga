@@ -91,4 +91,15 @@ class HomeChoiceTests {
             assertEquals(HomeChoice.Selection(), sut.settled)
             assertEquals(before + 1, sut.version)
         }
+
+    @Test
+    fun `given a world shown, when a link names the same child, then their current world, and again is no change`() =
+        runTest {
+            val sut = HomeChoice()
+            sut.showWorld("w2", overview())
+
+            assertTrue(sut.openChild(HomeStub.niko.id))
+            assertEquals(HomeChoice.Selection(HomeStub.niko.id, null), sut.selection)
+            assertFalse(sut.openChild(HomeStub.niko.id))
+        }
 }

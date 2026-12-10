@@ -54,6 +54,7 @@ import app.dadsaga.domain.WorldSpan
 import app.dadsaga.presentation.onboarding.childScope
 import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.reminder.neverOffered
+import app.dadsaga.presentation.root.RootLinks
 import app.dadsaga.presentation.shared.HomeChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -413,6 +414,7 @@ fun TestScope.home(
     getPhoto: GetPhotoUseCase = GetPhotoUseCase { _, _ -> null },
     choice: HomeChoice = HomeChoice(),
     reminder: ReminderUseCases = neverOffered(),
+    links: RootLinks = RootLinks(),
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -431,6 +433,7 @@ fun TestScope.home(
             ),
         shown = shown,
         choice = choice,
+        links = links,
         now = now,
         zone = { zone },
         undoTime = { undoTime },

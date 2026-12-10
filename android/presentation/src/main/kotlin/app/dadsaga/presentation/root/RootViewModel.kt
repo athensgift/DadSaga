@@ -2,11 +2,14 @@ package app.dadsaga.presentation.root
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dadsaga.application.AppLink
 import app.dadsaga.application.GetPreferencesUseCase
 import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.domain.Preferences
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.PreferencesChoice
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import app.dadsaga.presentation.shared.ViewModelSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,8 +54,49 @@ class RootViewModel(
     private var onboarding: ViewModelSession? = null
     private var tabs: ViewModelSession? = null
 
+    /** What a link waits for (ADR-0050 §4). */
+    val unsavedWork = UnsavedWork()
+
+    /** The newest link from outside the app, until nothing would be lost by opening it. */
+    private var waitingLink: AppLink? = null
+    private val pendingLink = MutableStateFlow<AppLink?>(null)
+
+    /** The links home opens, kept here until it has: home may not be there yet (ADR-0113 §4). */
+    val links = RootLinks(pendingLink.asStateFlow(), unsavedWork, ::linkHandled)
+
     init {
         load()
+        viewModelScope.launch { unsavedWork.isHeld.collect { isHeld -> if (!isHeld) handOverLink() } }
+    }
+
+    /**
+     * A URL the app was opened with: a tapped weekly note, or another app. Anything that isn't a DadSaga link, or any
+     * link before the family exists, is ignored; while the app loads, or can't open the store, the link waits for home.
+     * While something saves or holds unsaved changes it waits too, and the newest link is the one that waits
+     * (ADR-0023, ADR-0050 §4).
+     */
+    fun open(url: String) {
+        if (mutableState.value == RootViewState.Onboarding) return
+        waitingLink = AppLink.of(url) ?: return
+        // The one editor that isn't a sheet over its tab: the dad may have left it for another tab (ADR-0113 §4).
+        if (unsavedWork.isHeldNow(UnsavedScope.FAMILY)) select(RootTab.SETTINGS)
+        handOverLink()
+    }
+
+    private fun handOverLink() {
+        val link = waitingLink?.takeUnless { unsavedWork.isHeldNow } ?: return
+        waitingLink = null
+        select(RootTab.ADVENTURE)
+        pendingLink.value = link
+    }
+
+    private fun linkHandled(link: AppLink) {
+        pendingLink.compareAndSet(link, null)
+    }
+
+    private fun dropLinks() {
+        waitingLink = null
+        pendingLink.value = null
     }
 
     /**
@@ -106,9 +150,10 @@ class RootViewModel(
         mutableState.value = home().copy(generation = generation)
     }
 
-    /** A copy is being made, saved or imported: the tabs can't be changed until it ends (ADR-0109 §8). */
+    /** A copy is being made, saved or imported: until it ends the tabs can't change and links wait (ADR-0109 §8). */
     fun setTabsHeld(held: Boolean) {
         mutableState.update { if (it is RootViewState.Home) it.copy(tabsHeld = held) else it }
+        unsavedWork.set(UnsavedScope.DATA_TRANSFER, held)
     }
 
     /** Back from Map, Timeline or Settings (ADR-0096 §5). */
@@ -168,6 +213,9 @@ class RootViewModel(
     private fun endTabs() {
         tabs?.end()
         tabs = null
+        // Their links and their unsaved work went with them.
+        dropLinks()
+        unsavedWork.endAll()
     }
 
     // A broad catch, as ADR-0088 §4 asks: whatever the store throws, the dad sees the calm screen.
@@ -188,6 +236,7 @@ class RootViewModel(
                     logUnavailable(error)
                     UNAVAILABLE
                 }
+            if (next == RootViewState.Onboarding) dropLinks()
             mutableState.value = next
         }
     }
