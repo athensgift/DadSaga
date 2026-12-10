@@ -41,6 +41,16 @@ class HomeChoice {
     }
 
     /**
+     * A link names [id]: their adventure in their current world, whatever world was shown (ADR-0023). `false` when
+     * that is what is chosen already.
+     */
+    fun openChild(id: UUID): Boolean {
+        val before = version
+        choose(Selection(childID = id))
+        return version != before
+    }
+
+    /**
      * Shows a world of [overview]'s catalog, any of them (ADR-0061 §3). `null`, or the current world, goes back to the
      * current one; a world the catalog doesn't have changes nothing.
      */

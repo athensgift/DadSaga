@@ -4,6 +4,7 @@ import app.dadsaga.application.HomeOverview
 import app.dadsaga.domain.BossFight
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Quest
+import app.dadsaga.domain.UnlockRules
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.LastJournal
@@ -49,6 +50,20 @@ object HomeSheetMaker {
             recorded = if (boss.id in overview.defeatedBossIDs) SagaTexts.recorded(boss) else null,
             lastJournal = lastJournal(ProgressEvent.Kind.Boss(boss.id), overview, zone),
         )
+
+    /**
+     * The quest a link names, for the child shown (ADR-0023): from the whole catalog, as last week's note may name one
+     * of the previous world; `null` when it is gone or not offered to this child (ADR-0053).
+     */
+    fun linked(
+        questID: String,
+        overview: HomeOverview,
+        zone: ZoneId,
+    ): QuestDetail? =
+        overview.catalog
+            .quest(questID)
+            ?.takeIf { UnlockRules.isOffered(it, overview.catalog, overview.adventure.age, overview.family) }
+            ?.let { quest(it, overview, zone) }
 
     /** A quest of the overview, else a boss of its world, the situational ones included, as iOS's `select(cardID:)`. */
     fun card(

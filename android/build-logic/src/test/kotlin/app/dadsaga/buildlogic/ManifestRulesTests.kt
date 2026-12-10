@@ -42,6 +42,61 @@ class ManifestRulesTests {
         assertEquals(emptyList<String>(), ManifestRules.violations(merged, allowList))
     }
 
+    private fun linkFilter(category: String) =
+        manifest(
+            application =
+                """
+                <activity android:name="app.dadsaga.MainActivity" android:exported="true">
+                    <intent-filter>
+                        <action android:name="android.intent.action.VIEW"/>
+                        <category android:name="android.intent.category.$category"/>
+                        <data android:scheme="dadsaga"/>
+                        <data android:host="quest"/>
+                        <data android:host="child"/>
+                    </intent-filter>
+                </activity>
+                """.trimIndent(),
+        )
+
+    private val twoLinks =
+        """
+        activity app.dadsaga.MainActivity exported=true
+        link dadsaga://quest browsable=false
+        link dadsaga://child browsable=false
+        """.trimIndent()
+
+    @Test
+    fun `given links, when each is listed, then nothing is reported, and an unlisted or a stale one is`() {
+        assertEquals(emptyList<String>(), ManifestRules.violations(linkFilter("DEFAULT"), twoLinks))
+
+        val other = twoLinks.replace("//child", "//boss")
+        val violations = ManifestRules.violations(linkFilter("DEFAULT"), other)
+        assertEquals(2, violations.size)
+        assertTrue(violations.any { it.contains("link dadsaga://child") && it.contains("not in manifest-allowlist") })
+        assertTrue(violations.any { it.contains("link dadsaga://boss") && it.contains("remove the line") })
+    }
+
+    @Test
+    fun `given a filter for a type of file, when it isn't listed, then it is reported`() {
+        val filter = """<intent-filter><data android:mimeType="application/zip"/></intent-filter>"""
+        val activity = """<activity android:name="app.dadsaga.A" android:exported="true">$filter</activity>"""
+
+        val violations =
+            ManifestRules.violations(
+                manifest(application = activity),
+                "activity app.dadsaga.A exported=true",
+            )
+
+        assertTrue(violations.single().contains("opens application/zip browsable=false"))
+    }
+
+    @Test
+    fun `given links a web page can send, when listed as not browsable, then they are reported`() {
+        val violations = ManifestRules.violations(linkFilter("BROWSABLE"), twoLinks)
+
+        assertTrue(violations.any { it.contains("link dadsaga://quest browsable=true") })
+    }
+
     @Test
     fun `given the internet permission, when checked, then it is refused`() {
         val violations = ManifestRules.violations(manifest(permissions = internet), "")

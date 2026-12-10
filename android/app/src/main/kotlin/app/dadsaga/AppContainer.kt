@@ -94,6 +94,7 @@ import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
 import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.reminder.WeeklyReminderText
+import app.dadsaga.presentation.root.RootLinks
 import app.dadsaga.presentation.root.RootViewModel
 import app.dadsaga.presentation.settings.AppInfo
 import app.dadsaga.presentation.settings.LocaleManagerLanguage
@@ -102,6 +103,7 @@ import app.dadsaga.presentation.settings.SettingsRoot
 import app.dadsaga.presentation.settings.SettingsUseCases
 import app.dadsaga.presentation.settings.SettingsViewModel
 import app.dadsaga.presentation.shared.HomeChoice
+import app.dadsaga.presentation.shared.UnsavedWork
 import app.dadsaga.presentation.timeline.TimelineUseCases
 import app.dadsaga.presentation.timeline.TimelineViewModel
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
@@ -209,11 +211,7 @@ internal class AppContainer(
             this.context,
             channelName = { Strings.thisWeeksQuest.resolve(this.context.resourcesInAppLanguage()) },
             smallIcon = PresentationR.drawable.symbol_notifications,
-            launchIntent = {
-                Intent
-                    .makeMainActivity(ComponentName(this.context, MainActivity::class.java))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
+            linkIntent = { MainActivity.linkIntent(this.context, it) },
         )
     }
 
@@ -354,7 +352,10 @@ internal class AppContainer(
      * holds the root, which outlives the Activity, never the Activity. The Undo bar's time reads the phone's
      * accessibility settings at each offer (ADR-0100 §4), through the application's context.
      */
-    fun homeViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+    fun homeViewModelFactory(
+        shown: Flow<Boolean>,
+        links: RootLinks,
+    ): ViewModelProvider.Factory =
         viewModelFactory {
             initializer {
                 HomeViewModel(
@@ -373,13 +374,17 @@ internal class AppContainer(
                     ),
                     shown,
                     homeChoice,
+                    links,
                     undoTime = UndoOfferTime.reader(context),
                 )
             }
         }
 
     /** The timeline's view model, reading again each time [shown] says its tab shows (ADR-0105 §3). */
-    fun timelineViewModelFactory(shown: Flow<Boolean>): ViewModelProvider.Factory =
+    fun timelineViewModelFactory(
+        shown: Flow<Boolean>,
+        unsavedWork: UnsavedWork,
+    ): ViewModelProvider.Factory =
         viewModelFactory {
             initializer {
                 TimelineViewModel(
@@ -393,6 +398,7 @@ internal class AppContainer(
                         loadPhotos,
                     ),
                     shown,
+                    unsavedWork,
                 )
             }
         }

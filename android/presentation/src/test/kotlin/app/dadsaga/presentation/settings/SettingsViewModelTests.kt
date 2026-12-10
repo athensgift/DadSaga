@@ -20,6 +20,8 @@ import app.dadsaga.presentation.reminder.FakeReminder
 import app.dadsaga.presentation.reminder.ReminderSettingsViewModel
 import app.dadsaga.presentation.reminder.mondayFirst
 import app.dadsaga.presentation.shared.PreferencesChoice
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import app.dadsaga.presentation.wardrobe.FakeOutfit
 import app.dadsaga.presentation.wardrobe.FakeWardrobe
 import app.dadsaga.presentation.wardrobe.WardrobeViewModel
@@ -33,6 +35,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -88,6 +91,7 @@ class SettingsViewModelTests {
         )
 
     private val held = mutableListOf<Boolean>()
+    private val work = UnsavedWork()
 
     private fun count(row: SettingsRow) {
         made[row] = (made[row] ?: 0) + 1
@@ -97,7 +101,7 @@ class SettingsViewModelTests {
         SettingsViewModel(
             pages,
             shown,
-            SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, { held += it }),
+            SettingsRoot(MutableStateFlow(PreferencesChoice()), {}, {}, {}, { held += it }, work),
             SettingsUseCases({ }, { }),
             FakeLanguage(),
             AppInfo(version = "0.1.0", build = "1", androidRelease = "16"),
@@ -269,6 +273,43 @@ class SettingsViewModelTests {
             runCurrent()
 
             assertTrue(sut.state.value.page is SettingsPage.Data)
+        }
+
+    @Test
+    fun `given My family, when it has changes, then links are held until the dad discards them, which closes it`() =
+        runTest {
+            val sut = settings()
+            sut.open(SettingsRow.FAMILY)
+            runCurrent()
+            assertTrue(work.held.value.isEmpty())
+            val family = (sut.state.value.page as SettingsPage.Family).model
+
+            family.setHasPartner(!HomeStub.profile.hasPartner)
+            runCurrent()
+            assertEquals(setOf(UnsavedScope.FAMILY), work.held.value)
+
+            family.goBack()
+            family.discard()
+            runCurrent()
+            assertNull(sut.state.value.page)
+            assertTrue(work.held.value.isEmpty())
+        }
+
+    @Test
+    fun `given a question open, when a link takes the dad to Adventure, then it is gone on return and pages stay`() =
+        runTest {
+            val shown = MutableStateFlow(true)
+            val sut = settings(shown)
+            sut.askToStartOver()
+            sut.mailFailed()
+            sut.open(SettingsRow.HERO)
+
+            shown.value = false
+            runCurrent()
+
+            assertFalse(sut.state.value.isConfirmingStartOver)
+            assertNull(sut.state.value.mailFallback)
+            assertTrue(sut.state.value.page is SettingsPage.Hero)
         }
 
     private companion object {

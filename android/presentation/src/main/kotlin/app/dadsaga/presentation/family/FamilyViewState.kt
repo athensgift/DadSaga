@@ -7,6 +7,9 @@ import java.util.UUID
 
 /** "My family" (ADR-0108 §8): reading, failed, or the family as the dad edits it. */
 sealed interface FamilyViewState {
+    /** The family saves, or holds changes the dad hasn't saved: a link waits (ADR-0050 §4). */
+    val holdsLinks: Boolean get() = this is Loaded && (form.isSaving || form.hasUnsavedChanges)
+
     data object Loading : FamilyViewState
 
     /** No profile, or the family failed to load. No "Try again", as iOS: going back and in reads again. */

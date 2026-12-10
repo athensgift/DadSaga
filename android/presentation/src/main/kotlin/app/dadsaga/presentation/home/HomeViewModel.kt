@@ -2,6 +2,7 @@ package app.dadsaga.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dadsaga.application.AppLink
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.JournalInput
 import app.dadsaga.application.PickedFile
@@ -9,12 +10,14 @@ import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.root.RootLinks
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.JournalWork
 import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.SagaTexts
+import app.dadsaga.presentation.shared.UnsavedScope
 import app.dadsaga.presentation.shared.bilingual
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +29,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -49,6 +56,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * @param choice which child and world show, shared with the map (ADR-0106 §2).
  * @param shown whether Adventure is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as iOS's
  *   `onAppear`; `false` is iOS's `leftForAnotherTab`. A recreation of the Activity emits nothing new.
+ * @param links the links from outside the app that the root hands over (ADR-0113 §5).
  * @param now read for home's day at each read.
  * @param zone the phone's zone, which a first's day is read in.
  * @param undoTime how long "Saved · Undo" stays, read at each offer ([UndoOfferTime]).
@@ -59,6 +67,7 @@ class HomeViewModel(
     private val useCases: HomeUseCases,
     shown: Flow<Boolean>,
     private val choice: HomeChoice = HomeChoice(),
+    private val links: RootLinks = RootLinks(),
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val undoTime: () -> Duration = { UndoOfferTime.STANDARD },
@@ -164,6 +173,41 @@ class HomeViewModel(
                 }
             }
         }
+        links.unsavedWork.follow(UnsavedScope.HOME, state.map { it.holdsLinks }, viewModelScope)
+        // A newer link ends an older one's wait or read, which then opens nothing and stays unhandled.
+        viewModelScope.launch { links.pending.filterNotNull().collectLatest(::receive) }
+    }
+
+    /**
+     * Opens a link once nothing would be lost by it (ADR-0050 §4), then tells the root. Here and not in the screen, as
+     * on iOS: a recreation of the Activity can't cancel it halfway.
+     */
+    private suspend fun receive(link: AppLink) {
+        links.unsavedWork.held.first { it.isEmpty() }
+        open(link)
+        links.handled(link)
+    }
+
+    /**
+     * iOS's `open` (ADR-0023): shows the link's child, then the quest's sheet or the first's page; it never records. A
+     * child no longer in the family opens home on the first child. A quest that is gone or isn't offered to this child
+     * (ADR-0053), or a first that is gone, opens no sheet.
+     *
+     * It opens from what its own read brought, and only if the link's child is still the one chosen: the dad may have
+     * picked another meanwhile, whose quest this one must not open. A sheet he opened meanwhile stays his.
+     */
+    private suspend fun open(link: AppLink) {
+        closeSheet()
+        if (choice.openChild(link.childID)) updateLoaded { it.newVisit() }
+        var read: HomeOverview? = null
+        load { read = it }.join()
+        val overview = read?.takeIf { it.child.id == link.childID && choice.selection.childID == link.childID }
+        if (overview == null || loaded()?.sheet != null) return
+        when (link) {
+            is AppLink.Quest -> HomeSheetMaker.linked(link.id, overview, zone())?.let(::HomeSheet)
+            is AppLink.Moment -> HomeMomentSheets.edited(overview, link.eventID, now(), zone())
+            is AppLink.Child -> null
+        }?.let(::openSheet)
     }
 
     override fun retry() {
@@ -712,9 +756,11 @@ class HomeViewModel(
      * Reads home again; a save waits for the returned job, so the sheet closes on the card's new done line. A broad
      * catch, as iOS's: whatever the read throws, home keeps what it showed, or says the content failed to load. Nothing
      * is logged, as on iOS: the overview is the dad's data.
+     *
+     * @param onRead given what this read brought, even if a newer read or choice overtook it.
      */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private fun load(): Job {
+    private fun load(onRead: (HomeOverview) -> Unit = {}): Job {
         generation += 1
         val number = generation
         // The choice is shared with the map: a read the other tab's choice overtook is dropped (ADR-0106 §2).
@@ -738,6 +784,7 @@ class HomeViewModel(
                         }
                         return@launch
                     }
+                overview?.let(onRead)
                 val offer = overview?.let { readReminderOffer(it) }
                 if (number != generation) return@launch
                 if (choice.version != version) {

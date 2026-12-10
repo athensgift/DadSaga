@@ -79,7 +79,7 @@ internal fun HomeSheetHost(
     photos: PhotoLoader,
     actions: HomeActions,
 ) {
-    HidingSheet(sheet, { it.card.id }) { drawn, isOpen, onGone ->
+    HidingSheet(sheet, { it.card.childID to it.card.id }) { drawn, isOpen, onGone ->
         GuardedSheet(
             isOpen = isOpen,
             isSaving = isSaving,

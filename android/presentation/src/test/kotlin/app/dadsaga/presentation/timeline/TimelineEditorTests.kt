@@ -3,6 +3,8 @@ package app.dadsaga.presentation.timeline
 import app.dadsaga.application.PickedFile
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -201,5 +203,67 @@ class TimelineEditorTests {
 
             assertEquals(EditorPage.Journal(quest.id, quest.title), sut.editor?.page)
             assertEquals("x", sut.editor?.journal?.note)
+        }
+
+    @Test
+    fun `given the editor, when it has changes or saves, then links are held, and not once saved or discarded`() =
+        runTest {
+            val work = UnsavedWork()
+            val sut = timeline(rig, unsavedWork = work)
+            val quest = sut.row(TimelineItem.Kind.QUEST).id
+            sut.edit(quest)
+            runCurrent()
+            assertTrue(work.held.value.isEmpty())
+            sut.noteChanged("x")
+            runCurrent()
+            assertEquals(setOf(UnsavedScope.TIMELINE), work.held.value)
+
+            sut.dismissEditor()
+            sut.discardChanges()
+            runCurrent()
+            assertTrue(work.held.value.isEmpty())
+
+            sut.edit(quest)
+            sut.noteChanged("y")
+            rig.log.holdWrites()
+            sut.saveJournal()
+            runCurrent()
+            assertTrue(work.held.value.isNotEmpty())
+            rig.log.release()
+            runCurrent()
+            assertTrue(work.held.value.isEmpty())
+        }
+
+    @Test
+    fun `given a clean editor or a deletion's question, when a link takes the dad away, then it is gone on return`() =
+        runTest {
+            val sut = timeline(rig)
+            val quest = sut.row(TimelineItem.Kind.QUEST).id
+            sut.edit(quest)
+            rig.leave()
+            runCurrent()
+            assertNull(sut.editor)
+
+            rig.appear()
+            runCurrent()
+            sut.requestDeletion(quest)
+            rig.leave()
+            runCurrent()
+            assertNull(sut.loaded.deletion)
+        }
+
+    @Test
+    fun `given a deletion that failed, when a link takes the dad away, then its alert is gone on return`() =
+        runTest {
+            val sut = timeline(rig)
+            rig.log.failFromNowOn()
+            sut.confirmDeletion(sut.row(TimelineItem.Kind.QUEST).id)
+            runCurrent()
+            assertEquals(Strings.deleteFailed, sut.loaded.alert)
+
+            rig.leave()
+            runCurrent()
+
+            assertNull(sut.loaded.alert)
         }
 }

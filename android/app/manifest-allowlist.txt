@@ -5,6 +5,8 @@
 #   permission <name>                    a <uses-permission>
 #   defines-permission <name>            a <permission> the app declares
 #   activity|activity-alias|service|receiver|provider <class> exported=<true|false>
+#   link <scheme>://<host> browsable=<true|false>   a URL another app may open this one with; browsable, a browser too
+#   opens <MIME type> browsable=<true|false>        a type of file another app may open with this one
 #   queries <package or intent action>   another app this one may see
 #   initializer <class>                  code a library runs at start-up, through androidx.startup's provider
 #   uses-library|uses-native-library <name> required=<true|false>   a library of the phone's system loaded into the app
@@ -22,7 +24,10 @@ uses-library androidx.window.extensions required=false             # the phone's
 uses-library androidx.window.sidecar required=false                # its older form, optional
 
 # The app (ADR-0096 §8).
-activity app.dadsaga.MainActivity exported=true                    # the app's one screen, opened from the launcher
+activity app.dadsaga.MainActivity exported=true                    # the app's one screen, opened from the launcher, a weekly note or a link
+link dadsaga://quest browsable=false                               # shows a quest's sheet; a link records nothing (ADR-0113)
+link dadsaga://moment browsable=false                              # shows a recorded first's page
+link dadsaga://child browsable=false                               # shows a child on Adventure
 provider app.dadsaga.CameraShotProvider exported=false            # the phone's camera app writes the photo the dad takes into the app's cache, one file granted per shot (ADR-0103)
 
 # The weekly reminder (ADR-0111 §10).

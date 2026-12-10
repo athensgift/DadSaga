@@ -11,6 +11,8 @@ import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.JournalWork
 import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.PhotoLoader
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -34,7 +37,8 @@ import java.util.UUID
  *
  * @param useCases what the timeline reads and writes.
  * @param shown whether the timeline is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as
- *   iOS's `onAppear`; `false` does nothing. A recreation of the Activity emits nothing new.
+ *   iOS's `onAppear`; `false` takes down what was over the tab. A recreation of the Activity emits nothing new.
+ * @param unsavedWork where an editor with changes holds links back (ADR-0113 §4).
  * @param now read when a first's page opens and when it is saved.
  * @param zone the phone's zone, which months and days are read in.
  * @param scope where the reads and the writes run, cancelled when the view model is cleared.
@@ -43,6 +47,7 @@ import java.util.UUID
 class TimelineViewModel(
     private val useCases: TimelineUseCases,
     shown: Flow<Boolean>,
+    unsavedWork: UnsavedWork = UnsavedWork(),
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
@@ -98,9 +103,20 @@ class TimelineViewModel(
     init {
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
-                if (isShown) appeared()
+                if (isShown) appeared() else linkOpened()
             }
         }
+        unsavedWork.follow(UnsavedScope.TIMELINE, state.map { it.holdsLinks }, viewModelScope)
+    }
+
+    /**
+     * iOS's `linkWillOpen`. The editor, the deletion's question and its failure are modal, so only a link takes the dad
+     * to another tab while one is open, and only with nothing unsaved: none is there when he comes back (ADR-0113 §6).
+     */
+    private fun linkOpened() {
+        if (loaded()?.holdsLinks == false) closeEditor()
+        cancelDeletion()
+        dismissAlert()
     }
 
     /**

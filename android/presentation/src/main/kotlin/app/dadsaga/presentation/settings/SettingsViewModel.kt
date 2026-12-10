@@ -9,6 +9,8 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.shared.AppearanceChoice
 import app.dadsaga.presentation.shared.PreferencesChoice
+import app.dadsaga.presentation.shared.UnsavedScope
+import app.dadsaga.presentation.shared.UnsavedWork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +20,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -32,7 +37,8 @@ import java.time.Instant
  * @property onPreferencesChanged shows a change at once, before it is stored.
  * @property onStartedOver the saga is gone: the root opens onboarding.
  * @property onSagaImported an imported saga took this one's place: the root builds the tabs anew.
- * @property onWorking a copy is being made, saved or imported: the root holds the tabs.
+ * @property onWorking a copy is being made, saved or imported: the root holds the tabs and links.
+ * @property unsavedWork where "My family" with changes holds links back (ADR-0113 §4).
  */
 class SettingsRoot(
     val preferences: StateFlow<PreferencesChoice>,
@@ -40,6 +46,7 @@ class SettingsRoot(
     val onStartedOver: () -> Unit,
     val onSagaImported: () -> Unit,
     val onWorking: (Boolean) -> Unit,
+    val unsavedWork: UnsavedWork = UnsavedWork(),
 )
 
 /** What Settings' own rows run (ADR-0109 §3, §7). */
@@ -87,13 +94,32 @@ class SettingsViewModel(
         viewModelScope.launch {
             shown.distinctUntilChanged().collect { isShown ->
                 if (!isShown) {
-                    // Another tab: Export and import, unless it works, closes and its copy in the cache goes (§8).
-                    if (mutableState.value.page is SettingsPage.Data) closePage()
+                    leftForAnotherTab()
                     return@collect
                 }
                 readLanguage()
                 (mutableState.value.page as? SettingsPage.Wardrobe)?.model?.settingsShown()
             }
+        }
+        val familyHolds =
+            state.map { it.page }.distinctUntilChanged().flatMapLatest { page ->
+                (page as? SettingsPage.Family)?.model?.state?.map { it.holdsLinks } ?: flowOf(false)
+            }
+        root.unsavedWork.follow(UnsavedScope.FAMILY, familyHolds, viewModelScope)
+    }
+
+    /**
+     * Another tab: Export and import, unless it works, closes and its copy in the cache goes (ADR-0109 §8), an import's
+     * question with it. The other questions are modal, so only a link takes the dad away from one: it isn't there when
+     * he comes back (iOS's `linkWillOpen`, ADR-0113 §6). The other pages stay open.
+     */
+    private fun leftForAnotherTab() {
+        cancelStartOver()
+        closeMailFallback()
+        when (val page = mutableState.value.page) {
+            is SettingsPage.Data -> closePage()
+            is SettingsPage.Family -> page.model.cancelDeletion()
+            else -> Unit
         }
     }
 

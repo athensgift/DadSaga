@@ -2,6 +2,7 @@ package app.dadsaga.presentation.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.autoSaver
@@ -22,6 +23,27 @@ internal fun <T> rememberForThisRun(
     saver: Saver<T, out Any> = autoSaver(),
     init: () -> T,
 ): MutableState<T> = rememberSaveable(saver = thisRunSaver(saver, init)) { mutableStateOf(init()) }
+
+/** How many links have opened (`RootViewModel.linksOpened`). */
+internal val LocalLinksOpened = compositionLocalOf { 0 }
+
+/**
+ * Something modal a screen keeps open itself (a photo, a picker, a menu, a question), as [rememberForThisRun], until a
+ * link opens: it must neither cover what the link shows nor be there when the dad comes back to its tab, as iOS's
+ * `linkWillOpen` closes it (ADR-0113 §6).
+ */
+@Composable
+internal fun <T> rememberUntilLink(
+    saver: Saver<T, out Any> = autoSaver(),
+    init: () -> T,
+): MutableState<T> {
+    val links = LocalLinksOpened.current
+    // The input ends one on screen; the run's name, one saved with a tab that a link took the dad away from.
+    return rememberSaveable(
+        links,
+        saver = thisRunSaver(saver, init, run = "$thisRun/$links"),
+    ) { mutableStateOf(init()) }
+}
 
 /** [inner]'s value with the run that saved it; restored by another run, it is [init]'s again. */
 @Suppress("UNCHECKED_CAST")

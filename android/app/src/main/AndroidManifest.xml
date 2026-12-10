@@ -31,16 +31,26 @@
 
         <!--
             The app's one screen, opened from the launcher (ADR-0096 §8). adjustResize, so the keyboard's insets reach
-            Compose and onboarding's fields stay above it (ADR-0097 §10).
+            Compose and onboarding's fields stay above it (ADR-0097 §10). The second filter is the app's links, the hosts
+            AppLink reads; not BROWSABLE, so no browser sends one (ADR-0113 §2).
         -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.DadSaga"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="dadsaga" />
+                <data android:host="quest" />
+                <data android:host="moment" />
+                <data android:host="child" />
             </intent-filter>
         </activity>
 

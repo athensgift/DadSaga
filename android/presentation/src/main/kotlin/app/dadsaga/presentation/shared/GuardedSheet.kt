@@ -44,6 +44,7 @@ import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.designsystem.style
 import app.dadsaga.localization.Strings
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * A sheet that hides with its animation once [shown] goes `null`, then leaves the composition: [content] gets the
@@ -107,10 +108,15 @@ internal fun GuardedSheet(
     val unsaved = isOpen && hasUnsavedChanges
     val back = onBack.takeIf { isOpen }
     val state = rememberGuardedSheetState(saving, unsaved, onDismiss)
+    val wasHiding = remember { AtomicBoolean(false) }
     LaunchedEffect(isOpen) {
         if (!isOpen) {
+            wasHiding.set(true)
             state.hide()
             onGone()
+        } else if (wasHiding.getAndSet(false)) {
+            // A link opened the same card again while its sheet was hiding (ADR-0113 §5).
+            state.show()
         }
     }
     var viewing by rememberPhotoViewerRequest()

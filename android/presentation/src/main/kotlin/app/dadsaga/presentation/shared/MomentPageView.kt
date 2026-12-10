@@ -13,8 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +93,7 @@ private fun DeleteMoment(
     saving: Boolean,
     onDelete: () -> Unit,
 ) {
-    var isAsking by rememberSaveable { mutableStateOf(false) }
+    var isAsking by rememberUntilLink { false }
     TextButton(onClick = { isAsking = true }, enabled = !saving) {
         Text(Strings.deleteMoment.text(), color = MaterialTheme.colorScheme.error)
     }

@@ -7,7 +7,7 @@ import android.content.Intent
  * alarm goes off, so the receiver opens no database.
  *
  * @property index 0 to 3: the alarm's request code and the notification's id.
- * @property link `AppLink.url`, which a tap will open from 3.2 (ADR-0111 §9).
+ * @property link `AppLink.url`, which a tap opens (ADR-0113 §7).
  * @property dueMillis when it is due, the epoch's milliseconds.
  */
 data class PendingNote(
@@ -37,8 +37,7 @@ data class PendingNote(
         /** The action of a note's alarm; the system's broadcasts have their own. */
         const val ACTION_NOTE_DUE = "app.dadsaga.action.WEEKLY_NOTE_DUE"
 
-        /** The link, in the alarm's extras and in the tap's intent, which 3.2 reads (ADR-0111 §9). */
-        const val EXTRA_LINK = "app.dadsaga.extra.LINK"
+        private const val EXTRA_LINK = "app.dadsaga.extra.LINK"
         private const val EXTRA_INDEX = "app.dadsaga.extra.INDEX"
         private const val EXTRA_TITLE = "app.dadsaga.extra.TITLE"
         private const val EXTRA_BODY = "app.dadsaga.extra.BODY"

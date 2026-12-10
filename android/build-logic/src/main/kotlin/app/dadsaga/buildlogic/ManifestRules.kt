@@ -23,7 +23,7 @@ private fun Element.androidAttribute(name: String): String? =
 
 /**
  * What the merged manifest of the release build may hold (ADR-0083 §7, ADR-0084 §6, ADR-0092 §2): only the
- * permissions, components, package queries, start-up initializers and system libraries (`<uses-library>`,
+ * permissions, components, links, package queries, start-up initializers and system libraries (`<uses-library>`,
  * `<uses-native-library>`) in the allow-list, never the internet permission and never a Google service. Its backup is
  * the app's own rules file and nothing else (ADR-0084 §4).
  */
@@ -57,7 +57,7 @@ object ManifestRules {
         val denied = elements.mapNotNull(::denial).distinct()
 
         val allowed = allowListEntries(allowList)
-        val present = elements.mapNotNull(::entry).toSet()
+        val present = (elements.mapNotNull(::entry) + elements.flatMap(::links)).toSet()
         val unlisted =
             (present - allowed - "permission $INTERNET").sorted().map {
                 "\"$it\" is in the merged manifest but not in manifest-allowlist.txt. Adding it also changes " +
@@ -140,6 +140,23 @@ object ManifestRules {
             }
         }
     }
+
+    /**
+     * The URLs an `<intent-filter>` takes (ADR-0113 §2): Android matches any of its schemes with any of its hosts,
+     * whichever `<data>` each is in; and the types of file it opens. With BROWSABLE a browser can send them too.
+     */
+    private fun links(element: Element): List<String> {
+        if (element.tagName != "intent-filter") return emptyList()
+        val inside = element.descendants()
+        val data = inside.filter { it.tagName == "data" }
+        val hosts = data.mapNotNull { it.androidAttribute("host") }.ifEmpty { listOf("*") }
+        val isBrowsable = inside.any { it.tagName == "category" && it.androidAttribute("name") == BROWSABLE }
+        val urls = data.mapNotNull { it.androidAttribute("scheme") }.flatMap { scheme -> hosts.map { "$scheme://$it" } }
+        val types = data.mapNotNull { it.androidAttribute("mimeType") }
+        return urls.map { "link $it browsable=$isBrowsable" } + types.map { "opens $it browsable=$isBrowsable" }
+    }
+
+    private const val BROWSABLE = "android.intent.category.BROWSABLE"
 
     /** Code a library runs at start-up: a `<meta-data>` valued `androidx.startup` inside its provider (ADR-0092 §2). */
     private fun Element.isStartupInitializer(): Boolean {
