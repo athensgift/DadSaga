@@ -435,6 +435,8 @@ the first TestFlight build.
     - ✅ The icon on Android: the adaptive and themed launcher icon generated in the build from iOS's `AppIcon.icon`, the
       splash and the window on the app's ground in light and dark, and Play's 512 px icon in `docs/play/listing`
       (ADR-0025, ADR-0096's Deferred item).
+    - ✅ Home's scroll and the lines between rows on Android: the family holds its pose while home scrolls, measured on
+      the A32, and one softer `DSDivider` on every screen (ADR-0117).
     - ✅ 4.1a, the film's first rules on Android: `SagaPeriod`, `SagaOccasions` and `SagaPacing` in `:domain`, the Swift
       tests ported, and one golden of the periods, the offers and the pacing (ADR-0036, ADR-0078). No screen.
     - 4.1b, in two pull requests:

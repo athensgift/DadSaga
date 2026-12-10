@@ -13,7 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SegmentedButton
@@ -142,7 +141,7 @@ private fun NameRow(
     }
     val focus = LocalFocusManager.current
     Column {
-        HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
+        RowDivider()
         TextField(
             state = name,
             modifier = Modifier.fillMaxWidth().withoutAutofillMenuItem(),
@@ -218,7 +217,7 @@ private fun GenderPicker(
 @Composable
 private fun CardRow(content: @Composable () -> Unit) {
     Column {
-        HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
+        RowDivider()
         Box(
             Modifier
                 .fillMaxWidth()

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.AdaptiveStack
 import app.dadsaga.designsystem.DSColor
+import app.dadsaga.designsystem.DSDivider
 import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
@@ -53,7 +53,7 @@ internal fun RemovedChildrenCard(
         )
         Text(Strings.removedChildKept.text(), style = DSFont.caption.style, color = DSColor.textSecondary)
         form.removed.forEach { row ->
-            HorizontalDivider()
+            DSDivider()
             RemovedChild(row, form, actions)
         }
         if (form.isFamilyFull) {

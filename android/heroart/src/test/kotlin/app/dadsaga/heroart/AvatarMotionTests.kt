@@ -21,10 +21,52 @@ class AvatarMotionTests {
 
     @Test
     fun `given a frame at t, when posed, then the dad is at t and a child 0_7 s ahead`() {
-        val clock = IdleClock().apply { seconds = 12.5 }
+        val clock = IdleClock().apply { tick(nanos(12.5)) }
 
         assertEquals(HeroPose.at(12.5), clock.pose(lead = 0.0))
         assertEquals(HeroPose.at(13.2), clock.pose(lead = CHILD_LEAD_SECONDS))
+    }
+
+    @Test
+    fun `given the idle held, when it goes on, then it starts from the held pose and loses the time between`() {
+        val clock = IdleClock().apply { tick(nanos(12.5)) }
+
+        clock.hold()
+        assertEquals(HeroPose.at(12.5), clock.pose(lead = 0.0))
+
+        clock.tick(nanos(20.0))
+        assertEquals(HeroPose.at(12.5), clock.pose(lead = 0.0))
+        assertEquals(HeroPose.at(13.2), clock.pose(lead = CHILD_LEAD_SECONDS))
+        clock.tick(nanos(20.25))
+        assertEquals(12.75, clock.seconds)
+
+        clock.hold()
+        clock.tick(nanos(30.0))
+        clock.tick(nanos(30.25))
+        assertEquals(13.0, clock.seconds, "a second hold adds to the first")
+    }
+
+    @Test
+    fun `given avatars sharing a clock, when each holds and ticks it in the same frames, then it moves as with one`() {
+        val clock = IdleClock()
+        repeat(2) { clock.tick(nanos(1.0)) }
+
+        repeat(2) { clock.hold() }
+        repeat(2) { clock.tick(nanos(5.0)) }
+        assertEquals(1.0, clock.seconds)
+
+        repeat(2) { clock.tick(nanos(5.5)) }
+        assertEquals(1.5, clock.seconds)
+    }
+
+    @Test
+    fun `given animations turned off during a hold, when posed, then the avatars stand at rest`() {
+        val clock = IdleClock().apply { tick(nanos(12.5)) }
+
+        clock.hold()
+        clock.rest()
+
+        assertEquals(HeroPose.REST, clock.pose(lead = 0.0))
     }
 
     @Test
@@ -72,6 +114,8 @@ class AvatarMotionTests {
         val rest = build(pose, false)
         assertTrue(ArtLerp.differsOnlyInNumbers(rest, avatarFrame(pose, 0.5f, build)))
     }
+
+    private fun nanos(seconds: Double): Long = (seconds * 1e9).toLong()
 
     private fun ArtNode.find(vararg path: String): ArtNode =
         path.fold(this) { node, part -> node.children.first { it.part == part } }

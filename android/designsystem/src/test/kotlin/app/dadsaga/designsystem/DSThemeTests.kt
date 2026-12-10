@@ -28,6 +28,16 @@ class DSThemeTests {
     }
 
     @Test
+    fun `given the divider, when drawn, then it is the secondary text faded and the buttons' outline isn't`() {
+        for (appearance in DSAppearance.all) {
+            val outline = appearance.colorScheme().outlineVariant
+
+            assertEquals(1f, outline.alpha, "$appearance")
+            assertEquals(outline.copy(alpha = DIVIDER_OPACITY), DSColors.of(appearance).divider, "$appearance")
+        }
+    }
+
+    @Test
     fun `given ADR-0092's table, when each role resolves, then it is the token the table names`() {
         for (appearance in DSAppearance.all) {
             fun pair(p: ColorPair) = p.resolve(appearance)
