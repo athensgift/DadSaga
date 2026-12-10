@@ -21,7 +21,7 @@ keywords: Apple indexes them anyway.
 | Subtitle | 30 | 30 | 29 |
 | Promotional text | 170 | 156 | 157 |
 | Keywords | 100 bytes | 86 | 98 |
-| Description | 4000 | 2601 | 2997 |
+| Description | 4000 | 2602 | 2997 |
 | What's New | 4000 | 52 | 55 |
 
 App Store Connect may not ask for What's New on an app's first version; the text is kept for when it does.
@@ -52,7 +52,7 @@ Count again after any change, for example:
 
 | Setting | Value |
 | --- | --- |
-| Price | Free, every territory ([ADR-0071](../adr/0071-1-0-is-free-with-no-in-app-purchases.md)) |
+| Price | Free, in 174 of 175 countries or regions: not China mainland, which asks for a security assessment and an AIGC filing ([ADR-0071](../adr/0071-1-0-is-free-with-no-in-app-purchases.md)) |
 | In-app purchases | None |
 | Primary language | English (U.S.); Greek added as a localization |
 | Support URL | en `https://dadsaga.app/support/`, el `https://dadsaga.app/el/support/` |
@@ -125,6 +125,10 @@ The order puts the strongest screens first: home, boss, first, then quest, title
 home, boss, first, timeline, film and map on the Duo. The iPhone frame adds the Dynamic Island the simulator leaves out;
 the Duo's displays are cut with the screen masks of the simulator's iPhone Duo profile (the closed display is almost
 square on the hinge side). The drawn images are not kept in the repository: draw them again before an upload.
+
+The product page header (5244 × 2950) and the search results tile (3840 × 2560) are drawn by the scripts in
+[`header/`](header/): `swift run -c release -Xswiftc -enable-testing --package-path docs/appstore/header HeaderArt <out>/family.png`
+renders the cheering family from the app's own figures, then `compose.swift` and `search.swift` draw both languages.
 
 App Store Connect has one iPhone Duo slot of at most 10 screenshots, which takes both displays' sizes. It holds five open
 (home, boss, first, film, map), then the same five closed; the timeline is left out. The images go up through Asset

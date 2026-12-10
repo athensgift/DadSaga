@@ -27,7 +27,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [x] `DEVELOPMENT_TEAM` in `project.yml` (ADR-0051 §4).
 - [x] The App Group `group.app.dadsaga` registered for both ids (ADR-0116).
 - [x] Trader details for the EU (Digital Services Act): verified in App Store Connect, active since 2026-12-10.
-- [ ] Privacy label: "Data Not Collected". It must match `web/privacy` and the privacy manifests.
+- [x] Privacy label: "Data Not Collected" (published 2026-12-10). It must match `web/privacy` and the privacy manifests.
 - [x] Age rating: 13+, with the answers in `docs/appstore/README.md`.
 - [ ] Accessibility Nutrition Labels: claim only what has been checked on every screen, in light and dark (the
       accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too.
@@ -35,7 +35,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       text claims only what the build does (no iCloud, no co-op, no restore from an iCloud backup).
 - [x] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el):
       World 2 is "9–23 months" (2026-12-10).
-- [ ] App Review contact (name, phone, email) and notes: no sign-in; where the film (Timeline), the copy of the saga
+- [x] App Review contact (name, phone, email) and notes (2026-12-10): no sign-in; where the film (Timeline), the copy of the saga
       (Settings › Export and import) and the widget are.
 - [x] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.

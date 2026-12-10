@@ -4,7 +4,7 @@ import AppKit
 
 struct Shot { let name: String, en: String, el: String, top: UInt32, bottom: UInt32 }
 let shots: [String: Shot] = Dictionary(uniqueKeysWithValues: [
-    Shot(name: "home", en: "You're the hero.\nReal life is the campaign.", el: "Εσύ είσαι ο ήρωας,\nη ζωή η περιπέτεια", top: 0x5470E8, bottom: 0x3048B8),
+    Shot(name: "home", en: "You're the hero.\nReal life is the adventure.", el: "Εσύ είσαι ο ήρωας,\nη ζωή η περιπέτεια", top: 0x5470E8, bottom: 0x3048B8),
     Shot(name: "boss", en: "Calm guides\nfor the hard days", el: "Ήρεμοι οδηγοί\nγια τα δύσκολα", top: 0xD9602C, bottom: 0xA23206),
     Shot(name: "first", en: "Keep every first\nwith a photo", el: "Κράτα κάθε πρώτη φορά\nμε μια φωτογραφία", top: 0xC98208, bottom: 0x875700),
     Shot(name: "quest", en: "Real-life quests\nwith practical tips", el: "Αληθινές αποστολές\nμε πρακτικές συμβουλές", top: 0x1C8FA0, bottom: 0x0B5F70),
