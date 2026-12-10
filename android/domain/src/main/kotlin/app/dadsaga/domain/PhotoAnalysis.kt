@@ -5,7 +5,8 @@ import kotlin.math.min
 
 /**
  * How memorable a photo looks, as the device's own model rates it (ADR-0047 §2). It only chooses among the further
- * photos of one entry, for one film: never shown, stored or compared across entries (ADR-0006).
+ * photos of one entry, for one film: never shown, stored or compared across entries (ADR-0006). Nothing rates photos on
+ * Android yet (ADR-0084): without ratings an entry keeps its photos in the dad's order.
  */
 data class PhotoRating(
     /** From -1, least memorable, to 1. */

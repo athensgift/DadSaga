@@ -315,17 +315,18 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   `max(by:)` and Kotlin's `maxWithOrNull` both keep the first of equals.
 - **The 30 days are days on the calendar,** recorded across both clock changes, where 720 hours would be an hour off.
 - **The pacing** is the standard one, its seconds as bits.
-- **A storyboard** is `{asOf, ageMonths?, spanStart, spanEnd, seconds, scenes, photosShownAlone}`, a missing one a period
-  with no film. A scene is `{kind, seconds, worldID?, number?, entryID?, photoID?, questsDone?, bossesBeaten?}`, `kind`
-  being `opening`, `chapter`, `entry`, `photo` or `credits`. Seconds and a rating's score are bits: the film's length is
-  added in the scenes' order, and the firsts' share of the time left is one division.
+- **A film** is `{name, worlds, zone, child, heroID, events, period, now, storyboard?, choices}`; the credits count the
+  hero's entries alone. Its storyboard is `{asOf, ageMonths?, spanStart, spanEnd, seconds, scenes, photosShownAlone}`, a
+  missing one a period with no film. A scene is `{kind, seconds, worldID?, number?, entryID?, photoID?, questsDone?,
+  bossesBeaten?}`, `kind` being `opening`, `chapter`, `entry`, `photo` or `credits`. Seconds and a rating's score are
+  bits: the film's length is added in the scenes' order, and the firsts' share of the time left is one division.
 - **The storyboard's cards** are the recorder's own, since `catalog/` has too few to fill a film: the quest `q1`, the
   bosses `b1` to `b40` and the firsts `f1` to `f30`, all from birth, with each case's own `worlds`.
 - **Thinning rounds a half away from zero,** as Swift's `.rounded()`: the place kept is `i × (n − 1) ÷ (keep − 1)`, and
-  4.5 is 5. Kotlin's `round` takes it to 4. Three cases land on halves: quests, further photos and bosses.
+  4.5 is 5. Kotlin's `round` takes it to 4. Four films show the difference, one for each kind of scene thinned.
 - **Each of a film's `choices`** is `{name, ratings, unreadable, photoChoices, storyboard}`: the photos as rated and
-  read, and the film with them chosen. A score of `-0` ties with `0`, as Swift's `==`; Kotlin's `compareTo` and a data
-  class's `equals` tell them apart.
+  read, and the film with them chosen. Ratings go by photo id, and the sets are ascending. A score of `-0` ties with
+  `0`, as Swift's `==`; Kotlin's `compareTo` and a data class's `equals` tell them apart.
 
 ## Screen queries
 - **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then

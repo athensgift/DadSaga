@@ -38,7 +38,7 @@ struct ContractSagaStoryboardTests {
         }
     }
 
-    @Test("Given the films, when reading their lengths, then one is exactly 90 seconds, one longer, and firsts share a fraction")
+    @Test("Given the films, when reading lengths, then some are exactly 90 seconds, one is longer, and firsts share a fraction")
     func lengths() throws {
         let seconds = { (value: Double) in ContractValues.fractionText(value) }
         #expect(try film("bossesOnAHalf").storyboard?.seconds == seconds(90))
@@ -47,17 +47,26 @@ struct ContractSagaStoryboardTests {
         #expect(Set(shared.map(\.seconds)) == [seconds(3), seconds(62.5 / 14)])
     }
 
-    @Test("Given the films, when reading them, then every kind of scene is there, some have no film and one no birth")
+    @Test("Given the films, when reading them, then every kind of scene is there, and only a year not started has no film")
     func everyBranch() throws {
         let films = try SagaStoryboardContract.recorded().films
         let scenes = films.compactMap(\.storyboard).flatMap(\.scenes)
         #expect(Set(scenes.map(\.kind)) == ["opening", "chapter", "entry", "photo", "credits"])
         #expect(films.filter { $0.storyboard == nil }.map(\.name) == ["aYearNotStarted"])
         #expect(films.contains { $0.storyboard != nil && $0.storyboard?.ageMonths == nil })
-        let chapters = { (name: String) in try film(name).storyboard?.scenes.compactMap(\.worldID) }
-        #expect(try chapters("bornTodayInAthens Europe/Athens") == ["w-harbour", "w-cave"])
-        #expect(try film("bornTodayInAthens Europe/Athens").storyboard != film("bornTodayInAthens UTC").storyboard)
-        #expect(try chapters("noWorldBeforeBirth") == ["w-a", "w-b"])
+        #expect(try film("noWorldBeforeBirth").storyboard?.scenes.compactMap(\.worldID) == ["w-a", "w-b"])
+        #expect(try film("oneWorldAndNoneBeforeBirth").storyboard?.scenes.map(\.kind) == ["opening", "entry", "entry", "credits"])
+        #expect(try film("aFirstCapturedAgainAYearLater").storyboard?.scenes.compactMap(\.entryID)
+            == [SagaCases.numbered(0x703).uuidString])
+    }
+
+    @Test("Given entries around a birth day and a year's end, when cut in two zones, then the phone's day decides")
+    func zones() throws {
+        let kinds = { (zone: String) in try film("bornTodayInAthens \(zone)").storyboard?.scenes.map(\.kind) }
+        // The entry at 00:30 on the birth day in Athens comes after World 1's chapter there, before it in UTC.
+        #expect(try kinds("Europe/Athens") == ["opening", "chapter", "entry", "chapter", "entry", "entry", "credits"])
+        #expect(try kinds("UTC") == ["opening", "chapter", "entry", "entry", "chapter", "entry", "credits"])
+        #expect(try film("aYearInLosAngeles").storyboard?.ageMonths == 11)
     }
 
     @Test("Given ratings and unreadable photos, when choosing, then the photos played are these")
@@ -68,12 +77,23 @@ struct ContractSagaStoryboardTests {
         })
         #expect(played == [
             "unrated": "abc", "bestThree": "acd", "utilityGoesFirst": "bcd", "equal": "abc", "equalButOneUtility": "acd",
-            "oneUnrated": "abc", "zeros": "abc", "zerosTied": "abd", "zerosTiedForTheLastPlace": "abc", "unreadable": "acd",
+            "oneUnrated": "abc", "zeros": "abc", "zerosTiedForTheLastPlace": "abc", "unreadable": "acd",
             "unreadableRatedBest": "bcd", "twoUnreadable": "bd", "noneReadable": ""
         ])
         // Both zeros are in the record, as the bits that differ.
         let zeros = try #require(film.choices.first { $0.name == "zeros" })
         #expect(Set(zeros.ratings.map(\.score)) == ["0000000000000000", "8000000000000000"])
+    }
+
+    @Test("Given unreadable photos, when the others are rated or step in, then the best plays, in the dad's order")
+    func unreadable() throws {
+        let rated = try #require(try film("onePlaceOrNone").choices.last)
+        let played = rated.storyboard.scenes.compactMap(\.photoID)
+        #expect(!played.isEmpty && played.allSatisfy { $0.hasPrefix("d") })
+        let two = try film("twoPlacesForThree")
+        let sixth = { (scenes: [SagaStoryboardContract.Scene]?) in scenes?.compactMap(\.photoID).filter { $0.hasSuffix("6") } }
+        #expect(sixth(two.storyboard?.scenes) == ["c6", "d6"])
+        #expect(sixth(two.choices.first?.storyboard.scenes) == ["b6", "d6"])
     }
 
     @Test("Given a world left without a scene, when choosing, then its chapter goes, and every chapter when one world is left")

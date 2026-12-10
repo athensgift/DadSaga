@@ -735,6 +735,133 @@
           "authorID" : "D0000000-0000-4000-8000-00000000000D",
           "childID" : "C1000000-0000-4000-8000-000000000001",
           "contentID" : "f1",
+          "date" : "2022-04-25T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000701",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f1",
+          "date" : "2023-02-19T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000702",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "b1",
+          "date" : "2023-03-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000703",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "heroID" : "D0000000-0000-4000-8000-00000000000D",
+      "name" : "aFirstCapturedAgainAYearLater",
+      "now" : "2024-06-01T12:00:00Z",
+      "period" : {
+        "kind" : "year",
+        "number" : 2
+      },
+      "storyboard" : {
+        "ageMonths" : 23,
+        "asOf" : "2024-01-15T00:00:00Z",
+        "photosShownAlone" : [
+
+        ],
+        "scenes" : [
+          {
+            "kind" : "opening",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000703",
+            "kind" : "entry",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "bossesBeaten" : 1,
+            "kind" : "credits",
+            "questsDone" : 0,
+            "seconds" : "4018000000000000"
+          }
+        ],
+        "seconds" : "402a000000000000",
+        "spanEnd" : "2024-01-14T23:59:59Z",
+        "spanStart" : "2023-01-15T00:00:00Z"
+      },
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "choices" : [
+
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f1",
           "date" : "2021-12-26T12:00:00Z",
           "id" : "00000000-0000-4000-8000-000000000701",
           "kind" : "first",
@@ -837,6 +964,92 @@
           "id" : "w-b",
           "min" : 9,
           "order" : 2
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "choices" : [
+
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f1",
+          "date" : "2021-12-26T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000701",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f2",
+          "date" : "2022-02-04T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000702",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "heroID" : "D0000000-0000-4000-8000-00000000000D",
+      "name" : "oneWorldAndNoneBeforeBirth",
+      "now" : "2024-06-01T12:00:00Z",
+      "period" : {
+        "kind" : "everything"
+      },
+      "storyboard" : {
+        "ageMonths" : 28,
+        "asOf" : "2024-06-01T12:00:00Z",
+        "photosShownAlone" : [
+
+        ],
+        "scenes" : [
+          {
+            "kind" : "opening",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000701",
+            "kind" : "entry",
+            "seconds" : "4008000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000702",
+            "kind" : "entry",
+            "seconds" : "4008000000000000"
+          },
+          {
+            "bossesBeaten" : 0,
+            "kind" : "credits",
+            "questsDone" : 0,
+            "seconds" : "4018000000000000"
+          }
+        ],
+        "seconds" : "402f000000000000",
+        "spanEnd" : "2024-06-01T12:00:00Z",
+        "spanStart" : "2021-12-26T00:00:00Z"
+      },
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-a",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
         }
       ],
       "zone" : "UTC"
@@ -7269,6 +7482,94 @@
     },
     {
       "child" : {
+        "birthDay" : "2024-07-01",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "choices" : [
+
+      ],
+      "events" : [
+
+      ],
+      "heroID" : "D0000000-0000-4000-8000-00000000000D",
+      "name" : "birthDayAhead",
+      "now" : "2024-06-01T12:00:00Z",
+      "period" : {
+        "kind" : "everything"
+      },
+      "storyboard" : {
+        "asOf" : "2024-06-01T12:00:00Z",
+        "photosShownAlone" : [
+
+        ],
+        "scenes" : [
+          {
+            "kind" : "opening",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "bossesBeaten" : 0,
+            "kind" : "credits",
+            "questsDone" : 0,
+            "seconds" : "4018000000000000"
+          }
+        ],
+        "seconds" : "4023000000000000",
+        "spanEnd" : "2024-07-01T00:00:00Z",
+        "spanStart" : "2024-07-01T00:00:00Z"
+      },
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
         "gender" : "boy",
         "id" : "C1000000-0000-4000-8000-000000000001",
         "name" : "Άννα",
@@ -7751,6 +8052,96 @@
         }
       ],
       "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "choices" : [
+
+      ],
+      "events" : [
+
+      ],
+      "heroID" : "D0000000-0000-4000-8000-00000000000D",
+      "name" : "aYearInLosAngeles",
+      "now" : "2024-06-01T12:00:00Z",
+      "period" : {
+        "kind" : "year",
+        "number" : 1
+      },
+      "storyboard" : {
+        "ageMonths" : 11,
+        "asOf" : "2023-01-15T08:00:00Z",
+        "photosShownAlone" : [
+
+        ],
+        "scenes" : [
+          {
+            "kind" : "opening",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "bossesBeaten" : 0,
+            "kind" : "credits",
+            "questsDone" : 0,
+            "seconds" : "4018000000000000"
+          }
+        ],
+        "seconds" : "4023000000000000",
+        "spanEnd" : "2023-01-15T07:59:59Z",
+        "spanStart" : "2022-01-15T08:00:00Z"
+      },
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "America/Los_Angeles"
     },
     {
       "child" : {
@@ -8364,98 +8755,6 @@
                 "entryID" : "00000000-0000-4000-8000-000000000701",
                 "kind" : "photo",
                 "photoID" : "c",
-                "seconds" : "4004000000000000"
-              },
-              {
-                "bossesBeaten" : 0,
-                "kind" : "credits",
-                "questsDone" : 0,
-                "seconds" : "4018000000000000"
-              }
-            ],
-            "seconds" : "4035800000000000",
-            "spanEnd" : "2024-06-01T12:00:00Z",
-            "spanStart" : "2022-01-15T00:00:00Z"
-          },
-          "unreadable" : [
-
-          ]
-        },
-        {
-          "name" : "zerosTied",
-          "photoChoices" : [
-            {
-              "candidates" : [
-                "a",
-                "b",
-                "c",
-                "d"
-              ],
-              "chosen" : [
-                "a",
-                "b",
-                "c"
-              ],
-              "entryID" : "00000000-0000-4000-8000-000000000701"
-            }
-          ],
-          "ratings" : [
-            {
-              "isUtility" : false,
-              "photoID" : "a",
-              "score" : "8000000000000000"
-            },
-            {
-              "isUtility" : false,
-              "photoID" : "b",
-              "score" : "0000000000000000"
-            },
-            {
-              "isUtility" : false,
-              "photoID" : "c",
-              "score" : "bff0000000000000"
-            },
-            {
-              "isUtility" : false,
-              "photoID" : "d",
-              "score" : "0000000000000000"
-            }
-          ],
-          "storyboard" : {
-            "ageMonths" : 28,
-            "asOf" : "2024-06-01T12:00:00Z",
-            "photosShownAlone" : [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "scenes" : [
-              {
-                "kind" : "opening",
-                "seconds" : "400c000000000000"
-              },
-              {
-                "entryID" : "00000000-0000-4000-8000-000000000701",
-                "kind" : "entry",
-                "seconds" : "4012000000000000"
-              },
-              {
-                "entryID" : "00000000-0000-4000-8000-000000000701",
-                "kind" : "photo",
-                "photoID" : "a",
-                "seconds" : "4004000000000000"
-              },
-              {
-                "entryID" : "00000000-0000-4000-8000-000000000701",
-                "kind" : "photo",
-                "photoID" : "b",
-                "seconds" : "4004000000000000"
-              },
-              {
-                "entryID" : "00000000-0000-4000-8000-000000000701",
-                "kind" : "photo",
-                "photoID" : "d",
                 "seconds" : "4004000000000000"
               },
               {
@@ -9595,6 +9894,371 @@
             "b8",
             "b9"
           ]
+        },
+        {
+          "name" : "theFirstIsUnreadableTheOthersRated",
+          "photoChoices" : [
+            {
+              "candidates" : [
+                "c1",
+                "d1"
+              ],
+              "chosen" : [
+                "c1"
+              ],
+              "entryID" : "00000000-0000-4000-8000-000000000701"
+            },
+            {
+              "candidates" : [
+                "c4",
+                "d4"
+              ],
+              "chosen" : [
+                "d4"
+              ],
+              "entryID" : "00000000-0000-4000-8000-000000000704"
+            },
+            {
+              "candidates" : [
+                "c8",
+                "d8"
+              ],
+              "chosen" : [
+                "c8"
+              ],
+              "entryID" : "00000000-0000-4000-8000-000000000708"
+            },
+            {
+              "candidates" : [
+                "c12",
+                "d12"
+              ],
+              "chosen" : [
+                "c12"
+              ],
+              "entryID" : "00000000-0000-4000-8000-00000000070C"
+            },
+            {
+              "candidates" : [
+                "c15",
+                "d15"
+              ],
+              "chosen" : [
+                "d15"
+              ],
+              "entryID" : "00000000-0000-4000-8000-00000000070F"
+            }
+          ],
+          "ratings" : [
+            {
+              "isUtility" : false,
+              "photoID" : "c1",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c10",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c11",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c12",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c13",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c14",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c15",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c2",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c3",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c4",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c5",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c6",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c7",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c8",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "c9",
+              "score" : "0000000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d1",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d10",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d11",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d12",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d13",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d14",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d15",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d2",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d3",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d4",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d5",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d6",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d7",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d8",
+              "score" : "3fe0000000000000"
+            },
+            {
+              "isUtility" : false,
+              "photoID" : "d9",
+              "score" : "3fe0000000000000"
+            }
+          ],
+          "storyboard" : {
+            "ageMonths" : 28,
+            "asOf" : "2024-06-01T12:00:00Z",
+            "photosShownAlone" : [
+              "b1",
+              "b12",
+              "b15",
+              "b4",
+              "b8",
+              "c1",
+              "c12",
+              "c15",
+              "c4",
+              "c8",
+              "d1",
+              "d12",
+              "d15",
+              "d4",
+              "d8"
+            ],
+            "scenes" : [
+              {
+                "kind" : "opening",
+                "seconds" : "400c000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "photo",
+                "photoID" : "d1",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000702",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000703",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "photo",
+                "photoID" : "d4",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000705",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000706",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000707",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000708",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000708",
+                "kind" : "photo",
+                "photoID" : "d8",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000709",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070A",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070B",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070C",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070C",
+                "kind" : "photo",
+                "photoID" : "d12",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070D",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070E",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070F",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-00000000070F",
+                "kind" : "photo",
+                "photoID" : "d15",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "bossesBeaten" : 0,
+                "kind" : "credits",
+                "questsDone" : 0,
+                "seconds" : "4018000000000000"
+              }
+            ],
+            "seconds" : "4056600000000000",
+            "spanEnd" : "2024-06-01T12:00:00Z",
+            "spanStart" : "2022-01-15T00:00:00Z"
+          },
+          "unreadable" : [
+            "b1",
+            "b10",
+            "b11",
+            "b12",
+            "b13",
+            "b14",
+            "b15",
+            "b2",
+            "b3",
+            "b4",
+            "b5",
+            "b6",
+            "b7",
+            "b8",
+            "b9"
+          ]
         }
       ],
       "events" : [
@@ -9810,7 +10474,7 @@
         }
       ],
       "heroID" : "D0000000-0000-4000-8000-00000000000D",
-      "name" : "oneOrTwoPlacesEach",
+      "name" : "onePlaceOrNone",
       "now" : "2024-06-01T12:00:00Z",
       "period" : {
         "kind" : "everything"
@@ -9953,6 +10617,574 @@
           }
         ],
         "seconds" : "4056600000000000",
+        "spanEnd" : "2024-06-01T12:00:00Z",
+        "spanStart" : "2022-01-15T00:00:00Z"
+      },
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "choices" : [
+        {
+          "name" : "steppingInBeforeOneThatStays",
+          "photoChoices" : [
+            {
+              "candidates" : [
+                "b2",
+                "c2",
+                "d2"
+              ],
+              "chosen" : [
+                "b2",
+                "c2"
+              ],
+              "entryID" : "00000000-0000-4000-8000-000000000702"
+            }
+          ],
+          "ratings" : [
+
+          ],
+          "storyboard" : {
+            "ageMonths" : 28,
+            "asOf" : "2024-06-01T12:00:00Z",
+            "photosShownAlone" : [
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "c6",
+              "c7",
+              "d1",
+              "d2",
+              "d3",
+              "d4",
+              "d5",
+              "d6",
+              "d7"
+            ],
+            "scenes" : [
+              {
+                "kind" : "opening",
+                "seconds" : "400c000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "photo",
+                "photoID" : "b1",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "photo",
+                "photoID" : "c1",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000701",
+                "kind" : "photo",
+                "photoID" : "d1",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000702",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000702",
+                "kind" : "photo",
+                "photoID" : "b2",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000702",
+                "kind" : "photo",
+                "photoID" : "c2",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000703",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000703",
+                "kind" : "photo",
+                "photoID" : "b3",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000703",
+                "kind" : "photo",
+                "photoID" : "c3",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000703",
+                "kind" : "photo",
+                "photoID" : "d3",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "photo",
+                "photoID" : "b4",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "photo",
+                "photoID" : "c4",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000704",
+                "kind" : "photo",
+                "photoID" : "d4",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000705",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000705",
+                "kind" : "photo",
+                "photoID" : "b5",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000705",
+                "kind" : "photo",
+                "photoID" : "c5",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000705",
+                "kind" : "photo",
+                "photoID" : "d5",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000706",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000706",
+                "kind" : "photo",
+                "photoID" : "b6",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000706",
+                "kind" : "photo",
+                "photoID" : "d6",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000707",
+                "kind" : "entry",
+                "seconds" : "4012000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000707",
+                "kind" : "photo",
+                "photoID" : "b7",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000707",
+                "kind" : "photo",
+                "photoID" : "c7",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "entryID" : "00000000-0000-4000-8000-000000000707",
+                "kind" : "photo",
+                "photoID" : "d7",
+                "seconds" : "4004000000000000"
+              },
+              {
+                "bossesBeaten" : 0,
+                "kind" : "credits",
+                "questsDone" : 0,
+                "seconds" : "4018000000000000"
+              }
+            ],
+            "seconds" : "4056200000000000",
+            "spanEnd" : "2024-06-01T12:00:00Z",
+            "spanStart" : "2022-01-15T00:00:00Z"
+          },
+          "unreadable" : [
+            "c6"
+          ]
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f1",
+          "date" : "2022-01-16T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000701",
+          "kind" : "first",
+          "photoIDs" : [
+            "a1",
+            "b1",
+            "c1",
+            "d1"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f2",
+          "date" : "2022-01-17T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000702",
+          "kind" : "first",
+          "photoIDs" : [
+            "a2",
+            "b2",
+            "c2",
+            "d2"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f3",
+          "date" : "2022-01-18T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000703",
+          "kind" : "first",
+          "photoIDs" : [
+            "a3",
+            "b3",
+            "c3",
+            "d3"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f4",
+          "date" : "2022-01-19T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000704",
+          "kind" : "first",
+          "photoIDs" : [
+            "a4",
+            "b4",
+            "c4",
+            "d4"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f5",
+          "date" : "2022-01-20T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000705",
+          "kind" : "first",
+          "photoIDs" : [
+            "a5",
+            "b5",
+            "c5",
+            "d5"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f6",
+          "date" : "2022-01-21T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000706",
+          "kind" : "first",
+          "photoIDs" : [
+            "a6",
+            "b6",
+            "c6",
+            "d6"
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f7",
+          "date" : "2022-01-22T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000707",
+          "kind" : "first",
+          "photoIDs" : [
+            "a7",
+            "b7",
+            "c7",
+            "d7"
+          ]
+        }
+      ],
+      "heroID" : "D0000000-0000-4000-8000-00000000000D",
+      "name" : "twoPlacesForThree",
+      "now" : "2024-06-01T12:00:00Z",
+      "period" : {
+        "kind" : "everything"
+      },
+      "storyboard" : {
+        "ageMonths" : 28,
+        "asOf" : "2024-06-01T12:00:00Z",
+        "photosShownAlone" : [
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6",
+          "b7",
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7"
+        ],
+        "scenes" : [
+          {
+            "kind" : "opening",
+            "seconds" : "400c000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000701",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000701",
+            "kind" : "photo",
+            "photoID" : "b1",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000701",
+            "kind" : "photo",
+            "photoID" : "c1",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000701",
+            "kind" : "photo",
+            "photoID" : "d1",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000702",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000702",
+            "kind" : "photo",
+            "photoID" : "b2",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000702",
+            "kind" : "photo",
+            "photoID" : "c2",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000703",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000703",
+            "kind" : "photo",
+            "photoID" : "b3",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000703",
+            "kind" : "photo",
+            "photoID" : "c3",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000703",
+            "kind" : "photo",
+            "photoID" : "d3",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000704",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000704",
+            "kind" : "photo",
+            "photoID" : "b4",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000704",
+            "kind" : "photo",
+            "photoID" : "c4",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000704",
+            "kind" : "photo",
+            "photoID" : "d4",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000705",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000705",
+            "kind" : "photo",
+            "photoID" : "b5",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000705",
+            "kind" : "photo",
+            "photoID" : "c5",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000705",
+            "kind" : "photo",
+            "photoID" : "d5",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000706",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000706",
+            "kind" : "photo",
+            "photoID" : "c6",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000706",
+            "kind" : "photo",
+            "photoID" : "d6",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000707",
+            "kind" : "entry",
+            "seconds" : "4012000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000707",
+            "kind" : "photo",
+            "photoID" : "b7",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000707",
+            "kind" : "photo",
+            "photoID" : "c7",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "entryID" : "00000000-0000-4000-8000-000000000707",
+            "kind" : "photo",
+            "photoID" : "d7",
+            "seconds" : "4004000000000000"
+          },
+          {
+            "bossesBeaten" : 0,
+            "kind" : "credits",
+            "questsDone" : 0,
+            "seconds" : "4018000000000000"
+          }
+        ],
+        "seconds" : "4056200000000000",
         "spanEnd" : "2024-06-01T12:00:00Z",
         "spanStart" : "2022-01-15T00:00:00Z"
       },
