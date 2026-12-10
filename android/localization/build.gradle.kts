@@ -10,3 +10,7 @@ android {
         enable = true
     }
 }
+
+dependencies {
+    implementation(project(":domain"))
+}

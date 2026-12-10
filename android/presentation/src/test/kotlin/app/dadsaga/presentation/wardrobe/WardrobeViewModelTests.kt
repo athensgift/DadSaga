@@ -22,7 +22,6 @@ import app.dadsaga.presentation.home.home
 import app.dadsaga.presentation.home.loaded
 import app.dadsaga.presentation.onboarding.childScope
 import app.dadsaga.presentation.shared.CardSymbol
-import app.dadsaga.presentation.shared.SagaTexts
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -59,7 +58,7 @@ class WardrobeViewModelTests {
             assertEquals(listOf("care"), content.slots.map { it.id })
             assertNull(content.emptyMessage)
             val care = content.slots.first()
-            assertEquals(SagaTexts.skill(Skill.CARE), care.title)
+            assertEquals(Strings.care, care.title)
             assertEquals(CardSymbol.CARE, care.symbol)
             assertEquals(
                 listOf(Strings.automatic, Strings.nothing, ShownText.Bilingual("Πανάκι", "Burp cloth")),

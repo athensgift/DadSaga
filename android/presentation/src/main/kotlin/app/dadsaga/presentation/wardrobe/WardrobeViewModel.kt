@@ -9,6 +9,7 @@ import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.localization.skillName
 import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
@@ -224,7 +225,7 @@ class WardrobeViewModel(
                         item = heroItem(item.look),
                     )
                 }
-        return WardrobeSlot(skill.rawValue, SagaTexts.skill(skill), SagaTexts.symbol(skill), options)
+        return WardrobeSlot(skill.rawValue, skillName(skill), SagaTexts.symbol(skill), options)
     }
 
     private companion object {

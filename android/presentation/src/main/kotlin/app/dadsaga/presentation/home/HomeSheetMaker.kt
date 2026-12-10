@@ -7,6 +7,7 @@ import app.dadsaga.domain.Quest
 import app.dadsaga.domain.UnlockRules
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.localization.skillName
 import app.dadsaga.presentation.shared.LastJournal
 import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.bilingual
@@ -28,7 +29,7 @@ object HomeSheetMaker {
             childID = overview.child.id,
             title = quest.title.bilingual(),
             description = quest.description.bilingual(),
-            reward = SagaTexts.skill(quest.skill),
+            reward = skillName(quest.skill),
             tip = quest.tip?.let { tip -> TipDetail(tip.title.bilingual(), tip.steps.map { it.bilingual() }) },
             footer = if (quest.tip?.isMedical == true) Strings.medicalDisclaimer else null,
             lastJournal = lastJournal(ProgressEvent.Kind.Quest(quest.id), overview, zone),

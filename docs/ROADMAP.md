@@ -390,11 +390,12 @@ the first TestFlight build.
     - ✅ 3.2, links on Android: `AppLink`'s `dadsaga://` filter on `MainActivity`, a tapped note opening the quest's
       sheet, and a link waiting while something saves or an editor holds changes (`UnsavedWork`, ADR-0050 §4); both
       privacy pages and `docs/play/data-safety.md` v18 (ADR-0113).
-    - 3.3a, the widget's presenter on Android: `:widget`'s content and links from `WeeklyHighlights`, the Swift
-      presenter tests ported (ADR-0023).
+    - ✅ 3.3a, the widget's presenter on Android: `:widget`'s content and links from `WeeklyHighlights`, the Swift
+      presenter tests ported (ADR-0023, ADR-0114).
     - 3.3b, the home-screen widget on Android: a Glance widget, small and medium, the child chosen per widget,
-      refreshed when the app leaves the foreground; its receiver and configuration activity in the allow-list, and both
-      privacy pages.
+      refreshed when the app leaves the foreground and when the week changes; Glance's and WorkManager's lines, its
+      receiver and its configuration activity in the allow-list, `docs/play/data-safety.md` v19 and both privacy pages
+      (ADR-0114).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

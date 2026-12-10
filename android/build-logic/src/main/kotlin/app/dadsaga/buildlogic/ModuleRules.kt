@@ -35,8 +35,8 @@ object ModuleRules {
                 ),
             ":designsystem" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
             // The twin of iOS's Localization target: the generated strings, their `Strings` and `LocalizedText`
-            // (ADR-0085 §2, ADR-0096 §2).
-            ":localization" to Module(ModuleKind.ANDROID_LIBRARY, emptySet()),
+            // (ADR-0085 §2, ADR-0096 §2), and the domain's names in them, such as a skill's (ADR-0114 §2).
+            ":localization" to Module(ModuleKind.ANDROID_LIBRARY, setOf(":domain")),
             ":heroart" to
                 Module(ModuleKind.ANDROID_LIBRARY, setOf(":designsystem"), mayTestWith = setOf(CONTRACT_REPLAY)),
             // The contract's harness, iOS's ContractTestSupport (ADR-0093 §6).
