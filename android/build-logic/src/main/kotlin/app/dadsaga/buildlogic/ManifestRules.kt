@@ -143,7 +143,7 @@ object ManifestRules {
 
     /**
      * The URLs an `<intent-filter>` takes (ADR-0113 §2): Android matches any of its schemes with any of its hosts,
-     * whichever `<data>` each is in. With BROWSABLE a web page can send them too.
+     * whichever `<data>` each is in; and the types of file it opens. With BROWSABLE a browser can send them too.
      */
     private fun links(element: Element): List<String> {
         if (element.tagName != "intent-filter") return emptyList()
@@ -151,9 +151,9 @@ object ManifestRules {
         val data = inside.filter { it.tagName == "data" }
         val hosts = data.mapNotNull { it.androidAttribute("host") }.ifEmpty { listOf("*") }
         val isBrowsable = inside.any { it.tagName == "category" && it.androidAttribute("name") == BROWSABLE }
-        return data.mapNotNull { it.androidAttribute("scheme") }.flatMap { scheme ->
-            hosts.map { host -> "link $scheme://$host browsable=$isBrowsable" }
-        }
+        val urls = data.mapNotNull { it.androidAttribute("scheme") }.flatMap { scheme -> hosts.map { "$scheme://$it" } }
+        val types = data.mapNotNull { it.androidAttribute("mimeType") }
+        return urls.map { "link $it browsable=$isBrowsable" } + types.map { "opens $it browsable=$isBrowsable" }
     }
 
     private const val BROWSABLE = "android.intent.category.BROWSABLE"

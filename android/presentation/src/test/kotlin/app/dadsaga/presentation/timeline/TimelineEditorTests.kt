@@ -213,25 +213,25 @@ class TimelineEditorTests {
             val quest = sut.row(TimelineItem.Kind.QUEST).id
             sut.edit(quest)
             runCurrent()
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
             sut.noteChanged("x")
             runCurrent()
-            assertTrue(work.isHeldNow(UnsavedScope.TIMELINE))
+            assertEquals(setOf(UnsavedScope.TIMELINE), work.held.value)
 
             sut.dismissEditor()
             sut.discardChanges()
             runCurrent()
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
 
             sut.edit(quest)
             sut.noteChanged("y")
             rig.log.holdWrites()
             sut.saveJournal()
             runCurrent()
-            assertTrue(work.isHeldNow)
+            assertTrue(work.held.value.isNotEmpty())
             rig.log.release()
             runCurrent()
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
         }
 
     @Test
@@ -250,5 +250,20 @@ class TimelineEditorTests {
             rig.leave()
             runCurrent()
             assertNull(sut.loaded.deletion)
+        }
+
+    @Test
+    fun `given a deletion that failed, when a link takes the dad away, then its alert is gone on return`() =
+        runTest {
+            val sut = timeline(rig)
+            rig.log.failFromNowOn()
+            sut.confirmDeletion(sut.row(TimelineItem.Kind.QUEST).id)
+            runCurrent()
+            assertEquals(Strings.deleteFailed, sut.loaded.alert)
+
+            rig.leave()
+            runCurrent()
+
+            assertNull(sut.loaded.alert)
         }
 }

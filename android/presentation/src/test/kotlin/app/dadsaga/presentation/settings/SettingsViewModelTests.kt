@@ -281,18 +281,18 @@ class SettingsViewModelTests {
             val sut = settings()
             sut.open(SettingsRow.FAMILY)
             runCurrent()
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
             val family = (sut.state.value.page as SettingsPage.Family).model
 
             family.setHasPartner(!HomeStub.profile.hasPartner)
             runCurrent()
-            assertTrue(work.isHeldNow(UnsavedScope.FAMILY))
+            assertEquals(setOf(UnsavedScope.FAMILY), work.held.value)
 
             family.goBack()
             family.discard()
             runCurrent()
             assertNull(sut.state.value.page)
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
         }
 
     @Test

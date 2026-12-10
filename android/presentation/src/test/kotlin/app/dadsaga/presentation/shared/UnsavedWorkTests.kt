@@ -21,27 +21,27 @@ import org.junit.jupiter.api.Test
 class UnsavedWorkTests {
     private val sut = UnsavedWork()
 
-    /** Every value `isHeld` gives, from now. */
+    /** Whether anything is held, each time that is told, from now. */
     private fun TestScope.watched(): List<Boolean> {
         val values = mutableListOf<Boolean>()
-        childScope().launch { sut.isHeld.collect { values += it } }
+        childScope().launch { sut.held.collect { values += it.isNotEmpty() } }
         runCurrent()
         return values
     }
 
     @Test
     fun `given two open editors, when one has changes and then the other, then work is held until both have none`() {
-        assertFalse(sut.isHeldNow)
+        assertTrue(sut.held.value.isEmpty())
 
         sut.set(UnsavedScope.HOME, true)
         sut.set(UnsavedScope.FAMILY, true)
         sut.set(UnsavedScope.HOME, false)
-        assertTrue(sut.isHeldNow)
-        assertTrue(sut.isHeldNow(UnsavedScope.FAMILY))
-        assertFalse(sut.isHeldNow(UnsavedScope.HOME))
+        assertTrue(sut.held.value.isNotEmpty())
+        assertEquals(setOf(UnsavedScope.FAMILY), sut.held.value)
+        assertFalse(UnsavedScope.HOME in sut.held.value)
 
         sut.set(UnsavedScope.FAMILY, false)
-        assertFalse(sut.isHeldNow)
+        assertTrue(sut.held.value.isEmpty())
     }
 
     @Test
@@ -54,7 +54,7 @@ class UnsavedWorkTests {
             sut.endAll()
             runCurrent()
 
-            assertFalse(sut.isHeldNow)
+            assertTrue(sut.held.value.isEmpty())
             assertEquals(listOf(true, false), values)
         }
 
@@ -67,12 +67,12 @@ class UnsavedWorkTests {
 
             sut.set(UnsavedScope.HOME, false)
             runCurrent()
-            assertEquals(listOf(true), values)
+            assertEquals(listOf(true, true), values)
             sut.set(UnsavedScope.FAMILY, false)
             runCurrent()
             sut.set(UnsavedScope.FAMILY, false)
             runCurrent()
-            assertEquals(listOf(true, false), values)
+            assertEquals(listOf(true, true, false), values)
         }
 
     @Test
@@ -83,14 +83,14 @@ class UnsavedWorkTests {
             sut.follow(UnsavedScope.TIMELINE, state, owner)
             state.value = true
             runCurrent()
-            assertTrue(sut.isHeldNow(UnsavedScope.TIMELINE))
+            assertEquals(setOf(UnsavedScope.TIMELINE), sut.held.value)
             state.value = false
             runCurrent()
-            assertFalse(sut.isHeldNow)
+            assertTrue(sut.held.value.isEmpty())
 
             owner.cancel()
             state.value = true
             runCurrent()
-            assertFalse(sut.isHeldNow)
+            assertTrue(sut.held.value.isEmpty())
         }
 }

@@ -19,8 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +52,7 @@ import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PhotoThumbnail
 import app.dadsaga.presentation.shared.PhotoViewerRequest
 import app.dadsaga.presentation.shared.drawable
+import app.dadsaga.presentation.shared.rememberUntilLink
 import app.dadsaga.presentation.shared.text
 
 /**
@@ -182,7 +181,7 @@ private fun EntryCard(
     onShowPhotos: (PhotoViewerRequest) -> Unit,
     modifier: Modifier,
 ) {
-    var isMenuShown by rememberSaveable { mutableStateOf(false) }
+    var isMenuShown by rememberUntilLink { false }
     val showPhotos = { onShowPhotos(PhotoViewerRequest(entry.photoIDs, 0)) }
     val count = entry.photoCount?.text()
     val accessibilityActions =

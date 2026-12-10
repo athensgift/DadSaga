@@ -60,13 +60,17 @@ class RootViewModel(
     /** The newest link from outside the app, until nothing would be lost by opening it. */
     private var waitingLink: AppLink? = null
     private val pendingLink = MutableStateFlow<AppLink?>(null)
+    private val mutableLinksOpened = MutableStateFlow(0)
+
+    /** How many links were handed to home: each closes what the screens keep open themselves (`rememberUntilLink`). */
+    val linksOpened: StateFlow<Int> = mutableLinksOpened.asStateFlow()
 
     /** The links home opens, kept here until it has: home may not be there yet (ADR-0113 §4). */
     val links = RootLinks(pendingLink.asStateFlow(), unsavedWork, ::linkHandled)
 
     init {
         load()
-        viewModelScope.launch { unsavedWork.isHeld.collect { isHeld -> if (!isHeld) handOverLink() } }
+        viewModelScope.launch { unsavedWork.held.collect { handOverLink() } }
     }
 
     /**
@@ -78,14 +82,21 @@ class RootViewModel(
     fun open(url: String) {
         if (mutableState.value == RootViewState.Onboarding) return
         waitingLink = AppLink.of(url) ?: return
-        // The one editor that isn't a sheet over its tab: the dad may have left it for another tab (ADR-0113 §4).
-        if (unsavedWork.isHeldNow(UnsavedScope.FAMILY)) select(RootTab.SETTINGS)
         handOverLink()
     }
 
+    /**
+     * Hands the waiting link to home once nothing is held. "My family" is the one editor that isn't a sheet over its
+     * tab, so the dad may have left it for another: once the link waits for it alone, it comes forward. Never while an
+     * editor is open elsewhere, which the switch would hide (ADR-0061 §2, ADR-0113 §4).
+     */
     private fun handOverLink() {
-        val link = waitingLink?.takeUnless { unsavedWork.isHeldNow } ?: return
+        val link = waitingLink ?: return
+        val held = unsavedWork.held.value
+        if (held == setOf(UnsavedScope.FAMILY)) select(RootTab.SETTINGS)
+        if (held.isNotEmpty()) return
         waitingLink = null
+        mutableLinksOpened.value += 1
         select(RootTab.ADVENTURE)
         pendingLink.value = link
     }

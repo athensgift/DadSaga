@@ -144,8 +144,7 @@ internal fun GuardedSheet(
         BackHandler(enabled = back != null && !saving) { back?.invoke() }
         content { viewing = it }
     }
-    // A link closes the sheet under an open photo: the viewer goes with it.
-    viewing?.takeIf { isOpen }?.let { request ->
+    viewing?.let { request ->
         PhotoViewer(viewer(request), photos, onClose = { viewing = null })
     }
     if (isOpen) question?.let { DiscardChangesDialog(it) }

@@ -308,8 +308,8 @@ private fun fittedSize(
 
 /**
  * The request a sheet's viewer keeps over a rotation: which photos, and where it opened. Not after Android ended the
- * app: the draft its keys name is gone with it.
+ * app: the draft its keys name is gone with it. Nor once a link opens.
  */
 @Composable
 internal fun rememberPhotoViewerRequest(): MutableState<PhotoViewerRequest?> =
-    rememberForThisRun(PhotoViewerRequest.Saver) { null }
+    rememberUntilLink(PhotoViewerRequest.Saver) { null }

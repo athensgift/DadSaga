@@ -31,8 +31,6 @@ import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +61,7 @@ import app.dadsaga.presentation.shared.SETTINGS_ROW_MINIMUM_HEIGHT
 import app.dadsaga.presentation.shared.SettingsSection
 import app.dadsaga.presentation.shared.SwitchRow
 import app.dadsaga.presentation.shared.appLocale
+import app.dadsaga.presentation.shared.rememberUntilLink
 import app.dadsaga.presentation.shared.text
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -159,7 +158,7 @@ private fun TimeRow(
     minute: Int,
     onChange: (hour: Int, minute: Int) -> Unit,
 ) {
-    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    var isChoosing by rememberUntilLink { false }
     FlowRow(
         Modifier
             .fillMaxWidth()

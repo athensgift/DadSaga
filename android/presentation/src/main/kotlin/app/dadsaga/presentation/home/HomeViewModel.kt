@@ -21,11 +21,9 @@ import app.dadsaga.presentation.shared.UnsavedScope
 import app.dadsaga.presentation.shared.bilingual
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -185,7 +183,7 @@ class HomeViewModel(
      * on iOS: a recreation of the Activity can't cancel it halfway.
      */
     private suspend fun receive(link: AppLink) {
-        links.unsavedWork.isHeld.first { !it }
+        links.unsavedWork.held.first { it.isEmpty() }
         open(link)
         links.handled(link)
     }
@@ -201,9 +199,10 @@ class HomeViewModel(
     private suspend fun open(link: AppLink) {
         closeSheet()
         if (choice.openChild(link.childID)) updateLoaded { it.newVisit() }
-        val overview = load().await() ?: return
-        val isForChildShown = overview.child.id == link.childID && choice.selection.childID == link.childID
-        if (!isForChildShown || loaded()?.sheet != null) return
+        var read: HomeOverview? = null
+        load { read = it }.join()
+        val overview = read?.takeIf { it.child.id == link.childID && choice.selection.childID == link.childID }
+        if (overview == null || loaded()?.sheet != null) return
         when (link) {
             is AppLink.Quest -> HomeSheetMaker.linked(link.id, overview, zone())?.let(::HomeSheet)
             is AppLink.Moment -> HomeMomentSheets.edited(overview, link.eventID, now(), zone())
@@ -758,17 +757,17 @@ class HomeViewModel(
      * catch, as iOS's: whatever the read throws, home keeps what it showed, or says the content failed to load. Nothing
      * is logged, as on iOS: the overview is the dad's data.
      *
-     * @return what this read brought, shown or overtaken by a newer one; `null` when it failed or found no profile.
+     * @param onRead given what this read brought, even if a newer read or choice overtook it.
      */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private fun load(): Deferred<HomeOverview?> {
+    private fun load(onRead: (HomeOverview) -> Unit = {}): Job {
         generation += 1
         val number = generation
         // The choice is shared with the map: a read the other tab's choice overtook is dropped (ADR-0106 §2).
         val asked = choice.selection
         val version = choice.version
         readsUnderWay += 1
-        return viewModelScope.async {
+        return viewModelScope.launch {
             try {
                 val overview =
                     try {
@@ -783,21 +782,21 @@ class HomeViewModel(
                                 overtaken()
                             }
                         }
-                        return@async null
+                        return@launch
                     }
+                overview?.let(onRead)
                 val offer = overview?.let { readReminderOffer(it) }
-                if (number != generation) return@async overview
+                if (number != generation) return@launch
                 if (choice.version != version) {
                     overtaken()
-                    return@async overview
+                    return@launch
                 }
                 if (overview == null) {
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
-                    return@async null
+                    return@launch
                 }
                 reminderOffer = offer.takeUnless { reminderAnswered }
                 show(overview)
-                overview
             } finally {
                 readsUnderWay -= 1
             }

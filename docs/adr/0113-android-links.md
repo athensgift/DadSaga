@@ -9,9 +9,13 @@ It changes:
   `app.dadsaga.extra.LINK`, and the tap opens the quest. The extra stays in the alarm's own intent.
 - **ADR-0096 §8:** `MainActivity` gains a second intent filter, `launchMode="singleTop"` and `onNewIntent`.
 - **ADR-0050 §4, ADR-0061 §2 (on Android):** the holds come from the view models' state, not from a guard in the view;
-  "My family" doesn't hide the tabs (ADR-0108), so the root brings it forward when a link waits for it.
+  "My family" doesn't hide the tabs (ADR-0108), so the root brings it forward when a link waits for it alone.
+- **ADR-0105 §8 (on Android):** the timeline has no `linkWillOpen` or `isOpeningLink`: it hears that its tab went (§6).
 - **ADR-0109 §8:** `setTabsHeld` also holds links.
 - **ADR-0083 §7, ADR-0084 §6:** the allow-list lists each URL another app can open DadSaga with.
+
+It builds what ADR-0023, ADR-0024 and ADR-0084 §7 ask of a link and a tapped note, and what ADR-0103, ADR-0106 and
+ADR-0108 left to 3.2.
 
 ## Context
 - `AppLink` and its contract replay exist in `:application`; the weekly note carries its link, which nothing read.
@@ -29,7 +33,8 @@ closes on the other tabs; the note's tap. No permission, library, stored field, 
 
 ### 2. The way in
 - **The filter:** `VIEW`, `DEFAULT`, the scheme `dadsaga` and `AppLink`'s three hosts, `quest`, `moment` and `child`. No
-  `BROWSABLE`: nothing on the web opens the app, so no web page can. DadSaga's own senders (the note, 3.3's widget) use
+  `BROWSABLE`: nothing on the web opens the app, so a browser doesn't either (another app's web view may still pass a
+  page's link on, as that app). DadSaga's own senders (the note, 3.3's widget) use
   `MainActivity.linkIntent`, which names the Activity, so no other app can take their link.
 - **`singleTop`, and one screen kept by `MainActivity` itself.** `singleTask` is the textbook answer, and was tried first:
   on the emulator it closed the camera each time the dad left for the home screen and came back by the app's icon, as
@@ -47,7 +52,7 @@ closes on the other tabs; the note's tap. No permission, library, stored field, 
 - **A link tapped while the camera or the picker is open closes it.** The dad chose to leave it; a sheet with unsaved
   words stays, and the link waits for it.
 - **The build rule:** `ManifestRules` read no intent filter, so a new link would have passed unseen. Each scheme and host
-  of a filter is now an entry, `link dadsaga://quest browsable=false`, listed like a component.
+  of a filter is now an entry, `link dadsaga://quest browsable=false`, listed like a component; so is a type of file a filter opens.
 
 ### 3. Reading the intent
 `MainActivity` reads the action and the data, never an extra: reading one unparcels them all, and a sender can put there
@@ -71,8 +76,10 @@ waits for are.
   | `DATA_TRANSFER` | a copy is made, saved or imported (`setTabsHeld`) |
 
   The hero, the wardrobe, the preferences and the reminder save at once and hold nothing, as on iOS.
-- **"My family"** is the one editor the dad can leave for another tab with changes in it. A link that waits for it selects
-  Settings, where the page is. Leaving it again leaves the link waiting, silently (ADR-0050).
+- **"My family"** is the one editor the dad can leave for another tab with changes in it. While a link waits for it
+  alone, the root selects Settings, where the page is. With an editor open elsewhere too, the dad stays in front of that
+  one first: the root never switches tabs under an open sheet (ADR-0061 §2). If he leaves "My family" again, the link
+  goes on waiting, silently (ADR-0050).
 
 ### 5. Home
 - `receive` runs in the view model's scope under `collectLatest`: a rotation can't cancel it halfway, and a newer link ends
@@ -81,15 +88,17 @@ waits for are.
   its own read brought the quest's sheet or the first's page opens, if that child is still the one chosen and the dad
   has opened no sheet meanwhile. An unknown child is the first child. A quest or first that is gone, or a quest
   not offered to this child, opens no sheet.
-- A sheet takes its photo viewer with it when a link closes it. A link to the quest already open finds the same sheet
-  hiding: `GuardedSheet` shows it again.
+- A link to the quest already open finds the same sheet hiding: `GuardedSheet` shows it again.
 
 ### 6. The other tabs
 iOS tells each tab that a link will open. Here the tab hears that it no longer shows, which it already did: the
-timeline's clean editor and its deletion's question, Settings' "Start over?", the mail fallback and "My family"'s
+timeline's clean editor, its deletion's question and its "Couldn't delete", Settings' "Start over?", the mail fallback and "My family"'s
 deletion's question are modal, so only a link can take the dad away from one, and none is there when he comes back.
-"Export and import" already closed on leaving, its import's question with it. Other pages stay open. The reminder's time
-dialog comes back with its page: nothing in it is lost or asked twice.
+"Export and import" already closed on leaving, its import's question with it. Other pages stay open.
+
+What a screen keeps open itself (a photo, a date or time picker, a row's menu, a first's "Delete?") is in saved state, not
+in a view model. `rememberUntilLink` names it after the number of links opened (`RootViewModel.linksOpened`), so a link ends
+it on every tab, whether it is on screen or saved with a tab the dad was taken from.
 
 ### 7. The weekly note's tap
 `ReminderNotifier` takes `linkIntent`, so a tap is the same intent as any link of the app's own, and opens the quest's
@@ -99,7 +108,7 @@ sheet with the app closed, behind or in front.
 
 | Input | What happens | Proved by |
 |---|---|---|
-| Another scheme or host, a web page's link | never reaches the app | `LinkIntentDeviceTests`, `ManifestRulesTests` |
+| Another scheme or host, a link in a browser | never reaches the app | `LinkIntentDeviceTests`, `ManifestRulesTests` |
 | Malformed, another host, no child, a bad id, half a million characters, sent by name | ignored, with no message and no log | `RootLinkTests`, `ContractAppLinkTests`, `LinkIntentDeviceTests` |
 | Well formed, for a child, quest or first that isn't there, or a quest not offered | Adventure, with no sheet | `HomeLinkTests` |
 | Any link | records nothing | `HomeLinkTests`, whose writes fail the test |

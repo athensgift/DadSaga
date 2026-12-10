@@ -77,6 +77,20 @@ class ManifestRulesTests {
     }
 
     @Test
+    fun `given a filter for a type of file, when it isn't listed, then it is reported`() {
+        val filter = """<intent-filter><data android:mimeType="application/zip"/></intent-filter>"""
+        val activity = """<activity android:name="app.dadsaga.A" android:exported="true">$filter</activity>"""
+
+        val violations =
+            ManifestRules.violations(
+                manifest(application = activity),
+                "activity app.dadsaga.A exported=true",
+            )
+
+        assertTrue(violations.single().contains("opens application/zip browsable=false"))
+    }
+
+    @Test
     fun `given links a web page can send, when listed as not browsable, then they are reported`() {
         val violations = ManifestRules.violations(linkFilter("BROWSABLE"), twoLinks)
 

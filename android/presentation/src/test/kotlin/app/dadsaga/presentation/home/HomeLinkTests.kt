@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -175,7 +174,7 @@ class HomeLinkTests {
             rig.sut.selectCard("q1")
             rig.sut.noteChanged("Καλό")
             runCurrent()
-            assertTrue(work.isHeldNow(UnsavedScope.HOME))
+            assertEquals(setOf(UnsavedScope.HOME), work.held.value)
 
             arrive(eleniQuest)
             assertEquals(
@@ -232,7 +231,7 @@ class HomeLinkTests {
                     ?.card
                     ?.childID,
             )
-            assertFalse(work.isHeldNow)
+            assertTrue(work.held.value.isEmpty())
         }
 
     @Test

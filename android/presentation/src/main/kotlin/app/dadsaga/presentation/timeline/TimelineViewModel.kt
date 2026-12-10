@@ -110,12 +110,13 @@ class TimelineViewModel(
     }
 
     /**
-     * iOS's `linkWillOpen`. The editor and the deletion's question are modal, so only a link takes the dad to another
-     * tab while one is open, and only with nothing unsaved: neither is there when he comes back (ADR-0113 §6).
+     * iOS's `linkWillOpen`. The editor, the deletion's question and its failure are modal, so only a link takes the dad
+     * to another tab while one is open, and only with nothing unsaved: none is there when he comes back (ADR-0113 §6).
      */
     private fun linkOpened() {
         if (loaded()?.holdsLinks == false) closeEditor()
         cancelDeletion()
+        dismissAlert()
     }
 
     /**

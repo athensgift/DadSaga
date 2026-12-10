@@ -22,9 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.getSelectedDate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +66,7 @@ fun DateRow(
     caption: LocalizedText? = null,
     enabled: Boolean = true,
 ) {
-    var isPicking by rememberSaveable { mutableStateOf(false) }
+    var isPicking by rememberUntilLink { false }
     val locale = appLocale()
     val written = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp)) {

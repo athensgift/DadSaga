@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -41,6 +42,7 @@ import app.dadsaga.presentation.onboarding.OnboardingRoute
 import app.dadsaga.presentation.onboarding.OnboardingViewModel
 import app.dadsaga.presentation.settings.SettingsRoute
 import app.dadsaga.presentation.settings.SettingsViewModel
+import app.dadsaga.presentation.shared.LocalLinksOpened
 import app.dadsaga.presentation.shared.text
 import app.dadsaga.presentation.timeline.TimelineRoute
 import app.dadsaga.presentation.timeline.TimelineViewModel
@@ -60,6 +62,7 @@ fun RootRoute(
     tabs: TabFactories,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val linksOpened by viewModel.linksOpened.collectAsStateWithLifecycle()
     // Only a start that follows a stop, as iOS's `onChange(of: scenePhase)`: never the first start or a recreation,
     // which would read again a store that has just failed and log it twice.
     val stopped = remember { AtomicBoolean(false) }
@@ -67,22 +70,24 @@ fun RootRoute(
         if (stopped.getAndSet(false)) viewModel.onForeground()
         onStopOrDispose { stopped.set(true) }
     }
-    RootScreen(
-        state = state,
-        windowSize = LocalWindowInfo.current.containerDpSize,
-        onRetry = viewModel::retry,
-        onSelect = viewModel::select,
-        onBackToAdventure = viewModel::backToAdventure,
-        onboardingContent = { Onboarding(viewModel, onboardingFactory) },
-        tabContent = { item ->
-            when (item.tab) {
-                RootTab.ADVENTURE -> Home(viewModel, tabs.home)
-                RootTab.TIMELINE -> Timeline(viewModel, tabs.timeline)
-                RootTab.MAP -> MapTab(viewModel, tabs.map)
-                RootTab.SETTINGS -> Settings(viewModel, tabs.settings)
-            }
-        },
-    )
+    CompositionLocalProvider(LocalLinksOpened provides linksOpened) {
+        RootScreen(
+            state = state,
+            windowSize = LocalWindowInfo.current.containerDpSize,
+            onRetry = viewModel::retry,
+            onSelect = viewModel::select,
+            onBackToAdventure = viewModel::backToAdventure,
+            onboardingContent = { Onboarding(viewModel, onboardingFactory) },
+            tabContent = { item ->
+                when (item.tab) {
+                    RootTab.ADVENTURE -> Home(viewModel, tabs.home)
+                    RootTab.TIMELINE -> Timeline(viewModel, tabs.timeline)
+                    RootTab.MAP -> MapTab(viewModel, tabs.map)
+                    RootTab.SETTINGS -> Settings(viewModel, tabs.settings)
+                }
+            },
+        )
+    }
 }
 
 /**

@@ -5,7 +5,8 @@
 #   permission <name>                    a <uses-permission>
 #   defines-permission <name>            a <permission> the app declares
 #   activity|activity-alias|service|receiver|provider <class> exported=<true|false>
-#   link <scheme>://<host> browsable=<true|false>   a URL another app may open this one with; browsable, a web page too
+#   link <scheme>://<host> browsable=<true|false>   a URL another app may open this one with; browsable, a browser too
+#   opens <MIME type> browsable=<true|false>        a type of file another app may open with this one
 #   queries <package or intent action>   another app this one may see
 #   initializer <class>                  code a library runs at start-up, through androidx.startup's provider
 #   uses-library|uses-native-library <name> required=<true|false>   a library of the phone's system loaded into the app

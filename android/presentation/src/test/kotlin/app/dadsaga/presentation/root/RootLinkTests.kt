@@ -15,8 +15,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -89,6 +89,41 @@ class RootLinkTests {
         }
 
     @Test
+    fun `given My family and a sheet both holding, when a link arrives, then the dad stays by the sheet first`() =
+        runTest {
+            val sut = root()
+            sut.unsavedWork.set(UnsavedScope.FAMILY, true)
+            sut.unsavedWork.set(UnsavedScope.TIMELINE, true)
+            sut.select(RootTab.TIMELINE)
+            runCurrent()
+
+            sut.open(quest.url)
+            runCurrent()
+            assertEquals(RootTab.TIMELINE, sut.tab)
+
+            sut.unsavedWork.set(UnsavedScope.TIMELINE, false)
+            runCurrent()
+            assertEquals(RootTab.SETTINGS, sut.tab)
+            assertNull(sut.pending())
+            assertEquals(0, sut.linksOpened.value)
+
+            sut.unsavedWork.set(UnsavedScope.FAMILY, false)
+            runCurrent()
+            assertEquals(quest, sut.pending())
+            assertEquals(1, sut.linksOpened.value)
+        }
+
+    @Test
+    fun `given My family holding behind another tab and no link, when its hold changes, then no tab is selected`() =
+        runTest {
+            val sut = root()
+            sut.select(RootTab.MAP)
+            sut.unsavedWork.set(UnsavedScope.FAMILY, true)
+            runCurrent()
+            assertEquals(RootTab.MAP, sut.tab)
+        }
+
+    @Test
     fun `given a copy at work, when a link arrives, then it waits with the tabs, and goes on once it ends`() =
         runTest {
             val sut = root()
@@ -117,7 +152,10 @@ class RootLinkTests {
             sut.startedOver()
             runCurrent()
 
-            assertFalse(sut.unsavedWork.isHeldNow)
+            assertTrue(
+                sut.unsavedWork.held.value
+                    .isEmpty(),
+            )
             assertNull(sut.pending())
             sut.onboardingFinished()
             runCurrent()
@@ -134,7 +172,10 @@ class RootLinkTests {
             sut.sagaImported()
             runCurrent()
 
-            assertFalse(sut.unsavedWork.isHeldNow)
+            assertTrue(
+                sut.unsavedWork.held.value
+                    .isEmpty(),
+            )
             assertNull(sut.pending())
             assertEquals(RootTab.ADVENTURE, sut.tab)
         }

@@ -3,8 +3,9 @@ package app.dadsaga.presentation.shared
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,23 +32,19 @@ enum class UnsavedScope {
  * so each tab's view model reports what its state says ([follow]). Used on the main thread only.
  */
 class UnsavedWork {
-    private val held = MutableStateFlow(emptySet<UnsavedScope>())
+    private val mutableHeld = MutableStateFlow(emptySet<UnsavedScope>())
 
-    /** Something would be lost if what is open closed now. */
-    val isHeld: Flow<Boolean> = held.map { it.isNotEmpty() }.distinctUntilChanged()
-
-    val isHeldNow: Boolean get() = held.value.isNotEmpty()
-
-    fun isHeldNow(scope: UnsavedScope): Boolean = scope in held.value
+    /** Where something would be lost if it closed now; a link waits until it is empty. */
+    val held: StateFlow<Set<UnsavedScope>> = mutableHeld.asStateFlow()
 
     fun set(
         scope: UnsavedScope,
         isHeld: Boolean,
-    ) = held.update { if (isHeld) it + scope else it - scope }
+    ) = mutableHeld.update { if (isHeld) it + scope else it - scope }
 
     /** Nothing is held any more: the saga it belonged to is gone. */
     fun endAll() {
-        held.value = emptySet()
+        mutableHeld.value = emptySet()
     }
 
     /** Holds [scope] while [isHeld] says so, as long as [owner] lives. */
