@@ -112,3 +112,20 @@ recorded on camera, so the saga stays as imported).
 
 They go out of date as `docs/demo/README.md` says the demo video does: when a screen they show changes, and as the demo
 saga ages (Lena leaves the Swamp of No Sleep at 9 months, on 12 April 2027). Taking them again follows the steps above.
+The map shots were taken again on 2026-12-10 (World 2 is "9–23 months").
+
+### What is uploaded
+
+The store shows the shots inside a phone on a coloured background, under one short line (the owner, 2026-12-10).
+[`frame.swift`](frame.swift) draws them from the folders above, with the lines in both languages and the upload order:
+
+`xcrun swiftc -O docs/appstore/frame.swift -o /tmp/frame && /tmp/frame docs/appstore/screenshots <out>`
+
+The order puts the strongest screens first: home, boss, first, then quest, title, timeline, film and map on the iPhone;
+home, boss, first, timeline, film and map on the Duo. The iPhone frame adds the Dynamic Island the simulator leaves out;
+the Duo's displays are cut with the screen masks of the simulator's iPhone Duo profile (the closed display is almost
+square on the hinge side). The drawn images are not kept in the repository: draw them again before an upload.
+
+App Store Connect has one iPhone Duo slot of at most 10 screenshots, which takes both displays' sizes. It holds five open
+(home, boss, first, film, map), then the same five closed; the timeline is left out. The images go up through Asset
+Library (named `<locale>_<iphone|duo-open|duo-closed>_NN-name.jpg`), then Browse Assets on each display and language.

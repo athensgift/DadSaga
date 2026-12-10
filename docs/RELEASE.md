@@ -33,8 +33,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too.
 - [ ] App Store listing from `docs/appstore/` (text, screenshots, settings): the price is Free (ADR-0071), and the
       text claims only what the build does (no iCloud, no co-op, no restore from an iCloud backup).
-- [ ] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el): they
-      show World 2 as "9–24 months"; the app says 9–23.
+- [x] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el):
+      World 2 is "9–23 months" (2026-12-10).
 - [ ] App Review contact (name, phone, email) and notes: no sign-in; where the film (Timeline), the copy of the saga
       (Settings › Export and import) and the widget are.
 - [x] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
