@@ -398,9 +398,9 @@ class WeeklyReminderUseCaseTests : ReminderFixture() {
         }
 
     /**
-     * Kotlin only: a start over that has started finishes (ADR-0087 §4). A store that erased the saga and is cancelled
-     * on its way back must still see the film answers and the photos go. The photo store yields before it deletes, as a real one suspends,
-     * so a deletion outside the block would see the cancel.
+     * Kotlin only: a start over that has started finishes (ADR-0087 §4). A store that erased the saga and is
+     * cancelled on its way back must still see the film answers and the photos go. The photo store yields before it
+     * deletes, as a real one suspends, so a deletion outside the block would see the cancel.
      */
     @Test
     fun `given start over cancelled while the store is erased, when the store finishes, then the rest goes too`() =

@@ -184,9 +184,10 @@ class RemovedChildUseCaseTests {
         }
 
     /**
-     * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled on
-     * its way back must still see the child, their film answers and their photos deleted. Both stores yield before they delete, as real
-     * ones suspend, so the store's deletion or the photo loop outside the block would see the cancel.
+     * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled
+     * on its way back must still see the child, their film answers and their photos deleted. Both stores yield before
+     * they delete, as real ones suspend, so the store's deletion or the photo loop outside the block would see the
+     * cancel.
      */
     @Test
     fun `Given a deletion for good cancelled as the title is kept, when the store ends, then all of them goes`() =

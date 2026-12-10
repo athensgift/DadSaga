@@ -99,9 +99,24 @@ class SagaOfferRepositoryTests {
             choicesBench.close()
         }
 
+    /** Kotlin only: an import's one write (ADR-0091 §7), however many answers its copy holds. */
+    @Test
+    fun `given answers, when an import replaces them, then only the copy's are left, after a relaunch too`() =
+        runTest {
+            makeRepository().markAnswered("aris/birthday/3")
+            makeRepository().markAnswered("lena/birthday/1")
+            val copied = setOf("lena/birthday/1", "lena/world/w2") + (1..20_000).map { "child/birthday/$it" }
+
+            makeRepository().replaceAll(copied)
+            assertEquals(copied, makeRepository().answeredOccasionIDs())
+
+            makeRepository().replaceAll(emptySet())
+            assertEquals(emptyMap<String, Any>(), bench.stored())
+        }
+
     /** Kotlin only. Ids are compared as written, as the Swift core's keys are. */
     @Test
-    fun `given two ids that differ only in case, when one child is forgotten, then only the id as the app writes it goes`() =
+    fun `given two ids that differ only in case, when the child is forgotten, then only the app's own id goes`() =
         runTest {
             val child = UUID.randomUUID()
             val lowercase = "$child/birthday/1"
@@ -149,6 +164,7 @@ class SagaOfferRepositoryTests {
 
             repository.markAnswered("child/birthday/1")
             repository.forget(UUID.randomUUID())
+            repository.replaceAll(setOf("child/birthday/1"))
             repository.deleteAll()
 
             assertEquals(emptySet<String>(), repository.answeredOccasionIDs())

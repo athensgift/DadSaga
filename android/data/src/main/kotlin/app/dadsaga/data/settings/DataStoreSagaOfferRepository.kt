@@ -1,5 +1,6 @@
 package app.dadsaga.data.settings
 
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import app.dadsaga.application.SagaOfferRepository
@@ -19,22 +20,32 @@ class DataStoreSagaOfferRepository internal constructor(
         file.read().mapNotNullTo(mutableSetOf()) { (key, value) -> occasionID(key).takeIf { value == true } }
 
     override suspend fun markAnswered(occasionID: String) {
-        file.write { it[booleanPreferencesKey(KEY_PREFIX + occasionID)] = true }
+        file.write { it[key(occasionID)] = true }
     }
 
-    override suspend fun forget(childID: UUID) = remove { SagaOccasion.isID(it, childID) }
+    override suspend fun forget(childID: UUID) {
+        file.write { stored -> stored.removeAnswers { SagaOccasion.isID(it, childID) } }
+    }
 
-    override suspend fun deleteAll() = remove { true }
-
-    private suspend fun remove(isGone: (occasionID: String) -> Boolean) {
+    override suspend fun replaceAll(occasionIDs: Set<String>) {
         file.write { stored ->
-            stored
-                .asMap()
-                .keys
-                .filter { key -> occasionID(key)?.let(isGone) ?: false }
-                .forEach { stored.remove(it) }
+            stored.removeAnswers { true }
+            occasionIDs.forEach { stored[key(it)] = true }
         }
     }
+
+    override suspend fun deleteAll() {
+        file.write { stored -> stored.removeAnswers { true } }
+    }
+
+    private fun MutablePreferences.removeAnswers(isGone: (occasionID: String) -> Boolean) {
+        asMap()
+            .keys
+            .filter { key -> occasionID(key)?.let(isGone) ?: false }
+            .forEach { remove(it) }
+    }
+
+    private fun key(occasionID: String) = booleanPreferencesKey(KEY_PREFIX + occasionID)
 
     /** The occasion [key] answers; `null` for a key that isn't an answer's. */
     private fun occasionID(key: Preferences.Key<*>): String? =

@@ -5,8 +5,8 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 
 /**
- * Deletes the whole saga (profile, progress, wardrobe and photos; the weekly reminder with its notes; the answers to the
- * film offers) so the app starts again from onboarding. Only the dad's own choice in Settings runs it (ADR-0030).
+ * Deletes the whole saga (profile, progress, wardrobe and photos; the weekly reminder with its notes; the answers to
+ * the film offers) so the app starts again from onboarding. Only the dad's own choice in Settings runs it (ADR-0030).
  */
 fun interface StartOverUseCase {
     /** @param date the day the weekly reminder is renewed from. */

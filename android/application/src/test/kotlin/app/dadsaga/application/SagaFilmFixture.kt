@@ -14,6 +14,7 @@ import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /** The family, cards and music of Swift's `SagaFilmUseCaseTests`, which its photos' suite also films. */
@@ -22,7 +23,7 @@ internal class SagaFilmFixture {
     val niko = Child(name = "Νίκος", birthDay = day(2024, 1, 15))
     val profiles = SpyProfileRepository()
     val progress = SpyProgressRepository()
-    val choices = FakeFilmChoices()
+    val choices = InMemorySagaFilmChoices()
 
     /** Άννα's birth, [months] and then [days] later, at midnight in UTC. */
     fun date(
@@ -39,6 +40,7 @@ internal class SagaFilmFixture {
     fun sut(
         soundtracks: List<Soundtrack> = listOf(music, lullaby),
         standing: StandingRepository = InMemoryStanding(),
+        timeZone: () -> ZoneId = { ZoneOffset.UTC },
     ) = DefaultGetSagaFilmUseCase(
         contentRepository = StubContentRepository(catalog),
         profileRepository = profiles,
@@ -47,7 +49,7 @@ internal class SagaFilmFixture {
         standingRepository = standing,
         soundtrackRepository = { soundtracks },
         choicesRepository = choices,
-        timeZone = { ZoneOffset.UTC },
+        timeZone = timeZone,
     )
 
     fun family() = profiles.seed(profile(listOf(anna, niko)))

@@ -32,6 +32,11 @@ class FakeSagaOffers(
         answered = answered.filterNot { SagaOccasion.isID(it, childID) }.toSet()
     }
 
+    override suspend fun replaceAll(occasionIDs: Set<String>) {
+        yield()
+        answered = occasionIDs
+    }
+
     override suspend fun deleteAll() {
         yield()
         answered = emptySet()
@@ -39,7 +44,7 @@ class FakeSagaOffers(
 }
 
 /** What the film sheet remembers, in memory: dates on and no track until set. Writes yield, as [FakeSagaOffers]'. */
-class FakeFilmChoices : SagaFilmChoicesRepository {
+class InMemorySagaFilmChoices : SagaFilmChoicesRepository {
     private var showsDates: Boolean? = null
     private var soundtrackID: String? = null
 

@@ -20,7 +20,13 @@ interface SagaOfferRepository {
     /** A child deleted for good: every answer about them goes, so nothing kept or copied names them (ADR-0078). */
     suspend fun forget(childID: UUID)
 
-    /** Starting over, and before an import brings the answers of its copy. */
+    /**
+     * An import: the answers of its copy in place of the phone's, in one write. Swift deletes all, then marks each;
+     * here each mark would write the whole file again, and a kill between them would lose answers (ADR-0091 §7).
+     */
+    suspend fun replaceAll(occasionIDs: Set<String>)
+
+    /** Starting over. */
     suspend fun deleteAll()
 }
 

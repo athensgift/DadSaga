@@ -114,10 +114,7 @@ class DefaultRestoreSagaUseCase(
             withContext(NonCancellable) {
                 discardingOnFailure(opened) { wholeSaga.replaceAll(opened.copy.saga) }
                 delete(oldPhotoIDs - opened.adoptedPhotoIDs.toSet())
-                sagaOffers.deleteAll()
-                opened.copy.answeredOccasionIDs
-                    .sorted()
-                    .forEach { sagaOffers.markAnswered(it) }
+                sagaOffers.replaceAll(opened.copy.answeredOccasionIDs)
                 // The reminders follow the restored family, and the notes shown for the old one go.
                 renewReminders.execute(date)
             }

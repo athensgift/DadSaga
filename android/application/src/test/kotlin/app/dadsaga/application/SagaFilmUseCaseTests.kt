@@ -16,9 +16,11 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.UUID
 
-/** The Swift core's `SagaFilmUseCaseTests`, and two of Kotlin's own. */
+/** The Swift core's `SagaFilmUseCaseTests` and Kotlin's own. */
 class SagaFilmUseCaseTests {
     private val fixture = SagaFilmFixture()
     private val anna = fixture.anna
@@ -36,7 +38,7 @@ class SagaFilmUseCaseTests {
     ): SagaFilm = checkNotNull(fixture.sut(standing = standing).execute(childID, period, fixture.date(months, days)))
 
     @Test
-    fun `Given the partner's entries, when reading the film, then they play, the hero, title and medals are the dad's`() =
+    fun `Given the partner's entries, when reading the film, then they play, the hero and medals are the dad's`() =
         runTest {
             fixture.family()
             fixture.record(quest, months = 1)
@@ -224,7 +226,7 @@ class SagaFilmUseCaseTests {
         }
 
     @Test
-    fun `Given a boss and a first with Niko, when reading Anna's film, then the medal shows, the first is Niko's own`() =
+    fun `Given a boss and a first with Niko, when reading Anna's film, then the medal shows, the first doesn't`() =
         runTest {
             fixture.family()
             fixture.record(quest, months = 3)
@@ -265,6 +267,21 @@ class SagaFilmUseCaseTests {
                 film.availablePeriods,
             )
             assertEquals(SagaFilmFixture.music, film.soundtrack)
+        }
+
+    /** Kotlin only: as home's, the zone is read on every call. The second birthday has come in Athens, not in UTC. */
+    @Test
+    fun `Given the zone changes, when reading the film twice at one instant, then each tells its zone's occasion`() =
+        runTest {
+            fixture.family()
+            fixture.record(quest, months = 18)
+            var zone: ZoneId = ZoneId.of("Europe/Athens")
+            val sut = fixture.sut(timeZone = { zone })
+            val instant = fixture.date(24).minusSeconds(3_600)
+
+            assertEquals(SagaPeriod.Year(2), sut.execute(null, null, instant)?.period)
+            zone = ZoneOffset.UTC
+            assertEquals(SagaPeriod.Everything, sut.execute(null, null, instant)?.period)
         }
 
     @Test

@@ -17,7 +17,7 @@ import java.io.IOException
 /**
  * One Preferences DataStore file of a port that never throws (ADR-0089 §7): a file that can't be read is empty, a
  * damaged one is empty and replaced, and a write that fails is dropped. Build one per file and process: two DataStores
- * on one file break both.
+ * on one file break both. The saga's own store is never replaced (ADR-0088).
  */
 internal class SettingsFile private constructor(
     private val store: DataStore<Preferences>,
@@ -40,7 +40,10 @@ internal class SettingsFile private constructor(
     }
 
     companion object {
-        /** In `filesDir/datastore`, beside the preferences: the `file` domain backup excludes (ADR-0084 §4). */
+        /**
+         * In `filesDir/datastore`, where DataStore's own helper puts its files: the `file` domain, which backup
+         * excludes (ADR-0084 §4).
+         */
         fun inFiles(
             filesDir: File,
             name: String,

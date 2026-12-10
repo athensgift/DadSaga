@@ -443,8 +443,8 @@ the first TestFlight build.
         ADR-0075). Nothing stored, no screen.
       - ✅ 4.1b-ii, what decides what goes in a film on Android: `GetSagaFilmUseCase` and the film's other use cases, the
         offers' answers and the film sheet's choices in two DataStore files, the answers in start over, a deletion for
-        good, a copy and a restore, and `sagaOffer` in the screen queries' goldens (ADR-0037, ADR-0087, ADR-0090). No
-        screen: no film is offered before 4.4b.
+        good, a copy and a restore, and `sagaOffer` in the screen queries' goldens (ADR-0037, ADR-0087, ADR-0090;
+        `docs/play/data-safety.md` v20). No screen: no film is offered before 4.4b.
     - 4.2a, the frame writer (`MediaCodec`, `Surface`, `MediaMuxer`), the slow zoom and the cross-fades, from the spike.
     - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
     - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.

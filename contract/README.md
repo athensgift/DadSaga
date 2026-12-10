@@ -340,8 +340,8 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   reachedWorldIDs, shownWorldID?, isShowingCurrentWorld, isShowingWorldAhead, family, questIDs, bossIDs,
   situationalBossIDs, defeatedBossIDs, capturedFirstIDs, totalXP, cardsDone, skills, titleID?, news?, gearIDs,
   equippedGearIDs, worlds, sagaOffer?}`: `skills` is `[{skill, value}]`, the value as bits; `worlds` the map's
-  counts, `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending; `sagaOffer` an
-  occasion as `rules/saga-film-rules.json` writes it, missing when no film is offered.
+  counts, `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending;
+  `sagaOffer` an occasion as `rules/saga-film-rules.json` writes it, missing when no film is offered.
 - **The cards are picked by position** (`Tests/DataTests/ScreenQueriesContract.swift`): the worlds after birth; the
   first quest not retired of the first two of them and of the world before birth; the second world's first boss that
   isn't situational; the first situational boss; the first first after birth that isn't retired; the first former
