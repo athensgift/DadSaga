@@ -2,6 +2,7 @@ package app.dadsaga.presentation.shared
 
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.CapturedMoment
+import app.dadsaga.domain.DateInterval
 import app.dadsaga.presentation.home.HomeStub
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -36,7 +37,7 @@ class MomentPageMakerTests {
     fun `given a first before birth, when its page opens, then its range has no lower bound`() {
         val details = MomentPageMaker.newPage(HomeStub.picture, niko, now, zone)
 
-        assertEquals(EntryDateDraft.DISTANT_PAST, details.date.range.start)
+        assertEquals(DateInterval.DISTANT_PAST, details.date.range.start)
         assertNull(details.page.earliestDay)
     }
 

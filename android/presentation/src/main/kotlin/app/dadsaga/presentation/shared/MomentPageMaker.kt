@@ -3,6 +3,7 @@ package app.dadsaga.presentation.shared
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.CapturedMoment
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.DateInterval
 import app.dadsaga.domain.FirstMoment
 import app.dadsaga.domain.UnlockRules
 import app.dadsaga.localization.LocalizedText
@@ -84,7 +85,7 @@ object MomentPageMaker {
                 openedNote = note,
                 photoIDs = photoIDs,
                 earliestDay =
-                    earliest.takeUnless { it == EntryDateDraft.DISTANT_PAST }?.atZone(zone)?.toLocalDate(),
+                    earliest.takeUnless { it == DateInterval.DISTANT_PAST }?.atZone(zone)?.toLocalDate(),
                 latestDay = now.atZone(zone).toLocalDate(),
                 zone = zone,
             ),
@@ -98,5 +99,5 @@ object MomentPageMaker {
         now: Instant,
         zone: ZoneId,
     ): Instant =
-        UnlockRules.earliestDay(first, child, CalendarDay.of(now, zone))?.start(zone) ?: EntryDateDraft.DISTANT_PAST
+        UnlockRules.earliestDay(first, child, CalendarDay.of(now, zone))?.start(zone) ?: DateInterval.DISTANT_PAST
 }
