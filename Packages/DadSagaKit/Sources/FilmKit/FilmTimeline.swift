@@ -203,7 +203,7 @@ public struct FilmClip: Sendable {
     }
 
     /// How many of the clip's first frames dissolve in: at least its last frame is always the clip alone.
-    var fadeFrames: Int {
+    public var fadeFrames: Int {
         guard case .crossfade(let frames) = transitionIn else { return 0 }
         return min(max(0, frames), self.frames - 1)
     }

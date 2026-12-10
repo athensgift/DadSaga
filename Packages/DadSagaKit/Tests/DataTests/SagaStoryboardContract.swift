@@ -103,13 +103,35 @@ struct SagaStoryboardContract: Codable, Equatable {
         SagaStoryboardContract(films: try SagaStoryboardCases.all.map(film))
     }
 
-    private static func film(_ item: SagaStoryboardCases.Film) throws -> Film {
-        let hero = PlayerProfile(id: SagaCases.dad, children: [item.child], heroClassID: "h")
-        let storyboard = SagaStoryboard.make(
-            events: item.events, cast: SagaCast(hero: hero, child: item.child), period: item.period,
+    /// Every film the cases make, and each of its photo choices as `"<film> / <choice>"`: what
+    /// `saga-film-timing.json` times.
+    static func storyboards() throws -> [(name: String, storyboard: SagaStoryboard)] {
+        try SagaStoryboardCases.all.flatMap { item -> [(name: String, storyboard: SagaStoryboard)] in
+            guard let storyboard = try storyboard(item) else { return [] }
+            return [(item.name, storyboard)] + item.choices.map { choice in
+                (
+                    "\(item.name) / \(choice.name)",
+                    storyboard.choosingPhotos(by: choice.ratings, leavingOut: choice.unreadable)
+                )
+            }
+        }
+    }
+
+    private static func hero(_ child: Child) -> PlayerProfile {
+        PlayerProfile(id: SagaCases.dad, children: [child], heroClassID: "h")
+    }
+
+    private static func storyboard(_ item: SagaStoryboardCases.Film) throws -> SagaStoryboard? {
+        SagaStoryboard.make(
+            events: item.events, cast: SagaCast(hero: hero(item.child), child: item.child), period: item.period,
             catalog: SagaStoryboardCases.catalog(worlds: item.worlds), now: try ContractValues.instant(item.now),
             timeZone: try ContractValues.zone(item.zone)
         )
+    }
+
+    private static func film(_ item: SagaStoryboardCases.Film) throws -> Film {
+        let hero = hero(item.child)
+        let storyboard = try storyboard(item)
         return Film(
             name: item.name, worlds: item.worlds.map(SagaFilmRulesContract.WorldCase.init), zone: item.zone,
             child: ChildCase(item.child), heroID: hero.id.uuidString, events: try item.events.map(EventCase.init),

@@ -61,15 +61,7 @@ class ContractSagaStoryboardTests {
     }
 
     private fun film(case: JsonObject): JsonObject {
-        val storyboard =
-            SagaStoryboard.make(
-                events(case),
-                SagaCast(player(case.requireString("heroID")), child(case.getValue("child").jsonObject)),
-                period(case.getValue("period").jsonObject),
-                catalog(worlds(case)),
-                instant(case.requireString("now")),
-                zone(case.requireString("zone")),
-            )
+        val storyboard = SagaStoryboardReplay.storyboard(case)
         val choices = case.cases("choices").map { choice(it, checkNotNull(storyboard)) }
         return case.answered(
             listOf("name", "worlds", "zone", "child", "heroID", "events", "period", "now"),
@@ -82,16 +74,11 @@ class ContractSagaStoryboardTests {
         case: JsonObject,
         storyboard: SagaStoryboard,
     ): JsonObject {
-        val ratings =
-            case.cases("ratings").associate {
-                val score = Double.fromBits(it.requireString("score").toULong(radix = 16).toLong())
-                it.requireString("photoID") to PhotoRating(score, it.bool("isUtility"))
-            }
         val unreadable = strings(case, "unreadable").toSet()
         return case.answered(
             listOf("name", "ratings", "unreadable"),
             "photoChoices" to JsonArray(storyboard.photoChoices(unreadable).map(::json)),
-            "storyboard" to json(storyboard.choosingPhotos(ratings, unreadable)),
+            "storyboard" to json(SagaStoryboardReplay.choosing(case, storyboard)),
         )
     }
 
@@ -147,23 +134,6 @@ class ContractSagaStoryboardTests {
             "kind" to json(name),
             "seconds" to json(fractionText(scene.seconds)),
             *values.toTypedArray(),
-        )
-    }
-
-    /** The recorder's own cards: the quest `q1`, the bosses `b1` to `b40` and the firsts `f1` to `f30`. */
-    private fun catalog(worlds: List<World>): ContentCatalog {
-        val x = LocalizedText("x", "x")
-        return ContentCatalog(
-            worlds = worlds,
-            quests = listOf(Quest("q1", "w-cave", x, x, Skill.CARE, xp = 20, minAgeMonths = 0)),
-            bosses =
-                (1..40).map {
-                    BossFight("b$it", "w-cave", x, x, emptyList(), x, Skill.CARE, xp = 100, minAgeMonths = 0)
-                },
-            firsts =
-                (1..30).map {
-                    FirstMoment("f$it", order = it, emoji = "x", title = x, xp = 30, companionTrait = null)
-                },
         )
     }
 }

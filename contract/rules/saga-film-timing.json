@@ -1,0 +1,3312 @@
+{
+  "films" : [
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 885,
+      "name" : "twoParentsInTwoWorlds"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 420,
+      "name" : "othersLeftOut"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 1050,
+      "name" : "furtherPhotos"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 870,
+      "name" : "twoEntriesInAWorld"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 390,
+      "name" : "aFirstCapturedAgainAYearLater"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 705,
+      "name" : "noWorldBeforeBirth"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 465,
+      "name" : "oneWorldAndNoneBeforeBirth"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2700,
+      "name" : "questsOnAHalf"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "furtherPhotosOnAHalf"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2700,
+      "name" : "bossesOnAHalf"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "questsThinnedAcrossWorlds"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2700,
+      "name" : "quietBossesAfterQuests"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 105,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2625,
+      "name" : "bossesWithPhotosBeforeFirsts"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 108,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2703,
+      "name" : "firstsWithPhotosShortened"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 134,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2701,
+      "name" : "firstsShareTheTimeLeft"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2985,
+      "name" : "firstsPastTheLength"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "nothingInAYear"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "aYearLeftBehind"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "onTheBirthday"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "aYearStillGoing"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "aWorldLeftBehind"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "anOpenWorld"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "everythingFromTheBirth"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 615,
+      "name" : "everythingFromAnEarlierEntry"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "theWorldBeforeBirth"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "theWorldBeforeBirthWithNothing"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "birthDayAhead"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 375,
+      "name" : "notBorn"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "notBornWithNothing"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 705,
+      "name" : "bornTodayInAthens Europe/Athens"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 90,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 705,
+      "name" : "bornTodayInAthens UTC"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 285,
+      "name" : "aYearInLosAngeles"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / unrated"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / bestThree"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / utilityGoesFirst"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / equal"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / equalButOneUtility"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / oneUnrated"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / zeros"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / zerosTiedForTheLastPlace"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / unreadable"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "fourFurtherPhotosForThreePlaces / unreadableRatedBest"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 570,
+      "name" : "fourFurtherPhotosForThreePlaces / twoUnreadable"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 420,
+      "name" : "fourFurtherPhotosForThreePlaces / noneReadable"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "onePlaceOrNone"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "onePlaceOrNone / theLastIsBest"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "onePlaceOrNone / theFirstIsUnreadable"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2685,
+      "name" : "onePlaceOrNone / theFirstIsUnreadableTheOthersRated"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2655,
+      "name" : "twoPlacesForThree"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 2655,
+      "name" : "twoPlacesForThree / steppingInBeforeOneThatStays"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 945,
+      "name" : "threeWorlds"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 945,
+      "name" : "threeWorlds / nothingShownAlone"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 870,
+      "name" : "threeWorlds / aCoverWithAFurtherPhoto"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 645,
+      "name" : "threeWorlds / theMiddleWorld"
+    },
+    {
+      "clips" : [
+        {
+          "frames" : 105
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 180,
+          "transitionFrames" : 12
+        }
+      ],
+      "frameCount" : 420,
+      "name" : "threeWorlds / oneWorldLeft"
+    }
+  ],
+  "framesPerSecond" : 30,
+  "rounding" : [
+    {
+      "frames" : 1,
+      "seconds" : "0000000000000000"
+    },
+    {
+      "frames" : 1,
+      "seconds" : "3f1a36e2eb1c432d"
+    },
+    {
+      "frames" : 23,
+      "seconds" : "3fe8000000000000"
+    },
+    {
+      "frames" : 38,
+      "seconds" : "3ff4000000000000"
+    },
+    {
+      "frames" : 25,
+      "seconds" : "3feaaaaaaaaaaaab"
+    },
+    {
+      "frames" : 83,
+      "seconds" : "4006000000000000"
+    },
+    {
+      "frames" : 134,
+      "seconds" : "4011cccccccccccd"
+    },
+    {
+      "frames" : 134,
+      "seconds" : "4011db6db6db6db7"
+    },
+    {
+      "frames" : 2700,
+      "seconds" : "4056800000000002"
+    }
+  ]
+}

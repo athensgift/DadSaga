@@ -85,7 +85,7 @@ let package = Package(
         .testTarget(
             name: "DataTests",
             dependencies: [
-                "Data", "Application", "Domain", "SagaMusic", "ContractTestSupport", "ContractCatalogSupport",
+                "Data", "Application", "Domain", "FilmKit", "SagaMusic", "ContractTestSupport", "ContractCatalogSupport",
                 "ContractDomainSupport"
             ],
             exclude: ["Fixtures"]

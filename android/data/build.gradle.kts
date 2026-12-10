@@ -34,6 +34,8 @@ dependencies {
     testImplementation(testFixtures(project(":application")))
     // The contract's harness (ADR-0093 §6).
     testImplementation(project(":contractreplay"))
+    // The film's clips, for the timing golden's fades (ADR-0118 §5).
+    testImplementation(project(":filmkit"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

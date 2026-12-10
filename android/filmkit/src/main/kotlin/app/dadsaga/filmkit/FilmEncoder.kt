@@ -1,0 +1,99 @@
+package app.dadsaga.filmkit
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.Executors
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Writes a [FilmTimeline]'s pictures to an MP4 file (ADR-0036 §3, ADR-0118): each frame drawn on the encoder's input
+ * surface by the GPU, one clip's images loading while the one before is written. The music is added afterwards (4.2b).
+ *
+ * Cancelling the calling coroutine stops it before the next frame, deletes the file and rethrows the cancellation; any
+ * failure deletes the file too, and comes back as it was: a loader's own error, or the writer's as a [FilmError]. A
+ * film whose encoder gave a picture too few or too many fails with [FilmError.FramesLost]: a film is whole, or there
+ * is none.
+ */
+class FilmEncoder internal constructor(
+    private val hook: FilmFrameHook?,
+) {
+    constructor() : this(null)
+
+    /** How many frames the renderer reported dropped and drew again, in the last film. For the measurements. */
+    internal var redrawn = 0
+        private set
+
+    /**
+     * Anything already at [output] is deleted first, once the timeline has passed its checks.
+     *
+     * @param progress called on the drawing thread after each frame with a rising value below 1, and with 1 once the
+     *   file is complete. A film that fails or is cancelled never reaches 1.
+     */
+    suspend fun encode(
+        timeline: FilmTimeline,
+        output: File,
+        progress: (Double) -> Unit = {},
+    ) {
+        timeline.validate()
+        output.delete()
+        // The renderer is driven from one thread, as a window's is; the images load elsewhere meanwhile.
+        val drawing = Executors.newSingleThreadExecutor { Thread(it, "film-draw") }.asCoroutineDispatcher()
+        var whole = false
+        try {
+            withContext(drawing) { write(timeline, output, progress) }
+            whole = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
+            // The writer's own failures are already `FilmError`s; a loader's comes back as it was thrown.
+            throw if (isFull(output.parentFile)) FilmError.NotEnoughSpace(error) else error
+        } finally {
+            drawing.close()
+            // Whatever ended it early, an error of any kind or a cancel, leaves no film.
+            if (!whole) output.delete()
+        }
+        progress(1.0)
+    }
+
+    private suspend fun write(
+        timeline: FilmTimeline,
+        output: File,
+        progress: (Double) -> Unit,
+    ) {
+        val frameCount = timeline.frameCount
+        val session = EncoderSession.start(timeline.spec, output)
+        var sink: HardwareFrameSink? = null
+        try {
+            sink = HardwareFrameSink(timeline.spec, session.surface, frameCount, hook)
+            FilmTrack(timeline, BitmapShotSource(timeline.spec), sink, Dispatchers.Default).write { written ->
+                session.checkWriting()
+                // Finishing the file is the last step, so the last frame stops short of 1.
+                progress(written / (frameCount + 1.0))
+            }
+            redrawn = sink.redrawn
+            val written = session.finish()
+            if (written != frameCount) throw FilmError.FramesLost(frameCount, written)
+        } finally {
+            withContext(NonCancellable) {
+                try {
+                    sink?.close()
+                } finally {
+                    session.release()
+                }
+            }
+        }
+    }
+
+    internal companion object {
+        /** Less room than this left beside a film that failed: the disk filled up. */
+        private const val FULL_DISK_BYTES = 16L * 1024 * 1024
+
+        /** Whether [folder], where a film failed, has too little room left: a folder that isn't there isn't full. */
+        fun isFull(folder: File?): Boolean = folder?.isDirectory == true && folder.usableSpace < FULL_DISK_BYTES
+    }
+}
