@@ -13,6 +13,7 @@ It changes:
   - **§10:** "No `WAKE_LOCK`, `FOREGROUND_SERVICE`, service, provider or initializer" no longer holds for the merged
     manifest (§10 below).
   - **§6:** `ReminderReceiver`'s run and `onLeftForeground` also refresh the widget (§8), as §1 said the second would.
+    `ACTION_LOCALE_CHANGED` also arrives on a per-app language change.
 - **ADR-0084:**
   - **§2:** WorkManager is back in the stack, as Glance's.
   - **§7, "Widget":** its sizes, its configuration page and its refresh are §5, §6 and §8.
@@ -429,7 +430,11 @@ Read on 2026-12-10 (no Apple API is relied on):
 - The launcher's `TextView` cuts the tonos of a line that starts with «Έ»: such a text gets a thin space before it
   (`withRoomForItsTonos`).
 
-**Not verified:** the cap's width and height: Glance's page gives the formula and not its terms.
+**Not verified:**
+- The cap's width and height: Glance's page gives the formula and not its terms.
+- Samsung's launcher: the build installs over the app on the owner's A32 (Android 13), but the phone was locked, so no
+  widget was placed, resized, tapped or refreshed there.
+- Android 13, 14 and 15, and any launcher other than Pixel's on Android 16.
 
 ## Consequences
 - **3.3a** gives the widget its tested content and its words, ready for the views; the build rule gains one arrow.
