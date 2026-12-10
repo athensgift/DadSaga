@@ -227,6 +227,30 @@ class DesignTokensPlugin : Plugin<Project> {
 }
 
 /**
+ * `:app`'s launcher icon and launch ground, generated from iOS's icon and the design tokens in its build directory and
+ * added to every variant. Nothing generated is committed, so nothing can drift.
+ */
+class LaunchResourcesPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.run {
+            val repository = rootProject.layout.projectDirectory.dir("..")
+            val generate =
+                tasks.register("generateLaunchResources", GenerateLaunchResources::class.java) {
+                    group = "build"
+                    description = "Generates the launcher icon from iOS's and the launch ground from the design tokens."
+                    icon.set(repository.dir(AppIconReader.PATH))
+                    tokens.set(repository.file(DesignTokensReader.PATH))
+                    outputDirectory.set(layout.buildDirectory.dir("generated/launch/res"))
+                }
+            extensions.getByType(ApplicationAndroidComponentsExtension::class.java).onVariants { variant ->
+                val res = checkNotNull(variant.sources.res) { "$path has no Android resources to add the icon to." }
+                res.addGeneratedSourceDirectory(generate, GenerateLaunchResources::outputDirectory)
+            }
+        }
+    }
+}
+
+/**
  * A module that draws with Compose (ADR-0092 §1): the Compose compiler at Kotlin's version, `buildFeatures.compose`,
  * and the Compose BOM, so the module names its artifacts without versions.
  */

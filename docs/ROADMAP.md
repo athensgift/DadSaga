@@ -396,6 +396,9 @@ the first TestFlight build.
       refreshed when the app leaves the foreground and when the week changes; Glance's and WorkManager's lines, its
       receiver and its configuration activity in the allow-list, `docs/play/data-safety.md` v19 and both privacy pages
       (ADR-0114).
+    - ✅ The icon on Android: the adaptive and themed launcher icon generated in the build from iOS's `AppIcon.icon`, the
+      splash and the window on the app's ground in light and dark, and Play's 512 px icon in `docs/play/listing`
+      (ADR-0025, ADR-0096's Deferred item).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

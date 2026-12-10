@@ -8,6 +8,7 @@ into the Play Console. The App Store's listing is `docs/appstore/`; this one sta
 | --- | --- |
 | [`en-US.md`](en-US.md) | English (United States): the default language of the listing |
 | [`el.md`](el.md) | Greek (el-GR): a translation of it |
+| [`icon.png`](icon.png) | The app icon, for both languages |
 
 ## The fields
 
@@ -29,10 +30,20 @@ The full description is plain text: Play would render some HTML, and none is use
 the name and both descriptions.
 
 Not in these files:
-- **Graphics** (the icon, the feature graphic, the phone screenshots): they wait for the Android UI.
+- **The other graphics** (the feature graphic, the phone screenshots): they wait for the Android UI.
 - **Release notes** ("What's new", 500 characters per language): they go with each release, in Test and release.
 - **Contact details, category, tags, App content and the content rating**: set when the app was created (2026-12-01).
   The privacy-policy link is `https://dadsaga.app/privacy/` (`docs/play/data-safety.md`).
+
+## The icon
+
+`icon.png` is iOS's icon (`App/Resources/AppIcon.icon`, ADR-0025) without its glass, the drawing Android's launcher icon
+is made from. It keeps to [Play's specification](https://developer.android.com/distribute/google-play/resources/icon-design-specifications)
+(read 2026-12-10): 512 × 512, a 32-bit sRGB PNG of at most 1024 KB, the full square with no transparency, rounded corner
+or shadow, which Play adds itself.
+
+`./gradlew check` fails when iOS's icon changes and this file doesn't. To draw it again, from `android/`:
+`DADSAGA_RECORD_PLAY_ICON=1 ./gradlew -p build-logic test --tests '*PlayIconTests'`.
 
 ## What the text keeps to
 
