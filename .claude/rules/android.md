@@ -27,9 +27,10 @@ paths:
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,
   its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
-  `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes `:filmkit`'s writer, painter, pacing or
-  sequencing runs `./gradlew :filmkit:connectedDebugAndroidTest -q` with only `spike36` connected (or `ANDROID_SERIAL`
-  set to it), the read-back of every frame of the golden's longest film, about two minutes (ADR-0118 §6). A phone is
+  `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes `:filmkit`'s writer, painter, pacing,
+  sequencing or music runs `./gradlew :filmkit:connectedDebugAndroidTest -q` with only `spike36` connected (or `ANDROID_SERIAL`
+  set to it), the read-back of every frame of the golden's longest film and of its sound, about three minutes
+  (ADR-0118 §6, ADR-0119 §6). A phone is
   measured with `FilmMeasurementTests` (its comment has the command) in the test's own package, never the app's. One that changes the strings'
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
   read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8) or

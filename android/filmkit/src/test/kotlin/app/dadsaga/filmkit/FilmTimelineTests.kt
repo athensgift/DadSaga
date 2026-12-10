@@ -59,4 +59,27 @@ class FilmTimelineTests {
     fun `given a camera asked to zoom out past the whole photo, when made, then it stays at the whole photo`() {
         assertEquals(1.0, FilmCamera(0.5).zoom)
     }
+
+    @Test
+    fun `given a spec, when its sound's rates are not positive, then it can't be encoded`() {
+        assertEquals(48_000, FilmSpec.VERTICAL.audioSampleRate)
+        assertEquals(128_000, FilmSpec.VERTICAL.audioBitRate)
+        assertTrue(FilmSpec.VERTICAL.isEncodable)
+        assertFalse(FilmSpec.VERTICAL.copy(audioSampleRate = 0).isEncodable)
+        assertFalse(FilmSpec.VERTICAL.copy(audioBitRate = -1).isEncodable)
+    }
+
+    @Test
+    fun `given music, when its fade-out is negative or not a number, then the timeline is refused`() {
+        val source = MusicSource { error("never opened") }
+        val clips = listOf(FilmClip(30, black))
+
+        FilmTimeline(FilmSpec.VERTICAL, clips, FilmMusic(source)).validate()
+        FilmTimeline(FilmSpec.VERTICAL, clips, FilmMusic(source, fadeOutSeconds = 0.0)).validate()
+        for (fade in listOf(-1.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertThrows(FilmError.InvalidFadeOut::class.java) {
+                FilmTimeline(FilmSpec.VERTICAL, clips, FilmMusic(source, fade)).validate()
+            }
+        }
+    }
 }

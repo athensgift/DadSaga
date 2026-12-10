@@ -1,21 +1,26 @@
 package app.dadsaga.filmkit
 
+import android.media.MediaFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Writes a [FilmTimeline]'s pictures to an MP4 file (ADR-0036 §3, ADR-0118): each frame drawn on the encoder's input
- * surface by the GPU, one clip's images loading while the one before is written. The music is added afterwards (4.2b).
+ * Writes a [FilmTimeline] to an MP4 file (ADR-0036 §3, ADR-0118, ADR-0119): each frame drawn on the encoder's input
+ * surface by the GPU, one clip's images loading while the one before is written, and the music decoded, faded and
+ * encoded beside the pictures, which are paced and leave the processor free for it.
  *
  * Cancelling the calling coroutine stops it before the next frame, deletes the file and rethrows the cancellation; any
- * failure deletes the file too, and comes back as it was: a loader's own error, or the writer's as a [FilmError]. A
- * film whose encoder gave a picture too few or too many fails with [FilmError.FramesLost]: a film is whole, or there
- * is none.
+ * failure deletes the file too, and comes back as it was: a loader's own error, or the writer's or the music's as a
+ * [FilmError]. Music that can't be used fails before the first picture. A film whose encoder gave a picture too few
+ * or too many fails with [FilmError.FramesLost]: a film is whole, or there is none.
  */
 class FilmEncoder internal constructor(
     private val hook: FilmFrameHook?,
@@ -65,29 +70,61 @@ class FilmEncoder internal constructor(
         output: File,
         progress: (Double) -> Unit,
     ) {
+        val spec = timeline.spec
         val frameCount = timeline.frameCount
-        val session = EncoderSession.start(timeline.spec, output)
+        var music: DecodedMusic? = null
+        var gate: MuxerGate<MediaFormat>? = null
+        var session: EncoderSession? = null
+        var sound: AacEncoderSession? = null
         var sink: HardwareFrameSink? = null
         try {
-            sink = HardwareFrameSink(timeline.spec, session.surface, frameCount, hook)
-            FilmTrack(timeline, BitmapShotSource(timeline.spec), sink, Dispatchers.Default).write { written ->
-                session.checkWriting()
-                // Finishing the file is the last step, so the last frame stops short of 1.
-                progress(written / (frameCount + 1.0))
+            val source = timeline.music?.let { DecodedMusic.open(it.source) }.also { music = it }
+            val muxer = MuxerGate(openMuxer(output), if (source == null) 1 else 2).also { gate = it }
+            val encoder = EncoderSession.start(spec, muxer).also { session = it }
+            val pictures = MutableStateFlow(0L)
+            val bed =
+                source?.let {
+                    val aac = AacEncoderSession.start(spec, muxer).also { sound = it }
+                    MusicBed(it, aac, spec.audioSampleRate, timeline.music?.fadeOutSeconds ?: 0.0, pictures)
+                }
+            val frames = HardwareFrameSink(spec, encoder.surface, frameCount, hook).also { sink = it }
+            // Either track's failure stops the other, and is what comes back.
+            coroutineScope {
+                val samples = AudioTiming.samples(frameCount, spec.framesPerSecond, spec.audioSampleRate)
+                val playing = bed?.let { async(Dispatchers.IO) { it.write(samples) } }
+                FilmTrack(timeline, BitmapShotSource(spec), frames, Dispatchers.Default).write { written ->
+                    encoder.checkWriting()
+                    pictures.value = presentationMicros(written, spec.framesPerSecond)
+                    // Finishing the file is the last step, so the last frame stops short of 1.
+                    progress(written / (frameCount + 1.0))
+                }
+                pictures.value = MusicBed.PICTURES_DONE
+                playing?.await()
             }
-            redrawn = sink.redrawn
-            val written = session.finish()
+            redrawn = frames.redrawn
+            val written = encoder.finish()
             if (written != frameCount) throw FilmError.FramesLost(frameCount, written)
+            muxer.stop()
         } finally {
             withContext(NonCancellable) {
-                try {
-                    sink?.close()
-                } finally {
-                    session.release()
-                }
+                // The renderer first, then the encoders, then the muxer they wrote to; each whatever the last did.
+                runCatching { sink?.close() }
+                runCatching { session?.release() }
+                runCatching { sound?.close() }
+                runCatching { music?.close() }
+                gate?.release()
             }
         }
     }
+
+    private fun openMuxer(output: File): SampleMuxer<MediaFormat> =
+        try {
+            Mp4SampleMuxer(output)
+        } catch (
+            @Suppress("TooGenericExceptionCaught") error: Exception,
+        ) {
+            throw FilmError.WriterFailed("the file couldn't be opened", error)
+        }
 
     internal companion object {
         /** Less room than this left beside a film that failed: the disk filled up. */

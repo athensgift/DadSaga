@@ -30,10 +30,12 @@ class FilmReadBackTests {
     private val folder = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
 
     @Test
-    fun givenTheGoldensLongestFilm_whenWrittenAndReadBack_thenEveryFrameIsThereOnceInOrderAtItsNumbersTime() =
+    fun givenTheGoldensLongestFilmWithMusic_whenWrittenAndReadBack_thenEveryFrameIsThereOnceInOrderOverItsSound() =
         runBlocking<Unit> {
             val (name, clips) = TestFilms.longestGoldenFilm()
-            val timeline = TestFilms.timeline(clips)
+            // Twenty seconds of music at the bundled tracks' rate: looped five times and converted all the way.
+            val tone = TestTones.wav(File(folder, "read-back.wav"), 20.0, 440.0, rate = 44_100)
+            val timeline = TestFilms.timeline(clips, music = FilmMusic(MusicSource.of(tone), fadeOutSeconds = 3.0))
             val file = File(folder, "read-back.mp4")
             val progress = mutableListOf<Double>()
 
@@ -57,7 +59,14 @@ class FilmReadBackTests {
             assertEquals(count + 1, progress.size)
             assertTrue(progress.dropLast(1).all { it < 1 } && progress.last() == 1.0)
             assertEquals(progress, progress.sorted())
+            // The music runs the film's whole length beside the pictures, and ends in its fade.
+            val sound = TestTones.sound(file)
+            assertEquals("$name: the sound's length", count / 30.0, sound.seconds, 0.1)
+            val seconds = (1 until (count / 30 - 3)).map { sound.rms(it.toDouble(), it + 1.0) }
+            assertTrue("$name: the quietest second is at ${seconds.min()}", seconds.min() > 0.3)
+            assertTrue("$name: the ending", sound.rms(count / 30.0 - 0.3, count / 30.0 - 0.1) < 0.05)
             file.delete()
+            tone.delete()
         }
 
     @Test

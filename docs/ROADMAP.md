@@ -450,7 +450,9 @@ the first TestFlight build.
     - ✅ 4.2a, the frame writer: `:filmkit`'s port of `FilmKit`'s timeline, a `HardwareRenderer` on the encoder's
       surface paced at 30 fps, the slow zoom, the backdrop and the cross-fades; the film's timing as a Domain rule on
       both platforms with its golden, and a read-back of every frame on the emulator (ADR-0118). No music, no screen.
-    - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
+    - ✅ 4.2b, the music bed: the music decoded, looped or cut to the film's length, converted to the film's rate,
+      faded out and encoded as AAC beside the paced pictures, both tracks through one muxer; the counts, the fade and
+      the conversion tested on the JVM, the film's sound read back on the emulator (ADR-0119). No tracks, no screen.
     - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.
     - 4.4a, the film's renderer: its cards on `Canvas`.
     - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.

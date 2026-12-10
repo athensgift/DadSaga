@@ -40,6 +40,7 @@ internal object TestFilms {
         spec: FilmSpec = FilmSpec.VERTICAL,
         failAt: Int? = null,
         failCardAt: Int? = null,
+        music: FilmMusic? = null,
     ): FilmTimeline =
         FilmTimeline(
             spec,
@@ -76,6 +77,7 @@ internal object TestFilms {
                     transitionIn = fade?.let(FilmTransition::Crossfade) ?: FilmTransition.Cut,
                 )
             },
+            music,
         )
 
     /** A photo 2048 pixels on its longest side, portrait and landscape in turn, with a gradient and a corner tell. */

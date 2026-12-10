@@ -4,23 +4,22 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
-import android.media.MediaMuxer
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Surface
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import java.io.File
 
 /**
- * One H.264 encoder fed through its input surface, and the muxer that writes what it gives to an MP4 file: each
+ * One H.264 encoder fed through its input surface, giving its pictures to the muxer's gate (ADR-0119 §4): each
  * picture under its number's time, never the clock's the surface stamped it with (ADR-0118 §3). The encoder's output
- * is drained on a thread of its own, which does nothing else, so the encoder is never kept waiting.
+ * is drained on a thread of its own, which does nothing else and never waits for the film's sound, so the encoder is
+ * never kept waiting.
  */
 internal class EncoderSession private constructor(
     private val spec: FilmSpec,
     private val codec: MediaCodec,
-    private val muxer: MediaMuxer,
+    private val gate: MuxerGate<MediaFormat>,
     private val drain: HandlerThread,
     highProfile: Boolean,
 ) {
@@ -28,8 +27,6 @@ internal class EncoderSession private constructor(
     private val ended = CompletableDeferred<Int>()
     private var track = -1
     private var written = 0
-
-    @Volatile private var muxing = false
 
     init {
         codec.setCallback(Drain(), Handler(drain.looper))
@@ -47,13 +44,13 @@ internal class EncoderSession private constructor(
         if (ended.isCompleted) ended.getCompletionExceptionOrNull()?.let { throw it }
     }
 
-    /** Every frame has been drawn and presented: the encoder may finish. Returns how many pictures it gave. */
+    /**
+     * Every frame has been drawn and presented: the encoder may finish. Returns how many pictures it gave; the gate
+     * finishes the file.
+     */
     suspend fun finish(): Int {
         wrapped("ending the encoder's input") { codec.signalEndOfInputStream() }
-        val count = ended.await()
-        wrapped("finishing the file") { muxer.stop() }
-        muxing = false
-        return count
+        return ended.await()
     }
 
     private inline fun wrapped(
@@ -68,9 +65,9 @@ internal class EncoderSession private constructor(
     }
 
     /**
-     * Lets everything go; the file stays as it is. Safe after a failure, and to call twice. The encoder is stopped and
-     * its drain thread finished before the encoder and the muxer are freed, so no callback is still writing a buffer
-     * the encoder has let go.
+     * Lets the encoder go; the gate is released after it. Safe after a failure, and to call twice. The encoder is
+     * stopped and its drain thread finished before it is freed, so no callback is still writing a buffer the encoder
+     * has let go.
      */
     fun release() {
         runCatching { codec.stop() }
@@ -78,8 +75,6 @@ internal class EncoderSession private constructor(
         drain.join()
         runCatching { codec.release() }
         runCatching { surface.release() }
-        if (muxing) runCatching { muxer.stop() }
-        runCatching { muxer.release() }
     }
 
     private inner class Drain : MediaCodec.Callback() {
@@ -93,9 +88,7 @@ internal class EncoderSession private constructor(
             format: MediaFormat,
         ) {
             try {
-                track = muxer.addTrack(format)
-                muxer.start()
-                muxing = true
+                track = gate.addTrack(format)
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: RuntimeException,
             ) {
@@ -111,8 +104,10 @@ internal class EncoderSession private constructor(
             try {
                 val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
                 if (info.size > 0 && !isConfig) {
-                    info.presentationTimeUs = presentationMicros(written, spec.framesPerSecond)
-                    muxer.writeSampleData(track, checkNotNull(codec.getOutputBuffer(index)), info)
+                    val buffer = checkNotNull(codec.getOutputBuffer(index))
+                    buffer.position(info.offset).limit(info.offset + info.size)
+                    val flags = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM.inv()
+                    gate.write(track, buffer, presentationMicros(written, spec.framesPerSecond), flags)
                     written++
                 }
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) ended.complete(written)
@@ -138,13 +133,13 @@ internal class EncoderSession private constructor(
     companion object {
         private const val KEY_FRAME_SECONDS = 2
 
-        /** An encoder for [spec], writing to [output]; what fails to start is a [FilmError]. */
+        /** An encoder for [spec], writing through [gate]; what fails to start is a [FilmError]. */
         fun start(
             spec: FilmSpec,
-            output: File,
+            gate: MuxerGate<MediaFormat>,
         ): EncoderSession =
             try {
-                open(spec, output)
+                open(spec, gate)
             } catch (error: FilmError) {
                 throw error
             } catch (
@@ -155,7 +150,7 @@ internal class EncoderSession private constructor(
 
         private fun open(
             spec: FilmSpec,
-            output: File,
+            gate: MuxerGate<MediaFormat>,
         ): EncoderSession {
             val codecs = MediaCodecList(MediaCodecList.REGULAR_CODECS)
             val (name, highProfile) =
@@ -163,15 +158,10 @@ internal class EncoderSession private constructor(
                     codecs.findEncoderForFormat(lookup(spec, profile))?.let { it to profile }
                 } ?: throw FilmError.EncoderUnavailable()
             val codec = MediaCodec.createByCodecName(name)
-            val muxer =
-                runCatching { MediaMuxer(output.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4) }
-                    .onFailure { codec.release() }
-                    .getOrThrow()
             val drain = HandlerThread("film-drain").apply { start() }
-            return runCatching { EncoderSession(spec, codec, muxer, drain, highProfile) }
+            return runCatching { EncoderSession(spec, codec, gate, drain, highProfile) }
                 .onFailure {
                     codec.release()
-                    muxer.release()
                     drain.quitSafely()
                 }.getOrThrow()
         }
