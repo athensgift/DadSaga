@@ -2,6 +2,7 @@ package app.dadsaga.data
 
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
+import app.dadsaga.application.FakeSagaOffers
 import app.dadsaga.application.HomeOverview
 import app.dadsaga.application.InMemoryStanding
 import app.dadsaga.application.SpyOutfitRepository
@@ -24,6 +25,7 @@ import app.dadsaga.data.ContractValues.events
 import app.dadsaga.data.ContractValues.instant
 import app.dadsaga.data.ContractValues.kept
 import app.dadsaga.data.ContractValues.outfit
+import app.dadsaga.data.ContractValues.strings
 import app.dadsaga.data.ContractValues.text
 import app.dadsaga.data.ContractValues.uuid
 import app.dadsaga.domain.ChildAge
@@ -74,6 +76,8 @@ class ContractScreenQueriesTests {
             assertTrue(sagas.isNotEmpty())
             val homes = sagas.flatMap { it.cases("homes") }
             assertTrue(homes.any { "overview" in it } && homes.any { "overview" !in it })
+            val (offering, others) = homes.mapNotNull { it["overview"]?.jsonObject }.partition { "sagaOffer" in it }
+            assertTrue(offering.isNotEmpty() && others.isNotEmpty())
         }
     }
 
@@ -98,13 +102,23 @@ class ContractScreenQueriesTests {
             case.cases("homes").map { home ->
                 val zone = ContractValues.zone(home.requireString("zone"))
                 val overview =
-                    DefaultGetHomeOverviewUseCase(content, profiles, progress, outfit, standing, timeZone = { zone })
-                        .execute(
-                            home.string("childID")?.let(::uuid),
-                            home.string("worldID"),
-                            instant(home.requireString("instant")),
-                        )
-                home.answered(listOf("childID", "worldID", "instant", "zone"), "overview" to overview?.let(::json))
+                    DefaultGetHomeOverviewUseCase(
+                        content,
+                        profiles,
+                        progress,
+                        outfit,
+                        standing,
+                        FakeSagaOffers(strings(home, "answered").toSet()),
+                        timeZone = { zone },
+                    ).execute(
+                        home.string("childID")?.let(::uuid),
+                        home.string("worldID"),
+                        instant(home.requireString("instant")),
+                    )
+                home.answered(
+                    listOf("childID", "worldID", "instant", "zone", "answered"),
+                    "overview" to overview?.let(::json),
+                )
             }
         return case.answered(
             listOf("name", "saga"),
@@ -161,6 +175,7 @@ class ContractScreenQueriesTests {
             "gearIDs" to json(home.standing.gear.map { it.id }),
             "equippedGearIDs" to json(home.equippedGear.map { it.id }),
             "worlds" to worlds(home),
+            "sagaOffer" to home.sagaOffer?.let(ContractValues::json),
         )
 
     private fun family(home: HomeOverview): JsonObject =

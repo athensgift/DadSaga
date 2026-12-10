@@ -441,8 +441,10 @@ the first TestFlight build.
       - ✅ 4.1b-i, the storyboard on Android: `SagaStoryboard` with the photos chosen for it and `PhotoAnalysis` in
         `:domain`, the Swift tests ported, and a golden of the scenes, their seconds and the photos (ADR-0036, ADR-0047,
         ADR-0075). Nothing stored, no screen.
-      - 4.1b-ii, `GetSagaFilmUseCase` and the film's other use cases, the offers' answers and the film's choices with
-        their storage, and `sagaOffer` in the screen queries' golden.
+      - ✅ 4.1b-ii, what decides what goes in a film on Android: `GetSagaFilmUseCase` and the film's other use cases, the
+        offers' answers and the film sheet's choices in two DataStore files, the answers in start over, a deletion for
+        good, a copy and a restore, and `sagaOffer` in the screen queries' goldens (ADR-0037, ADR-0087, ADR-0090;
+        `docs/play/data-safety.md` v20). No screen: no film is offered before 4.4b.
     - 4.2a, the frame writer (`MediaCodec`, `Surface`, `MediaMuxer`), the slow zoom and the cross-fades, from the spike.
     - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
     - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.

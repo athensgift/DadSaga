@@ -8,7 +8,7 @@ import Foundation
 /// `contract/rules/screen-queries.json` on the fixture catalog and `contract/smoke/screen-queries.json` on the bundled
 /// content: home's overview and the timeline, read through `DefaultGetHomeOverviewUseCase` and
 /// `DefaultGetTimelineUseCase` over an in-memory store seeded with each saga. Sets are ascending, a skill's value its
-/// bits, `worlds` the map's counts in the catalog's order. The film offer isn't recorded (4.1b adds it).
+/// bits, `worlds` the map's counts in the catalog's order, `sagaOffer` as `rules/saga-film-rules.json` writes one.
 struct ScreenQueriesContract: Codable, Equatable {
     struct Family: Codable, Equatable {
         let hasPartner: Bool
@@ -63,8 +63,9 @@ struct ScreenQueriesContract: Codable, Equatable {
         let gearIDs: [String]
         let equippedGearIDs: [String]
         let worlds: [DadProgressContract.WorldCase]
+        let sagaOffer: SagaFilmRulesContract.Occasion?
 
-        init(_ home: HomeOverview) {
+        init(_ home: HomeOverview) throws {
             let adventure = home.adventure
             childID = home.child.id.uuidString
             today = home.today.contractText
@@ -96,6 +97,7 @@ struct ScreenQueriesContract: Codable, Equatable {
                 return DadProgressContract.WorldCase(worldID: world.id, questsDone: done.questsDone,
                                                      bossesDone: done.bossesDone)
             }
+            sagaOffer = try home.sagaOffer.map(SagaFilmRulesContract.Occasion.init)
         }
     }
 
@@ -104,6 +106,8 @@ struct ScreenQueriesContract: Codable, Equatable {
         let worldID: String?
         let instant: String
         let zone: String
+        /// The film offers the dad has answered.
+        let answered: [String]
         let overview: Overview?
     }
 
@@ -138,10 +142,11 @@ struct ScreenQueriesContract: Codable, Equatable {
                 let home = try await DefaultGetHomeOverviewUseCase(
                     contentRepository: content, profileRepository: store.profiles, progressRepository: store.progress,
                     outfitRepository: store.outfit, standingRepository: store.standing,
-                    sagaOfferRepository: MemoryOffers(), timeZone: try ContractValues.zone(asked.zone)
+                    sagaOfferRepository: MemoryOffers(Set(asked.answered)), timeZone: try ContractValues.zone(asked.zone)
                 ).execute(childID: asked.childID, worldID: asked.worldID, on: instant)
                 homes.append(Home(childID: asked.childID?.uuidString, worldID: asked.worldID,
-                                  instant: ScreenQueriesSagas.instant, zone: asked.zone, overview: home.map(Overview.init)))
+                                  instant: ScreenQueriesSagas.instant, zone: asked.zone, answered: asked.answered.sorted(),
+                                  overview: try home.map(Overview.init)))
             }
             sagas.append(SagaCase(name: built.name, saga: try built.saga.map(Saga.init),
                                   timeline: timeline.map(\.id.uuidString), homes: homes))
@@ -160,16 +165,18 @@ private struct CatalogContent: ContentRepository {
 /// The sagas both screen-query goldens read. Every card is picked by its position in the catalog, so a card renamed or
 /// added in the content needs no edit here, only a new recording of `smoke/`.
 enum ScreenQueriesSagas {
-    /// One home asked for: the child and the world chosen, if any, and the phone's time zone.
+    /// One home asked for: the child and the world chosen, if any, the phone's time zone and the film offers answered.
     struct Asked {
         let childID: UUID?
         let worldID: String?
         let zone: String
+        let answered: [String]
 
-        init(_ childID: UUID?, _ worldID: String?, _ zone: String) {
+        init(_ childID: UUID?, _ worldID: String?, _ zone: String, answered: [String] = []) {
             self.childID = childID
             self.worldID = worldID
             self.zone = zone
+            self.answered = answered
         }
     }
 
@@ -225,6 +232,7 @@ enum ScreenQueriesSagas {
             Asked(removed, afterBirth[0].id, athens), Asked(rowless, nil, athens)
         ] + (catalog.worlds.map(\.id) + [unknownWorld]).map { Asked(childA, $0, athens) }
             + [Asked(childB, last.id, athens), Asked(childC, afterBirth[0].id, athens)]
+            + answers(leaving: afterBirth[0]).map { Asked(nil, nil, athens, answered: $0) }
         return [
             Built(name: "family", saga: saga([ada, ben, cleo], [rea], true), homes: family),
             Built(name: "noPartner", saga: saga([ada], [], false),
@@ -232,6 +240,13 @@ enum ScreenQueriesSagas {
             Built(name: "childless", saga: saga([], [], true), homes: [none]),
             Built(name: "none", saga: nil, homes: [none])
         ]
+    }
+
+    /// Answers to the film Ada's leaving `world` offers: hers, which takes it away; the same in lowercase, which is
+    /// another id; and the other children's, which leave it.
+    static func answers(leaving world: World) -> [[String]] {
+        let id = { (child: UUID) in "\(child.uuidString)/world/\(world.id)" }
+        return [[id(childA)], ["\(childA.uuidString.lowercased())/world/\(world.id)"], [id(childB), id(childC)]]
     }
 
     /// The dad's and the partner's entries, an hour apart and oldest first, as the store reads them back.

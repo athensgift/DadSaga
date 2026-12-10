@@ -173,6 +173,7 @@ class WeeklyReminderChangesTests : ReminderFixture() {
                     profiles,
                     progress,
                     InMemoryStanding(),
+                    FakeSagaOffers(),
                     SpyPhotoStore(),
                     renew(scheduler),
                 )

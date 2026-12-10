@@ -25,6 +25,7 @@ import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.SagaOccasion
 import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
@@ -260,6 +261,23 @@ internal object ContractValues {
                 SagaPeriod.Everything -> "everything" to null
             }
         return JsonObject(emptyMap()).answered(emptyList(), "kind" to json(kind), *listOfNotNull(value).toTypedArray())
+    }
+
+    fun json(occasion: SagaOccasion): JsonObject {
+        val kind =
+            when (val kind = occasion.kind) {
+                is SagaOccasion.Kind.Birthday -> listOf("kind" to json("birthday"), "years" to json(kind.years))
+                is SagaOccasion.Kind.NewWorld -> listOf("kind" to json("newWorld"), "worldID" to json(kind.left.id))
+            }
+        return JsonObject(emptyMap()).answered(
+            emptyList(),
+            "id" to json(occasion.id),
+            "answerIDs" to json(occasion.answerIDs.sorted()),
+            "childID" to json(occasion.childID.uuidString),
+            "date" to json(text(occasion.date)),
+            "period" to json(occasion.period),
+            *kind.toTypedArray(),
+        )
     }
 
     fun json(children: List<Child>): JsonArray = JsonArray(children.map(::json))

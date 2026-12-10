@@ -159,6 +159,11 @@ From Android's first Play production release, the photo folder's name (`MomentPh
 (`<UUID>.jpg`), the preferences file's path (`datastore/preferences.preferences_pb`) and its two keys change only with
 a migration, as the Room schema does (ADR-0083 §4, which this adds to). Until then they change in place.
 
+So do, from 4.1b-ii, the film's two files, each a port's own (§7): `datastore/saga_offers.preferences_pb` with a key
+`sagaOffer.answered.<occasion id>` per answer, which start over empties, and `datastore/saga_film.preferences_pb` with
+`sagaFilm.showsDates` and `sagaFilm.soundtrackID`, which start over keeps (ADR-0087 §8). The keys are Swift's. A
+damaged file of either is replaced too, though the answers belong to the saga: at worst a film is offered once more.
+
 ## Rejected
 - **Robolectric for the codec** (§6). It would bring a second test runner (JUnit 4) into `android-tests`, and a host
   build of Android's graphics in place of the phone's. The owner keeps the JVM tests free of it.

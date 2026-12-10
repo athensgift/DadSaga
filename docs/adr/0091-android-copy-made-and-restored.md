@@ -208,8 +208,10 @@ copy. Those stay as they are; iOS doesn't change.
   - **Before the commit:** its checks stay cancellable: every adopted photo is still stored, then the old photo ids are
     read. A failure or a cancel before the commit discards the adopted photos; a restore cancelled while it waits for
     its turn (below) leaves them to the sweep.
-  - **The commit and after:** `replaceAll`, then the deletion of the old photos, run in one `NonCancellable` block. 4.1b
-    puts the film answers in between, and 3.1a the reminders.
+  - **The commit and after:** `replaceAll`, then the deletion of the old photos, run in one `NonCancellable` block,
+    followed there by the film answers (4.1b-ii) and the reminders' renewal (3.1a), in Swift's order. The copy's answers
+    replace the phone's in one write, where Swift deletes all and marks each: DataStore writes its whole file every
+    time, so a copy with very many answers would hold the restore, and a kill between two writes would lose some.
   - **A failed `replaceAll`** discards the adopted photos and is `Failed`.
 - **Restores and discards take turns** on one `Mutex`: a discard that read the old saga's photos while a restore
   committed would delete the photos the restored saga points to. A discard waits for a restore under way.

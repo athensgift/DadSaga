@@ -41,7 +41,7 @@ import kotlin.io.path.writeText
 
 /**
  * The Swift core's `SagaCopyFilesTests`: a copy of the saga through real stores, real photo files and real copy files
- * (ADR-0057, ADR-0091), the photos through a codec with no graphics. Not ported: the film's answers (4.1b), and
+ * (ADR-0057, ADR-0091), the photos through a codec with no graphics. Not ported:
  * `widgetReadsTheImportedSaga`, as Android has no widget yet. Kotlin only: one copy at a time, a cancel while
  * writing, and a link in the copies' folder.
  */
@@ -106,6 +106,7 @@ class SagaCopyFilesTests {
             assertEquals(restored.events, new.store.progress.fetchEvents())
             assertEquals(original.outfit, new.store.outfit.fetchOutfit())
             assertEquals(original.kept, new.store.standing.fetchKept())
+            assertEquals(setOf("lena/birthday/1", "lena/world/w2"), new.offers.answered)
         }
 
     @Test
@@ -139,6 +140,7 @@ class SagaCopyFilesTests {
             new.store.profiles.create(
                 PlayerProfile(id = UUID.randomUUID(), children = listOf(other), heroClassID = "h-coach"),
             )
+            new.offers.markAnswered("aris/birthday/3")
             val photo = new.photos.save(FakePhotoCodec.image("sea"))
             new.store.progress.add(
                 ProgressEvent(
@@ -165,6 +167,7 @@ class SagaCopyFilesTests {
                     .none { it.childID == other.id },
             )
             assertFalse(photo in new.photos.storedPhotos().map { it.id })
+            assertEquals(setOf("lena/birthday/1", "lena/world/w2"), new.offers.answered)
         }
 
     @Test

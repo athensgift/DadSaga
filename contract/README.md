@@ -30,7 +30,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
 | `rules/saga-storyboard.json` | `SagaStoryboard.make` (the scenes, each one's seconds, the film's days and the child's age), and the photos chosen for it: `photosShownAlone`, `photoChoices` and `choosingPhotos`, on the recorder's own cards | `ContractSagaStoryboardTests.recordedStoryboards` (DataTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
-| `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
+| `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter, the day in the phone's zone and the film offered | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
 | `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 13 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
@@ -335,20 +335,24 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 - **The shape:** `{"sagas": [{name, saga?, timeline, homes}]}`. A `saga` is `{playerID, hasPartner, children,
   removedChildren, events, outfit, kept}`, a missing one no saga at all; the hero and the look are read by no query
   and stay out. `timeline` is the entries' ids, newest first. A home is `{childID?, worldID?, instant, zone,
-  overview?}`, a missing `overview` home with no family. An overview is `{childID, today, ageMonths?, isBeyondContent,
-  currentWorldID?, reachedWorldIDs, shownWorldID?, isShowingCurrentWorld, isShowingWorldAhead, family, questIDs,
-  bossIDs, situationalBossIDs, defeatedBossIDs, capturedFirstIDs, totalXP, cardsDone, skills, titleID?, news?,
-  gearIDs, equippedGearIDs, worlds}`: `skills` is `[{skill, value}]`, the value as bits; `worlds` the map's counts,
-  `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending.
+  answered, overview?}`: `answered` the ids of the film offers the dad has answered, ascending, and a missing
+  `overview` home with no family. An overview is `{childID, today, ageMonths?, isBeyondContent, currentWorldID?,
+  reachedWorldIDs, shownWorldID?, isShowingCurrentWorld, isShowingWorldAhead, family, questIDs, bossIDs,
+  situationalBossIDs, defeatedBossIDs, capturedFirstIDs, totalXP, cardsDone, skills, titleID?, news?, gearIDs,
+  equippedGearIDs, worlds, sagaOffer?}`: `skills` is `[{skill, value}]`, the value as bits; `worlds` the map's
+  counts, `{worldID, questsDone, bossesDone}` in the catalog's order; the two boss and capture sets ascending;
+  `sagaOffer` an occasion as `rules/saga-film-rules.json` writes it, missing when no film is offered.
 - **The cards are picked by position** (`Tests/DataTests/ScreenQueriesContract.swift`): the worlds after birth; the
   first quest not retired of the first two of them and of the world before birth; the second world's first boss that
   isn't situational; the first situational boss; the first first after birth that isn't retired; the first former
   quest id; the first two titles; and the first gear item. So a card renamed or added needs no recorder edit.
 - **The zone case:** at `2026-01-14T22:30:00Z` Athens is on 15 January and UTC on the 14th, a plain +2 offset far from
   any clock change. Child A is born so that the day moves her from one world to the one before.
-- **Not recorded:** the film offer, until 4.1b adds `sagaOffer` to the encoder and the replay in one pull request; and
-  the rules underneath (the unlock rules, progress, moments, standing, gear, the timeline), which have goldens of
-  their own.
+- **The film offer:** in Athens child A left her first world that day, so home offers its film, whichever child it
+  shows; in UTC she hasn't yet. Her answer takes the offer away; the same id in lowercase is another id, and other
+  children's answers leave hers.
+- **Not recorded:** the rules underneath (the film's periods and offers, the unlock rules, progress, moments, standing,
+  gear, the timeline), which have goldens of their own.
 - **A card change records `smoke/` again:** any change but its text (an id, an age, an audience, XP, a skill, a flag,
   a world's span, a title or its gear, a card's place in its file); a change of text alone doesn't, since the file
   holds no text. Kotlin reads the cards in place, so nothing is pending: record, commit, and Android follows. A card

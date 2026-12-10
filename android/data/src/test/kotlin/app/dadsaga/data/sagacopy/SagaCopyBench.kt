@@ -2,6 +2,7 @@ package app.dadsaga.data.sagacopy
 
 import app.dadsaga.application.DefaultMakeSagaCopyUseCase
 import app.dadsaga.application.DefaultRestoreSagaUseCase
+import app.dadsaga.application.FakeSagaOffers
 import app.dadsaga.application.NoReminders
 import app.dadsaga.application.PhotoStore
 import app.dadsaga.application.PickedFile
@@ -87,6 +88,7 @@ internal class Phone(
     val photos: PhotoStore,
     val copies: Path,
     val files: ZipSagaCopyFiles,
+    val offers: FakeSagaOffers = FakeSagaOffers(),
 ) {
     val store: LocalStore get() = test.store
 
@@ -134,10 +136,17 @@ internal class CopyBench(
         )
     }
 
-    fun make(phone: Phone) = DefaultMakeSagaCopyUseCase(phone.store.wholeSaga, phone.photos, phone.files)
+    fun make(phone: Phone) = DefaultMakeSagaCopyUseCase(phone.store.wholeSaga, phone.offers, phone.photos, phone.files)
 
     fun restore(phone: Phone) =
-        DefaultRestoreSagaUseCase(phone.store.wholeSaga, phone.store.progress, phone.photos, phone.files, NoReminders())
+        DefaultRestoreSagaUseCase(
+            phone.store.wholeSaga,
+            phone.store.progress,
+            phone.photos,
+            phone.offers,
+            phone.files,
+            NoReminders(),
+        )
 
     /** A copy made on [phone], as the file the dad would pick. */
     suspend fun copy(phone: Phone): PickedFile = make(phone).execute(madeAt) {}.file.picked()
@@ -171,7 +180,7 @@ internal class CopyBench(
     /**
      * A saga with every kind of thing a copy carries: a born child and one not born yet, a quest, a boss and firsts; an
      * id from the future; notes in Greek with emoji; none to five photos; a hidden slot and a chosen item; a title
-     * kept; a removed child, and an entry with them by the partner. Returns the photos' ids.
+     * kept; film offers answered; a removed child, and an entry with them by the partner. Returns the photos' ids.
      */
     suspend fun fill(
         phone: Phone,
@@ -179,6 +188,8 @@ internal class CopyBench(
     ): List<String> {
         val store = phone.store
         store.profiles.create(dad)
+        phone.offers.markAnswered("lena/birthday/1")
+        phone.offers.markAnswered("lena/world/w2")
         val photoIDs = listOf(40, 60, 80, 100, 120, 140).map { phone.photos.save(FakePhotoCodec.image("photo $it")) }
         val events =
             listOf(
