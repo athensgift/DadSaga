@@ -46,10 +46,25 @@ struct ContractSagaFilmRulesTests {
         #expect(try await looks("tenDaysApart").map(\.family?.childID) == [niko, anna, nil])
     }
 
+    @Test("Given one child's world ending on a sibling's birthday, when offered, then the family's order decides, not the kind")
+    func familyOrderBeforeKind() async throws {
+        #expect(try await looks("aWorldsEndAndASiblingsBirthday").map(\.family?.kind) == ["newWorld", "birthday"])
+    }
+
+    @Test("Given only the partner's entry in the year, when the birthday comes, then its film is offered")
+    func partnersEntry() async throws {
+        #expect(try await looks("partnersEntryOnly").map(\.family?.kind) == ["birthday"])
+    }
+
     @Test("Given a clock change in the 30 days, when they end, then it is at midnight on the wall, not after 720 hours")
     func calendarDays() async throws {
         #expect(try await looks("Europe/Athens 2024-09-28").map { $0.family != nil } == [false, true, true, true, false])
         #expect(try await looks("Europe/Athens 2024-03-10").map { $0.family != nil } == [false, true, true, false])
+    }
+
+    @Test("Given a midnight skipped or repeated, or one child in two zones, when the birthday starts, then it is offered then")
+    func startOfTheDay() async throws {
+        #expect(try await looks("America/Los_Angeles 2024-03-15").map { $0.family != nil } == [false, false, true])
         for name in ["America/Sao_Paulo 2017-11-04", "America/Havana 2024-11-02", "Pacific/Auckland 2024-03-15"] {
             #expect(try await looks(name).map { $0.family != nil } == [false, true], "\(name)")
         }

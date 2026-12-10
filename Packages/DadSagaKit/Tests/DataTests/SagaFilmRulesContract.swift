@@ -179,12 +179,12 @@ struct SagaFilmRulesContract: Codable, Equatable {
         return ContentCatalog(worlds: worlds, quests: fixture.quests, bosses: fixture.bosses, firsts: fixture.firsts)
     }
 
-    /// Years 0 to 3, every world of the catalog, a former id, an unknown one, and everything.
+    /// Years 0 to 4, every world of the catalog, a former id, an unknown one, and everything.
     private static func intervals(_ item: SagaFilmCases.Moment, fixture: ContentCatalog) throws -> Intervals {
         let catalog = catalog(item.worlds, fixture: fixture)
         let zone = try ContractValues.zone(item.zone)
         let now = try ContractValues.instant(item.now)
-        let periods = (0...3).map(SagaPeriod.year)
+        let periods = (0...4).map(SagaPeriod.year)
             + (catalog.worlds.map(\.id) + ["w0-pier", "w-gone"]).map { SagaPeriod.world(id: $0) } + [.everything]
         return Intervals(
             name: item.name, worlds: item.worlds?.map(WorldCase.init), zone: item.zone, child: ChildCase(item.child),

@@ -27,7 +27,11 @@ data class DateInterval(
     internal fun holds(date: Instant): Boolean = start <= date && date < end
 
     companion object {
-        /** Swift's `.distantPast`, an interval with no start. Not `Instant.MIN`, which overflows `atZone`. */
+        /**
+         * Stands for Swift's `.distantPast`, an interval with no start. Not the same instant: Foundation's 1 January
+         * of year 1 is Julian, two days earlier, so a golden never holds it. Not `Instant.MIN`, which overflows
+         * `atZone`.
+         */
         val DISTANT_PAST: Instant = Instant.parse("0001-01-01T00:00:00Z")
 
         /** Swift's `.distantFuture`, an interval with no end. Not `Instant.MAX`, which overflows `atZone`. */

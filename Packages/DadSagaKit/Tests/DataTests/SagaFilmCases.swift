@@ -112,7 +112,7 @@ enum SagaFilmCases {
                 Look(now: "2025-02-28T23:59:59Z"), Look(now: "2025-03-01T00:00:00Z"),
                 Look(now: "2025-03-01T00:00:00Z", answered: [annas("world/w-long")])
                ]),
-        Family(name: "twoWorldsEndOnOneDay", worlds: [world("w-b", 1, 0, 5), world("w-a", 2, 2, 5)],
+        Family(name: "twoWorldsEndOnOneDay", worlds: [world("w-a", 2, 2, 5), world("w-b", 1, 0, 5)],
                children: [anna("2024-01-15")], events: [entry(1, "2024-04-01T12:00:00Z")],
                looks: [Look(now: "2024-07-15T00:00:00Z")]),
         Family(name: "openEndedWorld", worlds: [world("w-open", 1, 0, nil)], children: [anna("2022-01-15")],
@@ -152,6 +152,12 @@ enum SagaFilmCases {
                 Look(now: "2025-01-14T12:00:00Z"), Look(now: "2025-01-15T12:00:00Z"),
                 Look(now: "2025-01-15T12:00:00Z", answered: [annas("birthday/1")])
             ]),
+            // The birthday comes first only within one child: between children, the family's order.
+            Family(name: "aWorldsEndAndASiblingsBirthday", children: [niko("2024-07-15"), anna("2024-01-15")], events: both,
+                   looks: [[], [nikos("world/w1-nest")]].map { Look(now: "2025-01-15T12:00:00Z", answered: $0) }),
+            Family(name: "partnersEntryOnly", children: [anna("2024-01-15")],
+                   events: [entry(1, "2024-09-01T12:00:00Z", author: SagaCases.partner)],
+                   looks: [Look(now: "2025-01-15T12:00:00Z")]),
             Family(name: "theNewerHasNoEntry", children: siblings, events: [both[1]],
                    looks: [Look(now: "2025-01-15T12:00:00Z")])
         ]
