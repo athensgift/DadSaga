@@ -21,7 +21,7 @@ keywords: Apple indexes them anyway.
 | Subtitle | 30 | 30 | 29 |
 | Promotional text | 170 | 156 | 157 |
 | Keywords | 100 bytes | 86 | 98 |
-| Description | 4000 | 2601 | 2997 |
+| Description | 4000 | 2602 | 2997 |
 | What's New | 4000 | 52 | 55 |
 
 App Store Connect may not ask for What's New on an app's first version; the text is kept for when it does.

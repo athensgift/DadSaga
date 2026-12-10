@@ -19,7 +19,7 @@ An RPG for new dads and dads-to-be: real-life quests, calm guides, the firsts.
 ## Full description (4000): 2733
 
 ```text
-An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the campaign.
+An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the adventure.
 
 DadSaga turns fatherhood into a game, from the months before the birth to age six, without turning your child into a scoreboard.
 
