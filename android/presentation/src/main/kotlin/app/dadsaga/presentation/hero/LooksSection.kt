@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +45,7 @@ import app.dadsaga.designsystem.style
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.MenuRow
+import app.dadsaga.presentation.shared.RowDivider
 import app.dadsaga.presentation.shared.text
 import app.dadsaga.designsystem.R as DesignSystemR
 
@@ -69,7 +68,7 @@ internal fun LooksSection(
         )
         Column(Modifier.fillMaxWidth().clip(DSShape.card).background(DSColor.surface)) {
             looks.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
+                if (index > 0) RowDivider()
                 MenuRow(
                     title = row.title,
                     options = row.options,

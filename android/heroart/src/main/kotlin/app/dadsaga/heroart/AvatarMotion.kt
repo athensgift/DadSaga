@@ -5,14 +5,17 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -58,25 +61,87 @@ internal const val CHILD_LEAD_SECONDS = 0.7
 private suspend fun animationsAreOff(): Boolean = coroutineContext[MotionDurationScale]?.scaleFactor == 0f
 
 /**
- * The idle's clock: the frame time, the same for every avatar drawn in one frame, so they move in step as on iOS.
- * `null` while still. Read only in the draw phase, so the idle redraws a canvas without recomposing it.
+ * The idle's clock: the frame time less what it was held for (ADR-0117), the same for every avatar drawn in one frame,
+ * so they move in step as on iOS. `null` while still. Read only in the draw phase, so the idle redraws a canvas without
+ * recomposing it.
+ *
+ * @param isHeld whether the idle holds its pose now; snapshot state, read in the clock's effect.
  */
 @Stable
-internal class IdleClock {
+internal class IdleClock(
+    val isHeld: () -> Boolean = { false },
+) {
     var seconds: Double? by mutableStateOf(null)
+        private set
+
+    private var lastFrame: Long? = null
+    private var heldAt: Long? = null
+    private var heldNanos = 0L
+
+    /** A frame at [nanos]. The first one after a hold shows the held pose. Avatars sharing the clock tick it alike. */
+    fun tick(nanos: Long) {
+        heldAt?.let { heldNanos += nanos - it }
+        heldAt = null
+        lastFrame = nanos
+        seconds = (nanos - heldNanos) / NANOS_PER_SECOND
+    }
+
+    /** Keeps the last frame's pose until the next [tick]. */
+    fun hold() {
+        heldAt = heldAt ?: lastFrame
+    }
+
+    /** The pose at rest, with animations off. */
+    fun rest() {
+        seconds = null
+    }
 
     fun pose(lead: Double): HeroPose = seconds?.let { HeroPose.at(it + lead) } ?: HeroPose.REST
 }
 
+/** The clock [HoldingAvatars] shares; without one, each avatar has its own, on the bare frame time. */
+private val LocalIdleClock = staticCompositionLocalOf<IdleClock?> { null }
+
+/**
+ * The avatars in [content] hold their pose while [isHeld], and go on from it afterwards (ADR-0117). They share one
+ * clock, kept here, so they stay in step and one that leaves and returns during a hold has the same pose. A cheer and
+ * the growing in still play.
+ *
+ * @param isHeld read in an effect, never in composition; it reads snapshot state, as a list's `isScrollInProgress`.
+ */
+@Composable
+fun HoldingAvatars(
+    isHeld: () -> Boolean,
+    content: @Composable () -> Unit,
+) {
+    val held by rememberUpdatedState(isHeld)
+    val clock = remember { IdleClock { held() } }
+    CompositionLocalProvider(LocalIdleClock provides clock, content = content)
+}
+
+/** The shared clock or the avatar's own, run by each avatar on screen: with none there, no frame is asked for. */
 @Composable
 internal fun rememberIdleClock(): IdleClock {
-    val clock = remember { IdleClock() }
+    val clock = LocalIdleClock.current ?: remember { IdleClock() }
     LaunchedEffect(clock) {
         val motion = coroutineContext[MotionDurationScale]
-        snapshotFlow { motion?.scaleFactor == 0f }.collectLatest { off ->
-            clock.seconds = null
-            // Infinite, so a test whose clock auto-advances cancels it, and the avatars stay at rest there.
-            if (!off) while (true) withInfiniteAnimationFrameNanos { clock.seconds = it / NANOS_PER_SECOND }
+        snapshotFlow { (motion?.scaleFactor == 0f) to clock.isHeld() }.collectLatest { (off, held) ->
+            when {
+                off -> {
+                    clock.rest()
+                }
+
+                held -> {
+                    // A clock with no pose yet, as home's when the family first appears during a scroll, takes one.
+                    if (clock.seconds == null) withInfiniteAnimationFrameNanos(clock::tick)
+                    clock.hold()
+                }
+
+                // Infinite, so a test whose clock auto-advances cancels it, and the avatars stay at rest there.
+                else -> {
+                    while (true) withInfiniteAnimationFrameNanos(clock::tick)
+                }
+            }
         }
     }
     return clock

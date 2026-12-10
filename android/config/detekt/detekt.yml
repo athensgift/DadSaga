@@ -24,3 +24,6 @@ style:
         reason: 'Text goes through app.dadsaga.localization.Strings (ADR-0096 §2).'
       - value: 'app.dadsaga.localization.R.*'
         reason: 'Text goes through app.dadsaga.localization.Strings (ADR-0096 §2).'
+      # One place decides the line's strength.
+      - value: 'androidx.compose.material3.HorizontalDivider'
+        reason: 'A line between rows is app.dadsaga.designsystem.DSDivider (ADR-0117).'

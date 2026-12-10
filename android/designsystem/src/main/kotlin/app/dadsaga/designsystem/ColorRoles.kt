@@ -177,10 +177,10 @@ internal object DSColorRolePairs {
             add(DSColorRole.INVERSE_PRIMARY to DSColorRole.INVERSE_SURFACE)
         }
 
-    /** (outline, ground), at 3:1, as WCAG's non-text contrast. */
-    val graphics: List<Pair<DSColorRole, DSColorRole>> = grounds.map { DSColorRole.OUTLINE to it }
+    /** (outline, ground), at 3:1, as WCAG's non-text contrast; Material's outlined buttons draw the variant. */
+    val graphics: List<Pair<DSColorRole, DSColorRole>> =
+        grounds.flatMap { listOf(DSColorRole.OUTLINE to it, DSColorRole.OUTLINE_VARIANT to it) }
 
-    /** Drawn over other colours or not at all: the scrim, the elevation tint, and the divider until one is drawn. */
-    val drawnAgainstNothing: Set<DSColorRole> =
-        setOf(DSColorRole.SCRIM, DSColorRole.SURFACE_TINT, DSColorRole.OUTLINE_VARIANT)
+    /** Drawn over other colours or not at all: the scrim and the elevation tint. */
+    val drawnAgainstNothing: Set<DSColorRole> = setOf(DSColorRole.SCRIM, DSColorRole.SURFACE_TINT)
 }

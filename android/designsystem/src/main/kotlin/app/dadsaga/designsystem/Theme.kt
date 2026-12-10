@@ -83,6 +83,8 @@ class DSColors(
     val surface: Color,
     val textPrimary: Color,
     val textSecondary: Color,
+    /** The line between rows (ADR-0117): Material's own takes `outlineVariant`, which outlined buttons draw too. */
+    val divider: Color,
     val accent: Color,
     val xp: Color,
     val legendary: Color,
@@ -102,6 +104,7 @@ class DSColors(
                 surface = composeColor(DSGround.surface.resolve(appearance)),
                 textPrimary = composeColor(DSText.primary.resolve(appearance)),
                 textSecondary = composeColor(secondaryText(appearance)),
+                divider = composeColor(secondaryText(appearance)).copy(alpha = dividerOpacity(appearance)),
                 accent = composeColor(DSTint.accent.resolve(appearance)),
                 xp = composeColor(DSTint.xp.resolve(appearance)),
                 legendary = composeColor(DSTint.legendary.resolve(appearance)),
@@ -114,6 +117,13 @@ class DSColors(
             )
     }
 }
+
+/** The divider's, by eye, light and dark; twice as strong while the contrast is raised (ADR-0117). */
+internal fun dividerOpacity(appearance: DSAppearance): Float =
+    if (appearance.isIncreasedContrast) DIVIDER_OPACITY_INCREASED else DIVIDER_OPACITY
+
+private const val DIVIDER_OPACITY = 0.25f
+private const val DIVIDER_OPACITY_INCREASED = 0.5f
 
 // No default: a component drawn outside DadSagaTheme fails at once rather than in light colours.
 private val LocalDSColors = staticCompositionLocalOf<DSColors> { error("DSColor is read outside DadSagaTheme.") }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.MaterialTheme
@@ -162,6 +163,7 @@ private fun DayDialog(
             Modifier.verticalScroll(rememberScrollState()).heightIn(max = CALENDAR_HEIGHT_BOUND.dp),
             title = { Text(title, Modifier.padding(TITLE_PADDING)) },
             showModeToggle = false,
+            colors = DatePickerDefaults.colors(dividerColor = DSColor.divider),
         )
     }
 }

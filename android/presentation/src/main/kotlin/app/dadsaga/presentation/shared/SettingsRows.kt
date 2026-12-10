@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.dadsaga.designsystem.DSColor
+import app.dadsaga.designsystem.DSDivider
 import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSShape
 import app.dadsaga.designsystem.DSSpacing
@@ -65,9 +65,10 @@ internal fun SettingsSection(
     }
 }
 
+/** The line between a card's rows, inset at the start. */
 @Composable
 internal fun RowDivider() {
-    HorizontalDivider(Modifier.padding(start = DSSpacing.m.dp))
+    DSDivider(Modifier.padding(start = DSSpacing.m.dp))
 }
 
 /** A switch on the row's whole width, one node for TalkBack; [icon], when given, is Settings' symbol at the start. */

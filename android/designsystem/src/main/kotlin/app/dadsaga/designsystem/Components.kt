@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -213,6 +214,12 @@ fun IconTile(
             tint = DSColor.onTint,
         )
     }
+}
+
+/** The line between two rows, the only one a screen draws: detekt refuses Material's (ADR-0117). */
+@Composable
+fun DSDivider(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(1.dp).background(DSColor.divider))
 }
 
 /** The right chevron turned to point down, iOS's `chevron.down`. */
