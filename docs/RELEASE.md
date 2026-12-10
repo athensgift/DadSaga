@@ -156,8 +156,8 @@ after it names what was done when only part was, and what is left.
    - the three commands in `.claude/rules/ios.md`
    - the screen snapshots and the accessibility audit (`.claude/rules/ios.md`), every image looked at
    - a Release build on a device: onboarding, a quest, a first with photos, the film, the widget, start over
-4. **Privacy.** If anything the app touches changed since the last release: the manifests, both privacy pages (their
-   iOS section, once the pages have one per app) and the App Store label agree (ADR-0051 §1, ADR-0083 §7).
+4. **Privacy.** If anything the app touches changed since the last release: the manifests, both privacy pages
+   and the App Store label agree (ADR-0051 §1, ADR-0115).
 5. **Archive** in Xcode: scheme `DadSaga`, destination "Any iOS Device", Product → Archive, then Distribute App →
    App Store Connect.
 6. **TestFlight.** Install it, and repeat the device checks on the build Apple processed. Before the first App Store

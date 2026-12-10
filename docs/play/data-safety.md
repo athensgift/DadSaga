@@ -7,8 +7,9 @@ Android's two privacy declarations; the other is `android/app/manifest-allowlist
 (2026-12-01) and its listing's text is in `docs/play/listing/`, but nothing is published; these answers apply from
 Android 1.0.
 
-A pull request that changes what the Android app stores, asks for or links changes this file, the allow-list and both
-privacy pages (`web/privacy`, `web/el/privacy`) together, and adds a row to the log below.
+A pull request that changes what the Android app stores, asks for or links changes this file and the allow-list
+together, and adds a row to the log below. Both privacy pages (`web/privacy`, `web/el/privacy`) change with them only
+when something they say stops being true or complete (ADR-0115).
 
 ## The answers
 | Question in the form | Answer |

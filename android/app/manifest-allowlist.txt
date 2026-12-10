@@ -11,8 +11,8 @@
 #   initializer <class>                  code a library runs at start-up, through androidx.startup's provider
 #   uses-library|uses-native-library <name> required=<true|false>   a library of the phone's system loaded into the app
 #
-# A pull request that adds a line also changes docs/play/data-safety.md and both privacy pages (web/privacy,
-# web/el/privacy). No line can allow android.permission.INTERNET or a name under com.google.android.gms,
+# A pull request that adds a line also changes docs/play/data-safety.md, and both privacy pages (web/privacy,
+# web/el/privacy) when something they say stops being true or complete (ADR-0115). No line can allow android.permission.INTERNET or a name under com.google.android.gms,
 # com.google.firebase, com.google.mlkit or com.google.android.play.core.
 
 # Compose's start-up (ADR-0092 §2). emoji2's initializer, the profile installer's receiver and androidx.core's
