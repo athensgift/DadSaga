@@ -26,8 +26,7 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       `app.dadsaga.widget`) under the organization's team.
 - [x] `DEVELOPMENT_TEAM` in `project.yml` (ADR-0051 §4).
 - [x] The App Group `group.app.dadsaga` registered for both ids (ADR-0116).
-- [ ] Trader details for the EU (Digital Services Act): name, address, phone and email, entered and verified in App
-      Store Connect. Verification can take weeks: start early.
+- [x] Trader details for the EU (Digital Services Act): verified in App Store Connect, active since 2026-12-10.
 - [ ] Privacy label: "Data Not Collected". It must match `web/privacy` and the privacy manifests.
 - [x] Age rating: 13+, with the answers in `docs/appstore/README.md`.
 - [ ] Accessibility Nutrition Labels: claim only what has been checked on every screen, in light and dark (the
