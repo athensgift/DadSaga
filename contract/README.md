@@ -27,6 +27,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/gear-rules.json` | `GearRules.ordered` and `GearRules.equipped` | `ContractGearRulesTests.recordedGear` (DataTests) |
 | `rules/weekly-reminder.json` | `WeeklyReminder`'s clamping and `nextDates(after:count:calendar:)`, across clock changes and under other calendar systems | `ContractWeeklyReminderTests.recordedReminders` (DomainTests) |
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
+| `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter and the day in the phone's zone | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
@@ -115,7 +116,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the unlock rules on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractSagaFilmRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the rules that read the content on its own loader's fixture catalog |
 | `ContractWeeklyReminderScheduleTests.recordedSchedule` | `:application`'s `DefaultScheduleWeeklyRemindersUseCase` over its test fixtures and the loader's fixture catalog, the note's words written by `EnglishReminderText` |
 | `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
 | `ContractHeroArtTests.recordedDad`, `.recordedItems`, `.recordedShapes`, `.recordedPalette` | `:heroart`'s `HeroFigureArt.figure` over each figure's inputs, `HeroItemArt.icon` over each item, `HeroShapePaths`' elements and the palette's values, the figures and paths read back into the model and compared by bits (its `HeroArtContract` names the first part that differs), the palette compared as JSON |
@@ -299,6 +300,21 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   with LZFSE; Android's copy is its own format (ADR-0084 §4), and its 2.3a writes its limits down.
 - Photo ids are ASCII in every case: Swift's sets compare strings by canonical equivalence and Kotlin's by UTF-16
   units, and each format's reader refuses a photo id that isn't a UUID.
+
+## The saga film
+- **The shape:** a period is `{kind, number?, worldID?}`, `kind` being `year`, `world` or `everything`. An interval is
+  `{start?, end?}`: a missing one is open (Swift's `.distantPast` and `.distantFuture`), and no interval at all is a
+  missing `interval`. An occasion is `{id, answerIDs, kind, years?, worldID?, childID, date, period}`, `kind` being
+  `birthday` or `newWorld` and `worldID` the world left; `answerIDs` and `answered` are ascending. A case's own `worlds`
+  are `{id, order, min?, max?, formerIDs}`: no `min` is before birth, no `max` open-ended; without them it is on
+  `catalog/`. Each look of an offers case asks for every child alone and for the family in the case's order.
+- **An occasion's id starts with the child's uppercase id:** an answer is kept by it, so a lowercase one is another id.
+- **A birthday comes before a world's end on the same day** (ADR-0078); otherwise the newest is offered, and an
+  answered one is replaced by no older one. Of two worlds that end on one day, the first in the catalog's order: Swift's
+  `max(by:)` and Kotlin's `maxWithOrNull` both keep the first of equals.
+- **The 30 days are days on the calendar,** recorded across both clock changes, where 720 hours would be an hour off.
+- **The pacing** is the standard one, its seconds as bits. How long each scene of a film gets is the storyboard's, and
+  comes with it (4.1b).
 
 ## Screen queries
 - **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then

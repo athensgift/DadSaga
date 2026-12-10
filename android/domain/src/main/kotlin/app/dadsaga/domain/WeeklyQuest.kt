@@ -104,8 +104,7 @@ object WeeklyQuest {
             kind is ProgressEvent.Kind.Quest &&
                 quest.has(kind.id) &&
                 event.childID == childID &&
-                event.date >= week.start &&
-                event.date < week.end
+                week.holds(event.date)
         }
 
     /**

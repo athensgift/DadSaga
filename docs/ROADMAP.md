@@ -158,8 +158,44 @@ the first TestFlight build.
   contract (ADR-0083, ADR-0084). It starts now, beside Phase 4, and comes before iOS co-op.
   - ✅ The Swift SDK for Android spike (2026-11-28): workable, but not now; native Kotlin stands (ADR-0084,
     "Verification status").
-  - The film spike (`MediaCodec`, a 90-second film): waits for the mid-range phone. It runs before the film's first PR
-    and decides only whether the film is in Android 1.0 (ADR-0084 §1); its numbers go here.
+  - ✅ The film spike (2026-12-10; ADR-0084 §1): **go, by the owner's decision**; the film stays in Android 1.0.
+    Time and memory passed. The heat threshold did not, which by §1's rule is a no-go: the owner overrode it
+    after seeing the phone.
+    - What ran: a separate release build on the owner's Galaxy A32 5G (SM-A326B, Android 13, 4 GB), at 100%
+      battery and plugged in throughout. The film: 90 s, 1080 × 1920, 30 fps, 28 scenes, 22 generated 12 MP
+      photos, one bundled track. 22 films were finished on the A32.
+
+      | Threshold | Result on the A32 | |
+      |---|---|---|
+      | Made in under 180 s | 61–71 s at full speed; 110–115 s drawn at 30 fps | passed |
+      | Peak under 400 MB | 311 MB at most, graphics included | passed |
+      | No thermal throttling reported | status 1 (`LIGHT`) in 12 of the 22 films, never higher | not passed |
+
+    - The time is about 42 s for the pictures (90 s at 30 fps) and 22 s for the music. The memory is the process's PSS
+      plus the dma-bufs it holds, which PSS leaves out, sampled from inside the app every 0.1 to 2 s.
+    - The heat:
+      - Nine of the 12 films started with the phone already at status 1: four made straight after another film, where
+        the skin sensor reached 39.8 °C, and five after a 10-minute rest. In the other three the status rose during
+        the film, out of 13 that started at 0.
+      - Status 1 came at about 38.4 °C on the system's skin sensor. In the rests that were logged the phone was
+        between 34.8 and 38.5 °C, and a film added up to about 2 °C. At full speed the pictures took
+        40–47 s at either status.
+      - After 10 minutes of rest, five of six films at full speed reported it, three of them from the
+        start. In a second series with lighter measuring, the four films that started at 0 stayed there, two at 30 fps
+        and two at full speed. A last series of five at 30 fps was stopped during its first film, when the owner
+        decided.
+    - For the film's frame writer (Phase 4):
+      - `lockHardwareCanvas()` can lose frames without an error: 105 of 2,700 at full speed. At least 4 ms between two
+        posts brought that to one lost frame in 2 of 13 films. Drawing at 30 fps lost none in three films. Neither did
+        `HardwareRenderer` in five, with our own vsync times at least 5 ms apart.
+      - The surface stamps each frame with the clock, not the film's time, so the spike numbered the frames that came
+        out. One lost frame then puts every later one 1/30 s early: the writer has to notice a loss, not only number.
+      - For the same reason the encoder spends too few bits at full speed: 3.6 Mbit/s for the 6 asked.
+    - The files: all 22 were read back. 19 had their 2,700 frames in order and on time, two had lost one and the first
+      had lost 105. The sound was within 2 ms of the source track from start to end in all 22.
+    - The emulator, for comparison: 21–25 s a film, four films with the frames spaced and none lost; one without the
+      spacing lost 68. Its memory figure leaves the graphics out.
+    - Not measured: the phone unplugged, another phone, the real hero art on the opening card.
   - The Play Console organization account: the owner's, in parallel with Phase 1.
   - "Two apps, one repository": the two ADRs, releases per platform (`docs/RELEASE.md`), CI's triggers and scope step,
     `reviewer-android` and `ui-check-android`. Then the owner's GitHub settings: the ruleset on `develop` only, a tag
@@ -399,6 +435,14 @@ the first TestFlight build.
     - ✅ The icon on Android: the adaptive and themed launcher icon generated in the build from iOS's `AppIcon.icon`, the
       splash and the window on the app's ground in light and dark, and Play's 512 px icon in `docs/play/listing`
       (ADR-0025, ADR-0096's Deferred item).
+    - ✅ 4.1a, the film's first rules on Android: `SagaPeriod`, `SagaOccasions` and `SagaPacing` in `:domain`, the Swift
+      tests ported, and one golden of the periods, the offers and the pacing (ADR-0036, ADR-0078). No screen.
+    - 4.1b, the storyboard with its photos, `GetSagaFilmUseCase`, the offers' answers and the film's choices.
+    - 4.2a, the frame writer (`MediaCodec`, `Surface`, `MediaMuxer`), the slow zoom and the cross-fades, from the spike.
+    - 4.2b, the music bed; timing tests on the JVM, encoder tests on the devices.
+    - 4.3, the photo analyzer (`FaceDetector`) and the bundled music.
+    - 4.4a, the film's renderer: its cards on `Canvas`.
+    - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

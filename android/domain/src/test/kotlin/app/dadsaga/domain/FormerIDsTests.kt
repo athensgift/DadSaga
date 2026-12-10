@@ -1,6 +1,7 @@
 package app.dadsaga.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -8,7 +9,6 @@ import java.util.UUID
 
 /**
  * The Swift core's `FormerIDsTests`: a renamed card keeps everything the dad recorded under its old id (ADR-0048 §5).
- * `renamedWorldKeepsItsAnswer` joins with the film's occasions (4.1a).
  */
 class FormerIDsTests {
     private val anna = UUID.randomUUID()
@@ -77,6 +77,17 @@ class FormerIDsTests {
 
         assertEquals(listOf("mug"), GearRules.equipped(catalog.gear).map { it.id })
         assertEquals(listOf("cloth"), worn.map { it.id })
+    }
+
+    @Test
+    fun `given a world's film offer answered before its rename, when it shows again, then nothing is offered`() {
+        val renamed = SagaFixtures.world("w1-new", 1, WorldSpan.Months(0, 8)).copy(formerIDs = listOf("w1"))
+        val saga = SagaFixtures(worlds = listOf(renamed, SagaFixtures.world("w2", 2, WorldSpan.Months(9, null))))
+        val events = listOf(saga.quest(months = 3))
+        assertEquals(SagaPeriod.World("w1-new"), saga.occasion(events, months = 9)?.period)
+
+        val answeredBefore = "${saga.child.id.uuidString}/world/w1"
+        assertNull(saga.occasion(events, months = 9, answered = setOf(answeredBefore)))
     }
 
     @Test

@@ -1,0 +1,4578 @@
+{
+  "available" : [
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+
+      ],
+      "name" : "noEntries",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2022-04-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-03-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-02-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000603",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "everyStretch",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "year",
+          "number" : 2
+        },
+        {
+          "kind" : "year",
+          "number" : 3
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w-cave"
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w-plains"
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w-no"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2022-04-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-03-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-gone",
+          "date" : "2024-02-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000603",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "emptyStretchesLeftOut",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w-cave"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-03-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "partnersEntryOnly",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 2
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f-smile",
+          "date" : "2023-03-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f-smile",
+          "date" : "2022-04-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "aFirstByBothIsTheEarlier",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w1-nest"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "b-w1-nights",
+          "date" : "2023-03-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "b-w1-nights",
+          "date" : "2022-04-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "b-w1-nights",
+          "date" : "2024-02-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000603",
+          "kind" : "boss",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "aBossByBothIsEachOnes",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "year",
+          "number" : 2
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w1-nest"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-older",
+          "date" : "2022-04-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "formerCardID",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w1-nest"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-01-14T23:59:59Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "aSecondBeforeTheBirthday",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w2-trail"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-01-15T00:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "onTheBirthday",
+      "now" : "2024-03-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 2
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f-news",
+          "date" : "2025-01-05T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "notBorn",
+      "now" : "2025-01-15T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "world",
+          "worldID" : "w0-dock"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2025-06-10",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-09T21:30:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "bornTodayInAthens",
+      "now" : "2025-07-20T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "year",
+          "number" : 1
+        },
+        {
+          "kind" : "world",
+          "worldID" : "w1-nest"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "child" : {
+        "birthDay" : "2025-06-10",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-06-09T21:30:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "name" : "bornTomorrowInUTC",
+      "now" : "2025-07-20T12:00:00Z",
+      "periods" : [
+        {
+          "kind" : "world",
+          "worldID" : "w0-dock"
+        },
+        {
+          "kind" : "everything"
+        }
+      ],
+      "zone" : "UTC"
+    }
+  ],
+  "intervals" : [
+    {
+      "child" : {
+        "birthDay" : "2024-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "firstBirthday",
+      "now" : "2025-01-15T00:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2026-01-15T00:00:00Z",
+            "start" : "2025-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-07-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-07-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2024-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "aSecondBeforeTheBirthday",
+      "now" : "2025-01-14T23:59:59Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-07-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-07-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2021-01-31",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "threeYears",
+      "now" : "2024-06-01T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-01-31T00:00:00Z",
+            "start" : "2021-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-01-31T00:00:00Z",
+            "start" : "2022-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-31T00:00:00Z",
+            "start" : "2023-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-31T00:00:00Z",
+            "start" : "2024-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-07-31T00:00:00Z",
+            "start" : "2021-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-01-31T00:00:00Z",
+            "start" : "2021-07-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-01-31T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2020-02-29",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "leapDay",
+      "now" : "2024-06-01T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-02-28T00:00:00Z",
+            "start" : "2020-02-29T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-02-28T00:00:00Z",
+            "start" : "2021-02-28T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-02-28T00:00:00Z",
+            "start" : "2022-02-28T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-02-29T00:00:00Z",
+            "start" : "2023-02-28T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2020-02-29T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2020-08-29T00:00:00Z",
+            "start" : "2020-02-29T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-02-28T00:00:00Z",
+            "start" : "2020-08-29T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2020-02-29T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "notBorn",
+      "now" : "2025-01-15T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2025-02-01",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "birthDayAhead",
+      "now" : "2025-01-15T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-02-01T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-02-01T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2021-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "theAppsWorlds",
+      "now" : "2024-06-01T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-01-15T00:00:00Z",
+            "start" : "2021-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-01-15T00:00:00Z",
+            "start" : "2022-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-01-15T00:00:00Z",
+            "start" : "2023-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-harbour"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2021-10-15T00:00:00Z",
+            "start" : "2021-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-cave"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-01-15T00:00:00Z",
+            "start" : "2021-10-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-plains"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-07-15T00:00:00Z",
+            "start" : "2023-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-no"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-why"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2024-01-15",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "openAndReversedWorlds",
+      "now" : "2025-09-15T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-01-15T00:00:00Z",
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2026-01-15T00:00:00Z",
+            "start" : "2025-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "start" : "2024-01-15T00:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-open"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-reversed"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-open",
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-reversed",
+          "max" : 4,
+          "min" : 10,
+          "order" : 2
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "child" : {
+        "birthDay" : "2022-09-28",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "athens",
+      "now" : "2025-09-28T12:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-09-27T21:00:00Z",
+            "start" : "2022-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2024-09-27T21:00:00Z",
+            "start" : "2023-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2025-09-27T21:00:00Z",
+            "start" : "2024-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2026-09-27T21:00:00Z",
+            "start" : "2025-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-03-27T21:00:00Z",
+            "start" : "2022-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2023-09-27T21:00:00Z",
+            "start" : "2023-03-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2022-09-27T21:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "Europe/Athens"
+    },
+    {
+      "child" : {
+        "birthDay" : "2017-11-04",
+        "gender" : "boy",
+        "id" : "C1000000-0000-4000-8000-000000000001",
+        "name" : "Άννα",
+        "skinTone" : "mediumLight"
+      },
+      "name" : "skippedMidnight",
+      "now" : "2018-11-04T03:00:00Z",
+      "periods" : [
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 0
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2018-11-04T03:00:00Z",
+            "start" : "2017-11-04T02:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 1
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2019-11-04T03:00:00Z",
+            "start" : "2018-11-04T03:00:00Z"
+          },
+          "period" : {
+            "kind" : "year",
+            "number" : 2
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 3
+          }
+        },
+        {
+          "period" : {
+            "kind" : "year",
+            "number" : 4
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2017-11-04T02:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-dock"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2018-05-04T03:00:00Z",
+            "start" : "2017-11-04T02:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w1-nest"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2018-11-04T03:00:00Z",
+            "start" : "2018-05-04T03:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w2-trail"
+          }
+        },
+        {
+          "interval" : {
+            "end" : "2017-11-04T02:00:00Z"
+          },
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w0-pier"
+          }
+        },
+        {
+          "period" : {
+            "kind" : "world",
+            "worldID" : "w-gone"
+          }
+        },
+        {
+          "interval" : {
+
+          },
+          "period" : {
+            "kind" : "everything"
+          }
+        }
+      ],
+      "zone" : "America/Sao_Paulo"
+    }
+  ],
+  "occasionIDs" : [
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+      "isOfChild" : true
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "id" : "C1000000-0000-4000-8000-000000000001/world/w0-pier",
+      "isOfChild" : true
+    },
+    {
+      "childID" : "C2000000-0000-4000-8000-000000000002",
+      "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+      "isOfChild" : false
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "id" : "c1000000-0000-4000-8000-000000000001/birthday/1",
+      "isOfChild" : false
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "id" : "C1000000-0000-4000-8000-000000000001",
+      "isOfChild" : false
+    },
+    {
+      "childID" : "C1000000-0000-4000-8000-000000000001",
+      "id" : "",
+      "isOfChild" : false
+    }
+  ],
+  "offers" : [
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-01-14T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-01-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/world/w2-trail"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "c1000000-0000-4000-8000-000000000001/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-02-13T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-02-14T00:00:00Z"
+        }
+      ],
+      "name" : "birthdayBeforeAWorldsEnd",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-03-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2024-07-14T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2024-07-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w1-nest"
+                },
+                "worldID" : "w1-nest"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2024-07-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w1-nest"
+            },
+            "worldID" : "w1-nest"
+          },
+          "now" : "2024-07-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2024-07-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w1-nest"
+                },
+                "worldID" : "w1-nest"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2024-07-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w1-nest"
+            },
+            "worldID" : "w1-nest"
+          },
+          "now" : "2024-08-13T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2024-08-14T00:00:00Z"
+        }
+      ],
+      "name" : "worldsEnd",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2022-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2022-11-20T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w-plains"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2024-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w-plains",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w-plains"
+                },
+                "worldID" : "w-plains"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w-plains"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2024-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w-plains",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w-plains"
+            },
+            "worldID" : "w-plains"
+          },
+          "now" : "2024-01-15T00:00:00Z"
+        }
+      ],
+      "name" : "worldsEndWithNoBirthdayFilm",
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2022-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2022-11-20T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2023-09-20T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/2"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2024-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/2",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 2
+                },
+                "years" : 2
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/2"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2024-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/2",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 2
+            },
+            "years" : 2
+          },
+          "now" : "2024-01-15T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/2"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2024-01-15T00:00:00Z"
+        }
+      ],
+      "name" : "secondBirthdayBeforeAWorldsEnd",
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-harbour",
+          "order" : 0
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-cave",
+          "max" : 8,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-plains",
+          "max" : 23,
+          "min" : 9,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-no",
+          "max" : 41,
+          "min" : 24,
+          "order" : 3
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-why",
+          "max" : 71,
+          "min" : 42,
+          "order" : 4
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-02-01",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-06-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-02-01T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-02-01T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-02-28T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w-long"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-01T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w-long",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w-long"
+                },
+                "worldID" : "w-long"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w-long"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-01T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w-long",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w-long"
+            },
+            "worldID" : "w-long"
+          },
+          "now" : "2025-03-01T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/world/w-long"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-01T00:00:00Z"
+        }
+      ],
+      "name" : "aWorldsEndTwentyEightDaysLater",
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-long",
+          "max" : 12,
+          "min" : 0,
+          "order" : 1
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-next",
+          "max" : 20,
+          "min" : 13,
+          "order" : 2
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-04-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w-b"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2024-07-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w-b",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w-b"
+                },
+                "worldID" : "w-b"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w-b"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2024-07-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w-b",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w-b"
+            },
+            "worldID" : "w-b"
+          },
+          "now" : "2024-07-15T00:00:00Z"
+        }
+      ],
+      "name" : "twoWorldsEndOnOneDay",
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-a",
+          "max" : 5,
+          "min" : 2,
+          "order" : 2
+        },
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-b",
+          "max" : 5,
+          "min" : 0,
+          "order" : 1
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2022-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2022-04-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-04-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2022-10-15T12:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2023-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2023-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2023-01-15T12:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2024-01-15T12:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/3"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/3",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 3
+                },
+                "years" : 3
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/3"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/3",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 3
+            },
+            "years" : 3
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        }
+      ],
+      "name" : "openEndedWorld",
+      "worlds" : [
+        {
+          "formerIDs" : [
+
+          ],
+          "id" : "w-open",
+          "min" : 0,
+          "order" : 1
+        }
+      ],
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-02-29",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-02-27T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-02-28T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-02-28T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-02-28T00:00:00Z"
+        }
+      ],
+      "name" : "bornOnALeapDay",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-08-31",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-02-27T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-02-28T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w1-nest"
+                },
+                "worldID" : "w1-nest"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w1-nest"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-02-28T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w1-nest",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w1-nest"
+            },
+            "worldID" : "w1-nest"
+          },
+          "now" : "2025-02-28T00:00:00Z"
+        }
+      ],
+      "name" : "aWorldsEndInAShorterMonth",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-10",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f-news",
+          "date" : "2025-03-09T23:59:59Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-09T23:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/world/w0-dock",
+                  "C1000000-0000-4000-8000-000000000001/world/w0-pier"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-10T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/world/w0-dock",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w0-dock"
+                },
+                "worldID" : "w0-dock"
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/world/w0-dock",
+              "C1000000-0000-4000-8000-000000000001/world/w0-pier"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-10T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/world/w0-dock",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w0-dock"
+            },
+            "worldID" : "w0-dock"
+          },
+          "now" : "2025-03-10T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/world/w0-dock"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-10T00:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/world/w0-pier"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-10T00:00:00Z"
+        }
+      ],
+      "name" : "birthDay",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2025-03-10",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-03-10T00:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-10T10:00:00Z"
+        }
+      ],
+      "name" : "onlyAnEntryOnTheBirthDay",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "f-news",
+          "date" : "2025-01-05T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "first",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-10T10:00:00Z"
+        }
+      ],
+      "name" : "notBorn",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+
+          ],
+          "now" : "2025-01-18T12:00:00Z"
+        }
+      ],
+      "name" : "noChildren",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C2000000-0000-4000-8000-000000000002",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            },
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/birthday/1"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C2000000-0000-4000-8000-000000000002/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002"
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "C2000000-0000-4000-8000-000000000002/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            },
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002"
+            }
+          ],
+          "now" : "2025-01-18T12:00:00Z"
+        }
+      ],
+      "name" : "twins",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C2000000-0000-4000-8000-000000000002",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/birthday/1"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/birthday/1"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C2000000-0000-4000-8000-000000000002/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002"
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-18T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "C2000000-0000-4000-8000-000000000002/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002"
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-01-18T12:00:00Z"
+        }
+      ],
+      "name" : "twinsTheOtherWay",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-05",
+          "gender" : "boy",
+          "id" : "C2000000-0000-4000-8000-000000000002",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-05T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/birthday/1"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-05T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-14T12:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-05T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C1000000-0000-4000-8000-000000000001/birthday/1"
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-05T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-01-15T12:00:00Z"
+        }
+      ],
+      "name" : "tenDaysApart",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-07-15",
+          "gender" : "boy",
+          "id" : "C2000000-0000-4000-8000-000000000002",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        },
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/world/w1-nest"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/world/w1-nest",
+                "kind" : "newWorld",
+                "period" : {
+                  "kind" : "world",
+                  "worldID" : "w1-nest"
+                },
+                "worldID" : "w1-nest"
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/world/w1-nest"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/world/w1-nest",
+            "kind" : "newWorld",
+            "period" : {
+              "kind" : "world",
+              "worldID" : "w1-nest"
+            },
+            "worldID" : "w1-nest"
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        },
+        {
+          "answered" : [
+            "C2000000-0000-4000-8000-000000000002/world/w1-nest"
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002"
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        }
+      ],
+      "name" : "aWorldsEndAndASiblingsBirthday",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "B0000000-0000-4000-8000-00000000000B",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-09-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-01-15T00:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-01-15T00:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        }
+      ],
+      "name" : "partnersEntryOnly",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-01-05",
+          "gender" : "boy",
+          "id" : "C2000000-0000-4000-8000-000000000002",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        },
+        {
+          "birthDay" : "2024-01-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C2000000-0000-4000-8000-000000000002",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-10-01T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000602",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C2000000-0000-4000-8000-000000000002",
+              "occasion" : {
+                "answerIDs" : [
+                  "C2000000-0000-4000-8000-000000000002/birthday/1"
+                ],
+                "childID" : "C2000000-0000-4000-8000-000000000002",
+                "date" : "2025-01-05T00:00:00Z",
+                "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            },
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C2000000-0000-4000-8000-000000000002/birthday/1"
+            ],
+            "childID" : "C2000000-0000-4000-8000-000000000002",
+            "date" : "2025-01-05T00:00:00Z",
+            "id" : "C2000000-0000-4000-8000-000000000002/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-01-15T12:00:00Z"
+        }
+      ],
+      "name" : "theNewerHasNoEntry",
+      "zone" : "UTC"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-09-28",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-05-28T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-09-27T20:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-09-27T21:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-09-27T21:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-09-27T21:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-09-27T21:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-09-27T21:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-10-27T21:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-09-27T21:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-09-27T21:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-10-27T21:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-10-27T22:00:00Z"
+        }
+      ],
+      "name" : "Europe/Athens 2024-09-28",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-03-10",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-11-10T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-09T21:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-09T22:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-09T22:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-03-09T22:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-09T22:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-09T22:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-04-08T20:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-04-08T21:00:00Z"
+        }
+      ],
+      "name" : "Europe/Athens 2024-03-10",
+      "zone" : "Europe/Athens"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2017-11-04",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2018-07-04T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2018-11-04T02:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2018-11-04T03:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2018-11-04T03:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2018-11-04T03:00:00Z"
+        }
+      ],
+      "name" : "America/Sao_Paulo 2017-11-04",
+      "zone" : "America/Sao_Paulo"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-11-02",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2025-07-02T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-11-02T03:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-11-02T04:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-11-02T04:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-11-02T04:00:00Z"
+        }
+      ],
+      "name" : "America/Havana 2024-11-02",
+      "zone" : "America/Havana"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-03-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-11-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-14T11:00:00Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-15T06:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-15T07:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-15T07:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-03-15T07:00:00Z"
+        }
+      ],
+      "name" : "America/Los_Angeles 2024-03-15",
+      "zone" : "America/Los_Angeles"
+    },
+    {
+      "children" : [
+        {
+          "birthDay" : "2024-03-15",
+          "gender" : "boy",
+          "id" : "C1000000-0000-4000-8000-000000000001",
+          "name" : "Άννα",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "events" : [
+        {
+          "authorID" : "D0000000-0000-4000-8000-00000000000D",
+          "childID" : "C1000000-0000-4000-8000-000000000001",
+          "contentID" : "q-w1-rock",
+          "date" : "2024-11-15T12:00:00Z",
+          "id" : "00000000-0000-4000-8000-000000000601",
+          "kind" : "quest",
+          "photoIDs" : [
+
+          ]
+        }
+      ],
+      "looks" : [
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "now" : "2025-03-14T10:59:59Z"
+        },
+        {
+          "answered" : [
+
+          ],
+          "children" : [
+            {
+              "childID" : "C1000000-0000-4000-8000-000000000001",
+              "occasion" : {
+                "answerIDs" : [
+                  "C1000000-0000-4000-8000-000000000001/birthday/1"
+                ],
+                "childID" : "C1000000-0000-4000-8000-000000000001",
+                "date" : "2025-03-14T11:00:00Z",
+                "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+                "kind" : "birthday",
+                "period" : {
+                  "kind" : "year",
+                  "number" : 1
+                },
+                "years" : 1
+              }
+            }
+          ],
+          "family" : {
+            "answerIDs" : [
+              "C1000000-0000-4000-8000-000000000001/birthday/1"
+            ],
+            "childID" : "C1000000-0000-4000-8000-000000000001",
+            "date" : "2025-03-14T11:00:00Z",
+            "id" : "C1000000-0000-4000-8000-000000000001/birthday/1",
+            "kind" : "birthday",
+            "period" : {
+              "kind" : "year",
+              "number" : 1
+            },
+            "years" : 1
+          },
+          "now" : "2025-03-14T11:00:00Z"
+        }
+      ],
+      "name" : "Pacific/Auckland 2024-03-15",
+      "zone" : "Pacific/Auckland"
+    }
+  ],
+  "pacing" : [
+    {
+      "boss" : "400c000000000000",
+      "chapter" : "4004000000000000",
+      "credits" : "4018000000000000",
+      "firstFloor" : "4008000000000000",
+      "firstWithPhoto" : "4012000000000000",
+      "firstWithoutPhoto" : "4008000000000000",
+      "maxSeconds" : "4056800000000000",
+      "morePhotosPerEntry" : 3,
+      "opening" : "400c000000000000",
+      "photo" : "4004000000000000"
+    }
+  ]
+}
