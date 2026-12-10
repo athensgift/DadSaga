@@ -45,8 +45,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [ ] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show.
 - [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
       holds after the accessibility audit; otherwise soften it with the description's.
-- [ ] The website's video and screens drawn again (`docs/demo/README.md`) if what they show has changed. Known: the boss
-      sheet's title is in the column since PR 109, and `worlds-en.jpg` shows the top of "9–24 months" (now 9–23).
+- [ ] The website's video recorded again (`docs/demo/README.md`) if what it shows has changed. Known: the boss sheet's
+      title is in the column since PR 109. The screens were cut from the App Store screenshots on 2026-12-10.
 - [ ] Privacy policy and support URLs per language, as `docs/appstore/README.md` lists them.
 - [ ] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
       otherwise soften it in `docs/appstore/` before submitting.
