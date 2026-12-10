@@ -37,9 +37,9 @@ interface MakeSagaCopyUseCase {
     suspend fun discardCopies()
 }
 
-/** The film's answers (4.1b) join the constructor in the Swift core's order. */
 class DefaultMakeSagaCopyUseCase(
     private val wholeSaga: WholeSagaRepository,
+    private val sagaOffers: SagaOfferRepository,
     private val photoStore: PhotoStore,
     private val files: SagaCopyFiles,
 ) : MakeSagaCopyUseCase {
@@ -61,8 +61,12 @@ class DefaultMakeSagaCopyUseCase(
             } catch (refused: SagaCopyRuleException) {
                 throw SagaCopyException(SagaCopyError.Failed, cause = refused)
             }
-            // 4.1b: the film offers answered go in here (ADR-0090 §3).
-            val copy = SagaCopy(saga.replacingPhotoIDs(readable.associateWith { it }), emptySet(), madeAt = date)
+            val copy =
+                SagaCopy(
+                    saga = saga.replacingPhotoIDs(readable.associateWith { it }),
+                    answeredOccasionIDs = sagaOffers.answeredOccasionIDs(),
+                    madeAt = date,
+                )
             files.write(copy, photo = { photoStore.storedData(it) }, progress = progress)
         } catch (error: Exception) {
             throw error.asSagaCopyFailure()

@@ -14,6 +14,8 @@ import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.Quest
+import app.dadsaga.domain.SagaOccasion
+import app.dadsaga.domain.SagaOccasions
 import app.dadsaga.domain.SkillGrowth
 import app.dadsaga.domain.UnlockRules
 import app.dadsaga.domain.World
@@ -44,6 +46,11 @@ class HomeOverview(
     kept: KeptStanding,
     outfit: Outfit,
     worldID: String?,
+    /**
+     * The one film to offer the family today, if the dad hasn't answered it (ADR-0037 §5). It can be about a child
+     * other than the one home shows.
+     */
+    val sagaOffer: SagaOccasion?,
     /** The day home is read on, in the phone's time zone: every child's age is counted to it. */
     val today: CalendarDay,
 ) {
@@ -117,6 +124,7 @@ class DefaultGetHomeOverviewUseCase(
     private val progressRepository: ProgressRepository,
     private val outfitRepository: OutfitRepository,
     private val standingRepository: StandingRepository,
+    private val sagaOfferRepository: SagaOfferRepository,
     private val timeZone: () -> ZoneId = ZoneId::systemDefault,
 ) : GetHomeOverviewUseCase {
     override suspend fun execute(
@@ -130,7 +138,9 @@ class DefaultGetHomeOverviewUseCase(
         val events = progressRepository.fetchEvents()
         val kept = standingRepository.fetchKept()
         val outfit = outfitRepository.fetchOutfit()
-        val today = CalendarDay.of(date, timeZone())
+        val answered = sagaOfferRepository.answeredOccasionIDs()
+        val zone = timeZone()
+        val today = CalendarDay.of(date, zone)
         return HomeOverview(
             profile = profile,
             child = child,
@@ -142,6 +152,7 @@ class DefaultGetHomeOverviewUseCase(
             outfit = outfit,
             // A world chosen for a child no longer in the family is not this child's choice: the current world shows.
             worldID = worldID.takeIf { childID == null || childID == child.id },
+            sagaOffer = SagaOccasions.latestForFamily(profile.children, events, catalog, date, zone, answered),
             today = today,
         )
     }

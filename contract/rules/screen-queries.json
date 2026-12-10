@@ -3,6 +3,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 6,
@@ -57,6 +60,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -103,6 +120,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -205,6 +225,9 @@
           "zone" : "UTC"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CB000000-0000-4000-8000-00000000000B",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -255,6 +278,20 @@
             "reachedWorldIDs" : [
               "w0-dock"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w0-dock",
             "situationalBossIDs" : [
 
@@ -301,6 +338,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CC000000-0000-4000-8000-00000000000C",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -349,6 +389,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "situationalBossIDs" : [
 
             ],
@@ -394,6 +448,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CE000000-0000-4000-8000-00000000000E",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -449,6 +506,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -496,6 +567,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CF000000-0000-4000-8000-00000000000F",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -551,6 +625,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -597,6 +685,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -651,6 +742,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w0-dock",
             "situationalBossIDs" : [
 
@@ -698,6 +803,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -754,6 +862,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w1-nest",
             "situationalBossIDs" : [
               "b-w1-early",
@@ -802,6 +924,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -857,6 +982,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -904,6 +1043,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CA000000-0000-4000-8000-00000000000A",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -959,6 +1101,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -1006,6 +1162,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CB000000-0000-4000-8000-00000000000B",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -1060,6 +1219,20 @@
             "reachedWorldIDs" : [
               "w0-dock"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w2-move",
@@ -1108,6 +1281,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "childID" : "CC000000-0000-4000-8000-00000000000C",
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
@@ -1161,6 +1337,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w1-nest",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -1205,6 +1395,344 @@
             ]
           },
           "worldID" : "w1-nest",
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+            "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+          ],
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+            "ca000000-0000-4000-8000-00000000000a/world/w1-nest"
+          ],
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
+          "zone" : "Europe/Athens"
+        },
+        {
+          "answered" : [
+            "CB000000-0000-4000-8000-00000000000B/world/w1-nest",
+            "CC000000-0000-4000-8000-00000000000C/world/w1-nest"
+          ],
+          "instant" : "2026-01-14T22:30:00Z",
+          "overview" : {
+            "ageMonths" : 6,
+            "bossIDs" : [
+              "b-w2-teeth",
+              "b-w1-nights"
+            ],
+            "capturedFirstIDs" : [
+              "f-smile"
+            ],
+            "cardsDone" : 7,
+            "childID" : "CA000000-0000-4000-8000-00000000000A",
+            "currentWorldID" : "w2-trail",
+            "defeatedBossIDs" : [
+              "b-w1-early",
+              "b-w2-teeth"
+            ],
+            "equippedGearIDs" : [
+              "g-duck",
+              "g-mug"
+            ],
+            "family" : {
+              "hasOlderSibling" : true,
+              "hasPartner" : true,
+              "hasYoungerSibling" : true
+            },
+            "gearIDs" : [
+              "g-cloth",
+              "g-duck",
+              "g-mug"
+            ],
+            "isBeyondContent" : false,
+            "isShowingCurrentWorld" : true,
+            "isShowingWorldAhead" : false,
+            "news" : {
+              "gearIDs" : [
+                "g-mug",
+                "g-cloth",
+                "g-duck"
+              ],
+              "titleID" : "t-handy"
+            },
+            "questIDs" : [
+              "q-w2-spoon",
+              "q-w0-song",
+              "q-w0-list",
+              "q-w1-hum",
+              "q-w1-nap"
+            ],
+            "reachedWorldIDs" : [
+              "w0-dock",
+              "w1-nest",
+              "w2-trail"
+            ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
+            "shownWorldID" : "w2-trail",
+            "situationalBossIDs" : [
+              "b-w1-early"
+            ],
+            "skills" : [
+              {
+                "skill" : "care",
+                "value" : "3fec61b234776807"
+              },
+              {
+                "skill" : "play",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "patience",
+                "value" : "0000000000000000"
+              },
+              {
+                "skill" : "resilience",
+                "value" : "3fbba1e99eb72698"
+              }
+            ],
+            "titleID" : "t-handy",
+            "today" : "2026-01-15",
+            "totalXP" : 372,
+            "worlds" : [
+              {
+                "bossesDone" : 0,
+                "questsDone" : 0,
+                "worldID" : "w0-dock"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w1-nest"
+              },
+              {
+                "bossesDone" : 1,
+                "questsDone" : 1,
+                "worldID" : "w2-trail"
+              }
+            ]
+          },
           "zone" : "Europe/Athens"
         }
       ],
@@ -1390,6 +1918,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 6,
@@ -1442,6 +1973,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w2-trail",
             "situationalBossIDs" : [
               "b-w1-early"
@@ -1488,6 +2033,9 @@
           "zone" : "Europe/Athens"
         },
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "overview" : {
             "ageMonths" : 6,
@@ -1539,6 +2087,20 @@
               "w1-nest",
               "w2-trail"
             ],
+            "sagaOffer" : {
+              "answerIDs" : [
+                "CA000000-0000-4000-8000-00000000000A/world/w1-nest"
+              ],
+              "childID" : "CA000000-0000-4000-8000-00000000000A",
+              "date" : "2026-01-14T22:00:00Z",
+              "id" : "CA000000-0000-4000-8000-00000000000A/world/w1-nest",
+              "kind" : "newWorld",
+              "period" : {
+                "kind" : "world",
+                "worldID" : "w1-nest"
+              },
+              "worldID" : "w1-nest"
+            },
             "shownWorldID" : "w0-dock",
             "situationalBossIDs" : [
 
@@ -1748,6 +2310,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "zone" : "Europe/Athens"
         }
@@ -1902,6 +2467,9 @@
     {
       "homes" : [
         {
+          "answered" : [
+
+          ],
           "instant" : "2026-01-14T22:30:00Z",
           "zone" : "Europe/Athens"
         }

@@ -69,6 +69,7 @@ import app.dadsaga.application.ReminderSettingsRepository
 import app.dadsaga.application.RenewWeeklyRemindersUseCase
 import app.dadsaga.application.RestoreSagaUseCase
 import app.dadsaga.application.SagaCopyFiles
+import app.dadsaga.application.SagaOfferRepository
 import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.application.ScheduleWeeklyRemindersUseCase
 import app.dadsaga.application.UpdateFamilyUseCase
@@ -85,6 +86,7 @@ import app.dadsaga.data.reminder.ReminderNotifier
 import app.dadsaga.data.reminder.SystemUserCalendar
 import app.dadsaga.data.sagacopy.ZipSagaCopyFiles
 import app.dadsaga.data.settings.DataStorePreferencesRepository
+import app.dadsaga.data.settings.DataStoreSagaOfferRepository
 import app.dadsaga.domain.WeeklyQuest
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
@@ -183,6 +185,9 @@ internal class AppContainer(
     private val preferences: PreferencesRepository by lazy {
         DataStorePreferencesRepository.inFiles(this.context.filesDir)
     }
+
+    /** The answers to the film offers, one DataStore for the process. No screen offers a film before 4.4b. */
+    private val filmAnswers: SagaOfferRepository by lazy { DataStoreSagaOfferRepository.inFiles(this.context.filesDir) }
 
     /**
      * The root (ADR-0096 §3, ADR-0109 §3): it reads the preferences, then the profile. When the saga is gone, by a
@@ -416,12 +421,12 @@ internal class AppContainer(
      * way (ADR-0091 §5).
      */
     private val restoreSaga: RestoreSagaUseCase by lazy {
-        DefaultRestoreSagaUseCase(store.wholeSaga, store.progress, photos, copyFiles, renewReminders)
+        DefaultRestoreSagaUseCase(store.wholeSaga, store.progress, photos, filmAnswers, copyFiles, renewReminders)
     }
 
     /** Making, saving and deleting the copies (ADR-0091, ADR-0109 §8). */
     private val makeSagaCopy: MakeSagaCopyUseCase
-        get() = DefaultMakeSagaCopyUseCase(store.wholeSaga, photos, copyFiles)
+        get() = DefaultMakeSagaCopyUseCase(store.wholeSaga, filmAnswers, photos, copyFiles)
 
     /** Importing a copy, on Settings' page or in onboarding's sheet (ADR-0109 §8, §11). */
     private fun dataImport(
@@ -546,6 +551,7 @@ internal class AppContainer(
                             store.profiles,
                             store.progress,
                             store.standing,
+                            filmAnswers,
                             photos,
                             renewReminders,
                         ),
@@ -586,6 +592,7 @@ internal class AppContainer(
                                 store.wholeSaga,
                                 photos,
                                 reminderSettings,
+                                filmAnswers,
                                 renewReminders,
                                 copyFiles,
                             ),
@@ -606,7 +613,15 @@ internal class AppContainer(
 
     /** Home's one read, and the debug build's busy family's. */
     val getHomeOverview: GetHomeOverviewUseCase
-        get() = DefaultGetHomeOverviewUseCase(content, store.profiles, store.progress, store.outfit, store.standing)
+        get() =
+            DefaultGetHomeOverviewUseCase(
+                content,
+                store.profiles,
+                store.progress,
+                store.outfit,
+                store.standing,
+                filmAnswers,
+            )
 
     /** Recording a quest done, for home's sheets and the debug build's busy family. */
     val completeQuest: CompleteQuestUseCase

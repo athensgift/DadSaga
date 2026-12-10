@@ -25,10 +25,9 @@ class DefaultBringBackChildUseCase(
 
 /**
  * Deletes a removed child for good: the child, every entry with them, whoever recorded it, and their photos
- * (ADR-0065 §4), no note names them, and the answers to their film offers are forgotten (ADR-0078 §3,
- * from 4.1b). The one way a child and their entries go. Those entries' XP and skill marks go, as a deletion's do; the
- * player's title is kept first (ADR-0055 §3), so if keeping it fails nothing is deleted. Only this phone's player's
- * title is kept here.
+ * (ADR-0065 §4), no note names them, and the answers to their film offers are forgotten (ADR-0078 §3). The one way a
+ * child and their entries go. Those entries' XP and skill marks go, as a deletion's do; the player's title is kept
+ * first (ADR-0055 §3), so if keeping it fails nothing is deleted. Only this phone's player's title is kept here.
  */
 fun interface DeleteChildForGoodUseCase {
     /** @param date the day the weekly reminder is renewed from. */
@@ -38,12 +37,13 @@ fun interface DeleteChildForGoodUseCase {
     )
 }
 
-/** The film's answers (4.1b) join the constructor in the Swift core's order, before [photoStore]. */
+@Suppress("LongParameterList") // The Swift core's initializer.
 class DefaultDeleteChildForGoodUseCase(
     contentRepository: ContentRepository,
     private val profileRepository: ProfileRepository,
     private val progressRepository: ProgressRepository,
     standingRepository: StandingRepository,
+    private val sagaOffers: SagaOfferRepository,
     private val photoStore: PhotoStore,
     private val renewReminders: RenewWeeklyRemindersUseCase,
 ) : DeleteChildForGoodUseCase {
@@ -60,7 +60,8 @@ class DefaultDeleteChildForGoodUseCase(
         val events = progressRepository.fetchEvents()
         keeper.keepHeldTitle(player, events) {
             val photoIDs = profileRepository.deleteForGood(childID)
-            // 4.1b: the film's answers are forgotten here, after the rows, so a deletion that fails forgets nothing.
+            // After the rows, so a deletion that fails forgets nothing.
+            sagaOffers.forget(childID)
             renewReminders.execute(date)
             // After the rows: a kill in between leaves files the orphan sweep removes (ADR-0048 §6).
             photoIDs.forEach { photoStore.delete(it) }

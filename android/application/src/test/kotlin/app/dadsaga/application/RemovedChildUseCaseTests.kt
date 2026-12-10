@@ -5,6 +5,7 @@ import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProfileValidationError
 import app.dadsaga.domain.ProfileValidationException
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.uuidString
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -17,10 +18,7 @@ import org.junit.jupiter.api.assertThrows
 import java.time.Instant
 import java.util.UUID
 
-/**
- * The Swift core's `RemovedChildUseCaseTests`: bringing back and deleting for good, through fakes (ADR-0065 §4).
- * `forgetsTheFilmAnswers` and `aFailedDeletionForgetsNothing` come with the film's answers (4.1b).
- */
+/** The Swift core's `RemovedChildUseCaseTests`: bringing back and deleting for good, through fakes (ADR-0065 §4). */
 class RemovedChildUseCaseTests {
     private val now = Instant.ofEpochSecond(1_000_000)
     private val lena = Child(name = "Λένα", birthDay = null)
@@ -41,7 +39,36 @@ class RemovedChildUseCaseTests {
         progress: ProgressRepository,
         standing: StandingRepository,
         photoStore: PhotoStore = photos,
-    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, photoStore, NoReminders())
+        offers: SagaOfferRepository = FakeSagaOffers(),
+    ) = DefaultDeleteChildForGoodUseCase(content, profiles, progress, standing, offers, photoStore, NoReminders())
+
+    @Test
+    fun `Given film offers answered for two children, when one is deleted for good, then no answer names them`() =
+        runTest {
+            val repository = profiles(family = listOf(lena), removed = listOf(iris))
+            val lenas = "${lena.id.uuidString}/birthday/1"
+            val offers =
+                FakeSagaOffers(setOf(lenas, "${iris.id.uuidString}/birthday/2", "${iris.id.uuidString}/world/w1"))
+
+            deleteForGood(repository, SpyProgressRepository(), InMemoryStanding(), offers = offers)
+                .execute(iris.id, now)
+
+            assertEquals(setOf(lenas), offers.answered)
+        }
+
+    @Test
+    fun `Given a removed child the store fails to delete, when deleting for good, then their film answers stay`() =
+        runTest {
+            val repository = profiles(family = listOf(lena), removed = listOf(iris))
+            val answer = "${iris.id.uuidString}/birthday/1"
+            val offers = FakeSagaOffers(setOf(answer))
+            val sut =
+                deleteForGood(CannotDelete(repository), SpyProgressRepository(), InMemoryStanding(), offers = offers)
+
+            assertThrows<StubError> { sut.execute(iris.id, now) }
+
+            assertEquals(setOf(answer), offers.answered)
+        }
 
     @Test
     fun `Given a removed child, when bringing them back, then they are in the family and no longer removed`() =
@@ -157,18 +184,20 @@ class RemovedChildUseCaseTests {
         }
 
     /**
-     * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled on
-     * its way back must still see the child and their photos deleted. Both stores yield before they delete, as real
-     * ones suspend, so the store's deletion or the photo loop outside the block would see the cancel.
+     * Kotlin only: a deletion that has started finishes (ADR-0087 §4). A store that kept the title and is cancelled
+     * on its way back must still see the child, their film answers and their photos deleted. Both stores yield before
+     * they delete, as real ones suspend, so the store's deletion or the photo loop outside the block would see the
+     * cancel.
      */
     @Test
-    fun `Given a deletion for good cancelled as the title is kept, when the store ends, then child and photos go`() =
+    fun `Given a deletion for good cancelled as the title is kept, when the store ends, then all of them goes`() =
         runTest {
             val repository = profiles(family = listOf(lena), removed = listOf(iris))
             val progress = SpyProgressRepository()
             progress.add(event(ProgressEvent.Kind.Quest("q1"), iris.id, now))
             repository.photosOfRemoved = listOf(photos.save(bytes(1)))
             val standing = InMemoryStanding()
+            val offers = FakeSagaOffers(setOf("${iris.id.uuidString}/birthday/1"))
             val gate = CompletableDeferred<Unit>()
 
             val job =
@@ -178,6 +207,7 @@ class RemovedChildUseCaseTests {
                         progress,
                         KeepsThenWaits(standing, gate),
                         YieldingPhotos(photos),
+                        offers,
                     ).execute(iris.id, now)
                 }
             runCurrent()
@@ -186,9 +216,17 @@ class RemovedChildUseCaseTests {
             job.join()
 
             assertTrue(checkNotNull(repository.fetchProfile()).removedChildren.isEmpty())
+            assertEquals(emptySet<String>(), offers.answered)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
             assertEquals("t1", standing.kept.titleID)
         }
+
+    /** A store whose deletion fails. */
+    private class CannotDelete(
+        private val base: SpyProfileRepository,
+    ) : ProfileRepository by base {
+        override suspend fun deleteForGood(childID: UUID): List<String> = throw StubError()
+    }
 
     /** Suspends before deleting through [base], as a store on disk does. */
     private class YieldsBeforeDeleting(

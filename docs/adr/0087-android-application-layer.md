@@ -268,6 +268,9 @@ store and DataStore (2.2b) meet; the doubles in the test fixtures do as the KDoc
   first, the cancelled start over over one that yields. 2.1b's cancelled deletion had the blind spot 2.1d-i found: it
   passed with the entry's deletion moved out of `TitleKeeper`'s block. Its stores now yield before deleting, and it
   fails then (checked).
+- **Built in 4.1b-ii (2026-12-10):** `./gradlew check` is green with the film's ported use-case tests, and with the film
+  answers in start over, a deletion for good, a copy and a restore. The cancelled answer and the cancelled choice fail
+  when their writes run outside `NonCancellable` (checked by taking it out).
 - **Read on 2026-11-29:**
   - **kotlinx.coroutines:** 1.11.0 is the latest release of `kotlinx-coroutines-core` and `kotlinx-coroutines-test`
     on Maven Central (8 May 2026). Its notes say it was built with Kotlin 2.2.20; a newer compiler reads it.

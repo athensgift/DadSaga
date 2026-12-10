@@ -97,6 +97,7 @@ class BeforeBirthUseCaseTests {
             SpyProgressRepository(),
             SpyOutfitRepository(),
             InMemoryStanding(),
+            FakeSagaOffers(),
             timeZone = { ZoneOffset.UTC },
         )
     private val born =
