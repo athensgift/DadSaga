@@ -18,6 +18,12 @@
             android:name="app.dadsaga.SampleFamilyActivity"
             android:exported="true"
             android:theme="@style/Theme.DadSaga" />
+
+        <!-- Asks the launcher to place the widget. -->
+        <activity
+            android:name="app.dadsaga.PinWidgetActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DadSaga" />
     </application>
 
 </manifest>

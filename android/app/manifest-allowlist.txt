@@ -33,4 +33,21 @@ provider app.dadsaga.CameraShotProvider exported=false            # the phone's 
 # The weekly reminder (ADR-0111 §10).
 permission android.permission.POST_NOTIFICATIONS                   # the weekly note; asked only when the dad turns the reminder on
 permission android.permission.RECEIVE_BOOT_COMPLETED               # sets the notes again after the phone restarts: alarms don't survive it
-receiver app.dadsaga.ReminderReceiver exported=false               # shows a due note; sets the notes again after a restart, a changed clock, zone or system language
+receiver app.dadsaga.ReminderReceiver exported=false               # shows a due note; sets the notes and draws the widget again after a restart, a changed clock, zone or system language, and draws the widget when the week changes
+
+# The home-screen widget (ADR-0114 §10). Glance draws it and runs its updates on WorkManager, both on the phone. Glance's
+# and androidx.core's list services, WorkManager's initializer, diagnostics and ACCESS_NETWORK_STATE, and Room 2's
+# service are removed in the app's manifest.
+receiver app.dadsaga.HomeWidgetReceiver exported=false             # draws the widget; Android sends it the widget's updates
+activity app.dadsaga.WidgetSettingsActivity exported=false         # the widget's page: which child, and the photo; the launcher opens it through Android
+permission android.permission.WAKE_LOCK                            # WorkManager's: keeps the phone awake while a widget is drawn
+permission android.permission.FOREGROUND_SERVICE                   # WorkManager's, for long work; the widget never uses it
+service androidx.work.impl.background.systemjob.SystemJobService exported=true          # runs a widget's update; only Android can bind it
+service androidx.work.impl.foreground.SystemForegroundService exported=false            # WorkManager's, for long work; never started
+receiver androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver exported=false    # WorkManager notices a force stop
+receiver androidx.work.impl.background.systemalarm.RescheduleReceiver exported=false    # WorkManager's: after a restart, work that still waits is set again
+activity androidx.glance.appwidget.action.ActionTrampolineActivity exported=false       # Glance's, for taps that need one; the widget's open the app directly
+activity androidx.glance.appwidget.action.InvisibleActionTrampolineActivity exported=false   # the same, unseen
+receiver androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver exported=false     # Glance's, for taps that run code; the widget has none
+receiver androidx.glance.appwidget.UnmanagedSessionReceiver exported=false              # Glance's, for updates outside WorkManager
+receiver androidx.glance.appwidget.MyPackageReplacedReceiver exported=false             # Glance forgets widgets an app update removed

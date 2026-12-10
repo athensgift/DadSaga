@@ -2,8 +2,9 @@
 
 **Status:** Proposed (2026-12-10). The architect drafted it for Android roadmap step 3.3, in the two pull requests
 ADR-0111 §1 planned: 3.3a on `feature/android-widget-presenter` (the content and the presenter, no Glance, no manifest, no
-new library) and 3.3b, the next session (the widget). It is parity with iOS (ADR-0023), with Android's own mechanisms
-where the platform differs. 3.3b can be built from §4 to §11 alone; its first question is Open question 1.
+new library) and 3.3b (the widget). It is parity with iOS (ADR-0023), with Android's own mechanisms
+where the platform differs. 3.3b is built on `feature/android-widget`, from §4 to §11, with the owner's answers
+of 2026-12-10 (below) and what its devices showed (Verification status).
 
 It changes:
 - **ADR-0111:**
@@ -12,6 +13,7 @@ It changes:
   - **§10:** "No `WAKE_LOCK`, `FOREGROUND_SERVICE`, service, provider or initializer" no longer holds for the merged
     manifest (§10 below).
   - **§6:** `ReminderReceiver`'s run and `onLeftForeground` also refresh the widget (§8), as §1 said the second would.
+    `ACTION_LOCALE_CHANGED` also arrives on a per-app language change.
 - **ADR-0084:**
   - **§2:** WorkManager is back in the stack, as Glance's.
   - **§7, "Widget":** its sizes, its configuration page and its refresh are §5, §6 and §8.
@@ -20,6 +22,7 @@ It changes:
 - **ADR-0092:** WorkManager does come, its initializer removed (§4).
 - **ADR-0105, Deferred:** the widget's moment link opens the first's page on the Adventure tab, as ADR-0113 §5 has every
   moment link do; nothing in the widget opens the timeline.
+- **ADR-0113, Deferred:** the widget's links are done (§5).
 - **ADR-0023 (on Android):**
   - **§1:** the child is chosen on a configuration page, and the widget is placed without asking (§6). In place of
     `privacySensitive()`, the widget asks not to be offered on the lock screen (§5).
@@ -88,8 +91,8 @@ It builds what ADR-0023, ADR-0084 §7, ADR-0111 §1 and ADR-0113 §2 leave to 3.
 ### 1. The two pull requests
 | | Adds | Changes |
 |---|---|---|
-| **3.3a** (this one) | `:widget`: `HomeWidgetContent.kt`, `HomeWidgetPresenter.kt`, `HomeWidgetPresenterTests`; `:localization`: `SkillName.kt`, `SkillNameTests` | `ModuleRules` (one arrow), `:localization`'s build file, `SagaTexts` (loses `skill`) and its callers; this ADR and its index row |
-| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `WidgetDependencies`, `HomeGlanceWidget`, `HomeWidgetView`, the error layout; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-v36` | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
+| **3.3a** | `:widget`: `HomeWidgetContent.kt`, `HomeWidgetPresenter.kt`, `HomeWidgetPresenterTests`; `:localization`: `SkillName.kt`, `SkillNameTests` | `ModuleRules` (one arrow), `:localization`'s build file, `SagaTexts` (loses `skill`) and its callers; this ADR and its index row |
+| **3.3b** | `:widget`: `HomeWidgetSource`, `WidgetChoice`, `WidgetDependencies`, `HomeGlanceWidget`, `HomeWidgetView`, the error layout; `:presentation`: the settings page's view model, state and view; `:app`: `HomeWidgetReceiver`, `WidgetSettingsActivity`, `WidgetAlarms`, `home_widget_info.xml` in `res/xml` and `res/xml-v36`, the debug build's `PinWidgetActivity` | `AppContainer`, `DadSagaApplication`, `ReminderReceiver`, the manifest, the allow-list, `libs.versions.toml`, the build files, `.claude/rules/android.md`, `data-safety.md` v19, both privacy pages |
 
 3.3a touches no manifest, stored field, library or permission, so neither privacy page nor `data-safety.md` changes with it
 (ADR-0083 §7). No Swift file changes in either pull request.
@@ -148,7 +151,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   1.3.0-alpha02: it adds nothing the widget uses.
 - **WorkManager cannot be left out:** `provideGlance` runs as a `CoroutineWorker`. `androidx.work:work-runtime:2.12.0`
   is declared in `:app` (`libs.androidx.work.runtime`), which raises Glance's 2.7.1 and is what `Configuration.Provider`
-  needs. If the resolved `datastore-preferences` stays at 1.0.0 beside the 1.3.0 core, it is pinned to 1.3.0 too.
+  needs. `datastore-preferences` resolves to 1.3.0, our core's version, with no pin.
 - **On-demand initialization:** `WorkManagerInitializer` is removed from the start-up provider and
   `DadSagaApplication` implements `Configuration.Provider` with the default configuration. WorkManager then starts only
   when a widget first updates: a dad with no widget runs none of it and gets no work database.
@@ -174,7 +177,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `widgetCategory=home_screen|not_keyguard`. The host is what respects it, so no text promises "never".
 - **How it gets what it needs:** Glance makes the receiver by reflection, with no `Context`, and reads its
   `glanceAppWidget`. So there is one form, `HomeGlanceWidget(dependencies: (Context) -> WidgetDependencies)`, called only in
-  `provideGlance` and `providePreview`; `WidgetDependencies` is the source, the refresh flow, the intents and `onLoaded`
+  `provideGlance`, `providePreview` and `onCompositionError`; `WidgetDependencies` is the source, the refresh flow, the intents and `onLoaded`
   (§8), and `:app` builds it from the container.
 - **Look:** colours from `:designsystem`'s tokens as `ColorProvider(day, night)`, the container's corner
   `system_app_widget_background_radius`, our own padding (no content margins on Android); no accent or tint mode (Android
@@ -201,8 +204,8 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
 - **Which widget:** the id in the intent must be one of `AppWidgetManager.getAppWidgetIds(HomeWidgetReceiver)`:
   `getGlanceIdBy` accepts any number, and a Save for an unknown one would leave a state file nothing deletes. Any other id,
   or an extra that throws when read (ADR-0113 §3), answers `RESULT_CANCELED` and finishes.
-- **Its own task:** `taskAffinity=""` and `excludeFromRecents`. Otherwise another app could start it as the root of
-  DadSaga's task, and the `MainActivity` the icon then starts over it would close itself as a second one (ADR-0113).
+- **Its own task:** `taskAffinity=""` and `excludeFromRecents`. Otherwise the launcher could start it as the root
+  of DadSaga's task, and the `MainActivity` the icon then starts over it would close itself as a second one (ADR-0113).
 
 | Case | What happens |
 |---|---|
@@ -210,7 +213,7 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
 | Reconfigured | the page shows the stored choice, or the first child when that one is gone |
 | The chosen child was removed, or start over, or a restore | `GetWeeklyHighlightsUseCase` falls back to the first child (ADR-0023); the stored id stays, so a restored child comes back |
 | A widget is removed | its state goes with it; the last one cancels the alarms (`onDisabled`) |
-| The phone is restored by device transfer | widget ids are new: the first child, photo on |
+| The phone is restored by device transfer | widget ids are new: the first child, photo on, unless Android copied the app's files and an old widget had the same id, whose choice it then takes; he changes it on the page |
 | Two widgets | each has its choice |
 
 ### 7. Process, data and photos (3.3b)
@@ -228,7 +231,8 @@ In `:widget`, package `app.dadsaga.widget`, as Swift has them but with the langu
   `refreshes`, a process-wide `StateFlow<Long>` the container owns, and loads again when either changes: a Save made
   within a session shows at once, a photo turned off included. The refresh count is also a key where the text is resolved:
   after a change of language `load` returns equal `LocalizedText`s, which alone would recompose nothing.
-- **The photo's bitmap** is decoded once per load, in the load's step and off the main thread, never in the composition,
+- **The photo's bitmap** is decoded once per load, and a session loads once per refresh or choice though Glance composes both
+  sizes (`SessionLoads`), in the load's step and off the main thread, never in the composition,
   with `ImageDecoder` as `PhotoImages.kt` does: `BitmapFactory` ignores EXIF rotation, and `thumbnail` returns a small
   stored file as it is. Only the medium layout draws it. At most 720 x 720 x 4 bytes, about 2 MB, against a cap of
   `6 x w x h` that is 5.5 MB even for a 720 x 1280 screen. A decode that fails is the tile without a photo.
@@ -255,8 +259,8 @@ retry. A widget placed after the dad left the app therefore has its alarm from i
 
 - **Nothing shown depends on the day:** the quest is the week's, a moment's day is fixed. There is no midnight refresh.
 - **A change of the app's own language** reaches the widget when the dad next leaves the app, as the notes do
-  (ADR-0111 §6); one made in the phone's settings with the app dead waits for the next trigger. Whether
-  `ACTION_LOCALE_CHANGED` reaches the receiver on a per-app change is checked (§11); if it does, nothing else is needed.
+  (ADR-0111 §6), and before that by `ACTION_LOCALE_CHANGED`, which Android sends the app on a per-app change too, also when
+  it is made in the phone's settings with the app dead.
 - **A force stop** clears the alarms until the next launch, like the notes'.
 - `ReminderReceiver` keeps its name, its allow-list line changes its comment.
 
@@ -267,31 +271,31 @@ retry. A widget placed after the dad left the app therefore has its alarm from i
   change of language reaches the picker, at the next process, with nothing stored.
 - **API 33 and 34 show the launcher's own tile** (icon, `widget_name`, `widget_description`): a static `previewLayout`
   would be a second copy of the look in hand-written colours, against ADR-0086, and a `previewImage` a picture that is
-  never in Greek (Open question 3).
+  never in Greek (the owner's answer 3).
 
 ### 10. The manifest, the allow-list and privacy (3.3b)
 `:app:checkMergedManifest` reads the release build. The first step of 3.3b adds the libraries and runs it: the lines it
-prints are the truth; what follows is what is expected from the sources read (not built).
+prints are the truth; what follows is what it printed.
 
 `:app`'s manifest adds the receiver `.HomeWidgetReceiver` (not exported; `APPWIDGET_UPDATE`; the provider meta-data), the
-activity `.WidgetSettingsActivity` (`APPWIDGET_CONFIGURE`; §6's task attributes; `exported=false` is tried first and kept if
-the launcher still opens it, else `true`), and these
+activity `.WidgetSettingsActivity` (`APPWIDGET_CONFIGURE`; §6's task attributes; `exported=false`: the launcher opens it
+through Android, as the app), and these
 removals, each with the reason beside it:
 - `androidx.work.WorkManagerInitializer` meta-data (on-demand start, §4);
 - `androidx.work.impl.diagnostics.DiagnosticsReceiver` (exported, `DUMP`: for `adb` diagnostics only);
 - `androidx.room.MultiInstanceInvalidationService`: WorkManager 2.12.0 brings Room 2.7.0, whose class is not the
   `androidx.room3` one the manifest removes already (ADR-0088 §9);
-- `androidx.glance.appwidget.GlanceRemoteViewsService` (exported, for lazy lists the widget has none of);
-- `ACCESS_NETWORK_STATE`, tried first, kept if the device run crashes (WorkManager's network trackers start only for a
+- `androidx.glance.appwidget.GlanceRemoteViewsService` (exported) and
+  `androidx.core.widget.RemoteViewsCompatService`, for lazy lists the widget has none of;
+- `ACCESS_NETWORK_STATE` (WorkManager's network trackers start only for a
   network constraint, which Glance's work does not have).
 
-Expected allow-list lines:
+The allow-list's new lines (their reasons are in the file):
 ```
 receiver app.dadsaga.HomeWidgetReceiver exported=false          # draws the home-screen widget; Android sends it the widget's updates
-activity app.dadsaga.WidgetSettingsActivity exported=true       # the widget's page: which child, and the photo; false if the launcher can still start it
+activity app.dadsaga.WidgetSettingsActivity exported=false      # the widget's page: which child, and the photo
 permission android.permission.WAKE_LOCK                         # WorkManager, which runs Glance's updates
 permission android.permission.FOREGROUND_SERVICE                # WorkManager's, never used by the widget
-permission android.permission.ACCESS_NETWORK_STATE              # WorkManager's, only if the removal above fails
 service androidx.work.impl.background.systemjob.SystemJobService exported=true      # only the system can bind it
 service androidx.work.impl.foreground.SystemForegroundService exported=false
 receiver androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver exported=false
@@ -330,16 +334,15 @@ photo can be turned off.
   composes each content in each size and in both languages with `compose()`, inflates the `RemoteViews`, and finds the
   texts, the one image in the medium size only, and none in the small; in `:app`, `WidgetAlarmsDeviceTests` (each broadcast's
   `PendingIntent` is found with `FLAG_NO_CREATE`, `dumpsys alarm` lists it once, cancelling removes it).
-- **`ui-check-android`:** the debug showcase gets a "Pin the widget" button (`requestPinGlanceAppWidget`, debug only) so
-  the launcher's dialog can be driven; drawn: small and medium, with a photo, without, the message, two children (the
+- **`ui-check-android`:** a debug-only `PinWidgetActivity`, with no screen, asks for the launcher's dialog
+  (`requestPinAppWidget`), so it can be driven; drawn: small and medium, with a photo, without, the message, two children (the
   name), Greek, dark, font 2.0, a resize from small to medium and back, "Reconfigure" and the page.
 - **By hand on `spike36`, then the owner's phone:** the quest flips to done and back after an Undo; another child, and the
   photo turned off, saved within 45 seconds of leaving the app; a widget placed after leaving the app, then the week
-  changes; an app update; the page opened by another app, then the app's icon; a week change by
+  changes; an app update; a week change by
   `adb shell cmd alarm` and the device's clock; a reboot (the platform's own update after unlock, the alarm re-armed by
   `BOOT_COMPLETED`); a per-app language change (`adb shell cmd locale set-app-locales`): does the widget follow; a tap on
-  each half opens the right sheet, also with the camera open (the quest's closes it, the message's does not); the exported
-  page launched by another app with a bad extra or an unknown id only cancels; the work database's absence before the first widget.
+  each half opens the right sheet, also with the camera open (the quest's closes it, the message's does not); the work database's absence before the first widget.
 
 ## Risks
 - **Swift 6 strict concurrency, SwiftData migrations, iOS 26 API availability:** not touched. No Swift file, schema or
@@ -348,16 +351,14 @@ photo can be turned off.
   is one flow per process; `refreshWidgets()` runs on the start scope, and a run that has its turn finishes (ADR-0087 §4);
   the receiver's `goAsync()` run is bounded as ADR-0111 §6 has it; `HomeGlanceWidget`'s own receiver never calls `goAsync`.
 - **Glance 1.2.0 against our toolchain (3.3b):** it is built with Kotlin 2.0.21 and Compose 1.7; ours are Kotlin 2.4.21,
-  Compose 1.13 and AGP 9.5.3. Not built. The first step of 3.3b proves it, and falls back to Open question 1 if it
-  doesn't.
+  Compose 1.13 and AGP 9.5.3. 3.3b's first step proved that they work together (Verification status).
 - **The session rule (§7):** a widget that read once in `provideGlance` would show a quest as not done after a recording
   made within 45 seconds of an earlier update. `HomeWidgetSourceTests` and the hand check "done and back" guard it.
 - **Memory (§7):** the cap's width and height are the screen's per Google's Android skills repository, not a reference
   page; the photo is small enough not to depend on it. Android 17 enforces it with an exception: a widget that fails to
   draw would show the platform's error layout, so `onCompositionError`, which runs after the
   composition has failed, puts up a small hand-written `RemoteViews` layout with the message.
-- **The page, if exported (§6):** another app can open it for a widget that exists; nothing changes until the dad taps Save,
-  and nothing is read back to the sender.
+- **The page (§6)** isn't exported, so only the launcher's request through Android opens it. It still checks the id.
 - **Alarms** are inexact: a new week may show an hour late on a phone under battery saver, as the notes may.
 - **API availability:** `setWidgetPreviews` 35 (guarded), `reconfigurable` 31, `targetCellWidth` 31, generated
   `providePreview` Glance 1.2.0; all else inside minSdk 33.
@@ -383,18 +384,14 @@ photo can be turned off.
 
 ## Deferred
 - A lock-screen widget, a large size and an "I did it" button in the widget (ADR-0023, Deferred).
-- A preview for API 33 and 34, if Open question 3 is answered otherwise.
 - `bilingual()` in `:localization`.
 
-## Open questions for the owner (the default is built unless they say otherwise)
-1. **Glance brings WorkManager** with about a dozen manifest lines, three permissions and a work database that exists once
-   a widget has updated: ADR-0111 rejected it for the reminder on exactly those grounds. **Default: Glance,** as ADR-0084
-   decided. The alternative is a widget of `RemoteViews` built by hand (an XML layout per size, a `Map<SizeF, RemoteViews>`,
-   no Compose, no new library, one receiver and one activity in the manifest, the same §6 to §9); 3.3b would then be
-   rewritten from this ADR before it starts. 3.3a does not depend on the answer.
-2. **The size a widget is placed at.** iOS offers small and medium in its gallery; Android has one entry. **Default: 2 x 2
-   (the quest), stretched to 4 x 2 for the moment** (small is the calmer footprint). The other is 4 x 2.
-3. **Phones on Android 13 and 14 show no widget preview,** only the launcher's tile (§9). **Default: accept.**
+## The owner's answers (2026-12-10)
+1. **WorkManager is accepted as Glance's library,** with the manifest lines and permissions it brings, though ADR-0111
+   rejected it for the reminder on those grounds. `ACCESS_NETWORK_STATE` was to be kept only if the widget needed it: it
+   doesn't (§10). The alternative was a widget of `RemoteViews` built by hand.
+2. **The widget is placed at 2 x 2, with the quest,** and stretched to 4 x 2, which also shows the moment.
+3. **No preview in the widget picker on Android 13 and 14:** icon, name and description only (§9).
 
 ## Verification status
 Read on 2026-12-10 (no Apple API is relied on):
@@ -417,19 +414,29 @@ Read on 2026-12-10 (no Apple API is relied on):
   https://github.com/android/skills (`glance-appwidget-updates-and-memory`).
 - **The code:** the Swift and Kotlin files named in the Context, and ADR-0006, 0023, 0084, 0087, 0105, 0111, 0113.
 
+**Found in 3.3b (2026-12-10),** on `spike36` (Android 16, Pixel launcher):
+- Glance 1.2.0 compiles and draws with Kotlin 2.4.21, Compose 1.13 and AGP 9.5.3. `datastore-preferences` resolves to
+  1.3.0 by itself. WorkManager's Room 2.7.0 runs beside Room 3 on `androidx.sqlite` 2.7.1. The release build, with R8, draws,
+  refreshes and opens its links.
+- The manifest is §10's, with one library entry more, removed: `androidx.core.widget.RemoteViewsCompatService`. The
+  widget runs without `ACCESS_NETWORK_STATE`, and the launcher opens the page with `exported=false`.
+- Glance's files are in `files/datastore`: `appWidget-<id>.preferences_pb` (the choice), `appWidgetLayout-<id>` and
+  `GlanceAppWidgetManager-app.dadsaga.preferences_pb`. WorkManager's database is `no_backup/androidx.work.workdb`. None
+  exists before the first widget.
+- `ACTION_LOCALE_CHANGED` reaches the receiver on a per-app change, with the app dead too: the widget follows at once.
+- The week's alarm changed the quest with the app dead, a minute after the week's end. An app update and a restart keep
+  the widget, and the alarm is set again.
+- `SizeMode.Responsive`: a resize shows the other layout with no update.
+- The launcher's `TextView` cuts the tonos of a line that starts with «Έ»: such a text gets a thin space before it
+  (`withRoomForItsTonos`).
+
+On the owner's A32 (Android 13, Samsung's launcher): placing at 2 x 2, a resize to 4 x 2 and back, a tap on each half, the page
+from the widget's menu and a saved child, and a per-app language change with the app dead all work.
+
 **Not verified:**
-- The merged manifest as a whole: the manifests inside the released Glance 1.2.0, WorkManager 2.12.0 and Room 2.7.0 were
-  read in review and match §10, but nothing was built. Whether the removals in §10 run without a crash is to be tried.
-- WorkManager's Room 2.7.0 beside our Room 3 and `androidx.sqlite`.
-- That Glance 1.2.0 (Kotlin 2.0.21, Compose 1.7) compiles and runs against Kotlin 2.4.21, Compose 1.13 and AGP 9.5.3, and
-  with `datastore` 1.3.0.
-- No page says whether the configuration activity may be `exported=false` (§10).
-- The folder of Glance's per-widget state file: the reference doesn't say.
-- Whether `ACTION_LOCALE_CHANGED` reaches a manifest receiver on a per-app language change, and whether the platform
-  sends a widget update after a reboot; both by hand.
-- `SizeMode.Responsive` against `Exact`: the pages disagree.
 - The cap's width and height: Glance's page gives the formula and not its terms.
-- The owner's phone's Android version and launcher.
+- Android 14 and 15, and launchers other than Pixel's (Android 16) and Samsung's (Android 13).
+- On Samsung's launcher: the week's end, a restart and a moment with a photo.
 
 ## Consequences
 - **3.3a** gives the widget its tested content and its words, ready for the views; the build rule gains one arrow.

@@ -7,9 +7,10 @@ import app.dadsaga.data.reminder.PendingNote
 import java.util.TimeZone
 
 /**
- * The weekly reminder's one receiver (ADR-0111 §6, §10), not exported. A note's own alarm reaches it by an explicit
- * intent and it shows the note it carries, opening no database. The system's broadcasts that clear or move the alarms
- * (a restart, a clock set, a zone changed, a system language changed) have it set the notes again; the broadcast waits
+ * The weekly reminder's one receiver (ADR-0111 §6, §10), and the widget's alarms', not exported. A note's own alarm
+ * reaches it by an explicit intent and it shows the note it carries, opening no database. The system's broadcasts that
+ * clear or move the alarms (a restart, a clock set, a zone changed, a system language changed) have it set the notes
+ * again and the widgets drawn again, and the widget's own alarms the widgets alone (ADR-0114 §8); the broadcast waits
  * for that run at most [AppContainer.SYSTEM_RUN_LIMIT_MILLIS], and the run finishes on its own (ADR-0087 §4).
  */
 class ReminderReceiver : BroadcastReceiver() {
@@ -27,13 +28,17 @@ class ReminderReceiver : BroadcastReceiver() {
                     ?.let(container.reminderNotifier::post)
             }
 
+            WidgetAlarms.ACTION_REFRESH_DUE -> {
+                container.refreshWidgets(goAsync())
+            }
+
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED,
             -> {
                 // The process may still hold the old zone: the notes are set in the new one (ADR-0111 §6).
                 if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) TimeZone.setDefault(null)
                 val renamesChannel = intent.action == Intent.ACTION_LOCALE_CHANGED
-                container.rescheduleReminders(goAsync(), renamesChannel)
+                container.rescheduleAndRefresh(goAsync(), renamesChannel)
             }
         }
     }

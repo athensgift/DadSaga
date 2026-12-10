@@ -29,7 +29,9 @@ paths:
   its avatars (`HeroAvatar`, `ChildAvatar`, the cheer) or their builders, with
   `./gradlew :heroart:connectedDebugAndroidTest -q` (ADR-0093 §7, ADR-0094 §6). One that changes the strings'
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
-  read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8).
+  read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8) or
+  `WidgetAlarms`. One that changes `:widget`'s views or its Glance widget runs
+  `./gradlew :widget:connectedDebugAndroidTest -q` (ADR-0114 §11).
   One that changes the root (`presentation/root`) or `LocalizedText.text()`
   runs `./gradlew :presentation:connectedDebugAndroidTest -q` (ADR-0096 §10).
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
@@ -101,6 +103,7 @@ paths:
   ```bash
   adb shell am start -n app.dadsaga/.MainActivity                 # launch
   adb shell am start -n app.dadsaga/.SampleFamilyActivity         # debug only: a sample family unless one is stored, then the app
+  adb shell am start -n app.dadsaga/.PinWidgetActivity            # debug only: the launcher's dialog that places the widget
   adb shell cmd locale set-app-locales app.dadsaga --locales el   # Greek (en: English); with no --locales, the system's again
   adb shell wm size 2560x1600 && adb shell wm density 320         # a wide window: the rail (`wm size reset`, `wm density reset`)
   # The calm screen, by the real path: with the app stopped, the store's folder aside and a file that isn't a database.
