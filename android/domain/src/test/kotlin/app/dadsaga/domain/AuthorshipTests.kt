@@ -1,6 +1,7 @@
 package app.dadsaga.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -9,7 +10,7 @@ import java.util.UUID
 /**
  * The Swift core's `AuthorshipTests`: a parent's standing comes only from their own entries, the family's story from
  * everyone's (ADR-0065 §3). `bossBeatenByBoth` here is its progress line; its film lines, and
- * `filmIsTheFamilysCreditsMine` and `partnersEntryMakesAPeriod`, join with the film (4.1a, 4.1b).
+ * `filmIsTheFamilysCreditsMine`, join with the film's storyboard (4.1b).
  */
 class AuthorshipTests {
     private val anna = UUID.randomUUID()
@@ -113,6 +114,15 @@ class AuthorshipTests {
             )
 
         assertEquals(1, progress(events).cardsDone)
+    }
+
+    @Test
+    fun `given the partner's entry in a year of nothing of mine, when listing films, then that year has one`() {
+        val saga = SagaFixtures()
+        val periods = saga.available(listOf(saga.quest(months = 14, author = partner)), saga.date(30))
+
+        assertTrue(SagaPeriod.Year(2) in periods)
+        assertFalse(SagaPeriod.Year(1) in periods)
     }
 
     @Test

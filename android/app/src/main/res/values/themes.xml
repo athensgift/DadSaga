@@ -4,9 +4,15 @@
         The app's window (ADR-0092 §7, ADR-0096 §8): the platform's day-night theme with no action bar, so the window
         follows the app's night mode and Compose draws everything, edge to edge. No AppCompat or Material Components
         library. The debug build's showcase and sample family use it too.
+
+        The ground is the one the root draws (DSColor.background, light and dark), on the system's splash and on the
+        window under it, so the launch shows one colour; the splash's icon is the launcher's. AppLook then sets the
+        window's ground to the dad's own look, which may not be the phone's (ADR-0109 §4).
     -->
     <style name="Theme.DadSaga" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/launch_ground</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_ground</item>
     </style>
 </resources>

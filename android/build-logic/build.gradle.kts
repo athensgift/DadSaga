@@ -43,7 +43,11 @@ tasks.test {
         "../strings/Android.xcstrings",
         "../strings/names.json",
         "../../contract/design-tokens.json",
+        "../../docs/play/listing/icon.png",
     )
+    inputs.dir("../../App/Resources/AppIcon.icon")
+    // PlayIconTests writes docs/play/listing/icon.png instead of checking it.
+    inputs.property("recordPlayIcon", providers.environmentVariable("DADSAGA_RECORD_PLAY_ICON").orElse(""))
 }
 
 gradlePlugin {
@@ -71,6 +75,10 @@ gradlePlugin {
         register("designTokens") {
             id = "dadsaga.design-tokens"
             implementationClass = "app.dadsaga.buildlogic.DesignTokensPlugin"
+        }
+        register("launchResources") {
+            id = "dadsaga.launch-resources"
+            implementationClass = "app.dadsaga.buildlogic.LaunchResourcesPlugin"
         }
         register("compose") {
             id = "dadsaga.compose"

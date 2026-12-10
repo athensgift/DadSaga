@@ -58,11 +58,4 @@ data class EntryDateDraft(
             .filter { it in range }
             .minOrNull()
     }
-
-    companion object {
-        /**
-         * Swift's `.distantPast`, the lower bound of a first before birth. Not `Instant.MIN`, which overflows `atZone`.
-         */
-        val DISTANT_PAST: Instant = Instant.parse("0001-01-01T00:00:00Z")
-    }
 }

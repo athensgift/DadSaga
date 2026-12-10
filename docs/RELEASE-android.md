@@ -53,8 +53,8 @@ Done on 2026-12-01, kept here for a new account or a second app.
   - **Health apps:** "Medical reference and education" only. Advertising ID: not used. Government app: no.
     Financial features: none.
 - [x] **Store settings:** category Parenting; contact `dev@fadak.gr` and `https://dadsaga.app/`.
-- [ ] **Store listing:** the text in [`docs/play/listing/`](play/listing/README.md); the icon, feature graphic and
-      phone screenshots, which internal testing doesn't need.
+- [ ] **Store listing:** the text and icon in [`docs/play/listing/`](play/listing/README.md); the feature graphic
+      and phone screenshots, which internal testing doesn't need.
 
 ## Each build sent to Play
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play

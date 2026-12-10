@@ -162,8 +162,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
   # Android, in full on every pull request and push (ADR-0083 §5, ADR-0084 §9): it has no scope step, because the
-  # content, the string catalogs and the contract it reads live outside `android/`. On `ubuntu-latest`, outside the
-  # pinned image (ADR-0083 changes ADR-0034 for this job), with the runner image's Android SDK.
+  # content, the string catalogs, the contract and iOS's icon, which it reads, live outside `android/`. On
+  # `ubuntu-latest`, outside the pinned image (ADR-0083 changes ADR-0034 for this job), with the runner image's
+  # Android SDK.
   #
   # `./gradlew check` is every module's ktlint, detekt, Android lint and tests, build-logic's own tests, the dependency
   # rule by module, the merged-manifest check (no INTERNET, no Google services, nothing off the allow-list, no cloud

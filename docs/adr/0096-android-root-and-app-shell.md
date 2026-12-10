@@ -393,7 +393,9 @@ It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note
   and haptics (2.6c); a world chosen (2.8); leaving Adventure (2.6a); a link waiting for home and unsaved work (3.2).
 - **The appearance choice through `setApplicationNightMode`**, its value after a device transfer, and the locale
   config: 2.9b.
-- **The launcher icon, the splash's ground and the window's background:** with the icon.
+- **The launcher icon, the splash's ground and the window's background:** done (2026-12-10). `:app`'s
+  `generateLaunchResources` makes the adaptive icon from iOS's `AppIcon.icon` (ADR-0025, ADR-0084 §3) and both grounds
+  from `ground.background` (ADR-0086), light and dark. The splash is the system's, with the launcher icon on it.
 - **`windowSoftInputMode`:** 2.5b, with the first text field.
 - **`launchMode`:** 3.2, with the first link.
 - **How a view model chooses the content's el or en text and formats dates:** 2.6a. A `LocalizedText` that carries both
