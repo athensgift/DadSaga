@@ -69,7 +69,7 @@ targets:
         # Settings' contact, rate/share and privacy rows (ADR-0030). An empty value hides its row. The privacy URL of
         # each language is in InfoPlist.xcstrings.
         DadSagaFeedbackAddress: "hello@dadsaga.app"
-        DadSagaAppStoreID: ""
+        DadSagaAppStoreID: "6845707094"
         DadSagaPrivacyPolicyURL: "https://dadsaga.app/privacy/"
         # Native launch screen (ADR-0025): Super Dad with a baby on DSColor.background, light and dark.
         UILaunchScreen:

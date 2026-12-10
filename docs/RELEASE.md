@@ -42,7 +42,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       (Settings › Export and import) and the widget are.
 - [ ] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.
-- [ ] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show.
+- [x] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show: 6845707094, on
+      `develop` (2026-12-11). The release branch needs it too before its next build.
 - [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
       holds after the accessibility audit; otherwise soften it with the description's.
 - [ ] The website's video recorded again (`docs/demo/README.md`) if what it shows has changed. Known: the boss sheet's
@@ -57,8 +58,9 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       Write them when the snapshots and the audit come back (`.claude/rules/ios.md`), or drop them in an ADR.
 
 ## Once the app is live
-- [ ] The website, in both languages (ADR-0031): the App Store badge instead of "coming to the App Store", and the
-      Smart App Banner (`apple-itunes-app`).
+- [x] The website, in both languages (ADR-0031): the App Store badge instead of "coming to the App Store", and the
+      Smart App Banner (`apple-itunes-app`). Put up before launch, with Google Play's badge beside it (the owner,
+      2026-12-11): each link shows its store's "not available" page until that app is released.
 - [ ] Before the first update goes to TestFlight: decide whether a schema version or an id that has only been in
       TestFlight builds since the release may still change (ADR-0060, Deferred).
 
