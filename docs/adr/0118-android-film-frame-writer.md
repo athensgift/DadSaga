@@ -85,7 +85,7 @@
 - **Rule (Swift `Domain` and Kotlin `:domain`):** `SagaFilmTiming` holds `frames(seconds:framesPerSecond:)`, the fade
   lengths 12 and 9, `SagaScene.showsPhotoAlone` (a photo scene, or a quest's entry; a first and a boss draw words), and
   `clips(for:framesPerSecond:)`: per scene its frames and the fade it asks for (none for the first; 9 between two
-  photos alone, 12 otherwise); a quest with no photo is left out, as `SagaFilmScriptBuilder` leaves it. The half goes
+  photos alone, 12 otherwise); a quest with no photo is never in the storyboard (`SagaStoryboard` leaves it out). The half goes
   away from zero. `SagaFilmTimelineBuilder` calls it instead of its own arithmetic, so the golden and the film cannot
   drift: a Presentation test holds `SagaFilmCard.isPhotoAlone` to `showsPhotoAlone` over a film with every kind of
   scene.

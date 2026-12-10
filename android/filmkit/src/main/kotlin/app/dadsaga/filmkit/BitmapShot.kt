@@ -9,6 +9,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlin.math.roundToInt
 
 /** A clip's images as hardware bitmaps, and how its camera moves. */
@@ -42,7 +43,14 @@ internal class BitmapShotSource(
             try {
                 val photo = (clip.picture as? FilmPicture.Image)?.load?.invoke()
                 photo?.let { made += it.bitmap }
-                val backdrop = photo?.let { Backdrop.make(it.bitmap, spec).hardware().also(made::add) }
+                val backdrop =
+                    photo?.let {
+                        Backdrop
+                            .make(it.bitmap, spec)
+                            .also(made::add)
+                            .hardware()
+                            .also(made::add)
+                    }
                 val picture = photo?.bitmap?.hardware()?.also(made::add)
                 val card =
                     overlay
@@ -57,7 +65,10 @@ internal class BitmapShotSource(
                     backdrop = backdrop,
                     overlay = card,
                     motion = photo?.motion ?: clip.motion,
-                )
+                ).also {
+                    // A cancel that came after the last suspension would drop the finished shot unrecycled.
+                    ensureActive()
+                }
             } catch (
                 @Suppress("TooGenericExceptionCaught") error: Throwable,
             ) {

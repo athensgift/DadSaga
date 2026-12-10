@@ -104,8 +104,8 @@ internal class FilmTrack<S : FilmShot>(
         /** The shot loading ahead, once it has loaded; `null` if none is. */
         suspend fun next(): S? {
             val next = upcoming ?: return null
-            upcoming = null
-            return next.await()
+            // Kept until it has loaded, so a cancel meanwhile still waits for it and lets its shot go.
+            return next.await().also { upcoming = null }
         }
 
         fun letGo(shot: S?) {
