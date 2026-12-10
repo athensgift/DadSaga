@@ -82,14 +82,11 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02
 .figure:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 16px; }
 .family-hint { text-align: center; color: var(--text-2); font-size: 14px; margin: 8px 0 0; }
 
-/* App Store button: a placeholder until the app is live, then Apple's official badge replaces it (ADR-0031). */
-.store {
-  display: inline-flex; align-items: center; gap: 12px;
-  background: var(--text); color: var(--bg);
-  border-radius: 14px; padding: 12px 22px; text-decoration: none;
-}
-.store small { display: block; font-size: 12px; opacity: 0.8; line-height: 1.2; }
-.store strong { display: block; font-size: 19px; line-height: 1.2; }
+/* Store links: Apple's and Google's official badges at the same height, Apple's at its 40 pt minimum or more; Apple's
+   black on light and white on dark (ADR-0031). */
+.stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.store { display: inline-block; line-height: 0; border-radius: 10px; }
+.store img { display: block; height: 60px; width: auto; }
 .note { color: var(--text-2); font-size: 14px; margin: 12px 0 0; }
 
 /* Sections */
@@ -181,10 +178,10 @@ footer a { color: var(--text-2); }
   /* The hero arrives on load, a line at a time. */
   @keyframes rise { from { opacity: 0; translate: 0 18px; } }
   @keyframes arrive { from { opacity: 0; scale: 0.94; } }
-  .hero .eyebrow, .hero h1, .hero .lead, .hero .store, .hero .note { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero .eyebrow, .hero h1, .hero .lead, .hero .stores, .hero .note { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .hero h1 { animation-delay: 0.08s; }
   .hero .lead { animation-delay: 0.16s; }
-  .hero .store { animation-delay: 0.24s; }
+  .hero .stores { animation-delay: 0.24s; }
   .hero .note { animation-delay: 0.3s; }
   .hero-art { animation: arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both; }
 
