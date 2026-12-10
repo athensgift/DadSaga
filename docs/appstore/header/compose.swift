@@ -11,7 +11,7 @@ func trim(_ i: CGImage) -> CGImage {
     return i.cropping(to: CGRect(x: x0, y: y0, width: x1-x0+1, height: y1-y0+1))!
 }
 let fam = trim(NSBitmapImageRep(data: try! Data(contentsOf: URL(fileURLWithPath: "family.png")))!.cgImage!)
-let W: CGFloat = 5244, H: CGFloat = 2950
+let W: CGFloat = 3840, H: CGFloat = 1646
 for (loc, title, line) in [("en-US", "DadSaga", "You're the hero.\nReal life is the adventure."),
                            ("el", "DadSaga", "Εσύ είσαι ο ήρωας,\nη ζωή η περιπέτεια.")] {
     let c = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
@@ -23,21 +23,22 @@ for (loc, title, line) in [("en-US", "DadSaga", "You're the hero.\nReal life is 
     c.fillEllipse(in: CGRect(x: -H*0.25, y: H*0.55, width: H*0.8, height: H*0.8))
     c.setFillColor(col(0xFFFFFF, 0.04))
     c.fillEllipse(in: CGRect(x: W*0.38, y: -H*0.45, width: H*0.9, height: H*0.9))
-    // the family, right of centre, standing on a soft light
-    let fh = H * 0.70, fw = fh * CGFloat(fam.width) / CGFloat(fam.height)
-    let fx = W * 0.585, fy = H * 0.13
-    c.draw(fam, in: CGRect(x: fx, y: fy, width: fw, height: fh))
-    // the words, left of centre
+    // Apple's safe area for the header: 1646 × 661 in the middle; the words and the family stay inside it.
+    let safe = CGRect(x: (W - 1646) / 2, y: (H - 661) / 2, width: 1646, height: 661)
+    let fh = safe.height * 1.02, fw = fh * CGFloat(fam.width) / CGFloat(fam.height)
+    c.draw(fam, in: CGRect(x: safe.maxX - fw, y: safe.minY - safe.height * 0.02, width: fw, height: fh))
     NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
     func font(_ s: CGFloat, _ w: NSFont.Weight) -> NSFont { NSFont(descriptor: NSFont.systemFont(ofSize: s, weight: w).fontDescriptor.withDesign(.rounded)!, size: s)! }
-    let right = NSMutableParagraphStyle(); right.alignment = .left; right.lineHeightMultiple = 0.95
-    let t = NSAttributedString(string: title, attributes: [.font: font(H*0.15, .heavy), .foregroundColor: NSColor.white, .paragraphStyle: right])
-    let l = NSAttributedString(string: line, attributes: [.font: font(H*0.072, .semibold), .foregroundColor: NSColor(white: 1, alpha: 0.92), .paragraphStyle: right])
-    let tx = W * 0.15
-    let ts = t.size(), ls = l.size()
-    let block = ts.height + H*0.03 + ls.height, top = H/2 + block/2
-    t.draw(at: CGPoint(x: tx, y: top - ts.height))
-    l.draw(at: CGPoint(x: tx + H*0.008, y: top - ts.height - H*0.03 - ls.height))
-    let out = NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .jpeg, properties: [.compressionFactor: 0.92])!
-    try! out.write(to: URL(fileURLWithPath: "header-\(loc).jpg"))
+    let room = safe.width - fw - 40
+    var ts: CGFloat = 170, t = NSAttributedString(), l = NSAttributedString()
+    repeat {
+        t = NSAttributedString(string: title, attributes: [.font: font(ts, .heavy), .foregroundColor: NSColor.white])
+        l = NSAttributedString(string: line, attributes: [.font: font(ts * 0.42, .semibold), .foregroundColor: NSColor(white: 1, alpha: 0.92)])
+        ts -= 2
+    } while max(t.size().width, l.size().width) > room
+    let gap = ts * 0.12, block = t.size().height + gap + l.size().height, top = safe.midY + block / 2
+    t.draw(at: CGPoint(x: safe.minX, y: top - t.size().height))
+    l.draw(at: CGPoint(x: safe.minX + 4, y: top - t.size().height - gap - l.size().height))
+    let out = NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
+    try! out.write(to: URL(fileURLWithPath: "header-\(loc).png"))
 }

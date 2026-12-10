@@ -126,9 +126,13 @@ home, boss, first, timeline, film and map on the Duo. The iPhone frame adds the 
 the Duo's displays are cut with the screen masks of the simulator's iPhone Duo profile (the closed display is almost
 square on the hinge side). The drawn images are not kept in the repository: draw them again before an upload.
 
-The product page header (5244 × 2950) and the search results tile (3840 × 2560) are drawn by the scripts in
+The product page header (3840 × 1646, PNG) and the search results tile (3840 × 2560, PNG) are drawn by the scripts in
 [`header/`](header/): `swift run -c release -Xswiftc -enable-testing --package-path docs/appstore/header HeaderArt <out>/family.png`
 renders the cheering family from the app's own figures, then `compose.swift` and `search.swift` draw both languages.
+Apple's [creative asset specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications)
+ask for PNG headers (a JPEG, and the 5244 × 2950 "universal" size as JPEG, were refused as "File dimensions are
+invalid") and keep only a centred safe area in view on every device: 1646 × 661 for the header, 2168 × 1030 for the
+search tile. The words and the family stay inside it; only background and the phones' edges run past.
 
 App Store Connect has one iPhone Duo slot of at most 10 screenshots, which takes both displays' sizes. It holds five open
 (home, boss, first, film, map), then the same five closed; the timeline is left out. The images go up through Asset

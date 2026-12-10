@@ -28,18 +28,18 @@ for (loc, line) in [("en-US", "You're\nthe hero.\nReal life is\nthe adventure.")
     c.fillEllipse(in: CGRect(x: W*0.55, y: H*0.25, width: H*1.0, height: H*1.0))
     c.fillEllipse(in: CGRect(x: -H*0.3, y: -H*0.35, width: H*0.8, height: H*0.8))
     let load = { (n: String) in NSBitmapImageRep(data: try! Data(contentsOf: URL(fileURLWithPath: "\(shots)/\(loc)/iphone-medium-1206x2622/\(n).jpg")))!.cgImage! }
-    phone(c, load("05-first"), center: CGPoint(x: W*0.83, y: H*0.47), height: H*0.80, angle: -0.07)
-    phone(c, load("01-home"), center: CGPoint(x: W*0.64, y: H*0.50), height: H*0.86, angle: 0.035)
+    phone(c, load("05-first"), center: CGPoint(x: W*0.75, y: H*0.48), height: H*0.74, angle: -0.07)
+    phone(c, load("01-home"), center: CGPoint(x: W*0.61, y: H*0.50), height: H*0.80, angle: 0.035)
     NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
-    // The largest size at which the words stay clear of the phones (they start at about 0.45 of the width).
+    // Apple's safe area for search results: 2168 × 1030 in the middle. The words stay inside it; the phones may run past.
+    let safe = CGRect(x: (W - 2168) / 2, y: (H - 1030) / 2, width: 2168, height: 1030)
     let p = NSMutableParagraphStyle(); p.lineHeightMultiple = 0.95
-    var size = H * 0.105, t = NSAttributedString()
+    var size: CGFloat = 220, t = NSAttributedString()
     repeat {
         let f = NSFont(descriptor: NSFont.systemFont(ofSize: 10, weight: .bold).fontDescriptor.withDesign(.rounded)!, size: size)!
         t = NSAttributedString(string: line, attributes: [.font: f, .foregroundColor: NSColor.white, .paragraphStyle: p])
         size -= 4
-    } while t.size().width > W * 0.36
-    let sz = t.size()
-    t.draw(at: CGPoint(x: W*0.07, y: H/2 - sz.height/2))
-    try! NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .jpeg, properties: [.compressionFactor: 0.92])!.write(to: URL(fileURLWithPath: "search-\(loc).jpg"))
+    } while t.size().width > safe.width * 0.46 || t.size().height > safe.height
+    t.draw(at: CGPoint(x: safe.minX, y: safe.midY - t.size().height / 2))
+    try! NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "search-\(loc).png"))
 }
