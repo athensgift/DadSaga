@@ -18,10 +18,11 @@ done, read the rule of each platform it touches and run its commands.
   ViewState, View) → `App/DI/AppContainer.swift` ([ADR-0007](docs/adr/0007-clean-architecture.md)).
 - Check the [ADR index](docs/adr/README.md) before a feature or design question. A significant decision is a new ADR:
   accepted ones aren't rewritten but superseded; add its index row and a "Changed by" note on any ADR it changes.
-- A change in what the app handles (a stored field, a framework or SDK, an Info.plist key, a required-reason API)
-  changes the privacy manifests and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR (ADR-0051).
-  On Android (ADR-0083 §7) a stored field, library, permission or manifest component changes, in the same PR, the
-  merged-manifest allow-list, `docs/play/data-safety.md` and both privacy pages. Releases follow `docs/RELEASE.md`.
+- A change in what either app handles always changes its declarations in the same PR: on iOS (a stored field, a
+  framework or SDK, an Info.plist key, a required-reason API; ADR-0051) the privacy manifests, on Android (a stored
+  field, library, permission or manifest component; ADR-0083 §7) the merged-manifest allow-list and
+  `docs/play/data-safety.md`. Both privacy pages (`web/privacy`, `web/el/privacy`) change with it only when something
+  they say stops being true or complete (ADR-0115). Releases follow `docs/RELEASE.md`.
 
 ## Engineering habits
 - Subtract before you add: when new code covers an old path, delete the old path in the same change.

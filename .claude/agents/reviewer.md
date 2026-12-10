@@ -17,9 +17,10 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
 2. The rules in CLAUDE.md and `.claude/rules/` (no Domain types in views, DTOs only in Data, DesignSystem tokens,
    schema migrations, the string catalog).
 3. ADR-0006 product rules (no penalties, no deadlines, XP for the dad's actions only) and ADR-0004 (child data and photos stay on device).
-4. Privacy (ADR-0051 §1): a new Info.plist key, framework, SDK, required-reason API or stored field means the privacy
-   manifests (`App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy`) and both privacy pages
-   (`web/privacy`, `web/el/privacy`) change in the same PR.
+4. Privacy (ADR-0051 §1, ADR-0115): a new Info.plist key, framework, SDK, required-reason API or stored field means the privacy
+   manifests (`App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy`) change in the same
+   PR. Check that both privacy pages (`web/privacy`, `web/el/privacy`) are still true and complete; they change only
+   when they aren't.
 5. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" on every ADR it changes, and has
    the right status. An accepted ADR's body is not rewritten.
 6. The website: every page change exists in both `web/` (English) and `web/el/` (Greek).

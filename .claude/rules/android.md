@@ -63,8 +63,9 @@ paths:
 - **The merged manifest** (ADR-0083 §7, ADR-0084 §6): `:app:checkMergedManifest` reads the release build's. A new
   permission, component, `androidx.startup` initializer, `<uses-library>` or `<uses-native-library>` fails it until it
   has a line in `android/app/manifest-allowlist.txt` (ADR-0092 §2), and that line comes with `docs/play/data-safety.md`
-  and both privacy pages (`web/privacy`, `web/el/privacy`) in the same PR. So does a new stored field or library. Nothing
-  allows `INTERNET` or a Google service.
+  in the same PR. A new stored field or library changes `data-safety.md` too. Both privacy pages (`web/privacy`,
+  `web/el/privacy`) change with it only when something they say stops being true or complete (ADR-0115). Nothing allows
+  `INTERNET` or a Google service.
 - **Cloud backup is off** (ADR-0084 §4): `data_extraction_rules.xml` excludes every domain and has no
   `<device-transfer>` section; the same task checks it.
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
