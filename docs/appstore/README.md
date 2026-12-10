@@ -18,7 +18,7 @@ keywords: Apple indexes them anyway.
 | Field | Limit | en-US | el |
 | --- | --- | --- | --- |
 | Name | 30 | 26 | 28 |
-| Subtitle | 30 | 30 | 30 |
+| Subtitle | 30 | 30 | 29 |
 | Promotional text | 170 | 156 | 157 |
 | Keywords | 100 bytes | 86 | 98 |
 | Description | 4000 | 2601 | 2997 |
