@@ -196,18 +196,18 @@ enum SagaFilmCases {
     // MARK: Values
 
     /// The app's ages (ADR-0078): the second birthday is the day `w-plains` ends.
-    private static let appWorlds = [
+    static let appWorlds = [
         World(id: "w-harbour", order: 0, title: text, tagline: text, span: .beforeBirth), world("w-cave", 1, 0, 8),
         world("w-plains", 2, 9, 23), world("w-no", 3, 24, 41), world("w-why", 4, 42, 71)
     ]
 
     private static let text = LocalizedText(el: "x", en: "x")
 
-    private static func world(_ id: String, _ order: Int, _ min: Int, _ max: Int?) -> World {
+    static func world(_ id: String, _ order: Int, _ min: Int, _ max: Int?) -> World {
         World(id: id, order: order, title: text, tagline: text, span: .months(min: min, max: max))
     }
 
-    private static func anna(_ birthDay: String?) -> Child { child(SagaCases.firstChild, "Άννα", birthDay) }
+    static func anna(_ birthDay: String?) -> Child { child(SagaCases.firstChild, "Άννα", birthDay) }
 
     private static func niko(_ birthDay: String?) -> Child { child(SagaCases.secondChild, "Νίκος", birthDay) }
 
