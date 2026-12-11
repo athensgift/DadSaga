@@ -1,7 +1,8 @@
 # ADR-0120: The home page is a showcase of whole screens, each in the visitor's appearance
 
 **Status:** Accepted (2026-12-11, by the owner, who chose it from six prototypes). It changes:
-- **ADR-0070** §3 (real screens on the feature cards): the screens are whole and upright, 540 × 1174, not squares cut
+- **ADR-0070** §2 (the video "in the same phone frame"): the video has no drawn phone around it; it stands on a dark
+  stage with the screen's own corner. §3 (real screens on the feature cards): the screens are whole and upright, 540 × 1174, not squares cut
   from them, and each has a light and a dark file. Its consequence "the screens are light only" no longer holds for
   the screens; it still holds for the video and its poster.
 - **ADR-0039** (motion in CSS): the hero art's drift and the cards' lift are gone; a tile's screen lifts under the
@@ -23,14 +24,16 @@ journal, a big-screen scroll, a journey, a showcase, a poster); the owner chose 
 2. **Words.** Every sentence of the old page is kept as it was, in both languages. Each tile gains one short
    headline over its old paragraph ("Tap when you did one", "A calm guide for the hard parts", "Firsts, kept",
    "Five worlds, all open"; in Greek «Πάτα όταν την κάνεις», «Ήρεμος οδηγός για τα δύσκολα», «Οι πρώτες φορές,
-   φυλαγμένες», «Πέντε κόσμοι, όλοι ανοιχτοί»), and the old card title becomes the small label above it.
+   φυλαγμένες», «Πέντε κόσμοι, όλοι ανοιχτοί»), and the old card title becomes the small label above it, inside the same heading, so the parts keep their names for
+   someone moving by heading.
 3. **Screens.** Five screens per language, each in light and dark:
    `web/assets/screens/{home,quest,boss,first,map}-{en,el}-{light,dark}.jpg`, the whole screen at 540 × 1174 with the
    phone's own corner drawn in CSS and no device frame. A `<picture>` gives the dark file to
    `prefers-color-scheme: dark`, as the store badge and the family already do. They are taken from the demo sagas
    (`docs/demo/README.md` has the recipe); the old squares are deleted. The fan's boss and first are the tiles'
    screens again, so there they have an empty `alt`.
-4. **Text pages.** Privacy, support and the 404 page keep their look; they share the header, footer and colours.
+4. **Text pages.** Privacy, support and the 404 page keep their look; they share the header, footer and colours, and
+   their header and footer follow the page's new width (1160, from 1080).
 
 ## Rejected
 - **Dark screens only, on a dark page in both appearances.** Half the work, but the app's light side, which most

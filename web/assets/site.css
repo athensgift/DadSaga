@@ -80,16 +80,17 @@ section h2 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.06; letter-spac
 }
 @media (prefers-color-scheme: dark) { .shot { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); } }
 
-/* The fan: three screens cut off by the page's own background, the outer two tilted. */
+/* The fan: three screens, the outer two tilted, cut where the fan ends under a fade to the page's background. Its
+   height follows its width, as the screens' does, so the cut falls at the same place on them at any width. */
 .fan {
-  position: relative; max-width: 860px; margin: 56px auto 0; padding: 0 22px; height: clamp(340px, 52vw, 560px);
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: end;
+  position: relative; max-width: 860px; margin: 56px auto 0; padding: 0 22px; aspect-ratio: 860 / 560; overflow-y: clip;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start;
 }
 .fan picture:nth-child(1) { rotate: -5deg; translate: 0 48px; }
 .fan picture:nth-child(3) { rotate: 5deg; translate: 0 48px; }
-.fan::after { content: ""; position: absolute; inset: auto 0 0; height: 120px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.fan::after { content: ""; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 .hero-family { position: relative; z-index: 2; width: 190px; margin: -210px auto 0; }
-.hero-family .family-hint { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; display: inline-block; margin-top: 10px; }
+.hero-family .family-hint { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; margin: 10px 0 0 50%; width: max-content; translate: -50%; white-space: nowrap; }
 
 /* The family: Super Dad and the baby, each a button that cheers when tapped, as on the app's home (ADR-0040). The
    images are cut from one canvas by Tools/LaunchLogo, which prints these boxes. */
@@ -124,7 +125,7 @@ section h2 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.06; letter-spac
   background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 30px 30px 0; overflow: hidden; display: flex; flex-direction: column; min-height: 520px;
 }
-.tile .kind { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; }
+.tile .kind { display: block; font-size: 13px; line-height: 1.55; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; }
 .tile h3 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8px; }
 .tile p { margin: 0 0 10px; color: var(--text-2); }
 .tile .examples { color: var(--text); font-size: 15px; font-weight: 600; }
