@@ -2,7 +2,9 @@
 
 **Status:** Proposed (2026-11-29). The architect drafted it for Android PR 1.5b (`android-plan.md` §5, Phase 1: "the
 tokens export → a Kotlin theme; the contrast tests"). The plan is `android-1.5b-design-tokens-plan.md`, in the owner's
-planning notes, outside this repository. It changes:
+planning notes, outside this repository. Changed by ADR-0122 (the Deferred item "Android PR 4.4a" is decided:
+`DSFilm`'s type, spacing and margin ratios are the file's fixed group `filmLayout`, written from a new `DSFilmLayout`
+that `DSFilm` reads and generated as `DSFilmLayout`; the four weights stay in the painter). It changes:
 - **ADR-0084:**
   - §1: iOS's `DesignSystem` gains numbers for what it drew from literals: the hero palette, the photo label, the
     film's shadow and the font roles. It also gains, beside the system colours iOS keeps drawing, the values those

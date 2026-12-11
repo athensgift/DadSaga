@@ -1,7 +1,9 @@
 # ADR-0121: Android's film photos are looked at with the platform's `FaceDetector`, from the eyes it finds and nothing else, and its music is the five bundled tracks as uncompressed `:app` assets with the catalog read through `AssetManager`
 
-**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.3). It changes (on Android only; Swift's
-production code is untouched):
+**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.3). Changed by ADR-0122 (§1: Android never asks for
+a rating, so the `PhotoAnalyzer` port has no `rating` and the film's use case reads no thumbnail; §5: the film's
+renderer reads the container's analyzer and bundled music). It changes (on Android only; Swift's production code is
+untouched):
 - **ADR-0047** §2 (no photo is rated, so no entry's further photos are chosen: each keeps the dad's order), §3 (no face
   is a child's, so the camera never favours a child and never always glides in; the subject is every near face), §4
   (the photo is decoded by the analyzer to a small RGB_565 bitmap, one at a time) and §5 (Data's analyzer is

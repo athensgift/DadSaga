@@ -4,7 +4,10 @@
 revised the same day. On accepting it the owner decided that the film spike, which waits for the mid-range phone, no
 longer comes before acceptance: it decides only whether the film is in Android 1.0 (§1).
 Changed by ADR-0121 (§3's music row: the tracks are `:app`'s assets, read in place and stored uncompressed; the Data
-layer's photo analyzer is `FaceDetectorPhotoAnalyzer`).
+layer's photo analyzer is `FaceDetectorPhotoAnalyzer`) and ADR-0122 (§7, Film: the opening's picture of the family is a
+Compose capture, the other cards `Canvas` and `StaticLayout`; §3's film-timing row: the golden also holds each clip's
+glide and the music's fade, and `saga-film-camera.json` records the camera; `:presentation` may test with
+`:contractreplay`).
 
 The architect drafted it for the owner's first Android analysis (roadmap Phase 5: "Android (native or KMP)"); the
 analysis is `android-plan.md`, in the owner's planning notes, outside this repository. It folds in:
