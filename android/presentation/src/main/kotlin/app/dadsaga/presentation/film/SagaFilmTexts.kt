@@ -3,6 +3,7 @@ package app.dadsaga.presentation.film
 import app.dadsaga.application.SagaFilm
 import app.dadsaga.application.Soundtrack
 import app.dadsaga.application.SoundtrackLicence
+import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DateInterval
 import app.dadsaga.domain.SagaCredits
 import app.dadsaga.domain.SagaPeriod
@@ -28,14 +29,20 @@ internal class SagaFilmTexts(
     fun span(span: DateInterval): LocalizedText = LocalizedText.MonthSpan(span.start, span.end, zone)
 
     /** "Year 2", the world's title, or "The whole saga". */
-    fun periodTitle(film: SagaFilm): LocalizedText =
-        when (val period = film.period) {
+    fun periodTitle(film: SagaFilm): LocalizedText = periodTitle(film.period, film.catalog)
+
+    /** "Year 2", the world's title, or "The whole saga": also for a period the sheet offers, or home's offer. */
+    fun periodTitle(
+        period: SagaPeriod,
+        catalog: ContentCatalog,
+    ): LocalizedText =
+        when (period) {
             is SagaPeriod.Year -> {
                 Strings.year(period.number)
             }
 
             is SagaPeriod.World -> {
-                film.catalog
+                catalog
                     .world(period.id)
                     ?.title
                     ?.bilingual() ?: Strings.theWholeSaga

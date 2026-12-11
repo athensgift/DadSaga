@@ -25,7 +25,7 @@ class DataTransferMessagesTests {
             DataTransferMessages.exportFailed(failure(SagaCopyError.NothingToCopy)),
         )
         assertEquals(
-            unchanged(Strings.copyNotEnoughSpace),
+            unchanged(Strings.notEnoughSpace),
             DataTransferMessages.exportFailed(failure(SagaCopyError.NotEnoughSpace)),
         )
         assertEquals(unchanged(Strings.exportFailed), DataTransferMessages.exportFailed(failure(SagaCopyError.Failed)))
@@ -42,7 +42,7 @@ class DataTransferMessagesTests {
                 SagaCopyError.Damaged to Strings.copyIncomplete,
                 SagaCopyError.MadeOnIPhone to Strings.copyMadeOnIphone,
                 SagaCopyError.Unreadable to Strings.copyUnreadable,
-                SagaCopyError.NotEnoughSpace to Strings.copyNotEnoughSpace,
+                SagaCopyError.NotEnoughSpace to Strings.notEnoughSpace,
                 SagaCopyError.NothingToCopy to Strings.importFailed,
                 SagaCopyError.Failed to Strings.importFailed,
             )

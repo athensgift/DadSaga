@@ -16,7 +16,7 @@ object DataTransferMessages {
         val reason =
             when (error.copyError()) {
                 SagaCopyError.NothingToCopy -> Strings.theresNothingToExportYet
-                SagaCopyError.NotEnoughSpace -> Strings.copyNotEnoughSpace
+                SagaCopyError.NotEnoughSpace -> Strings.notEnoughSpace
                 else -> Strings.exportFailed
             }
         return LocalizedText.Joined(listOf(reason, Strings.yourSagaHasntChanged), separator = " ")
@@ -33,7 +33,7 @@ object DataTransferMessages {
                 SagaCopyError.NotACopy, SagaCopyError.Incomplete, SagaCopyError.Damaged -> Strings.copyIncomplete
                 SagaCopyError.MadeOnIPhone -> Strings.copyMadeOnIphone
                 SagaCopyError.Unreadable -> Strings.copyUnreadable
-                SagaCopyError.NotEnoughSpace -> Strings.copyNotEnoughSpace
+                SagaCopyError.NotEnoughSpace -> Strings.notEnoughSpace
                 SagaCopyError.NothingToCopy, SagaCopyError.Failed, null -> Strings.importFailed
             }
         return if (replacesSaga) {
