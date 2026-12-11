@@ -2,7 +2,6 @@ package app.dadsaga.presentation.home
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import app.dadsaga.presentation.shared.PhotoDraft
 import app.dadsaga.presentation.shared.PhotoDrafts
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PickedPhoto
+import app.dadsaga.presentation.shared.pressBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -188,8 +188,7 @@ class HomeMomentDeviceTests {
     fun givenAnUntouchedNewPage_whenBackIsPressed_thenTheGridShowsWithoutAsking() {
         val state = showStateful(HomeSheet(newPage()))
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)
         rule.onNodeWithText(FIRST).assertIsDisplayed()
@@ -204,7 +203,8 @@ class HomeMomentDeviceTests {
         rule.waitUntil(TIMEOUT) { actions.notes.lastOrNull() == "Στο σαλόνι" }
         rule.waitForIdle()
 
-        backUntilAsked()
+        rule.pressBack()
+        rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         assertEquals(1, actions.backs)
         rule.onAllNodesWithText(Strings.save.string()).assertCountEquals(1) // The page's own, not the question's.
         rule.onNodeWithText(Strings.keepEditing.string()).performClick()
@@ -212,7 +212,8 @@ class HomeMomentDeviceTests {
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)
         rule.onNode(hasText(PAGE_TITLE) and isHeading()).assertIsDisplayed()
 
-        backUntilAsked()
+        rule.pressBack()
+        rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNodeWithText(Strings.discard.string()).performClick()
         rule.waitForIdle()
 
@@ -305,20 +306,6 @@ class HomeMomentDeviceTests {
         rule.waitForIdle()
         val page = LocalizedText.Joined(listOf(Strings.photoOf(1, 2), Verbatim(MOMENT)), ", ").string()
         rule.onNode(hasContentDescription(page)).assertIsDisplayed()
-    }
-
-    /**
-     * Back until the question shows, at most twice: with the note focused the keyboard may be up, and the first Back
-     * only closes it, as on a phone.
-     */
-    private fun backUntilAsked() {
-        val question = Strings.discardChangesQuestion.string()
-        repeat(2) {
-            if (rule.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty()) return
-            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-            rule.waitForIdle()
-        }
-        rule.onNodeWithText(question).assertIsDisplayed()
     }
 
     private fun hasRole() = SemanticsMatcher.keyIsDefined(SemanticsProperties.Role)

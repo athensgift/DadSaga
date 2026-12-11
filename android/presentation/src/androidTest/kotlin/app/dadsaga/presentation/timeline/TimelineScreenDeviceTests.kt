@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.timeline
 
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +47,7 @@ import app.dadsaga.presentation.shared.MomentDetails
 import app.dadsaga.presentation.shared.MomentEntry
 import app.dadsaga.presentation.shared.MomentPage
 import app.dadsaga.presentation.shared.PhotoLoader
+import app.dadsaga.presentation.shared.pressBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -291,8 +291,7 @@ class TimelineScreenDeviceTests {
     fun givenAnUnsavedNote_whenBackIsPressed_thenTheQuestionOffersSave_andSaveSavesTheJournal() {
         showStateful(journalEditor(note = "x"))
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
         rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNodeWithText(Strings.keepEditing.string()).assertIsDisplayed()
         // The question's Save: the sheet is a dialog window too, so the one beside Discard.
@@ -334,8 +333,7 @@ class TimelineScreenDeviceTests {
     fun givenASaveUnderWay_whenBackIsPressed_thenNothingAsks_andCloseWaits() {
         showStateful(journalEditor(note = "x"), isSaving = true)
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         assertEquals(0, actions.dismissals)
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)

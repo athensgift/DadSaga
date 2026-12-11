@@ -1,6 +1,6 @@
 # ADR-0124: Android's tab labels grow with the font scale only as far as their item's width allows, and are kept whole down to their default size
 
-**Status:** Proposed (2026-12-11), for the owner to accept with its PR. It changes **ADR-0096** §5 (the bar and the
+**Status:** Accepted (2026-12-11; proposed the same day with PR #211). It changes **ADR-0096** §5 (the bar and the
 rail: "Labels are always shown, on one line", and they are also kept whole, at the size this record gives) and §10
 (the root's device tests check the labels at a font scale of 2).
 

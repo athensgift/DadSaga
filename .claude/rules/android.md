@@ -43,6 +43,9 @@ paths:
   `./gradlew :presentation:connectedDebugAndroidTest -q` with
   `spike36` (ADR-0096 §10). A whole film is measured on a phone with `SagaFilmMeasurementTests` (its comment has the
   command), in `:presentation`'s test package; `:heroart`'s `ArtStill` runs `:heroart`'s suite.
+- A device test presses Back with `rule.pressBack()` (`presentation/src/androidTest/.../shared/PressBack.kt`), never with
+  an injected key (`sendKeyDownUpSync`, Espresso's or UiDevice's `pressBack`): the system gives that key to whichever
+  window holds its focus.
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
@@ -111,6 +114,10 @@ paths:
   emulator -avd spike36 -no-snapshot-save &
   adb wait-for-device
   ```
+- One instrumented run or `ui-check-android` at a time on `spike36`: each run installs its module's test package and
+  starts its own activities, so a second one at the same time kills the first's process or takes its window. A session
+  that shares the emulator asks the others first and says when it is done. A failure seen while another run was
+  going on is run again alone before anyone chases it.
 - Build and install, in a shell that has sourced `env.sh`: `(cd android && ./gradlew :app:installDebug -q)`.
 - The app (ADR-0096 §11):
   ```bash

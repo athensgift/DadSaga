@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.home
 
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +35,7 @@ import app.dadsaga.localization.LocalizedText.Verbatim
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.shared.pressBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -209,8 +209,7 @@ class HomeSheetDeviceTests {
     fun givenASaveUnderWay_whenBackIsPressed_thenTheSheetStays() {
         show(HomeSheet(quest()), isSaving = true)
 
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertIsDisplayed()
         assertEquals(0, actions.dismissals)
@@ -220,8 +219,7 @@ class HomeSheetDeviceTests {
     fun givenNoSave_whenBackIsPressed_thenTheCloseIsAskedFor() {
         show(HomeSheet(quest()))
 
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         assertEquals(1, actions.dismissals)
     }
