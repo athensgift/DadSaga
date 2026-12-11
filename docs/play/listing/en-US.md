@@ -16,7 +16,7 @@ DadSaga
 An RPG for new dads and dads-to-be: real-life quests, calm guides, the firsts.
 ```
 
-## Full description (4000): 2734
+## Full description (4000): 2771
 
 ```text
 An RPG for new dads and dads-to-be. You're the hero, your kid is your companion, and real life is the adventure.
@@ -39,7 +39,7 @@ Before the birth
 Add your child as "Not born yet" and your saga starts in the Harbour of Waiting: practical quests for the months before, and the first firsts, like the day you found out. DadSaga never asks for a due date and never counts down.
 
 Your saga, kept and made into a film
-Every quest, boss and first, with your notes and photos, gathered month by month on the Timeline. Turn a year, a world or the whole saga into a short film with music you choose, made on your phone.
+Every quest, boss and first, with your notes and photos, gathered month by month on the Timeline. Turn a year, a world or the whole saga into a short film with music you choose, made on your phone. Save it to your gallery or share it.
 
 A game with no pressure
 - Titles are for what you do. Never for your child's development.

@@ -468,6 +468,14 @@ the first TestFlight build.
       and the app's one file provider, "Save to gallery" into `Movies/DadSaga` with no permission; the film stops when
       the app leaves, as on iOS, and is deleted on closing and at launch; both privacy pages checked and unchanged
       (ADR-0123). Android's Phase 4 done.
+    - ✅ 5.1, the Play release prepared: `docs/RELEASE-android.md`'s Production section (closed testing, which the
+      organization account isn't required to run; what the first production release freezes and how each is checked;
+      the staged rollout and when to halt; the tag, its GitHub Release and the merge back), the A32 film test of
+      2026-12-11 ticked; the Play listing's eight phone screenshots in each language and its feature graphic, drawn by
+      `Tools/PlayListing/` from the demo saga the debug build saves; the listing's texts with the film's gallery and
+      sharing; the Data safety answers to enter; the support pages' film step naming "Save to gallery" and "Share".
+    - 5.2, the Play release, by the owner: the upload key, the first internal testing build, the listing and Data
+      safety in the Console, a closed test, then production (`docs/RELEASE-android.md`).
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

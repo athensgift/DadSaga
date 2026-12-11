@@ -9,6 +9,8 @@ into the Play Console. The App Store's listing is `docs/appstore/`; this one sta
 | [`en-US.md`](en-US.md) | English (United States): the default language of the listing |
 | [`el.md`](el.md) | Greek (el-GR): a translation of it |
 | [`icon.png`](icon.png) | The app icon, for both languages |
+| [`feature-graphic.png`](feature-graphic.png) | The feature graphic, 1024 × 500, for both languages: it has no text |
+| `screenshots/<locale>/phone-1080x1920/` | The phone screenshots, `NN-name.jpg` in the order they are uploaded |
 
 ## The fields
 
@@ -18,7 +20,7 @@ Play counts characters, not bytes, so a Greek letter counts as one. Each file wr
 | --- | --- | --- | --- | --- |
 | App name | 30 | 7 | 7 | Grow users → Store presence → Store listings → Default store listing → App details |
 | Short description | 80 | 78 | 77 | The same page; the first lines a visitor sees under the screenshots |
-| Full description | 4000 | 2734 | 3188 | The same page |
+| Full description | 4000 | 2771 | 3234 | The same page |
 
 The Greek text goes in the same page's "Manage translations" → "Add your own translation text" → Greek (el-GR).
 
@@ -30,7 +32,6 @@ The full description is plain text: Play would render some HTML, and none is use
 the name and both descriptions.
 
 Not in these files:
-- **The other graphics** (the feature graphic, the phone screenshots): they wait for the Android UI.
 - **Release notes** ("What's new", 500 characters per language): they go with each release, in Test and release.
 - **Contact details, category, tags, App content and the content rating**: set when the app was created (2026-12-01).
   The privacy-policy link is `https://dadsaga.app/privacy/` (`docs/play/data-safety.md`).
@@ -67,14 +68,77 @@ or shadow, which Play adds itself.
   - the widget (Glance), the weekly reminder, the per-app language and TalkBack (§7);
   - no in-app purchases: the coffee tip comes after 1.0.
 
+## The graphics
+
+Checked on 2026-12-11 against Play's [preview assets](https://support.google.com/googleplay/android-developer/answer/9866151):
+phone screenshots are 2 to 8 per language, JPEG or 24-bit PNG of at most 8 MB, each side 320 to 3,840 px and the long
+side at most 2.3 times the short; for the recommendations Play makes, at least four of at least 1080 px, 9:16 portrait
+from 1080 × 1920. The feature graphic is 1024 × 500, JPEG or 24-bit PNG with no alpha, with nothing important at its
+edges, no store badge, no device and nothing that copies the icon. The iOS listing's screenshots are the screens as they
+are, with no frame or caption (`docs/appstore/README.md`), and so are these.
+
+They go in Grow users → Store presence → Store listings → Default store listing → Graphics: the feature graphic, then
+"Phone screenshots" in the order of their names; the Greek set in the Greek translation's Graphics, where "Use the
+default language's graphics" is turned off for the screenshots and the feature graphic is the same file.
+
+| Screenshot | What it shows |
+| --- | --- |
+| `01-home` | Adventure: Super Dad, Lena and Alex, "Level 3 · Dad with a few tricks" |
+| `02-quest` | The "Bath master" sheet with its tip, before it is recorded |
+| `03-timeline` | The Timeline for everyone: Alex's park, Lena's boss and lullaby |
+| `04-map` | The world map, Lena in the Swamp of No Sleep |
+| `05-film` | The Saga film sheet: Lena, the whole saga, paused on her first smile, with Share and Save to gallery |
+| `06-widget` | The widget's quest of the week, cut from the launcher and set on the listing's ground with the family |
+| `07-settings` | Settings: the language, the appearance, the weekly reminder, the hero and the family |
+| `08-home-dark` | Adventure again, dark |
+
+### How they are made
+
+All of it is drawn again by one script, on `spike36` with the debug build installed (`.claude/rules/android.md`), from
+the repository root:
+
+```bash
+. /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh
+(cd android && ./gradlew :app:installDebug -q)
+ANDROID_SERIAL=emulator-5570 Tools/PlayListing/screenshots.sh        # or: … screenshots.sh el
+```
+
+It clears the app's data and saves the demo saga of `docs/demo/` (ADR-0070) through the debug build's
+`SampleFamilyActivity --es family demo` (`--es lang el` for Greek): the same family, entries, notes and photos as iOS's
+`demo-en.dadsaga` and `demo-el.dadsaga`, which Android can't import (ADR-0090). It draws the app at 1080 × 1920 with the
+status bar still at 9:41, taps through the screens by their labels, writes each as JPEG (Play refuses the capture's
+alpha channel), then puts the window size, the language, the appearance and the app's data back. The launcher keeps the
+widgets the script placed. `Tools/PlayListing/playlisting.swift` sets the widget on the listing's ground and draws the
+feature graphic: the family's figures of `web/assets/family/` (the art the app draws, as the website shows it) on the
+accent of `contract/design-tokens.json`, with no text, so one file serves both languages and Play's own title and icon
+beside it are not repeated.
+
+They go out of date as iOS's do: when a screen they show changes, and as the demo saga ages (Lena leaves the Swamp of
+No Sleep at 9 months, on 12 April 2027). The widget's quest of the week is the week's.
+
+## Data safety: what to enter
+
+The answers are those of [`docs/play/data-safety.md`](../data-safety.md) (version 22): the release build collects and
+shares nothing. In Policy and programs → App content → Data safety, checked against
+[Google's page](https://support.google.com/googleplay/android-developer/answer/10787469) on 2026-12-11:
+
+1. **Overview:** Next.
+2. **Data collection and security** → "Does your app collect or share any of the required user data types?": **No**.
+   The questions on encryption in transit and on deleting data are asked only after a Yes.
+3. **Security practices:** leave "Committed to follow the Families policy" off (the app is for adults, 18 and over, in
+   Target audience) and declare no independent security review.
+4. **Store listing preview:** it reads "No data collected" and "No data shared with third parties". Next, then Save,
+   and send the change for review with the next release.
+
+The privacy policy's link (`https://dadsaga.app/privacy/`) is set in App content's Privacy policy, not in this form.
+
 ## Before pasting
 
 The text describes Android 1.0 as `docs/ROADMAP.md` plans it, before it is built. Check these against the build that
 goes to production, and change the text here first if one doesn't hold:
-- **The film.** The film spike decides whether it is in Android 1.0 (ADR-0084 §1). If it isn't, the section "Your
-  saga, kept and made into a film" in both files loses the film from its heading and its text and keeps only the
-  Timeline; the short descriptions stay as they are.
-- **The widget and the weekly reminder** are in the release.
+- **The film** is in Android 1.0 (Phase 4, ADR-0122, ADR-0123), tested whole on the owner's Galaxy A32 with his photos
+  on 2026-12-11; the text says it is made on the phone and saved to the gallery or shared.
+- **The widget and the weekly reminder** are in the release (Phase 4, ADR-0114).
 - **Accessibility:** every screen works with large fonts and TalkBack, and the avatars and the film's photos stay still
   with animations off.
 - **The disclaimer** still fits the Health apps category chosen in App content.
