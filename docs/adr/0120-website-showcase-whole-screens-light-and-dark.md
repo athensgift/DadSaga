@@ -2,7 +2,8 @@
 
 **Status:** Accepted (2026-12-11, by the owner, who chose it from six prototypes). It changes:
 - **ADR-0070** §2 (the video "in the same phone frame"): the video has no drawn phone around it; it stands on a dark
-  stage with the screen's own corner. §3 (real screens on the feature cards): the screens are whole and upright, 540 × 1174, not squares cut
+  stage with the screen's own corner.
+- **ADR-0070** §3 (real screens on the feature cards): the screens are whole and upright, 540 × 1174, not squares cut
   from them, and each has a light and a dark file. Its consequence "the screens are light only" no longer holds for
   the screens; it still holds for the video and its poster.
 - **ADR-0039** (motion in CSS): the hero art's drift and the cards' lift are gone; a tile's screen lifts under the

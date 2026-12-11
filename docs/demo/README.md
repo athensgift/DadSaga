@@ -97,7 +97,7 @@ screens of an iPhone 17 simulator with this saga imported, each taken twice:
 
 ```bash
 xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-xcrun simctl ui <udid> appearance light   # then dark
+xcrun simctl ui <udid> appearance light   # then dark; wait about 8 s, or the Dynamic Island is in the picture
 xcrun simctl io <udid> screenshot --type=png raw.png
 sips -Z 1174 -s format jpeg -s formatOptions 82 raw.png --out web/assets/screens/<name>-<lang>-<light|dark>.jpg
 ```
