@@ -11,8 +11,8 @@
   --xp: #046C4E;
   --legendary: #875700;
   --boss: #AD3709;
-  --radius: 20px;
-  --max: 1080px;
+  --radius: 32px;
+  --max: 1160px;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@ body {
   font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 a { color: var(--accent); }
-img { max-width: 100%; height: auto; display: block; }
+img, video { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
 /* Header: stays at the top, over a frosted copy of the page's background. */
@@ -57,14 +57,41 @@ section[id] { scroll-margin-top: 72px; }
 .nav a:hover { color: var(--text); }
 .nav .lang { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 
-/* Hero */
-.hero { padding: 40px 0 56px; }
-.hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
-.eyebrow { color: var(--accent); font-weight: 600; font-size: 15px; letter-spacing: 0.02em; margin: 0 0 12px; }
+/* The home page (ADR-0120): the app is the picture. A centred hero over a fan of three whole screens, a grid of tiles
+   where each screen rises out of its tile, the film on a dark stage. */
 h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px; }
-.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--text-2); margin: 0 0 28px; max-width: 34em; }
+h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 12px; }
+section { padding: 88px 0; }
+section h2 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 14px; font-weight: 800; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: 15px; margin: 0 0 14px; }
+.lead { font-size: clamp(18px, 2.1vw, 22px); color: var(--text-2); margin: 0 auto 28px; max-width: 34em; }
+.section-lead { color: var(--text-2); max-width: 38em; margin: 0 0 32px; font-size: 19px; }
 .nowrap { white-space: nowrap; }
-.hero-art { justify-self: center; max-width: 300px; width: 100%; }
+
+.hero { text-align: center; padding: 56px 0 0; overflow: hidden; }
+.hero h1 { font-size: clamp(40px, 6.6vw, 76px); line-height: 1.02; letter-spacing: -0.035em; margin: 0 auto 20px; font-weight: 800; max-width: 12em; }
+.hero .stores, .cta .stores { justify-content: center; }
+
+/* A whole screen of the app, upright, with the phone's own corner and no drawn device around it; the dark one for a
+   visitor in dark (ADR-0120). */
+.shot {
+  display: block; width: 100%; aspect-ratio: 540 / 1174; border-radius: 13% / 6%;
+  border: 1px solid var(--line); background: var(--surface); box-shadow: 0 24px 60px rgba(30, 40, 90, 0.16);
+}
+@media (prefers-color-scheme: dark) { .shot { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); } }
+
+/* The fan: three screens, the outer two tilted, cut where the fan ends under a fade to the page's background. Its
+   height, gap and padding follow its width, as the screens' size does, so the cut falls at the same place on them at
+   any width. */
+.fan {
+  position: relative; max-width: 860px; margin: 56px auto 0; padding: 0 2.6%; aspect-ratio: 860 / 560; overflow-y: clip;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.3%; align-items: start;
+}
+.fan picture:nth-child(1) { rotate: -5deg; translate: 0 8.6%; }
+.fan picture:nth-child(3) { rotate: 5deg; translate: 0 8.6%; }
+.fan::after { content: ""; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.hero-family { position: relative; z-index: 2; width: 190px; margin: -210px auto 0; }
+.hero-family .family-hint { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; margin: 10px 0 0 50%; width: max-content; translate: -50%; white-space: nowrap; }
 
 /* The family: Super Dad and the baby, each a button that cheers when tapped, as on the app's home (ADR-0040). The
    images are cut from one canvas by Tools/LaunchLogo, which prints these boxes. */
@@ -84,67 +111,67 @@ h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02
 
 /* Store links: Apple's and Google's official badges at the same height, Apple's at its 40 pt minimum or more; Apple's
    black on light and white on dark. Google asks for clear space of a quarter of the badge's height (ADR-0031). */
-.stores { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+.stores { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .store { display: inline-block; line-height: 0; border-radius: 10px; }
 .store img { display: block; height: 60px; width: auto; }
-.note { color: var(--text-2); font-size: 14px; margin: 12px 0 0; }
+.note { color: var(--text-2); font-size: 14px; margin: 14px 0 0; }
 
-/* Sections */
-section { padding: 48px 0; }
-h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 12px; }
-.section-lead { color: var(--text-2); margin: 0 0 28px; max-width: 40em; }
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.card { background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid var(--line); }
-.card h3 { margin: 0 0 6px; font-size: 20px; display: flex; align-items: center; gap: 10px; }
-.card p { margin: 0; color: var(--text-2); }
-.card .examples { margin-top: 12px; font-size: 15px; color: var(--text); }
-/* A real screen of the app on top of a feature card: a square cut from it in the file itself, the part the card is
-   about (ADR-0070). */
-.card .shot {
-  width: 100%; aspect-ratio: 1;
-  border-radius: 14px; border: 1px solid var(--line); margin-bottom: 18px; background: var(--bg);
+/* The four parts of the game, a tile each in its own colour, with its screen rising out of the tile's floor. */
+.quest { --c: var(--accent); }
+.boss { --c: var(--boss); }
+.legendary { --c: var(--legendary); }
+.xp { --c: var(--xp); }
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.tile {
+  background: color-mix(in srgb, var(--c) 9%, var(--surface)); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 30px 30px 0; overflow: hidden; display: flex; flex-direction: column; min-height: 520px;
 }
-.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.dot.quest { background: var(--accent); }
-.dot.boss { background: var(--boss); }
-.dot.legendary { background: var(--legendary); }
-.dot.xp { background: var(--xp); }
+.tile .kind { display: block; font-size: 13px; line-height: 1.55; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; }
+.tile h3 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8px; }
+.tile p { margin: 0 0 10px; color: var(--text-2); }
+.tile .examples { color: var(--text); font-size: 15px; font-weight: 600; }
+.tile picture { margin-top: auto; padding-top: 22px; display: block; }
+.tile .shot { max-width: 300px; margin: 0 auto -62%; }
+.t1, .t2 { grid-column: span 3; }
+.t3 { grid-column: span 2; }
+.t3 .shot { margin-bottom: -40%; }
+.t4 { grid-column: span 4; flex-direction: row; gap: 30px; }
+.t4 > div { flex: 1; padding-bottom: 30px; }
+.t4 picture { flex: 0 0 280px; margin-top: 0; padding-top: 0; }
 
-.rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; counter-reset: rule; padding: 0; margin: 0; list-style: none; }
-.rules li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px 20px 64px; position: relative; }
-.rules li::before {
-  counter-increment: rule; content: counter(rule);
-  position: absolute; left: 20px; top: 18px; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--accent); color: var(--on-tint); font-weight: 700; display: grid; place-items: center; font-size: 15px;
-}
-.rules strong { display: block; }
+/* Before the birth (ADR-0053's world 0): four columns of words, no screens. */
+.bcards { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.bcard { padding: 26px 24px 26px 0; border-right: 1px solid var(--line); }
+.bcard + .bcard { padding-left: 24px; }
+.bcard:last-child { border-right: 0; }
+.bcard h3 { margin: 0 0 8px; font-size: 21px; }
+.bcard h3::before { content: ""; display: block; width: 28px; height: 4px; border-radius: 2px; background: var(--c); margin-bottom: 14px; }
+.bcard p { margin: 0; color: var(--text-2); font-size: 16px; }
+.bcard .examples { margin-top: 12px; color: var(--text); font-size: 15px; }
+.bcards + .note { margin-top: 20px; max-width: 46em; }
+
+/* Your saga: the demo video of the real app, a tour that ends on the saga film (ADR-0070), on a stage that is dark in
+   both appearances. It plays only in view, and not with Reduce Motion (site.js); otherwise the poster shows. */
+.stage { background: #0E0E16; color: #F2F2F7; border-radius: 48px; margin: 0 14px; }
+.stage .wrap { display: grid; grid-template-columns: 1fr 300px; gap: 64px; align-items: center; }
+.stage .section-lead { color: #B4B4C2; margin-bottom: 18px; }
+.clip { display: block; width: 100%; border-radius: 13% / 6%; box-shadow: 0 0 0 1px #FFFFFF22, 0 30px 90px #6F90F555; }
+.pills { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pills li { border: 1px solid #FFFFFF33; border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 600; }
+
+.rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; counter-reset: rule; padding: 0; margin: 0; list-style: none; }
+.rules li { counter-increment: rule; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 30px; }
+.rules li::before { content: "0" counter(rule); display: block; font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 26px; }
+.rules strong { display: block; font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 6px; }
 .rules span { color: var(--text-2); }
 
-/* Before the birth (ADR-0053's world 0): the home page's cards again, with a note under them. */
-.before-section { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--legendary) 7%, transparent) 50%, transparent); }
-.before-section .note { margin-top: 20px; max-width: 46em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 16px 0 16px 34px; position: relative; border-top: 1px solid var(--line); font-weight: 600; }
+.checks li::before { content: "✓"; position: absolute; left: 0; color: var(--xp); font-weight: 800; }
 
-/* Your saga: the demo video of the real app, a tour that ends on the saga film (ADR-0070), in a phone frame. It plays only in view,
-   and not with Reduce Motion (site.js); otherwise the poster shows. */
-.timeline-section { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 8%, transparent)); }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-.pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pills li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 600; }
-.phone {
-  justify-self: center; width: 100%; max-width: 300px; overflow: hidden;
-  background: #F2F2F7; border: 10px solid var(--text); border-radius: 48px;
-  box-shadow: 0 24px 60px rgba(30, 40, 90, 0.18);
-}
-.clip { display: block; width: 100%; height: auto; }
-
-.privacy-band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.privacy-band .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
-.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.checks li { padding-left: 30px; position: relative; }
-.checks li::before { content: "✓"; position: absolute; left: 0; color: var(--xp); font-weight: 700; }
-
-.cta { text-align: center; padding: 64px 0; }
-.cta .lead { margin-left: auto; margin-right: auto; }
+.cta { text-align: center; }
+.cta h2 { max-width: 14em; margin: 0 auto 16px; }
 
 /* Text pages (privacy, support) */
 .doc { max-width: 720px; padding-top: 24px; padding-bottom: 56px; }
@@ -170,51 +197,37 @@ footer a { color: var(--text-2); }
 
 /* Motion (ADR-0039): CSS, apart from the family's cheer and the demo video (ADR-0040, ADR-0070). Calm, never looping, and only for visitors
    who haven't asked for reduced motion. Scroll-linked reveals need scroll-driven animations; a browser without them
-   shows everything at once, as before. Reveals animate `translate` and `opacity`; hovers use `transform`, so the two
-   never fight. */
+   shows everything at once. A tile reveals and its screen lifts under the pointer: two elements, so the two never
+   fight. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  /* The hero arrives on load, a line at a time. */
-  @keyframes rise { from { opacity: 0; translate: 0 18px; } }
-  @keyframes arrive { from { opacity: 0; scale: 0.94; } }
-  .hero .eyebrow, .hero h1, .hero .lead, .hero .stores, .hero .note { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* The hero arrives on load, a line at a time, then the screens. */
+  @keyframes rise { from { opacity: 0; translate: 0 22px; } }
+  .hero .eyebrow, .hero h1, .hero .lead, .hero .stores, .hero .note { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .hero h1 { animation-delay: 0.08s; }
   .hero .lead { animation-delay: 0.16s; }
   .hero .stores { animation-delay: 0.24s; }
   .hero .note { animation-delay: 0.3s; }
-  .hero-art { animation: arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both; }
+  .fan picture { animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+  .fan picture:nth-child(2) { animation-delay: 0.2s; }
 
   /* A cheer lands with a little spring, like the app's (response 0.3, damping 0.45). */
   @keyframes spring { 0% { scale: 1 0.94; } 35% { scale: 0.97 1.05; } 65% { scale: 1.02 0.98; } 100% { scale: 1; } }
   .figure.cheering { animation: spring 0.45s ease-out; }
 
-  /* Cards lift a little under the pointer. */
+  /* A tile's screen comes up a little under the pointer. */
   @media (hover: hover) {
-    .card, .rules li { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-    .card:hover, .rules li:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(30, 40, 90, 0.12); }
+    .tile .shot { transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .tile:hover .shot { translate: 0 -18px; }
   }
 
   @supports (animation-timeline: view()) {
-    /* Everything below the hero rises into place as it scrolls into view. */
-    @keyframes reveal { from { opacity: 0; translate: 0 28px; } }
-    section:not(.hero) h2, .section-lead, .card, .rules li, .pills li, .checks li, .phone, .privacy-band a, .cta .lead {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-    /* A feature card (with its square screen) and the phone are nearly as tall as a laptop's window in two columns,
-       so a range in their own height left them half faded while already in full view (Safari on the Mac,
-       2026-11-26). They rise over a share of the window instead, done once their top is about a third of the way up it.
-       Short cards (no screen) keep a range in their own height, which ends before they are fully in. */
-    .card:has(.shot), .phone { animation-range: entry 0% entry 30vh; }
-    /* The second card of a row follows the first. */
-    .card:nth-child(even), .rules li:nth-child(even) { animation-range: entry 15% entry 95%; }
-    .card:has(.shot):nth-child(even) { animation-range: entry 5vh entry 35vh; }
-
-    /* The hero art drifts slower than the page as it scrolls away. */
-    @keyframes drift { to { translate: 0 64px; } }
-    .hero-art { animation: arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both, drift linear both; animation-timeline: auto, scroll(); animation-range: normal, 0 640px; }
+    /* Tiles, rules and the film rise into place as they scroll into view. They are tall, so the range is a share of
+       the window, not of their own height: one in their height left them half faded while in full view (Safari on
+       the Mac, 2026-11-26). */
+    @keyframes reveal { from { opacity: 0; translate: 0 32px; scale: 0.97; } }
+    .tile, .rules li, .bcard, .clip { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30vh; }
 
     /* The header gets its edge once the page has scrolled under it. */
     @keyframes edge { to { box-shadow: 0 1px 0 var(--line); } }
@@ -222,10 +235,25 @@ footer a { color: var(--text-2); }
   }
 }
 
+@media (max-width: 900px) {
+  .t1, .t2, .t3, .t4 { grid-column: span 6; }
+  .bcards { grid-template-columns: 1fr 1fr; }
+  .bcard:nth-child(2) { border-right: 0; }
+  .bcard:nth-child(3) { padding-left: 0; }
+  .bcard:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
 @media (max-width: 760px) {
-  .hero { padding-top: 16px; }
-  .hero .wrap, .privacy-band .wrap, .split { grid-template-columns: 1fr; }
-  .hero-art { max-width: 240px; grid-row: 1; }
-  .cards, .rules { grid-template-columns: 1fr; }
+  section { padding: 56px 0; }
+  .stage .wrap, .two, .rules { grid-template-columns: 1fr; }
+  .stage { margin: 0; border-radius: 32px; }
+  .stage .wrap > :last-child { max-width: 300px; justify-self: center; }
+  .t4 { flex-direction: column; gap: 0; }
+  .t4 > div { padding-bottom: 0; }
+  .t4 picture { flex: none; margin-top: auto; padding-top: 22px; }
+  .tile { min-height: 0; }
+  .tile .shot, .t3 .shot { max-width: 250px; margin-bottom: -70%; }
+  .hero-family { width: 140px; margin-top: -150px; }
+  .bcards { grid-template-columns: 1fr; border-top: 0; }
+  .bcard, .bcard + .bcard { border-right: 0; padding-left: 0; border-top: 1px solid var(--line); }
   .nav a:not(.lang) { display: none; }
 }

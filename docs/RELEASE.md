@@ -47,8 +47,8 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
       holds after the accessibility audit; otherwise soften it with the description's.
 - [ ] The website's video recorded again (`docs/demo/README.md`) if what it shows has changed. Known: the boss sheet's
-      title is in the column since PR 109. The screens (cut from the App Store screenshots on 2026-12-10, the worlds
-      ones from the retaken map) are cut again, same recipe, whenever the iPhone screenshots are taken again.
+      title is in the column since PR 109. The screens (taken from the demo sagas on 2026-12-11, light and dark,
+      ADR-0120) are taken again, same recipe, when a screen they show changes.
 - [ ] Privacy policy and support URLs per language, as `docs/appstore/README.md` lists them.
 - [ ] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
       otherwise soften it in `docs/appstore/` before submitting.
