@@ -17,6 +17,8 @@ rail: "Labels are always shown, on one line", and they are also kept whole, at t
 - A tab's label, in the bar and in the rail, is one line in the theme's label style, sized with Compose's
   `TextAutoSize.StepBased`: at most the style's size at the user's font scale, and as large as fits the item's width
   below that, but never smaller than the style's size at a font scale of 1. Below a scale of 1 it is the style's size.
+  The label keeps `DSSpacing.xs` on each side, so a label grown to its item's width doesn't touch the window's edge or
+  the next label.
 - So every label grows with the font scale as far as its item allows, and stops there whole. The ellipsis stays only
   for a label that wouldn't fit at the default size, which none does today in either language.
 - The labels stay shown (ADR-0096): the bar is the one place a tab is named on screen, and TalkBack reads the label.

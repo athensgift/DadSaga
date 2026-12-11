@@ -32,10 +32,12 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
+import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.film.SagaFilmSheetHost
 import app.dadsaga.presentation.film.view.SagaFilmSheetRoute
@@ -279,7 +281,8 @@ private fun TabIcon(
 
 /**
  * On one line, at the bar's own size grown by the font scale as far as the item's width allows, and never smaller than
- * at a font scale of 1: a label is kept whole rather than cut, at the largest scale too (ADR-0124).
+ * at a font scale of 1, inside a small margin: a label is kept whole rather than cut, at the largest scale too
+ * (ADR-0124).
  */
 @Composable
 private fun TabLabel(item: RootTabItem) {
@@ -287,6 +290,8 @@ private fun TabLabel(item: RootTabItem) {
     val unscaled = size / LocalDensity.current.fontScale.coerceAtLeast(1f)
     Text(
         item.title.text(),
+        // A margin on each side, so a label grown to its item's width doesn't touch the window's edge or its neighbour.
+        Modifier.padding(horizontal = DSSpacing.xs.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = unscaled, maxFontSize = size),
