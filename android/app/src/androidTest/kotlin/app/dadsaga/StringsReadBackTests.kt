@@ -72,7 +72,6 @@ class StringsReadBackTests {
     }
 
     /** The app's resources on a phone whose languages are [languages], in order. */
-
     private fun resources(languages: String): Resources {
         val target = instrumentation.targetContext
         val configuration =

@@ -130,7 +130,7 @@ class SagaFilmScriptBuilderTests {
         }
 
     @Test
-    fun `given two worlds and a boss, when scripted, then a chapter opens the second and the boss has its day`() =
+    fun `given two worlds and a boss, when scripted, then chapters are numbered and the boss has its day`() =
         runTest {
             fixture.family()
             fixture.progress.add(

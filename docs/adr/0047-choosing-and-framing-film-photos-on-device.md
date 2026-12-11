@@ -7,7 +7,7 @@ Changes ADR-0042 §6 (which of an entry's further photos fill its places in the 
 glide goes, and how close it gets), and ADR-0036 §3 and §5 (`FilmKit` aims a camera at a part of a picture; the film's
 photos are looked at while the film is made).
 Changed by ADR-0121 on Android only (§2, §3, §4, §5: the platform's `FaceDetector` rates no photo and tells no
-child, so an entry keeps the dad's order and the camera frames every near face) and by ADR-0122 on Android only (§5: the
+child, so an entry keeps the dad's order and the camera frames every near face) and by ADR-0122 (§5, on Android only: the
 `PhotoAnalyzer` port has no `rating`, and the use case only leaves out the photos that can't be read; §3, on both
 platforms: the glide, the 1.4 limit and the close-up move from the loader and the timeline builder into Presentation's
 `SagaFilmMotion`, recorded in `contract/rules/saga-film-camera.json`).

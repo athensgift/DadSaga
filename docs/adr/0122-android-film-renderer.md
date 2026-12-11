@@ -146,8 +146,8 @@ production behaviour is untouched; what Swift gains is named in §2):
   the glow's `BlurEffect` is drawn by the platform's renderer as on screen. Text is measured by a `TextMeasurer` with
   the system's font resolver and symbols are their vector drawables, as no composition is there to give them.
 - **The painter lays the family out as home's `FamilyStage`** (`FamilyStageSize`: the child at 0.62 of the dad, on his
-  ground line, overlapping by 0.06, the row centred, with no glow behind them, as iOS's film draws none) at iOS's size for the
-  opening, `heroSize(fitting: width, companions: 1, atMost: min(side × 0.62, height × 0.5))`.
+  ground line, overlapping by 0.06, the row centred, with no glow behind them, as iOS's film draws none) at iOS's size
+  for the opening, `heroSize(fitting: width, companions: 1, atMost: min(side × 0.62, height × 0.5))`.
 - **Checked on the emulator** (`ArtStillDeviceTests`): a hero with glowing gear and a child, drawn still, against the same
   figures drawn on screen by `HeroFigure` and `ChildFigure` in the dark theme, are within a mean of 6 levels a channel.
 - **Nobody hosts a composition:** the renderer works with no screen, as iOS's `ImageRenderer` does, and the sheet (4.4b)
