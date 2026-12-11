@@ -1,0 +1,1737 @@
+{
+  "cases" : [
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd3333333333333",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fbc28f5c28f5c29",
+            "left" : "3fe0000000000000",
+            "top" : "3fc999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fa999999999999a",
+            "left" : "3feb333333333333",
+            "top" : "3fb999999999999a",
+            "width" : "3fa999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe051eb851eb852",
+          "left" : "0000000000000000",
+          "top" : "3fb851eb851eb853",
+          "width" : "3fe451eb851eb852"
+        },
+        "showsChild" : false
+      },
+      "name" : "three sizes",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fa999999999999a",
+            "left" : "3feb333333333333",
+            "top" : "3fb999999999999a",
+            "width" : "3fa999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fb5c28f5c28f5c3",
+          "left" : "3feaa3d70a3d70a4",
+          "top" : "3fb51eb851eb851f",
+          "width" : "3fb5c28f5c28f5c0"
+        },
+        "showsChild" : false
+      },
+      "name" : "a small face alone",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fd0000000000000",
+            "left" : "3fe3333333333333",
+            "top" : "3fb999999999999a",
+            "width" : "3fd0000000000000"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fd999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3f9eb851eb851ebc",
+          "top" : "3fd51eb851eb851f",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : true
+      },
+      "name" : "a child and an adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fd999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fe3333333333333",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdc28f5c28f5c2a",
+          "left" : "3f9eb851eb851ebc",
+          "top" : "3fcd70a3d70a3d70",
+          "width" : "3feae147ae147ae1"
+        },
+        "showsChild" : true
+      },
+      "name" : "two children",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fb999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fe3333333333333",
+            "top" : "3fe0000000000000",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe7ae147ae147ad",
+          "left" : "3f9eb851eb851ebc",
+          "top" : "3f9eb851eb851ebc",
+          "width" : "3feae147ae147ae1"
+        },
+        "showsChild" : false
+      },
+      "name" : "an adult and a face of no known age",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fd3333333333333",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fa999999999999a",
+            "left" : "3feb333333333333",
+            "top" : "3fb999999999999a",
+            "width" : "3fa999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe051eb851eb852",
+          "left" : "0000000000000000",
+          "top" : "3fb851eb851eb853",
+          "width" : "3fe028f5c28f5c29"
+        },
+        "showsChild" : true
+      },
+      "name" : "a child near and one in the background",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fd999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fd999999999999a",
+            "left" : "3fe0000000000000",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fa999999999999a",
+            "left" : "3fee147ae147ae14",
+            "top" : "3fe6666666666666",
+            "width" : "3fa999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe5c28f5c28f5c3",
+          "left" : "0000000000000000",
+          "top" : "3faeb851eb851ebc",
+          "width" : "3fecf5c28f5c28f6"
+        },
+        "showsChild" : false
+      },
+      "name" : "two adults near and a child in the background",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+
+      ],
+      "foreground" : [
+
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd3333333333334",
+          "left" : "3fc999999999999a",
+          "top" : "3fe0000000000000",
+          "width" : "3fdfffffffffffff"
+        },
+        "showsChild" : false
+      },
+      "name" : "no face, two salient objects",
+      "salientObjects" : [
+        {
+          "height" : "3fb999999999999a",
+          "left" : "3fc999999999999a",
+          "top" : "3fe0000000000000",
+          "width" : "3fb999999999999a"
+        },
+        {
+          "height" : "3fc999999999999a",
+          "left" : "3fe0000000000000",
+          "top" : "3fe3333333333333",
+          "width" : "3fc999999999999a"
+        }
+      ]
+    },
+    {
+      "faces" : [
+
+      ],
+      "foreground" : [
+
+      ],
+      "name" : "nothing",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc3333333333333",
+            "left" : "3feb333333333333",
+            "top" : "3feb333333333333",
+            "width" : "3fc3333333333333"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fc9eb851eb851ec",
+          "left" : "3fe9851eb851eb85",
+          "top" : "3fe9851eb851eb85",
+          "width" : "3fc9eb851eb851ec"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face at the bottom right",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd999999999999a",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c2",
+          "left" : "3fd51eb851eb851f",
+          "top" : "3fcd70a3d70a3d70",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : true
+      },
+      "name" : "one child",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd999999999999a",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c2",
+          "left" : "3fd51eb851eb851f",
+          "top" : "3fcd70a3d70a3d70",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : false
+      },
+      "name" : "one adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd999999999999a",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c2",
+          "left" : "3fd51eb851eb851f",
+          "top" : "3fcd70a3d70a3d70",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : false
+      },
+      "name" : "one face of no known age",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+
+      ],
+      "foreground" : [
+
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fc999999999999a",
+          "left" : "3fd999999999999a",
+          "top" : "3fd3333333333333",
+          "width" : "3fc999999999999a"
+        },
+        "showsChild" : false
+      },
+      "name" : "no face, one salient object",
+      "salientObjects" : [
+        {
+          "height" : "3fc999999999999a",
+          "left" : "3fd999999999999a",
+          "top" : "3fd3333333333333",
+          "width" : "3fc999999999999a"
+        }
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd28f5c28f5c28f",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fb8bf258bf258be",
+            "left" : "3fe3333333333333",
+            "top" : "3fd999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdf8d4fdf3b645a",
+          "left" : "0000000000000000",
+          "top" : "3fb9374bc6a7ef9f",
+          "width" : "3fe7851eb851eb85"
+        },
+        "showsChild" : false
+      },
+      "name" : "exactly a third of the tallest",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd28f5c28f5c28f",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fb8bf258bf258bd",
+            "left" : "3fe3333333333333",
+            "top" : "3fd999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdf8d4fdf3b645a",
+          "left" : "0000000000000000",
+          "top" : "3fb9374bc6a7ef9f",
+          "width" : "3fe028f5c28f5c29"
+        },
+        "showsChild" : false
+      },
+      "name" : "an ulp under a third of the tallest",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd28f5c28f5c28f",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fb8bf258bf258bf",
+            "left" : "3fe3333333333333",
+            "top" : "3fd999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdf8d4fdf3b645a",
+          "left" : "0000000000000000",
+          "top" : "3fb9374bc6a7ef9f",
+          "width" : "3fe7851eb851eb85"
+        },
+        "showsChild" : false
+      },
+      "name" : "an ulp over a third of the tallest",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fd28f5c28f5c28f",
+            "left" : "3fb999999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fb8bf258bf258bd",
+            "left" : "3fe3333333333333",
+            "top" : "3fd999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdf8d4fdf3b645a",
+          "left" : "0000000000000000",
+          "top" : "3fb9374bc6a7ef9f",
+          "width" : "3fe028f5c28f5c29"
+        },
+        "showsChild" : false
+      },
+      "name" : "a child an ulp under a third of an adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "0000000000000000",
+            "left" : "3fd3333333333333",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "0000000000000000",
+          "left" : "3fcd70a3d70a3d70",
+          "top" : "3fd3333333333333",
+          "width" : "3fd5c28f5c28f5c2"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face of no height",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd3333333333333",
+            "top" : "3fd3333333333333",
+            "width" : "3fc999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "0000000000000000",
+            "left" : "3fe6666666666666",
+            "top" : "3fe6666666666666",
+            "width" : "0000000000000000"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c2",
+          "left" : "3fcd70a3d70a3d70",
+          "top" : "3fcd70a3d70a3d70",
+          "width" : "3fd5c28f5c28f5c2"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face of no size beside one",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "0000000000000000",
+            "top" : "3fd999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "0000000000000000",
+          "top" : "3fd51eb851eb851f",
+          "width" : "3fd147ae147ae148"
+        },
+        "showsChild" : false
+      },
+      "name" : "at the left edge",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd999999999999a",
+            "top" : "0000000000000000",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae148",
+          "left" : "3fd51eb851eb851f",
+          "top" : "0000000000000000",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : false
+      },
+      "name" : "at the top edge",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fe999999999999a",
+            "top" : "3fd999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3fe75c28f5c28f5d",
+          "top" : "3fd51eb851eb851f",
+          "width" : "3fd147ae147ae146"
+        },
+        "showsChild" : false
+      },
+      "name" : "at the right edge",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fd999999999999a",
+            "top" : "3fe999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae146",
+          "left" : "3fd51eb851eb851f",
+          "top" : "3fe75c28f5c28f5d",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : false
+      },
+      "name" : "at the bottom edge",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "0000000000000000",
+            "top" : "0000000000000000",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae148",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3fd147ae147ae148"
+        },
+        "showsChild" : false
+      },
+      "name" : "in the top left corner",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fe999999999999a",
+            "top" : "0000000000000000",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae148",
+          "left" : "3fe75c28f5c28f5d",
+          "top" : "0000000000000000",
+          "width" : "3fd147ae147ae146"
+        },
+        "showsChild" : false
+      },
+      "name" : "in the top right corner",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "0000000000000000",
+            "top" : "3fe999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae146",
+          "left" : "0000000000000000",
+          "top" : "3fe75c28f5c28f5d",
+          "width" : "3fd147ae147ae148"
+        },
+        "showsChild" : false
+      },
+      "name" : "in the bottom left corner",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fe999999999999a",
+            "top" : "3fe999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd147ae147ae146",
+          "left" : "3fe75c28f5c28f5d",
+          "top" : "3fe75c28f5c28f5d",
+          "width" : "3fd147ae147ae146"
+        },
+        "showsChild" : false
+      },
+      "name" : "in the bottom right corner",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fa999999999999a",
+            "top" : "3f9eb851eb851eb8",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd3333333333333",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3fd47ae147ae147b"
+        },
+        "showsChild" : false
+      },
+      "name" : "near an edge, the margin reaching it",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3ff0000000000000",
+            "left" : "0000000000000000",
+            "top" : "0000000000000000",
+            "width" : "3ff0000000000000"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3ff0000000000000",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3ff0000000000000"
+        },
+        "showsChild" : false
+      },
+      "name" : "the whole photo",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd3333333333333",
+            "left" : "bfa999999999999a",
+            "top" : "bfb999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fd3333333333333",
+            "left" : "3fe999999999999a",
+            "top" : "3feb333333333333",
+            "width" : "3fd3333333333333"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3ff0000000000000",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3ff0000000000000"
+        },
+        "showsChild" : false
+      },
+      "name" : "partly outside the photo",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc3333333333333",
+            "left" : "0000000000000000",
+            "top" : "0000000000000000",
+            "width" : "3fc3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc3333333333333",
+            "left" : "3feb333333333333",
+            "top" : "3feb333333333333",
+            "width" : "3fc3333333333333"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3ff0000000000000",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3ff0000000000000"
+        },
+        "showsChild" : false
+      },
+      "name" : "faces in opposite corners",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3ff199999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3ff07ae147ae147b",
+          "top" : "3fc0a3d70a3d70a4",
+          "width" : "0000000000000000"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face past the right edge",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd28f5c28f5c28f",
+            "left" : "3fd7ae147ae147ae",
+            "top" : "3fda3d70a3d70a3d",
+            "width" : "3fcd70a3d70a3d71"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdf8d4fdf3b645a",
+          "left" : "3fd2872b020c49ba",
+          "top" : "3fd3be76c8b43958",
+          "width" : "3fd90624dd2f1aa0"
+        },
+        "showsChild" : false
+      },
+      "name" : "one face in the middle",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fbeb851eb851eb8",
+            "left" : "3fa999999999999a",
+            "top" : "3fb999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc0a3d70a3d70a4",
+            "left" : "3fc999999999999a",
+            "top" : "3fbeb851eb851eb8",
+            "width" : "3fbc28f5c28f5c29"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc1eb851eb851ec",
+            "left" : "3fd6666666666666",
+            "top" : "3fb47ae147ae147b",
+            "width" : "3fb999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc3333333333333",
+            "left" : "3fe0000000000000",
+            "top" : "3fbc28f5c28f5c29",
+            "width" : "3fbeb851eb851eb8"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fbeb851eb851eb8",
+            "left" : "3fe4cccccccccccd",
+            "top" : "3fb999999999999a",
+            "width" : "3fb999999999999a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fc0a3d70a3d70a4",
+            "left" : "3fe999999999999a",
+            "top" : "3fc0a3d70a3d70a4",
+            "width" : "3fbc28f5c28f5c29"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fa47ae147ae147b",
+            "left" : "3fd3333333333333",
+            "top" : "3fe3333333333333",
+            "width" : "3f9eb851eb851eb8"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3f9eb851eb851eb8",
+            "left" : "3feccccccccccccd",
+            "top" : "3fe6666666666666",
+            "width" : "3f947ae147ae147b"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd204189374bc6a",
+          "left" : "3f8eb851eb851ebc",
+          "top" : "3f9fbe76c8b43958",
+          "width" : "3feddf3b645a1cac"
+        },
+        "showsChild" : false
+      },
+      "name" : "eight faces",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe72b020c49ba5e",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fe3645a1cac0831"
+        },
+        "showsChild" : false
+      },
+      "name" : "no known age, twice",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe72b020c49ba5e",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fe3645a1cac0831"
+        },
+        "showsChild" : false
+      },
+      "name" : "no known age and an adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd7ef9db22d0e55",
+          "left" : "3fd5916872b020c5",
+          "top" : "3fdb126e978d4fdf",
+          "width" : "3fd395810624dd2f"
+        },
+        "showsChild" : true
+      },
+      "name" : "no known age and a child",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd7ef9db22d0e56",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fd395810624dd30"
+        },
+        "showsChild" : true
+      },
+      "name" : "a child then an adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe72b020c49ba5e",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fe3645a1cac0831"
+        },
+        "showsChild" : false
+      },
+      "name" : "two adults",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fe6666666666666",
+            "top" : "3fc999999999999a",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd7ef9db22d0e57",
+          "left" : "3fe4624dd2f1a9fc",
+          "top" : "3fbf7ced916872b1",
+          "width" : "3fd395810624dd2c"
+        },
+        "showsChild" : true
+      },
+      "name" : "no known age, an adult and a child",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fe6666666666666",
+            "top" : "3fc999999999999a",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fdb22d0e560418a",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fecfdf3b645a1c9"
+        },
+        "showsChild" : true
+      },
+      "name" : "a child, no known age and a child",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "isChild" : false,
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fe6666666666666",
+            "top" : "3fc999999999999a",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd7ef9db22d0e55",
+          "left" : "3fd5916872b020c5",
+          "top" : "3fdb126e978d4fdf",
+          "width" : "3fd395810624dd2f"
+        },
+        "showsChild" : true
+      },
+      "name" : "an adult, a child and an adult",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fb999999999999a",
+            "top" : "3fc3333333333333",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fd999999999999a",
+            "top" : "3fe0000000000000",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fcc28f5c28f5c29",
+            "left" : "3fe6666666666666",
+            "top" : "3fc999999999999a",
+            "width" : "3fc70a3d70a3d70a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        true,
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe72b020c49ba5e",
+          "left" : "3fa2f1a9fbe76c8c",
+          "top" : "3fb2b020c49ba5e3",
+          "width" : "3fecfdf3b645a1c9"
+        },
+        "showsChild" : false
+      },
+      "name" : "no known age, three times",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fb999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3f9eb851eb851ebc",
+          "top" : "3f9eb851eb851ebc",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face and a salient object",
+      "salientObjects" : [
+        {
+          "height" : "3fd3333333333333",
+          "left" : "3fe3333333333333",
+          "top" : "3fe3333333333333",
+          "width" : "3fd3333333333333"
+        }
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "isChild" : true,
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3fb999999999999a",
+            "top" : "3fb999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3f9eb851eb851ebc",
+          "top" : "3f9eb851eb851ebc",
+          "width" : "3fd5c28f5c28f5c3"
+        },
+        "showsChild" : true
+      },
+      "name" : "a child and a salient object",
+      "salientObjects" : [
+        {
+          "height" : "3fd3333333333333",
+          "left" : "3fe3333333333333",
+          "top" : "3fe3333333333333",
+          "width" : "3fd3333333333333"
+        }
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fd3333333333333",
+            "left" : "3fb999999999999a",
+            "top" : "3fb999999999999a",
+            "width" : "3fd3333333333333"
+          }
+        },
+        {
+          "region" : {
+            "height" : "3fa999999999999a",
+            "left" : "3fe999999999999a",
+            "top" : "3fe999999999999a",
+            "width" : "3fa999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true,
+        false
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fe028f5c28f5c29",
+          "left" : "0000000000000000",
+          "top" : "0000000000000000",
+          "width" : "3fe028f5c28f5c29"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face near, one in the background and a salient object",
+      "salientObjects" : [
+        {
+          "height" : "3fc999999999999a",
+          "left" : "3fe8000000000000",
+          "top" : "3fe8000000000000",
+          "width" : "3fc999999999999a"
+        }
+      ]
+    },
+    {
+      "faces" : [
+
+      ],
+      "foreground" : [
+
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd3333333333333",
+          "left" : "0000000000000000",
+          "top" : "3fe6666666666666",
+          "width" : "3fd999999999999a"
+        },
+        "showsChild" : false
+      },
+      "name" : "no face, one salient object at an edge",
+      "salientObjects" : [
+        {
+          "height" : "3fd3333333333333",
+          "left" : "0000000000000000",
+          "top" : "3fe6666666666666",
+          "width" : "3fd999999999999a"
+        }
+      ]
+    },
+    {
+      "faces" : [
+
+      ],
+      "foreground" : [
+
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3feb333333333334",
+          "left" : "3fb999999999999a",
+          "top" : "3fb999999999999a",
+          "width" : "3fe6666666666667"
+        },
+        "showsChild" : false
+      },
+      "name" : "no face, three salient objects",
+      "salientObjects" : [
+        {
+          "height" : "3fb999999999999a",
+          "left" : "3fe3333333333333",
+          "top" : "3fb999999999999a",
+          "width" : "3fc999999999999a"
+        },
+        {
+          "height" : "3fd999999999999a",
+          "left" : "3fb999999999999a",
+          "top" : "3fd3333333333333",
+          "width" : "3fc3333333333333"
+        },
+        {
+          "height" : "3fc3333333333333",
+          "left" : "3fdccccccccccccd",
+          "top" : "3fe999999999999a",
+          "width" : "3fd3333333333333"
+        }
+      ]
+    }
+  ]
+}

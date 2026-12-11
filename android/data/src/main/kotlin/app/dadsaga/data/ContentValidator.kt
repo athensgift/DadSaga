@@ -1,5 +1,6 @@
 package app.dadsaga.data
 
+import app.dadsaga.application.Soundtrack
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.ContentItem
 import app.dadsaga.domain.DadAppearance
@@ -38,6 +39,19 @@ internal object ContentValidator {
 
     fun validate(catalog: ContentCatalog) {
         checks.firstNotNullOfOrNull { it(catalog) }?.let { throw it }
+    }
+
+    /**
+     * The film's music, as the Swift core's `validate(_ soundtracks:)`: track by track, an id twice, then a title, a
+     * mood (in either language) or an artist that is blank.
+     */
+    fun validate(soundtracks: List<Soundtrack>) {
+        val seen = mutableSetOf<String>()
+        for (track in soundtracks) {
+            if (!seen.add(track.id)) throw ContentDataError.DuplicateID(track.id)
+            val texts = listOf(track.title.el, track.title.en, track.mood.el, track.mood.en, track.artist)
+            if (texts.any { it.isBlank() }) throw ContentDataError.EmptyText(track.id)
+        }
     }
 
     /** A former id is reserved like a current one (ADR-0048 §5): it may not name anything else, nor be listed twice. */

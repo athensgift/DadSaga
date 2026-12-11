@@ -22,7 +22,7 @@ paths:
 - The instrumented tests of the photo codec and the copy (ADR-0089 §6, ADR-0090 §9, ADR-0091 §8): `check` only
   compiles them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
   anything in `data/sagacopy` (the copy's writer, reader, format or file) or in `data/reminder` (the weekly notes'
-  alarms, channel and calendar) also runs
+  alarms, channel and calendar) or in `data/photoanalysis` (the film's photo analyzer, ADR-0121 §6) also runs
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
   So does one that changes `:designsystem`'s components or theme, with
   `./gradlew :designsystem:connectedDebugAndroidTest -q` (ADR-0092 §6), and one that changes `:heroart`'s renderer,
@@ -34,7 +34,9 @@ paths:
   measured with `FilmMeasurementTests` (its comment has the command) in the test's own package, never the app's. One that changes the strings'
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
   read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8) or
-  `WidgetAlarms`. One that changes `:widget`'s views or its Glance widget runs
+  `WidgetAlarms`, and one that changes `BundledMusic`, the tracks' folder in `:app`'s assets or its `noCompress`, for
+  the film made with each bundled track (ADR-0121 §6). The analyzer is measured on a phone with
+  `PhotoAnalysisMeasurementTests` (its comment has the command), in the test's own package. One that changes `:widget`'s views or its Glance widget runs
   `./gradlew :widget:connectedDebugAndroidTest -q` (ADR-0114 §11).
   One that changes the root (`presentation/root`) or `LocalizedText.text()`
   runs `./gradlew :presentation:connectedDebugAndroidTest -q` (ADR-0096 §10).

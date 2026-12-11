@@ -3,6 +3,8 @@
 **Status:** Accepted (2026-11-29, by the owner, in its PR, #129, the same PR as ADR-0083). Proposed on 2026-11-28 and
 revised the same day. On accepting it the owner decided that the film spike, which waits for the mid-range phone, no
 longer comes before acceptance: it decides only whether the film is in Android 1.0 (§1).
+Changed by ADR-0121 (§3's music row: the tracks are `:app`'s assets, read in place and stored uncompressed; the Data
+layer's photo analyzer is `FaceDetectorPhotoAnalyzer`).
 
 The architect drafted it for the owner's first Android analysis (roadmap Phase 5: "Android (native or KMP)"); the
 analysis is `android-plan.md`, in the owner's planning notes, outside this repository. It folds in:
