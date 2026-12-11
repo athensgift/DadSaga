@@ -43,9 +43,9 @@ paths:
   `./gradlew :presentation:connectedDebugAndroidTest -q` with
   `spike36` (ADR-0096 §10). A whole film is measured on a phone with `SagaFilmMeasurementTests` (its comment has the
   command), in `:presentation`'s test package; `:heroart`'s `ArtStill` runs `:heroart`'s suite.
-- A device test presses Back with `rule.pressBack()` (`presentation/src/androidTest/.../shared/PressBack.kt`), or with
-  the activity's `onBackPressedDispatcher` when no sheet or dialog is open, never with a key from
-  `Instrumentation.sendKeyDownUpSync`: the system gives that key to whichever window holds its focus.
+- A device test presses Back with `rule.pressBack()` (`presentation/src/androidTest/.../shared/PressBack.kt`), never with
+  an injected key (`sendKeyDownUpSync`, Espresso's or UiDevice's `pressBack`): the system gives that key to whichever
+  window holds its focus.
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,

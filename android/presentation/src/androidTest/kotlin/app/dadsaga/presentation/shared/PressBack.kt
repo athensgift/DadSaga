@@ -10,8 +10,11 @@ import androidx.test.platform.app.InstrumentationRegistry
  * own `OnBackPressedDispatcher`, as the root's tests give it to the activity.
  *
  * Not a key sent with `Instrumentation.sendKeyDownUpSync`: the system hands that one to whichever window holds its
- * input focus, which on a shared emulator can be another run's, and then the sheet never hears it. Eight of these tests
- * failed so for days and passed again with nothing changed.
+ * input focus. Eight tests that sent it failed for days with Back reaching nothing and passed again with nothing
+ * changed; the cause was never reproduced. Through the dispatcher the same callbacks run as for a real Back.
+ *
+ * Dialogs only: a Compose `Popup` (a `DropdownMenu`) has no dispatcher of its own, and pressing Back while one is open
+ * fails here.
  */
 fun ComposeTestRule.pressBack() {
     waitForIdle()
