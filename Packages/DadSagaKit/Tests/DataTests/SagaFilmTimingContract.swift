@@ -7,11 +7,12 @@ import Foundation
 /// frames (ADR-0118 §5). A clip's frames and the fade it asks for are Domain's `SagaFilmTiming`; the fade it gets and
 /// the film's length are `FilmKit`'s, which cuts a fade short so a clip always ends as itself.
 struct SagaFilmTimingContract: Codable, Equatable {
-    /// The first clip has neither a transition nor a fade: a missing key.
+    /// The first clip has neither a transition nor a fade: a missing key. A clip with no photo has no glide.
     struct Clip: Codable, Equatable {
         let frames: Int
         var transitionFrames: Int?
         var fadeFrames: Int?
+        var glide: String?
     }
 
     struct Film: Codable, Equatable {
@@ -27,6 +28,8 @@ struct SagaFilmTimingContract: Codable, Equatable {
     }
 
     let framesPerSecond: Int
+    /// `SagaFilmTiming.musicFadeOutSeconds`, as bits.
+    let musicFadeOutSeconds: String
     let rounding: [Rounding]
     let films: [Film]
 
@@ -37,6 +40,7 @@ struct SagaFilmTimingContract: Codable, Equatable {
         let framesPerSecond = FilmSpec.vertical.framesPerSecond
         return SagaFilmTimingContract(
             framesPerSecond: framesPerSecond,
+            musicFadeOutSeconds: ContractValues.fractionText(SagaFilmTiming.musicFadeOutSeconds),
             rounding: roundingSeconds.map {
                 Rounding(
                     seconds: ContractValues.fractionText($0),
@@ -44,12 +48,19 @@ struct SagaFilmTimingContract: Codable, Equatable {
                 )
             },
             films: try SagaStoryboardContract.storyboards().map { name, storyboard in
-                film(name, SagaFilmTiming.clips(for: storyboard.scenes, framesPerSecond: framesPerSecond))
+                film(
+                    name,
+                    SagaFilmTiming.clips(for: storyboard.scenes, framesPerSecond: framesPerSecond),
+                    // With motion on: Reduce Motion stills every photo, which the Kotlin tests check by value.
+                    glides: SagaFilmTiming.glides(
+                        hasPhoto: storyboard.scenes.map { $0.photoID != nil }, reduceMotion: false
+                    )
+                )
             }
         )
     }
 
-    private static func film(_ name: String, _ timed: [SagaFilmTiming.Clip]) -> Film {
+    private static func film(_ name: String, _ timed: [SagaFilmTiming.Clip], glides: [SagaFilmTiming.Glide?]) -> Film {
         let clips = timed.map { clip in
             FilmClip(
                 frames: clip.frames, picture: .solid(.black),
@@ -59,10 +70,12 @@ struct SagaFilmTimingContract: Codable, Equatable {
         let timeline = FilmTimeline(spec: .vertical, clips: clips)
         return Film(
             name: name,
-            clips: zip(timed, clips).map { timed, clip in
-                Clip(
+            clips: zip(zip(timed, clips), glides).map { pair, glide in
+                let (timed, clip) = pair
+                return Clip(
                     frames: clip.frames, transitionFrames: timed.transitionFrames,
-                    fadeFrames: timed.transitionFrames == nil ? nil : clip.fadeFrames
+                    fadeFrames: timed.transitionFrames == nil ? nil : clip.fadeFrames,
+                    glide: glide?.rawValue
                 )
             },
             frameCount: timeline.frameCount

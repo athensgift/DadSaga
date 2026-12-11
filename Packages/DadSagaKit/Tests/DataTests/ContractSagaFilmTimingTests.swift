@@ -46,4 +46,19 @@ struct ContractSagaFilmTimingTests {
         // Firsts alone take a film past its length: 99.5 s.
         #expect(lengths.contains(2985))
     }
+
+    @Test("Given the films, when reading their glides, then photos alternate in and out, inward first, and words have none")
+    func glidesAlternate() throws {
+        let films = try SagaFilmTimingContract.recorded().films
+        var seen: Set<String> = []
+        for film in films {
+            let glides = film.clips.compactMap(\.glide)
+            seen.formUnion(glides)
+            for (index, glide) in glides.enumerated() {
+                #expect(glide == (index.isMultiple(of: 2) ? "inward" : "outward"), "\(film.name)")
+            }
+        }
+        #expect(seen == ["inward", "outward"])
+        #expect(try SagaFilmTimingContract.recorded().musicFadeOutSeconds == ContractValues.fractionText(3))
+    }
 }

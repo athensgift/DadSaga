@@ -8,6 +8,13 @@ public enum SagaFilmTiming {
     public static let fadeFrames = 12
     /// The same between two photos alone, where the montage moves faster.
     public static let montageFadeFrames = 9
+    /// How long the music fades out at the film's end (ADR-0119 §5).
+    public static let musicFadeOutSeconds = 3.0
+
+    /// Which way a photo glides: towards its close-up, or away from it (ADR-0037 §3).
+    public enum Glide: String, Hashable, Sendable {
+        case inward, outward
+    }
 
     /// One scene's clip: its length, and the fade it asks for (`nil` for the film's first clip, which cuts in).
     public struct Clip: Hashable, Sendable {
@@ -23,6 +30,19 @@ public enum SagaFilmTiming {
     /// The fade into a scene from the one before: shorter between two photos alone.
     public static func transitionFrames(fromPhotoAlone previous: Bool, toPhotoAlone current: Bool) -> Int {
         previous && current ? montageFadeFrames : fadeFrames
+    }
+
+    /// How each scene's photo glides: in, then out, then in, so neighbouring photos rarely glide the same way; `nil`
+    /// for a scene with no photo, and for every scene with Reduce Motion, where photos stay still. A photo that shows a
+    /// child always glides in (ADR-0047 §3): the renderer decides that once the photo is looked at.
+    public static func glides(hasPhoto: [Bool], reduceMotion: Bool) -> [Glide?] {
+        var photos = 0
+        return hasPhoto.map { has in
+            guard has else { return nil }
+            defer { photos += 1 }
+            guard !reduceMotion else { return nil }
+            return photos.isMultiple(of: 2) ? .inward : .outward
+        }
     }
 
     /// The film's clips, one per scene.
@@ -49,6 +69,15 @@ public extension SagaScene {
         case .photo: true
         case .entry(let entry): if case .quest = entry.kind { true } else { false }
         case .opening, .chapter, .credits: false
+        }
+    }
+
+    /// The photo the scene is drawn over: one of an entry's further photos, or its cover; `nil` for a scene of words.
+    var photoID: String? {
+        switch kind {
+        case .photo(_, let id): id
+        case .entry(let entry): entry.coverPhotoID
+        case .opening, .chapter, .credits: nil
         }
     }
 }

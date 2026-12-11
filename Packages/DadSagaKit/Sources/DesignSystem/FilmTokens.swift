@@ -21,40 +21,46 @@ public enum DSFilm {
     // MARK: Type, from the frame's shorter side in pixels
 
     public static func title(_ shortSide: CGFloat) -> Font {
-        .system(size: shortSide * 0.085, weight: .bold, design: .rounded)
+        .system(size: shortSide * DSFilmLayout.titleSize, weight: .bold, design: .rounded)
     }
 
     public static func headline(_ shortSide: CGFloat) -> Font {
-        .system(size: shortSide * 0.052, weight: .semibold, design: .rounded)
+        .system(size: shortSide * DSFilmLayout.headlineSize, weight: .semibold, design: .rounded)
     }
 
     public static func body(_ shortSide: CGFloat) -> Font {
-        .system(size: shortSide * 0.043)
+        .system(size: shortSide * DSFilmLayout.bodySize)
     }
 
     public static func caption(_ shortSide: CGFloat) -> Font {
-        .system(size: shortSide * 0.034, weight: .medium)
+        .system(size: shortSide * DSFilmLayout.captionSize, weight: .medium)
     }
 
     /// An emoji or a symbol used as the card's picture.
     public static func emoji(_ shortSide: CGFloat) -> Font {
-        .system(size: shortSide * 0.16)
+        .system(size: shortSide * DSFilmLayout.emojiSize)
     }
 
     // MARK: Layout
 
     /// The film's unit of space; cards use whole multiples of it.
     public static func spacing(_ shortSide: CGFloat) -> CGFloat {
-        shortSide * 0.02
+        shortSide * DSFilmLayout.spacing
     }
 
     /// What a card keeps clear around its words. A vertical film leaves room for what social apps draw over its top
     /// and bottom; a wide one is only kept off the edges.
     public static func margins(width: CGFloat, height: CGFloat) -> EdgeInsets {
         if height > width {
-            EdgeInsets(top: height * 0.12, leading: width * 0.07, bottom: height * 0.18, trailing: width * 0.07)
+            EdgeInsets(
+                top: height * DSFilmLayout.tallTop, leading: width * DSFilmLayout.tallSide,
+                bottom: height * DSFilmLayout.tallBottom, trailing: width * DSFilmLayout.tallSide
+            )
         } else {
-            EdgeInsets(top: height * 0.06, leading: width * 0.06, bottom: height * 0.06, trailing: width * 0.06)
+            EdgeInsets(
+                top: height * DSFilmLayout.wideMargin, leading: width * DSFilmLayout.wideMargin,
+                bottom: height * DSFilmLayout.wideMargin, trailing: width * DSFilmLayout.wideMargin
+            )
         }
     }
 }
@@ -76,4 +82,21 @@ package enum DSFilmInk {
     package static let scrimOpacity = 0.84
     /// How strongly `DSFilm.shadow` darkens behind words on a photo.
     package static let shadowOpacity = 0.5
+}
+
+/// `DSFilm`'s type and layout as parts of the frame, recorded for Android in `design-tokens.json` (ADR-0086 §3): type
+/// and spacing of the frame's shorter side, margins of its height (top, bottom) or width (sides).
+package enum DSFilmLayout {
+    package static let titleSize = 0.085
+    package static let headlineSize = 0.052
+    package static let bodySize = 0.043
+    package static let captionSize = 0.034
+    package static let emojiSize = 0.16
+    package static let spacing = 0.02
+    /// A vertical film's margins.
+    package static let tallTop = 0.12
+    package static let tallSide = 0.07
+    package static let tallBottom = 0.18
+    /// A wide film's margin on every side.
+    package static let wideMargin = 0.06
 }
