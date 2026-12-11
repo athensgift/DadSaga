@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /** What home and the timeline open the film sheet through (ADR-0123 §1): they know nothing of the sheet. */
@@ -67,9 +68,11 @@ class SagaFilmSheetHost(
         val session = session
         this.session = null
         mutableSheet.value = null
-        return scope.launch(NonCancellable) {
-            shown.viewModel.close()
-            session?.end()
+        return scope.launch {
+            withContext(NonCancellable) {
+                shown.viewModel.close()
+                session?.end()
+            }
         }
     }
 

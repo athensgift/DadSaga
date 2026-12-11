@@ -303,7 +303,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Παύση της ταινίας"
+            "value" : "Κάνε παύση στην ταινία"
           }
         },
         "en" : {
@@ -320,7 +320,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αναπαραγωγή της ταινίας"
+            "value" : "Παίξε την ταινία"
           }
         },
         "en" : {
@@ -399,7 +399,7 @@
         }
       }
     },
-    "Share the film" : {
+    "Share" : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {

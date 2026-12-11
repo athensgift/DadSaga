@@ -467,7 +467,7 @@ the first TestFlight build.
       and the dates, makes the film and watches it with the platform's player; "Share" through Android's share sheet
       and the app's one file provider, "Save to gallery" into `Movies/DadSaga` with no permission; the film stops when
       the app leaves, as on iOS, and is deleted on closing and at launch; both privacy pages checked and unchanged
-      (ADR-0123). Phase 4 done.
+      (ADR-0123). Android's Phase 4 done.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

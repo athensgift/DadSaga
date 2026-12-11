@@ -76,12 +76,15 @@ internal class SagaFilmPlayerState(
         this.player = player
         player.setAudioAttributes(attributes)
         player.setOnPreparedListener { prepared(it) }
+        // Played to its end, or failed: a turned phone shows it stopped, as it was, and doesn't start it again.
         player.setOnCompletionListener {
             position = duration
+            playsOnStart = false
             stopped()
         }
         player.setOnErrorListener { _, _, _ ->
             failed = true
+            playsOnStart = false
             stopped()
             true
         }

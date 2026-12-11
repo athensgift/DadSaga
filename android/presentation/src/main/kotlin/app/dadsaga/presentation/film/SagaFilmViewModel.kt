@@ -256,11 +256,14 @@ class SagaFilmViewModel(
         return job
     }
 
-    /** From the finished film back to the choices. The film isn't kept, nor its save in the gallery stopped halfway. */
+    /**
+     * From the finished film back to the choices. The film isn't kept; a save to the gallery under way ends first, so
+     * the dad's tap on "Save to gallery" is never lost.
+     */
     fun makeAnother(): Job? {
         if (state.value !is SagaFilmViewState.Made) return null
         return scope.launch {
-            stopSaving()
+            finishSaving()
             // The film goes first, so nothing made after this can be deleted with it.
             renderer.discardFilms()
             if (state.value is SagaFilmViewState.Made) showChoices(notice = null)
@@ -268,8 +271,8 @@ class SagaFilmViewModel(
     }
 
     /**
-     * The sheet was dismissed: stops a film being made, waits until it has stopped, and deletes every film. Safe to
-     * call more than once. The caller runs it so that it isn't cancelled halfway (ADR-0123 §1).
+     * The sheet was dismissed: stops a film being made, waits until it has stopped and a save to the gallery has ended,
+     * and deletes every film. Safe to call more than once. The caller runs it so that it isn't cancelled halfway (ADR-0123 §1).
      */
     suspend fun close() {
         generation += 1
@@ -277,7 +280,7 @@ class SagaFilmViewModel(
         val preview = listening
         stopListening()
         preview?.join()
-        stopSaving()
+        finishSaving()
         val task = filmJob
         filmJob = null
         task?.cancel()
@@ -405,10 +408,10 @@ class SagaFilmViewModel(
         return job
     }
 
-    private suspend fun stopSaving() {
+    /** Waits for a save to the gallery under way: a second or two for a film, and the dad asked for it. */
+    private suspend fun finishSaving() {
         val job = saveJob ?: return
         saveJob = null
-        job.cancel()
         job.join()
     }
 

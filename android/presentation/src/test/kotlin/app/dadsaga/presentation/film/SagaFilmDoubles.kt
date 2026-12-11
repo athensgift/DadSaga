@@ -66,6 +66,9 @@ class FakeMusicPreviewing : SagaMusicPreviewing {
     val played = mutableListOf<String>()
     var stopped = 0
         private set
+
+    /** The port's contract: a cancelled preview may return rather than throw, and so end after a newer one began. */
+    var returnsOnCancel = false
     private var playing: CompletableDeferred<Unit>? = null
 
     override suspend fun play(
@@ -78,7 +81,7 @@ class FakeMusicPreviewing : SagaMusicPreviewing {
             playing.await()
         } catch (cancelled: CancellationException) {
             stopped += 1
-            throw cancelled
+            if (!returnsOnCancel) throw cancelled
         }
     }
 

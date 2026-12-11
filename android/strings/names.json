@@ -201,7 +201,7 @@
   {"name": "saving_your_copy", "catalog": "android", "key": "Saving your copy…"},
   {"name": "settings", "catalog": "localization", "key": "Settings"},
   {"name": "share_or_save", "catalog": "localization", "key": "Share or save"},
-  {"name": "share_the_film", "catalog": "android", "key": "Share the film"},
+  {"name": "share_the_film", "catalog": "android", "key": "Share"},
   {"name": "show_photos", "catalog": "localization", "key": "Show photos"},
   {"name": "show_whole_card", "catalog": "localization", "key": "Shows the whole card"},
   {"name": "showing_now", "catalog": "localization", "key": "Showing now"},

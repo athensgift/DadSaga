@@ -54,7 +54,7 @@ class SagaFilmRenderer internal constructor(
         getPhoto: GetPhotoUseCase,
         findSubject: FindPhotoSubjectUseCase,
         music: (Soundtrack) -> MusicSource,
-        directory: File = File(context.cacheDir, "SagaFilms"),
+        directory: File = File(context.cacheDir, FILMS_FOLDER),
     ) : this(
         context,
         getPhoto,
@@ -130,7 +130,10 @@ class SagaFilmRenderer internal constructor(
         return full.copy(width = scaled(full.width), height = scaled(full.height))
     }
 
-    private companion object {
-        const val PERCENT = 100
+    companion object {
+        /** The cache's folder of films, which the app's `FileProvider` maps for sharing (`res/xml/shared_files.xml`). */
+        const val FILMS_FOLDER = "SagaFilms"
+
+        private const val PERCENT = 100
     }
 }

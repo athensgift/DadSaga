@@ -69,9 +69,10 @@ private fun FilmSheet(
             onGone()
         }
     }
-    // Animations off (ADR-0095 §1) as the effect's context says, read again at the tap.
-    var animationsOff by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { animationsOff = coroutineContext[MotionDurationScale]?.scaleFactor == 0f }
+    // Animations off (ADR-0095 §1): the effect's context holds the scale, which the system changes in place; it is read
+    // at the tap, as iOS reads Reduce Motion.
+    var motion by remember { mutableStateOf<MotionDurationScale?>(null) }
+    LaunchedEffect(Unit) { motion = coroutineContext[MotionDurationScale] }
     val context = LocalContext.current
     val actions = remember(viewModel, host, context) { ViewModelFilmActions(viewModel, host, context) }
     ModalBottomSheet(
@@ -101,7 +102,7 @@ private fun FilmSheet(
             enabled = isOpen,
             onClick = host::close,
         )
-        SagaFilmSheet(state, actions, reduceMotion = { animationsOff }, Modifier.weight(1f))
+        SagaFilmSheet(state, actions, reduceMotion = { motion?.scaleFactor == 0f }, Modifier.weight(1f))
     }
 }
 

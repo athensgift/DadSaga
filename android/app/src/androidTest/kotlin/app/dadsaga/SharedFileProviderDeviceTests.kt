@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.presentation.film.platform.SagaFilmShare
+import app.dadsaga.presentation.film.rendering.SagaFilmRenderer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -93,7 +94,7 @@ class SharedFileProviderDeviceTests {
         val container = (context.applicationContext as DadSagaApplication).container
         val bytes = ByteArray(4096) { it.toByte() }
         val film =
-            File(context.cacheDir, "SagaFilms/${UUID.randomUUID()}/Άννα – DadSaga.mp4").apply {
+            File(context.cacheDir, "${SagaFilmRenderer.FILMS_FOLDER}/${UUID.randomUUID()}/Άννα – DadSaga.mp4").apply {
                 parentFile?.mkdirs()
                 writeBytes(bytes)
             }

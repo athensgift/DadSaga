@@ -14,12 +14,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 
-/**
- * The Swift core's `SagaFilmMusicTests` (ADR-0046 §2–§4), and Android's saving to the gallery (ADR-0123 §6), which
- * iOS leaves to its share sheet.
- */
+/** The Swift core's `SagaFilmMusicTests`: choosing and hearing the film's music (ADR-0046 §2–§4). */
 @OptIn(ExperimentalCoroutinesApi::class)
-class SagaFilmMusicAndSavingTests {
+class SagaFilmMusicTests {
     private val fixture = SagaFilmFixture()
     private val renderer = FakeSagaFilmRendering()
     private val previewer = FakeMusicPreviewing()
@@ -140,54 +137,57 @@ class SagaFilmMusicAndSavingTests {
         }
 
     @Test
-    fun `given a made film, when saved to the gallery, then it says so under its name`() =
+    fun `given a track that isn't bundled, when chosen, then nothing changes`() =
         runTest {
-            val sut = madeSheet()
+            val sut = sheet()
 
-            sut.saveToGallery()
-            runCurrent()
-            assertEquals(SagaFilmSave.Saving, sut.made.save)
-            // A second tap while it saves does nothing.
-            assertNull(sut.saveToGallery())
-
-            saver.end(SagaFilmSaveResult.SAVED)
-            runCurrent()
-
-            assertEquals(SagaFilmSave.Saved(Strings.filmSaved), sut.made.save)
-            assertEquals(listOf(File("Άννα – DadSaga.mp4") to "Άννα – DadSaga"), saver.saved)
-            assertNull(sut.saveToGallery())
+            assertNull(sut.selectMusic("not-bundled"))
+            assertEquals("theme", sut.ready.music.selectedID)
         }
 
     @Test
-    fun `given a full disk, when saved, then it says so, and the dad can try again`() =
+    fun `given a preview stopped and another started, when the first ends late, then the second still plays`() =
         runTest {
-            val sut = madeSheet()
-            sut.saveToGallery()
+            previewer.returnsOnCancel = true
+            val sut = sheet()
+            sut.listenToMusic()
+            runCurrent()
+            sut.stopMusic()
+            sut.listenToMusic()
             runCurrent()
 
-            saver.end(SagaFilmSaveResult.NOT_ENOUGH_SPACE)
-            runCurrent()
-            assertEquals(SagaFilmSave.Failed(Strings.notEnoughSpace), sut.made.save)
-
-            sut.saveToGallery()
-            runCurrent()
-            saver.end(SagaFilmSaveResult.FAILED)
-            runCurrent()
-            assertEquals(SagaFilmSave.Failed(Strings.filmSaveFailed), sut.made.save)
+            assertTrue(sut.ready.music.isPlaying)
+            assertEquals(listOf("theme", "theme"), previewer.played)
         }
 
     @Test
-    fun `given a save under way, when "Make another" or the sheet closes, then the save stops first`() =
+    fun `given a track playing, when another child's film can't be read, then the music stops`() =
         runTest {
-            val sut = madeSheet()
-            sut.saveToGallery()
+            fixture.family()
+            fixture.record(ProgressEvent.Kind.Quest("q1"), months = 1)
+            var reads = 0
+            val base = fixture.sut()
+            val sut =
+                filmSheet(
+                    fixture,
+                    previewer = previewer,
+                    getFilm = { childID, period, date ->
+                        if (reads++ ==
+                            0
+                        ) {
+                            base.execute(childID, period, date)
+                        } else {
+                            null
+                        }
+                    },
+                )
+            sut.listenToMusic()
             runCurrent()
 
-            sut.makeAnother()
+            sut.selectChild(fixture.niko.id)
             runCurrent()
 
-            assertEquals(1, saver.cancels)
-            assertEquals(1, renderer.discards)
-            assertTrue(sut.state.value is SagaFilmViewState.Ready)
+            assertTrue(sut.state.value is SagaFilmViewState.Unavailable)
+            assertEquals(1, previewer.stopped)
         }
 }

@@ -3,9 +3,9 @@
 **Status:** Proposed (2026-12-11, with Phase 4.4b, the last film PR). It changes (Swift's behaviour is untouched):
 - **ADR-0084** §7 (Film: "it stops when the app leaves the screen" gets its mechanism, §8, and "never stored" gets the one
   exception the dad starts, §6).
-- **ADR-0037** §4 and §5, on Android only: the film is shared through the sharesheet and saved by the app (§5, §6), its
+- **ADR-0037** §4, §5 and §6, on Android only: the film is shared through the sharesheet and saved by the app (§5, §6), its
   file is in `cacheDir/SagaFilms` (as ADR-0122 §3 has it), swiping the sheet down is vetoed while it is made, and
-  the offer's words say "phone" (§9).
+  the offer's words say "phone", and "Make a film" sits with the timeline's title (§9).
 - **ADR-0103** §3 (the app's one `FileProvider` is no longer the camera's alone: its class, authority and paths file
   are renamed, §5).
 - **ADR-0096** §7 (the start-up clean-up also deletes the films; the root hosts the film sheet, §1, §7).
@@ -56,7 +56,7 @@
 The words are `LocalizedText`; the percentage and the player's times are formatted where drawn, with the language's
 `NumberFormat` and `DateUtils.formatElapsedTime`, so no `LocalizedText` variant joins the resolver.
 **The addition:** `Made.save` (`Idle`, `Saving`, `Saved`, `Failed(message)`), which iOS's system sheet has no need of.
-`makeAnother` and `close` end a save under way (§6). No state, text or count says what the dad didn't do (ADR-0006):
+`makeAnother` and `close` wait for a save under way to end before the film is deleted (§6): a tapped "Save to gallery" is never lost. No state, text or count says what the dad didn't do (ADR-0006):
 an empty period says "Photos and moments you capture will show up here as a film."
 
 ### 3. The player is the platform's: `MediaPlayer` on a `TextureView`, controls in Compose, no library
@@ -109,7 +109,9 @@ an empty period says "Photos and moments you capture will show up here as a film
   outside them is rejected). `Movies/DadSaga` also makes a "DadSaga" album in the gallery.
 - The button is "Save to gallery", beside "Share"; the result is said on the sheet ("Saved to your gallery.", or why
   not), never by a toast. A film saved is outside the app and deleted with nothing the app does (the privacy pages
-  already say this, §10).
+  already say this, §10). The film's name, in the gallery and in the share sheet, is the child's: "Άννα – DadSaga"
+  (ADR-0122's `fileName`), as iOS's film is named; the gallery, its own backup and any app allowed to see videos can
+  read it there.
 
 ### 7. When films are discarded
 - At launch: `AppContainer.startOnce` also calls `discardFilms()`, once per process (iOS does it at launch too), which
@@ -167,7 +169,7 @@ iOS's keys already in `names.json` are used as they are ("Saga film", "Child", "
 (`film_keeping_note`: share it or save it to the gallery) and the full disk (`copy_not_enough_space` is the same
 sentence: renamed `not_enough_space`, its callers moved). New: `share_the_film` ("Share", «Μοιράσου»),
 `save_to_gallery` ("Save to gallery", «Αποθήκευσε στη συλλογή»), `film_saved`, `film_save_failed`, `play_the_film` and
-`pause_the_film` (the player's button, for TalkBack), `film_position` and `film_position_of` ("0:32 of 1:31"),
+`pause_the_film` (the player's button, for TalkBack: «Παίξε την ταινία», «Κάνε παύση στην ταινία»), `film_position` and `film_position_of` ("0:32 of 1:31"),
 `film_cant_play`.
 
 ### 12. Tests
@@ -206,8 +208,8 @@ sentence: renamed `not_enough_space`, its callers moved). New: `share_the_film` 
 - The root holds one more object and draws one more sheet; a rotation during a film changes nothing.
 - A film is lost when he leaves the app mid-way, as on iOS. On a phone that freezes cached apps, nothing worse happens.
 - The film's file has a chance to be unreadable to a receiver that opens it after the sheet closes (§7, §12).
-- `SharedFileProvider` replaces `CameraShotProvider`: ADR-0103's text, the allow-list line and the camera's device test
-  move with it.
+- `SharedFileProvider` replaces `CameraShotProvider`: the allow-list line and the camera's device test move with it;
+  ADR-0103's text keeps the old name, which its index row notes.
 - 4.4b is one pull request, since the sheet, the offer, the timeline's button and the host share `HomeViewModel`,
   `TimelineViewModel` and the root; the plan splits it into commits.
 

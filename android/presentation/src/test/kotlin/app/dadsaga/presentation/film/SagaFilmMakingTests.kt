@@ -228,6 +228,39 @@ class SagaFilmMakingTests {
         }
 
     @Test
+    fun `given a period still loading, when the film is made, then it is the film on screen, and isn't interrupted`() =
+        runTest {
+            fixture.family()
+            fixture.record(ProgressEvent.Kind.Quest("q1"), months = 1)
+            val getFilm = GatedGetSagaFilm(fixture.sut())
+            val sut = filmSheet(fixture, renderer = renderer, clock = clock, getFilm = getFilm)
+            getFilm.holds = true
+            sut.selectPeriod("everything")
+            runCurrent()
+
+            make(sut)
+            getFilm.release(0)
+            runCurrent()
+
+            assertTrue(sut.state.value is SagaFilmViewState.Making)
+            renderer.finish()
+            runCurrent()
+            assertEquals("Άννα – DadSaga", sut.made.title)
+            assertEquals(1, renderer.scripts.size)
+        }
+
+    @Test
+    fun `given the choices with no notice, when the app leaves, then nothing changes`() =
+        runTest {
+            val sut = sheet()
+            val before = sut.ready
+
+            sut.appWentToBackground()
+
+            assertEquals(before, sut.ready)
+        }
+
+    @Test
     fun `given a made film, when the sheet closes, then it is deleted`() =
         runTest {
             val sut = sheet()
