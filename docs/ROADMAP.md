@@ -471,7 +471,8 @@ the first TestFlight build.
     - ✅ 5.1, the Play release prepared: `docs/RELEASE-android.md`'s Production section (closed testing, which the
       organization account isn't required to run; what the first production release freezes and how each is checked;
       one AAB from internal through closed testing to production; the staged rollout of updates and when to halt; the
-      tag, its GitHub Release and the merge back), the whole film on the A32 (2026-12-11) ticked; the Play listing's eight phone screenshots in each language and its feature graphic, drawn by
+      tag, its GitHub Release and the merge back), a film made, shared and saved on
+      the A32 (2026-12-11) ticked; the Play listing's eight phone screenshots in each language and its feature graphic, drawn by
       `Tools/PlayListing/` from the demo saga the debug build saves; the listing's texts with the film's gallery and
       sharing; the Data safety answers to enter; the support pages' film step naming "Save to gallery" and "Share".
     - 5.2, the Play release, by the owner: the upload key, the first internal testing build, the A32's remaining film

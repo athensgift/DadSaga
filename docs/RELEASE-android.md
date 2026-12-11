@@ -153,7 +153,13 @@ Each is compared with the commit the last AAB sent to Play was built from: the t
 second parent of that branch's merge into `develop`, or, for a branch that had no commit of its own and was only
 deleted, the `develop` commit it was cut from.
 ```bash
-last="$(git log --merges --first-parent develop --grep 'release/android/' -1 --format=%H)^2"   # check it is the right one
+git fetch origin
+# A release branch merged back: the tip it had, the merge's second parent. Check it is the right merge.
+merge="$(git log --merges --first-parent origin/develop --grep 'release/android/' -1 --format=%H)"
+last="$merge^2"
+# None yet (the first build's branch, with no commit of its own, was only deleted): the commit it was cut from,
+# whose hash the Console doesn't show, so it is the develop commit of the day of that upload, read from
+# `git log --first-parent origin/develop` and checked against what the testers ran.
 ```
 - [ ] **Room's schema** (ADR-0088 §6): `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`. If
       `git diff "$last" HEAD -- android/data/schemas` shows a change, the release notes say to uninstall first (the step
