@@ -179,9 +179,8 @@ and `film_position_of` ("0:32 of 1:31"),
 ### 12. Tests
 - **JVM:** the view model through the real `GetSagaFilmUseCase` over `SagaFilmFixture` and fakes for the rest
   (`SagaFilmViewModelTests`, `SagaFilmMakingTests`, `SagaFilmMusicTests`, `SagaFilmSavingTests`; the script's own
-  cases stay in
-  ADR-0122's `SagaFilmScriptBuilderTests`), `SagaFilmSheetHostTests`, `SagaFilmPlayerLayoutTests`, `HomeSagaOfferTests`
-  and `TimelineFilmTests`.
+  cases stay in ADR-0122's `SagaFilmScriptBuilderTests`), `SagaFilmSheetHostTests`, `SagaFilmPlayerLayoutTests`,
+  `HomeSagaOfferTests` and `TimelineFilmTests`.
 - **Instrumented, by hand on `spike36`** (`:presentation:connectedDebugAndroidTest`): the sheet in each state with a
   recorder for its actions, in Greek and English, with a film played and its position read back; the real sharesheet
   intent read back (action, type, `EXTRA_STREAM`, the grant, `ClipData`) and its Uri read through `ContentResolver`, in
