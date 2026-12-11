@@ -6,6 +6,8 @@ ADR-0057, ADR-0063 and ADR-0049 leave it, with Android's own mechanisms where th
 pull request (§1), saving through the file picker instead of a share sheet (§8), the in-app language menu (§5) and
 "Rate" and "Tell a friend" linking to the Play listing now (§6) were decided by the owner on 2026-12-09 (§Open questions).
 
+Changed by ADR-0123 (§11: the full disk's string `copy_not_enough_space` is `not_enough_space`, the film's too).
+
 It executes what ADR-0096, ADR-0097, ADR-0100 and ADR-0108 deferred to 2.9b, and changes:
 - **ADR-0030:**
   - **§1:** on Android the Settings tab lists, in iOS's order, "Preferences" (Language, Appearance, Haptics), "Hero &
