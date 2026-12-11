@@ -1,6 +1,6 @@
 # ADR-0122: Android's film renderer: the script and the clips are `:presentation`'s, the glide plan and the music fade are Domain rules with goldens, no photo is rated, the faces are looked at one clip ahead, the cards are drawn on `Canvas` with a scrim chosen for encoded blending, and the opening's family is the hero art drawn still, with no composition
 
-**Status:** Proposed (2026-12-11), for the owner to accept with Phase 4.4a's pull request. It changes (Swift's
+**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.4a). It changes (Swift's
 production behaviour is untouched; what Swift gains is named in §2):
 - **ADR-0121** §1 (4.4a decides: Android never asks for a rating, and the port has no `rating`) and §5 (the container's
   `photoAnalyzer`, `soundtracks` and `bundledMusic` are read by the renderer and the film's use cases).
