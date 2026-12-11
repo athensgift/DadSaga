@@ -14,6 +14,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -21,12 +22,14 @@ import kotlin.coroutines.coroutineContext
  * the file copied into it, then published. A media file the app adds itself needs no permission from Android 10 on, and
  * the app's minSdk is 33. A copy that fails or is cancelled deletes its row, so the gallery never shows half a film.
  *
- * @param collection where the row goes; the tests' own, else the shared external volume's videos.
+ * @param read how the film's file is read; the tests read it slowly, to cancel halfway.
  */
 class MediaStoreFilmSaver(
     private val resolver: ContentResolver,
-    private val collection: Uri = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+    private val read: (File) -> InputStream = File::inputStream,
 ) : SagaFilmSaving {
+    private val collection: Uri = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
     override suspend fun save(
         film: File,
         displayName: String,
@@ -73,7 +76,7 @@ class MediaStoreFilmSaver(
     ) {
         val output = resolver.openOutputStream(row, "w") ?: throw IOException("the gallery's file didn't open")
         output.use { sink ->
-            film.inputStream().use { source ->
+            read(film).use { source ->
                 val buffer = ByteArray(BUFFER_BYTES)
                 while (true) {
                     coroutineContext.ensureActive()

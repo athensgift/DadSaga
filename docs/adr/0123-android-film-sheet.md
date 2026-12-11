@@ -36,16 +36,17 @@
 - `SagaFilmSheetHost` (`:presentation`, `film`), one per process like `HomeChoice`, owns the sheet that is open: a
   `StateFlow<SagaFilmSheet?>` of the view model and an id, and a `ViewModelSession` (ADR-0097 §5) of its own, ended
   when the sheet has gone. `open(request)` ends an earlier sheet first, as iOS closes the one still sliding away.
-  `close()` runs in the container's process scope, never in the screen's, and ends the session once the view model's
-  `close()` has returned.
+  `close()` takes the sheet off the screen at once, then runs the view model's `close()` in the host's own scope, in
+  `NonCancellable`, never in the screen's, and ends the session once it has returned.
 - Home and the timeline take a `SagaFilmOpening` (`fun interface`: `open(request: SagaFilmRequest)`), which the host
   implements. Neither knows the sheet. `RootScreen` draws it over the tabs, so a tab change never moves it.
 - `SagaFilmRequest(childID: UUID?, period: SagaPeriod?)`, iOS's, is the one thing home and the timeline hand over.
-- A link that arrives (ADR-0113) closes the sheet, as iOS's sheets close; a start over or an import (`onSagaGone`)
-  closes it too.
+- A link that arrives (ADR-0113) closes the sheet, as iOS's sheets close (`RootViewModel`'s `onLinkOpening`, called as
+  the link is handed to home); a start over or an import (`onSagaGone`) closes it too.
 - `SagaFilmViewModel` is an AndroidX `ViewModel` with one `StateFlow<SagaFilmViewState>` and iOS's members
   (`onAppear`, `reload`, `selectChild`, `selectPeriod`, `selectFormat`, `setShowsDates`, `selectMusic`,
-  `listenToMusic`, `stopMusic`, `makeFilm(reduceMotion)`, `cancel`, `appWentToBackground`, `makeAnother`, `close`),
+  `listenToMusic`, `stopMusic`, `makeFilm(reduceMotion)`, `cancel`, `appWentToBackground`, `makeAnother`, `close`,
+  and Android's `saveToGallery`),
   with iOS's generation counters, save queue and 3-second grace after a failure. It holds `SagaFilmUseCases`,
   `SagaFilmRendering` (ADR-0122), `SagaMusicPreviewing` (§4) and `SagaFilmSaving` (§6), and knows no `Canvas`,
   `MediaPlayer` or `MediaStore`.
@@ -76,8 +77,8 @@ an empty period says "Photos and moments you capture will show up here as a film
 
 ### 4. The music preview: `MediaPlayer` over the bundled asset
 - `SagaMusicPreviewing.play(track: Soundtrack, seconds: Double)`, iOS's, returns once it has played or as soon as its
-  coroutine is cancelled, with the sound stopped. `MediaPlayerMusicPreviewer(context, source: (Soundtrack) ->
-  MusicSource)` opens `MusicSource.open()` (`BundledMusic.source`, ADR-0121 §4), gives `setDataSource(fd, offset,
+  coroutine is cancelled, with the sound stopped. `MediaPlayerMusicPreviewer(source: (Soundtrack) -> MusicSource,
+  focus: AudioFocusGate)` opens `MusicSource.open()` (`BundledMusic.source`, ADR-0121 §4), gives `setDataSource(fd, offset,
   length)` and closes the descriptor, plays the first 20 seconds and fades the last 1.5 by `setVolume` steps, which
   `MediaPlayer` has no call for. Audio focus is asked for as `AUDIOFOCUS_GAIN_TRANSIENT`: when it is refused (a call)
   the preview returns at once and the button offers listening again, as iOS's; when it is given back, the other app
@@ -92,14 +93,16 @@ an empty period says "Photos and moments you capture will show up here as a film
   `${applicationId}.files`, paths `res/xml/shared_files.xml` with two `cache-path` entries, `CameraShots/` and
   `SagaFilms/`. The allow-list line changes its class name, and no component is added. The camera's and the film's
   folders are each the only files it can name.
-- `SagaFilmShareIntent.make(context, file, title)` builds the chooser; the view starts it through
-  `SagaFilmActions.share`, so the sheet's tests pass a recorder, and the intent's own test reads what it built.
+- `SagaFilmShare.intent(uri, title)` (`film.platform`) builds the chooser from the Uri the host's `filmUri` gives (the
+  container's `FileProvider.getUriForFile`); the view starts it through `SagaFilmActions.share`, so the sheet's tests
+  pass a recorder, and `:app`'s provider test reads what it built.
 
 ### 6. Saving: `MediaStore.Video` in `Movies/DadSaga`, no permission
 - `MediaStoreFilmSaver` inserts a row with `DISPLAY_NAME` (the film's name), `MIME_TYPE` `video/mp4`, `RELATIVE_PATH`
   `Movies/DadSaga` and `IS_PENDING` 1, copies the file into `openOutputStream` on `Dispatchers.IO`, then sets
-  `IS_PENDING` 0. A failure or a cancel deletes the row, in `NonCancellable`, so no half film is left; a full disk
-  (the disk-full test `:filmkit` already has) says there isn't enough room.
+  `IS_PENDING` 0. A failure or a cancel deletes the row, in `NonCancellable`, so no half film is left; a full disk,
+  read from the error's fixed English text as `:data`'s copy reads it (ADR-0091 §4; `:filmkit`'s test is the free
+  space of a folder, which doesn't fit a media store row), says there isn't enough room.
 - **No permission, at minSdk 33:** from Android 10 no storage permission is needed to add or change "media files that
   your app owns", and the app only inserts. `WRITE_EXTERNAL_STORAGE` is for Android 9 and below, which the app doesn't
   run on. `Movies` is a top-level directory `MediaStore.Video` accepts (`DCIM`, `Movies` and `Pictures` are; a path
@@ -137,8 +140,10 @@ an empty period says "Photos and moments you capture will show up here as a film
 - **Home:** `HomeViewState.Loaded.sagaOffer` (`SagaFilmOffer`: title, "child · period", message, "Make the film", "Not
   now", the occasion, the request), made from `HomeOverview.sagaOffer` (already read, ADR-0037 §5), hidden for an
   occasion answered this run. Order: title card, film offer, then the weekly reminder's, which waits (ADR-0037 §5, iOS).
-  Either answer is stored first (`AnswerSagaOfferUseCase`); "Make the film" then opens the sheet. No word about time, no
-  count, no badge (ADR-0006).
+  Either answer takes the card down at once; "Make the film" opens the sheet at once, and the answer is stored meanwhile
+  (`AnswerSagaOfferUseCase`, which finishes in `NonCancellable`). The reminder's offer comes back only with the next
+  read, never in the film's place the moment it goes. Both offers and the one-card rule are `HomeOffers`, beside home's
+  view model, as iOS's `+SagaOffer` extension. No word about time, no count, no badge (ADR-0006).
 - **Timeline:** `TimelineContent.filmTitle` ("Make a film", `null` when the timeline shows no entry) and
   `TimelineActions.makeFilm()`, which opens the film for the child the timeline is filtered to or the first child. The
   button sits with the title and goes under it at large font sizes.
@@ -157,21 +162,27 @@ an empty period says "Photos and moments you capture will show up here as a film
 iOS's keys already in `names.json` are used as they are ("Saga film", "Child", "Period", "Format", "Vertical", "Wide",
 "Music", "Listen to the music", "Stop the music", "Dates in the film", "Make the film", "Make it again", "Make another",
 "Making your film…", "Keep DadSaga open while it's made.", "Cancel", "Close", "Try again", "A short film?", "Not now",
-"Make a film", "Play"). Those that say iPhone get Android's own in `Android.xcstrings`: the offer's message, the note
-under the choices (share it or save it to the gallery) and the full disk (`copy_not_enough_space` is the same
-sentence: renamed `not_enough_space`, its callers moved). New: Share, Save to gallery, Saved to your gallery, the save's
-failure, Pause, the film's position and "X of Y", the film that can't be played here. The proposals are in the plan.
+"Make a film"). Not "Play": its Greek is «Παιχνίδι», the skill. Those that say iPhone get Android's own in
+`Android.xcstrings`: the offer's message (`film_offer_message`), the note under the choices and the film
+(`film_keeping_note`: share it or save it to the gallery) and the full disk (`copy_not_enough_space` is the same
+sentence: renamed `not_enough_space`, its callers moved). New: `share_the_film` ("Share", «Μοιράσου»),
+`save_to_gallery` ("Save to gallery", «Αποθήκευσε στη συλλογή»), `film_saved`, `film_save_failed`, `play_the_film` and
+`pause_the_film` (the player's button, for TalkBack), `film_position` and `film_position_of` ("0:32 of 1:31"),
+`film_cant_play`.
 
 ### 12. Tests
-- **JVM:** the view model through its use cases with fakes (iOS's suites by name: choices and the script, making,
-  watching and leaving, dates, music, before birth), the setup builder, `SagaFilmPlayerLayout`, the offer and the
-  timeline's button, `SagaFilmSheetHost`, the share intent's pieces.
+- **JVM:** the view model through the real `GetSagaFilmUseCase` over `SagaFilmFixture` and fakes for the rest
+  (`SagaFilmViewModelTests`, `SagaFilmMakingTests`, `SagaFilmMusicAndSavingTests`; the script's own cases stay in
+  ADR-0122's `SagaFilmScriptBuilderTests`), `SagaFilmSheetHostTests`, `SagaFilmPlayerLayoutTests`, `HomeSagaOfferTests`
+  and `TimelineFilmTests`.
 - **Instrumented, by hand on `spike36`** (`:presentation:connectedDebugAndroidTest`): the sheet in each state with a
   recorder for its actions, in Greek and English, with a film played and its position read back; the real sharesheet
-  intent read back (action, type, `EXTRA_STREAM`, the grant, `ClipData`) and its Uri read through
-  `ContentResolver`; the `MediaStore` insert read back (`IS_PENDING` 0, `RELATIVE_PATH`, size) and removed, a failed copy
-  leaving no row; the preview heard to start, fade and stop; a film made by the real renderer and shared to a real
-  receiver on the A32 (§7's open question).
+  intent read back (action, type, `EXTRA_STREAM`, the grant, `ClipData`) and its Uri read through `ContentResolver`, in
+  `:app`'s `SharedFileProviderDeviceTests`; the `MediaStore` insert read back (`IS_PENDING` 0, `RELATIVE_PATH`, size)
+  and removed, a cancelled or failed copy leaving no row (`MediaStoreFilmSaverDeviceTests`); each bundled track
+  previewed for its length, a cancel returning at once and a refused focus playing nothing (`:app`'s
+  `BundledMusicPreviewDeviceTests`); a film made by the real renderer and shared to a real receiver on the A32 (§7's
+  open question).
 - `ui-check-android`: the sheet's states, the offer, the timeline's button, fold-free layouts, dark, Greek, and the font
   at 2.0.
 

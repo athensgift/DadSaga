@@ -35,11 +35,12 @@ paths:
   generator, `names.json`'s format, `LocalizedText`'s resolver or `resourcesInAppLanguage` runs `./gradlew :app:connectedDebugAndroidTest -q`, the
   read-back of every string (ADR-0096 §10); so does one that changes how `MainActivity` takes a link (ADR-0113 §8) or
   `WidgetAlarms`, and one that changes `BundledMusic`, the tracks' folder in `:app`'s assets or its `noCompress`, for
-  the film made with each bundled track (ADR-0121 §6). The analyzer is measured on a phone with
+  the film made with each bundled track (ADR-0121 §6), or the music's preview or `SharedFileProvider` (ADR-0123 §12). The analyzer is measured on a phone with
   `PhotoAnalysisMeasurementTests` (its comment has the command), in the test's own package. One that changes `:widget`'s views or its Glance widget runs
   `./gradlew :widget:connectedDebugAndroidTest -q` (ADR-0114 §11).
-  One that changes the root (`presentation/root`) or `LocalizedText.text()`, or the film's renderer, cards or photo
-  loader (`presentation/film`, ADR-0122 §8), runs `./gradlew :presentation:connectedDebugAndroidTest -q` with
+  One that changes the root (`presentation/root`) or `LocalizedText.text()`, or the film's renderer, cards, photo
+  loader, sheet, player or save (`presentation/film`, ADR-0122 §8, ADR-0123 §12), runs
+  `./gradlew :presentation:connectedDebugAndroidTest -q` with
   `spike36` (ADR-0096 §10). A whole film is measured on a phone with `SagaFilmMeasurementTests` (its comment has the
   command), in `:presentation`'s test package; `:heroart`'s `ArtStill` runs `:heroart`'s suite.
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release

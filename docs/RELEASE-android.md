@@ -117,6 +117,8 @@ owner's choice before Android is out: Google Play's badge, the film made "on you
 accessibility line, the support answers' Android steps and the privacy pages' film section.
 - [ ] Check every Android step and button name on the support pages (`web/support`, `web/el/support`) against the
       released app: saving a copy, the language, notifications, and keeping a film ("tap Share or save while it
-      plays and save it to your photos, or send it to someone": the film's save and share are still to be decided).
-- [ ] Check the privacy pages' film section against Android's film: faces found by the platform's detector, no
-      child/adult guess (ADR-0084).
+      plays and save it to your photos, or send it to someone"). Android's film has two buttons under it, "Share" and
+      "Save to gallery" (ADR-0123 §5, §6), which the step should name.
+- [x] Check the privacy pages' film section against Android's film: faces found by the platform's detector, no
+      child/adult guess (ADR-0084). Checked with 4.4b (ADR-0123 §10): "finds faces, never whose they are" and the
+      child-or-adult guess "on an iPhone" hold; nothing to change.
