@@ -4,6 +4,8 @@
 ADR-0111 §1 planned. It is parity with iOS's links (ADR-0023, ADR-0024, ADR-0050 §4), with Android's own mechanisms where
 the platform differs.
 
+Changed by ADR-0123 (§1: a link that is handed to home also closes the film sheet).
+
 It changes:
 - **ADR-0111 §9:** a tapped note's intent carries its link as its data (`ACTION_VIEW`), not as the extra
   `app.dadsaga.extra.LINK`, and the tap opens the quest. The extra stays in the alarm's own intent.

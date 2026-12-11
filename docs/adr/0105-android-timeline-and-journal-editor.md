@@ -6,6 +6,9 @@ timeline as ADR-0017, ADR-0021 §4, ADR-0022 §4, ADR-0042 §4–§5, ADR-0055 �
 Android doesn't have yet (§8). The two-pull-request split (§1) and the refactor of home's code (§4) are the
 architect's choice; the owner decides both.
 
+Changed by ADR-0123 (§9: "Make a film", left to 4.4b by this ADR's §8, is a button with the timeline's title, shown
+while it shows an entry).
+
 It replaces the Timeline placeholder, and changes:
 - **ADR-0096:**
   - §5: the Timeline tab draws `TimelineRoute`, not `TabPlaceholder`; `RootRoute` takes a third factory.

@@ -6,6 +6,9 @@ ADR-0024 and ADR-0072 leave it, with Android's own mechanisms where the platform
 ADR-0084 §7 says the note is scheduled (§2): that ADR, accepted, names WorkManager; this one replaces it with
 `AlarmManager`, for the reasons in §2, which the owner confirmed on 2026-12-09.
 
+Changed by ADR-0123 (§9: home's film offer comes before the weekly reminder's of this ADR's §8, which waits while the
+film's shows).
+
 It executes what ADR-0100, ADR-0108 and ADR-0109 deferred to 3.1, and changes:
 - **ADR-0024:**
   - **§2:** "non-repeating `UNCalendarNotificationTrigger`s" are, on Android, four one-time inexact alarms
