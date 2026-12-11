@@ -47,6 +47,8 @@ object ModuleRules {
                 Module(
                     ModuleKind.ANDROID_LIBRARY,
                     setOf(":application", ":domain", ":designsystem", ":localization", ":heroart", ":filmkit"),
+                    // The film camera's golden (ADR-0122 §2).
+                    mayTestWith = setOf(CONTRACT_REPLAY),
                 ),
             ":widget" to
                 Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain", ":designsystem", ":localization")),

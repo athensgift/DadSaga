@@ -7,6 +7,7 @@ import app.dadsaga.contractreplay.cases
 import app.dadsaga.contractreplay.json
 import app.dadsaga.contractreplay.requireString
 import app.dadsaga.domain.SagaFilmTiming
+import app.dadsaga.domain.photoID
 import app.dadsaga.filmkit.FilmClip
 import app.dadsaga.filmkit.FilmColor
 import app.dadsaga.filmkit.FilmPicture
@@ -55,11 +56,17 @@ class ContractSagaFilmTimingTests {
             }
         val films =
             SagaStoryboardReplay.storyboards(storyboards).map { (name, storyboard) ->
-                film(name, SagaFilmTiming.clips(storyboard.scenes, framesPerSecond))
+                film(
+                    name,
+                    SagaFilmTiming.clips(storyboard.scenes, framesPerSecond),
+                    // With motion on, as recorded: Reduce Motion is checked by value in `:domain`.
+                    SagaFilmTiming.glides(storyboard.scenes.map { it.photoID != null }, reduceMotion = false),
+                )
             }
         return JsonObject(
             mapOf(
                 "framesPerSecond" to json(framesPerSecond),
+                "musicFadeOutSeconds" to json(fractionText(SagaFilmTiming.MUSIC_FADE_OUT_SECONDS)),
                 "rounding" to JsonArray(rounding),
                 "films" to JsonArray(films),
             ).filterNotNullValues(),
@@ -69,6 +76,7 @@ class ContractSagaFilmTimingTests {
     private fun film(
         name: String,
         timed: List<SagaFilmTiming.Clip>,
+        glides: List<SagaFilmTiming.Glide?>,
     ): JsonObject {
         val clips =
             timed.map { clip ->
@@ -83,12 +91,13 @@ class ContractSagaFilmTimingTests {
                 "name" to json(name),
                 "clips" to
                     JsonArray(
-                        timed.zip(clips) { timing, clip ->
+                        timed.zip(clips).zip(glides) { (timing, clip), glide ->
                             JsonObject(
                                 mapOf(
                                     "frames" to json(clip.frames),
                                     "transitionFrames" to json(timing.transitionFrames),
                                     "fadeFrames" to timing.transitionFrames?.let { json(clip.fadeFrames) },
+                                    "glide" to glide?.let { json(it.name.lowercase()) },
                                 ).filterNotNullValues(),
                             )
                         },

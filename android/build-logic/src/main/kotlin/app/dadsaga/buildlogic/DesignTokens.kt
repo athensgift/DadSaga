@@ -78,6 +78,24 @@ object DesignTokensReader {
                             "text" to Kind.COLOR,
                         ),
                 ),
+            // The film's type, spacing and margins as parts of its frame (ADR-0086 §3, ADR-0122 §4).
+            "filmLayout" to
+                Shape(
+                    "DSFilmLayout",
+                    fields =
+                        listOf(
+                            "bodySize",
+                            "captionSize",
+                            "emojiSize",
+                            "headlineSize",
+                            "spacing",
+                            "tallBottom",
+                            "tallSide",
+                            "tallTop",
+                            "titleSize",
+                            "wideMargin",
+                        ).associateWith { Kind.FRACTION },
+                ),
             "font" to Shape("DSFont", kind = Kind.FONT),
             "ground" to Shape("DSGround", kind = Kind.PAIR),
             "heroInk" to Shape("DSHeroInk", kind = Kind.PAIR),
