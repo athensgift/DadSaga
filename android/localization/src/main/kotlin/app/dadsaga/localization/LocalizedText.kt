@@ -4,9 +4,12 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.icu.text.DateFormat
+import android.icu.text.DateIntervalFormat
 import android.icu.text.ListFormatter
+import android.icu.util.DateInterval
 import android.icu.util.TimeZone
 import android.os.LocaleList
+import java.text.FieldPosition
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.Instant
@@ -117,6 +120,24 @@ sealed interface LocalizedText {
         val zone: ZoneId,
     ) : CalendarText
 
+    /**
+     * A day written out, iOS's `.long` date ("March 12, 2026", «12 Μαρτίου 2026»): a first's or a boss's day on its
+     * film card (ADR-0041 §3). A calendar day, chosen in the film's zone.
+     */
+    data class LongDay(
+        val date: LocalDate,
+    ) : CalendarText
+
+    /**
+     * The months from [start] to [end] in [zone], iOS's interval of wide months and years ("March 2025 – March 2026",
+     * "March – November 2026", or one month once): the span on a film's opening (ADR-0041 §3).
+     */
+    data class MonthSpan(
+        val start: Instant,
+        val end: Instant,
+        val zone: ZoneId,
+    ) : CalendarText
+
     /** A weekday's own name ("Saturday", «Σάββατο»), in the language shown (ADR-0111 §8). */
     data class WeekdayName(
         val day: DayOfWeek,
@@ -212,6 +233,28 @@ private fun LocalizedText.CalendarText.write(locale: Locale): String =
                 .ofLocalizedDate(FormatStyle.MEDIUM)
                 .withLocale(locale)
                 .format(date)
+        }
+
+        is LocalizedText.LongDay -> {
+            DateTimeFormatter
+                .ofLocalizedDate(FormatStyle.LONG)
+                .withLocale(locale)
+                .format(date)
+        }
+
+        is LocalizedText.MonthSpan -> {
+            // Made per call, as the day's: ICU's formatters aren't thread-safe.
+            DateIntervalFormat
+                .getInstance(DateFormat.YEAR_MONTH, locale)
+                .apply {
+                    timeZone =
+                        TimeZone.getTimeZone(
+                            java.util.TimeZone
+                                .getTimeZone(zone)
+                                .id,
+                        )
+                }.format(DateInterval(start.toEpochMilli(), end.toEpochMilli()), StringBuffer(), FieldPosition(0))
+                .toString()
         }
 
         is LocalizedText.DayMonth -> {

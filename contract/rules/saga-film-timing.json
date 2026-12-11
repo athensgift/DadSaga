@@ -13,11 +13,13 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -57,6 +59,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -76,46 +79,55 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -266,156 +278,187 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -440,161 +483,193 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -748,46 +823,55 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -798,81 +882,97 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -883,21 +983,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -1027,6 +1131,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -1046,111 +1151,133 @@
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 105,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -1175,46 +1302,55 @@
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -1225,61 +1361,73 @@
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 108,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -1299,71 +1447,85 @@
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 134,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -1413,151 +1575,181 @@
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 90,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -1901,21 +2093,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -1935,21 +2131,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -1969,21 +2169,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2003,21 +2207,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2037,21 +2245,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2071,21 +2283,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2105,21 +2321,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2139,21 +2359,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2173,21 +2397,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2207,21 +2435,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2241,21 +2473,25 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2275,16 +2511,19 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -2304,6 +2543,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -2323,101 +2563,121 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -2437,101 +2697,121 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -2551,101 +2831,121 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -2665,101 +2965,121 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -2779,131 +3099,157 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -2923,131 +3269,157 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
-          "transitionFrames" : 9
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 135,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 12,
-          "frames" : 75,
-          "transitionFrames" : 12
-        },
-        {
-          "fadeFrames" : 9,
-          "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 135,
+          "glide" : "inward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 12,
+          "frames" : 75,
+          "glide" : "outward",
+          "transitionFrames" : 12
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "inward",
+          "transitionFrames" : 9
+        },
+        {
+          "fadeFrames" : 9,
+          "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -3072,6 +3444,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3082,16 +3455,19 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -3102,6 +3478,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3126,6 +3503,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3136,16 +3514,19 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 9
         },
         {
@@ -3156,6 +3537,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3180,6 +3562,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3190,11 +3573,13 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
           "fadeFrames" : 9,
           "frames" : 75,
+          "glide" : "inward",
           "transitionFrames" : 9
         },
         {
@@ -3205,6 +3590,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -3229,6 +3615,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3239,6 +3626,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 75,
+          "glide" : "outward",
           "transitionFrames" : 12
         },
         {
@@ -3258,6 +3646,7 @@
         {
           "fadeFrames" : 12,
           "frames" : 135,
+          "glide" : "inward",
           "transitionFrames" : 12
         },
         {
@@ -3271,6 +3660,7 @@
     }
   ],
   "framesPerSecond" : 30,
+  "musicFadeOutSeconds" : "4008000000000000",
   "rounding" : [
     {
       "frames" : 1,

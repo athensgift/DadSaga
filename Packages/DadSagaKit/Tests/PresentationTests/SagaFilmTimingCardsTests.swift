@@ -39,6 +39,8 @@ struct SagaFilmTimingCardsTests {
 
         // Every scene has its card, in order: the photo-alone mapping is the cards' own.
         #expect(storyboard.scenes.map(\.showsPhotoAlone) == script.scenes.map(\.card.isPhotoAlone))
+        // The golden's glides are asked with the scenes' photos, the film's with the cards': the same (ADR-0122 §2).
+        #expect(storyboard.scenes.map(\.photoID) == script.scenes.map(\.card.photoID))
         #expect(timeline.clips.map(\.frames) == timing.map(\.frames))
         #expect(timeline.clips.map(\.fadeFrames) == timing.map { $0.transitionFrames ?? 0 })
         // Every kind of scene is in the film: opening, chapters, a first, a boss and a quest, further photos, credits.

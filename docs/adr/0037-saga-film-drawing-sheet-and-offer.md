@@ -3,7 +3,10 @@
 **Status:** Accepted (2026-11-20). Drafted by the architect while the owner was away, to let parts 5 and 6 of Phase 3½
 go ahead; the owner read and accepted it afterwards, with the film as built. Fills in ADR-0036 §4–§7 and §9–§10, and
 changes ADR-0024 §3 (the reminder card waits while a film card shows), ADR-0033 (the audit's timeline has an entry) and
-ADR-0036 §7 (one offer for the whole family).
+ADR-0036 §7 (one offer for the whole family). Changed by ADR-0122 (§2, on Android only: the scrim is a ramp of alphas
+that lets the same light through over a white photo when blending is in encoded values, not 0.84 opaque; §3, on both
+platforms: the order in which photos glide is Domain's `SagaFilmTiming.glides`, recorded in
+`contract/rules/saga-film-timing.json`).
 
 ## Context
 - ADR-0036 says Presentation draws the film behind a `SagaFilmRendering` protocol, and that view models import neither

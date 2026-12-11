@@ -173,24 +173,8 @@ class TimelineMakerTests {
                 text.parts.flatMap(::numbers)
             }
 
-            is LocalizedText.Day -> {
-                listOf(text.date.dayOfMonth)
-            }
-
-            is LocalizedText.DayMonth -> {
-                listOf(text.date.dayOfMonth)
-            }
-
-            is LocalizedText.MonthYear -> {
-                listOf(text.month.year)
-            }
-
-            is LocalizedText.DateTime -> {
-                listOf(text.instant.atZone(text.zone).dayOfMonth)
-            }
-
-            is LocalizedText.WeekdayName, is LocalizedText.WeekdayTime -> {
-                emptyList()
+            is LocalizedText.CalendarText -> {
+                calendarNumbers(text)
             }
 
             is LocalizedText.FileSize -> {
@@ -203,6 +187,38 @@ class TimelineMakerTests {
 
             is LocalizedText.Bilingual -> {
                 digits(text.el + " " + text.en)
+            }
+        }
+
+    /** The day of a date, or the years of a span. */
+    private fun calendarNumbers(text: LocalizedText.CalendarText): List<Int> =
+        when (text) {
+            is LocalizedText.Day -> {
+                listOf(text.date.dayOfMonth)
+            }
+
+            is LocalizedText.DayMonth -> {
+                listOf(text.date.dayOfMonth)
+            }
+
+            is LocalizedText.LongDay -> {
+                listOf(text.date.dayOfMonth)
+            }
+
+            is LocalizedText.MonthSpan -> {
+                listOf(text.start.atZone(text.zone).year, text.end.atZone(text.zone).year)
+            }
+
+            is LocalizedText.MonthYear -> {
+                listOf(text.month.year)
+            }
+
+            is LocalizedText.DateTime -> {
+                listOf(text.instant.atZone(text.zone).dayOfMonth)
+            }
+
+            is LocalizedText.WeekdayName, is LocalizedText.WeekdayTime -> {
+                emptyList()
             }
         }
 

@@ -1,6 +1,8 @@
 # ADR-0119: Android's film music bed: decoded with `MediaCodec`, resampled and faded on PCM, encoded as AAC-LC beside the paced pictures, and muxed through a gate that starts the muxer once both tracks have their format
 
-**Status:** Accepted (2026-12-11, by the owner, with its PR, Phase 4.2b). It changes:
+**Status:** Accepted (2026-12-11, by the owner, with its PR, Phase 4.2b). Changed by ADR-0122 (§5: the 3 seconds are
+`SagaFilmTiming.musicFadeOutSeconds` in both Domains, one field of `saga-film-timing.json`; Swift's builder constant is
+deleted, so Swift files change, which §5 said this ADR did not). It changes:
 - **ADR-0084** §7 (Film): the music is not mixed after the pictures; it is decoded, faded and encoded while they are
   drawn, and both tracks go into the one `MediaMuxer`.
 - **ADR-0118** §2 (Cost): "4.2b may run it beside the pictures" is decided: it does, so a film with music takes about its

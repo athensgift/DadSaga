@@ -91,7 +91,7 @@ internal val ART_SYMBOLS: Map<String, Int> =
  * effects, offscreen, recorded again only when what it draws changes, and its glow's layer. Released when their path
  * goes, and all of them when forgotten or abandoned, as `rememberGraphicsLayer` releases its own.
  */
-private class EffectLayers(
+internal class EffectLayers(
     private val graphics: GraphicsContext,
 ) : RememberObserver {
     class Entry(
@@ -124,7 +124,7 @@ private class EffectLayers(
 
     override fun onAbandoned() = releaseAll()
 
-    private fun releaseAll() {
+    fun releaseAll() {
         entries.values.forEach(::release)
         entries.clear()
     }
@@ -135,7 +135,7 @@ private class EffectLayers(
     }
 }
 
-private fun effectPaths(
+internal fun effectPaths(
     node: ArtNode,
     parent: String,
 ): Set<String> {
@@ -153,15 +153,15 @@ private fun effectPaths(
     return paths
 }
 
-private const val ROOT = ""
+internal const val ROOT = ""
 
 /** Resolves a colour reference's pair in the theme's appearance. */
 internal fun interface ArtPalette {
     fun pair(pair: ColorPair): Color
 }
 
-/** One frame's drawing: what the composable resolved, and the walk over the tree. */
-private class ArtDrawing(
+/** One frame's drawing: what the composable (or a still, `ArtStill`) resolved, and the walk over the tree. */
+internal class ArtDrawing(
     private val palette: ArtPalette,
     private val textSecondary: Color,
     private val symbols: Map<String, Painter>,

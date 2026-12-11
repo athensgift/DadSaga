@@ -40,6 +40,7 @@ object ContractReplay {
     const val SAGA_STORYBOARD = "contract/rules/saga-storyboard.json"
     const val SAGA_FILM_TIMING = "contract/rules/saga-film-timing.json"
     const val PHOTO_SUBJECT = "contract/rules/photo-subject.json"
+    const val SAGA_FILM_CAMERA = "contract/rules/saga-film-camera.json"
     const val WEEKLY_REMINDER_SCHEDULE = "contract/rules/weekly-reminder-schedule.json"
     const val SCREEN_QUERIES = "contract/rules/screen-queries.json"
     const val SMOKE_SCREEN_QUERIES = "contract/smoke/screen-queries.json"
@@ -58,8 +59,8 @@ object ContractReplay {
     val readByTheBuild = setOf(DESIGN_TOKENS)
 
     /**
-     * The recorded files a Kotlin test replays, outside the cases: `:data`'s and `:heroart`'s `Contract…` suites.
-     * `ContractCoverageTests` reads it.
+     * The recorded files a Kotlin test replays, outside the cases: `:data`'s, `:heroart`'s and `:presentation`'s
+     * `Contract…` suites. `ContractCoverageTests` reads it.
      */
     val replayedFiles =
         setOf(
@@ -84,6 +85,7 @@ object ContractReplay {
             SAGA_STORYBOARD,
             SAGA_FILM_TIMING,
             PHOTO_SUBJECT,
+            SAGA_FILM_CAMERA,
             WEEKLY_REMINDER_SCHEDULE,
             SCREEN_QUERIES,
             SMOKE_SCREEN_QUERIES,

@@ -27,7 +27,7 @@ class DesignTokensReaderTests {
         tintColors: String = """{"accent": $pair, "xp": {"light": "#046C4E", "dark": "#34D399"}}""",
         extra: String = "",
     ) = """
-        {"filmInk": $filmInk, "font": $font, "ground": $ground, "heroInk": {"gold": $pair},
+        {"filmInk": $filmInk, "filmLayout": $FILM_LAYOUT, "font": $font, "ground": $ground, "heroInk": {"gold": $pair},
          "photoLabel": $photoLabel, "radius": {"card": 22}, "spacing": $spacing, "text": {"primary": $pair},
          "tint": {"colors": $tintColors, "ghostOpacity": "3fe0000000000000", "onTint": $pair,
                   "washOpacity": "3fc3333333333333"}$extra}
@@ -54,6 +54,7 @@ class DesignTokensReaderTests {
         assertEquals(DesignToken.Fraction(0.15), group(reading, "DSTint").members["washOpacity"])
         assertEquals(DesignToken.Color(0x000000), group(reading, "DSPhotoLabel").members["ground"])
         assertEquals(DesignToken.Fraction(0.84), group(reading, "DSFilmInk").members["scrimOpacity"])
+        assertEquals(DesignToken.Fraction(0.15), group(reading, "DSFilmLayout").members["wideMargin"])
         assertEquals(DesignToken.Points(3), group(reading, "DSSpacing").members["xxs"])
         assertEquals(DesignToken.Font("body", null, null), group(reading, "DSFont").members["body"])
         assertEquals(DesignToken.Font("title2", "bold", "rounded"), group(reading, "DSFont").members["title"])
@@ -64,7 +65,7 @@ class DesignTokensReaderTests {
         val reading = DesignTokensReader.read(File("../../${DesignTokensReader.PATH}").readText())
 
         assertEquals(emptyList<String>(), reading.violations)
-        assertEquals(9, reading.groups.size)
+        assertEquals(10, reading.groups.size)
     }
 
     @Test
@@ -181,5 +182,22 @@ class DesignTokensReaderTests {
                 DesignTokensReader.read(json).violations,
             )
         }
+    }
+
+    private companion object {
+        /** `filmLayout`'s ten fractions: 0.15 each. */
+        val FILM_LAYOUT =
+            listOf(
+                "bodySize",
+                "captionSize",
+                "emojiSize",
+                "headlineSize",
+                "spacing",
+                "tallBottom",
+                "tallSide",
+                "tallTop",
+                "titleSize",
+                "wideMargin",
+            ).joinToString(prefix = "{", postfix = "}") { "\"$it\": \"3fc3333333333333\"" }
     }
 }

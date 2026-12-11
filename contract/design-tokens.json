@@ -9,6 +9,18 @@
     "shadowOpacity" : "3fe0000000000000",
     "text" : "#FFFFFF"
   },
+  "filmLayout" : {
+    "bodySize" : "3fa604189374bc6a",
+    "captionSize" : "3fa16872b020c49c",
+    "emojiSize" : "3fc47ae147ae147b",
+    "headlineSize" : "3faa9fbe76c8b439",
+    "spacing" : "3f947ae147ae147b",
+    "tallBottom" : "3fc70a3d70a3d70a",
+    "tallSide" : "3fb1eb851eb851ec",
+    "tallTop" : "3fbeb851eb851eb8",
+    "titleSize" : "3fb5c28f5c28f5c3",
+    "wideMargin" : "3faeb851eb851eb8"
+  },
   "font" : {
     "badge" : {
       "textStyle" : "caption2",

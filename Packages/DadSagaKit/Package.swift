@@ -92,7 +92,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PresentationTests",
-            dependencies: ["Presentation", "Application", "Domain", "FilmTestSupport"]
+            dependencies: ["Presentation", "Application", "Domain", "FilmKit", "FilmTestSupport", "ContractTestSupport"]
         ),
         // The dad's description and its recorder (ADR-0093), and the head drawn through it.
         .testTarget(name: "HeroArtTests", dependencies: ["HeroArt", "DesignSystem", "ContractTestSupport"]),

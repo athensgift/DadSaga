@@ -124,7 +124,7 @@ class ModuleRulesTests {
     fun `given a module not allowed the contract's harness, when its tests use it, then it is reported`() {
         val declared = listOf(DeclaredDependency.OnProject("testImplementation", ModuleRules.CONTRACT_REPLAY))
 
-        assertEquals(1, ModuleRules.violations(":presentation", ModuleKind.ANDROID_LIBRARY, declared).size)
+        assertEquals(1, ModuleRules.violations(":widget", ModuleKind.ANDROID_LIBRARY, declared).size)
     }
 
     @Test

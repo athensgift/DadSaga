@@ -1,7 +1,8 @@
 # ADR-0118: Android's film frame writer: a `HardwareRenderer` on the encoder's surface, paced at the film's rate, and the film's timing as a Domain rule
 
 **Status:** Accepted (2026-12-11; proposed 2026-12-10 with Phase 4.2a). Changed by ADR-0119 (§2: the music runs
-beside the paced pictures; §1: the muxer is the gate's, stopped after both tracks end). It changes:
+beside the paced pictures; §1: the muxer is the gate's, stopped after both tracks end) and ADR-0122 (§5: the golden
+also records each clip's glide and the music's fade; §7: the cards' alpha is a ramp matched to iOS's light). It changes:
 - **ADR-0084** §7 (Film): frames are drawn through a `HardwareRenderer` and a `RenderNode`, not `lockHardwareCanvas()`,
   posted at the film's own rate; a lost frame fails the film. §3's "Film timing" row: the rule is `SagaFilmTiming` in
   `:domain` with `FilmClip`'s fade and `FilmTimeline`'s length in `:filmkit`, recorded in

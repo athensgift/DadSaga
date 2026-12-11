@@ -28,6 +28,7 @@ import app.dadsaga.application.DefaultCompleteQuestUseCase
 import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultDeleteChildForGoodUseCase
 import app.dadsaga.application.DefaultDeleteEventUseCase
+import app.dadsaga.application.DefaultFindPhotoSubjectUseCase
 import app.dadsaga.application.DefaultGetHeroChoiceUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetPhotoUseCase
@@ -98,6 +99,8 @@ import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
+import app.dadsaga.presentation.film.SagaFilmRendering
+import app.dadsaga.presentation.film.rendering.SagaFilmRenderer
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.home.HomeUseCases
 import app.dadsaga.presentation.home.HomeViewModel
@@ -196,11 +199,19 @@ internal class AppContainer(
     /** The film's bundled tracks and their credits (ADR-0121 §4). Read by the film's use cases from 4.4b. */
     internal val soundtracks: SoundtrackRepository by lazy { BundledSoundtrackRepository(this.context.assets) }
 
-    /** A track as the film's writer reads it (ADR-0121 §4). Read by the film's renderer from 4.4a. */
-    internal val bundledMusic: BundledMusic by lazy { BundledMusic(this.context.assets) }
+    /** A track as the film's writer reads it (ADR-0121 §4). */
+    private val bundledMusic: BundledMusic by lazy { BundledMusic(this.context.assets) }
 
-    /** The platform's face detector, for the film's camera (ADR-0121 §1). Read by the film's use cases from 4.4a. */
-    internal val photoAnalyzer: PhotoAnalyzer by lazy { FaceDetectorPhotoAnalyzer() }
+    /** The platform's face detector, for the film's camera (ADR-0121 §1). */
+    private val photoAnalyzer: PhotoAnalyzer by lazy { FaceDetectorPhotoAnalyzer() }
+
+    /**
+     * The film's renderer (ADR-0122 §7): the cards drawn, the photos read and looked at one clip ahead, the chosen
+     * track under them. The film sheet, from 4.4b, makes films with it.
+     */
+    internal val sagaFilmRenderer: SagaFilmRendering by lazy {
+        SagaFilmRenderer(this.context, getPhoto, DefaultFindPhotoSubjectUseCase(photoAnalyzer), bundledMusic::source)
+    }
 
     /**
      * The root (ADR-0096 §3, ADR-0109 §3): it reads the preferences, then the profile. When the saga is gone, by a

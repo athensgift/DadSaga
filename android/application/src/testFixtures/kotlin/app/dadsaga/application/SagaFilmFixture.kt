@@ -17,21 +17,25 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** The family, cards and music of Swift's `SagaFilmUseCaseTests`, which its photos' suite also films. */
-internal class SagaFilmFixture {
+/**
+ * The family, cards and music of Swift's `SagaFilmUseCaseTests`, which its photos' suite and the film's renderer
+ * also film.
+ */
+class SagaFilmFixture {
     val anna = Child(name = "Άννα", birthDay = day(2024, 1, 15))
     val niko = Child(name = "Νίκος", birthDay = day(2024, 1, 15))
     val profiles = SpyProfileRepository()
     val progress = SpyProgressRepository()
     val choices = InMemorySagaFilmChoices()
 
+    private val birth: LocalDate = LocalDate.of(2024, 1, 15)
+
     /** Άννα's birth, [months] and then [days] later, at midnight in UTC. */
     fun date(
         months: Long,
         days: Long = 0,
     ): Instant =
-        LocalDate
-            .of(2024, 1, 15)
+        birth
             .plusMonths(months)
             .plusDays(days)
             .atStartOfDay(ZoneOffset.UTC)

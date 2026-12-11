@@ -6,24 +6,17 @@ import Foundation
 /// Turns a film's script into what `FilmKit` writes: one clip per scene, with its photo, its card and how it moves
 /// (ADR-0037 §3). The same script always gives the same film.
 struct SagaFilmTimelineBuilder {
-    static let musicFadeOutSeconds = 3.0
-
     let spec: FilmSpec
     let photos: SagaFilmPhotoLoader
 
     func timeline(for script: SagaFilmScript) -> FilmTimeline {
         var clips: [FilmClip] = []
-        var photoScenes = 0
         var previous: SagaFilmCard?
-        for scene in script.scenes {
+        let glides = SagaFilmTiming.glides(
+            hasPhoto: script.scenes.map { $0.card.photoID != nil }, reduceMotion: script.reduceMotion
+        )
+        for (scene, glide) in zip(script.scenes, glides) {
             let card = scene.card
-            var glide: SagaFilmPhotoLoader.Glide?
-            if card.photoID != nil {
-                if !script.reduceMotion {
-                    glide = photoScenes.isMultiple(of: 2) ? .inward : .outward
-                }
-                photoScenes += 1
-            }
             clips.append(
                 FilmClip(
                     frames: SagaFilmTiming.frames(seconds: scene.seconds, framesPerSecond: spec.framesPerSecond),
@@ -37,7 +30,7 @@ struct SagaFilmTimelineBuilder {
         return FilmTimeline(
             spec: spec,
             clips: clips,
-            music: FilmMusic(url: script.music, fadeOutSeconds: Self.musicFadeOutSeconds)
+            music: FilmMusic(url: script.music, fadeOutSeconds: SagaFilmTiming.musicFadeOutSeconds)
         )
     }
 
@@ -50,10 +43,9 @@ struct SagaFilmTimelineBuilder {
         }
     }
 
-    /// A photo, shown whole and gliding in, then out, then in, so neighbouring photos rarely glide the same way (one
-    /// with a child always glides in, ADR-0047 §3); or black, which a card of words covers with its own ground. The
-    /// glide is aimed once the photo is loaded.
-    private func picture(for card: SagaFilmCard, glide: SagaFilmPhotoLoader.Glide?) -> FilmPicture {
+    /// A photo, shown whole and gliding as `SagaFilmTiming.glides` says (one with a child always glides in, ADR-0047
+    /// §3); or black, which a card of words covers with its own ground. The glide is aimed once the photo is loaded.
+    private func picture(for card: SagaFilmCard, glide: SagaFilmTiming.Glide?) -> FilmPicture {
         guard let photoID = card.photoID else { return .solid(.black) }
         return .image { [photos, spec] in
             try await photos.photo(id: photoID, spec: spec, glide: glide)

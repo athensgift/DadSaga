@@ -91,6 +91,8 @@ struct DesignTokensContract: Encodable, Equatable {
     let heroInk: [String: Pair]
     let photoLabel: PhotoLabel
     let filmInk: FilmInk
+    /// `DSFilmLayout`, as bits by name.
+    let filmLayout: [String: String]
     let spacing: [String: Int]
     let radius: [String: Int]
     let font: [String: FontSpec]
@@ -124,6 +126,13 @@ struct DesignTokensContract: Encodable, Equatable {
                 scrimOpacity: ContractValues.fractionText(DSFilmInk.scrimOpacity),
                 shadowOpacity: ContractValues.fractionText(DSFilmInk.shadowOpacity)
             ),
+            filmLayout: [
+                "titleSize": DSFilmLayout.titleSize, "headlineSize": DSFilmLayout.headlineSize,
+                "bodySize": DSFilmLayout.bodySize, "captionSize": DSFilmLayout.captionSize,
+                "emojiSize": DSFilmLayout.emojiSize, "spacing": DSFilmLayout.spacing,
+                "tallTop": DSFilmLayout.tallTop, "tallSide": DSFilmLayout.tallSide,
+                "tallBottom": DSFilmLayout.tallBottom, "wideMargin": DSFilmLayout.wideMargin
+            ].mapValues(ContractValues.fractionText),
             spacing: points([
                 "xxs": DSSpacing.xxs, "xs": DSSpacing.xs, "s": DSSpacing.s, "m": DSSpacing.m, "l": DSSpacing.l,
                 "xl": DSSpacing.xl

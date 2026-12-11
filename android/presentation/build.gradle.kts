@@ -1,6 +1,7 @@
 plugins {
     id("dadsaga.android-library")
     id("dadsaga.compose")
+    id("dadsaga.contract-replay")
 }
 
 android {
@@ -25,7 +26,11 @@ dependencies {
     // The Application doubles (ADR-0087 §6).
     testImplementation(testFixtures(project(":application")))
     testImplementation(libs.kotlinx.coroutines.test)
+    // The film camera's golden, replayed on the JVM (ADR-0122 §2).
+    testImplementation(project(":contractreplay"))
     // The test manifest's activity is in this library's own test APK, as `:designsystem`'s (ADR-0092 §6).
+    // The film measured with the platform's face detector, in the test's own package (ADR-0122 §8).
+    androidTestImplementation(project(":data"))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)

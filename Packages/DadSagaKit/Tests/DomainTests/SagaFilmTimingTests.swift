@@ -59,4 +59,15 @@ struct SagaFilmTimingTests {
             "opening false", "chapter false", "a false", "b true", "c false", "chapter false", "d true", "credits false"
         ])
     }
+
+    @Test("Given photos between words, when gliding, then the photos alternate in and out, inward first, words have none")
+    func glidesAlternate() {
+        let glides = SagaFilmTiming.glides(hasPhoto: [false, true, true, false, true, true], reduceMotion: false)
+        #expect(glides == [nil, .inward, .outward, nil, .inward, .outward])
+    }
+
+    @Test("Given Reduce Motion, when gliding, then no photo moves")
+    func reduceMotionStill() {
+        #expect(SagaFilmTiming.glides(hasPhoto: [true, false, true], reduceMotion: true) == [nil, nil, nil])
+    }
 }
