@@ -124,6 +124,12 @@ internal class RecordingHomeActions : HomeActions {
         reminderAnswers += accept
     }
 
+    val filmOfferAnswers = mutableListOf<Boolean>()
+
+    override fun answerSagaOffer(accept: Boolean) {
+        filmOfferAnswers += accept
+    }
+
     override fun discardChanges() {
         discards += 1
     }

@@ -33,7 +33,8 @@ import kotlinx.coroutines.launch
  * @param logUnavailable logs why the store didn't open; never given the dad's data.
  * @param getPreferences never throws: a preference that can't be read is its default (ADR-0089 §7).
  * @param onSagaGone called when the saga the tabs showed is gone, by a start over or an import: the container forgets
- *   the child and world home showed (ADR-0106 §8).
+ *   the child and world home showed (ADR-0106 §8) and closes the film sheet (ADR-0123 §1).
+ * @param onLinkOpening called as a link is handed to home: the container closes the film sheet (ADR-0123 §1).
  * @param scope where the reads run, cancelled when the view model is cleared.
  */
 @Suppress("TooManyFunctions") // The screen's actions and the tabs' and onboarding's hand-backs, one function each.
@@ -42,6 +43,7 @@ class RootViewModel(
     private val logUnavailable: (Throwable) -> Unit,
     private val getPreferences: GetPreferencesUseCase = GetPreferencesUseCase { Preferences.DEFAULT },
     private val onSagaGone: () -> Unit = {},
+    private val onLinkOpening: () -> Unit = {},
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow<RootViewState>(RootViewState.Loading)
@@ -96,6 +98,8 @@ class RootViewModel(
         if (held == setOf(UnsavedScope.FAMILY)) select(RootTab.SETTINGS)
         if (held.isNotEmpty()) return
         waitingLink = null
+        // What floats over every tab closes as the screens' own sheets do: the film sheet, its film stopped (ADR-0123 §1).
+        onLinkOpening()
         mutableLinksOpened.value += 1
         select(RootTab.ADVENTURE)
         pendingLink.value = link

@@ -66,6 +66,12 @@ internal open class RecordingTimelineActions : TimelineActions {
         alertsDismissed += 1
     }
 
+    var films = 0
+
+    override fun makeFilm() {
+        films += 1
+    }
+
     override fun setMomentDay(day: LocalDate) {
         days += day
     }

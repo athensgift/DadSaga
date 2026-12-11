@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.timeline
 
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultUpdateJournalUseCase
@@ -231,6 +232,7 @@ fun TestScope.timeline(
     appearing: Boolean = true,
     scope: CoroutineScope = childScope(),
     unsavedWork: UnsavedWork = UnsavedWork(),
+    openFilm: SagaFilmOpening = SagaFilmOpening { error("This test opens no film.") },
 ): TimelineViewModel =
     TimelineViewModel(
         useCases = rig.useCases,
@@ -238,6 +240,7 @@ fun TestScope.timeline(
         unsavedWork = unsavedWork,
         now = { TimelineStub.now },
         zone = { ZoneOffset.UTC },
+        openFilm = openFilm,
         scope = scope,
     ).also {
         if (appearing) rig.appear()

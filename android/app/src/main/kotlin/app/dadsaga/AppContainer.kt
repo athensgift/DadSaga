@@ -1,5 +1,20 @@
 package app.dadsaga
 
+import java.io.File
+import app.dadsaga.presentation.film.platform.SystemAudioFocus
+import app.dadsaga.presentation.film.platform.MediaStoreFilmSaver
+import app.dadsaga.presentation.film.platform.MediaPlayerMusicPreviewer
+import app.dadsaga.presentation.film.SagaFilmViewModel
+import app.dadsaga.presentation.film.SagaFilmUseCases
+import app.dadsaga.presentation.film.SagaFilmSheetHost
+import app.dadsaga.data.settings.DataStoreSagaFilmChoicesRepository
+import app.dadsaga.application.SagaFilmChoicesRepository
+import app.dadsaga.application.DefaultSetSagaFilmMusicUseCase
+import app.dadsaga.application.DefaultSetSagaFilmDatesUseCase
+import app.dadsaga.application.DefaultGetSagaFilmUseCase
+import app.dadsaga.application.DefaultChooseSagaFilmPhotosUseCase
+import app.dadsaga.application.DefaultAnswerSagaOfferUseCase
+import android.net.Uri
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -176,7 +191,7 @@ internal class AppContainer(
     internal val incomingPhotos: IncomingPhotoFiles by lazy {
         CachedIncomingPhotoFiles.inCache(this.context.cacheDir, this.context.contentResolver) { file ->
             FileProvider
-                .getUriForFile(this.context, CameraShotProvider.authority(this.context.packageName), file)
+                .getUriForFile(this.context, SharedFileProvider.authority(this.context.packageName), file)
                 .toString()
         }
     }
@@ -193,10 +208,10 @@ internal class AppContainer(
         DataStorePreferencesRepository.inFiles(this.context.filesDir)
     }
 
-    /** The answers to the film offers, one DataStore for the process. No screen offers a film before 4.4b. */
+    /** The answers to home's film offers, one DataStore for the process (ADR-0037 §5). */
     private val filmAnswers: SagaOfferRepository by lazy { DataStoreSagaOfferRepository.inFiles(this.context.filesDir) }
 
-    /** The film's bundled tracks and their credits (ADR-0121 §4). Read by the film's use cases from 4.4b. */
+    /** The film's bundled tracks and their credits (ADR-0121 §4), read by the film's use cases. */
     internal val soundtracks: SoundtrackRepository by lazy { BundledSoundtrackRepository(this.context.assets) }
 
     /** A track as the film's writer reads it (ADR-0121 §4). */
@@ -207,10 +222,56 @@ internal class AppContainer(
 
     /**
      * The film's renderer (ADR-0122 §7): the cards drawn, the photos read and looked at one clip ahead, the chosen
-     * track under them. The film sheet, from 4.4b, makes films with it.
+     * track under them. The film sheet makes films with it.
      */
     internal val sagaFilmRenderer: SagaFilmRendering by lazy {
         SagaFilmRenderer(this.context, getPhoto, DefaultFindPhotoSubjectUseCase(photoAnalyzer), bundledMusic::source)
+    }
+
+    /** What the film sheet remembers, its dates and its track, one DataStore for the process (ADR-0041 §5, ADR-0046 §4). */
+    private val filmChoices: SagaFilmChoicesRepository by lazy {
+        DataStoreSagaFilmChoicesRepository.inFiles(this.context.filesDir)
+    }
+
+    private val sagaFilmUseCases: SagaFilmUseCases
+        get() =
+            SagaFilmUseCases(
+                getFilm =
+                    DefaultGetSagaFilmUseCase(
+                        content,
+                        store.profiles,
+                        store.progress,
+                        store.outfit,
+                        store.standing,
+                        soundtracks,
+                        filmChoices,
+                    ),
+                setDates = DefaultSetSagaFilmDatesUseCase(filmChoices),
+                setMusic = DefaultSetSagaFilmMusicUseCase(filmChoices),
+                choosePhotos = DefaultChooseSagaFilmPhotosUseCase(photos),
+            )
+
+    /** A made film's Uri through the app's own provider, for the share sheet (ADR-0123 §5). */
+    internal fun sagaFilmUri(film: File): Uri =
+        FileProvider.getUriForFile(this.context, SharedFileProvider.authority(this.context.packageName), film)
+
+    /**
+     * The film sheet, one per process (ADR-0123 §1): home's offer and the timeline open it, the root draws it, a link,
+     * a start over or an import closes it, and the app leaving the screen stops its film.
+     */
+    val sagaFilmSheetHost: SagaFilmSheetHost by lazy {
+        SagaFilmSheetHost(
+            makeViewModel = { request ->
+                SagaFilmViewModel(
+                    request,
+                    sagaFilmUseCases,
+                    sagaFilmRenderer,
+                    MediaPlayerMusicPreviewer(bundledMusic::source, SystemAudioFocus(this.context)),
+                    MediaStoreFilmSaver(this.context.contentResolver),
+                )
+            },
+            filmUri = ::sagaFilmUri,
+        )
     }
 
     /**
@@ -224,7 +285,11 @@ internal class AppContainer(
                     DefaultGetProfileUseCase(store.profiles),
                     logUnavailable = ::logUnavailable,
                     getPreferences = DefaultGetPreferencesUseCase(preferences),
-                    onSagaGone = homeChoice::reset,
+                    onSagaGone = {
+                        homeChoice.reset()
+                        sagaFilmSheetHost.close()
+                    },
+                    onLinkOpening = { sagaFilmSheetHost.close() },
                 )
             }
         }
@@ -312,6 +377,8 @@ internal class AppContainer(
      * (ADR-0023 §4, ADR-0114 §8).
      */
     private fun onLeftForeground() {
+        // As iOS's, the film being made stops (ADR-0084 §7, ADR-0123 §8). On the main thread, as the sheet is.
+        sagaFilmSheetHost.appWentToBackground()
         startScope.launch { logged("scheduling the weekly notes") { scheduleReminders.execute(Instant.now()) } }
         startScope.launch { refreshWidgets() }
     }
@@ -495,10 +562,12 @@ internal class AppContainer(
                         updateMoment,
                         deleteEvent,
                         reminder,
+                        DefaultAnswerSagaOfferUseCase(filmAnswers),
                     ),
                     shown,
                     homeChoice,
                     links,
+                    openFilm = sagaFilmSheetHost,
                     undoTime = UndoOfferTime.reader(context),
                 )
             }
@@ -523,6 +592,7 @@ internal class AppContainer(
                     ),
                     shown,
                     unsavedWork,
+                    openFilm = sagaFilmSheetHost,
                 )
             }
         }
@@ -690,6 +760,8 @@ internal class AppContainer(
                 makeSagaCopy.discardCopies()
             }
             logged("discarding the photos left in the cache") { incomingPhotos.discardLeftovers() }
+            // A film left by a process that ended while the sheet was open (ADR-0123 §7).
+            logged("discarding the films") { sagaFilmRenderer.discardFilms() }
             logged("sweeping the orphan photos") {
                 DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos).execute(Instant.now())
             }

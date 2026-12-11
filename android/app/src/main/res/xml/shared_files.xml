@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What CameraShotProvider may give a Uri for: the camera app's shots in the cache, nothing else (ADR-0103 §3). The
-     folder is CachedIncomingPhotoFiles.CAMERA_SHOTS_FOLDER. -->
+<!-- What SharedFileProvider may give a Uri for, nothing else: the camera app's shots in the cache
+     (CachedIncomingPhotoFiles.CAMERA_SHOTS_FOLDER, ADR-0103 §3) and the films the sheet made, to share
+     (SagaFilmRenderer's folder, ADR-0123 §5). -->
 <paths>
     <cache-path name="camera_shots" path="CameraShots/" />
+    <cache-path name="saga_films" path="SagaFilms/" />
 </paths>

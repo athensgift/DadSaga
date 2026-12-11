@@ -43,11 +43,13 @@ sealed interface TimelineViewState {
  *
  * @property filters "All", then each child, only with several children; none with one.
  * @property selectedFilter the child shown, `null` for everyone.
+ * @property filmTitle "Make a film" beside the title while something is shown (ADR-0037 §6), else `null`.
  */
 data class TimelineContent(
     val filters: List<TimelineFilter>,
     val selectedFilter: UUID?,
     val sections: List<TimelineSection>,
+    val filmTitle: LocalizedText? = null,
 )
 
 /** A filter chip: `null` is "All". */

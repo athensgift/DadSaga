@@ -10,6 +10,7 @@ import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.root.RootLinks
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.JournalDraft
@@ -68,6 +69,7 @@ class HomeViewModel(
     shown: Flow<Boolean>,
     private val choice: HomeChoice = HomeChoice(),
     private val links: RootLinks = RootLinks(),
+    private val openFilm: SagaFilmOpening = SagaFilmOpening {},
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val undoTime: () -> Duration = { UndoOfferTime.STANDARD },
@@ -123,6 +125,12 @@ class HomeViewModel(
 
     /** The reminder's offer as last read; [publish] shows it only when no title card does. */
     private var reminderOffer: ReminderOffer? = null
+
+    /** The film's offer for the occasion last read, unless answered (iOS's `sagaOffer`). */
+    private var sagaOffer: SagaFilmOffer? = null
+
+    /** The occasions answered in this run, so a read while the answer is saved can't bring the card back. */
+    private val answeredSagaOffers = mutableSetOf<String>()
 
     /** The dad answered the reminder's offer in this session: a read while the answer is saved can't bring it back. */
     private var reminderAnswered = false
@@ -526,6 +534,21 @@ class HomeViewModel(
         }
     }
 
+    /**
+     * iOS's `answerSagaOffer`: either answer closes the card for good, at once, and this occasion is never offered again
+     * (ADR-0006); "Make the film" also opens that child's film of that period. The reminder's offer waits for the next
+     * read, so home never puts one offer straight in another's place.
+     */
+    override fun answerSagaOffer(accept: Boolean) {
+        val offer = loaded()?.sagaOffer ?: return
+        answeredSagaOffers += offer.occasionID
+        sagaOffer = null
+        reminderOffer = null
+        updateLoaded { it }
+        if (accept) openFilm.open(offer.request)
+        viewModelScope.launch { useCases.answerSagaOffer.execute(offer.occasionID) }
+    }
+
     /** The system's dialog is on its way: the flag is used up, so a recreated screen doesn't ask again. */
     fun notificationsAsked() = updateLoaded { it.copy(asksForNotifications = false) }
 
@@ -565,9 +588,10 @@ class HomeViewModel(
     private fun publish(loaded: HomeViewState.Loaded) {
         // A card taken down, by its close or by an Undo, is heard again when it comes back.
         if (loaded.titleCard == null) spokenTitleID = null
-        // One card at a time: the offer waits behind a title's (ADR-0055 §6).
-        val offer = reminderOffer.takeIf { loaded.titleCard == null }
-        mutableState.value = loaded.copy(reminderOffer = offer, news = news(loaded))
+        // One card at a time: the offers wait behind a title's (ADR-0055 §6), the reminder's behind the film's.
+        val film = sagaOffer.takeIf { loaded.titleCard == null }
+        val offer = reminderOffer.takeIf { loaded.titleCard == null && film == null }
+        mutableState.value = loaded.copy(sagaOffer = film, reminderOffer = offer, news = news(loaded))
     }
 
     /**
@@ -821,6 +845,7 @@ class HomeViewModel(
         this.overview = overview
         val content = HomeContentMaker.make(overview, zone(), marks.holds())
         val titleCard = HomeContentMaker.titleCard(overview.standing, closedTitles)
+        sagaOffer = HomeSagaOffer.make(overview, answeredSagaOffers, zone())
         // A read keeps the sheet, the row, the opened cards and what plays as they were (ADR-0099 §4, ADR-0100 §3,
         // ADR-0102 §4); the title card is made again each time.
         val before = loaded()?.let { if (sameVisit) it else it.newVisit() }

@@ -53,7 +53,12 @@ object TimelineMaker {
             } else {
                 emptyList()
             }
-        return TimelineContent(filters, filter, sections)
+        return TimelineContent(
+            filters,
+            filter,
+            sections,
+            filmTitle = if (sections.isEmpty()) null else Strings.makeAFilm,
+        )
     }
 
     private fun item(
