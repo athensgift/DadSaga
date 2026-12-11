@@ -32,15 +32,17 @@ import java.util.UUID
  * captured with a note, and a quest of Μαρία's a month back, so the timeline has months and a filter; then Ελένη is
  * removed from the family, so "My family" shows a removed child and room to bring her back (ADR-0108 §8). With
  * `--es family long`: the busy family, and about 200 more quests of Μαρία's over the last year, each with a photo or
- * two drawn here, for a scroll through the timeline on the A32 (ADR-0105, Risks). Its texts are literals and never
- * ship. With a store that doesn't open, the save throws and the
- * debug process stops: a tool's crash, not the app's.
+ * two drawn here, for a scroll through the timeline on the A32 (ADR-0105, Risks). With `--es family demo` (and
+ * `--es lang el` for Greek): `docs/demo/`'s saga, for the Play listing's screenshots ([DemoFamily]). Its texts are
+ * literals and never ship. With a store that doesn't open, the save throws and the debug process stops: a tool's
+ * crash, not the app's.
  */
 class SampleFamilyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as DadSagaApplication).container
         val family = intent.getStringExtra(FAMILY)
+        if (family == DEMO) return saveDemo(container, greek = intent.getStringExtra(LANGUAGE) == "el")
         val long = family == LONG
         val busy = family == BUSY || long
         lifecycleScope.launch {
@@ -83,12 +85,31 @@ class SampleFamilyActivity : ComponentActivity() {
             } catch (stored: ProfileEditException) {
                 if (stored.error != ProfileEditError.ProfileExists) throw stored
             }
-            startActivity(
-                Intent(this@SampleFamilyActivity, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-            )
-            finish()
+            openApp()
         }
+    }
+
+    /** The demo saga for the Play listing's screenshots ([DemoFamily]), unless a family is stored, then the app. */
+    private fun saveDemo(
+        container: AppContainer,
+        greek: Boolean,
+    ) {
+        lifecycleScope.launch {
+            try {
+                DemoFamily.save(container, assets, greek, Instant.now())
+            } catch (stored: ProfileEditException) {
+                if (stored.error != ProfileEditError.ProfileExists) throw stored
+            }
+            openApp()
+        }
+    }
+
+    private fun openApp() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        finish()
     }
 
     /** Νίκος's first offered quest twice, a boss of his world, a first with a note, and a quest of Μαρία's. */
@@ -151,6 +172,8 @@ class SampleFamilyActivity : ComponentActivity() {
         const val FAMILY = "family"
         const val BUSY = "busy"
         const val LONG = "long"
+        const val DEMO = "demo"
+        const val LANGUAGE = "lang"
         const val MARIA_DAYS_AGO = 35L
         const val YEAR_ENTRIES = 200
         const val YEAR_HOURS_APART = 43L
