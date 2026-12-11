@@ -64,6 +64,7 @@ import app.dadsaga.application.IncomingPhotoFiles
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.MakeSagaCopyUseCase
 import app.dadsaga.application.NotificationScheduler
+import app.dadsaga.application.PhotoAnalyzer
 import app.dadsaga.application.PreferencesRepository
 import app.dadsaga.application.ReminderSettingsRepository
 import app.dadsaga.application.RenewWeeklyRemindersUseCase
@@ -72,12 +73,15 @@ import app.dadsaga.application.SagaCopyFiles
 import app.dadsaga.application.SagaOfferRepository
 import app.dadsaga.application.SaveProfileUseCase
 import app.dadsaga.application.ScheduleWeeklyRemindersUseCase
+import app.dadsaga.application.SoundtrackRepository
 import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.application.UpdateMomentUseCase
 import app.dadsaga.data.BundledContentRepository
+import app.dadsaga.data.BundledSoundtrackRepository
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
+import app.dadsaga.data.photoanalysis.FaceDetectorPhotoAnalyzer
 import app.dadsaga.data.reminder.AlarmNotificationScheduler
 import app.dadsaga.data.reminder.AndroidAlarmPort
 import app.dadsaga.data.reminder.DataStoreReminderSettingsRepository
@@ -188,6 +192,15 @@ internal class AppContainer(
 
     /** The answers to the film offers, one DataStore for the process. No screen offers a film before 4.4b. */
     private val filmAnswers: SagaOfferRepository by lazy { DataStoreSagaOfferRepository.inFiles(this.context.filesDir) }
+
+    /** The film's bundled tracks and their credits (ADR-0120 §4). Read by the film's use cases from 4.4b. */
+    internal val soundtracks: SoundtrackRepository by lazy { BundledSoundtrackRepository(this.context.assets) }
+
+    /** A track as the film's writer reads it (ADR-0120 §4). Read by the film's renderer from 4.4a. */
+    internal val bundledMusic: BundledMusic by lazy { BundledMusic(this.context.assets) }
+
+    /** The platform's face detector, for the film's camera (ADR-0120 §1). Read by the film's use cases from 4.4a. */
+    internal val photoAnalyzer: PhotoAnalyzer by lazy { FaceDetectorPhotoAnalyzer() }
 
     /**
      * The root (ADR-0096 §3, ADR-0109 §3): it reads the preferences, then the profile. When the saga is gone, by a

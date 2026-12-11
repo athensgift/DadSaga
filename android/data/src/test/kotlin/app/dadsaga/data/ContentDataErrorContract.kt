@@ -25,6 +25,7 @@ internal val ContentDataError.contract: Map<String, String>
             is ContentDataError.UnknownAppearanceOption -> named("unknownAppearanceOption", "part" to part, "id" to id)
             is ContentDataError.MissingAppearanceOption -> named("missingAppearanceOption", "part" to part, "id" to id)
             is ContentDataError.UnknownAudience -> named("unknownAudience", "itemID" to itemID, "audience" to audience)
+            is ContentDataError.UnknownLicence -> named("unknownLicence", "itemID" to itemID, "licence" to licence)
             is ContentDataError.InvalidWorldAges -> named("invalidWorldAges", "worldID" to worldID)
             is ContentDataError.WorldAgesNotInARow -> named("worldAgesNotInARow", "worldID" to worldID)
             is ContentDataError.MisplacedBeforeBirthWorld -> named("misplacedBeforeBirthWorld", "worldID" to worldID)

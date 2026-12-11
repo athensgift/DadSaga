@@ -2,8 +2,7 @@ package app.dadsaga.data
 
 /**
  * Why the content was refused. One class per case of the Swift core's `ContentDataError`, with its labels as
- * properties, so both apps name an error the same way (`contract/README.md`). The film music's `unknownLicence`
- * arrives with the music.
+ * properties, so both apps name an error the same way (`contract/README.md`).
  */
 sealed class ContentDataError : Exception() {
     override val message: String get() = toString()
@@ -74,6 +73,12 @@ sealed class ContentDataError : Exception() {
     data class UnknownAudience(
         val itemID: String,
         val audience: String,
+    ) : ContentDataError()
+
+    /** A bundled track whose licence is neither `original` nor `cc0` (ADR-0036 §8). */
+    data class UnknownLicence(
+        val itemID: String,
+        val licence: String,
     ) : ContentDataError()
 
     /** A world neither before birth without ages, nor with a minimum age (ADR-0053 §7). */

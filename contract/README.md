@@ -30,6 +30,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
 | `rules/saga-storyboard.json` | `SagaStoryboard.make` (the scenes, each one's seconds, the film's days and the child's age), and the photos chosen for it: `photosShownAlone`, `photoChoices` and `choosingPhotos`, on the recorder's own cards | `ContractSagaStoryboardTests.recordedStoryboards` (DataTests) |
 | `rules/saga-film-timing.json` | `SagaFilmTiming` (each scene's frames and the fade it asks for), `FilmClip.fadeFrames` and `FilmTimeline.frameCount` for every film and photo choice of `saga-storyboard.json`, and a few lengths rounded to frames | `ContractSagaFilmTimingTests.recordedTiming` (DataTests) |
+| `rules/photo-subject.json` | `PhotoSubject.isInForeground` and `framing`: which of a photo's faces are near and what a film's camera frames, for faces that look like a child's, an adult's or neither, and salient objects (ADR-0120 §3) | `ContractPhotoSubjectTests.recordedSubjects` (DataTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter, the day in the phone's zone and the film offered | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
@@ -118,7 +119,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractCatalogTests.recordedCatalog` | its own mappers on `catalog/`, compared with `content/catalog.json`; its validator must also pass `catalog/` as it is |
 | `ContractInvalidContentTests.refused` | every case of `content/invalid/`: refused, with the error in `expected.json` |
 | `ContractValidContentTests.accepted` | every case of `content/valid/`: loaded and passed by its validator |
-| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractSagaFilmRulesTests.recordedRules`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the rules that read the content on its own loader's fixture catalog |
+| `ContractCalendarDayTests.recordedDays`, `ContractChildAgeTests.recordedAges`, `ContractWeeksTests.recordedWeeks`, `ContractFamilyFactsTests.recordedFacts`, `ContractUnlockRulesTests.recordedRules`, `ContractWeeklyQuestTests.recordedWeeklyQuest`, `ContractTimelineTests.recordedTimeline`, `ContractFamilyMomentsTests.recordedMoments`, `ContractProfileRulesTests.recordedRules`, `ContractFamilyEditTests.recordedEdits`, `ContractDadProgressTests.recordedProgress`, `ContractSkillGrowthTests.recordedGrowth`, `ContractDadStandingTests.recordedStanding`, `ContractGearRulesTests.recordedGear`, `ContractWeeklyReminderTests.recordedReminders`, `ContractSagaCopyRulesTests.recordedRules`, `ContractSagaFilmRulesTests.recordedRules`, `ContractPhotoSubjectTests.recordedSubjects`, `ContractAppLinkTests.recordedLinks` | the `:domain` or `:application` rule of the same name, answering each case of its file (`rules/<name>.json`, or `links.json`); the rules that read the content on its own loader's fixture catalog |
 | `ContractWeeklyReminderScheduleTests.recordedSchedule` | `:application`'s `DefaultScheduleWeeklyRemindersUseCase` over its test fixtures and the loader's fixture catalog, the note's words written by `EnglishReminderText` |
 | `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
 | `ContractHeroArtTests.recordedDad`, `.recordedItems`, `.recordedShapes`, `.recordedPalette` | `:heroart`'s `HeroFigureArt.figure` over each figure's inputs, `HeroItemArt.icon` over each item, `HeroShapePaths`' elements and the palette's values, the figures and paths read back into the model and compared by bits (its `HeroArtContract` names the first part that differs), the palette compared as JSON |
@@ -341,6 +342,21 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   to even would differ.
 - **Not recorded:** the camera's motion, the cards, the photos and the music; the read-back on a device checks what is
   drawn and when (`:filmkit`'s `FilmReadBackTests`).
+
+## Photo subject
+- **A case is a photo as a device saw it** (ADR-0047 §3, ADR-0120 §3): `{name, faces, salientObjects}`, then the
+  answers `foreground` and `framing?`. A face is `{region, isChild?}`: `isChild` is a missing key when the device
+  couldn't tell, which is every face Android's detector finds. A region is `{left, top, width, height}` in the photo's
+  unit square, (0, 0) its top left, each number as bits.
+- **`foreground`** has one answer for each face, in order: whether it is at least a third of the tallest face's height,
+  among all the photo's faces. The third is `tallest × (1 ÷ 3)`, multiplied, never divided: the cases hold a face at
+  exactly that height, which is near, and an ulp either side.
+- **`framing`** is `{region, showsChild}`, or a missing key for a photo with no subject. The near faces that look like
+  a child's, or every near face when none does, each grown by 35 % of its own size on every side and cut to the photo,
+  then joined; with no face, the salient objects joined as they are. A photo with a face never frames its salient
+  objects: its tallest face is always near. A width or height below zero is zero.
+- **Not recorded:** how a device finds a face. iOS's Vision gives boxes and Android's `FaceDetector` gives eyes, which
+  Android turns into a box with its own tested numbers (ADR-0120 §2).
 
 ## Screen queries
 - **Recorded through the use cases.** Each saga is written to an in-memory store with one `replaceAll(with:)`, then
