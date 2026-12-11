@@ -73,7 +73,11 @@ class SagaFilmTimelineBuilderTests {
     fun `given cards of words and photos, when built, then words cover black and a photo alone has no card`() {
         val timeline =
             builder.timeline(
-                script(SagaFilmCard.Chapter(text, text, text), SagaFilmCard.Photo("a"), SagaFilmCard.Boss(text, text, null, "b")),
+                script(
+                    SagaFilmCard.Chapter(text, text, text),
+                    SagaFilmCard.Photo("a"),
+                    SagaFilmCard.Boss(text, text, null, "b"),
+                ),
             )
 
         val (chapter, photo, boss) = timeline.clips

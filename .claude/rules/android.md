@@ -38,8 +38,10 @@ paths:
   the film made with each bundled track (ADR-0121 §6). The analyzer is measured on a phone with
   `PhotoAnalysisMeasurementTests` (its comment has the command), in the test's own package. One that changes `:widget`'s views or its Glance widget runs
   `./gradlew :widget:connectedDebugAndroidTest -q` (ADR-0114 §11).
-  One that changes the root (`presentation/root`) or `LocalizedText.text()`
-  runs `./gradlew :presentation:connectedDebugAndroidTest -q` (ADR-0096 §10).
+  One that changes the root (`presentation/root`) or `LocalizedText.text()`, or the film's renderer, cards or photo
+  loader (`presentation/film`, ADR-0122 §8), runs `./gradlew :presentation:connectedDebugAndroidTest -q` with
+  `spike36` (ADR-0096 §10). A whole film is measured on a phone with `SagaFilmMeasurementTests` (its comment has the
+  command), in `:presentation`'s test package; `:heroart`'s `ArtStill` runs `:heroart`'s suite.
 - The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
   records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
@@ -77,8 +79,8 @@ paths:
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
   port: then one `{"golden": "contract/<path>", "pullRequest": <number>}` per failing golden. In CI, on an
   Android release branch and on its pull request into `develop`, a non-empty list fails `check`.
-- **The contract replay** (`contract/README.md`) is the `Contract…` suites in `android/data/src/test` and
-  `android/heroart/src/test`, named as the Swift suites they replay, through the test-only `:contractreplay` module
+- **The contract replay** (`contract/README.md`) is the `Contract…` suites in `android/data/src/test`,
+  `android/heroart/src/test` and `android/presentation/src/test`, named as the Swift suites they replay, through the test-only `:contractreplay` module
   (ADR-0093 §6): `ModuleRules` lets a module use it from its tests alone. A module that replays applies
   `dadsaga.contract-replay`. Each replay goes through `ContractReplay.check`, which reads the pending list: a listed
   golden that fails shows as skipped, a listed one that passes fails until it leaves the list, an unlisted one that

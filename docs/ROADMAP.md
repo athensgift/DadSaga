@@ -457,7 +457,11 @@ the first TestFlight build.
       upright or lying on a side (no rating, no child, nothing but faces), `PhotoSubject` has its golden, and the five
       tracks are the app's uncompressed assets with their catalog, read in place; the faces of drawn photos and a film
       made with each track read back on the emulator, the analyzer measured on the Galaxy A32 (ADR-0121). No screen.
-    - 4.4a, the film's renderer: its cards on `Canvas`.
+    - ✅ 4.4a, the film's renderer: a Saga becomes a film file, its cards drawn on `Canvas` from the tokens, which now
+      hold the film's ratios, with a scrim chosen for Android's blending, the opening's family drawn still by the hero
+      art, the photos looked at one clip ahead; the glides, the music's fade and the camera are rules with goldens on
+      both platforms, and no photo is rated; cards and films read back in Greek and English on the emulator, a whole
+      film measured on the Galaxy A32 (ADR-0122). No screen.
     - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6

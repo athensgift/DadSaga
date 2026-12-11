@@ -30,9 +30,20 @@ internal class SagaFilmTexts(
     /** "Year 2", the world's title, or "The whole saga". */
     fun periodTitle(film: SagaFilm): LocalizedText =
         when (val period = film.period) {
-            is SagaPeriod.Year -> Strings.year(period.number)
-            is SagaPeriod.World -> film.catalog.world(period.id)?.title?.bilingual() ?: Strings.theWholeSaga
-            SagaPeriod.Everything -> Strings.theWholeSaga
+            is SagaPeriod.Year -> {
+                Strings.year(period.number)
+            }
+
+            is SagaPeriod.World -> {
+                film.catalog
+                    .world(period.id)
+                    ?.title
+                    ?.bilingual() ?: Strings.theWholeSaga
+            }
+
+            SagaPeriod.Everything -> {
+                Strings.theWholeSaga
+            }
         }
 
     fun chapterHeading(number: Int): LocalizedText = Strings.chapter(number)

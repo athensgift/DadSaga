@@ -29,7 +29,8 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/saga-copy-rules.json` | `SagaCopyRules.checked(_:)` and `StoredSaga.replacingPhotoIDs(_:)` | `ContractSagaCopyRulesTests.recordedRules` (DomainTests) |
 | `rules/saga-film-rules.json` | `SagaPeriod.interval` and `available`, `SagaOccasions.latest` for a child and for a family, `SagaOccasion.isID`, and `SagaPacing.standard`, on `catalog/` and on its cards with a case's own worlds | `ContractSagaFilmRulesTests.recordedRules` (DataTests) |
 | `rules/saga-storyboard.json` | `SagaStoryboard.make` (the scenes, each one's seconds, the film's days and the child's age), and the photos chosen for it: `photosShownAlone`, `photoChoices` and `choosingPhotos`, on the recorder's own cards | `ContractSagaStoryboardTests.recordedStoryboards` (DataTests) |
-| `rules/saga-film-timing.json` | `SagaFilmTiming` (each scene's frames and the fade it asks for), `FilmClip.fadeFrames` and `FilmTimeline.frameCount` for every film and photo choice of `saga-storyboard.json`, and a few lengths rounded to frames | `ContractSagaFilmTimingTests.recordedTiming` (DataTests) |
+| `rules/saga-film-timing.json` | `SagaFilmTiming` (each scene's frames, the fade it asks for and its photo's glide, and the music's fade-out), `FilmClip.fadeFrames` and `FilmTimeline.frameCount` for every film and photo choice of `saga-storyboard.json`, and a few lengths rounded to frames (ADR-0118 §5, ADR-0122 §2) | `ContractSagaFilmTimingTests.recordedTiming` (DataTests) |
+| `rules/saga-film-camera.json` | `SagaFilmMotion`: the close-up and the subject's zoom limit, and the camera's start and end for photo shapes × both formats × subjects × a child or not × both glides (ADR-0122 §2) | `ContractSagaFilmCameraTests.recordedCamera` (PresentationTests) |
 | `rules/photo-subject.json` | `PhotoSubject.isInForeground` and `framing`: which of a photo's faces are near and what a film's camera frames, for faces that look like a child's, an adult's or neither, and salient objects (ADR-0121 §3) | `ContractPhotoSubjectTests.recordedSubjects` (DomainTests) |
 | `rules/weekly-reminder-schedule.json` | The four weekly notes `DefaultScheduleWeeklyRemindersUseCase` sets on `catalog/` (ADR-0111 §12): one child, siblings taking turns with one past the content, this week's note already arrived, a note due later today, this week's quest done, Athens across both clock changes and Lord Howe's half hour (the wall-clock time only: which moment is due is `weekly-reminder.json`'s, through `nextDates`), and a saved note time in a skipped hour | `ContractWeeklyReminderScheduleTests.recordedSchedule` (DataTests, since the fixture loads through Data) |
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter, the day in the phone's zone and the film offered | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
@@ -123,6 +124,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 | `ContractWeeklyReminderScheduleTests.recordedSchedule` | `:application`'s `DefaultScheduleWeeklyRemindersUseCase` over its test fixtures and the loader's fixture catalog, the note's words written by `EnglishReminderText` |
 | `ContractScreenQueriesTests.recordedQueries`, `.recordedSmoke` | `:application`'s `DefaultGetHomeOverviewUseCase` and `DefaultGetTimelineUseCase` over its test fixtures, on the loader's fixture catalog and on the bundled content |
 | `ContractHeroArtTests.recordedDad`, `.recordedItems`, `.recordedShapes`, `.recordedPalette` | `:heroart`'s `HeroFigureArt.figure` over each figure's inputs, `HeroItemArt.icon` over each item, `HeroShapePaths`' elements and the palette's values, the figures and paths read back into the model and compared by bits (its `HeroArtContract` names the first part that differs), the palette compared as JSON |
+| `ContractSagaFilmCameraTests.recordedCamera` | `:presentation`'s `SagaFilmMotion.motion` over each case, through `:contractreplay` from `:presentation`'s tests (ADR-0122 §2) |
 | `ContractDesignTokensTests.recordedTokens` | read by the build, not replayed: `:designsystem:generateDesignTokens` generates Android's values from it in every build, and `DSTintContrastTests`, `DSTextContrastTests` and `DSFilmContrastTests` run iOS's rules on them |
 
 - The other tests of `ContractCatalogTests` are the fixture's own checklist (below). Kotlin doesn't replay them.
@@ -413,7 +415,8 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
   style's own.
 - **Name → value groups** (`ground`, `text`, `tint.colors`, `heroInk`, `spacing`, `radius`, `font`): a new key needs
   nothing on Android. A name is `[a-z][A-Za-z0-9]*` and not a Kotlin keyword.
-- **The fixed groups** (`tint`'s `onTint`, `washOpacity` and `ghostOpacity`, `photoLabel`, `filmInk`) are an exact set
+- **The fixed groups** (`tint`'s `onTint`, `washOpacity` and `ghostOpacity`, `photoLabel`, `filmInk`, `filmLayout`: the
+  film's type, spacing and margins as fractions of its frame, ADR-0122 §4) are an exact set
   of keys, as is the set of groups. A new field or group fails Android's build until the generator knows it, in the
   same pull request.
 - **Never pending:** the file is read by the build, not replayed by a test, so Android follows it at once. A token

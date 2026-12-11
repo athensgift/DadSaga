@@ -122,6 +122,7 @@ class SagaFilmRenderer internal constructor(
                 SagaFilmFormat.WIDE -> FilmSpec.WIDE
             }
         if (pixelScale == 1.0) return full
+
         // H.264 needs even sides.
         fun scaled(side: Int): Int = maxOf(2, (side * pixelScale / 2).roundToInt() * 2)
         return full.copy(width = scaled(full.width), height = scaled(full.height))

@@ -3,8 +3,8 @@ package app.dadsaga.presentation.film
 import app.dadsaga.application.SagaFilm
 import app.dadsaga.application.Soundtrack
 import app.dadsaga.domain.SagaScene
-import app.dadsaga.domain.hero
 import app.dadsaga.domain.TimelineEntry
+import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.home.Companion
 import app.dadsaga.presentation.home.HomeHero
@@ -54,22 +54,34 @@ class SagaFilmScriptBuilder(
         music: Soundtrack,
     ): SagaFilmCard? =
         when (kind) {
-            SagaScene.Kind.Opening ->
+            SagaScene.Kind.Opening -> {
                 SagaFilmCard.Opening(
                     name = LocalizedText.Verbatim(film.child.name),
                     period = texts.periodTitle(film),
                     dates = if (showsDates) texts.span(film.storyboard.span) else null,
                     family = family(film),
                 )
-            is SagaScene.Kind.Chapter ->
+            }
+
+            is SagaScene.Kind.Chapter -> {
                 SagaFilmCard.Chapter(
                     heading = texts.chapterHeading(kind.number),
                     title = kind.world.title.bilingual(),
                     tagline = kind.world.tagline.bilingual(),
                 )
-            is SagaScene.Kind.Entry -> card(kind.entry, if (showsDates) texts.day(kind.entry.date) else null)
-            is SagaScene.Kind.Photo -> SagaFilmCard.Photo(kind.id)
-            is SagaScene.Kind.Credits -> texts.credits(kind.credits, film, music)
+            }
+
+            is SagaScene.Kind.Entry -> {
+                card(kind.entry, if (showsDates) texts.day(kind.entry.date) else null)
+            }
+
+            is SagaScene.Kind.Photo -> {
+                SagaFilmCard.Photo(kind.id)
+            }
+
+            is SagaScene.Kind.Credits -> {
+                texts.credits(kind.credits, film, music)
+            }
         }
 
     private fun card(
@@ -77,7 +89,7 @@ class SagaFilmScriptBuilder(
         date: LocalizedText?,
     ): SagaFilmCard? =
         when (val kind = entry.kind) {
-            is TimelineEntry.Kind.First ->
+            is TimelineEntry.Kind.First -> {
                 SagaFilmCard.First(
                     emoji = kind.first.emoji,
                     title = kind.first.title.bilingual(),
@@ -85,15 +97,21 @@ class SagaFilmScriptBuilder(
                     note = entry.note?.let(::words),
                     photoID = entry.coverPhotoID,
                 )
-            is TimelineEntry.Kind.Boss ->
+            }
+
+            is TimelineEntry.Kind.Boss -> {
                 SagaFilmCard.Boss(
                     badge = kind.boss.badge.bilingual(),
                     title = kind.boss.title.bilingual(),
                     date = date,
                     photoID = entry.coverPhotoID,
                 )
+            }
+
             // The storyboard keeps only quests with a photo; one without has nothing to show.
-            is TimelineEntry.Kind.Quest -> entry.coverPhotoID?.let(SagaFilmCard::Photo)
+            is TimelineEntry.Kind.Quest -> {
+                entry.coverPhotoID?.let(SagaFilmCard::Photo)
+            }
         }
 
     /** The hero and the child as they were when the period ended, as home would have drawn them then. */

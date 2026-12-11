@@ -47,8 +47,9 @@ object ModuleRules {
                 Module(
                     ModuleKind.ANDROID_LIBRARY,
                     setOf(":application", ":domain", ":designsystem", ":localization", ":heroart", ":filmkit"),
-                    // The film camera's golden (ADR-0122 §2).
-                    mayTestWith = setOf(CONTRACT_REPLAY),
+                    // The film camera's golden (ADR-0122 §2), and the platform's face detector under the film measured
+                    // on a phone, in the test's own package (ADR-0122 §8).
+                    mayTestWith = setOf(CONTRACT_REPLAY, ":data"),
                 ),
             ":widget" to
                 Module(ModuleKind.ANDROID_LIBRARY, setOf(":application", ":domain", ":designsystem", ":localization")),

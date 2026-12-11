@@ -53,7 +53,7 @@ class ScrimRampTests {
                 widest = maxOf(widest, android - ios)
             }
         }
-        assertTrue(widest * 255 < 40, "lighter by ${widest * 255} levels")
+        assertTrue(widest * 255 < 7, "lighter by ${widest * 255} levels")
     }
 
     @Test

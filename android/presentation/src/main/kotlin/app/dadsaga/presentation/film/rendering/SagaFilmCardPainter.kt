@@ -255,7 +255,15 @@ internal class SagaFilmCardPainter(
             top + mark.bottom - ChildAvatarDefaults.groundInset(mark.height.dpAsPixels()).value
         val centerY = bottom - diameter / 2
         val accent = OPAQUE or DSTint.accent.dark
-        drawCircle(centerX, centerY, diameter / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OPAQUE or DSGround.surface.dark })
+        drawCircle(
+            centerX,
+            centerY,
+            diameter / 2,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color =
+                    OPAQUE or DSGround.surface.dark
+            },
+        )
         val ring = max(1f, mark.height * RING_SHARE)
         drawCircle(
             centerX,
@@ -329,7 +337,16 @@ internal class SagaFilmCardPainter(
                 }
             }
         // The stack's spacing between its blocks.
-        val spaced = blocks.flatMapIndexed { index, block -> if (index == 0) listOf(block) else listOf(Block.Gap(gap), block) }
+        val spaced =
+            blocks.flatMapIndexed { index, block ->
+                if (index ==
+                    0
+                ) {
+                    listOf(block)
+                } else {
+                    listOf(Block.Gap(gap), block)
+                }
+            }
         return Caption(Column(spaced), fade = gap * FADE_GAPS)
     }
 
@@ -611,7 +628,13 @@ internal class SagaFilmCardPainter(
                     shader = LinearGradient(0f, scrimTop, 0f, wordsTop, colors, null, Shader.TileMode.CLAMP)
                 },
             )
-            canvas.drawRect(0f, wordsTop, frame.width.toFloat(), frame.height.toFloat(), Paint().apply { color = solid })
+            canvas.drawRect(
+                0f,
+                wordsTop,
+                frame.width.toFloat(),
+                frame.height.toFloat(),
+                Paint().apply { color = solid },
+            )
             column.drawFrom(canvas, frame, wordsTop)
         }
     }
@@ -654,7 +677,9 @@ internal class SagaFilmCardPainter(
 }
 
 /** A size in pixels through home's arithmetic, which counts in density-independent pixels: one for one here. */
-private fun Float.dpAsPixels(): androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(this)
+private fun Float.dpAsPixels(): androidx.compose.ui.unit.Dp =
+    androidx.compose.ui.unit
+        .Dp(this)
 
 /** The largest scale, from 1 down to 0.6, at which a text fits; 0.6 when none does, and the text is then cut. */
 internal object FitText {
