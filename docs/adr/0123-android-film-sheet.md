@@ -11,6 +11,7 @@
 - **ADR-0096** §7 (the start-up clean-up also deletes the films; the root hosts the film sheet, §1, §7).
 - **ADR-0105** §8 and **ADR-0122** §7, §9 ("Make a film" and the film's screens, left to 4.4b, are built here; the
   privacy pages are decided in §10).
+- **ADR-0109** (the copy's full-disk string `copy_not_enough_space` becomes the film's too, `not_enough_space`, §11).
 - **ADR-0111** §8 (a film offer comes before the weekly reminder's, as iOS's does) and **ADR-0113** (a link closes the
   film sheet, §1).
 
@@ -57,7 +58,9 @@ The words are `LocalizedText`; the percentage and the player's times are formatt
 `NumberFormat` and `DateUtils.formatElapsedTime`, so no `LocalizedText` variant joins the resolver.
 **The addition:** `Made.save` (`Idle`, `Saving`, `Saved`, `Failed(message)`), which iOS's system sheet has no need of.
 `makeAnother` and `close` wait for a save under way to end before the film is deleted (§6): a tapped "Save to
-gallery" is never lost. No state, text or count says what the dad didn't do (ADR-0006): an empty period says "Photos and moments you capture will show up here as a film."
+gallery" is never lost: every caller waits for the same save, and a second "Make another" waits with the first. No
+state, text or count says what the dad didn't do (ADR-0006): an empty period says "Photos and moments you capture will
+show up here as a film."
 
 ### 3. The player is the platform's: `MediaPlayer` on a `TextureView`, controls in Compose, no library
 - The film is H.264 and AAC in MP4, written by this app's own encoder (ADR-0118, ADR-0119) for one phone's codecs. The
@@ -169,12 +172,14 @@ iOS's keys already in `names.json` are used as they are ("Saga film", "Child", "
 (`film_keeping_note`: share it or save it to the gallery) and the full disk (`copy_not_enough_space` is the same
 sentence: renamed `not_enough_space`, its callers moved). New: `share_the_film` ("Share", «Μοιράσου»),
 `save_to_gallery` ("Save to gallery", «Αποθήκευσε στη συλλογή»), `film_saved`, `film_save_failed`, `play_the_film` and
-`pause_the_film` (the player's button, for TalkBack: «Παίξε την ταινία», «Κάνε παύση στην ταινία»), `film_position` and `film_position_of` ("0:32 of 1:31"),
+`pause_the_film` (the player's button, for TalkBack: «Παίξε την ταινία», «Κάνε παύση στην ταινία»), `film_position`
+and `film_position_of` ("0:32 of 1:31"),
 `film_cant_play`.
 
 ### 12. Tests
 - **JVM:** the view model through the real `GetSagaFilmUseCase` over `SagaFilmFixture` and fakes for the rest
-  (`SagaFilmViewModelTests`, `SagaFilmMakingTests`, `SagaFilmMusicAndSavingTests`; the script's own cases stay in
+  (`SagaFilmViewModelTests`, `SagaFilmMakingTests`, `SagaFilmMusicTests`, `SagaFilmSavingTests`; the script's own
+  cases stay in
   ADR-0122's `SagaFilmScriptBuilderTests`), `SagaFilmSheetHostTests`, `SagaFilmPlayerLayoutTests`, `HomeSagaOfferTests`
   and `TimelineFilmTests`.
 - **Instrumented, by hand on `spike36`** (`:presentation:connectedDebugAndroidTest`): the sheet in each state with a

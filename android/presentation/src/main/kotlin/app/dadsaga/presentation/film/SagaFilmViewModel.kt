@@ -78,6 +78,7 @@ class SagaFilmViewModel(
 
     /** Saving the made film to the gallery, if under way. */
     private var saveJob: Job? = null
+    private var leaving: Job? = null
 
     /** Counts the films started, so progress and results of an earlier one are never shown for a later one. */
     private var generation = 0
@@ -262,12 +263,17 @@ class SagaFilmViewModel(
      */
     fun makeAnother(): Job? {
         if (state.value !is SagaFilmViewState.Made) return null
-        return scope.launch {
-            finishSaving()
-            // The film goes first, so nothing made after this can be deleted with it.
-            renderer.discardFilms()
-            if (state.value is SagaFilmViewState.Made) showChoices(notice = null)
-        }
+        // A second tap while a save ends waits with the first.
+        return leaving?.takeIf { it.isActive } ?: scope
+            .launch(start = CoroutineStart.LAZY) {
+                finishSaving()
+                // The film goes first, so nothing made after this can be deleted with it.
+                renderer.discardFilms()
+                if (state.value is SagaFilmViewState.Made) showChoices(notice = null)
+            }.also {
+                leaving = it
+                it.start()
+            }
     }
 
     /**
@@ -411,9 +417,8 @@ class SagaFilmViewModel(
 
     /** Waits for a save to the gallery under way: a second or two for a film, and the dad asked for it. */
     private suspend fun finishSaving() {
-        val job = saveJob ?: return
-        saveJob = null
-        job.join()
+        // Not cleared before the wait: every caller waits for the same save.
+        saveJob?.join()
     }
 
     /** Progress only rises, and only for the film being made now. */

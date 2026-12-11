@@ -158,9 +158,18 @@ internal class SagaFilmPlayerState(
         duration = player.duration
         isPrepared = true
         // A texture made again (a turned phone, a new language or look) shows nothing until a frame is drawn on it: a
-        // film that won't play shows the one it stopped on.
-        if (position > 0 || !playsOnStart) seek(position)
+        // film that won't play shows the one it stopped on. A film played to its end shows a frame just before it: some
+        // decoders draw nothing for a seek to the very end.
+        position = position.coerceIn(0, duration)
+        if (position > 0 || !playsOnStart) {
+            player.seekTo((position - END_MARGIN).coerceAtLeast(0).toLong(), MediaPlayer.SEEK_CLOSEST)
+        }
         if (playsOnStart) play()
+    }
+
+    private companion object {
+        /** How far before the end a played-out film's last frame is drawn from, in milliseconds. */
+        const val END_MARGIN = 100
     }
 
     private fun stopped() {

@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -108,6 +109,43 @@ class SagaFilmSavingTests {
             saver.end(SagaFilmSaveResult.SAVED)
             closing.join()
 
+            assertEquals(0, saver.cancels)
+            assertEquals(1, renderer.discards)
+        }
+
+    @Test
+    fun `given "Make another" waiting for a save, when the sheet closes, then the save still ends first`() =
+        runTest {
+            val sut = madeSheet()
+            sut.saveToGallery()
+            sut.makeAnother()
+            runCurrent()
+
+            val closing = backgroundScope.launch { sut.close() }
+            runCurrent()
+            assertEquals(0, renderer.discards)
+
+            saver.end(SagaFilmSaveResult.SAVED)
+            closing.join()
+
+            assertEquals(0, saver.cancels)
+        }
+
+    @Test
+    fun `given "Make another" waiting for a save, when tapped again, then it waits with the first`() =
+        runTest {
+            val sut = madeSheet()
+            sut.saveToGallery()
+            val first = sut.makeAnother()
+            runCurrent()
+
+            val second = sut.makeAnother()
+            runCurrent()
+
+            assertSame(first, second)
+            assertEquals(0, renderer.discards)
+            saver.end(SagaFilmSaveResult.SAVED)
+            runCurrent()
             assertEquals(0, saver.cancels)
             assertEquals(1, renderer.discards)
         }
