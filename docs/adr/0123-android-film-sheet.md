@@ -216,13 +216,25 @@ sentence: renamed `not_enough_space`, its callers moved). New: `share_the_film` 
 ## Verification status
 Read on 2026-12-11 (developer.android.com): the media store guide (no storage permission to access and modify media
 files the app owns, on Android 10 and up; `Movies/` among the video directories); `MediaStore.MediaColumns`
-(`IS_PENDING`: only the owner can open the file while it is set; `RELATIVE_PATH` must be under a top-level directory
-that fits the media type; `DISPLAY_NAME`); `FileProvider` (`cache-path`, per-Uri grants for as long as the receiving
-Activity's stack is active, `getUriForFile` refusing a file outside its paths); the sharesheet guide (`ACTION_SEND`,
-`EXTRA_STREAM`, `createChooser`, `video/mp4`); `MediaPlayer` (its state table, `prepareAsync`, `setSurface`, `setVolume`,
-`setAudioAttributes` before prepare, `seekTo(long, int)`, `release`, one thread with a looper); `ProcessLifecycleOwner`
-(`ON_STOP` after a delay "long enough" for a configuration change). **Not yet verified, to be on the emulator and the
-A32:** `TextureView` clipped to rounded corners inside the bottom sheet; the audio-focus calls and their documentation
-(`AudioFocusRequest`, `abandonAudioFocusRequest`); `MediaPlayer` playing the film and seeking it on the A32; a real
-receiver (Messages, Drive, WhatsApp) reading the shared film after the sheet closed; `View.keepScreenOn` holding the
-screen without `WAKE_LOCK`; the player on a rotation.
+(`IS_PENDING`, `RELATIVE_PATH`, `DISPLAY_NAME`); `FileProvider` (`cache-path`, per-Uri grants for as long as the
+receiving Activity's stack is active, `getUriForFile` refusing a file outside its paths); the sharesheet guide
+(`ACTION_SEND`, `EXTRA_STREAM`, `createChooser`, `video/mp4`); `MediaPlayer` (its state table, `prepareAsync`,
+`setSurface`, `setVolume`, `setAudioAttributes` before prepare, `seekTo(long, int)`, `release`); `ProcessLifecycleOwner`
+(`ON_STOP` after a delay "long enough" for a configuration change).
+
+**Verified on the emulator (`spike36`, 2026-12-11):** `:presentation:connectedDebugAndroidTest` (the film's suites all
+pass; the 8 failures are the Back-press tests outside the film that fail on `develop` too) and
+`:app:connectedDebugAndroidTest` (33 of 33): the sheet in each state in Greek and English and at font scale 2; a real
+film played, paused and played again, and a file that isn't a film saying so with Share still there; the gallery's row
+published in `Movies/DadSaga/` with the film's bytes and no permission, a second save another row, a cancelled or
+failed copy leaving no row; the share's chooser, its `EXTRA_STREAM`, `ClipData` and grant, and its Uri read back with
+its name and size; each bundled track previewed, a cancel returning at once, a refused focus playing nothing. By eye
+(`ui-check-android`): the timeline's button beside and under the title, the choices, making, Back and a swipe vetoed
+while making, the app left mid-film and the notice on return, the film in its rounded tile, the system's share sheet
+with the film, "Saved to your gallery.", light and dark, Greek and English, font 2.0, animations off.
+
+**Not verified:** home's offer drawn (the sample family had no occasion that day; its logic is the JVM's); the cards'
+scrim and Greek line breaks over photos (the film the emulator made had no photo; ADR-0122's open item stays with the
+owner); on the A32: a whole film from the sheet, a real receiver (Messages, Drive, WhatsApp) reading the film after the
+sheet closed (§7), the screen kept on (`keepScreenOn`) through a long film, TalkBack on the sheet. These are items in
+`docs/RELEASE-android.md`.
