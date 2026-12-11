@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.isRegularFile
 
 /**
- * The film's real catalog, read from the Swift core's music folder as the app's assets hold it (ADR-0120 §4). The name
+ * The film's real catalog, read from the Swift core's music folder as the app's assets hold it (ADR-0121 §4). The name
  * and the cases are the Swift suite's; that every track outlasts the longest film is
  * [EveryTrackOutlastsTheLongestFilmTests].
  */

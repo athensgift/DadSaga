@@ -2,7 +2,7 @@ import ContractTestSupport
 import Domain
 import Foundation
 
-/// `contract/rules/photo-subject.json`: what a saga film's camera looks at in a photo (ADR-0047 §3, ADR-0120 §3). Each
+/// `contract/rules/photo-subject.json`: what a saga film's camera looks at in a photo (ADR-0047 §3, ADR-0121 §3). Each
 /// case is a photo's faces and salient objects as a device might find them, with `PhotoSubject`'s answers: whether
 /// each face is near, and the framing. Android's detector finds faces without ages, so its cases are among these.
 struct PhotoSubjectContract: Codable, Equatable {

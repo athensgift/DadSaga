@@ -5,7 +5,7 @@ import app.dadsaga.application.Soundtrack
 import app.dadsaga.filmkit.MusicSource
 
 /**
- * The bundled tracks as the film's writer reads them (ADR-0120 §4): each is an asset of the app, packaged from the
+ * The bundled tracks as the film's writer reads them (ADR-0121 §4): each is an asset of the app, packaged from the
  * Swift core's `SagaMusic` folder in place and stored uncompressed, so it opens as a file descriptor with no copy.
  * In the app, not in `:data`: `:data` doesn't know the film's writer.
  */

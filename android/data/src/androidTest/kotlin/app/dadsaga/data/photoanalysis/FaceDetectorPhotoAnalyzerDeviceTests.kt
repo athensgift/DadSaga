@@ -22,7 +22,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /**
- * The platform's face detector on photos made in the test (ADR-0120 §6). What it finds differs by device, so a face is
+ * The platform's face detector on photos made in the test (ADR-0121 §6). What it finds differs by device, so a face is
  * checked by where its box is, never by its exact numbers.
  */
 @RunWith(AndroidJUnit4::class)
@@ -50,7 +50,7 @@ class FaceDetectorPhotoAnalyzerDeviceTests {
             assertEquals(1, faces.size)
             assertNull(faces.single().isChild)
             assertHolds(faces.single().region, drawn)
-            // No rating and nothing salient: the platform has neither (ADR-0120 §1).
+            // No rating and nothing salient: the platform has neither (ADR-0121 §1).
             assertNull(analyzer.rating(DrawnFaces.jpeg(WIDTH, HEIGHT, listOf(drawn))))
             assertTrue(analyzer.salientObjects(DrawnFaces.jpeg(WIDTH, HEIGHT, listOf(drawn))).isEmpty())
         }

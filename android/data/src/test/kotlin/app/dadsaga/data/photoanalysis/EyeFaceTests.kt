@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** From a pair of eyes to a face's box, and the size a photo is looked at (ADR-0120 §2, §3). */
+/** From a pair of eyes to a face's box, and the size a photo is looked at (ADR-0121 §2, §3). */
 class EyeFaceTests {
     @Test
     fun `given eyes in an upright photo, when boxed, then the box is 2,4 eye distances wide and 2,8 tall`() {

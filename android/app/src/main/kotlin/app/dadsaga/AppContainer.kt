@@ -193,13 +193,13 @@ internal class AppContainer(
     /** The answers to the film offers, one DataStore for the process. No screen offers a film before 4.4b. */
     private val filmAnswers: SagaOfferRepository by lazy { DataStoreSagaOfferRepository.inFiles(this.context.filesDir) }
 
-    /** The film's bundled tracks and their credits (ADR-0120 §4). Read by the film's use cases from 4.4b. */
+    /** The film's bundled tracks and their credits (ADR-0121 §4). Read by the film's use cases from 4.4b. */
     internal val soundtracks: SoundtrackRepository by lazy { BundledSoundtrackRepository(this.context.assets) }
 
-    /** A track as the film's writer reads it (ADR-0120 §4). Read by the film's renderer from 4.4a. */
+    /** A track as the film's writer reads it (ADR-0121 §4). Read by the film's renderer from 4.4a. */
     internal val bundledMusic: BundledMusic by lazy { BundledMusic(this.context.assets) }
 
-    /** The platform's face detector, for the film's camera (ADR-0120 §1). Read by the film's use cases from 4.4a. */
+    /** The platform's face detector, for the film's camera (ADR-0121 §1). Read by the film's use cases from 4.4a. */
     internal val photoAnalyzer: PhotoAnalyzer by lazy { FaceDetectorPhotoAnalyzer() }
 
     /**

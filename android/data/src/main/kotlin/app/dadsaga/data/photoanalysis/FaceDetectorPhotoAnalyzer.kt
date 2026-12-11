@@ -18,7 +18,7 @@ import java.nio.ByteBuffer
 import kotlin.coroutines.coroutineContext
 
 /**
- * Looks at photos with the platform's own `android.media.FaceDetector`, on the device (ADR-0047, ADR-0120): no library,
+ * Looks at photos with the platform's own `android.media.FaceDetector`, on the device (ADR-0047, ADR-0121): no library,
  * no Google service, nothing stored, logged or sent. It finds faces from their eyes and nothing else: it rates no
  * photo, tells no child from an adult and finds nothing that isn't a face. One photo at a time, at a small size, every
  * bitmap let go before it answers.
@@ -31,15 +31,15 @@ class FaceDetectorPhotoAnalyzer internal constructor(
 ) : PhotoAnalyzer {
     constructor() : this(LONGEST_SIDE, CONFIDENCE, triesTurned = true, Dispatchers.Default.limitedParallelism(1))
 
-    /** The platform rates no photo (ADR-0120 §1): an entry keeps its photos in the dad's order. */
+    /** The platform rates no photo (ADR-0121 §1): an entry keeps its photos in the dad's order. */
     override suspend fun rating(imageData: ByteArray): PhotoRating? = null
 
-    /** The platform finds only faces (ADR-0120 §1): a photo with none keeps the film's plain glide. */
+    /** The platform finds only faces (ADR-0121 §1): a photo with none keeps the film's plain glide. */
     override suspend fun salientObjects(imageData: ByteArray): List<PhotoRegion> = emptyList()
 
     /**
-     * The faces, none of them told for a child's (ADR-0120 §1). A photo with no face upright is looked at again turned
-     * a quarter each way, for a baby lying on their side (ADR-0120 §2).
+     * The faces, none of them told for a child's (ADR-0121 §1). A photo with no face upright is looked at again turned
+     * a quarter each way, for a baby lying on their side (ADR-0121 §2).
      */
     override suspend fun faces(imageData: ByteArray): List<PhotoFace> =
         withContext(dispatcher) {
@@ -130,13 +130,13 @@ class FaceDetectorPhotoAnalyzer internal constructor(
     ) = PhotoFace(EyeFace.region(eyes, photo.width, photo.height, turn), isChild = null)
 
     internal companion object {
-        /** The photo's longest side when it is looked at, in pixels (ADR-0120 §2). */
+        /** The photo's longest side when it is looked at, in pixels (ADR-0121 §2). */
         const val LONGEST_SIDE = 640
 
-        /** The detector's own certainty, from 0 to 1, under which a face isn't one (ADR-0120 §2). */
+        /** The detector's own certainty, from 0 to 1, under which a face isn't one (ADR-0121 §2). */
         const val CONFIDENCE = 0.4f
 
-        /** The shortest side a picture needs to be looked at, in pixels (ADR-0120 §2). */
+        /** The shortest side a picture needs to be looked at, in pixels (ADR-0121 §2). */
         const val SHORTEST_SIDE = 32
 
         /** More faces than a film frames together. */

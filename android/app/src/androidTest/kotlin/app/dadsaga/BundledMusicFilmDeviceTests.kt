@@ -24,7 +24,7 @@ import java.nio.ByteOrder
 import kotlin.math.sqrt
 
 /**
- * A film made with each bundled track, through the app's own catalog and assets (ADR-0120 §6): the proof that the
+ * A film made with each bundled track, through the app's own catalog and assets (ADR-0121 §6): the proof that the
  * tracks are packaged, stored uncompressed and read by the film's writer. Run by hand on the emulator
  * (`./gradlew :app:connectedDebugAndroidTest`); `check` compiles it.
  */

@@ -1,4 +1,4 @@
-# ADR-0120: Android's film photos are looked at with the platform's `FaceDetector`, from the eyes it finds and nothing else, and its music is the five bundled tracks as uncompressed `:app` assets with the catalog read through `AssetManager`
+# ADR-0121: Android's film photos are looked at with the platform's `FaceDetector`, from the eyes it finds and nothing else, and its music is the five bundled tracks as uncompressed `:app` assets with the catalog read through `AssetManager`
 
 **Status:** Proposed (2026-12-11), for the owner to accept with its PR (Phase 4.3). It changes (on Android only; Swift's
 production code is untouched):

@@ -34,7 +34,7 @@ android {
     buildFeatures.buildConfig = true
     // The hero art's reference set, read in place by the debug build's showcase (ADR-0094 §5); the release has none.
     sourceSets.getByName("debug").assets.srcDir(rootDir.resolve("../contract/hero-art/reference"))
-    // The film's five tracks and their catalog, read where the Swift core keeps them and never copied (ADR-0120 §4).
+    // The film's five tracks and their catalog, read where the Swift core keeps them and never copied (ADR-0121 §4).
     // Only the app carries them, as on iOS (ADR-0036 §8). Stored, not deflated: the film's writer opens a track by
     // its file descriptor, which a compressed asset doesn't have.
     sourceSets.getByName("main").assets.srcDir(rootDir.resolve("../Packages/DadSagaKit/Sources/SagaMusic/Resources"))

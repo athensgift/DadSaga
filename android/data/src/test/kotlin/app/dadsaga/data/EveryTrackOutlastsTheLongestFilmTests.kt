@@ -22,7 +22,7 @@ import kotlin.io.path.readBytes
 
 /**
  * No film is longer than its music (ADR-0052 §2), on Kotlin's own storyboard and the files the app bundles
- * (ADR-0120 §4): the Swift core's `everyTrackOutlastsTheLongestFilm`, with each track's length read from its boxes
+ * (ADR-0121 §4): the Swift core's `everyTrackOutlastsTheLongestFilm`, with each track's length read from its boxes
  * ([Mp4Duration]).
  */
 class EveryTrackOutlastsTheLongestFilmTests {

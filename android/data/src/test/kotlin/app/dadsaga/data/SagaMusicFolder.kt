@@ -7,7 +7,7 @@ import kotlin.io.path.inputStream
 import kotlin.io.path.isRegularFile
 
 /**
- * The Swift core's music folder, read in place: the folder `:app` packages as its assets (ADR-0120 §4). Found from
+ * The Swift core's music folder, read in place: the folder `:app` packages as its assets (ADR-0121 §4). Found from
  * the repository's root, which `contract/` is in.
  */
 internal object SagaMusicFolder {

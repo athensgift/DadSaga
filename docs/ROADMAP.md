@@ -456,7 +456,7 @@ the first TestFlight build.
     - ✅ 4.3, the photo analyzer and the bundled music: the platform's `FaceDetector` finds faces from their eyes,
       upright or lying on a side (no rating, no child, nothing but faces), `PhotoSubject` has its golden, and the five
       tracks are the app's uncompressed assets with their catalog, read in place; the faces of drawn photos and a film
-      made with each track read back on the emulator, the analyzer measured on the Galaxy A32 (ADR-0120). No screen.
+      made with each track read back on the emulator, the analyzer measured on the Galaxy A32 (ADR-0121). No screen.
     - 4.4a, the film's renderer: its cards on `Canvas`.
     - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.
   - The fold postures on Android, after Android 1.0.

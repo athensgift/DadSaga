@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
- * The analyzer measured on a phone, for the pull request (ADR-0120 §6): the time a photo takes at each size it could
+ * The analyzer measured on a phone, for the pull request (ADR-0121 §6): the time a photo takes at each size it could
  * be looked at, upright only and with the turned tries, and the most memory held (PSS) over the whole set. The photos
  * are made in the test at the size the store keeps one: a face, three, a face lying each way, and none, which costs
  * the most because every try runs.

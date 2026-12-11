@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * How long an MP4 file's sound lasts, read from its boxes on the JVM, where there is no `MediaExtractor`: the media
- * header (`moov/trak/mdia/mdhd`) of the first track whose handler is sound. Test-only (ADR-0120 §4).
+ * header (`moov/trak/mdia/mdhd`) of the first track whose handler is sound. Test-only (ADR-0121 §4).
  */
 internal object Mp4Duration {
     /** `null` when the file has no sound track; throws for a box that runs past its parent. */

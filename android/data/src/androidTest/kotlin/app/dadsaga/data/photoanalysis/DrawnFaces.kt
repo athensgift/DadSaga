@@ -10,7 +10,7 @@ import android.graphics.Shader
 import java.io.ByteArrayOutputStream
 
 /**
- * Photos made in the test, so no photo of a person is committed (ADR-0120 §6): faces drawn as the platform's detector
+ * Photos made in the test, so no photo of a person is committed (ADR-0121 §6): faces drawn as the platform's detector
  * needs them, two dark eyes under brows on a shaded oval of skin, with a nose and a mouth.
  */
 object DrawnFaces {

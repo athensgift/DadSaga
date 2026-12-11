@@ -3,7 +3,7 @@ import Domain
 import Foundation
 import Testing
 
-/// `contract/rules/photo-subject.json`, replayed by Android's suite of the same name (ADR-0120 §3). The other tests
+/// `contract/rules/photo-subject.json`, replayed by Android's suite of the same name (ADR-0121 §3). The other tests
 /// are the record's own checklist. `.serialized`, as a suite that records (ADR-0084 §3).
 @Suite("Contract photo subject", .serialized)
 struct ContractPhotoSubjectTests {
@@ -81,7 +81,7 @@ struct ContractPhotoSubjectTests {
         #expect(mixed.framing?.showsChild == true)
         #expect(mixed.framing?.region == child.map { PhotoSubjectContract.Region($0.region) })
 
-        // Android's faces have no age: every near face, and never a child's film (ADR-0120 §1).
+        // Android's faces have no age: every near face, and never a child's film (ADR-0121 §1).
         let unknown = try recorded("no known age, three times")
         let adults = try recorded("two adults")
         #expect(unknown.framing?.showsChild == false && adults.framing?.showsChild == false)

@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * A face as the platform's detector gives it (ADR-0120 §2): the point between the eyes and how far apart they are, in
+ * A face as the platform's detector gives it (ADR-0121 §2): the point between the eyes and how far apart they are, in
  * pixels of the picture the detector looked at.
  */
 internal data class EyePair(
@@ -14,7 +14,7 @@ internal data class EyePair(
     val distance: Double,
 )
 
-/** How the picture the detector looked at was turned from the photo (ADR-0120 §2). */
+/** How the picture the detector looked at was turned from the photo (ADR-0121 §2). */
 internal enum class Turn(
     val degrees: Float,
 ) {
@@ -29,7 +29,7 @@ internal enum class Turn(
 
 /**
  * From a pair of eyes to the box of a face, as Vision gives one on iOS: from the forehead to the chin and from ear to
- * ear (ADR-0120 §2). Pure, so its numbers are tested on the JVM; they are Android's alone, since only Android starts
+ * ear (ADR-0121 §2). Pure, so its numbers are tested on the JVM; they are Android's alone, since only Android starts
  * from eyes.
  */
 internal object EyeFace {
@@ -89,7 +89,7 @@ internal object EyeFace {
     }
 }
 
-/** The size a photo is decoded at to be looked at (ADR-0120 §2). */
+/** The size a photo is decoded at to be looked at (ADR-0121 §2). */
 internal data class AnalysisSize(
     val width: Int,
     val height: Int,

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * `contract/rules/photo-subject.json`, recorded by the Swift suite of the same name: for a photo's faces and salient
- * objects, which faces are near and what the film's camera frames (ADR-0047 §3, ADR-0120 §3). Android's detector
+ * objects, which faces are near and what the film's camera frames (ADR-0047 §3, ADR-0121 §3). Android's detector
  * gives faces of no known age and no salient objects, which are among the cases.
  */
 class ContractPhotoSubjectTests {

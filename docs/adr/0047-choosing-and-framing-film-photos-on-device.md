@@ -6,7 +6,7 @@ framing: the children before the adults, and a close-up on them of at most 1.4, 
 Changes ADR-0042 §6 (which of an entry's further photos fill its places in the film), ADR-0037 §3 (where a photo's
 glide goes, and how close it gets), and ADR-0036 §3 and §5 (`FilmKit` aims a camera at a part of a picture; the film's
 photos are looked at while the film is made).
-Changed by ADR-0120 on Android only (§2, §3, §4, §5: the platform's `FaceDetector` rates no photo and tells no
+Changed by ADR-0121 on Android only (§2, §3, §4, §5: the platform's `FaceDetector` rates no photo and tells no
 child, so an entry keeps the dad's order and the camera frames every near face).
 
 ## Context

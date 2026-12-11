@@ -12,7 +12,7 @@ import java.io.InputStream
 
 /**
  * The film's bundled music: `soundtracks.json`, read from the folder the audio is in, the app's assets (ADR-0036 §8,
- * ADR-0120 §4). Read and validated on first use and kept, as [BundledContentRepository]: calls at the same time read
+ * ADR-0121 §4). Read and validated on first use and kept, as [BundledContentRepository]: calls at the same time read
  * it once, and a read that throws isn't kept. As the Swift core's `BundledSoundtrackRepository`, it throws
  * [ContentDataError]: [ContentDataError.MissingResource] for a catalog that isn't there, and for a track whose file
  * isn't; [ContentDataError.Undecodable] for one that is malformed; the validator's errors for one it refuses. A
