@@ -228,7 +228,7 @@ internal class AppContainer(
         SagaFilmRenderer(this.context, getPhoto, DefaultFindPhotoSubjectUseCase(photoAnalyzer), bundledMusic::source)
     }
 
-    /** What the film sheet remembers, its dates and its track, one DataStore for the process (ADR-0041 §5, ADR-0046 §4). */
+    /** What the film sheet remembers, its dates and its track, one DataStore for the process (ADR-0041, ADR-0046). */
     private val filmChoices: SagaFilmChoicesRepository by lazy {
         DataStoreSagaFilmChoicesRepository.inFiles(this.context.filesDir)
     }
@@ -252,8 +252,9 @@ internal class AppContainer(
             )
 
     /** A made film's Uri through the app's own provider, for the share sheet (ADR-0123 §5). */
-    internal fun sagaFilmUri(film: File): Uri =
+    internal val sagaFilmUri: (File) -> Uri = { film ->
         FileProvider.getUriForFile(this.context, SharedFileProvider.authority(this.context.packageName), film)
+    }
 
     /**
      * The film sheet, one per process (ADR-0123 §1): home's offer and the timeline open it, the root draws it, a link,
@@ -270,7 +271,7 @@ internal class AppContainer(
                     MediaStoreFilmSaver(this.context.contentResolver),
                 )
             },
-            filmUri = ::sagaFilmUri,
+            filmUri = sagaFilmUri,
         )
     }
 
