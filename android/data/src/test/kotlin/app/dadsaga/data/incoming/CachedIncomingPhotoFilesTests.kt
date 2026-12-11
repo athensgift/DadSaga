@@ -32,7 +32,7 @@ import kotlin.io.path.writeBytes
 /**
  * The photos brought in as draft copies (ADR-0103 §2–§4), over real files in a temporary folder with a codec and a
  * reader that have no graphics. The real codec, reader and provider run on the emulator
- * (`CachedIncomingPhotoFilesDeviceTests`, `ExifTakenTimeReaderTests`, `CameraShotProviderDeviceTests`).
+ * (`CachedIncomingPhotoFilesDeviceTests`, `ExifTakenTimeReaderTests`, `SharedFileProviderDeviceTests`).
  */
 class CachedIncomingPhotoFilesTests {
     @TempDir

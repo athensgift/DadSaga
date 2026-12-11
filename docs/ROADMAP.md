@@ -462,7 +462,12 @@ the first TestFlight build.
       art, the photos looked at one clip ahead; the glides, the music's fade and the camera are rules with goldens on
       both platforms, and no photo is rated; cards and films read back in Greek and English on the emulator, a whole
       film measured on the Galaxy A32 (ADR-0122). No screen.
-    - 4.4b, the film sheet, home's offer, sharing, saving to the gallery, both privacy pages.
+    - ✅ 4.4b, the film sheet: home's offer for a birthday or a world grown out of and the timeline's "Make a film"
+      open one sheet over the tabs, where the dad chooses the child, the period, the format, the music (heard first)
+      and the dates, makes the film and watches it with the platform's player; "Share" through Android's share sheet
+      and the app's one file provider, "Save to gallery" into `Movies/DadSaga` with no permission; the film stops when
+      the app leaves, as on iOS, and is deleted on closing and at launch; both privacy pages checked and unchanged
+      (ADR-0123). Android's Phase 4 done.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

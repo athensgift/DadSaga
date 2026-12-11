@@ -29,7 +29,7 @@ activity app.dadsaga.MainActivity exported=true                    # the app's o
 link dadsaga://quest browsable=false                               # shows a quest's sheet; a link records nothing (ADR-0113)
 link dadsaga://moment browsable=false                              # shows a recorded first's page
 link dadsaga://child browsable=false                               # shows a child on Adventure
-provider app.dadsaga.CameraShotProvider exported=false            # the phone's camera app writes the photo the dad takes into the app's cache, one file granted per shot (ADR-0103)
+provider app.dadsaga.SharedFileProvider exported=false            # the phone's camera app writes the photo the dad takes into the app's cache, one file granted per shot, and the app the dad shares his film with reads that one film; it maps only the cache's CameraShots and SagaFilms (ADR-0103, ADR-0123)
 
 # The weekly reminder (ADR-0111 §10).
 permission android.permission.POST_NOTIFICATIONS                   # the weekly note; asked only when the dad turns the reminder on

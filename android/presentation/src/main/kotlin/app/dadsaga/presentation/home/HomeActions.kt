@@ -64,6 +64,9 @@ interface HomeActions : MomentPageActions {
     /** "Yes, send it" or "No, thanks" on the weekly reminder's offer: either hides it for good (ADR-0024 §3). */
     fun answerReminderOffer(accept: Boolean)
 
+    /** The film's offer answered: either answer closes it for good, "Make the film" opens the film (ADR-0037 §5). */
+    fun answerSagaOffer(accept: Boolean)
+
     /** The moments' "+" or the empty prompt: the grid of firsts opens, for the child shown. */
     fun startCapture()
 

@@ -7,7 +7,9 @@ Changed by ADR-0121 (§3's music row: the tracks are `:app`'s assets, read in pl
 layer's photo analyzer is `FaceDetectorPhotoAnalyzer`) and ADR-0122 (§7, Film: the opening's family is `:heroart`'s art drawn
 still with no composition, the other cards `Canvas` and `StaticLayout`; §3's film-timing row: the golden also holds each clip's
 glide and the music's fade, and `saga-film-camera.json` records the camera; `:presentation` may test with
-`:contractreplay` and `:data`).
+`:contractreplay` and `:data`) and ADR-0123 (§7, Film: the film stops when `ProcessLifecycleOwner` stops, after its delay, and
+not for a rotation, with no foreground service; "never stored" has one exception, a film the dad saves to `Movies/DadSaga`
+with "Save to gallery").
 
 The architect drafted it for the owner's first Android analysis (roadmap Phase 5: "Android (native or KMP)"); the
 analysis is `android-plan.md`, in the owner's planning notes, outside this repository. It folds in:

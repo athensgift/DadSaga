@@ -64,17 +64,18 @@
         </activity>
 
         <!--
-            The phone's camera app writes the one photo the dad takes here, granted per shot; it maps only the cache's
-            CameraShots folder (ADR-0103 §3). No CAMERA permission: the camera app takes the photo.
+            The phone's camera app writes the one photo the dad takes here, granted per shot, and the app he shares his
+            film with reads that film, granted per film; it maps only the cache's CameraShots and SagaFilms folders
+            (ADR-0103 §3, ADR-0123 §5). No CAMERA or storage permission.
         -->
         <provider
-            android:name=".CameraShotProvider"
-            android:authorities="${applicationId}.camerashots"
+            android:name=".SharedFileProvider"
+            android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/camera_shots" />
+                android:resource="@xml/shared_files" />
         </provider>
 
         <!--

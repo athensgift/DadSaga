@@ -126,6 +126,7 @@ class RootRouteDeviceTests {
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
                             { error("Nothing is deleted here.") },
                             NO_REMINDER,
+                            { error("No film is offered here.") },
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )
@@ -293,6 +294,7 @@ class RootRouteDeviceTests {
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
                             { error("Nothing is deleted here.") },
                             NO_REMINDER,
+                            { error("No film is offered here.") },
                         ),
                         root.shows(RootTab.ADVENTURE),
                     )
@@ -421,6 +423,7 @@ class RootRouteDeviceTests {
                         { _, _, _, _, _ -> error("Nothing is edited here.") },
                         { error("Nothing is deleted here.") },
                         NO_REMINDER,
+                        { error("No film is offered here.") },
                     ),
                     root.shows(RootTab.ADVENTURE),
                 )

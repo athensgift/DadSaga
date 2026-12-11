@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.dadsaga.designsystem.AdaptiveStack
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.designsystem.DSFont
 import app.dadsaga.designsystem.DSSpacing
@@ -120,13 +122,22 @@ private fun Timeline(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item(key = "title") {
-            // iOS's large title, which scrolls away with the column here.
-            Text(
-                Strings.timeline.text(),
-                item.padding(top = DSSpacing.m.dp, bottom = DSSpacing.s.dp).semantics { heading() },
-                style = DSFont.largeTitle.style,
-                color = DSColor.textPrimary,
-            )
+            // iOS's large title, which scrolls away with the column here; "Make a film" is its toolbar button, beside
+            // it, under it at the largest text sizes.
+            AdaptiveStack(DSSpacing.s.dp, item.padding(top = DSSpacing.m.dp, bottom = DSSpacing.s.dp)) {
+                Text(
+                    Strings.timeline.text(),
+                    Modifier.fillRest().semantics { heading() },
+                    style = DSFont.largeTitle.style,
+                    color = DSColor.textPrimary,
+                )
+                content.filmTitle?.let { title ->
+                    TextButton(onClick = actions::makeFilm) {
+                        Icon(painterResource(R.drawable.symbol_movie), contentDescription = null)
+                        Text(title.text(), Modifier.padding(start = DSSpacing.xs.dp), style = DSFont.subheadline.style)
+                    }
+                }
+            }
         }
         if (content.filters.isNotEmpty()) {
             item(key = "filters") { Filters(content, actions::select, item.padding(bottom = DSSpacing.s.dp)) }

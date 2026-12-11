@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.home
 
+import app.dadsaga.application.AnswerSagaOfferUseCase
 import app.dadsaga.application.CameraShot
 import app.dadsaga.application.CaptureMomentUseCase
 import app.dadsaga.application.CompleteQuestUseCase
@@ -52,6 +53,7 @@ import app.dadsaga.domain.SkillCurve
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.World
 import app.dadsaga.domain.WorldSpan
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.onboarding.childScope
 import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.reminder.neverOffered
@@ -417,6 +419,8 @@ fun TestScope.home(
     choice: HomeChoice = HomeChoice(),
     reminder: ReminderUseCases = neverOffered(),
     links: RootLinks = RootLinks(),
+    answerSagaOffer: AnswerSagaOfferUseCase = AnswerSagaOfferUseCase { error("This test answers no film offer.") },
+    openFilm: SagaFilmOpening = SagaFilmOpening { error("This test opens no film.") },
 ): HomeViewModel =
     HomeViewModel(
         useCases =
@@ -432,10 +436,12 @@ fun TestScope.home(
                 recording?.updateMoment ?: UpdateMomentUseCase { _, _, _, _, _ -> error("This test edits nothing.") },
                 recording?.deleteEvent ?: DeleteEventUseCase { error("This test deletes nothing.") },
                 reminder,
+                answerSagaOffer,
             ),
         shown = shown,
         choice = choice,
         links = links,
+        openFilm = openFilm,
         now = now,
         zone = { zone },
         undoTime = { undoTime },

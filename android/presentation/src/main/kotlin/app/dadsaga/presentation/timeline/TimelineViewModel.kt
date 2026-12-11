@@ -7,6 +7,8 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.film.SagaFilmOpening
+import app.dadsaga.presentation.film.SagaFilmRequest
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.JournalWork
 import app.dadsaga.presentation.shared.MomentEntry
@@ -50,6 +52,7 @@ class TimelineViewModel(
     unsavedWork: UnsavedWork = UnsavedWork(),
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val openFilm: SagaFilmOpening = SagaFilmOpening {},
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope),
     TimelineActions {
@@ -191,6 +194,11 @@ class TimelineViewModel(
         if (loaded() == null) return
         this.filter = filter
         updateLoaded { it.copy(content = content()) }
+    }
+
+    override fun makeFilm() {
+        val content = loaded()?.content?.takeIf { it.filmTitle != null } ?: return
+        openFilm.open(SagaFilmRequest(childID = content.selectedFilter))
     }
 
     override fun edit(id: UUID) {

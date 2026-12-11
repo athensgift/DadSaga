@@ -140,7 +140,7 @@ dependencies {
     // The app leaving the foreground writes the weekly notes again (ADR-0111 §6); already in the build through Compose,
     // named here at the same version.
     implementation(libs.androidx.lifecycle.process)
-    // `FileProvider`, which `CameraShotProvider` is (ADR-0103 §3).
+    // `FileProvider`, which `SharedFileProvider` is (ADR-0103 §3).
     implementation(libs.androidx.core)
     // Glance runs the widget's updates on it; `DadSagaApplication` configures it, so it starts on first use (ADR-0114 §4).
     implementation(libs.androidx.work.runtime)

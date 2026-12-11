@@ -90,6 +90,28 @@ internal fun OfferCard(
     }
 }
 
+/**
+ * The film's offer (iOS's `OfferCard` with a `SagaFilmOffer`, ADR-0037 §5, ADR-0123 §9): "A short film?", whose film
+ * and of what, where it is made, then "Make the film" and "Not now". Either hides it for good; nothing about time.
+ */
+@Composable
+internal fun OfferCard(
+    offer: SagaFilmOffer,
+    onAnswer: (accept: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OfferCardFrame(
+        title = offer.title,
+        icon = R.drawable.symbol_movie,
+        detail = offer.childLine,
+        message = offer.message,
+        modifier = modifier,
+    ) {
+        Button(onClick = { onAnswer(true) }) { Text(offer.accept.text(), style = DSFont.subheadline.style) }
+        TextButton(onClick = { onAnswer(false) }) { Text(offer.decline.text(), style = DSFont.subheadline.style) }
+    }
+}
+
 /** What every offer's card shares: its texts, one TalkBack node, then its buttons, each its own. */
 @Suppress("LongParameterList") // The card's three texts, its symbol, the modifier and the buttons.
 @Composable

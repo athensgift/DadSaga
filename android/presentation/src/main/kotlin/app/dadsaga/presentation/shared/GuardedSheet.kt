@@ -156,7 +156,7 @@ internal fun GuardedSheet(
  * action and Back (`hide()` asks it too). So the veto is where the question starts (ADR-0103, D8).
  */
 @Composable
-private fun rememberGuardedSheetState(
+internal fun rememberGuardedSheetState(
     saving: Boolean,
     unsaved: Boolean,
     onDismiss: () -> Unit,

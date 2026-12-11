@@ -6,10 +6,17 @@ import app.dadsaga.presentation.home.Companion
 import app.dadsaga.presentation.home.HomeHero
 
 /** The shape of a saga film: vertical for phones and stories, wide for a television or a computer. */
-enum class SagaFilmFormat {
-    VERTICAL,
-    WIDE,
+enum class SagaFilmFormat(
+    /** Width over height, as the film is written (9:16 or 16:9): the player's shape before the file is read. */
+    val aspectRatio: Float,
+) {
+    VERTICAL(SHORT_SIDE / LONG_SIDE),
+    WIDE(LONG_SIDE / SHORT_SIDE),
 }
+
+/** A film's sides in the ratio it is written in, 9 by 16. */
+private const val SHORT_SIDE = 9f
+private const val LONG_SIDE = 16f
 
 /**
  * Everything the renderer needs to draw a film, as display values (ADR-0036 §5), iOS's `SagaFilmScript`: scenes oldest

@@ -18,6 +18,7 @@ import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.StoredSaga
 import app.dadsaga.domain.TimelineEntry
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.home.FakeLoadPhotos
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub
@@ -231,6 +232,7 @@ fun TestScope.timeline(
     appearing: Boolean = true,
     scope: CoroutineScope = childScope(),
     unsavedWork: UnsavedWork = UnsavedWork(),
+    openFilm: SagaFilmOpening = SagaFilmOpening { error("This test opens no film.") },
 ): TimelineViewModel =
     TimelineViewModel(
         useCases = rig.useCases,
@@ -238,6 +240,7 @@ fun TestScope.timeline(
         unsavedWork = unsavedWork,
         now = { TimelineStub.now },
         zone = { ZoneOffset.UTC },
+        openFilm = openFilm,
         scope = scope,
     ).also {
         if (appearing) rig.appear()

@@ -34,6 +34,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
 import app.dadsaga.presentation.R
+import app.dadsaga.presentation.film.SagaFilmSheetHost
+import app.dadsaga.presentation.film.view.SagaFilmSheetRoute
 import app.dadsaga.presentation.home.HomeRoute
 import app.dadsaga.presentation.home.HomeViewModel
 import app.dadsaga.presentation.map.MapRoute
@@ -54,12 +56,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * @param onboardingFactory builds onboarding's view model in the root's onboarding session (ADR-0097 §5).
  * @param tabs build the tabs' view models in the root's tabs session.
+ * @param film the film sheet, drawn over the tabs while they show (ADR-0123 §1); `null` for none.
  */
 @Composable
 fun RootRoute(
     viewModel: RootViewModel,
     onboardingFactory: ViewModelProvider.Factory,
     tabs: TabFactories,
+    film: SagaFilmSheetHost? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val linksOpened by viewModel.linksOpened.collectAsStateWithLifecycle()
@@ -87,6 +91,7 @@ fun RootRoute(
                 }
             },
         )
+        if (film != null && state is RootViewState.Home) SagaFilmSheetRoute(film)
     }
 }
 

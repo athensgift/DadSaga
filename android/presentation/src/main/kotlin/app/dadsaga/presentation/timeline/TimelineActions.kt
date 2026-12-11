@@ -40,4 +40,7 @@ interface TimelineActions : MomentPageActions {
 
     /** "OK" on a deletion's failure. */
     fun dismissAlert()
+
+    /** "Make a film": the film of the child the timeline is filtered to, or the first child's (ADR-0037 §6). */
+    fun makeFilm()
 }

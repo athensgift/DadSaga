@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ από %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@"
+          }
+        }
+      }
+    },
     "%lld photos couldn't be opened. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -72,6 +89,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open an email app. Write to us at %@"
+          }
+        }
+      }
+    },
+    "Couldn't save the film. Please try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ταινία δεν αποθηκεύτηκε. Δοκίμασε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the film. Please try again."
           }
         }
       }
@@ -195,6 +229,40 @@
         }
       }
     },
+    "Film position" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θέση στην ταινία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film position"
+          }
+        }
+      }
+    },
+    "Made on this phone from your photos and notes. It isn't kept: share it or save it to your gallery." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φτιάχνεται σε αυτό το κινητό από τις φωτογραφίες και τις σημειώσεις σου. Δεν κρατιέται: μοιράσου την ή αποθήκευσέ τη στη συλλογή σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this phone from your photos and notes. It isn't kept: share it or save it to your gallery."
+          }
+        }
+      }
+    },
     "One file with your saga: your family and hero, your title and wardrobe, every quest, boss and moment with their notes and photos. Keep it on your phone, in your cloud storage or on a computer. It opens only in DadSaga on Android." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -229,6 +297,40 @@
         }
       }
     },
+    "Pause the film" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάνε παύση στην ταινία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause the film"
+          }
+        }
+      }
+    },
+    "Play the film" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παίξε την ταινία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play the film"
+          }
+        }
+      }
+    },
     "Puts the saga from a copy in place of the one on this phone. We'll ask before anything changes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -242,6 +344,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puts the saga from a copy in place of the one on this phone. We'll ask before anything changes."
+          }
+        }
+      }
+    },
+    "Save to gallery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθήκευσε στη συλλογή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to gallery"
+          }
+        }
+      }
+    },
+    "Saved to your gallery." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθηκεύτηκε στη συλλογή σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to your gallery."
           }
         }
       }
@@ -263,6 +399,23 @@
         }
       }
     },
+    "Share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μοιράσου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
     "The file couldn't be opened. If it's in cloud storage, check your connection and try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -276,6 +429,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file couldn't be opened. If it's in cloud storage, check your connection and try again."
+          }
+        }
+      }
+    },
+    "The film can't be played here. You can still share or save it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ταινία δεν παίζει εδώ. Μπορείς όμως να τη μοιραστείς ή να την αποθηκεύσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The film can't be played here. You can still share or save it."
           }
         }
       }
@@ -310,6 +480,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This copy was made on an iPhone, and DadSaga on Android can't open it. Copies don't move between an iPhone and an Android phone."
+          }
+        }
+      }
+    },
+    "Your photos, firsts and notes from it, as a film with music. Made on this phone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι φωτογραφίες, οι πρώτες φορές και οι σημειώσεις σου από αυτή, σε μια ταινία με μουσική. Φτιάχνεται σε αυτό το κινητό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your photos, firsts and notes from it, as a film with music. Made on this phone."
           }
         }
       }

@@ -87,6 +87,16 @@ internal fun LazyListScope.adventureItems(
             )
         }
     }
+    state.sagaOffer?.let { offer ->
+        // Where the title's card was: home shows one at a time, the film's before the reminder's (ADR-0123 §9).
+        item(key = "film") {
+            OfferCard(
+                offer,
+                actions::answerSagaOffer,
+                Modifier.animateItem().then(itemModifier).padding(bottom = DSSpacing.m.dp),
+            )
+        }
+    }
     state.reminderOffer?.let { offer ->
         // Where the title's card was: home shows one at a time.
         item(key = "reminder") {

@@ -150,7 +150,7 @@ class CachedIncomingPhotoFiles internal constructor(
     }
 
     companion object {
-        /** The camera app's folder in the cache, the one `CameraShotProvider` maps (`res/xml/camera_shots.xml`). */
+        /** The camera app's folder in the cache, the one `SharedFileProvider` maps (`res/xml/shared_files.xml`). */
         const val CAMERA_SHOTS_FOLDER = "CameraShots"
 
         /** The picks' folder in the cache: each lives there for one call. */

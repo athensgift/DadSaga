@@ -10,6 +10,7 @@ import app.dadsaga.application.ProgressChange
 import app.dadsaga.domain.Skill
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.root.RootLinks
 import app.dadsaga.presentation.shared.HomeChoice
 import app.dadsaga.presentation.shared.JournalDraft
@@ -68,6 +69,7 @@ class HomeViewModel(
     shown: Flow<Boolean>,
     private val choice: HomeChoice = HomeChoice(),
     private val links: RootLinks = RootLinks(),
+    openFilm: SagaFilmOpening = SagaFilmOpening {},
     private val now: () -> Instant = Instant::now,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val undoTime: () -> Duration = { UndoOfferTime.STANDARD },
@@ -121,11 +123,8 @@ class HomeViewModel(
      */
     private val closedTitles = mutableSetOf<String>()
 
-    /** The reminder's offer as last read; [publish] shows it only when no title card does. */
-    private var reminderOffer: ReminderOffer? = null
-
-    /** The dad answered the reminder's offer in this session: a read while the answer is saved can't bring it back. */
-    private var reminderAnswered = false
+    /** The film's and the reminder's offers; [publish] shows one when no title card shows. */
+    private val offers = HomeOffers(useCases.answerSagaOffer, openFilm, useCases.reminder)
 
     /** The last celebration TalkBack was given. */
     private var spokenCelebrationID: Int? = null
@@ -516,14 +515,17 @@ class HomeViewModel(
      * nothing: the reminder's page asks when he opens it, and an old flag here would ask him twice.
      */
     override fun answerReminderOffer(accept: Boolean) {
-        if (loaded()?.reminderOffer == null) return
-        reminderAnswered = true
-        reminderOffer = null
+        if (loaded()?.reminderOffer == null || !offers.answerReminder()) return
         updateLoaded { it }
         viewModelScope.launch {
             val status = useCases.reminder.answerOffer(accept, now())
             if (status.needsPermission && isShown) updateLoaded { it.copy(asksForNotifications = true) }
         }
+    }
+
+    /** iOS's `answerSagaOffer` ([HomeOffers.answerFilm]). */
+    override fun answerSagaOffer(accept: Boolean) {
+        if (loaded()?.sagaOffer != null && offers.answerFilm(accept, viewModelScope)) updateLoaded { it }
     }
 
     /** The system's dialog is on its way: the flag is used up, so a recreated screen doesn't ask again. */
@@ -565,9 +567,8 @@ class HomeViewModel(
     private fun publish(loaded: HomeViewState.Loaded) {
         // A card taken down, by its close or by an Undo, is heard again when it comes back.
         if (loaded.titleCard == null) spokenTitleID = null
-        // One card at a time: the offer waits behind a title's (ADR-0055 §6).
-        val offer = reminderOffer.takeIf { loaded.titleCard == null }
-        mutableState.value = loaded.copy(reminderOffer = offer, news = news(loaded))
+        // One card at a time: the offers wait behind a title's (ADR-0055 §6), the reminder's behind the film's.
+        mutableState.value = offers.shown(loaded).copy(news = news(loaded))
     }
 
     /**
@@ -718,7 +719,7 @@ class HomeViewModel(
             val card = loaded.titleCard
             if (card != null && !isStillHeld(card.titleID)) {
                 // The offer behind it may have gone with the quest: the read that follows brings it back if not.
-                reminderOffer = null
+                offers.dropReminder()
                 loaded.copy(titleCard = null)
             } else {
                 loaded
@@ -785,7 +786,7 @@ class HomeViewModel(
                         return@launch
                     }
                 overview?.let(onRead)
-                val offer = overview?.let { readReminderOffer(it) }
+                val offer = overview?.let { offers.readReminder(it) }
                 if (number != generation) return@launch
                 if (choice.version != version) {
                     overtaken()
@@ -795,21 +796,13 @@ class HomeViewModel(
                     mutableState.value = HomeViewState.Failed(Strings.noProfileFound, Strings.tryAgain)
                     return@launch
                 }
-                reminderOffer = offer.takeUnless { reminderAnswered }
+                offers.keep(overview, offer, zone())
                 show(overview)
             } finally {
                 readsUnderWay -= 1
             }
         }
     }
-
-    /** Read only once a quest is done, and never after the dad answered: otherwise home opens no settings. */
-    private suspend fun readReminderOffer(overview: HomeOverview): ReminderOffer? =
-        if (reminderAnswered || !HomeContentMaker.hasDoneAQuest(overview)) {
-            null
-        } else {
-            HomeContentMaker.reminderOffer(useCases.reminder.status())
-        }
 
     private fun show(overview: HomeOverview) {
         choice.settle(overview)

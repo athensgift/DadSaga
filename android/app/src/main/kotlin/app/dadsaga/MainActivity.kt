@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // The dad's look and haptics, and the system bars and the window's ground with them (ADR-0109 §4).
             val preferences by root.preferences.collectAsStateWithLifecycle()
-            AppLook(preferences) { RootRoute(root, onboarding, tabs) }
+            AppLook(preferences) { RootRoute(root, onboarding, tabs, container.sagaFilmSheetHost) }
         }
     }
 

@@ -49,8 +49,10 @@ sealed interface HomeViewState {
      * @property isSaving iOS's `isCompleting` (ADR-0100 §2): a sheet's save, an Undo or a title card's close is under
      *   way. A second write does nothing meanwhile, and an open sheet neither closes nor records.
      * @property titleCard the calm card for a new title (ADR-0055 §6), until the dad closes it.
+     * @property sagaOffer the one offer of a film for a birthday or a world grown out of (ADR-0037 §5), until the dad
+     *   answers it; it waits behind a title card.
      * @property reminderOffer the one offer of a weekly reminder (ADR-0024 §3), until the dad answers it; it waits
-     *   behind a title card, so home shows one at a time.
+     *   behind a title card and the film's offer, so home shows one at a time.
      * @property asksForNotifications the dad said yes: the screen shows the system's dialog, once (ADR-0111 §7).
      * @property celebration what the card just recorded grew, for 2.2 seconds.
      * @property undo "Saved · Undo" for the last card recorded, for a few seconds (ADR-0021).
@@ -65,6 +67,7 @@ sealed interface HomeViewState {
         val openedDoneCards: Set<String> = emptySet(),
         val isSaving: Boolean = false,
         val titleCard: TitleCard? = null,
+        val sagaOffer: SagaFilmOffer? = null,
         val reminderOffer: ReminderOffer? = null,
         val asksForNotifications: Boolean = false,
         val celebration: Celebration? = null,

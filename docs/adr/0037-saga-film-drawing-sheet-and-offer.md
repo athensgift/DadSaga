@@ -6,7 +6,9 @@ changes ADR-0024 §3 (the reminder card waits while a film card shows), ADR-0033
 ADR-0036 §7 (one offer for the whole family). Changed by ADR-0122 (§2, on Android only: the scrim is a ramp of alphas
 that lets the same light through over a white photo when blending is in encoded values, not 0.84 opaque; §3, on both
 platforms: the order in which photos glide is Domain's `SagaFilmTiming.glides`, recorded in
-`contract/rules/saga-film-timing.json`).
+`contract/rules/saga-film-timing.json`) and by ADR-0123 (§4, §5 and §6, on Android only: the film is shared through the
+sharesheet over a `FileProvider` Uri and saved to `Movies/DadSaga` by the app, with no permission; the sheet can't be
+swiped away, nor Back or the scrim, while a film is made; the offer says "phone").
 
 ## Context
 - ADR-0036 says Presentation draws the film behind a `SagaFilmRendering` protocol, and that view models import neither
