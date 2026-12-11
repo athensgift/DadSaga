@@ -100,15 +100,15 @@ the repository root:
 ```bash
 . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh
 (cd android && ./gradlew :app:installDebug -q)
-ANDROID_SERIAL=emulator-5570 Tools/PlayListing/screenshots.sh        # or: … screenshots.sh el
+ANDROID_SERIAL=<spike36's serial, from adb devices> Tools/PlayListing/screenshots.sh   # or: … screenshots.sh el
 ```
 
 It clears the app's data and saves the demo saga of `docs/demo/` (ADR-0070) through the debug build's
 `SampleFamilyActivity --es family demo` (`--es lang el` for Greek): the same family, entries, notes and photos as iOS's
 `demo-en.dadsaga` and `demo-el.dadsaga`, which Android can't import (ADR-0090). It draws the app at 1080 × 1920 with the
 status bar still at 9:41, taps through the screens by their labels, writes each as JPEG (Play refuses the capture's
-alpha channel), then puts the window size, the language, the appearance and the app's data back. The launcher keeps the
-widgets the script placed. `Tools/PlayListing/playlisting.swift` sets the widget on the listing's ground and draws the
+alpha channel). At the end the window has its own size again, the app the system's language, the light appearance and no
+data, and the status bar is live; the launcher keeps the widgets the script placed. `Tools/PlayListing/playlisting.swift` sets the widget on the listing's ground and draws the
 feature graphic: the family's figures of `web/assets/family/` (the art the app draws, as the website shows it) on the
 accent of `contract/design-tokens.json`, with no text, so one file serves both languages and Play's own title and icon
 beside it are not repeated.
@@ -125,9 +125,7 @@ shares nothing. In Policy and programs → App content → Data safety, checked 
 1. **Overview:** Next.
 2. **Data collection and security** → "Does your app collect or share any of the required user data types?": **No**.
    The questions on encryption in transit and on deleting data are asked only after a Yes.
-3. **Security practices:** leave "Committed to follow the Families policy" off (the app is for adults, 18 and over, in
-   Target audience) and declare no independent security review.
-4. **Store listing preview:** it reads "No data collected" and "No data shared with third parties". Next, then Save,
+3. **Store listing preview:** it reads "No data collected" and "No data shared with third parties". Next, then Save,
    and send the change for review with the next release.
 
 The privacy policy's link (`https://dadsaga.app/privacy/`) is set in App content's Privacy policy, not in this form.

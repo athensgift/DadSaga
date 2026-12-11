@@ -2,13 +2,13 @@
 # The Play listing's phone screenshots (docs/play/listing/README.md), from the debug build's demo family on spike36.
 # Run from the repository root, in a shell that has sourced env.sh, with the debug build installed
 # ((cd android && ./gradlew :app:installDebug -q)) and spike36 booted:
-#   ANDROID_SERIAL=emulator-5570 Tools/PlayListing/screenshots.sh [en-US] [el]
-# It clears the app's data, draws the app at 1080 × 1920 (9:16) with a still status bar, and puts the window, the
-# language, the appearance and the app's data back as they were when it ends. It finds what it taps by its text, so a
+#   ANDROID_SERIAL=<spike36's serial, from adb devices> Tools/PlayListing/screenshots.sh [en-US] [el]
+# It clears the app's data and draws the app at 1080 × 1920 (9:16) with a still status bar. At the end the window has
+# its own size again, the app the system's language, the light appearance and no data, and the status bar is live. It finds what it taps by its text, so a
 # changed label stops it with "not found".
 set -euo pipefail
 
-[ -n "${ANDROID_SERIAL:-}" ] || { echo "Set ANDROID_SERIAL to spike36's (emulator-5570)." >&2; exit 1; }
+[ -n "${ANDROID_SERIAL:-}" ] || { echo "Set ANDROID_SERIAL to spike36's serial (adb devices)." >&2; exit 1; }
 root="$(pwd)"
 out="$root/docs/play/listing/screenshots"
 work="$(mktemp -d)"
@@ -56,7 +56,7 @@ wait_for() {
 }
 
 tap() {
-    wait_for "$1"
+    wait_for "$1" "${2:-10}"
     # shellcheck disable=SC2046
     adb shell input tap $(find_element "$1")
 }

@@ -1,7 +1,9 @@
-// The Play listing's drawn graphics (docs/play/listing/README.md). Run from the repository root:
-//   swift Tools/PlayListing/playlisting.swift feature <out.png>
+// The Play listing's drawn graphics (docs/play/listing/README.md). Compiled, since the script interpreter can't load
+// AppKit; `screenshots.sh` beside it does both. From the repository root:
+//   swiftc -O Tools/PlayListing/playlisting.swift -o /tmp/playlisting
+//   /tmp/playlisting feature <out.png>
 //       the feature graphic, 1024 × 500, no alpha
-//   swift Tools/PlayListing/playlisting.swift widget <launcher screenshot.png> <x1,y1,x2,y2> <out.png>
+//   /tmp/playlisting widget <launcher screenshot.png> <x1,y1,x2,y2> <out.png>
 //       the widget, cut from a launcher screenshot at its bounds, on the same ground, 1080 × 1920
 // It reads the family's figures from web/assets/family/ and the colours from contract/design-tokens.json, so it draws
 // the app's own art in the app's own colours and draws no text.
@@ -125,10 +127,11 @@ func feature(_ out: String) {
 /// 1080 × 1920: the widget as the launcher draws it, half as large again, above the dad and a child.
 func widget(_ screenshot: String, _ bounds: String, _ out: String) {
     let numbers = bounds.split(separator: ",").compactMap { Int($0) }
-    guard numbers.count == 4 else { fail("bounds are x1,y1,x2,y2") }
+    guard numbers.count == 4, numbers[2] > numbers[0], numbers[3] > numbers[1] else { fail("bounds are x1,y1,x2,y2") }
     let shot = image(screenshot)
     let cut = CGRect(x: numbers[0], y: numbers[1], width: numbers[2] - numbers[0], height: numbers[3] - numbers[1])
-    guard let piece = shot.cropping(to: cut) else { fail("the bounds are outside the screenshot") }
+    guard CGRect(x: 0, y: 0, width: shot.width, height: shot.height).contains(cut), cut.width * 1.5 <= 1000,
+          let piece = shot.cropping(to: cut) else { fail("the bounds aren't a widget inside the screenshot") }
     let context = canvas(width: 1080, height: 1920)
     ground(context, halo: CGPoint(x: 540, y: 1180), radius: 900)
     let scale: CGFloat = 1.5

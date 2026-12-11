@@ -53,8 +53,8 @@ Done on 2026-12-01, kept here for a new account or a second app.
   - **Health apps:** "Medical reference and education" only. Advertising ID: not used. Government app: no.
     Financial features: none.
 - [x] **Store settings:** category Parenting; contact `dev@fadak.gr` and `https://dadsaga.app/`.
-- [ ] **Store listing:** the texts and the graphics in [`docs/play/listing/`](play/listing/README.md), entered before
-      production ("Production" below); internal testing doesn't need them.
+- **Store listing:** the texts and the graphics in [`docs/play/listing/`](play/listing/README.md), entered before
+  production (its item in "Production" below); internal testing doesn't need them.
 
 ## Each build sent to Play
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play
@@ -108,8 +108,9 @@ hasn't seen (ADR-0112 §3).
       A branch with no commit of its own (the first build) is only deleted. No tag: that waits for production.
 
 ## Production
-Android's first production release is Android 1.0 (ADR-0084 §9, ADR-0112). Each later production release follows the
-same steps, without the freeze.
+Android's first production release is Android 1.0 (ADR-0084 §9, ADR-0112). One AAB goes all the way: built from
+`release/android/<version>`, sent to internal testing, promoted to closed testing, then to production, so what reaches
+phones is what the testers ran. Each later production release follows the same steps, without the freeze.
 
 ### Before: what is already checked
 The website (both languages, ADR-0031) has been written for both phones since 2026-12-11, the owner's choice before
@@ -121,9 +122,13 @@ answers' Android steps and the privacy pages' film section.
       the film (Make a film on the Timeline, Make the film on Home's offer, the music heard first, Dates in the film).
       Checked on 2026-12-11 on `spike36`; the film's step named iOS's button only, and now names Android's two, "Save to
       gallery" and "Share" (ADR-0123 §5, §6). Check again when a release changes one of those screens.
-- [x] On the A32, with real photos (ADR-0123's Verification status): a whole film from the sheet, shared, saved and seen
-      in the gallery, the screen kept on, the cards over his photos and the faces' framing. The owner on 2026-12-11:
-      "works fully", so "deleted when you close them" on both privacy pages holds.
+- [x] On the A32, with real photos (ADR-0123's Verification status): a whole film made from the sheet, shared and saved.
+      The owner on 2026-12-11: "works fully".
+- [ ] On the A32, what "works fully" doesn't say: the film shared to Messages, Drive and WhatsApp, each still reading it
+      after the sheet is closed (if one can't, the film stays until the next launch and both privacy pages' "deleted
+      when you close them" changes, ADR-0123 §7); saved and seen in the gallery; the screen kept on through the film;
+      TalkBack on the sheet (the listing's "Before pasting" counts on it); the cards' scrim and the Greek line breaks
+      over his photos (ADR-0122), and the faces' framing (ADR-0121).
 - [x] The privacy pages' film section against Android's film: faces found by the platform's detector, no child/adult
       guess (ADR-0084). Checked with 4.4b (ADR-0123 §10): "finds faces, never whose they are" and the child-or-adult
       guess "on an iPhone" hold; nothing to change.
@@ -133,28 +138,29 @@ answers' Android steps and the privacy pages' film section.
 - [ ] **Data safety** entered as the listing's README says ("Data safety: what to enter") and matching
       `docs/play/data-safety.md`'s latest version.
 
-### Closed testing
-Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to
-"personal accounts created after November 13, 2023" ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465),
-read 2026-12-11). DadSaga's is an organization account, so Play doesn't ask for one, and the Console offers production
-without it. ADR-0084 §9's closed test is kept as a step with no minimum:
-- [ ] **Test and release → Testing → Closed testing → Create track** (once; the default "Closed testing - Alpha" is
-      enough), Testers: the email list "Internal testers" and anyone added for this test. Then **Promote release** from
-      internal testing to it, or upload the same AAB.
-- [ ] The testers install it from the track's opt-in link and use it for a week of real days: a quest, a first with a
-      photo, the timeline, a film, the reminder and the widget. Anything wrong is fixed on `develop` and comes back as a
-      new internal build.
+### The release candidate
+- [ ] Cut `release/android/<version>` from `develop`, as in "Each build sent to Play", with `versionName` the shared
+      `major.minor` whose features Android has and patch 0 (ADR-0083 §3; Android 1.0 is `1.0.0`) and `versionCode` one
+      above the last uploaded.
+- [ ] Check what the first production release freezes (below) on that branch.
+- [ ] Build, sign, check the signer and walk the release build on the emulator, then send it to internal testing, all
+      as in "Each build sent to Play" and "Internal testing". A fix found from here on is made on the release branch,
+      with `versionCode` raised again, and the candidate starts over.
 
 ### What the first production release freezes
 From Android's first production release, phones keep what they stored, so these stop changing in place (ADR-0083 §4).
-Check each on the release branch, against the last build uploaded to any track (its release branch's merge commit in
-`develop`), before uploading:
+Each is compared with the commit the last AAB sent to Play was built from: the tip of its release branch, which is the
+second parent of that branch's merge into `develop`, or, for a branch that had no commit of its own and was only
+deleted, the `develop` commit it was cut from.
+```bash
+last="$(git log --merges --first-parent develop --grep 'release/android/' -1 --format=%H)^2"   # check it is the right one
+```
 - [ ] **Room's schema** (ADR-0088 §6): `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`. If
-      `git diff <last upload>..HEAD -- android/data/schemas` shows a change, the testers' release notes say to uninstall
-      first (the step in "Each build sent to Play"). After the release, a change to a stored column is version 2 with a
-      `Migration` and a test that opens version 1, never a destructive fallback.
+      `git diff "$last" HEAD -- android/data/schemas` shows a change, the release notes say to uninstall first (the step
+      in "Each build sent to Play"). After the release, a change to a stored column is version 2 with a `Migration` and
+      a test that opens version 1, never a destructive fallback.
 - [ ] **The copy's format 1** (ADR-0090 §8): the format's code in `android/data/src/main/kotlin/app/dadsaga/data/sagacopy`
-      and its fixture `android/data/src/test/resources/sagacopy/v1/copy.zip`. `git diff <last upload>..HEAD --
+      and its fixture `android/data/src/test/resources/sagacopy/v1/copy.zip`. `git diff "$last" HEAD --
       android/data/src/test/resources/sagacopy` empty, or the same note. After the release, a change to what a copy
       holds is format 2, and format 1 is read forever.
 - [ ] **The content record** of `docs/RELEASE.md` ("Once, at the first store release of either app"): if the App
@@ -166,32 +172,45 @@ Check each on the release branch, against the last build uploaded to any track (
 - [ ] In the merge back's pull request (below): `.claude/rules/android.md` loses the line that records the copy's
       fixture again before the first production release, and says the schema's `1.json` and the fixture are frozen.
 
-### The production build
-- [ ] Cut `release/android/<version>` from `develop`, as in "Each build sent to Play", with `versionName` the shared
-      `major.minor` whose features Android has and patch 0 (ADR-0083 §3; Android 1.0 is `1.0.0`) and `versionCode` one
-      above the last uploaded. Build, sign, check the signer and walk the release build on the emulator, as there.
-- [ ] **Test and release → Production → Create new release**, upload the AAB (or add it from the library if it went to
-      testing first). Release name `<versionName> (<versionCode>)`; release notes `<en-US>` and `<el-GR>`. The first
-      time, Countries / regions: every country (the listing is in English and Greek, and nothing is local).
-- [ ] Rollout percentage: **10%** (below). Next, read the warnings, then Save, and in Publishing overview **Send
-      changes for review**. Google reviews a production release, the first one for longer than later ones.
+### Closed testing
+Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to
+"personal accounts created after November 13, 2023" ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465),
+read 2026-12-11). DadSaga's is an organization account, so Play's rule doesn't apply to it. ADR-0084 §9's closed test is
+kept, with no minimum:
+- [ ] **Test and release → Testing → Closed testing:** the track Play makes ("Closed testing - Alpha"); in its Testers
+      tab, the email list "Internal testers" and anyone added for this test. Then, in Internal testing, **Promote
+      release → Closed testing** for the candidate.
+- [ ] The testers install it from the track's opt-in link and use it for a week of real days: a quest, a first with a
+      photo, the timeline, a film, the reminder and the widget.
 
-### Staged rollout
-Play's [staged rollouts](https://support.google.com/googleplay/android-developer/answer/6346149) (read 2026-12-11): the
-percentage never rises by itself. Raise it in Production → Releases → **Manage rollout → Update rollout**.
+### The production release
+- [ ] In Closed testing, **Promote release → Production**. Release notes `<en-US>` and `<el-GR>`. The first time,
+      Countries / regions: every country (the listing is in English and Greek, and nothing is local).
+- [ ] **The first release goes to 100%:** there is no earlier version for the others to keep, the closed test was its
+      first stage, and the site's Play badge links to it. A later release starts at 10% (below).
+- [ ] Next, read the warnings, then Save, and in Publishing overview **Send changes for review**.
+
+### Staged rollout (updates)
+Play's [staged rollouts](https://support.google.com/googleplay/android-developer/answer/6346149) (read 2026-12-11), for
+app updates: the percentage never rises by itself. Raise it in Production → Releases → **Manage rollout → Update
+rollout**.
 - [ ] 10% once the review passes; then **25%, 50% and 100%**, each after at least two days with nothing below holding.
       Look each time at Quality → Android vitals (crashes and ANRs; Play gathers them from phones whose owners share
       diagnostics, nothing in the app) and the new ratings and reviews.
 - [ ] **Halt** (Manage rollout → **Halt rollout**) on any of: a crash at launch or on a main screen; the calm screen on
-      an update; a copy that doesn't import; a film that can't be made where it
-      could; the user-perceived crash rate above 1.09% or the ANR rate above 0.47% (Play's bad-behaviour thresholds).
-      Halting stops new installs of the version; phones that have it keep it. The fix goes out on
-      `hotfix/android/<version>` from the last tag (`docs/RELEASE.md`) with a higher versionCode, as a new release that
-      replaces the halted one; a halted rollout is resumed only when what stopped it turns out to be harmless.
+      an update; a copy that doesn't import; a film that can't be made where it could; a crash or ANR rate in Android
+      vitals marked above Play's bad-behaviour threshold. Halting stops the version reaching more phones; phones that
+      have it keep it. The fix goes out on `hotfix/android/<version>` from the last tag (`docs/RELEASE.md`) with a
+      higher versionCode, as a new release that replaces the halted one; a halted rollout is resumed only when what
+      stopped it turns out to be harmless.
+- [ ] The first release, at 100%, can be halted too
+      ([Google's page](https://support.google.com/googleplay/android-developer/answer/16285429), not read here: read it
+      when it is needed). Halted, it can't be installed by anyone new until a fixed release, so the bar is higher: a crash
+      at launch, data lost or the calm screen for every update.
 
 ### Tag, GitHub Release and merge back
-- [ ] When the rollout starts (ADR-0083 §2): tag the commit the AAB was built from on the release branch and push it.
-      A tag is never moved or deleted.
+- [ ] When the production rollout starts (ADR-0083 §2): tag the commit the AAB was built from on the release branch and
+      push it. A tag is never moved or deleted.
   ```bash
   git tag -a android/v<version> <commit> -m "DadSaga for Android <version> (<versionCode>)"
   git push origin android/v<version>
@@ -203,5 +222,5 @@ percentage never rises by itself. Raise it in Production → Releases → **Mana
   ```
 - [ ] Merge `release/android/<version>` into `develop` through a PR, with a merge commit (never squashed or rebased, so
       the tagged commit stays in `develop`'s history), and delete the branch. From now on `versionName` follows
-      `docs/RELEASE.md`, and the next testing build is cut as `release/android/<next version>`.
+      `docs/RELEASE.md`.
 - [ ] `docs/ROADMAP.md`: Android 1.0 released, with the date.
