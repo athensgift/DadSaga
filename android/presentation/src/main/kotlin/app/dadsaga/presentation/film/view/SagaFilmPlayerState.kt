@@ -157,7 +157,9 @@ internal class SagaFilmPlayerState(
     private fun prepared(player: MediaPlayer) {
         duration = player.duration
         isPrepared = true
-        if (position > 0) seek(position)
+        // A texture made again (a turned phone, a new language or look) shows nothing until a frame is drawn on it: a
+        // film that won't play shows the one it stopped on.
+        if (position > 0 || !playsOnStart) seek(position)
         if (playsOnStart) play()
     }
 

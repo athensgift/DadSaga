@@ -56,8 +56,8 @@
 The words are `LocalizedText`; the percentage and the player's times are formatted where drawn, with the language's
 `NumberFormat` and `DateUtils.formatElapsedTime`, so no `LocalizedText` variant joins the resolver.
 **The addition:** `Made.save` (`Idle`, `Saving`, `Saved`, `Failed(message)`), which iOS's system sheet has no need of.
-`makeAnother` and `close` wait for a save under way to end before the film is deleted (§6): a tapped "Save to gallery" is never lost. No state, text or count says what the dad didn't do (ADR-0006):
-an empty period says "Photos and moments you capture will show up here as a film."
+`makeAnother` and `close` wait for a save under way to end before the film is deleted (§6): a tapped "Save to
+gallery" is never lost. No state, text or count says what the dad didn't do (ADR-0006): an empty period says "Photos and moments you capture will show up here as a film."
 
 ### 3. The player is the platform's: `MediaPlayer` on a `TextureView`, controls in Compose, no library
 - The film is H.264 and AAC in MP4, written by this app's own encoder (ADR-0118, ADR-0119) for one phone's codecs. The

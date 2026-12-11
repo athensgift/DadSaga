@@ -131,7 +131,7 @@ class SagaFilmRenderer internal constructor(
     }
 
     companion object {
-        /** The cache's folder of films, which the app's `FileProvider` maps for sharing (`res/xml/shared_files.xml`). */
+        /** The cache's folder of films, which the app's `FileProvider` maps for sharing (`shared_files.xml`). */
         const val FILMS_FOLDER = "SagaFilms"
 
         private const val PERCENT = 100

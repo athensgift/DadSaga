@@ -59,8 +59,8 @@ import kotlin.math.roundToInt
 
 /**
  * The made film (ADR-0037 §4, ADR-0123 §3): it plays at once, with a play or pause button and a position under it;
- * sharing and saving to the gallery are offered only here, next to it. The film stays in place and what goes with it
- * scrolls under it.
+ * sharing and saving to the gallery are offered only here, next to it. The film and what goes with it scroll together,
+ * so at the largest text sizes nothing is left behind a film that fills the first screen.
  */
 @Composable
 internal fun SagaFilmPlayerView(
@@ -78,15 +78,14 @@ internal fun SagaFilmPlayerView(
                 margin = DSSpacing.m.toFloat(),
                 readableWidth = ReadableWidth.value,
             )
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Film(player, made, Modifier.padding(top = DSSpacing.m.dp).size(filmWidth.dp, filmHeight.dp))
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(
                     Modifier.widthIn(max = ReadableWidth).fillMaxWidth().padding(DSSpacing.m.dp),
                     verticalArrangement = Arrangement.spacedBy(DSSpacing.m.dp),
