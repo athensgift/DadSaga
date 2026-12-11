@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -25,14 +27,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.dadsaga.designsystem.DSColor
+import app.dadsaga.designsystem.DSSpacing
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.film.SagaFilmSheetHost
 import app.dadsaga.presentation.film.view.SagaFilmSheetRoute
@@ -274,9 +279,23 @@ private fun TabIcon(
     Icon(painterResource(icon), contentDescription = null)
 }
 
+/**
+ * On one line, at the bar's own size grown by the font scale as far as the item's width allows, and never smaller than
+ * at a font scale of 1, inside a small margin: a label is kept whole rather than cut, at the largest scale too
+ * (ADR-0124).
+ */
 @Composable
 private fun TabLabel(item: RootTabItem) {
-    Text(item.title.text(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val size = LocalTextStyle.current.fontSize
+    val unscaled = size / LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Text(
+        item.title.text(),
+        // A margin on each side, so a label grown to its item's width doesn't touch the window's edge or its neighbour.
+        Modifier.padding(horizontal = DSSpacing.xs.dp),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = unscaled, maxFontSize = size),
+    )
 }
 
 /**
