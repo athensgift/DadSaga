@@ -1,5 +1,6 @@
 package app.dadsaga.filmkit
 
+import android.media.MediaFormat
 import android.os.Debug
 import android.os.PowerManager
 import android.os.SystemClock
@@ -16,7 +17,8 @@ import kotlin.concurrent.thread
 /**
  * One film measured on a phone, for the pull request (ADR-0118 §6): how long it takes, the most memory it holds (PSS,
  * and the dma-bufs PSS leaves out: hardware bitmaps and the encoder's buffers), the warmest thermal status, and how
- * many frames went missing. Runs only when asked, in the test's own package, never the app's:
+ * many frames went missing, with music under it (ADR-0119 §6).
+ * Runs only when asked, in the test's own package, never the app's:
  * `./gradlew :filmkit:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true
  * -Pandroid.testInstrumentationRunnerArguments.class=app.dadsaga.filmkit.FilmMeasurementTests`, then
  * `adb logcat -d -s FilmMeasure`.
@@ -29,7 +31,10 @@ class FilmMeasurementTests {
             assumeTrue(InstrumentationRegistry.getArguments().getString("measure") == "true")
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val (name, clips) = TestFilms.longestGoldenFilm()
-            val timeline = TestFilms.timeline(clips)
+            // Music as the shortest bundled track is (ADR-0052): 132 s of AAC at 44.1 kHz, made before the clock
+            // starts.
+            val tone = TestTones.m4a(File(context.cacheDir, "measured.m4a"), MUSIC_SECONDS, 440.0)
+            val timeline = TestFilms.timeline(clips, music = FilmMusic(MusicSource.of(tone), fadeOutSeconds = 3.0))
             val file = File(context.cacheDir, "measured.mp4")
             val power = context.getSystemService(PowerManager::class.java)
             var running = true
@@ -56,15 +61,18 @@ class FilmMeasurementTests {
             running = false
             sampler.join()
             val film = TestFilms.readBack(file)
+            val sound = TestTones.audioTrack(file).format.getLong(MediaFormat.KEY_DURATION) / 1_000_000.0
             val lost = (0 until timeline.frameCount).count { it !in film.numbers.toSet() }
             Log.i(
                 TAG,
                 "film=$name frames=${timeline.frameCount} filmSeconds=${timeline.frameCount / 30.0} " +
                     "madeIn=${"%.1f".format(seconds)}s peakPssMB=${peakPss / 1024} peakDmabufMB=${peakDmabuf / 1024} " +
                     "peakPssPlusDmabufMB=${peakBoth / 1024} warmestThermal=$warmest lost=$lost " +
-                    "written=${film.numbers.size} redrawn=${encoder.redrawn} fileMB=${file.length() / 1_048_576}",
+                    "written=${film.numbers.size} redrawn=${encoder.redrawn} fileMB=${file.length() / 1_048_576} " +
+                    "soundSeconds=${"%.3f".format(sound)}",
             )
             file.delete()
+            tone.delete()
         }
 
     /** The dma-bufs this process holds, from its own fdinfo, each counted once. */
@@ -88,5 +96,6 @@ class FilmMeasurementTests {
     private companion object {
         const val TAG = "FilmMeasure"
         const val SAMPLE_MS = 500L
+        const val MUSIC_SECONDS = 132.0
     }
 }

@@ -1,10 +1,13 @@
 package app.dadsaga.filmkit
 
+import android.content.res.AssetFileDescriptor
 import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import java.io.File
 
 /**
- * The film's format: its size in pixels, frame rate and bit rate. H.264 High, MP4, BT.709 (ADR-0036 §3). The Swift
- * core's `FilmSpec`; the audio's rates come with the music (4.2b).
+ * The film's format: its size in pixels, frame rate and bit rates. H.264 High with stereo AAC-LC, MP4, BT.709
+ * (ADR-0036 §3). The Swift core's `FilmSpec`.
  *
  * The width and height must be positive and even (H.264 halves them for colour), and every rate positive; the encoder
  * refuses any other spec with [FilmError.InvalidSpec].
@@ -14,9 +17,13 @@ data class FilmSpec(
     val height: Int,
     val framesPerSecond: Int = 30,
     val videoBitRate: Int = 6_000_000,
+    val audioSampleRate: Int = 48_000,
+    val audioBitRate: Int = 128_000,
 ) {
     internal val isEncodable: Boolean
-        get() = listOf(width, height).all { it > 0 && it % 2 == 0 } && framesPerSecond > 0 && videoBitRate > 0
+        get() =
+            listOf(width, height).all { it > 0 && it % 2 == 0 } &&
+                listOf(framesPerSecond, videoBitRate, audioSampleRate, audioBitRate).all { it > 0 }
 
     companion object {
         val VERTICAL = FilmSpec(1080, 1920)
@@ -90,16 +97,49 @@ class FilmClip(
         get() = (transitionIn as? FilmTransition.Crossfade)?.let { minOf(maxOf(0, it.frames), frames - 1) } ?: 0
 }
 
-/** Everything a film's pictures are made of. Its length is the sum of its clips' frames. */
+/**
+ * Where a film's music is read from: a file, or an asset the app carries. Opened once for a film, on the thread that
+ * writes it, and closed by the film.
+ */
+fun interface MusicSource {
+    fun open(): AssetFileDescriptor
+
+    companion object {
+        fun of(file: File): MusicSource =
+            MusicSource {
+                val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                AssetFileDescriptor(descriptor, 0, AssetFileDescriptor.UNKNOWN_LENGTH)
+            }
+    }
+}
+
+/**
+ * A film's music (ADR-0119 §1, the Swift core's `FilmMusic`): played from its start at full volume, started again
+ * from its beginning if the film outlasts it, cut at the film's end, and faded out over its last [fadeOutSeconds].
+ * Any rate, one or two channels; it must last at least half a second.
+ */
+class FilmMusic(
+    val source: MusicSource,
+    val fadeOutSeconds: Double = 2.0,
+)
+
+/** Everything a film is made of. Its length is the sum of its clips' frames. */
 class FilmTimeline(
     val spec: FilmSpec,
     val clips: List<FilmClip>,
+    val music: FilmMusic? = null,
 ) {
     val frameCount: Int get() = clips.sumOf { it.frames }
 
     internal fun validate() {
-        if (clips.isEmpty()) throw FilmError.EmptyTimeline()
-        if (!spec.isEncodable) throw FilmError.InvalidSpec(spec)
+        val refused =
+            when {
+                clips.isEmpty() -> FilmError.EmptyTimeline()
+                !spec.isEncodable -> FilmError.InvalidSpec(spec)
+                music?.fadeOutSeconds?.let { it.isFinite() && it >= 0 } == false -> FilmError.InvalidFadeOut()
+                else -> null
+            }
+        refused?.let { throw it }
     }
 }
 
@@ -115,8 +155,27 @@ sealed class FilmError(
         val spec: FilmSpec,
     ) : FilmError("can't encode $spec")
 
+    /** A fade-out that is negative or not a number. */
+    class InvalidFadeOut : FilmError("the music's fade-out is not a length of time")
+
     /** The phone has no H.264 encoder that takes a surface. */
     class EncoderUnavailable : FilmError("no H.264 surface encoder")
+
+    /** The phone has no AAC encoder. */
+    class AudioEncoderUnavailable(
+        cause: Throwable? = null,
+    ) : FilmError("no AAC encoder", cause)
+
+    /** The music has no sound in it. */
+    class MusicHasNoAudio : FilmError("the music has no audio track")
+
+    /** Music too short to loop under a film: under half a second. */
+    class MusicTooShort : FilmError("the music is under half a second")
+
+    /** Music that can't be decoded, or ends before it says it does: a damaged file, or sound of a kind not read. */
+    class MusicUnreadable(
+        cause: Throwable? = null,
+    ) : FilmError("the music can't be read", cause)
 
     /** The encoder gave fewer or more pictures than the film has frames: one was dropped or drawn twice. */
     class FramesLost(
