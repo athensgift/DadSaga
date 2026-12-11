@@ -1,6 +1,6 @@
 # ADR-0123: Android's film sheet: one sheet the root hosts, the platform's `MediaPlayer` on a `TextureView`, sharing through the sharesheet and a `FileProvider`, saving to `Movies/` with `MediaStore`, films discarded at launch and on leaving, a film stopped when the app leaves
 
-**Status:** Proposed (2026-12-11, with Phase 4.4b, the last film PR). It changes (Swift's behaviour is untouched):
+**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.4b). It changes (Swift's behaviour is untouched):
 - **ADR-0084** §7 (Film: "it stops when the app leaves the screen" gets its mechanism, §8, and "never stored" gets the one
   exception the dad starts, §6).
 - **ADR-0037** §4, §5 and §6, on Android only: the film is shared through the sharesheet and saved by the app (§5, §6), its

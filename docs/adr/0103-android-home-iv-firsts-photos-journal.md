@@ -8,6 +8,9 @@ wording of `photos_couldnt_be_opened` without the cloud (§13); and the loss of 
 the app under the camera (Risks). 2.6d-i is planned in full (§6–§8); the others are in outline (§9–§12), and each adds
 what it built under Verification status, as ADR-0100 did.
 
+Changed by ADR-0123 (§5: the `FileProvider` of this ADR's §3 is no longer the camera's alone: `CameraShotProvider`
+becomes `SharedFileProvider`, and its authority and paths file are renamed).
+
 It answers ADR-0098 §8's, ADR-0099 §9's and ADR-0100 §14's 2.6d rows and changes:
 - **ADR-0099:**
   - §3: `HomeSheet` gains the sheet's `journal` draft and `isAskingToDiscard`. `SheetCard` gains `MomentCapture`, with

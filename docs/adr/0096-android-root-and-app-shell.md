@@ -6,6 +6,9 @@
 repository. The owner split the row in two pull requests (2026-12-02): **2.5a-i** brings this record, text in Kotlin
 (§2) and the read-back of every string (§10); **2.5a-ii** brings the rest, as written here.
 
+Changed by ADR-0123 (§1 and §7: the root hosts the film sheet, and the start-up clean-up of this ADR's §7 also
+deletes the films).
+
 It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note on the root, and changes:
 - **ADR-0084:**
   - §2: `AppContainer` is built once per process, lazily, by `DadSagaApplication`. View models are AndroidX
