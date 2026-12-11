@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -199,8 +200,8 @@ class RootScreenDeviceTests {
     }
 
     /**
-     * Each label whole on one line at the largest font scale, in [language]: the label is the text inside its item,
-     * not the slot's stand-in.
+     * Each label whole on one line at the largest font scale, in [language], and never below its size at a scale of
+     * 1: the label is the text inside its item, not the slot's stand-in.
      */
     private fun assertLabelsWhole(
         size: DpSize,
@@ -225,6 +226,9 @@ class RootScreenDeviceTests {
             val layout = layouts.single()
             assertEquals("$language: $title on one line", 1, layout.lineCount)
             assertFalse("$language: $title cut", layout.isLineEllipsized(0) || layout.hasVisualOverflow)
+            // At a scale of 2, the label style's size halved in sp is its size at a scale of 1.
+            val floor = Typography().labelMedium.fontSize.value / 2
+            assertTrue("$language: $title below its default size", layout.layoutInput.style.fontSize.value >= floor)
         }
     }
 

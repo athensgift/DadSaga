@@ -1,14 +1,16 @@
-# ADR-0124: Android's tab labels grow with the font scale only as far as their item's width allows, and are never cut
+# ADR-0124: Android's tab labels grow with the font scale only as far as their item's width allows, and are kept whole down to their default size
 
-**Status:** Accepted (2026-12-11). It changes **ADR-0096** §"The bar" ("Labels are always shown, on one line": they
-are also kept whole, at the size this record gives).
+**Status:** Proposed (2026-12-11), for the owner to accept with its PR. It changes **ADR-0096** §5 (the bar and the
+rail: "Labels are always shown, on one line", and they are also kept whole, at the size this record gives) and §10
+(the root's device tests check the labels at a font scale of 2).
 
 ## Context
 - At Android's largest font scale, 2.0, the labels of the bar and of the rail were cut with an ellipsis: "Περιπέτ…"
   and "Adventu…" in a 360 dp phone's bar and in the rail. Material's label style (`labelMedium`, 12 sp) doubled no
   longer fits a quarter of a phone's width, nor the rail's item.
 - On iOS the tab bar is the system's: its labels keep their size at every Dynamic Type size, and at the
-  accessibility sizes a long press shows the item large. ADR-0033 checks the largest sizes so that no text is lost.
+  accessibility sizes a long press shows the item large. ADR-0033 checked the largest sizes once by hand (ADR-0034
+  snapshots them; both are paused for now).
 - Android has no large content viewer, and its users expect the bar's text to follow their font scale.
 
 ## Decision
