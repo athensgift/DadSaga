@@ -7,7 +7,8 @@ repository. The owner split the row in two pull requests (2026-12-02): **2.5a-i*
 (§2) and the read-back of every string (§10); **2.5a-ii** brings the rest, as written here.
 
 Changed by ADR-0123 (§1 and §7: the root hosts the film sheet, and the start-up clean-up of this ADR's §7 also
-deletes the films).
+deletes the films) and ADR-0124 (the bar and the rail: each label is also kept whole, grown with the font scale as
+far as its item's width allows and never below its size at a scale of 1).
 
 It answers ADR-0085's and ADR-0092's "Deferred → 2.5a" and ADR-0088 §4's note on the root, and changes:
 - **ADR-0084:**

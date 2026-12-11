@@ -1,5 +1,6 @@
 package app.dadsaga.presentation.root
 
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.requiredSize
@@ -8,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -18,13 +21,18 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -35,10 +43,12 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /**
  * The root's screen with fixed states and no view model (ADR-0096 §10): the bar and the rail, a tap, Back, the calm
@@ -75,10 +85,13 @@ class RootScreenDeviceTests {
         size: DpSize = PHONE,
         fontScale: Float = 1f,
         frame: DpSize? = null,
+        language: String? = null,
         outside: @Composable () -> Unit = {},
     ) {
+        val locale = language?.let { DeviceConfigurationOverride.Locales(LocaleList(it)) }
+        val font = DeviceConfigurationOverride.FontScale(fontScale)
         rule.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
+            DeviceConfigurationOverride(if (locale == null) font else locale then font) {
                 DadSagaTheme(darkTheme = false, increasedContrast = false) {
                     outside()
                     RootScreen(
@@ -101,8 +114,9 @@ class RootScreenDeviceTests {
         size: DpSize = PHONE,
         fontScale: Float = 1f,
         frame: DpSize? = null,
+        language: String? = null,
         outside: @Composable () -> Unit = {},
-    ) = show(mutableStateOf(state), size, fontScale, frame, outside)
+    ) = show(mutableStateOf(state), size, fontScale, frame, language, outside)
 
     /** The tab's item: its label is one of two nodes with its text, the other the slot's stand-in for the tab. */
     private fun item(tab: RootTabItem) = rule.onAllNodesWithText(tab.title.string()).filterToOne(hasClickAction())
@@ -184,6 +198,52 @@ class RootScreenDeviceTests {
         assertEquals(1, retries)
     }
 
+    /**
+     * Each label whole on one line at the largest font scale, in [language]: the label is the text inside its item,
+     * not the slot's stand-in.
+     */
+    private fun assertLabelsWhole(
+        size: DpSize,
+        frame: DpSize?,
+        language: String,
+    ) {
+        show(RootViewState.Home(tabs, RootTab.ADVENTURE), size, fontScale = 2f, frame = frame, language = language)
+        val inLanguage =
+            InstrumentationRegistry.getInstrumentation().targetContext.let {
+                it.createConfigurationContext(
+                    Configuration(it.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) },
+                )
+            }
+        for (item in tabs) {
+            val title = item.title.resolve(inLanguage.resources)
+            val node =
+                rule
+                    .onNode(hasText(title) and hasAnyAncestor(hasClickAction()), useUnmergedTree = true)
+                    .fetchSemanticsNode()
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val layout = layouts.single()
+            assertEquals("$language: $title on one line", 1, layout.lineCount)
+            assertFalse("$language: $title cut", layout.isLineEllipsized(0) || layout.hasVisualOverflow)
+        }
+    }
+
+    @Test
+    fun givenTheLargestFontScaleInGreek_whenShowingTheBarOnANarrowPhone_thenEachLabelIsWhole() =
+        assertLabelsWhole(NARROW_PHONE, frame = NARROW_PHONE, language = "el")
+
+    @Test
+    fun givenTheLargestFontScaleInEnglish_whenShowingTheBarOnANarrowPhone_thenEachLabelIsWhole() =
+        assertLabelsWhole(NARROW_PHONE, frame = NARROW_PHONE, language = "en")
+
+    @Test
+    fun givenTheLargestFontScaleInGreek_whenShowingTheRail_thenEachLabelIsWhole() =
+        assertLabelsWhole(TABLET, frame = null, language = "el")
+
+    @Test
+    fun givenTheLargestFontScaleInEnglish_whenShowingTheRail_thenEachLabelIsWhole() =
+        assertLabelsWhole(TABLET, frame = null, language = "en")
+
     @Test
     fun givenEachTab_whenSelected_thenTheSlotDrawsIt() {
         val state = mutableStateOf<RootViewState>(RootViewState.Home(tabs, RootTab.ADVENTURE))
@@ -205,6 +265,7 @@ class RootScreenDeviceTests {
     private companion object {
         const val ONBOARDING_STUB = "Onboarding"
         val PHONE = DpSize(411.dp, 891.dp)
+        val NARROW_PHONE = DpSize(360.dp, 640.dp)
         val PHONE_ON_ITS_SIDE = DpSize(891.dp, 411.dp)
         val TABLET = DpSize(1280.dp, 800.dp)
     }

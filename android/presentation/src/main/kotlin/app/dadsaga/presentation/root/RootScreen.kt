@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -25,6 +27,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -274,9 +277,20 @@ private fun TabIcon(
     Icon(painterResource(icon), contentDescription = null)
 }
 
+/**
+ * On one line, at the bar's own size grown by the font scale as far as the item's width allows, and never smaller than
+ * at a font scale of 1: a label is kept whole rather than cut, at the largest scale too (ADR-0124).
+ */
 @Composable
 private fun TabLabel(item: RootTabItem) {
-    Text(item.title.text(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val size = LocalTextStyle.current.fontSize
+    val unscaled = size / LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Text(
+        item.title.text(),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = unscaled, maxFontSize = size),
+    )
 }
 
 /**
