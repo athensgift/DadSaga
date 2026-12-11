@@ -92,10 +92,17 @@ its progress stays).
 
 Outputs: `web/assets/demo/demo-{en,el}.mp4` and `demo-{en,el}-poster.jpg`.
 
-Feature stills for the site (`web/assets/screens/{quests,boss,first,worlds}-{en,el}.jpg`) are cut from the raw App Store
-screenshots (`docs/appstore/screenshots/<en-US|el>/iphone-medium-1206x2622/`, on the release
-branch): quests from `01-home`, boss from `04-boss`, first from `05-first`, worlds from `08-map`. Each is scaled with
-`sips -Z 1174 -s format jpeg -s formatOptions 80` (boss: 66) to 540 × 1174, then a 540 × 540 square is cut from it
-with `sips -c 540 540 --cropOffset <y> 0`: quests 633 (el: 525, so the family button stays out; in English
-the home sits lower and the button stays in), boss 240, first 100, worlds 230 (ADR-0070 §3). The worlds squares come
-from the map shots retaken on 2026-12-10 (World 2 at 9–23 months).
+Screens for the site (`web/assets/screens/{home,quest,boss,first,map}-{en,el}-{light,dark}.jpg`, ADR-0120) are whole
+screens of an iPhone 17 simulator with this saga imported, each taken twice:
+
+```bash
+xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+xcrun simctl ui <udid> appearance light   # then dark
+xcrun simctl io <udid> screenshot --type=png raw.png
+sips -Z 1174 -s format jpeg -s formatOptions 82 raw.png --out web/assets/screens/<name>-<lang>-<light|dark>.jpg
+```
+
+Each comes out at 540 × 1174. What is on screen: `home` is the Adventure tab at the top, for Lena, with the weekly
+reminder answered; `quest` is Lena's first quest (Bath master) open; `boss` is Alex's The Velcro Phase open; `first`
+is Lena's First smile, opened from the Timeline; `map` is the Map tab for Lena. The app is launched in each language
+with `-AppleLanguages '(el)' -AppleLocale el_GR` (or `en`, `en_US`). Taken on 2026-12-11.
