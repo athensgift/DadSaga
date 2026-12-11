@@ -2,7 +2,6 @@ package app.dadsaga.application
 
 import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.PhotoFace
-import app.dadsaga.domain.PhotoRating
 import app.dadsaga.domain.PhotoRegion
 import java.util.UUID
 
@@ -76,12 +75,10 @@ fun interface SoundtrackRepository {
 
 /**
  * Port for looking at a photo on the device (ADR-0047): nothing it finds is stored, shown or sent. Each answer is
- * empty, or `null`, when the device can't tell; it never throws (ADR-0087 §1).
+ * empty when the device can't tell; it never throws (ADR-0087 §1). No photo is rated on Android, so the port has no
+ * rating: an entry keeps its photos in the dad's order (ADR-0122 §1).
  */
 interface PhotoAnalyzer {
-    /** How memorable the photo looks. */
-    suspend fun rating(imageData: ByteArray): PhotoRating?
-
     /**
      * The faces in the photo, and whether each looks like a child's. A face in the background
      * (`PhotoSubject.isInForeground`) is found but not looked at: its `isChild` is `null`.

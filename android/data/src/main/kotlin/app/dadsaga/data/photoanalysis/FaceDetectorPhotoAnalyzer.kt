@@ -7,7 +7,6 @@ import android.graphics.PointF
 import android.media.FaceDetector
 import app.dadsaga.application.PhotoAnalyzer
 import app.dadsaga.domain.PhotoFace
-import app.dadsaga.domain.PhotoRating
 import app.dadsaga.domain.PhotoRegion
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -30,9 +29,6 @@ class FaceDetectorPhotoAnalyzer internal constructor(
     private val dispatcher: CoroutineDispatcher,
 ) : PhotoAnalyzer {
     constructor() : this(LONGEST_SIDE, CONFIDENCE, triesTurned = true, Dispatchers.Default.limitedParallelism(1))
-
-    /** The platform rates no photo (ADR-0121 §1): an entry keeps its photos in the dad's order. */
-    override suspend fun rating(imageData: ByteArray): PhotoRating? = null
 
     /** The platform finds only faces (ADR-0121 §1): a photo with none keeps the film's plain glide. */
     override suspend fun salientObjects(imageData: ByteArray): List<PhotoRegion> = emptyList()

@@ -81,8 +81,8 @@ class SagaFilmTimingTests {
     fun `given photos between words, when gliding, then photos alternate in and out, inward first, words have none`() {
         val glides = SagaFilmTiming.glides(listOf(false, true, true, false, true, true), reduceMotion = false)
         assertEquals(
-            listOf(null, SagaFilmTiming.Glide.INWARD, SagaFilmTiming.Glide.OUTWARD, null)
-                + listOf(SagaFilmTiming.Glide.INWARD, SagaFilmTiming.Glide.OUTWARD),
+            listOf(null, SagaFilmTiming.Glide.INWARD, SagaFilmTiming.Glide.OUTWARD, null) +
+                listOf(SagaFilmTiming.Glide.INWARD, SagaFilmTiming.Glide.OUTWARD),
             glides,
         )
     }

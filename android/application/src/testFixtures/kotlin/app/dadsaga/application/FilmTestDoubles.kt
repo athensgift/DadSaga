@@ -1,7 +1,6 @@
 package app.dadsaga.application
 
 import app.dadsaga.domain.PhotoFace
-import app.dadsaga.domain.PhotoRating
 import app.dadsaga.domain.PhotoRegion
 import app.dadsaga.domain.SagaOccasion
 import kotlinx.coroutines.yield
@@ -65,13 +64,9 @@ class InMemorySagaFilmChoices : SagaFilmChoicesRepository {
 
 /** Answers by the photo's id, which [NamedPhotoStore] hands out as its data. */
 class FakePhotoAnalyzer(
-    private val ratings: Map<String, Double> = emptyMap(),
     private val faces: List<PhotoFace> = emptyList(),
     private val salient: List<PhotoRegion> = emptyList(),
 ) : PhotoAnalyzer {
-    override suspend fun rating(imageData: ByteArray): PhotoRating? =
-        ratings[imageData.decodeToString()]?.let { PhotoRating(score = it, isUtility = false) }
-
     override suspend fun faces(imageData: ByteArray): List<PhotoFace> = faces
 
     override suspend fun salientObjects(imageData: ByteArray): List<PhotoRegion> = salient

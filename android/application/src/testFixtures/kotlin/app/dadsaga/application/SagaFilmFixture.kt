@@ -17,8 +17,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** The family, cards and music of Swift's `SagaFilmUseCaseTests`, which its photos' suite also films. */
-internal class SagaFilmFixture {
+/**
+ * The family, cards and music of Swift's `SagaFilmUseCaseTests`, which its photos' suite and the film's renderer
+ * also film.
+ */
+class SagaFilmFixture {
     val anna = Child(name = "Άννα", birthDay = day(2024, 1, 15))
     val niko = Child(name = "Νίκος", birthDay = day(2024, 1, 15))
     val profiles = SpyProfileRepository()

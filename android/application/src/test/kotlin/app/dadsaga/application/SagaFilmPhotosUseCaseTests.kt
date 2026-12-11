@@ -2,7 +2,6 @@ package app.dadsaga.application
 
 import app.dadsaga.domain.PhotoFace
 import app.dadsaga.domain.PhotoFraming
-import app.dadsaga.domain.PhotoRating
 import app.dadsaga.domain.PhotoRegion
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.SagaPeriod
@@ -22,11 +21,11 @@ import org.junit.jupiter.api.Test
 
 /**
  * The Swift core's `SagaFilmPhotosUseCaseTests`: choosing a film's further photos and finding what its camera looks at
- * (ADR-0047). Kotlin only: what a cancel returns.
+ * (ADR-0047). No photo is rated on Android (ADR-0122 §1): only the files that can't be read change the film. Kotlin
+ * only: what a cancel returns.
  */
 class SagaFilmPhotosUseCaseTests {
     private val fixture = SagaFilmFixture()
-    private val ratings = mapOf("a" to -0.5, "b" to 0.9, "c" to 0.1, "d" to 0.4)
 
     /** A first with a cover and [further] photos, in the film of everything. */
     private suspend fun filmWith(vararg further: String): SagaFilm {
@@ -43,126 +42,78 @@ class SagaFilmPhotosUseCaseTests {
     private fun photoIDs(film: SagaFilm) = film.storyboard.scenes.mapNotNull { (it.kind as? SagaScene.Kind.Photo)?.id }
 
     @Test
-    fun `Given a first with four further photos, when choosing, then the three best play and only they are read`() =
+    fun `Given a first with four further photos, when choosing, then the first three play in his order, none is read`() =
         runTest {
             val original = firstWithFivePhotos()
             val store = NamedPhotoStore()
 
-            val chosen = DefaultChooseSagaFilmPhotosUseCase(store, FakePhotoAnalyzer(ratings)).execute(original)
+            val chosen = DefaultChooseSagaFilmPhotosUseCase(store).execute(original)
 
-            assertEquals(listOf("a", "b", "c"), photoIDs(original))
-            assertEquals(listOf("b", "c", "d"), photoIDs(chosen))
-            assertEquals(original.storyboard.seconds, chosen.storyboard.seconds)
+            assertEquals(listOf("a", "b", "c"), photoIDs(chosen))
+            assertEquals(original.storyboard, chosen.storyboard)
             // The film keeps the dad's title for its credits (ADR-0055 §9).
             assertEquals("t1", original.title?.id)
             assertEquals(original.title, chosen.title)
-            assertEquals(listOf("a", "b", "c", "d"), store.read.sorted())
-        }
-
-    @Test
-    fun `Given photos the device can't rate, when choosing, then the film is the one the sheet showed`() =
-        runTest {
-            val original = firstWithFivePhotos()
-
-            val chosen = DefaultChooseSagaFilmPhotosUseCase(NamedPhotoStore(), FakePhotoAnalyzer()).execute(original)
-
-            assertEquals(original.storyboard, chosen.storyboard)
-        }
-
-    @Test
-    fun `Given every further photo fits, when choosing, then no photo is read`() =
-        runTest {
-            val original = filmWith("a")
-            val store = NamedPhotoStore()
-
-            val chosen =
-                DefaultChooseSagaFilmPhotosUseCase(store, FakePhotoAnalyzer(mapOf("a" to 1.0))).execute(original)
-
-            assertEquals(original.storyboard, chosen.storyboard)
+            // Only headers are checked: no photo is read to be rated (ADR-0122 §1).
             assertTrue(store.read.isEmpty())
         }
 
     @Test
-    fun `Given a further photo whose file is damaged, when choosing, then it is neither rated nor in the film`() =
+    fun `Given a further photo whose file is damaged, when choosing, then the next one takes its place`() =
         runTest {
             val original = firstWithFivePhotos()
             val store = NamedPhotoStore(unreadable = setOf("a"))
 
-            val chosen =
-                DefaultChooseSagaFilmPhotosUseCase(store, FakePhotoAnalyzer(ratings + ("a" to 1.0))).execute(original)
+            val chosen = DefaultChooseSagaFilmPhotosUseCase(store).execute(original)
 
             assertEquals(listOf("b", "c", "d"), photoIDs(chosen))
             assertTrue(store.read.isEmpty())
         }
 
     @Test
-    fun `Given a store that can't say which photos can be read, when choosing, then they are chosen as if all could`() =
+    fun `Given a store that can't say which photos can be read, when choosing, then the film is as the sheet showed`() =
         runTest {
             val original = firstWithFivePhotos()
-            val store = NamedPhotoStore(failsToCheck = true)
 
-            val chosen = DefaultChooseSagaFilmPhotosUseCase(store, FakePhotoAnalyzer(ratings)).execute(original)
+            val chosen = DefaultChooseSagaFilmPhotosUseCase(NamedPhotoStore(failsToCheck = true)).execute(original)
 
-            assertEquals(listOf("b", "c", "d"), photoIDs(chosen))
+            assertEquals(original.storyboard, chosen.storyboard)
         }
 
-    /** A cancel that reaches a photo being read, checked or rated: each throws, none gives a half-chosen film. */
     @Test
-    fun `Given a cancel while the photos are checked, read or rated, when choosing, then the film is as given`() =
+    fun `Given a cancel while the photos are checked, when choosing, then the film is as given`() =
         runTest {
             val original = firstWithFivePhotos()
             val checking =
                 object : PhotoStore by NamedPhotoStore() {
                     override suspend fun readablePhotos(among: Set<String>): Set<String> = awaitCancellation()
                 }
-            val reading =
-                object : PhotoStore by NamedPhotoStore() {
-                    override suspend fun thumbnail(
-                        id: String,
-                        maxPixelSize: Int,
-                    ): ByteArray = awaitCancellation()
-                }
-            val rating =
-                object : PhotoAnalyzer by FakePhotoAnalyzer() {
-                    override suspend fun rating(imageData: ByteArray): PhotoRating = awaitCancellation()
-                }
-            val cases =
-                listOf(
-                    DefaultChooseSagaFilmPhotosUseCase(checking, FakePhotoAnalyzer(ratings)),
-                    DefaultChooseSagaFilmPhotosUseCase(reading, FakePhotoAnalyzer(ratings)),
-                    DefaultChooseSagaFilmPhotosUseCase(NamedPhotoStore(), rating),
-                )
+            var chosen: SagaFilm? = null
+            val job = launch { chosen = DefaultChooseSagaFilmPhotosUseCase(checking).execute(original) }
+            runCurrent()
+            assertNull(chosen)
+            job.cancelAndJoin()
 
-            for (sut in cases) {
-                var chosen: SagaFilm? = null
-                val job = launch { chosen = sut.execute(original) }
-                runCurrent()
-                assertNull(chosen)
-                job.cancelAndJoin()
-
-                assertSame(original, chosen)
-            }
+            assertSame(original, chosen)
         }
 
-    /** An analyzer that never suspends doesn't see the cancel: the use case does, before the next photo. */
+    /** A store that never suspends doesn't see the cancel: the use case does, before it changes the film. */
     @Test
-    fun `Given a cancel seen by nothing it calls, when choosing, then no other photo is read, the film is as given`() =
+    fun `Given a cancel seen by nothing it calls, when choosing, then the film is as given`() =
         runTest {
             val original = firstWithFivePhotos()
-            val store = NamedPhotoStore()
             val cancelling =
-                object : PhotoAnalyzer by FakePhotoAnalyzer() {
-                    override suspend fun rating(imageData: ByteArray): PhotoRating {
+                object : PhotoStore by NamedPhotoStore(unreadable = setOf("a")) {
+                    override suspend fun readablePhotos(among: Set<String>): Set<String> {
                         currentCoroutineContext().job.cancel()
-                        return PhotoRating(score = 1.0, isUtility = false)
+                        return among - "a"
                     }
                 }
             var chosen: SagaFilm? = null
 
-            launch { chosen = DefaultChooseSagaFilmPhotosUseCase(store, cancelling).execute(original) }.join()
+            launch { chosen = DefaultChooseSagaFilmPhotosUseCase(cancelling).execute(original) }.join()
 
             assertSame(original, chosen)
-            assertEquals(listOf("a"), store.read)
         }
 
     @Test

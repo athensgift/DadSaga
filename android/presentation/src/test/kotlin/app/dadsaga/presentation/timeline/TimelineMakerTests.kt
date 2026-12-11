@@ -181,6 +181,14 @@ class TimelineMakerTests {
                 listOf(text.date.dayOfMonth)
             }
 
+            is LocalizedText.LongDay -> {
+                listOf(text.date.dayOfMonth)
+            }
+
+            is LocalizedText.MonthSpan -> {
+                listOf(text.start.atZone(text.zone).year, text.end.atZone(text.zone).year)
+            }
+
             is LocalizedText.MonthYear -> {
                 listOf(text.month.year)
             }

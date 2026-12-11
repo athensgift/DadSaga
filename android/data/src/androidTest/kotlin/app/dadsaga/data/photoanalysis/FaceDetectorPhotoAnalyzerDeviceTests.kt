@@ -34,7 +34,6 @@ class FaceDetectorPhotoAnalyzerDeviceTests {
         runBlocking {
             val bytes = "not a photo".toByteArray()
 
-            assertNull(analyzer.rating(bytes))
             assertTrue(analyzer.faces(bytes).isEmpty())
             assertTrue(analyzer.salientObjects(bytes).isEmpty())
             assertTrue(analyzer.faces(ByteArray(0)).isEmpty())
@@ -50,8 +49,7 @@ class FaceDetectorPhotoAnalyzerDeviceTests {
             assertEquals(1, faces.size)
             assertNull(faces.single().isChild)
             assertHolds(faces.single().region, drawn)
-            // No rating and nothing salient: the platform has neither (ADR-0121 §1).
-            assertNull(analyzer.rating(DrawnFaces.jpeg(WIDTH, HEIGHT, listOf(drawn))))
+            // Nothing salient: the platform finds only faces (ADR-0121 §1).
             assertTrue(analyzer.salientObjects(DrawnFaces.jpeg(WIDTH, HEIGHT, listOf(drawn))).isEmpty())
         }
 
