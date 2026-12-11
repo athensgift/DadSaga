@@ -25,6 +25,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.TimeZone
 
 /**
@@ -71,6 +72,7 @@ class StringsReadBackTests {
     }
 
     /** The app's resources on a phone whose languages are [languages], in order. */
+
     private fun resources(languages: String): Resources {
         val target = instrumentation.targetContext
         val configuration =
@@ -200,6 +202,40 @@ class StringsReadBackTests {
             assertEquals(languages, "5 Μαρ 2026", day.resolve(resources(languages)))
         }
     }
+
+    /** A first's or a boss's day on its film card (ADR-0041 §3): iOS's `.long` date, in the language shown. */
+    @Test
+    fun givenAFilmCardsDay_whenResolved_thenItIsWrittenOutInTheLanguageShown() {
+        val day = LocalizedText.LongDay(LocalDate.of(2026, 3, 12))
+
+        assertEquals("March 12, 2026", day.resolve(resources("en")))
+        assertEquals("12 Μαρτίου 2026", day.resolve(resources("el")))
+    }
+
+    /** The opening's span (ADR-0041 §3): one month, months of one year, or of two; in the film's zone, not UTC. */
+    @Test
+    fun givenTheOpeningsSpan_whenResolved_thenItsMonthsInTheLanguageShownAndTheFilmsZone() {
+        val athens = ZoneId.of("Europe/Athens")
+        // 23:30 UTC on the last of February is already March in Athens, by its name or by its offset.
+        val edge = Instant.parse("2026-02-28T23:30:00Z")
+        val november = Instant.parse("2026-11-20T10:00:00Z")
+        val lastYear = Instant.parse("2025-03-10T10:00:00Z")
+
+        val english = { start: Instant, end: Instant, zone: ZoneId ->
+            spaced(LocalizedText.MonthSpan(start, end, zone).resolve(resources("en")))
+        }
+        assertEquals("March 2026", english(edge, edge, athens))
+        assertEquals("March 2026", english(edge, edge, ZoneOffset.ofHours(2)))
+        assertEquals("February 2026", english(edge, edge, ZoneOffset.UTC))
+        assertEquals("March – November 2026", english(edge, november, athens))
+        assertEquals("March 2025 – March 2026", english(lastYear, edge, athens))
+
+        val greek = spaced(LocalizedText.MonthSpan(lastYear, november, athens).resolve(resources("el")))
+        assertTrue(greek, greek.startsWith("Μάρτιος 2025") && greek.endsWith("Νοέμβριος 2026"))
+    }
+
+    /** ICU's thin and no-break spaces around the dash, as plain ones: the test reads words, not typesetting. */
+    private fun spaced(text: String): String = text.replace('\u2009', ' ').replace('\u202F', ' ').replace('\u00A0', ' ')
 
     /** A copy's day and time (ADR-0109 §10): long date, short time, in the language shown and the zone given. */
     @Test

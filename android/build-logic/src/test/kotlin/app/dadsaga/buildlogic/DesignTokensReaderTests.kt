@@ -188,8 +188,16 @@ class DesignTokensReaderTests {
         /** `filmLayout`'s ten fractions: 0.15 each. */
         val FILM_LAYOUT =
             listOf(
-                "bodySize", "captionSize", "emojiSize", "headlineSize", "spacing",
-                "tallBottom", "tallSide", "tallTop", "titleSize", "wideMargin",
+                "bodySize",
+                "captionSize",
+                "emojiSize",
+                "headlineSize",
+                "spacing",
+                "tallBottom",
+                "tallSide",
+                "tallTop",
+                "titleSize",
+                "wideMargin",
             ).joinToString(prefix = "{", postfix = "}") { "\"$it\": \"3fc3333333333333\"" }
     }
 }

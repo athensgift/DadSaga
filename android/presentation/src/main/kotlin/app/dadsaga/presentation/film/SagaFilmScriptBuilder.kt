@@ -5,6 +5,7 @@ import app.dadsaga.application.Soundtrack
 import app.dadsaga.domain.SagaScene
 import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.domain.hero
+import app.dadsaga.domain.trimmingWhitespacesAndNewlines
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.home.Companion
 import app.dadsaga.presentation.home.HomeHero
@@ -183,6 +184,6 @@ class SagaFilmScriptBuilder(
             character == '\t' || Character.getType(character) == Character.SPACE_SEPARATOR.toInt()
 
         /** A note with something in it, or `null`: Swift's trimming of whitespace and newlines. */
-        private fun words(note: String): String? = note.trim { isSpace(it) || it.code in NEWLINES }.ifEmpty { null }
+        private fun words(note: String): String? = note.trimmingWhitespacesAndNewlines().ifEmpty { null }
     }
 }

@@ -59,6 +59,10 @@ struct ContractSagaFilmTimingTests {
             }
         }
         #expect(seen == ["inward", "outward"])
+    }
+
+    @Test("Given the film's music, when recorded, then it fades out over three seconds")
+    func musicFade() throws {
         #expect(try SagaFilmTimingContract.recorded().musicFadeOutSeconds == ContractValues.fractionText(3))
     }
 }

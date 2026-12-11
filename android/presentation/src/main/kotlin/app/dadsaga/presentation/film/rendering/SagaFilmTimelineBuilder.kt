@@ -22,7 +22,7 @@ internal class SagaFilmTimelineBuilder(
     private val spec: FilmSpec,
     private val photos: SagaFilmPhotoLoader,
     /** A card's layer at the film's size, drawn when the encoder is about to need it. */
-    private val card: suspend (SagaFilmCard) -> Bitmap,
+    private val drawCard: suspend (SagaFilmCard) -> Bitmap,
     private val music: (Soundtrack) -> MusicSource,
 ) {
     fun timeline(script: SagaFilmScript): FilmTimeline {
@@ -34,7 +34,7 @@ internal class SagaFilmTimelineBuilder(
                 FilmClip(
                     frames = SagaFilmTiming.frames(scene.seconds, spec.framesPerSecond),
                     picture = picture(card, glide),
-                    overlay = if (card.isPhotoAlone) null else ({ card(card) }),
+                    overlay = if (card.isPhotoAlone) null else ({ drawCard(card) }),
                     transitionIn = transition(previous, card),
                 ).also { previous = card }
             }

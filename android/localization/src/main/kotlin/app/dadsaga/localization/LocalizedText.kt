@@ -246,8 +246,14 @@ private fun LocalizedText.CalendarText.write(locale: Locale): String =
             // Made per call, as the day's: ICU's formatters aren't thread-safe.
             DateIntervalFormat
                 .getInstance(DateFormat.YEAR_MONTH, locale)
-                .apply { timeZone = TimeZone.getTimeZone(zone.id) }
-                .format(DateInterval(start.toEpochMilli(), end.toEpochMilli()), StringBuffer(), FieldPosition(0))
+                .apply {
+                    timeZone =
+                        TimeZone.getTimeZone(
+                            java.util.TimeZone
+                                .getTimeZone(zone)
+                                .id,
+                        )
+                }.format(DateInterval(start.toEpochMilli(), end.toEpochMilli()), StringBuffer(), FieldPosition(0))
                 .toString()
         }
 

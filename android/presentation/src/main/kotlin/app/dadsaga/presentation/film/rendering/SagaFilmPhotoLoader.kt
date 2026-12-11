@@ -40,11 +40,10 @@ internal class SagaFilmPhotoLoader(
         spec: FilmSpec,
         glide: SagaFilmTiming.Glide?,
     ): FilmPhoto {
-        val data = getPhoto.execute(id, StoredPhoto.LONGEST_SIDE) ?: return blank(glide)
-        val framing: PhotoFraming? = glide?.let { findSubject.execute(data) }
-        val image = decode(data) ?: return blank(glide)
-        if (glide == null) return FilmPhoto(image)
-        return FilmPhoto(image, SagaFilmMotion.motion(glide, framing, image.width, image.height, spec))
+        val data = getPhoto.execute(id, StoredPhoto.LONGEST_SIDE)
+        val framing: PhotoFraming? = if (data != null && glide != null) findSubject.execute(data) else null
+        val image = data?.let(decode) ?: return blank(glide)
+        return FilmPhoto(image, glide?.let { SagaFilmMotion.motion(it, framing, image.width, image.height, spec) })
     }
 
     /** A 2 × 2 black picture, gliding as the scene would have. */

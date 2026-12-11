@@ -13,6 +13,8 @@ import app.dadsaga.application.DefaultFindPhotoSubjectUseCase
 import app.dadsaga.application.FindPhotoSubjectUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.data.photoanalysis.FaceDetectorPhotoAnalyzer
+import app.dadsaga.domain.PhotoFraming
+import app.dadsaga.domain.SagaFilmTiming
 import app.dadsaga.filmkit.MusicSource
 import app.dadsaga.presentation.film.rendering.SagaFilmRenderer
 import kotlinx.coroutines.runBlocking
@@ -48,20 +50,9 @@ class SagaFilmMeasurementTests {
             val inGreek = FilmTestMedia.inLanguage(context, "el")
             val photos = photos()
             val tone = FilmTestMedia.tone(File(context.cacheDir, "measured.wav"), MUSIC_SECONDS)
-            val analyzer = DefaultFindPhotoSubjectUseCase(FaceDetectorPhotoAnalyzer())
-            val looking = AtomicLong()
-            val found = AtomicLong()
-            val findSubject =
-                FindPhotoSubjectUseCase { data ->
-                    if (!looks) return@FindPhotoSubjectUseCase null
-                    val start = SystemClock.elapsedRealtime()
-                    analyzer.execute(data).also {
-                        looking.addAndGet(SystemClock.elapsedRealtime() - start)
-                        if (it != null) found.incrementAndGet()
-                    }
-                }
+            val subjects = TimedSubjects(looks)
             val renderer =
-                SagaFilmRenderer(inGreek, GetPhotoUseCase { id, _ -> photos[id] }, findSubject, { MusicSource.of(tone) })
+                SagaFilmRenderer(inGreek, GetPhotoUseCase { id, _ -> photos[id] }, subjects, { MusicSource.of(tone) })
             val script = script()
             val power = context.getSystemService(PowerManager::class.java)
             var running = true
@@ -83,17 +74,37 @@ class SagaFilmMeasurementTests {
             val seconds = (SystemClock.elapsedRealtime() - start) / 1000.0
             running = false
             sampler.join()
-            val expected = script.scenes.sumOf { app.dadsaga.domain.SagaFilmTiming.frames(it.seconds, 30) }
+            val expected = script.scenes.sumOf { SagaFilmTiming.frames(it.seconds, 30) }
             Log.i(
                 TAG,
                 "analyzer=$looks frames=$expected written=${videoSamples(file)} filmSeconds=${expected / 30.0} " +
                     "madeIn=${"%.1f".format(seconds)}s peakPssMB=${peakPss / 1024} " +
                     "peakPssPlusDmabufMB=${peakBoth / 1024} warmestThermal=$warmest " +
-                    "lookingSeconds=${"%.1f".format(looking.get() / 1000.0)} subjectsFound=${found.get()} " +
+                    "lookingSeconds=${"%.1f".format(
+                        subjects.looking.get() / 1000.0,
+                    )} subjectsFound=${subjects.found.get()} " +
                     "fileMB=${file.length() / 1_048_576} file=${file.path}",
             )
             tone.delete()
         }
+
+    /** The phone's own analyzer, timed; or none, when [looks] is false. */
+    private class TimedSubjects(
+        private val looks: Boolean,
+    ) : FindPhotoSubjectUseCase {
+        private val analyzer = DefaultFindPhotoSubjectUseCase(FaceDetectorPhotoAnalyzer())
+        val looking = AtomicLong()
+        val found = AtomicLong()
+
+        override suspend fun execute(photo: ByteArray): PhotoFraming? {
+            if (!looks) return null
+            val start = SystemClock.elapsedRealtime()
+            return analyzer.execute(photo).also {
+                looking.addAndGet(SystemClock.elapsedRealtime() - start)
+                if (it != null) found.incrementAndGet()
+            }
+        }
+    }
 
     /** Ten photos with faces, eleven without, upright and turned, 2048 px on their longer side. */
     private fun photos(): Map<String, ByteArray> =
@@ -101,12 +112,26 @@ class SagaFilmMeasurementTests {
             val tall = index % 3 != 0
             val (width, height) = if (tall) 1536 to 2048 else 2048 to 1536
             val color = Color.HSVToColor(floatArrayOf(index * 360f / PHOTOS, 0.35f, 0.85f))
-            "p$index" to FilmTestMedia.photo(width, height, color, faces = if (index % 2 == 0 && index < 20) 1 + index % 3 else 0)
+            "p$index" to
+                FilmTestMedia.photo(
+                    width,
+                    height,
+                    color,
+                    faces =
+                        if (index % 2 == 0 &&
+                            index < 20
+                        ) {
+                            1 + index % 3
+                        } else {
+                            0
+                        },
+                )
         }
 
     /** The sample family's first year: the scenes a storyboard of it would have, with their seconds. */
     private fun script(): SagaFilmScript {
         var photo = 0
+
         fun next() = "p${photo++}"
         val scenes = mutableListOf(SagaFilmScene(4.0, SampleFilm.opening), SagaFilmScene(3.0, SampleFilm.chapter))
         repeat(FIRSTS_WITH_PHOTOS) {
@@ -125,9 +150,10 @@ class SagaFilmMeasurementTests {
         val extractor = MediaExtractor()
         extractor.setDataSource(file.path)
         return try {
-            val track = (0 until extractor.trackCount).first {
-                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("video/")
-            }
+            val track =
+                (0 until extractor.trackCount).first {
+                    extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("video/")
+                }
             extractor.selectTrack(track)
             var count = 0
             while (extractor.sampleTrackIndex >= 0) {
@@ -149,8 +175,13 @@ class SagaFilmMeasurementTests {
                 .mapNotNull { info -> runCatching { info.readLines() }.getOrNull()?.let { info.name to it } }
                 .filter { (_, lines) -> lines.any { it.startsWith("exp_name") } }
                 .distinctBy { (name, lines) -> lines.firstOrNull { it.startsWith("ino") } ?: name }
-                .sumOf { (_, lines) -> lines.first { it.startsWith("size") }.substringAfter(':').trim().toLong() }
-                .div(1024)
+                .sumOf { (_, lines) ->
+                    lines
+                        .first { it.startsWith("size") }
+                        .substringAfter(':')
+                        .trim()
+                        .toLong()
+                }.div(1024)
         }.getOrDefault(-1)
 
     private companion object {

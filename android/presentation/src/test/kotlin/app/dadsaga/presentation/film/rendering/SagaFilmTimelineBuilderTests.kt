@@ -29,7 +29,7 @@ class SagaFilmTimelineBuilderTests {
         SagaFilmTimelineBuilder(
             FilmSpec.VERTICAL,
             SagaFilmPhotoLoader({ _, _ -> null }, { null }),
-            card = { error("not drawn in a test") },
+            drawCard = { error("not drawn in a test") },
             music = { track ->
                 tracks += track.id
                 source

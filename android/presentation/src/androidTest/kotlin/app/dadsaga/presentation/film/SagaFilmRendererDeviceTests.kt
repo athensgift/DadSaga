@@ -12,6 +12,7 @@ import app.dadsaga.application.FindPhotoSubjectUseCase
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.domain.SagaFilmTiming
 import app.dadsaga.filmkit.FilmEncoder
+import app.dadsaga.filmkit.FilmError
 import app.dadsaga.filmkit.MusicSource
 import app.dadsaga.presentation.film.rendering.SagaFilmRenderer
 import app.dadsaga.presentation.film.rendering.ScrimRamp
@@ -94,12 +95,14 @@ class SagaFilmRendererDeviceTests {
                     middles(file).also { file.delete() }
                 }
             for ((language, middle) in frames) {
-                val (opening, chapter, first, boss, alone, credits) = middle
+                // The scenes in order: opening, chapter, first, boss, photo alone, credits.
+                val first = middle[2]
+                val alone = middle[4]
                 for ((name, frame) in listOf(
-                    "opening" to opening,
-                    "chapter" to chapter,
-                    "boss" to boss,
-                    "credits" to credits,
+                    "opening" to middle[0],
+                    "chapter" to middle[1],
+                    "boss" to middle[3],
+                    "credits" to middle[5],
                 )) {
                     // A card of words: its dark ground at the corner, light words on it.
                     assertTrue("$language $name ground", near(frame.getPixel(2, 2), GROUND, 10))
@@ -148,6 +151,59 @@ class SagaFilmRendererDeviceTests {
             delay(200)
             film.cancelAndJoin()
             assertFalse(made!!.exists())
+        }
+
+    @Test
+    fun givenAnEarlierFilm_whenAnotherIsRendered_thenOnlyTheNewOneIsLeft() =
+        runBlocking<Unit> {
+            val renderer = renderer(context) { _, file, _ -> file.writeText("film") }
+            val earlier = renderer.render(SampleFilm.script(scenes)) {}
+            val later = renderer.render(SampleFilm.script(scenes)) {}
+
+            assertFalse(earlier.exists())
+            assertTrue(later.exists())
+            assertEquals(listOf(later.parentFile), directory.listFiles().orEmpty().toList())
+        }
+
+    @Test
+    fun givenAFilm_whenTheFilmsAreDiscarded_thenNoneIsLeft() =
+        runBlocking<Unit> {
+            val renderer = renderer(context) { _, file, _ -> file.writeText("film") }
+            renderer.render(SampleFilm.script(scenes)) {}
+
+            renderer.discardFilms()
+
+            assertTrue(directory.listFiles().orEmpty().isEmpty())
+        }
+
+    @Test
+    fun givenAnEncoderThatFails_whenRendered_thenTheErrorComesBackAndNoFilmIsLeft() =
+        runBlocking<Unit> {
+            val failure =
+                runCatching {
+                    renderer(context) { _, file, _ ->
+                        file.writeText("half a film")
+                        throw IllegalStateException("encoder failed")
+                    }.render(SampleFilm.script(scenes)) {}
+                }.exceptionOrNull()
+
+            assertEquals("encoder failed", failure?.message)
+            assertTrue(directory.listFiles().orEmpty().isEmpty())
+        }
+
+    @Test
+    fun givenAPhoneOutOfRoom_whenRendered_thenTheRenderersOwnErrorAndNoFilmIsLeft() =
+        runBlocking<Unit> {
+            val failure =
+                runCatching {
+                    renderer(context) { _, file, _ ->
+                        file.writeText("half a film")
+                        throw FilmError.NotEnoughSpace(java.io.IOException("ENOSPC"))
+                    }.render(SampleFilm.script(scenes)) {}
+                }.exceptionOrNull()
+
+            assertTrue(failure.toString(), failure is SagaFilmRenderException.NotEnoughSpace)
+            assertTrue(directory.listFiles().orEmpty().isEmpty())
         }
 
     /** The frame in the middle of each scene. */

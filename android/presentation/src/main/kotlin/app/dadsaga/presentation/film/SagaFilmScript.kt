@@ -6,12 +6,9 @@ import app.dadsaga.presentation.home.Companion
 import app.dadsaga.presentation.home.HomeHero
 
 /** The shape of a saga film: vertical for phones and stories, wide for a television or a computer. */
-enum class SagaFilmFormat(
-    /** Width over height. */
-    val aspectRatio: Double,
-) {
-    VERTICAL(9.0 / 16),
-    WIDE(16.0 / 9),
+enum class SagaFilmFormat {
+    VERTICAL,
+    WIDE,
 }
 
 /**

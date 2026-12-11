@@ -6,6 +6,7 @@ production behaviour is untouched; what Swift gains is named in §2):
   `photoAnalyzer`, `soundtracks` and `bundledMusic` are read by the renderer and the film's use cases).
 - **ADR-0047** §5, on Android only (the `PhotoAnalyzer` port has two members, `faces` and `salientObjects`;
   `ChooseSagaFilmPhotosUseCase` only leaves out the photos that can't be read).
+  And §3 on both platforms: the glide, the 1.4 limit and the close-up are `SagaFilmMotion`'s, with a golden.
 - **ADR-0118** §5 (`saga-film-timing.json` also records each clip's glide and the music's fade) and §7 (the cards'
   alpha, which it left to 4.4a, is chosen here).
 - **ADR-0119** §5 (the 3 seconds become `SagaFilmTiming.musicFadeOutSeconds` in both Domains, as it said they would;
@@ -14,8 +15,8 @@ production behaviour is untouched; what Swift gains is named in §2):
   with no composition; the rest of the cards are `Canvas` and `StaticLayout`) and §3's film-timing row (the golden
   grows; a camera golden joins it).
 - **ADR-0086**, its deferred item "Android PR 4.4a": `DSFilm`'s type and layout ratios join `design-tokens.json`.
-- **ADR-0037** §2 and §3, on Android only: the scrim is not 0.84 opaque but a ramp of alphas that gives the same light
-  over a white photo (§4).
+- **ADR-0037** §2, on Android only: the scrim is not 0.84 opaque but a ramp of alphas that gives the same light over a
+  white photo (§4); §3 on both platforms: the order of the glides is Domain's `SagaFilmTiming.glides`.
 
 ## Context
 - 4.4a is the film's renderer with no screen: a `SagaFilm` becomes a finished MP4 on the phone. iOS's pieces are
@@ -115,8 +116,8 @@ production behaviour is untouched; what Swift gains is named in §2):
   numbers have one place; `DesignTokensContract` writes it; `DesignTokens.kt` generates `DSFilmLayout`. The four
   weights (bold, semibold, regular, medium) stay in the painter, as `DSFilm`'s: Android draws iOS's rounded design as
   the default face (ADR-0086 §5).
-- **Fitting.** A line is laid out at full size; while it is taller than its `maxLines` it shrinks by a twentieth of the
-  size down to 0.6, then ends in an ellipsis: SwiftUI's `minimumScaleFactor` with `lineLimit`. The search is a pure
+- **Fitting.** A line is laid out at full size; while it is taller than its `maxLines` it shrinks in steps of 0.02 of
+  the size down to 0.6, then ends in an ellipsis: SwiftUI's `minimumScaleFactor` with `lineLimit`. The search is a pure
   function over a "does it fit" predicate and is tested on the JVM; breaking is greedy (`BREAK_STRATEGY_SIMPLE`, no
   hyphenation), as SwiftUI's.
 - **An emoji the phone has no glyph for** (`Paint.hasGlyph`) is left out of a first's card: the title stays. A tofu box
@@ -145,7 +146,7 @@ production behaviour is untouched; what Swift gains is named in §2):
   the glow's `BlurEffect` is drawn by the platform's renderer as on screen. Text is measured by a `TextMeasurer` with
   the system's font resolver and symbols are their vector drawables, as no composition is there to give them.
 - **The painter lays the family out as home's `FamilyStage`** (`FamilyStageSize`: the child at 0.62 of the dad, on his
-  ground line, overlapping by 0.06, the row centred, the hero's colour glowing behind them) at iOS's size for the
+  ground line, overlapping by 0.06, the row centred, with no glow behind them, as iOS's film draws none) at iOS's size for the
   opening, `heroSize(fitting: width, companions: 1, atMost: min(side × 0.62, height × 0.5))`.
 - **Checked on the emulator** (`ArtStillDeviceTests`): a hero with glowing gear and a child, drawn still, against the same
   figures drawn on screen by `HeroFigure` and `ChildFigure` in the dark theme, are within a mean of 6 levels a channel.

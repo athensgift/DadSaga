@@ -173,6 +173,26 @@ class TimelineMakerTests {
                 text.parts.flatMap(::numbers)
             }
 
+            is LocalizedText.CalendarText -> {
+                calendarNumbers(text)
+            }
+
+            is LocalizedText.FileSize -> {
+                listOf(text.bytes.toInt())
+            }
+
+            is LocalizedText.Verbatim -> {
+                digits(text.text)
+            }
+
+            is LocalizedText.Bilingual -> {
+                digits(text.el + " " + text.en)
+            }
+        }
+
+    /** The day of a date, or the years of a span. */
+    private fun calendarNumbers(text: LocalizedText.CalendarText): List<Int> =
+        when (text) {
             is LocalizedText.Day -> {
                 listOf(text.date.dayOfMonth)
             }
@@ -199,18 +219,6 @@ class TimelineMakerTests {
 
             is LocalizedText.WeekdayName, is LocalizedText.WeekdayTime -> {
                 emptyList()
-            }
-
-            is LocalizedText.FileSize -> {
-                listOf(text.bytes.toInt())
-            }
-
-            is LocalizedText.Verbatim -> {
-                digits(text.text)
-            }
-
-            is LocalizedText.Bilingual -> {
-                digits(text.el + " " + text.en)
             }
         }
 

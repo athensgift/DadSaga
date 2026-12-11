@@ -34,7 +34,7 @@ class ScrimRampTests {
     }
 
     @Test
-    fun `given a white photo, when white words are drawn on the scrim, then they read at four and a half to one or more`() {
+    fun `given a white photo, when white words are drawn on the scrim, then they read at 4,5 to 1 or more`() {
         val contrast = contrastWithWhite(androidGround(1.0, ScrimRamp.alphaAt(1.0)))
 
         assertTrue(contrast >= 4.5, "contrast $contrast")

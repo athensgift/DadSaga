@@ -42,7 +42,7 @@ class SagaFilmPhotosUseCaseTests {
     private fun photoIDs(film: SagaFilm) = film.storyboard.scenes.mapNotNull { (it.kind as? SagaScene.Kind.Photo)?.id }
 
     @Test
-    fun `Given a first with four further photos, when choosing, then the first three play in his order, none is read`() =
+    fun `Given a first with four further photos, when choosing, then the first three play, none read`() =
         runTest {
             val original = firstWithFivePhotos()
             val store = NamedPhotoStore()

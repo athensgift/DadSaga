@@ -16,6 +16,7 @@ import app.dadsaga.presentation.film.SagaFilmRendering
 import app.dadsaga.presentation.film.SagaFilmScript
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -105,14 +106,15 @@ class SagaFilmRenderer internal constructor(
         } catch (
             @Suppress("TooGenericExceptionCaught") failure: Throwable,
         ) {
-            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { folder.deleteRecursively() }
+            withContext(Dispatchers.IO + NonCancellable) { folder.deleteRecursively() }
             // Its own error, so the sheet can say what would help instead of "try again".
             throw if (failure is FilmError.NotEnoughSpace) SagaFilmRenderException.NotEnoughSpace(failure) else failure
         }
     }
 
     override suspend fun discardFilms() {
-        withContext(Dispatchers.IO) { directory.deleteRecursively() }
+        // Finished even if the caller is cancelled: a film half deleted is still a film on the phone.
+        withContext(Dispatchers.IO + NonCancellable) { directory.deleteRecursively() }
     }
 
     private fun spec(format: SagaFilmFormat): FilmSpec {

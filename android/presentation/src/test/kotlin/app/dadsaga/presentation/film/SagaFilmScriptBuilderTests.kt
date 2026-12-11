@@ -3,6 +3,8 @@ package app.dadsaga.presentation.film
 import app.dadsaga.application.SagaFilm
 import app.dadsaga.application.SagaFilmFixture
 import app.dadsaga.application.event
+import app.dadsaga.application.profile
+import app.dadsaga.domain.Child
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.domain.photoID
@@ -125,6 +127,46 @@ class SagaFilmScriptBuilderTests {
             assertEquals(CompanionStage.of(film.storyboard.childAge), family.child.stage)
             assertEquals(CompanionStage.BABY, family.child.stage)
             assertEquals(film.medalCount, family.hero.medals)
+        }
+
+    @Test
+    fun `given two worlds and a boss, when scripted, then a chapter opens the second and the boss has its day`() =
+        runTest {
+            fixture.family()
+            fixture.progress.add(
+                event(
+                    ProgressEvent.Kind.Quest("q1"),
+                    fixture.anna.id,
+                    fixture.date(1),
+                ).copy(photoIDs = listOf("quest")),
+            )
+            fixture.progress.add(event(ProgressEvent.Kind.Boss("b1"), fixture.anna.id, fixture.date(10)))
+            val film = checkNotNull(fixture.sut().execute(null, SagaPeriod.Everything, fixture.date(11)))
+
+            val cards = script(film).scenes.map { it.card }
+
+            val chapters = cards.filterIsInstance<SagaFilmCard.Chapter>()
+            assertTrue(chapters.isNotEmpty())
+            assertEquals(chapters.indices.map { Strings.chapter(it + 1) }, chapters.map { it.heading })
+            val boss = cards.filterIsInstance<SagaFilmCard.Boss>().single()
+            assertEquals(LocalizedText.LongDay(fixture.date(10).atZone(zone).toLocalDate()), boss.date)
+            assertNull(boss.photoID)
+            // The boss comes after the chapter of its world.
+            assertTrue(cards.indexOf(chapters.last()) < cards.indexOf(boss))
+        }
+
+    @Test
+    fun `given a child not born yet with a first, when scripted, then the opening draws the mark`() =
+        runTest {
+            val baby = Child(name = "Μπέμπης", birthDay = null)
+            fixture.profiles.seed(profile(listOf(baby)))
+            fixture.progress.add(event(ProgressEvent.Kind.First("f-walk"), baby.id, fixture.date(1)))
+            val film = checkNotNull(fixture.sut().execute(baby.id, SagaPeriod.Everything, fixture.date(2)))
+
+            val opening = script(film, showsDates = false).scenes.first().card as SagaFilmCard.Opening
+
+            assertEquals(LocalizedText.Verbatim("Μπέμπης"), opening.name)
+            assertEquals(CompanionStage.ON_THE_WAY, opening.family.child.stage)
         }
 
     @Test

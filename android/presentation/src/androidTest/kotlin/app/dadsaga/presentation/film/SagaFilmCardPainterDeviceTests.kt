@@ -56,12 +56,7 @@ class SagaFilmCardPainterDeviceTests {
                     val tall = bitmap.height > bitmap.width
                     val margin = bitmap.width * (if (tall) DSFilmLayout.tallSide else DSFilmLayout.wideMargin)
                     // Clear of everything but the ground: the edges outside half the side margins.
-                    val edge = (margin / 2).toInt()
-                    for (y in 0 until bitmap.height step 4) {
-                        for (x in (0 until edge) + (bitmap.width - edge until bitmap.width)) {
-                            assertEquals("$name at $x,$y", ground, bitmap.getPixel(x, y))
-                        }
-                    }
+                    assertEdgesAreGround(bitmap, (margin / 2).toInt(), name)
                     assertTrue("$name has words", count(bitmap) { brightness(it) > WORDS } > MIN_WORD_PIXELS)
                     bitmap.recycle()
                 }
@@ -109,7 +104,7 @@ class SagaFilmCardPainterDeviceTests {
     }
 
     @Test
-    fun givenTheOpening_whenDrawn_thenTheFamilyStandsAboveTheNameOnTheHerosGlow() {
+    fun givenTheOpening_whenDrawn_thenTheFamilyStandsAboveTheName() {
         val bitmap = draw(SampleFilm.opening)
         val upper = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height / 2)
         // Skin and clothes: colours that are neither the ground nor grey words.
@@ -140,6 +135,28 @@ class SagaFilmCardPainterDeviceTests {
         assertTrue(unknown.sameAs(another))
         assertFalse(unknown.sameAs(known))
         listOf(unknown, another, known).forEach(Bitmap::recycle)
+    }
+
+    @Test
+    fun givenAnEmojiThePhoneCantDraw_whenTheFirstIsDrawnOverAPhoto_thenItIsLeftOutRatherThanABox() {
+        val unknown = draw(SampleFilm.first("photo").copy(emoji = "\uDB80\uDC01"))
+        val another = draw(SampleFilm.first("photo").copy(emoji = "\uDB80\uDC02"))
+        val known = draw(SampleFilm.first("photo"))
+        assertTrue(unknown.sameAs(another))
+        assertFalse(unknown.sameAs(known))
+        listOf(unknown, another, known).forEach(Bitmap::recycle)
+    }
+
+    private fun assertEdgesAreGround(
+        bitmap: Bitmap,
+        edge: Int,
+        name: String,
+    ) {
+        for (y in 0 until bitmap.height step 4) {
+            for (x in (0 until edge) + (bitmap.width - edge until bitmap.width)) {
+                assertEquals("$name at $x,$y", ground, bitmap.getPixel(x, y))
+            }
+        }
     }
 
     private val ground =

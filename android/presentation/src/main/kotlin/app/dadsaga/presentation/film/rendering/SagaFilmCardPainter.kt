@@ -8,13 +8,14 @@ import android.graphics.BlendModeColorFilter
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.compose.ui.unit.Dp
 import app.dadsaga.designsystem.DSFilmInk
 import app.dadsaga.designsystem.DSFilmLayout
 import app.dadsaga.designsystem.DSGround
@@ -48,7 +49,7 @@ internal class SagaFilmCardPainter(
     private val context: Context,
     private val resources: Resources,
 ) {
-    /** A software ARGB bitmap [width] × [height]: opaque for a card of words, clear over a photo. The caller owns it. */
+    /** A software ARGB bitmap [width] × [height]: opaque for words alone, clear over a photo. The caller owns it. */
     suspend fun draw(
         card: SagaFilmCard,
         width: Int,
@@ -57,8 +58,9 @@ internal class SagaFilmCardPainter(
         val frame = Frame(width, height)
         // The opening's family is drawn first: the only part that suspends.
         val family = (card as? SagaFilmCard.Opening)?.let { stage(it.family, frame) }
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        var bitmap: Bitmap? = null
         try {
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             if (card.photoID == null) {
                 canvas.drawColor(OPAQUE or DSFilmInk.ground)
@@ -70,7 +72,7 @@ internal class SagaFilmCardPainter(
         } catch (
             @Suppress("TooGenericExceptionCaught") failure: Throwable,
         ) {
-            bitmap.recycle()
+            bitmap?.recycle()
             throw failure
         } finally {
             family?.bitmap?.recycle()
@@ -83,73 +85,86 @@ internal class SagaFilmCardPainter(
         card: SagaFilmCard,
         frame: Frame,
         family: Stage?,
-    ): Column {
-        val gap = frame.gap
-        val width = frame.contentWidth
-        return when (card) {
-            is SagaFilmCard.Opening -> {
-                Column(
-                    listOfNotNull(
-                        family?.let { Block.Picture(it) },
-                        Block.Gap(gap * 3),
-                        line(card.name, Type.TITLE, frame, width),
-                        Block.Gap(gap),
-                        line(card.period, Type.HEADLINE, frame, width, color = DSFilmInk.legendary),
-                        card.dates?.let { Block.Gap(gap) },
-                        card.dates?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
-                    ),
-                )
-            }
-
-            is SagaFilmCard.Chapter -> {
-                Column(
-                    listOf(
-                        line(card.heading, Type.HEADLINE, frame, width, color = DSFilmInk.secondaryText),
-                        Block.Gap(gap * 1.5f),
-                        line(card.title, Type.TITLE, frame, width),
-                        Block.Gap(gap * 1.5f),
-                        line(card.tagline, Type.BODY, frame, width, color = DSFilmInk.secondaryText, lines = 2),
-                    ),
-                )
-            }
-
-            is SagaFilmCard.First -> {
-                val emoji = emoji(card.emoji, frame, width)
-                Column(
-                    listOfNotNull(
-                        emoji,
-                        emoji?.let { Block.Gap(gap * 2) },
-                        card.date?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
-                        card.date?.let { Block.Gap(gap * 0.5f) },
-                        line(card.title, Type.TITLE, frame, width, color = DSFilmInk.legendary, lines = 2),
-                        card.note?.let { Block.Gap(gap * 2) },
-                        card.note?.let { line(LocalizedText.Verbatim(it), Type.BODY, frame, width, lines = 2) },
-                    ),
-                )
-            }
-
-            is SagaFilmCard.Boss -> {
-                Column(
-                    listOfNotNull(
-                        Block.Flame(frame.side * DSFilmLayout.emojiSize.toFloat()),
-                        Block.Gap(gap * 2),
-                        card.date?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
-                        card.date?.let { Block.Gap(gap * 0.5f) },
-                        line(card.title, Type.TITLE, frame, width, lines = 2),
-                        Block.Gap(gap * 2),
-                        line(card.badge, Type.HEADLINE, frame, width, color = DSFilmInk.boss),
-                    ),
-                )
-            }
-
-            is SagaFilmCard.Credits -> {
-                credits(card.lines, card.signature, frame)
-            }
-
-            is SagaFilmCard.Photo -> {
-                Column(emptyList())
-            }
+    ): Column =
+        when (card) {
+            is SagaFilmCard.Opening -> opening(card, frame, family)
+            is SagaFilmCard.Chapter -> chapter(card, frame)
+            is SagaFilmCard.First -> first(card, frame)
+            is SagaFilmCard.Boss -> boss(card, frame)
+            is SagaFilmCard.Credits -> credits(card.lines, card.signature, frame)
+            is SagaFilmCard.Photo -> Column(emptyList())
         }
+
+    private fun opening(
+        card: SagaFilmCard.Opening,
+        frame: Frame,
+        family: Stage?,
+    ): Column {
+        val width = frame.contentWidth
+        return Column(
+            listOfNotNull(
+                family?.let { Block.Picture(it) },
+                Block.Gap(frame.gap * Spacing.UNDER_FAMILY),
+                line(card.name, Type.TITLE, frame, width),
+                Block.Gap(frame.gap),
+                line(card.period, Type.HEADLINE, frame, width, color = DSFilmInk.legendary),
+                card.dates?.let { Block.Gap(frame.gap) },
+                card.dates?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
+            ),
+        )
+    }
+
+    private fun chapter(
+        card: SagaFilmCard.Chapter,
+        frame: Frame,
+    ): Column {
+        val width = frame.contentWidth
+        return Column(
+            listOf(
+                line(card.heading, Type.HEADLINE, frame, width, color = DSFilmInk.secondaryText),
+                Block.Gap(frame.gap * Spacing.AROUND_CHAPTER),
+                line(card.title, Type.TITLE, frame, width),
+                Block.Gap(frame.gap * Spacing.AROUND_CHAPTER),
+                line(card.tagline, Type.BODY, frame, width, color = DSFilmInk.secondaryText, lines = 2),
+            ),
+        )
+    }
+
+    private fun first(
+        card: SagaFilmCard.First,
+        frame: Frame,
+    ): Column {
+        val width = frame.contentWidth
+        val emoji = emoji(card.emoji, frame, width)
+        return Column(
+            listOfNotNull(
+                emoji,
+                emoji?.let { Block.Gap(frame.gap * Spacing.UNDER_SYMBOL) },
+                card.date?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
+                card.date?.let { Block.Gap(frame.gap * Spacing.UNDER_DATE) },
+                line(card.title, Type.TITLE, frame, width, color = DSFilmInk.legendary, lines = 2),
+                card.note?.let { Block.Gap(frame.gap * Spacing.UNDER_SYMBOL) },
+                card.note?.let { line(LocalizedText.Verbatim(it), Type.BODY, frame, width, lines = 2) },
+            ),
+        )
+    }
+
+    private fun boss(
+        card: SagaFilmCard.Boss,
+        frame: Frame,
+    ): Column {
+        val width = frame.contentWidth
+        return Column(
+            listOfNotNull(
+                Block.Flame(frame.side * DSFilmLayout.emojiSize.toFloat()),
+                Block.Gap(frame.gap * Spacing.UNDER_SYMBOL),
+                card.date?.let { line(it, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText) },
+                card.date?.let { Block.Gap(frame.gap * Spacing.UNDER_DATE) },
+                line(card.title, Type.TITLE, frame, width, lines = 2),
+                Block.Gap(frame.gap * Spacing.UNDER_SYMBOL),
+                line(card.badge, Type.HEADLINE, frame, width, color = DSFilmInk.boss),
+            ),
+        )
     }
 
     private fun credits(
@@ -161,13 +176,13 @@ internal class SagaFilmCardPainter(
         val width = frame.contentWidth
         val blocks = mutableListOf<Block>()
         lines.forEachIndexed { index, credit ->
-            if (index > 0) blocks += Block.Gap(gap * 2.5f)
+            if (index > 0) blocks += Block.Gap(gap * Spacing.BETWEEN_CREDITS)
             blocks += line(credit.role, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText)
-            blocks += Block.Gap(gap * 0.4f)
+            blocks += Block.Gap(gap * Spacing.UNDER_ROLE)
             blocks += line(credit.name, Type.HEADLINE, frame, width, lines = 2)
         }
         // The stack's spacing, and the signature's own padding above it.
-        blocks += Block.Gap(gap * 2.5f + gap * 2)
+        blocks += Block.Gap(gap * (Spacing.BETWEEN_CREDITS + Spacing.UNDER_SYMBOL))
         blocks += line(signature, Type.CAPTION, frame, width, color = DSFilmInk.secondaryText)
         return Column(blocks)
     }
@@ -184,7 +199,7 @@ internal class SagaFilmCardPainter(
 
     // The opening's family
 
-    /** The hero beside the child, as home draws them (iOS's `FamilyStage`), on a glow of the hero's colour. */
+    /** The hero beside the child, as home draws them (iOS's `FamilyStage`), with no glow, as iOS's film. */
     private suspend fun stage(
         family: SagaFilmFamily,
         frame: Frame,
@@ -202,7 +217,7 @@ internal class SagaFilmCardPainter(
         val heroWidth = heroHeight * HeroAvatarDefaults.ASPECT_RATIO.toFloat()
         val childWidth = childHeight * ChildAvatarDefaults.ASPECT_RATIO.toFloat()
         val overlap = heroHeight * FamilyStageSize.OVERLAP.toFloat()
-        // The stage is the content's width, as iOS's, so the glow centres on the frame.
+        // The stage is the content's width, as iOS's, the family centred in it.
         val width = frame.contentWidth
         val height = ceil(heroHeight).toInt()
         val left = (width - (heroWidth + childWidth - overlap)) / 2
@@ -234,11 +249,8 @@ internal class SagaFilmCardPainter(
                     heroHeight,
                 ),
             )
-        val figuresBitmap = ArtStill.draw(context, width, height, figures)
-        val glow = OPAQUE or hero.style.tintInk.pair.dark
         return Stage(
-            figuresBitmap,
-            glow,
+            ArtStill.draw(context, width, height, figures),
             onTheWay = if (childStage == null) OnTheWay(childLeft, childBottom, childWidth, childHeight) else null,
         )
     }
@@ -277,7 +289,7 @@ internal class SagaFilmCardPainter(
             },
         )
         val inset = diameter * HEART_INSET
-        val heart = context.getDrawable(R.drawable.symbol_favorite_fill)!!.mutate()
+        val heart = checkNotNull(context.getDrawable(R.drawable.symbol_favorite_fill)).mutate()
         heart.setBounds(
             (centerX - diameter / 2 + inset).roundToInt(),
             (centerY - diameter / 2 + inset).roundToInt(),
@@ -300,12 +312,17 @@ internal class SagaFilmCardPainter(
         val left = Layout.Alignment.ALIGN_NORMAL
         val blocks =
             when (card) {
-                // Over a photo the date is white like the title: grey can't reach 4.5:1 through the scrim (ADR-0041 §4).
+                // Over a photo the date is white as the title: grey can't reach 4.5:1 through the scrim (ADR-0041 §4).
                 is SagaFilmCard.First -> {
                     listOfNotNull(
                         card.date?.let { line(it, Type.CAPTION, frame, width, alignment = left) },
                         line(
-                            LocalizedText.Joined(listOf(LocalizedText.Verbatim(card.emoji), card.title), " "),
+                            // An emoji the phone can't draw is left out, as on a card of words.
+                            if (paint(Type.TITLE, frame, DSFilmInk.text).hasGlyph(card.emoji)) {
+                                LocalizedText.Joined(listOf(LocalizedText.Verbatim(card.emoji), card.title), " ")
+                            } else {
+                                card.title
+                            },
                             Type.TITLE,
                             frame,
                             width,
@@ -363,22 +380,25 @@ internal class SagaFilmCardPainter(
         EMOJI(DSFilmLayout.emojiSize, REGULAR),
     }
 
+    /** [shadowed]: iOS's `.shadow(color: DSFilm.shadow, radius: gap * 0.4)`, under the words over a photo only. */
     private fun paint(
         type: Type,
         frame: Frame,
         color: Int,
+        shadowed: Boolean = false,
     ): TextPaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = OPAQUE or color
             textSize = (frame.side * type.size).toFloat()
             typeface = Typeface.create(Typeface.DEFAULT, type.weight, false)
-            // iOS's `.shadow(color: DSFilm.shadow, radius: gap * 0.4)`, under every word.
-            setShadowLayer(
-                frame.gap * SHADOW_SHARE,
-                0f,
-                0f,
-                ((DSFilmInk.shadowOpacity * MAX_ALPHA).roundToInt() shl ALPHA_SHIFT) or DSFilmInk.scrim,
-            )
+            if (shadowed) {
+                setShadowLayer(
+                    frame.gap * SHADOW_SHARE,
+                    0f,
+                    0f,
+                    ((DSFilmInk.shadowOpacity * MAX_ALPHA).roundToInt() shl ALPHA_SHIFT) or DSFilmInk.scrim,
+                )
+            }
         }
 
     @Suppress("LongParameterList") // iOS's `line`: the text and how it is set.
@@ -390,7 +410,11 @@ internal class SagaFilmCardPainter(
         color: Int = DSFilmInk.text,
         lines: Int = 1,
         alignment: Layout.Alignment = Layout.Alignment.ALIGN_CENTER,
-    ): Block.Text = fit(text.resolve(resources), paint(type, frame, color), width, lines, alignment)
+    ): Block.Text {
+        // Left-aligned lines are the caption's, over a photo.
+        val shadowed = alignment == Layout.Alignment.ALIGN_NORMAL
+        return fit(text.resolve(resources), paint(type, frame, color, shadowed), width, lines, alignment)
+    }
 
     /**
      * One piece of text, as iOS's `line`: it shrinks to as little as 0.6 of its size before it is cut, and never takes
@@ -412,7 +436,7 @@ internal class SagaFilmCardPainter(
                 .setAlignment(alignment)
                 .setMaxLines(lines)
                 .setEllipsize(TextUtils.TruncateAt.END)
-                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
                 .setIncludePad(false)
                 .build()
@@ -428,15 +452,21 @@ internal class SagaFilmCardPainter(
         val layout =
             StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, max(1, width))
-                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                .setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
                 .setIncludePad(false)
                 .build()
         if (layout.lineCount > lines) return false
         // A word wider than the line is broken inside it: it doesn't fit either.
-        return (0 until layout.lineCount).all { layout.getLineWidth(it) <= width + 1 } &&
-            (1 until layout.lineCount).all { line -> text[layout.getLineStart(line) - 1].isWhitespace() }
+        return (0 until layout.lineCount).all { layout.getLineMax(it) <= width + 1 } &&
+            (1 until layout.lineCount).none { line -> isInsideAWord(text, layout.getLineStart(line)) }
     }
+
+    /** A break between two letters or digits: a word too long for the line, cut inside it. */
+    private fun isInsideAWord(
+        text: String,
+        index: Int,
+    ): Boolean = index in 1 until text.length && text[index - 1].isLetterOrDigit() && text[index].isLetterOrDigit()
 
     private fun TextPaint.withSize(size: Float): TextPaint = TextPaint(this).apply { textSize = size }
 
@@ -492,10 +522,9 @@ internal class SagaFilmCardPainter(
         }
     }
 
-    /** The family's figures, their glow's colour, and the mark when the child is on the way. */
+    /** The family's figures, and the mark when the child is on the way. */
     private class Stage(
         val bitmap: Bitmap,
-        val glow: Int,
         val onTheWay: OnTheWay?,
     )
 
@@ -553,26 +582,6 @@ internal class SagaFilmCardPainter(
 
             is Block.Picture -> {
                 val stage = block.stage
-                val centerX = frame.sideMargin + stage.bitmap.width / 2f
-                val centerY = y + stage.bitmap.height / 2f
-                canvas.drawCircle(
-                    centerX,
-                    centerY,
-                    GLOW_RADIUS,
-                    Paint().apply {
-                        val color = stage.glow and RGB
-                        val glow = ((GLOW_OPACITY * MAX_ALPHA).roundToInt() shl ALPHA_SHIFT) or color
-                        shader =
-                            RadialGradient(
-                                centerX,
-                                centerY,
-                                GLOW_RADIUS,
-                                intArrayOf(glow, glow, color),
-                                floatArrayOf(0f, GLOW_START / GLOW_RADIUS, 1f),
-                                Shader.TileMode.CLAMP,
-                            )
-                    },
-                )
                 canvas.drawBitmap(stage.bitmap, frame.sideMargin, y, Paint(Paint.FILTER_BITMAP_FLAG))
                 stage.onTheWay?.let { canvas.drawOnTheWay(it, frame.sideMargin, y) }
             }
@@ -597,7 +606,7 @@ internal class SagaFilmCardPainter(
         top: Float,
         side: Float,
     ) {
-        val flame = context.getDrawable(R.drawable.symbol_local_fire_department_fill)!!.mutate()
+        val flame = checkNotNull(context.getDrawable(R.drawable.symbol_local_fire_department_fill)).mutate()
         flame.setBounds(left.roundToInt(), top.roundToInt(), (left + side).roundToInt(), (top + side).roundToInt())
         flame.colorFilter = BlendModeColorFilter(OPAQUE or DSFilmInk.boss, BlendMode.SRC_IN)
         flame.draw(canvas)
@@ -663,11 +672,6 @@ internal class SagaFilmCardPainter(
         const val FAMILY_SHARE_OF_SIDE = 0.62f
         const val FAMILY_SHARE_OF_HEIGHT = 0.5f
 
-        /** Home's glow: the hero's colour at 28 % from 10 points out, fading to nothing at 150. */
-        const val GLOW_RADIUS = 150f
-        const val GLOW_START = 10f
-        const val GLOW_OPACITY = 0.28f
-
         /** iOS's OnTheWayMark, as shares of the child's canvas height and of the circle. */
         const val MARK_SHARE = 0.34f
         const val RING_SHARE = 0.015f
@@ -677,21 +681,34 @@ internal class SagaFilmCardPainter(
 }
 
 /** A size in pixels through home's arithmetic, which counts in density-independent pixels: one for one here. */
-private fun Float.dpAsPixels(): androidx.compose.ui.unit.Dp =
-    androidx.compose.ui.unit
-        .Dp(this)
+private fun Float.dpAsPixels(): Dp = Dp(this)
+
+/** iOS's `SagaFilmCardView` spacings, in the card's gap (`side × spacing`). */
+private object Spacing {
+    const val UNDER_FAMILY = 3f
+    const val AROUND_CHAPTER = 1.5f
+    const val UNDER_SYMBOL = 2f
+    const val UNDER_DATE = 0.5f
+    const val BETWEEN_CREDITS = 2.5f
+    const val UNDER_ROLE = 0.4f
+}
 
 /** The largest scale, from 1 down to 0.6, at which a text fits; 0.6 when none does, and the text is then cut. */
 internal object FitText {
     const val MINIMUM_SCALE = 0.6f
     private const val STEPS = 20
 
-    fun largestScale(fits: (Float) -> Boolean): Float {
-        if (fits(1f)) return 1f
-        // The largest of the steps that fits: a binary search over a monotone answer.
+    fun largestScale(fits: (Float) -> Boolean): Float =
+        when {
+            fits(1f) -> 1f
+            !fits(MINIMUM_SCALE) -> MINIMUM_SCALE
+            else -> search(fits)
+        }
+
+    /** The largest of the steps that fits, step 0 fitting and the last not: a binary search over a monotone answer. */
+    private fun search(fits: (Float) -> Boolean): Float {
         var low = 0
         var high = STEPS
-        if (!fits(MINIMUM_SCALE)) return MINIMUM_SCALE
         while (high - low > 1) {
             val middle = (low + high) / 2
             if (fits(scale(middle))) low = middle else high = middle

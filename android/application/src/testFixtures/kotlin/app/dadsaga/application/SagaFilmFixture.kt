@@ -28,13 +28,14 @@ class SagaFilmFixture {
     val progress = SpyProgressRepository()
     val choices = InMemorySagaFilmChoices()
 
+    private val birth: LocalDate = LocalDate.of(2024, 1, 15)
+
     /** Άννα's birth, [months] and then [days] later, at midnight in UTC. */
     fun date(
         months: Long,
         days: Long = 0,
     ): Instant =
-        LocalDate
-            .of(2024, 1, 15)
+        birth
             .plusMonths(months)
             .plusDays(days)
             .atStartOfDay(ZoneOffset.UTC)
