@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -85,7 +86,8 @@ class FaceDetectorPhotoAnalyzerDeviceTests {
     fun givenAFaceLyingOnEitherSide_whenLookedAt_thenItIsFoundWithItsBoxLyingToo() =
         runBlocking {
             for (degrees in listOf(90f, -90f)) {
-                val drawn = Drawn(midX = 800f, midY = 450f, eyeDistance = 150f, degrees = degrees)
+                // Off the photo's centre, so a box mirrored either way would miss it.
+                val drawn = Drawn(midX = 500f, midY = 300f, eyeDistance = 150f, degrees = degrees)
 
                 val faces = analyzer.faces(DrawnFaces.jpeg(WIDTH, HEIGHT, listOf(drawn)))
 
@@ -96,6 +98,9 @@ class FaceDetectorPhotoAnalyzerDeviceTests {
                 assertTrue("turned $degrees", region.width * WIDTH > region.height * HEIGHT)
                 val centre = (region.left + region.width / 2) * WIDTH
                 assertTrue("turned $degrees", if (degrees > 0) centre < drawn.midX else centre > drawn.midX)
+                // Up and down the photo the box is the face's width, even on both sides of the eyes.
+                val middle = (region.top + region.height / 2) * HEIGHT
+                assertTrue("turned $degrees", abs(middle - drawn.midY) < drawn.eyeDistance / 2)
             }
         }
 

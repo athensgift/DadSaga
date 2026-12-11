@@ -34,8 +34,10 @@ class EveryTrackOutlastsTheLongestFilmTests {
 
             assertEquals(5, soundtracks.size)
             for (track in soundtracks) {
-                val seconds = Mp4Duration.seconds(SagaMusicFolder.file(track.audio).readBytes())
+                val file = SagaMusicFolder.file(track.audio).readBytes()
+                val seconds = Mp4Duration.seconds(file)
 
+                assertEquals(1, Mp4Duration.soundTracks(file), "${track.id} has one sound track")
                 assertTrue(
                     seconds != null && seconds >= film.seconds,
                     "${track.id} lasts $seconds s, a film ${film.seconds} s",

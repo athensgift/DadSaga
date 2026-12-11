@@ -21,5 +21,8 @@ internal object SagaMusicFolder {
     /** As `AssetManager` opens the catalog for [BundledSoundtrackRepository]: by its name without `.json`. */
     fun open(resource: String): InputStream? = file("$resource.json").takeIf { it.isRegularFile() }?.inputStream()
 
-    fun repository() = BundledSoundtrackRepository(::open)
+    /** As `AssetManager` lists the folder for [BundledSoundtrackRepository]: whether it has a file of this name. */
+    fun has(name: String): Boolean = file(name).isRegularFile()
+
+    fun repository() = BundledSoundtrackRepository(::open, ::has)
 }

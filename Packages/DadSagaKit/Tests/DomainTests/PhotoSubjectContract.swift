@@ -76,8 +76,9 @@ extension PhotoSubjectContract {
         }
     }
 
-    /// The tallest face of the boundary cases, and the height at exactly a third of it, as the rule multiplies it.
-    static let tallest = 0.3
+    /// The tallest face of the boundary cases, and the height at exactly a third of it, as the rule multiplies it:
+    /// a height whose third by division is an ulp away, so a port that divides fails the golden.
+    static let tallest = 0.29
     static let third = tallest * (1.0 / 3)
 
     static let photos: [Photo] = fromTheUnitTests + boundary + edgesAndCorners + counts + ages + saliency
@@ -146,7 +147,9 @@ extension PhotoSubjectContract {
         Photo("near an edge, the margin reaching it", [face(0.05, 0.03, 0.2, 0.2)], []),
         Photo("the whole photo", [face(0, 0, 1, 1)], []),
         Photo("partly outside the photo", [face(-0.05, -0.1, 0.3, 0.3), face(0.8, 0.85, 0.3, 0.3)], []),
-        Photo("faces in opposite corners", [face(0, 0, 0.15, 0.15), face(0.85, 0.85, 0.15, 0.15)], [])
+        Photo("faces in opposite corners", [face(0, 0, 0.15, 0.15), face(0.85, 0.85, 0.15, 0.15)], []),
+        // Its width inside the photo is below zero: the framing's is zero.
+        Photo("a face past the right edge", [face(1.1, 0.2, 0.2, 0.2)], [])
     ]
 
     /// One face away from every edge, and as many as Android's detector gives: six near and two in the background.
@@ -163,9 +166,12 @@ extension PhotoSubjectContract {
         )
     ]
 
+    /// Where the faces of `ages` are, in order, and their size.
+    static let places = [(0.1, 0.15), (0.4, 0.5), (0.7, 0.2)]
+    static let placedSize = (width: 0.18, height: 0.22)
+
     /// Faces a device called a child's, an adult's or neither, in every mix.
     private static let ages: [Photo] = {
-        let places = [(0.1, 0.15), (0.4, 0.5), (0.7, 0.2)]
         let mixes: [(String, [Bool?])] = [
             ("no known age, twice", [nil, nil]),
             ("no known age and an adult", [nil, false]),
@@ -178,7 +184,10 @@ extension PhotoSubjectContract {
             ("no known age, three times", [nil, nil, nil])
         ]
         return mixes.map { name, children in
-            Photo(name, zip(places, children).map { place, child in face(place.0, place.1, 0.18, 0.22, child: child) }, [])
+            let faces = zip(places, children).map { place, child in
+                face(place.0, place.1, placedSize.width, placedSize.height, child: child)
+            }
+            return Photo(name, faces, [])
         }
     }()
 

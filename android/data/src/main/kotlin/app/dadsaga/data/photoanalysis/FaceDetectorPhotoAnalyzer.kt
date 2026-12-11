@@ -45,6 +45,8 @@ class FaceDetectorPhotoAnalyzer internal constructor(
         withContext(dispatcher) {
             val photo = decoded(imageData) ?: return@withContext emptyList()
             try {
+                // A sliver or a speck holds no face worth a camera, and never reaches the platform's native code.
+                if (minOf(photo.width, photo.height) < SHORTEST_SIDE) return@withContext emptyList()
                 turns().firstNotNullOfOrNull { turn ->
                     coroutineContext.ensureActive()
                     faces(photo, turn).ifEmpty { null }
@@ -74,7 +76,11 @@ class FaceDetectorPhotoAnalyzer internal constructor(
                 bitmap
             } else {
                 // A photo with transparency isn't decoded to 565.
-                bitmap.copy(Bitmap.Config.RGB_565, false).also { bitmap.recycle() }
+                try {
+                    bitmap.copy(Bitmap.Config.RGB_565, false)
+                } finally {
+                    bitmap.recycle()
+                }
             }
         } catch (_: IOException) {
             null
@@ -129,6 +135,9 @@ class FaceDetectorPhotoAnalyzer internal constructor(
 
         /** The detector's own certainty, from 0 to 1, under which a face isn't one (ADR-0120 §2). */
         const val CONFIDENCE = 0.4f
+
+        /** The shortest side a picture needs to be looked at, in pixels (ADR-0120 §2). */
+        const val SHORTEST_SIDE = 32
 
         /** More faces than a film frames together. */
         const val MAX_FACES = 8

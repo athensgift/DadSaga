@@ -111,9 +111,25 @@ class BundledSoundtrackRepositoryTests {
     @Test
     fun `given a folder without the catalog, when fetching, then MissingResource is thrown`() =
         runTest {
-            val error = runCatching { BundledSoundtrackRepository { null }.fetchSoundtracks() }.exceptionOrNull()
+            val error = runCatching { repository { null }.fetchSoundtracks() }.exceptionOrNull()
 
             assertEquals(ContentDataError.MissingResource("soundtracks"), error)
+        }
+
+    @Test
+    fun `given a track whose file isn't in the folder, when fetching, then MissingResource names the file`() =
+        runTest {
+            val catalog =
+                """[{"id":"t","file":"nope.m4a","title":{"el":"Τ","en":"T"},"mood":{"el":"Μ","en":"M"},""" +
+                    """"artist":"A","licence":"cc0","source":"s"}]"""
+            val repository = repository { catalog.byteInputStream() }
+
+            val error = runCatching { repository.fetchSoundtracks() }.exceptionOrNull()
+
+            assertEquals(ContentDataError.MissingResource("nope.m4a"), error)
+            // The same catalog with its file there is read: the file alone refused it.
+            val withItsFile = BundledSoundtrackRepository({ catalog.byteInputStream() }, { true })
+            assertEquals(1, withItsFile.fetchSoundtracks().size)
         }
 
     @Test
@@ -123,7 +139,7 @@ class BundledSoundtrackRepositoryTests {
                 """[{"id":"t","file":"t.m4a","title":{"el":"Τ","en":"T"},"artist":"A","licence":"cc0","source":"s"}]"""
 
             for (text in listOf("[{", "{}", withoutMood)) {
-                val repository = BundledSoundtrackRepository { text.byteInputStream() }
+                val repository = repository { text.byteInputStream() }
 
                 val error = runCatching { repository.fetchSoundtracks() }.exceptionOrNull()
 
@@ -135,7 +151,7 @@ class BundledSoundtrackRepositoryTests {
     fun `given two calls, one after the other and at the same time, when fetching, then the catalog is read once`() =
         runTest {
             val reads = AtomicInteger(0)
-            val repository = BundledSoundtrackRepository { SagaMusicFolder.open(it).also { reads.incrementAndGet() } }
+            val repository = repository { SagaMusicFolder.open(it).also { reads.incrementAndGet() } }
 
             val together = List(2) { async { repository.fetchSoundtracks() } }.awaitAll()
             val after = repository.fetchSoundtracks()
@@ -148,13 +164,16 @@ class BundledSoundtrackRepositoryTests {
     fun `given a read that throws, when fetching again, then it reads again`() =
         runTest {
             val results = ArrayDeque<(String) -> InputStream?>(listOf({ null }, SagaMusicFolder::open))
-            val repository = BundledSoundtrackRepository { results.removeFirst()(it) }
+            val repository = repository { results.removeFirst()(it) }
 
             val first = runCatching { repository.fetchSoundtracks() }.exceptionOrNull()
 
             assertTrue(first is ContentDataError.MissingResource)
             assertEquals(5, repository.fetchSoundtracks().size)
         }
+
+    /** A repository over a catalog of the test's own, in the real music folder. */
+    private fun repository(open: (String) -> InputStream?) = BundledSoundtrackRepository(open, SagaMusicFolder::has)
 
     private fun dto(licence: String) =
         SoundtrackDto(

@@ -40,6 +40,8 @@ struct ContractPhotoSubjectTests {
         let child = try recorded("a child an ulp under a third of an adult")
         #expect(child.foreground == [true, false])
         #expect(child.framing?.showsChild == false)
+        // A third is multiplied, never divided: at this height the two differ, so the golden tells them apart.
+        #expect(PhotoSubjectContract.tallest * (1.0 / 3) != PhotoSubjectContract.tallest / 3)
     }
 
     @Test("Given faces at every edge and corner, when recorded, then each framing stays inside the photo and holds its face")
@@ -70,8 +72,10 @@ struct ContractPhotoSubjectTests {
     @Test("Given a child among adults, when recorded, then the framing is the child's; with no child, everyone's")
     func childOrEveryone() throws {
         let mixed = try recorded("an adult, a child and an adult")
+        let (place, size) = (PhotoSubjectContract.places[1], PhotoSubjectContract.placedSize)
+        let region = PhotoRegion(left: place.0, top: place.1, width: size.width, height: size.height)
         let child = PhotoSubject.framing(
-            faces: [PhotoFace(region: PhotoRegion(left: 0.4, top: 0.5, width: 0.18, height: 0.22), isChild: true)],
+            faces: [PhotoFace(region: region, isChild: true)],
             salientObjects: []
         )
         #expect(mixed.framing?.showsChild == true)

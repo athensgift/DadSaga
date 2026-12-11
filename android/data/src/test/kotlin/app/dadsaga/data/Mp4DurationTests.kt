@@ -33,6 +33,15 @@ class Mp4DurationTests {
     }
 
     @Test
+    fun `given picture and sound tracks, when counting, then only the sound tracks are counted`() {
+        val sound = track("soun", header(44_100, 22_050))
+
+        assertEquals(2, Mp4Duration.soundTracks(box("moov", track("vide", header(30, 90)) + sound + sound)))
+        assertEquals(1, Mp4Duration.soundTracks(box("moov", sound)))
+        assertEquals(0, Mp4Duration.soundTracks(box("moov", track("vide", header(30, 90)))))
+    }
+
+    @Test
     fun `given a file with no sound track, or no tracks, when reading, then there is no length`() {
         assertNull(Mp4Duration.seconds(box("moov", track("vide", header(30, 90)))))
         assertNull(Mp4Duration.seconds(box("ftyp", ByteArray(8)) + box("mdat", ByteArray(64))))

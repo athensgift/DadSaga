@@ -466,7 +466,7 @@
       "faces" : [
         {
           "region" : {
-            "height" : "3fd3333333333333",
+            "height" : "3fd28f5c28f5c28f",
             "left" : "3fb999999999999a",
             "top" : "3fc999999999999a",
             "width" : "3fd3333333333333"
@@ -474,7 +474,7 @@
         },
         {
           "region" : {
-            "height" : "3fb9999999999999",
+            "height" : "3fb8bf258bf258be",
             "left" : "3fe3333333333333",
             "top" : "3fd999999999999a",
             "width" : "3fb999999999999a"
@@ -487,9 +487,9 @@
       ],
       "framing" : {
         "region" : {
-          "height" : "3fe051eb851eb852",
+          "height" : "3fdf8d4fdf3b645a",
           "left" : "0000000000000000",
-          "top" : "3fb851eb851eb853",
+          "top" : "3fb9374bc6a7ef9f",
           "width" : "3fe7851eb851eb85"
         },
         "showsChild" : false
@@ -503,7 +503,7 @@
       "faces" : [
         {
           "region" : {
-            "height" : "3fd3333333333333",
+            "height" : "3fd28f5c28f5c28f",
             "left" : "3fb999999999999a",
             "top" : "3fc999999999999a",
             "width" : "3fd3333333333333"
@@ -511,7 +511,7 @@
         },
         {
           "region" : {
-            "height" : "3fb9999999999998",
+            "height" : "3fb8bf258bf258bd",
             "left" : "3fe3333333333333",
             "top" : "3fd999999999999a",
             "width" : "3fb999999999999a"
@@ -524,9 +524,9 @@
       ],
       "framing" : {
         "region" : {
-          "height" : "3fe051eb851eb852",
+          "height" : "3fdf8d4fdf3b645a",
           "left" : "0000000000000000",
-          "top" : "3fb851eb851eb853",
+          "top" : "3fb9374bc6a7ef9f",
           "width" : "3fe028f5c28f5c29"
         },
         "showsChild" : false
@@ -540,7 +540,7 @@
       "faces" : [
         {
           "region" : {
-            "height" : "3fd3333333333333",
+            "height" : "3fd28f5c28f5c28f",
             "left" : "3fb999999999999a",
             "top" : "3fc999999999999a",
             "width" : "3fd3333333333333"
@@ -548,7 +548,7 @@
         },
         {
           "region" : {
-            "height" : "3fb999999999999a",
+            "height" : "3fb8bf258bf258bf",
             "left" : "3fe3333333333333",
             "top" : "3fd999999999999a",
             "width" : "3fb999999999999a"
@@ -561,9 +561,9 @@
       ],
       "framing" : {
         "region" : {
-          "height" : "3fe051eb851eb852",
+          "height" : "3fdf8d4fdf3b645a",
           "left" : "0000000000000000",
-          "top" : "3fb851eb851eb853",
+          "top" : "3fb9374bc6a7ef9f",
           "width" : "3fe7851eb851eb85"
         },
         "showsChild" : false
@@ -578,7 +578,7 @@
         {
           "isChild" : false,
           "region" : {
-            "height" : "3fd3333333333333",
+            "height" : "3fd28f5c28f5c28f",
             "left" : "3fb999999999999a",
             "top" : "3fc999999999999a",
             "width" : "3fd3333333333333"
@@ -587,7 +587,7 @@
         {
           "isChild" : true,
           "region" : {
-            "height" : "3fb9999999999998",
+            "height" : "3fb8bf258bf258bd",
             "left" : "3fe3333333333333",
             "top" : "3fd999999999999a",
             "width" : "3fb999999999999a"
@@ -600,9 +600,9 @@
       ],
       "framing" : {
         "region" : {
-          "height" : "3fe051eb851eb852",
+          "height" : "3fdf8d4fdf3b645a",
           "left" : "0000000000000000",
-          "top" : "3fb851eb851eb853",
+          "top" : "3fb9374bc6a7ef9f",
           "width" : "3fe028f5c28f5c29"
         },
         "showsChild" : false
@@ -1027,6 +1027,34 @@
         "showsChild" : false
       },
       "name" : "faces in opposite corners",
+      "salientObjects" : [
+
+      ]
+    },
+    {
+      "faces" : [
+        {
+          "region" : {
+            "height" : "3fc999999999999a",
+            "left" : "3ff199999999999a",
+            "top" : "3fc999999999999a",
+            "width" : "3fc999999999999a"
+          }
+        }
+      ],
+      "foreground" : [
+        true
+      ],
+      "framing" : {
+        "region" : {
+          "height" : "3fd5c28f5c28f5c3",
+          "left" : "3ff07ae147ae147b",
+          "top" : "3fc0a3d70a3d70a4",
+          "width" : "0000000000000000"
+        },
+        "showsChild" : false
+      },
+      "name" : "a face past the right edge",
       "salientObjects" : [
 
       ]

@@ -45,7 +45,8 @@ production code is untouched):
 
 - **Ratings `null`:** nothing is rated, so `choosingPhotos` returns the storyboard as it was and each entry keeps
   today's photos in the dad's order (ADR-0047 §6, "without Vision, a film is exactly today's film"). The fifth photo of
-  an entry is never in an Android film.
+  an entry is never in an Android film. `DefaultChooseSagaFilmPhotosUseCase` still loads a thumbnail of each candidate
+  to ask for a rating that is never given: 4.4a, which first calls it, decides whether Android calls it at all.
 - **No face is a child's:** `framing` frames every near face, with `showsChild == false` (§3 of ADR-0047). So the camera
   goes to a photo's faces together, a baby and the dad in one frame, not to the baby; and the "always glides in on a
   child" rule never fires: glides alternate as they do for adults. A face that is not near (under a third of the
@@ -65,8 +66,8 @@ production code is untouched):
 - **The size, `LONGEST_SIDE`, is 640 px** (a 1/3.2 scale of a stored photo; 600 KB as RGB_565): a face worth
   framing (a third of the tallest's height or more) is tens of pixels across at that size. 480, 640 and 1,024 were
   measured on the Galaxy A32 (§6): 640 costs about 0.1 s a photo, 1,024 twice that and half a second with the tries.
-- **At most 8 faces,** the detector's `maxFaces`. A group larger than that frames its eight biggest, since the
-  detector keeps the best.
+- **At most 8 faces,** the detector's `maxFaces`. Which eight the detector keeps of a larger group, its
+  documentation doesn't say.
 - **Confidence:** a face counts at `Face.CONFIDENCE_THRESHOLD` (0.4) or more. A false face moves the camera to nothing,
   a missed one leaves today's camera, so the stricter documented constant is the start; 0.3 is the measured fallback.
 - **The region from the eyes** (a pure function, `EyeFace`, tested on the JVM; no Android type in it): for a pair at
@@ -88,7 +89,9 @@ production code is untouched):
 - **Cancellation:** the coroutine is checked on entering the analyzer's dispatcher, after the decode and between tries; a `findFaces` that has started finishes (it can't be interrupted, a fraction of a second), and a cancelled
   analysis returns no faces and throws nothing but `CancellationException`, as the use cases of ADR-0087 §4 expect.
 - **Never throws:** `IOException` (a `DecodeException` is one), `IllegalArgumentException` and `IllegalStateException`
-  from the decoder and the detector give an empty list; an `Error` is not caught.
+  from the decoder give no faces, and so does the detector's `IllegalArgumentException`. Around the tries no
+  `IllegalStateException` is caught: a `CancellationException` is one, and a cancel must get through. An `Error` is
+  not caught. A picture under 32 px on its shorter side (a sliver, a speck) is not given to the detector.
 
 ### 3. `PhotoSubject` gets a golden: `contract/rules/photo-subject.json`
 - Android's inputs to `PhotoSubject` are now different from iOS's (faces without ages), and its tests were ported by
@@ -98,7 +101,7 @@ production code is untouched):
   tallest and an ulp either side; a face at each edge and corner (the margin cut to the photo); saliency without a face,
   with one, and none; the empty photo. Regions and results are fractions (hex bits), `isChild` a missing key for `nil`,
   and the answer is the framing (`region`, `showsChild`) or no key, and for every face whether it is near.
-- **Swift** (tests only): `Tests/DataTests/PhotoSubjectContract.swift` records it and
+- **Swift** (tests only): `Tests/DomainTests/PhotoSubjectContract.swift` records it and
   `ContractPhotoSubjectTests.swift` writes and checks it, `.serialized` like its neighbours. **Kotlin:**
   `ContractReplay.PHOTO_SUBJECT` and its entry in `replayedFiles`, and `ContractPhotoSubjectTests` in `:data`'s tests,
   which answers each case through `:domain`'s `PhotoSubject.framing` and `isInForeground`.
@@ -121,10 +124,11 @@ production code is untouched):
   `soundtracks.json` through `JsonResourceDataSource`'s own strict reader (an internal constructor taking the opener, as
   its tests do, so the JVM reads the real file), validates it and keeps it once, on `Dispatchers.IO`, under a `Mutex`
   like `BundledContentRepository`. `Soundtrack.audio` is the `file` key. It **throws** `ContentDataError`, as Swift's
-  repository throws: a missing or unreadable catalog, `Undecodable`, and the new `UnknownLicence(itemID, licence)`
-  (`original`, `cc0`), `DuplicateID` and `EmptyText(itemID)` (a blank title, mood or artist in either language). It
-  never throws `CancellationException` of its own. A file named by a track is not checked at load, as on iOS; a test
-  checks it.
+  repository throws: `MissingResource` for a catalog that isn't there, `Undecodable` for a malformed one, and the new
+  `UnknownLicence(itemID, licence)` (`original`, `cc0`), `DuplicateID` and `EmptyText(itemID)` (a blank title, mood or
+  artist in either language). A read that fails midway throws that `IOException` itself, as the content catalog's
+  does. It never throws `CancellationException` of its own. A file named by a track is checked at load, as on iOS: a
+  track whose file isn't among the assets throws `MissingResource(file)`.
 - **A track becomes a `MusicSource` in `:app`:** `BundledMusic(assets)`, `fun source(track: Soundtrack): MusicSource =
   MusicSource { assets.openFd(track.audio) }`. `:data` doesn't know `:filmkit` (`ModuleRules` allows it in tests only)
   and `:filmkit` doesn't know the tracks (ADR-0119 §1); `:app` knows both and gives the film's presenter of 4.4a a
@@ -189,7 +193,7 @@ screen, no film card, no sharing, no privacy page.
 - **ML Kit, or any model:** it sends usage metrics, or is a library and a model the app must ship and vouch for
   (ADR-0004, ADR-0084).
 - **Guessing a child from the face's size or its position:** an age is not in the eyes; a wrong guess moves the camera
-  to the wrong person, and ADR-0047 §3 allows the guess only from a classifier shown to work.
+  to the wrong person, and Android has no classifier to guess with (ADR-0047 §3 uses Vision's).
 - **Rating by sharpness, brightness or the number of faces:** a score of the dad's photos from nothing a dad would
   recognise, and ADR-0047 §7 says nothing may turn them into one.
 - **A rating or saliency model written for Android:** neither exists on the platform and neither can be checked

@@ -19,6 +19,16 @@ internal object Mp4Duration {
         }
     }
 
+    /** How many of the file's tracks are sound. */
+    fun soundTracks(file: ByteArray): Int {
+        val bytes = ByteBuffer.wrap(file)
+        val tracks = bytes.boxes(0, file.size).named("moov").flatMap { bytes.boxes(it).named("trak") }
+        return tracks.flatMap { bytes.boxes(it).named("mdia") }.count { media ->
+            val handler = bytes.boxes(media).named("hdlr").firstOrNull()
+            handler != null && bytes.text(handler.start + HANDLER_TYPE) == "soun"
+        }
+    }
+
     /** A box's payload, between [start] and [end]. */
     private class Box(
         val type: String,

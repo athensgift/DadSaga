@@ -11,6 +11,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
@@ -30,12 +32,12 @@ class PhotoAnalysisMeasurementTests {
         runBlocking<Unit> {
             assumeTrue(InstrumentationRegistry.getArguments().getString("measure") == "true")
             val photos = photos()
-            var running = true
-            var peakPss = 0
+            val running = AtomicBoolean(true)
+            val peakPss = AtomicInteger(0)
             val sampler =
                 thread(name = "photo-measure") {
-                    while (running) {
-                        peakPss = maxOf(peakPss, Debug.MemoryInfo().also(Debug::getMemoryInfo).totalPss)
+                    while (running.get()) {
+                        peakPss.accumulateAndGet(Debug.MemoryInfo().also(Debug::getMemoryInfo).totalPss, ::maxOf)
                         SystemClock.sleep(SAMPLE_MS)
                     }
                 }
@@ -70,13 +72,13 @@ class PhotoAnalysisMeasurementTests {
                 val decode = (SystemClock.elapsedRealtimeNanos() - start) / NANOS_PER_MS / (ROUNDS * photos.size)
                 Log.i(TAG, "side=$side decode alone, mean ${decode}ms")
             }
-            running = false
+            running.set(false)
             sampler.join()
             val native = (Debug.getNativeHeapAllocatedSize() - nativeBefore) / BYTES_PER_KB
             Log.i(
                 TAG,
                 "photos=${photos.size} looks=${photos.size * ROUNDS * SIDES.size * 2} pssBefore=${pssBefore}kB " +
-                    "peakPss=${peakPss}kB nativeHeapGrowth=${native}kB",
+                    "peakPss=${peakPss.get()}kB nativeHeapGrowth=${native}kB",
             )
         }
 
