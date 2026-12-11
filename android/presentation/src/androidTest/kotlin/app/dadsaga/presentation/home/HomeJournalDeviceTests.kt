@@ -2,7 +2,6 @@ package app.dadsaga.presentation.home
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,7 @@ import app.dadsaga.presentation.shared.PhotoDraft
 import app.dadsaga.presentation.shared.PhotoDrafts
 import app.dadsaga.presentation.shared.PhotoLoader
 import app.dadsaga.presentation.shared.PickedPhoto
+import app.dadsaga.presentation.shared.pressBack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -285,8 +285,7 @@ class HomeJournalDeviceTests {
     fun givenTheViewer_whenBackIsPressed_thenItClosesAndTheSheetStays() {
         openViewer(listOf("a", "b"), jpegs)
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         rule.onAllNodesWithText("1 / 2").assertCountEquals(0)
         rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertExists()
@@ -316,8 +315,7 @@ class HomeJournalDeviceTests {
         rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNodeWithText(Strings.discard.string()).performClick()
         rule.onNodeWithText(Strings.keepEditing.string()).performClick()
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         assertEquals(1, actions.discards)
         assertEquals(2, actions.keptEditing)
@@ -327,16 +325,14 @@ class HomeJournalDeviceTests {
     fun givenAnUnsavedNote_whenBackIsPressed_thenTheQuestionShowsAndTheSheetStays() {
         val state = showStateful(HomeSheet(quest(), journal = JournalDraft(note = "x")))
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         rule.onNodeWithText(Strings.discardChangesQuestion.string()).assertIsDisplayed()
         rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertExists()
         assertTrue(state.value.sheet != null)
 
         // Back again, on the question, is Keep editing: the sheet is still up.
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)
         rule.onNode(hasText(QUEST_TITLE) and isHeading()).assertIsDisplayed()
     }
@@ -370,8 +366,7 @@ class HomeJournalDeviceTests {
     fun givenNothingToLose_whenBackIsPressed_thenTheSheetClosesWithoutAsking() {
         showStateful(HomeSheet(quest()))
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)
         rule.onAllNodesWithText(QUEST_TITLE).assertCountEquals(0)
@@ -381,8 +376,7 @@ class HomeJournalDeviceTests {
     fun givenASaveUnderWay_whenBackIsPressed_thenNothingAsks_andTheJournalWaits() {
         showStateful(HomeSheet(quest(), journal = JournalDraft(note = "x")), isSaving = true)
 
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-        rule.waitForIdle()
+        rule.pressBack()
 
         assertEquals(0, actions.dismissals)
         rule.onAllNodesWithText(Strings.discardChangesQuestion.string()).assertCountEquals(0)

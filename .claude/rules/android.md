@@ -105,6 +105,13 @@ paths:
 
 ## The emulator (`ui-check-android`)
 - The one virtual device is `spike36` (Android 16, API 36, Google APIs, arm64). Never create another.
+- One instrumented run or `ui-check-android` at a time on `spike36`: each run installs its module's test package and
+  starts its own activities, so a second one at the same time kills the first's process or takes its window. A session
+  that shares the emulator asks the others first and says when it is done. A failure seen while another run was
+  going on is run again alone before anyone chases it.
+- A device test presses Back with `rule.pressBack()` (`presentation/src/androidTest/.../shared/PressBack.kt`), or with
+  the activity's `onBackPressedDispatcher` when no sheet or dialog is open, never with a key from
+  `Instrumentation.sendKeyDownUpSync`: the system gives that key to whichever window holds its focus.
   ```bash
   . /Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/env.sh   # every new shell: adb, emulator, the JDK
   export ANDROID_AVD_HOME=/Volumes/LionDisk/Projects/DadSaga-planning/spike-swift-android/avd
