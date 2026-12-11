@@ -272,7 +272,8 @@ class SagaFilmViewModel(
 
     /**
      * The sheet was dismissed: stops a film being made, waits until it has stopped and a save to the gallery has
-     * ended, and deletes every film. Safe to call more than once. The caller runs it so that it isn't cancelled halfway (ADR-0123 §1).
+     * ended, and deletes every film. Safe to call more than once. The caller runs it so that it isn't cancelled
+     * halfway (ADR-0123 §1).
      */
     suspend fun close() {
         generation += 1
