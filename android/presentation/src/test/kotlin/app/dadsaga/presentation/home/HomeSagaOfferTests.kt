@@ -1,9 +1,8 @@
 package app.dadsaga.presentation.home
 
-import java.time.Duration
-import app.dadsaga.domain.ProgressEvent
-import app.dadsaga.domain.Child
 import app.dadsaga.application.AnswerSagaOfferUseCase
+import app.dadsaga.domain.Child
+import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
@@ -21,6 +20,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Duration
 
 /** The Swift core's `HomeSagaOfferTests`: home's one calm film offer (ADR-0037 §5, ADR-0006, ADR-0123 §9). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,7 +30,10 @@ class HomeSagaOfferTests {
     private val stores =
         HomeStores(
             HomeStub.family.copy(children = listOf(baby)),
-            events = listOf(HomeStub.entry(ProgressEvent.Kind.Quest("q1"), baby, HomeStub.today.minus(Duration.ofDays(90)))),
+            events =
+                listOf(
+                    HomeStub.entry(ProgressEvent.Kind.Quest("q1"), baby, HomeStub.today.minus(Duration.ofDays(90))),
+                ),
         )
     private val answered = mutableListOf<String>()
     private val opened = mutableListOf<SagaFilmRequest>()
@@ -59,7 +62,8 @@ class HomeSagaOfferTests {
     @Test
     fun `given no occasion, when home opens, then there is no film offer`() =
         runTest {
-            val sut = home(HomeStores(HomeStub.profile).overview(), shown, reminder = FakeReminder().useCases(childScope()))
+            val sut =
+                home(HomeStores(HomeStub.profile).overview(), shown, reminder = FakeReminder().useCases(childScope()))
 
             assertNull(sut.loadedState.sagaOffer)
         }

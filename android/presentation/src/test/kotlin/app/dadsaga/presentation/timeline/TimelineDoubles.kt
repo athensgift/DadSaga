@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.timeline
 
-import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultUpdateJournalUseCase
@@ -19,6 +18,7 @@ import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.StoredSaga
 import app.dadsaga.domain.TimelineEntry
+import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.home.FakeLoadPhotos
 import app.dadsaga.presentation.home.HomeStores
 import app.dadsaga.presentation.home.HomeStub

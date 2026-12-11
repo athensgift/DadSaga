@@ -1,18 +1,17 @@
 package app.dadsaga
 
-import org.junit.Assert.assertArrayEquals
-import java.util.UUID
-import app.dadsaga.presentation.film.platform.SagaFilmShare
-import android.provider.OpenableColumns
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.data.incoming.CachedIncomingPhotoFiles
+import app.dadsaga.presentation.film.platform.SagaFilmShare
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -21,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.UUID
 
 /**
  * The camera app's way in, through the container's own `incomingPhotos` and the manifest's `SharedFileProvider`

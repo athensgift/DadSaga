@@ -108,9 +108,8 @@ class SagaFilmViewModel(
     }
 
     fun selectPeriod(id: String): Job? {
-        val film = film
-        if (state.value !is SagaFilmViewState.Ready || film == null || id == film.period.choiceID) return null
-        val period = film.choosablePeriods.firstOrNull { it.choiceID == id } ?: return null
+        val film = film?.takeIf { state.value is SagaFilmViewState.Ready && id != it.period.choiceID }
+        val period = film?.choosablePeriods?.firstOrNull { it.choiceID == id } ?: return null
         return scope.launch { load(SagaFilmRequest(childID = film.child.id, period = period)) }
     }
 
@@ -136,9 +135,8 @@ class SagaFilmViewModel(
      * start; nothing starts playing otherwise. The returned job ends once this choice is saved.
      */
     fun selectMusic(id: String): Job? {
-        val film = film
-        if (state.value !is SagaFilmViewState.Ready || film == null || id == music?.id) return null
-        val track = film.soundtracks.firstOrNull { it.id == id } ?: return null
+        val film = film?.takeIf { state.value is SagaFilmViewState.Ready && id != music?.id }
+        val track = film?.soundtracks?.firstOrNull { it.id == id } ?: return null
         soundtrackID = id
         if (listening != null) {
             stopListening()
@@ -237,8 +235,10 @@ class SagaFilmViewModel(
 
     /** Saves the made film to the gallery (ADR-0123 §6). A second tap while it saves, or once saved, does nothing. */
     fun saveToGallery(): Job? {
-        val made = (state.value as? SagaFilmViewState.Made)?.made ?: return null
-        if (made.save == SagaFilmSave.Saving || made.save is SagaFilmSave.Saved) return null
+        val made =
+            (state.value as? SagaFilmViewState.Made)?.made?.takeIf {
+                it.save == SagaFilmSave.Idle || it.save is SagaFilmSave.Failed
+            } ?: return null
         mutableState.value = SagaFilmViewState.Made(made.copy(save = SagaFilmSave.Saving))
         val job =
             scope.launch(start = CoroutineStart.LAZY) {
@@ -311,7 +311,7 @@ class SagaFilmViewModel(
             } catch (error: CancellationException) {
                 throw error
             } catch (
-                @Suppress("TooGenericExceptionCaught") error: Exception,
+                @Suppress("TooGenericExceptionCaught", "SwallowedException") error: Exception,
             ) {
                 // iOS's `try?`: a store that can't be read and no bundled music both say "Try again".
                 null
@@ -339,8 +339,7 @@ class SagaFilmViewModel(
 
     /** Shows the choices as they are now, keeping the notice and when the last film failed. */
     private fun refreshChoices() {
-        if (state.value !is SagaFilmViewState.Ready) return
-        val film = film ?: return
+        val film = film?.takeIf { state.value is SagaFilmViewState.Ready } ?: return
         val music = music ?: return
         mutableState.value = SagaFilmViewState.Ready(SagaFilmSetupBuilder(zone()).setup(film, choices(music, film)))
     }

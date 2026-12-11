@@ -102,8 +102,8 @@ class MediaStoreFilmSaver(
         private val fullDiskWords = listOf("ENOSPC", "No space left on device")
 
         /**
-         * Whether [error] or a cause says the disk is full, from libcore's and bionic's fixed English text, as `:data`'s
-         * copy reads it (ADR-0091 §4).
+         * Whether [error] or a cause says the disk is full, from libcore's and bionic's fixed English text, as
+         * `:data`'s copy reads it (ADR-0091 §4).
          */
         internal fun isDiskFull(error: Throwable): Boolean =
             generateSequence(error) { it.cause }

@@ -26,7 +26,8 @@ class SagaFilmSheetHostTests {
     private suspend fun TestScope.host(): SagaFilmSheetHost {
         fixture.family()
         fixture.record(ProgressEvent.Kind.Quest("q1"), months = 1)
-        val scope = CoroutineScope(backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext.job))
+        val scope =
+            CoroutineScope(backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext.job))
         return SagaFilmSheetHost(
             makeViewModel = { request ->
                 requests += request

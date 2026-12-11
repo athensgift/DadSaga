@@ -12,6 +12,7 @@ import app.dadsaga.domain.hero
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.skillName
+import app.dadsaga.presentation.reminder.ReminderUseCases
 import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.ChildChoiceMaker
 import app.dadsaga.presentation.shared.CompanionStage
@@ -225,6 +226,16 @@ object HomeContentMaker {
     /** Whether the dad has recorded a quest with any of his children: the reminder is offered only after that. */
     fun hasDoneAQuest(overview: HomeOverview): Boolean =
         overview.profile.children.any { overview.progress.questCompletions(it.id).isNotEmpty() }
+
+    /**
+     * The reminder's offer for [overview], read only once a quest is done, and never after the dad [answered]:
+     * otherwise home opens no settings.
+     */
+    suspend fun readReminderOffer(
+        overview: HomeOverview,
+        reminder: ReminderUseCases,
+        answered: Boolean,
+    ): ReminderOffer? = if (answered || !hasDoneAQuest(overview)) null else reminderOffer(reminder.status())
 
     /** iOS's `makeReminderOffer`: only while the dad has not answered it and the system has never asked him. */
     fun reminderOffer(status: WeeklyReminderStatus): ReminderOffer? {

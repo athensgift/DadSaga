@@ -98,7 +98,8 @@ class RootViewModel(
         if (held == setOf(UnsavedScope.FAMILY)) select(RootTab.SETTINGS)
         if (held.isNotEmpty()) return
         waitingLink = null
-        // What floats over every tab closes as the screens' own sheets do: the film sheet, its film stopped (ADR-0123 §1).
+        // What floats over every tab closes as the screens' own sheets do: the film sheet, its film stopped
+        // (ADR-0123 §1).
         onLinkOpening()
         mutableLinksOpened.value += 1
         select(RootTab.ADVENTURE)

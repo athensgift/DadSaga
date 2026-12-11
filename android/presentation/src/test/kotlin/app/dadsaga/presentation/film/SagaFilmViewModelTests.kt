@@ -29,7 +29,7 @@ class SagaFilmViewModelTests {
     }
 
     @Test
-    fun `given a family on a first birthday, when the sheet opens, then it offers the year, the formats and the music`() =
+    fun `given a first birthday, when the sheet opens, then it offers the year, the formats and the music`() =
         runTest {
             familyWithAQuest()
 
