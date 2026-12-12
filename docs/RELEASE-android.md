@@ -175,8 +175,11 @@ last="$merge^2"
       test passes in CI.
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
       ported. CI's `android-tests` fails on a release branch otherwise.
-- [ ] In the merge back's pull request (below): `.claude/rules/android.md` loses the line that records the copy's
-      fixture again before the first production release, and says the schema's `1.json` and the fixture are frozen.
+- [ ] **The freeze's tests** pass in CI on the release branch, unchanged since 1.0.0: `StoreVersioningTests` pins
+      schema 1's identity hash, `StoreV1FixtureTests` opens the store 1.0 wrote
+      (`android/data/src/test/resources/store/v1/DadSaga.db`) and reads it back whole, `SagaCopyV1FixtureTests` pins
+      `copy.zip`'s SHA-256, and `FrozenNamesTests` the names of ADR-0089 §8. A pull request that changes a pinned value
+      is a new version with its migration, never a new pin.
 
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to

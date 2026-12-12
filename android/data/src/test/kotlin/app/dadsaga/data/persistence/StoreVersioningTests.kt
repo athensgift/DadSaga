@@ -163,9 +163,13 @@ class StoreVersioningTests {
             database.close()
         }
 
-    /** Kotlin only: with CI's check that the exported schema is committed, the commit is the schema the code makes. */
+    /**
+     * Kotlin only: schema 1 is frozen with Android 1.0 (ADR-0088 §6, ADR-0083 §4). The new store's identity is the
+     * committed `1.json`'s, and both are the hash pinned here: an entity edit that records `1.json` again fails until
+     * it is version 2 with a migration.
+     */
     @Test
-    fun `given a new store, when it opens, then its identity is the committed schema's`() =
+    fun `given a new store, when it opens, then its identity is the committed schema's, frozen with 1-0`() =
         runTest {
             storeMadeByTheApp()
             val schemas = File(checkNotNull(System.getProperty(SCHEMAS_PROPERTY)) { "$SCHEMAS_PROPERTY is not set" })
@@ -181,7 +185,8 @@ class StoreVersioningTests {
 
             val stored = raw(storeFile) { it.text("SELECT identity_hash FROM room_master_table") }
 
-            assertEquals(committed, stored)
+            assertEquals(SCHEMA_1_IDENTITY, committed)
+            assertEquals(SCHEMA_1_IDENTITY, stored)
         }
 
     private fun store() = LocalStore.at(storeFile)
@@ -344,5 +349,8 @@ class StoreVersioningTests {
     private companion object {
         /** Set by `dadsaga.room` on every test task. */
         const val SCHEMAS_PROPERTY = "dadsaga.room.schemas"
+
+        /** Room's identity hash of schema 1, as Android 1.0 shipped it (`1.json`'s `identityHash`). */
+        const val SCHEMA_1_IDENTITY = "a5e492dc086ff104ffc53d689f790e8d"
     }
 }
