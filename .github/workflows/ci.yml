@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [develop, 'release/**', 'hotfix/**', feature/android-release-gates]
+    branches: [develop, 'release/**', 'hotfix/**']
   pull_request:
 
 permissions:
@@ -249,8 +249,7 @@ jobs:
       github.event_name == 'push' && (
         github.ref == 'refs/heads/develop' ||
         startsWith(github.ref, 'refs/heads/release/android/') ||
-        startsWith(github.ref, 'refs/heads/hotfix/android/') ||
-        github.ref == 'refs/heads/feature/android-release-gates'
+        startsWith(github.ref, 'refs/heads/hotfix/android/')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -157,13 +157,15 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
             tasks.named("check") { dependsOn(sqliteCheck) }
 
             // The AAB Play gets is built on the Mac, where no GITHUB_REF says it is a release (ADR-0083 §6): a bundle
-            // signed with the upload key is one, and so is any bundle built on CI for a release or hotfix branch.
+            // signed with the upload key is one, and so is any bundle built on CI for a release or hotfix branch. The DSL
+            // is final once the variants are made; the variant API can't tell whether a key is set.
             val signed =
                 extensions
                     .getByType(ApplicationExtension::class.java)
                     .buildTypes
                     .getByName("release")
-                    .signingConfig != null
+                    .signingConfig
+                    ?.name == "upload"
             val contractPending =
                 tasks.register("checkContractPendingForRelease", CheckContractPending::class.java) {
                     group = "verification"
