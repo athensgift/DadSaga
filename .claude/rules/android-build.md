@@ -11,6 +11,8 @@ paths:
   - "android/localization/**"
   - "android/designsystem/**"
   - "contract/**"
+  - "android/contractreplay/**"
+  - "android/*/src/test/**/Contract*"
   - "docs/play/**"
 ---
 # Android: rules the build checks

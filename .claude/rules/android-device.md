@@ -1,14 +1,14 @@
 ---
 paths:
   - "android/*/src/androidTest/**"
-  - "android/app/src/main/kotlin/app/dadsaga/MainActivity.kt"
-  - "android/app/src/main/kotlin/app/dadsaga/SharedFileProvider.kt"
-  - "android/app/src/main/assets/**"
+  - "android/app/src/main/**"
+  - "android/app/build.gradle.kts"
+  - "android/build-logic/**/GenerateStrings*"
+  - "Packages/DadSagaKit/Sources/SagaMusic/**"
   - "android/data/src/main/**/sagacopy/**"
   - "android/data/src/main/**/reminder/**"
   - "android/data/src/main/**/photoanalysis/**"
   - "android/data/src/main/**/*Photo*"
-  - "android/data/src/main/**/PixelSize*"
   - "android/designsystem/**"
   - "android/heroart/**"
   - "android/filmkit/**"
