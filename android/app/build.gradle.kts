@@ -14,7 +14,7 @@ android {
         // Permanent once published (ADR-0084 §2).
         applicationId = "app.dadsaga"
         // The shared major.minor with Android's own patch; both change on a release branch only (ADR-0083 §2, §3).
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         versionCode = 1
         // The read-back of every string runs only by hand, on the emulator (ADR-0096 §10); `check` compiles it.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
