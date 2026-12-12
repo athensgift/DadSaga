@@ -11,5 +11,19 @@
   "skillOverrides": {
     "adopt-c-bounds-safety": "off",
     "building-document-based-swiftui-applications": "off"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-changed.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

@@ -17,6 +17,8 @@ swiftlint --strict
 xcodegen generate && xcodebuild build -quiet -project DadSaga.xcodeproj -scheme DadSaga \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```
+- A hook (`.claude/hooks/lint-changed.sh`) runs SwiftLint on every Swift file Claude edits; `swiftlint --strict`
+  over the whole tree still runs before the PR.
 - Green tests: exit status 0 and nine "Test run with" lines, one per test target, all passed.
 - Keep command output out of the context: `xcodebuild` always with `-quiet`, tests filtered to failures and the summary
   as above. Read the full log only when the filtered one doesn't explain a failure.

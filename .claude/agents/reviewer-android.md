@@ -41,8 +41,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
 7. Strings (ADR-0084 §3): every key has el and en and a stable name in `android/strings/names.json`; a name never
    changes once given; Android-only text is in `android/strings/Android.xcstrings`; no shared string that names iPhone,
    iOS, App Store, AirDrop, Files or iCloud is used.
-8. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" on every ADR it changes, and has
-   the right status. An accepted ADR's body is not rewritten.
+8. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" (its number and
+   sections, no note) on every ADR it changes, and has the right status. An accepted ADR's body is not rewritten.
 9. Missing tests (the Swift suite's name, Given/When/Then test names) and missing el/en text.
 
 Report findings ranked by severity with file:line. Do not edit files.

@@ -12,9 +12,6 @@ write this code, and you do not change it.
 The brief names the change, the screen(s) and what should look right. If it does not, read `git diff develop...HEAD` to
 find them.
 
-Android's files arrive PR by PR. If a file or folder named here is not in the branch yet, say so in the report and skip
-that check; don't guess a command or a device.
-
 1. Pick the device: the emulator `.claude/rules/android.md` names. Never create another virtual device. Use the owner's
    phone only when the brief asks for it and `adb devices` already lists it.
 2. Build and install with the commands in `.claude/rules/android.md`. If the build fails, stop and report the first
