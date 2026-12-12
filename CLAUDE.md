@@ -7,8 +7,8 @@ Replies to the owner are in Greek.
 ## Commands (Done = green)
 Each platform's commands are in a rule that loads with its files (ADR-0083 §8): iOS (`App`, `Widget`, `UITests`,
 `SnapshotTests`, `Packages`, `Tools`, `project.yml`, `.swiftlint.yml`) in `.claude/rules/ios.md`, with the note on the
-paused snapshots and accessibility audit; Android (`android/`) in `.claude/rules/android.md`. Before calling a change
-done, read the rule of each platform it touches and run its commands.
+paused snapshots and accessibility audit; Android (`android/`) in `.claude/rules/android.md`, with `android-device.md`
+and `android-build.md`. Before calling a change done, read the rule of each platform it touches and run its commands.
 
 ## Rules that aren't in the code
 - The product rules in [ADR-0006](docs/adr/0006-no-pressure-game-design.md) are non-negotiable: XP for the dad's actions
@@ -17,7 +17,8 @@ done, read the rule of each platform it touches and run its commands.
 - A new feature goes Domain → Application (use case protocol + `Default…`) → Data → Presentation (ViewModel,
   ViewState, View) → `App/DI/AppContainer.swift` ([ADR-0007](docs/adr/0007-clean-architecture.md)).
 - Check the [ADR index](docs/adr/README.md) before a feature or design question. A significant decision is a new ADR:
-  accepted ones aren't rewritten but superseded; add its index row and a "Changed by" note on any ADR it changes.
+  accepted ones aren't rewritten but superseded; add its one-line index row and its number (and sections) under
+  "Changed by" on any ADR it changes.
 - A change in what either app handles always changes its declarations in the same PR: on iOS (a stored field, a
   framework or SDK, an Info.plist key, a required-reason API; ADR-0051) the privacy manifests, on Android (a stored
   field, library, permission or manifest component; ADR-0083 §7) the merged-manifest allow-list and
@@ -44,8 +45,9 @@ done, read the rule of each platform it touches and run its commands.
   is done and report only what they saw. The brief names the screen, how to reach it, and only the states the change
   touches (fold for layout, dark for colour, English for text length); a re-check names only what the fix changed.
   The main session never opens their screenshots: the paths are for the owner; a question goes back to the subagent.
-- A brief names the ADRs that apply (the subagent reads no others) and asks for a short report: findings, decisions
-  and paths, without restating the brief, plan or diff.
+- A brief names the ADRs that apply (the subagent reads no others); after an `architect` plan, they are the
+  `ADRs that apply:` line of `.claude/plans/<branch>.md`, so no one searches the index again. It asks for a short
+  report: findings, decisions and paths, without restating the brief, plan or diff.
 - A fix that fails twice: stop and hand it to `fable-hard`. Fable is used normally (Max plan).
 - `content` writes the cards; `fact-check` checks every card with health or safety information before the PR.
 
@@ -57,7 +59,7 @@ Everything in the main session's context is paid for again on every later call. 
 - A question one search or one read answers is answered here, not by a subagent.
 - Never stop to ask the owner for `/compact`: automatic compaction handles a full context. Write the plan down
   (the ADR, or `.claude/plans/<branch>.md`, which git ignores) so nothing depends on the conversation.
-- A coordinator session lasts one day; the next starts fresh from the memory's "Current state", kept current.
+- A coordinator session lasts one day; the next starts fresh from the memory's `current-state`, kept current.
 - The claude.ai connectors and the plugins and skills this project doesn't use are off in `.claude/settings.json`
   (`env`, `enabledPlugins`, `skillOverrides`); the owner turns a connector on per session from the connectors menu;
   a plugin or skill that becomes useful is turned back on in that file.

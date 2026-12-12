@@ -21,8 +21,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
    manifests (`App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy`) change in the same
    PR. Check that both privacy pages (`web/privacy`, `web/el/privacy`) are still true and complete; they change only
    when they aren't.
-5. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" on every ADR it changes, and has
-   the right status. An accepted ADR's body is not rewritten.
+5. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" (its number and the changed ADR's
+   sections, no note) on every ADR it changes, and has the right status. An accepted ADR's body is not rewritten.
 6. The website: every page change exists in both `web/` (English) and `web/el/` (Greek).
 7. Missing tests (Swift Testing, Given/When/Then names) and missing el/en content.
 

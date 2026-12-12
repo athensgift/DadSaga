@@ -94,7 +94,7 @@ default language's graphics" is turned off for the screenshots and the feature g
 
 ### How they are made
 
-All of it is drawn again by one script, on `spike36` with the debug build installed (`.claude/rules/android.md`), from
+All of it is drawn again by one script, on `spike36` with the debug build installed (`.claude/rules/android-device.md`), from
 the repository root:
 
 ```bash
