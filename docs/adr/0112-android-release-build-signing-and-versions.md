@@ -2,8 +2,9 @@
 
 **Status:** Proposed (2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
 track, and adds to ADR-0083 §2 that every testing upload is built from the version's release branch too; it changes
-no other rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
-no `0.1.0` builds; every build is a candidate for the production release whose versionName it carries.
+no other rule of ADR-0083 §2 or §3. §3 also adds to ADR-0083 §6's gate the hotfix branches and the signed bundle. §3
+changed on 2026-12-12, at the owner's word, before the first upload: no `0.1.0` builds; every build is a candidate for
+the production release whose versionName it carries.
 
 ## Context
 - All of Android's MVP screens are on `develop` (Phase 2). The owner wants a build on Play's internal testing track,

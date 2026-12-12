@@ -29,8 +29,7 @@ object ContractPending {
     fun isAndroidRelease(
         ref: String?,
         headRef: String?,
-    ): Boolean =
-        RELEASE_BRANCHES.any { ref.orEmpty().startsWith("refs/heads/$it") || headRef.orEmpty().startsWith(it) }
+    ): Boolean = RELEASE_BRANCHES.any { ref.orEmpty().startsWith("refs/heads/$it") || headRef.orEmpty().startsWith(it) }
 
     /** The list's problems; when [releasing], a list that isn't empty is one. */
     fun violations(

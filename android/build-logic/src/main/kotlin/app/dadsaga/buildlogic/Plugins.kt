@@ -162,7 +162,7 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                 extensions
                     .getByType(ApplicationExtension::class.java)
                     .buildTypes
-                    .getByName(variant.buildType!!)
+                    .getByName("release")
                     .signingConfig != null
             val contractPending =
                 tasks.register("checkContractPendingForRelease", CheckContractPending::class.java) {
@@ -171,7 +171,9 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                     pendingList.set(rootProject.layout.projectDirectory.file("contract-pending.json"))
                     releasing.set(androidReleaseRef().map { it || signed })
                 }
-            tasks.named { it == "bundle${variant.name.replaceFirstChar(Char::uppercase)}" }.configureEach {
+            // Before the bundle is packaged, so a refused one is never written; `bundleRelease` follows from it.
+            val variantName = variant.name.replaceFirstChar(Char::uppercase)
+            tasks.named { it == "package${variantName}Bundle" || it == "bundle$variantName" }.configureEach {
                 dependsOn(contractPending)
             }
         }

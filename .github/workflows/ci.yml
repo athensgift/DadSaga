@@ -168,7 +168,7 @@ jobs:
   #
   # `./gradlew check` is every module's ktlint, detekt, Android lint and tests, build-logic's own tests, the dependency
   # rule by module, the merged-manifest check (no INTERNET, no Google services, nothing off the allow-list, no cloud
-  # backup), the contract's pending list, which must be empty on an Android release branch (ADR-0083 §6), the UI
+  # backup), the contract's pending list, which must be empty on an Android release or hotfix branch (ADR-0083 §6), the UI
   # strings generated from the catalogs and linked by aapt2 (ADR-0085), and the design tokens generated from the
   # contract, with iOS's contrast rules run on them (ADR-0086).
   android-tests:
@@ -268,21 +268,28 @@ jobs:
         working-directory: android
         run: ./gradlew :app:bundleRelease
 
-      # Play refuses an update whose native libraries don't support 16 KB pages (ADR-0084, Context): every ELF `LOAD`
-      # segment of every `.so` in the bundle must be aligned to at least 0x4000. Play builds the APKs from the bundle
-      # and aligns their zip entries itself.
+      # Play refuses an update whose 64-bit native libraries don't support 16 KB pages (ADR-0084, Context): every ELF
+      # `LOAD` segment of every arm64-v8a and x86_64 `.so` in the bundle must be aligned to at least 0x4000. Play builds
+      # the APKs from the bundle and aligns their zip entries itself. The bundled SQLite is native, so finding no
+      # library means the bundle wasn't read.
       - name: Native libraries are 16 KB-aligned
         run: |
           aab=android/app/build/outputs/bundle/release/app-release.aab
           libs="$RUNNER_TEMP/aab-libs"
           mkdir -p "$libs"
-          unzip -q "$aab" 'base/lib/*' -d "$libs" 2>/dev/null || true
+          unzip -q "$aab" 'base/lib/arm64-v8a/*' 'base/lib/x86_64/*' -d "$libs"
           found=0
           failed=0
           while IFS= read -r -d '' so; do
             found=$((found + 1))
+            readelf -lW "$so" > "$RUNNER_TEMP/segments.txt"
             # Each LOAD line's last field is its alignment.
-            for align in $(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
+            aligns=$(awk '$1 == "LOAD" { print $NF }' "$RUNNER_TEMP/segments.txt")
+            if [ -z "$aligns" ]; then
+              echo "${so#"$libs"/}: no LOAD segment read"
+              failed=1
+            fi
+            for align in $aligns; do
               if [ $((align)) -lt $((0x4000)) ]; then
                 echo "${so#"$libs"/}: a LOAD segment aligned to $align, under 16 KB"
                 failed=1
@@ -290,4 +297,5 @@ jobs:
             done
           done < <(find "$libs" -name '*.so' -print0)
           echo "$found native libraries checked."
+          [ "$found" -gt 0 ] || failed=1
           exit $failed
