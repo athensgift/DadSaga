@@ -73,7 +73,9 @@ class FrozenNamesTests {
     @Test
     fun `given the light appearance as 1-0 stores it, when the app reads it, then it is light`() =
         runTest {
-            seed("datastore/preferences.preferences_pb") { it[stringPreferencesKey("preferences.appearance")] = "light" }
+            seed("datastore/preferences.preferences_pb") {
+                it[stringPreferencesKey("preferences.appearance")] = "light"
+            }
 
             val read = DataStorePreferencesRepository.inFiles(filesDir).fetch()
 
