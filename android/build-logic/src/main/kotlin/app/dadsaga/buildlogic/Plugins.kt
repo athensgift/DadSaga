@@ -12,6 +12,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.PathSensitivity
@@ -58,6 +59,15 @@ private fun Project.configureTests() {
     dependencies.add("testRuntimeOnly", catalog.findLibrary("junit-platform-launcher").get())
     tasks.withType(Test::class.java).configureEach { useJUnitPlatform() }
 }
+
+/** True on CI for an Android release or hotfix branch and for its pull request (ADR-0083 §6). */
+private fun Project.androidReleaseRef(): Provider<Boolean> =
+    providers
+        .environmentVariable("GITHUB_REF")
+        .orElse("")
+        .zip(providers.environmentVariable("GITHUB_HEAD_REF").orElse("")) { ref, headRef ->
+            ContractPending.isAndroidRelease(ref, headRef)
+        }
 
 /** `:domain` and `:application`: Kotlin/JVM with no Android plugin, so no Android class can be imported. */
 class KotlinJvmModulePlugin : Plugin<Project> {
@@ -145,6 +155,25 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                     )
                 }
             tasks.named("check") { dependsOn(sqliteCheck) }
+
+            // The AAB Play gets is built on the Mac, where no GITHUB_REF says it is a release (ADR-0083 §6): a bundle
+            // signed with the upload key is one, and so is any bundle built on CI for a release or hotfix branch.
+            val signed =
+                extensions
+                    .getByType(ApplicationExtension::class.java)
+                    .buildTypes
+                    .getByName(variant.buildType!!)
+                    .signingConfig != null
+            val contractPending =
+                tasks.register("checkContractPendingForRelease", CheckContractPending::class.java) {
+                    group = "verification"
+                    description = "Checks that contract-pending.json is empty before a release bundle is built."
+                    pendingList.set(rootProject.layout.projectDirectory.file("contract-pending.json"))
+                    releasing.set(androidReleaseRef().map { it || signed })
+                }
+            tasks.named { it == "bundle${variant.name.replaceFirstChar(Char::uppercase)}" }.configureEach {
+                dependsOn(contractPending)
+            }
         }
     }
 }
@@ -304,8 +333,7 @@ class RootPlugin : Plugin<Project> {
                     group = "verification"
                     description = "Checks contract-pending.json; on an Android release it must be empty."
                     pendingList.set(layout.projectDirectory.file("contract-pending.json"))
-                    ref.set(providers.environmentVariable("GITHUB_REF"))
-                    headRef.set(providers.environmentVariable("GITHUB_HEAD_REF"))
+                    releasing.set(androidReleaseRef())
                 }
             // Named from here, not by each module, so a module that skips the convention plugins is still checked and
             // a manifest check that goes missing fails the build. build-logic is absent only in its own tests.

@@ -59,8 +59,6 @@ Done on 2026-12-01, kept here for a new account or a second app.
 ## Each build sent to Play
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play
 hasn't seen (ADR-0112 §3).
-- [ ] `android/contract-pending.json` is `[]` on the branch the build is cut from (`develop` for a version's first build,
-      the release branch after).
 - [ ] The version's first build: cut `release/android/<version>` from `develop`, with `versionName` the version it is a
       candidate for (`docs/RELEASE.md`; Android 1.0 is `1.0.0`) and `versionCode` one above the last uploaded, in
       `android/app/build.gradle.kts`. A later build of the same version (a fix found in testing): the fix and a
@@ -70,7 +68,8 @@ hasn't seen (ADR-0112 §3).
   export DADSAGA_UPLOAD_KEYSTORE_PASSWORD="$(security find-generic-password -a "$USER" -s dadsaga-upload-key -w)"
   (cd android && ./gradlew :app:bundleRelease)
   ```
-  The AAB is `android/app/build/outputs/bundle/release/app-release.aab`. A warning that part of the upload key is
+  The AAB is `android/app/build/outputs/bundle/release/app-release.aab`. A signed bundle isn't built while
+  `android/contract-pending.json` lists a golden (ADR-0083 §6): port it first. A warning that part of the upload key is
   missing means the AAB is unsigned and Play will refuse it.
 - [ ] Check that the upload key signed it: the line must read `Owner: O=FAFOUTIS BROTHERS E.E., C=GR`, not
       `CN=Android Debug`, and "Not a signed jar file" means it is unsigned.
@@ -144,6 +143,15 @@ answers' Android steps and the privacy pages' film section.
   `major.minor` whose features Android has and patch 0 (ADR-0083 §3). Android 1.0's is `release/android/1.0.0`, first
   uploaded as `1.0.0` (1) on 2026-12-12.
 - [ ] Check what the first production release freezes (below) on that branch.
+- [ ] The instrumented tests on the candidate's commit, which CI doesn't run (`check` only compiles them): the copy on
+      the device, the photo codec, EXIF, the face detector, the film's read-back, renderer and save, the strings, the
+      widget, the components and the hero art. With only `spike36` connected (`.claude/rules/android-device.md`):
+      ```bash
+      (cd android && ./gradlew :data:connectedDebugAndroidTest :filmkit:connectedDebugAndroidTest \
+        :presentation:connectedDebugAndroidTest :app:connectedDebugAndroidTest :widget:connectedDebugAndroidTest \
+        :designsystem:connectedDebugAndroidTest :heroart:connectedDebugAndroidTest -q)
+      ```
+      Green, or the candidate starts over with the fix. The measurements skip themselves.
 - The candidate is the last build sent to internal testing: that AAB is promoted, never built again. A fix found from
   here on is made on the release branch, with `versionCode` raised again, built and sent to internal testing as in
   "Each build sent to Play", and the candidate starts over. Only fixes go on the branch (ADR-0083 §2): later work on
@@ -172,7 +180,8 @@ last=<the commit in the last release's name>
       needs no new build; the tag still goes on the commit the AAB was built from. If it has, the record exists and its
       test passes in CI.
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
-      ported. CI's `android-tests` fails on a release branch otherwise.
+      ported. CI's `android-tests` fails on a release or hotfix branch otherwise, and `bundleRelease` fails on a signed
+      bundle.
 - [ ] In the merge back's pull request (below): `.claude/rules/android.md` loses the line that records the copy's
       fixture again before the first production release, and says the schema's `1.json` and the fixture are frozen.
 

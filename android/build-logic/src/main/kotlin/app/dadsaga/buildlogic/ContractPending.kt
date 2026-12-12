@@ -8,7 +8,6 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -19,17 +18,24 @@ import org.gradle.api.tasks.TaskAction
  * reads the same list when the contract arrives.
  */
 object ContractPending {
-    private const val RELEASE_BRANCH = "release/android/"
+    /** The branches an Android build ships from (`docs/RELEASE.md`). */
+    private val RELEASE_BRANCHES = listOf("release/android/", "hotfix/android/")
     private const val ENTRY_FORMAT = "{\"golden\": \"contract/<path>\", \"pullRequest\": <number>}"
 
     /**
-     * [ref] is `GITHUB_REF` and [headRef] is `GITHUB_HEAD_REF`: on a push to an Android release branch, and on its
-     * pull request into `develop`, the list must be empty.
+     * [ref] is `GITHUB_REF` and [headRef] is `GITHUB_HEAD_REF`: true on a push to an Android release or hotfix branch,
+     * and on its pull request into `develop`.
      */
-    fun violations(
-        json: String,
+    fun isAndroidRelease(
         ref: String?,
         headRef: String?,
+    ): Boolean =
+        RELEASE_BRANCHES.any { ref.orEmpty().startsWith("refs/heads/$it") || headRef.orEmpty().startsWith(it) }
+
+    /** The list's problems; when [releasing], a list that isn't empty is one. */
+    fun violations(
+        json: String,
+        releasing: Boolean,
     ): List<String> {
         val entries = parsedList(json) ?: return listOf("contract-pending.json must be a JSON array.")
 
@@ -42,8 +48,6 @@ object ContractPending {
             goldens.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.map {
                 "contract-pending.json lists $it more than once."
             }
-        val releasing =
-            ref.orEmpty().startsWith("refs/heads/$RELEASE_BRANCH") || headRef.orEmpty().startsWith(RELEASE_BRANCH)
         val gate =
             listOfNotNull(
                 "An Android release can't ship while contract-pending.json lists goldens: ${goldens.joinToString()}."
@@ -71,23 +75,21 @@ object ContractPending {
     }
 }
 
+/**
+ * Checks the list; when [releasing] is true, a list that isn't empty fails it. The root's `check` sets it on an Android
+ * release or hotfix branch; the app's release bundle sets it whenever the bundle is signed for Play or built on one.
+ */
 abstract class CheckContractPending : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val pendingList: RegularFileProperty
 
     @get:Input
-    @get:Optional
-    abstract val ref: Property<String>
-
-    @get:Input
-    @get:Optional
-    abstract val headRef: Property<String>
+    abstract val releasing: Property<Boolean>
 
     @TaskAction
     fun check() {
-        val violations =
-            ContractPending.violations(pendingList.get().asFile.readText(), ref.orNull, headRef.orNull)
+        val violations = ContractPending.violations(pendingList.get().asFile.readText(), releasing.get())
         if (violations.isNotEmpty()) {
             throw GradleException(
                 (listOf("The contract's pending list (ADR-0083 §6):") + violations).joinToString("\n  "),
