@@ -19,9 +19,9 @@ graph. These six are part of it. None of them is a precedent beyond its limit.
   that collects the adopted photos' ids.
 - **Why:** a `URL` is a Foundation value that says which file, as an id does. Wrapping it would add a type and two
   conversions and hide nothing. `Synchronization` is part of the Swift toolchain, not a framework with a world of its
-  own.
+  own. (`AppLink.url` is not a file: it is the app's own `dadsaga://` link.)
 - **Limit:** Application passes the `URL` on and never opens, reads, writes or deletes by it: that is for Data, or for
-  Presentation's player, film renderer and share sheet. `Synchronization` is the one module allowed beyond `Domain` and Foundation.
+  Presentation's player and share sheet and FilmKit's renderer. `Synchronization` is the one module allowed beyond `Domain` and Foundation.
   This is iOS's rule only: Android's Application stays plain Kotlin and names a picked file by text (`PickedFile`).
 
 ### 2. `App/DI/DeviceData.swift` is part of the composition root
@@ -42,7 +42,8 @@ graph. These six are part of it. None of them is a precedent beyond its limit.
 
 ### 4. `:widget` uses DataStore for Glance's own state
 - **What:** `WidgetChoice` (the child and the photo switch of one widget) reads and writes Glance's per-widget
-  `Preferences`, so `:widget` depends on `datastore-preferences-core`.
+  `Preferences`, so `:widget` depends on `datastore-preferences-core`. `:app`'s composition root reads and writes the
+  same state through `WidgetChoice`, for the widget's settings page.
 - **Why:** it is Glance's state, one file per widget, made and deleted by Glance (ADR-0114 §6). A port in Application
   and an implementation in Data would only pass Glance's own type through two more modules.
 - **Limit:** only Glance's state of a placed widget, holding choices about what that widget draws. `:widget` still
@@ -57,10 +58,12 @@ graph. These six are part of it. None of them is a precedent beyond its limit.
 - **Limit:** the members share ports and are steps of, or entries into, one operation. A screen's unrelated actions are
   separate use cases.
 
-### 6. DesignSystem has `QuestCard.Style { quest, boss }` and `DSColor.boss`
-- **What:** the card's two looks and a colour token are named after the two kinds of card they are drawn for.
+### 6. DesignSystem's looks are named after the game
+- **What:** `QuestCard` and `DoneCardRow` with the styles `.quest` and `.boss`; the colours `DSColor.xp`, `legendary`,
+  `boss`, `heroInk` and `heroHighlight`; the hero's inks, `DSHeroInk`; the film's `DSFilm.legendary` and `boss`; and
+  their counterparts in Android's `:designsystem` (`QuestCardStyle`'s `QUEST` and `BOSS`, among them).
 - **Why:** the names say what a look is for. DesignSystem still depends on nothing, so it cannot name a `Domain` type.
-- **Limit:** a name of a look only. DesignSystem imports no other target, decides nothing from the game (which card is a
+- **Limit:** names of looks only. DesignSystem imports no other target, decides nothing from the game (which card is a
   boss is Presentation's mapping) and holds no card's text or rule.
 
 ## Rejected
@@ -73,3 +76,5 @@ graph. These six are part of it. None of them is a precedent beyond its limit.
 - No code changes.
 - A review that meets one of these cites this record; one that finds a case past its limit reports it.
 - Android's `MadeSagaCopy(java.io.File)` in Application is not one of them: it is to be changed, not allowed.
+- Nor are `GetWeeklyHighlightsUseCase` and `RenewWeeklyRemindersUseCase`: each has one member and is a plain
+  `interface`, where ADR-0087 §2 asks for a `fun interface`. They are to be made one.
