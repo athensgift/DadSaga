@@ -9,6 +9,8 @@ short note in its place: `owner 2026-11-24 (…)`, `` `0d36d6a` (…) ``.
 
 A new ADR adds its row here, and adds its number (and the sections it changes) to **Changed by** on every ADR it
 supersedes or changes.
+It also updates [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md), the map of how the system is today, wherever it changes
+that picture, in the same pull request.
 
 | ADR | Decision | Topics | Changed by |
 | --- | --- | --- | --- |

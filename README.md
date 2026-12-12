@@ -48,7 +48,8 @@ they were replaced by titles with no XP on screen and no "next title" hint
 
 ## Decisions worth a look
 
-Every significant decision is an Architecture Decision Record: more than 80 of them in [`docs/adr`](docs/adr), each with what
+How the system is built today, area by area, is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Every significant
+decision behind it is an Architecture Decision Record: more than 120 of them in [`docs/adr`](docs/adr), each with what
 was rejected and why. A few that show the shape of the project:
 
 - **The saga film is drawn frame by frame on the phone**
