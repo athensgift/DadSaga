@@ -55,7 +55,8 @@ no `0.1.0` builds; every build is a candidate for the production release whose v
 - **Every AAB sent to Play, internal testing included, is built from a `release/android/<version>` branch**, where
   versionName is set and versionCode raised (ADR-0083 §2 as it stands). The branch stays open from its first upload
   until that version's production rollout, as iOS's does (`docs/RELEASE.md`): a fix found in testing is made on it,
-  with versionCode raised, and uploaded again. It takes only fixes; later work on `develop` waits for the next version. It then gets the tag `android/v<version>` and merges back into `develop`
+  with versionCode raised, and uploaded again. It takes only fixes; later work on `develop` waits for the next
+  version. It then gets the tag `android/v<version>` and merges back into `develop`
   through a pull request with a merge commit, so each versionCode Play has seen is a commit in `develop`'s history.
   The first is `release/android/1.0.0`, cut from `develop` at 3ee4a53e; its one commit sets `1.0.0` (1).
 - On that branch `contract-pending.json` must be empty (ADR-0083 §6), as for any Android release.
