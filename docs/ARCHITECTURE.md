@@ -111,14 +111,14 @@ by the container's factories.
 ### The path of a feature
 
 A new feature goes Domain → Application (a use case protocol, or Kotlin `fun interface`, with a `Default…`
-implementation) → Data → Presentation (view model, view state, view) → the container. Each use case on one
-app has its counterpart on the other (Android's `LoadPhotosUseCase` also does iOS's `GetPhotoTakenDateUseCase`). On
-Android a use case with more than one member is a plain `interface`; ports are interfaces of `suspend`
-functions; `:application` names no dispatcher and returns no `Flow`, and a write that has started finishes in
-`NonCancellable`. Each screen reads what it shows through a query use case of its own (`GetHomeOverviewUseCase` for
-home and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetSagaFilmUseCase`,
-`GetWeeklyHighlightsUseCase` for the widget). Progress is recorded one way: through `ProgressRecorder`, and a note or
-photos through `EventRecorder`, on both apps.
+implementation) → Data → Presentation (view model, view state, view) → the container. Each use case on one app has its
+counterpart on the other (Android's `LoadPhotosUseCase` also does iOS's `GetPhotoTakenDateUseCase`). On Android a use
+case with more than one member is a plain `interface`; ports are interfaces of `suspend` functions; `:application` names
+no dispatcher and returns no `Flow`, and a write that has started finishes in `NonCancellable`. Each screen reads what
+it shows through a query use case of its own (`GetHomeOverviewUseCase` for home and the map's counts,
+`GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetSagaFilmUseCase`, `GetWeeklyHighlightsUseCase`
+for the widget). Progress is recorded one way: through `ProgressRecorder`, and a note or photos through `EventRecorder`,
+on both apps.
 
 Decided by: [ADR-0122](adr/0122-android-film-renderer.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
 [ADR-0114](adr/0114-android-home-screen-widget.md), [ADR-0096](adr/0096-android-root-and-app-shell.md),
@@ -419,12 +419,11 @@ Decided by: [ADR-0115](adr/0115-privacy-pages-change-only-when-they-stop-being-t
 
 ## 13. The website
 
-`web/` is the static site of both apps at dadsaga.app, which Cloudflare Pages serves as it is. Pages:
-home, privacy and support, each in English and Greek (`web/el/`), and a 404. The home page is a showcase: whole
-screens of the real app (five per language, light and dark) and a demo video per language that ends on the saga film.
-It runs only
-its own `assets/site.js` and `assets/site.css`: `web/_headers` sets a Content-Security-Policy of `'self'` only, no
-third-party script, no analytics; motion respects Reduce Motion.
+`web/` is the static site of both apps at dadsaga.app, which Cloudflare Pages serves as it is. Pages: home, privacy and
+support, each in English and Greek (`web/el/`), and a 404. The home page is a showcase: whole screens of the real app
+(five per language, light and dark) and a demo video per language that ends on the saga film. It runs only its own
+`assets/site.js` and `assets/site.css`: `web/_headers` sets a Content-Security-Policy of `'self'` only, no third-party
+script, no analytics; motion respects Reduce Motion.
 
 Decided by: [ADR-0120](adr/0120-website-showcase-whole-screens-light-and-dark.md),
 [ADR-0083](adr/0083-one-repository-two-apps.md), [ADR-0070](adr/0070-website-demo-video-and-real-screens.md),
