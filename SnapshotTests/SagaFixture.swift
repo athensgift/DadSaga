@@ -337,7 +337,6 @@ extension SagaFixture {
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         calendar.locale = locale
         return TimelineViewModel(
-            getProfile: DefaultGetProfileUseCase(repository: store.profiles),
             getTimeline: DefaultGetTimelineUseCase(contentRepository: content, wholeSaga: store.wholeSaga),
             getPhoto: DefaultGetPhotoUseCase(photoStore: photos),
             deleteEvent: DefaultDeleteEventUseCase(

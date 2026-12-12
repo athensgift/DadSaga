@@ -240,8 +240,9 @@ class RemovedChildTests {
             )
             assertEquals(lena.id, home(removed.id)?.child?.id)
             val timeline = timeline()
-            assertTrue(timeline.isNotEmpty())
-            assertTrue(timeline.none { it.childID == removed.id })
+            assertEquals(listOf(lena.id, unborn.id), timeline.children.map { it.id })
+            assertTrue(timeline.entries.isNotEmpty())
+            assertTrue(timeline.entries.none { it.childID == removed.id })
         }
 
     @Test
@@ -319,11 +320,14 @@ class RemovedChildTests {
             assertEquals(listOf(unborn.id), profile.children.map { it.id })
             assertEquals(listOf(lena.id), profile.removedChildren.map { it.id })
             assertEquals(unborn.id, homeChild)
-            assertTrue(timeline.isEmpty())
+            assertTrue(timeline.entries.isEmpty())
+            assertEquals(listOf(unborn.id), timeline.children.map { it.id })
             assertEquals(before, standing())
             assertEquals(listOf(lena.id, unborn.id), back.children.map { it.id })
             assertTrue(back.removedChildren.isEmpty())
-            assertEquals(2, timeline().size)
+            val timelineBack = timeline()
+            assertEquals(2, timelineBack.entries.size)
+            assertEquals(listOf(lena.id, unborn.id), timelineBack.children.map { it.id })
         }
 
     @Test

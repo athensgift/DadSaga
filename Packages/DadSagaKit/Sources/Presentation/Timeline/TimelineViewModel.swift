@@ -18,7 +18,6 @@ public final class TimelineViewModel {
     public private(set) var editor: TimelineEditor?
     public private(set) var isSaving = false
 
-    private let getProfile: any GetProfileUseCase
     private let getTimeline: any GetTimelineUseCase
     private let getPhoto: any GetPhotoUseCase
     private let deleteEvent: any DeleteEventUseCase
@@ -32,7 +31,6 @@ public final class TimelineViewModel {
     private var children: [Child] = []
 
     public init(
-        getProfile: any GetProfileUseCase,
         getTimeline: any GetTimelineUseCase,
         getPhoto: any GetPhotoUseCase,
         deleteEvent: any DeleteEventUseCase,
@@ -43,7 +41,6 @@ public final class TimelineViewModel {
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = Date.init
     ) {
-        self.getProfile = getProfile
         self.getTimeline = getTimeline
         self.getPhoto = getPhoto
         self.deleteEvent = deleteEvent
@@ -70,9 +67,9 @@ public final class TimelineViewModel {
     /// Whether the timeline could be read.
     private func load() async -> Bool {
         do {
-            let children = try await getProfile.execute()?.children ?? []
-            entries = try await getTimeline.execute()
-            self.children = children
+            let timeline = try await getTimeline.execute()
+            entries = timeline.entries
+            children = timeline.children
         } catch {
             return false
         }

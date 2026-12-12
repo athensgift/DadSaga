@@ -20,14 +20,13 @@ struct TimelineViewModelTests {
     /// One log per test, shared by reading and deleting.
     let logs = TimelineLogs()
 
-    func log(_ events: [ProgressEvent]) -> FakeTimelineLog {
-        logs.log(for: events)
+    func log(_ events: [ProgressEvent], children: [Child] = HeroStub.family.children) -> FakeTimelineLog {
+        logs.log(for: events, children: children)
     }
 
     func makeSUT(profile: PlayerProfile?, events: [ProgressEvent]) -> TimelineViewModel {
         TimelineViewModel(
-            getProfile: StubGetProfile(profile: profile),
-            getTimeline: log(events),
+            getTimeline: log(events, children: profile?.children ?? []),
             getPhoto: StubGetPhoto(),
             deleteEvent: log(events),
             updateJournal: log(events),
@@ -127,6 +126,19 @@ struct TimelineViewModelTests {
         #expect(loadedContent(sut)?.sections.flatMap(\.items).count == 3)
     }
 
+    @Test("Given a filter on a child, when that child leaves the family and the timeline loads again, then it shows all")
+    func filterLeavesWithTheChild() async throws {
+        let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
+        await sut.onAppear()
+        sut.select(filter: HeroStub.eleni.id)
+
+        await log(familyEvents).setChildren([HeroStub.niko])
+        await sut.onAppear()
+
+        let content = try #require(loadedContent(sut))
+        #expect(content.selectedFilter == nil)
+    }
+
     @Test("Given a moment with a photo and a note, when asking to delete it, then the prompt warns they go too")
     func warnsAboutPhoto() async throws {
         let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
@@ -146,8 +158,7 @@ struct TimelineViewModelTests {
         let quest = ProgressEvent(kind: .quest(id: "q1"), childID: HeroStub.niko.id, date: january, photoIDs: ["a", "b"])
         let boss = ProgressEvent(kind: .boss(id: "b1"), childID: HeroStub.niko.id, date: january, note: "δύσκολη νύχτα")
         let sut = TimelineViewModel(
-            getProfile: StubGetProfile(profile: HeroStub.profile),
-            getTimeline: log([quest, boss]),
+            getTimeline: log([quest, boss], children: HeroStub.profile.children),
             getPhoto: StubGetPhoto(),
             deleteEvent: log([quest, boss]),
             updateJournal: log([quest, boss]),
@@ -301,9 +312,10 @@ struct TimelineViewModelTests {
 final class TimelineLogs {
     private var current: FakeTimelineLog?
 
-    func log(for events: [ProgressEvent]) -> FakeTimelineLog {
+    /// The first call makes the log; later calls share it.
+    func log(for events: [ProgressEvent], children: [Child]) -> FakeTimelineLog {
         if let current { return current }
-        let log = FakeTimelineLog(events: events)
+        let log = FakeTimelineLog(events: events, children: children)
         current = log
         return log
     }
@@ -311,6 +323,7 @@ final class TimelineLogs {
 
 actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseCase, UpdateMomentUseCase {
     private var events: [ProgressEvent]
+    private var children: [Child]
     /// Every change throws from now on.
     private var isFailing = false
     /// Every read throws while it is set.
@@ -330,13 +343,19 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
         isFailingReads = false
     }
 
-    init(events: [ProgressEvent]) {
-        self.events = events
+    /// The family changes, as when a child is removed on another tab.
+    func setChildren(_ children: [Child]) {
+        self.children = children
     }
 
-    func execute() async throws -> [TimelineEntry] {
+    init(events: [ProgressEvent], children: [Child]) {
+        self.events = events
+        self.children = children
+    }
+
+    func execute() async throws -> FamilyTimeline {
         if isFailingReads { throw StubError.boom }
-        return Timeline.entries(from: events, catalog: HeroStub.catalog)
+        return FamilyTimeline(children: children, entries: Timeline.entries(from: events, catalog: HeroStub.catalog))
     }
 
     func execute(eventID: UUID) async throws {
@@ -367,14 +386,6 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
         events[index] = ProgressEvent(
             id: old.id, kind: old.kind, childID: old.childID, date: date, note: old.note, photoIDs: old.photoIDs
         )
-    }
-}
-
-struct StubGetTimeline: GetTimelineUseCase {
-    let entries: [TimelineEntry]
-
-    func execute() async throws -> [TimelineEntry] {
-        entries
     }
 }
 

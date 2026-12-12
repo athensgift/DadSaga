@@ -583,7 +583,6 @@ internal class AppContainer(
             initializer {
                 TimelineViewModel(
                     TimelineUseCases(
-                        DefaultGetProfileUseCase(store.profiles),
                         DefaultGetTimelineUseCase(content, store.wholeSaga),
                         getPhoto,
                         deleteEvent,

@@ -147,7 +147,6 @@ extension TimelineViewModelTests {
     func readsTakenDate() async {
         let taken = Date(timeIntervalSince1970: 5_000_000)
         let sut = TimelineViewModel(
-            getProfile: StubGetProfile(profile: HeroStub.family),
             getTimeline: log(familyEvents),
             getPhoto: StubGetPhoto(),
             deleteEvent: log(familyEvents),
