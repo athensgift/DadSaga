@@ -1,7 +1,8 @@
 # ADR-0112: Android's release build is shrunk by R8, signed on the Mac with an upload key read from outside the repository, and each AAB sent to Play has its own versionCode, raised on a release branch
 
 **Status:** Proposed (2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
-track; it changes no rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
+track, and adds to ADR-0083 §2 that every testing upload is built from the version's release branch too; it changes
+no other rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
 no `0.1.0` builds; every build is a candidate for the production release whose versionName it carries.
 
 ## Context
@@ -54,7 +55,7 @@ no `0.1.0` builds; every build is a candidate for the production release whose v
 - **Every AAB sent to Play, internal testing included, is built from a `release/android/<version>` branch**, where
   versionName is set and versionCode raised (ADR-0083 §2 as it stands). The branch stays open from its first upload
   until that version's production rollout, as iOS's does (`docs/RELEASE.md`): a fix found in testing is made on it,
-  with versionCode raised, and uploaded again. It then gets the tag `android/v<version>` and merges back into `develop`
+  with versionCode raised, and uploaded again. It takes only fixes; later work on `develop` waits for the next version. It then gets the tag `android/v<version>` and merges back into `develop`
   through a pull request with a merge commit, so each versionCode Play has seen is a commit in `develop`'s history.
   The first is `release/android/1.0.0`, cut from `develop` at 3ee4a53e; its one commit sets `1.0.0` (1).
 - On that branch `contract-pending.json` must be empty (ADR-0083 §6), as for any Android release.
@@ -72,7 +73,7 @@ no `0.1.0` builds; every build is a candidate for the production release whose v
 - **Debug-signed builds for testers:** Play takes only release-signed AABs, and testers would miss what R8 changes.
 
 ## Consequences
-- `docs/RELEASE-android.md` is written now, up to internal testing; the production steps stay a stub for Phase 5.
+- `docs/RELEASE-android.md` is written now, up to internal testing; the production steps were added in Phase 5.
 - CI's `android-release-build` (ADR-0084 §9: `bundleRelease` unsigned, the 16 KB alignment) is not in `ci.yml` yet; it
   is its own pull request.
 - A release-only crash from R8 shows only in a release build: each release branch's checklist installs the signed

@@ -59,7 +59,8 @@ Done on 2026-12-01, kept here for a new account or a second app.
 ## Each build sent to Play
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play
 hasn't seen (ADR-0112 §3).
-- [ ] `android/contract-pending.json` is `[]` on `develop`.
+- [ ] `android/contract-pending.json` is `[]` on the branch the build is cut from (`develop` for a version's first build,
+      the release branch after).
 - [ ] The version's first build: cut `release/android/<version>` from `develop`, with `versionName` the version it is a
       candidate for (`docs/RELEASE.md`; Android 1.0 is `1.0.0`) and `versionCode` one above the last uploaded, in
       `android/app/build.gradle.kts`. A later build of the same version (a fix found in testing): the fix and a
@@ -143,9 +144,10 @@ answers' Android steps and the privacy pages' film section.
   `major.minor` whose features Android has and patch 0 (ADR-0083 §3). Android 1.0's is `release/android/1.0.0`, first
   uploaded as `1.0.0` (1) on 2026-12-12.
 - [ ] Check what the first production release freezes (below) on that branch.
-- [ ] Build, sign, check the signer and walk the release build on the emulator, then send it to internal testing, all
-      as in "Each build sent to Play" and "Internal testing". A fix found from here on is made on the release branch,
-      with `versionCode` raised again, and the candidate starts over.
+- The candidate is the last build sent to internal testing: that AAB is promoted, never built again. A fix found from
+  here on is made on the release branch, with `versionCode` raised again, built and sent to internal testing as in
+  "Each build sent to Play", and the candidate starts over. Only fixes go on the branch (ADR-0083 §2): later work on
+  `develop` waits for the next version.
 
 ### What the first production release freezes
 From Android's first production release, phones keep what they stored, so these stop changing in place (ADR-0083 §4).
@@ -165,7 +167,9 @@ last=<the commit in the last release's name>
       holds is format 2, and format 1 is read forever.
 - [ ] **The content record** of `docs/RELEASE.md` ("Once, at the first store release of either app"): if the App
       Store's first release hasn't happened, this release is the first of either app, and its branch writes
-      `ShippedContentIDs.json` and its test as that section says, before the upload; if it has, the record exists and its
+      `ShippedContentIDs.json` and its test as that section says, before the promotion to production, from the content of
+      the commit in the candidate's release name. The record is a Swift test fixture, not in the AAB, so its commit
+      needs no new build; the tag still goes on the commit the AAB was built from. If it has, the record exists and its
       test passes in CI.
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
       ported. CI's `android-tests` fails on a release branch otherwise.
@@ -209,8 +213,8 @@ rollout**.
       at launch, data lost or the calm screen for every update.
 
 ### Tag, GitHub Release and merge back
-- [ ] When the production rollout starts (ADR-0083 §2): tag the commit the AAB was built from on the release branch and
-      push it. A tag is never moved or deleted.
+- [ ] When the production rollout starts (ADR-0083 §2): tag the commit the AAB was built from (the one in its release name;
+      `dcb68720` for `1.0.0` (1)) on the release branch and push it. A tag is never moved or deleted.
   ```bash
   git tag -a android/v<version> <commit> -m "DadSaga for Android <version> (<versionCode>)"
   git push origin android/v<version>
@@ -221,6 +225,5 @@ rollout**.
   gh release create android/v<version> --verify-tag --title "DadSaga for Android <version>" --notes-file <notes.md>
   ```
 - [ ] Merge `release/android/<version>` into `develop` through a PR, with a merge commit (never squashed or rebased, so
-      the tagged commit stays in `develop`'s history), and delete the branch. From now on `versionName` follows
-      `docs/RELEASE.md`.
+      the tagged commit stays in `develop`'s history), and delete the branch.
 - [ ] `docs/ROADMAP.md`: Android 1.0 released, with the date.
