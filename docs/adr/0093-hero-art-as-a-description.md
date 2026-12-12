@@ -1,6 +1,6 @@
 # ADR-0093: The dad is drawn from a description: HeroArt's builders make a tree of shapes that one renderer per platform draws, iOS close to its old pixels; the geometry goldens record that tree, colours by reference and numbers as exact decimal text; Android's `:heroart` ports the builders and draws them on one Compose canvas; the contract's harness becomes a module of its own
 
-**Status:** Proposed (2026-12-01). The architect drafted it for Android PR 2.4b (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-01; proposed 2026-12-01). The architect drafted it for Android PR 2.4b (`android-plan.md` §5, Phase 2:
 "HeroArt: the dad in Compose, checked against the geometry goldens"). The plan is `2.4b-plan.md`, in the owner's
 side-session notes, outside this repository. It changes:
 - **ADR-0084:**

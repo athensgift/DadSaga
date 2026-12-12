@@ -1,6 +1,6 @@
 # ADR-0112: Android's release build is shrunk by R8, signed on the Mac with an upload key read from outside the repository, and each AAB sent to Play has its own versionCode, raised on a release branch
 
-**Status:** Proposed (2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
+**Status:** Accepted (2026-12-09; proposed 2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
 track, and adds to ADR-0083 §2 that every testing upload is built from the version's release branch too; it changes
 no other rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
 no `0.1.0` builds; every build is a candidate for the production release whose versionName it carries.

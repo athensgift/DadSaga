@@ -1,6 +1,6 @@
 # ADR-0108: Android's Settings, part one: the tab lists the three rows that exist (Your hero, Wardrobe, My family) and pushes each as a page held by its view model, not by a navigation library; "Your hero" saves at once, "My family" shows its removed children and asks before leaving unsaved work, the wardrobe draws iOS's detailed item icons, which come with a new golden; no new string, stored field, permission or library; one pull request
 
-**Status:** Proposed (2026-12-08). The architect drafted it for Android roadmap step 2.9a ("Settings I: your hero, my
+**Status:** Accepted (2026-12-09; proposed 2026-12-08). The architect drafted it for Android roadmap step 2.9a ("Settings I: your hero, my
 family with removed children, wardrobe"), on `feature/android-settings`. It is parity with iOS's Settings pages as
 ADR-0030, ADR-0044 and ADR-0065 §4 leave them, minus the fold's panes (§9). Language, appearance, haptics, the weekly
 reminder, export and import, support, About and start over are 2.9b, and not in this ADR. The pull request (§1), the

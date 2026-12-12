@@ -1,6 +1,6 @@
 # ADR-0106: Android's world map: the Map tab lists every world as a stop on a path, each open at any time, with its own view model that shares with home one small record of which child and world home shows; a tap shows the world on home and the root goes to Adventure; home gains the world's ideal line and "Back to the current world"; one column on every window; one pull request
 
-**Status:** Proposed (2026-12-07). The architect drafted it for Android roadmap step 2.8 (the Map tab, which ADR-0096 left a
+**Status:** Accepted (2026-12-08; proposed 2026-12-07). The architect drafted it for Android roadmap step 2.8 (the Map tab, which ADR-0096 left a
 placeholder until then), on `feature/android-map`. It is parity with iOS's map as ADR-0019 and ADR-0061 §2–§4
 leave it, minus the fold's panes (§8). The one-pull-request choice (§1) and the shared record of home's choice (§3) are
 the architect's; the owner decides both.

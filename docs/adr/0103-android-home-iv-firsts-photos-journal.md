@@ -1,6 +1,6 @@
 # ADR-0103: Android's home, part four: firsts in two steps and their pages, the note and photos on every sheet with the last journal, photos from the system picker and from the camera app through the app's own `FileProvider` (no permission), each made a draft copy as it arrives, a first's date read from its photos with the platform's `ExifInterface`, and the unsaved-changes question on every way out; in three pull requests
 
-**Status:** Proposed (2026-12-03). The architect drafted it for Android PR 2.6d (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-04; proposed 2026-12-03). The architect drafted it for Android PR 2.6d (`android-plan.md` §5, Phase 2:
 "Presentation | home IV: firsts in two steps, photos (picker, camera), note, a first's page, the photo viewer, the
 unsaved-work guard (ADR-0050); the privacy pages (camera, picker) | L"), on `feature/android-home-iv`. The owner
 chose (2026-12-03) three pull requests (§1) over the architect's five, for fewer reviews and session starts; the

@@ -1,6 +1,6 @@
 # ADR-0102: Done cards fold to one row on home
 
-**Status:** Proposed (2026-12-03). The owner asked for it (first parked for 1.1 on 2026-12-01, wanted now, on both
+**Status:** Accepted (2026-12-03; proposed 2026-12-03). The owner asked for it (first parked for 1.1 on 2026-12-01, wanted now, on both
 platforms). iOS in this PR; Android follows in its own PR (parity item in `docs/ROADMAP.md`). Changes ADR-0020 and
 ADR-0055 §1: a folded done card hides its tip's marker and its skill until opened. Shares ADR-0053 §5's visit.
 

@@ -1,6 +1,6 @@
 # ADR-0095: Android's avatars move as iOS's: `HeroPose(time:)` on Compose's frame clock, the cheer's spring as the resting and cheering descriptions interpolated number by number, the growing in; all still when the system's animations are off, read as Compose's `MotionDurationScale` at 0; effects drawn through graphics layers kept across frames
 
-**Status:** Proposed (2026-12-02). The architect drafted it for Android PR 2.4d (`android-plan.md` §5, Phase 2: "the
+**Status:** Accepted (2026-12-02; proposed 2026-12-02). The architect drafted it for Android PR 2.4d (`android-plan.md` §5, Phase 2: "the
 animations: `HeroPose(time:)` and the idle clock, the cheer's spring, the growing in (still when the system's
 animations are off), the outline drawn once"), and corrected in building it: §5's layers and §6's tests are what
 was built. It changes:

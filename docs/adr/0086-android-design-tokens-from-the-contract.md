@@ -1,6 +1,6 @@
 # ADR-0086: Android's design tokens are generated in the build from `contract/design-tokens.json`, which a Swift test records from DesignSystem's numbers; iOS's contrast rules run again on them; Compose and the Material theme come with the first components
 
-**Status:** Proposed (2026-11-29). The architect drafted it for Android PR 1.5b (`android-plan.md` §5, Phase 1: "the
+**Status:** Accepted (2026-11-29; proposed 2026-11-29). The architect drafted it for Android PR 1.5b (`android-plan.md` §5, Phase 1: "the
 tokens export → a Kotlin theme; the contrast tests"). The plan is `android-1.5b-design-tokens-plan.md`, in the owner's
 planning notes, outside this repository. Changed by ADR-0122 (the Deferred item "Android PR 4.4a" is decided:
 `DSFilm`'s type, spacing and margin ratios are the file's fixed group `filmLayout`, written from a new `DSFilmLayout`

@@ -1,6 +1,6 @@
 # ADR-0101: A first's date from its photos, until the dad sets it himself
 
-**Status:** Proposed (2026-12-03). The owner asked for it and agreed its behaviour (the date from the image's own
+**Status:** Accepted (2026-12-03; proposed 2026-12-03). The owner asked for it and agreed its behaviour (the date from the image's own
 metadata, no photo-library permission, a date set by hand wins, no date or a future one changes nothing); the
 architect decided the open points (§1–§5). Changes ADR-0042 §3 (a photo picked from the library is read for when it
 was taken) and §5 (step 2's date can come from its photos).

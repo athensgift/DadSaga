@@ -1,6 +1,6 @@
 # ADR-0100: Android's home, part three: a quest or boss recorded is celebrated on home (the skill that grew, a boss's badge and burst, the dad and the child cheering, a haptic) while its skill's mark waits, then rises; "Saved · Undo" for 6 seconds (15 with TalkBack, never under the phone's accessibility timeout) takes the card back whole; a calm card for a new title, closed with "Nice"; one flag for every write home makes; TalkBack hears the news through one live region; haptics through Compose's `LocalHapticFeedback`, with no permission
 
-**Status:** Proposed (2026-12-03); as built in 2.6c-i and 2.6c-ii (Verification status). The architect drafted it
+**Status:** Accepted (2026-12-03; proposed 2026-12-03); as built in 2.6c-i and 2.6c-ii (Verification status). The architect drafted it
 for Android PR 2.6c (`android-plan.md` §5, Phase 2: "Presentation | home III: title card, undo bar, celebration,
 haptics (no XP, no next-title hint, ADR-0055) | M–L"), on `feature/android-home-iii`. The owner chose two pull
 requests, the model first (2.6c-i), then the screens (2.6c-ii), as 2.6a was split (§13); a boss's haptic is

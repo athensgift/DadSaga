@@ -1,6 +1,6 @@
 # ADR-0097: Android's onboarding: the children, then the hero, as iOS asks for them; `OnboardingViewModel` lives in a `ViewModelSession` the root keeps for onboarding alone, and hands back through `onFinished`; the content's own text is `LocalizedText.Bilingual`; the screen owns each name in a `TextFieldState`, and no name is offered to autofill; the birth day comes from Material's date dialog, in the app's language and up to today; `adjustResize`; the APK keeps only `en` and `el` resources; "Import data" comes with the restore flow in 2.9b; two pull requests, the model first
 
-**Status:** Proposed (2026-12-02). The architect drafted it for Android PR 2.5b (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-02; proposed 2026-12-02). The architect drafted it for Android PR 2.5b (`android-plan.md` §5, Phase 2:
 "Presentation | onboarding | L"), on `feature/android-onboarding`. The row is more than one review can read well, so
 §12 proposes two pull requests, following CLAUDE.md's "the data model in one, all its UI in the next":
 - **2.5b-i:** the view model, its drafts and the root's hand-off, with their JVM tests, and this record.

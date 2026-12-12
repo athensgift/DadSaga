@@ -1,6 +1,6 @@
 # ADR-0107: Home draws only its background while it reads the world or child chosen on the map
 
-**Status:** Proposed (2026-12-07). The owner found on Android's 2.8 (ADR-0106) that after a tap on a world on the map,
+**Status:** Accepted (2026-12-07; proposed 2026-12-07). The owner found on Android's 2.8 (ADR-0106) that after a tap on a world on the map,
 home showed the previous world for a moment before the chosen one, and asked for the same fix on iOS if iOS does it too.
 It does. Changes **ADR-0061 §2** ("Choosing a world"): the world is chosen before the root moves to Adventure, and home
 doesn't draw what it showed before while it reads the choice.

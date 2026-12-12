@@ -1,6 +1,6 @@
 # ADR-0089: Android's photo files and preferences: JPEGs in `filesDir/MomentPhotos` written whole by a rename, the platform's decoder behind a seam checked on the emulator, and Preferences DataStore whose damaged file reads as the defaults
 
-**Status:** Proposed (2026-11-30). The architect drafted it for Android PR 2.2b (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-11-30; proposed 2026-11-30). The architect drafted it for Android PR 2.2b (`android-plan.md` §5, Phase 2:
 "`FilePhotoStore`, DataStore, the sweep, `data-extraction-rules`"). The plan is `android-2.2b-plan.md`, in the owner's
 planning notes, outside this repository.
 
