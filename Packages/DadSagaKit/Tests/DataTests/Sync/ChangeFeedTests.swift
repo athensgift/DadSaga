@@ -153,8 +153,8 @@ struct ChangeFeedTests: FeedSuite {
         ])
     }
 
-    @Test("Given an entry added and deleted before a drain, when drained, then nothing waits for it")
-    func addedAndDeletedSendsNothing() async throws {
+    @Test("Given an entry added and deleted before a drain, when drained, then only its deletion waits")
+    func addedAndDeletedSendsOnlyTheDeletion() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let bench = try await onboarded()
         let waitingBefore = try await bench.ledger.pending()
@@ -169,7 +169,11 @@ struct ChangeFeedTests: FeedSuite {
             .save(.entry(recorded.id), fields: nil),
             .delete(.entry(recorded.id)), .entryPhotos(entryID: recorded.id, photoIDs: nil)
         ])
-        #expect(try await bench.ledger.pending() == waitingBefore)
+        // The ledger never drops a deletion: it can't tell this entry from one whose save reached iCloud with no
+        // report. One small request, for a record the zone lacks. The photo was never known, so nothing waits for it.
+        #expect(try await bench.ledger.pending() == waitingBefore + [
+            PendingChange(name: .entry(recorded.id), isDeletion: true, fields: [], revision: 2, behindFetch: false)
+        ])
     }
 
     @Test("Given a child removed and brought back, then each is only isRemoved")

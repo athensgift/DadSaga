@@ -203,9 +203,17 @@ extension SyncLedger {
     /// A photo's or an offer's record never changes once written (ADR-0065 §1), so the one that came is final: a save
     /// that waited for it has nothing to add, and is forgotten, or a photo that came after its entry would be
     /// uploaded again by the iPhone that received it. A deletion that waits still goes. A photo is known for its
-    /// entry from now on. Inside a save.
+    /// entry from now on, unless that entry's deletion waits: the photos known for it were given their deletions when
+    /// the dad deleted it, and this one, added on another iPhone meanwhile, would stay in the zone with no entry, so
+    /// its deletion waits too. Inside a save.
     private func keep(final record: SyncRecord, _ turn: inout Turn) throws {
-        if let entryID = record.photoEntryID { try know(photo: record.name.id, of: entryID) }
+        if let entryID = record.photoEntryID {
+            if try row(.entry(entryID), &turn)?.isDeletion == true {
+                try merge(deletion: record.name, &turn)
+                return
+            }
+            try know(photo: record.name.id, of: entryID)
+        }
         guard let row = try row(record.name, &turn), !row.isDeletion else { return }
         modelContext.delete(row)
         turn.rows[record.name] = .some(nil)
@@ -224,7 +232,7 @@ extension SyncLedger {
     /// An entry's photos now, against the photos the zone is known to hold for it (ADR-0065 §2): one it doesn't hold is
     /// a save, unless it waits already; one the entry no longer lists is a deletion. `photoIDs` nil: the entry went,
     /// and every photo known for it goes. A photo that only waited is found without an entry when its batch is built,
-    /// and dropped there.
+    /// or when its save is reported (`sent`), and its deletion goes from there.
     func merge(photos photoIDs: [String]?, of entryID: UUID, _ turn: inout Turn) throws {
         let known = try modelContext.fetch(FetchDescriptor<KnownPhotoRecord>(predicate: #Predicate { $0.entryID == entryID }))
         let listed = Set(photoIDs ?? [])

@@ -29,10 +29,14 @@ actor SyncLedger {
     /// write and its sync can't come apart, and reading the same changes again after a kill leaves the same rows.
     ///
     /// A save after a save adds its fields (every field stays every field); a deletion replaces a save; a save after a
-    /// deletion is a save of every field; a save and then a deletion of a record never sent leave nothing; a child
-    /// deleted for good is a save of every field of their record, which goes as the marker, and their id is kept. An
-    /// entry's photos are compared with the photos the zone is known to hold for it: a new one is a save of its record,
-    /// one the entry no longer lists a deletion.
+    /// deletion is a save of every field; a child deleted for good is a save of every field of their record, which
+    /// goes as the marker, and their id is kept. An entry's photos are compared with the photos the zone is known to
+    /// hold for it: a new one is a save of its record, one the entry no longer lists a deletion.
+    ///
+    /// A deletion always waits, whatever is kept of the record: no system fields doesn't mean the zone lacks it. Its
+    /// first save may be on its way, or have reached iCloud before a kill, or the zone was forgotten and not fetched
+    /// yet. Deleting a record the zone lacks costs one small request and changes nothing there; dropping the deletion
+    /// of one it holds brings back what the dad deleted, here and for the partner.
     func record(_ changes: [LocalChange], through token: DefaultHistoryToken?) throws {
         try modelContext.saveAllOrNothing {
             var turn = Turn(nextSequence: try nextSequence())
@@ -77,19 +81,30 @@ actor SyncLedger {
     /// What an engine reports sent. A saved record's system fields are kept, and its change leaves only at the
     /// revision the batch was built from (`revisions`): one merged in while the batch was out is sent again. A deleted
     /// record's system fields go, and its change with them, unless it was saved again meanwhile: that save then goes
-    /// as a new record, as does a record deleted to be written again (a member for its new creator). A photo saved
-    /// is known for its entry (`photoEntries`, by photo id) from then on, and one deleted no longer.
+    /// as a new record, as does a record deleted to be written again (a member for its new creator).
+    ///
+    /// A photo saved is known from then on for the entry that lists it now (`photoEntries`, by photo id), not the one
+    /// that did when its batch was built. One no entry lists any more (taken off, or its entry deleted, while the
+    /// batch was out) is in the zone with nothing left to delete it: its deletion waits, and it is never known. A
+    /// photo deleted is known no longer.
     func sent(
-        saved: [SyncRecord], revisions: [RecordName: Int], photoEntries: [String: UUID] = [:], deleted: [RecordName]
+        saved: [SyncRecord], revisions: [RecordName: Int], photoEntries: [String: UUID], deleted: [RecordName]
     ) throws {
         try modelContext.saveAllOrNothing {
+            var turn = Turn(nextSequence: try nextSequence())
             for record in saved {
                 try keepSystemFields(of: record)
-                if let row = try pendingRow(record.name), !row.isDeletion, row.revision == revisions[record.name] {
-                    modelContext.delete(row)
-                }
-                if record.name.type == .photo, let entryID = photoEntries[record.name.id] {
+                if record.name.type == .photo {
+                    guard let entryID = photoEntries[record.name.id] else {
+                        // Its row is changed in place, and inserted only when nothing waited any more.
+                        try merge(deletion: record.name, &turn)
+                        continue
+                    }
                     try know(photo: record.name.id, of: entryID)
+                }
+                if let row = try row(record.name, &turn), !row.isDeletion, row.revision == revisions[record.name] {
+                    modelContext.delete(row)
+                    turn.rows[record.name] = .some(nil)
                 }
                 // The only member this iPhone writes is its own parent's.
                 if record.name.type == .member, let profileID = record.name.uuid, let account = try settingsRow()?.accountName {
@@ -98,7 +113,7 @@ actor SyncLedger {
             }
             for name in deleted {
                 try forget(name)
-                guard let row = try pendingRow(name), row.isDeletion else { continue }
+                guard let row = try row(name, &turn), row.isDeletion else { continue }
                 if row.thenSave {
                     // Deleted to be written again, by this parent now.
                     row.isDeletion = false
@@ -107,6 +122,7 @@ actor SyncLedger {
                     row.revision += 1
                 } else {
                     modelContext.delete(row)
+                    turn.rows[name] = .some(nil)
                 }
             }
         }
@@ -216,15 +232,11 @@ actor SyncLedger {
         row.revision += 1
     }
 
+    /// Replaces a save that waits, in place: the row keeps its place in the order (`record(_:through:)` says why it
+    /// is never dropped instead).
     func merge(deletion name: RecordName, _ turn: inout Turn) throws {
         guard let row = try row(name, &turn) else {
             insert(name, isDeletion: true, fields: [], whole: false, &turn)
-            return
-        }
-        if !row.isDeletion, try systemFieldsRow(name) == nil {
-            // Never sent: the server has nothing to delete.
-            modelContext.delete(row)
-            turn.rows[name] = .some(nil)
             return
         }
         row.update(\.isDeletion, to: true)

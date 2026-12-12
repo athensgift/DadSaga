@@ -113,6 +113,9 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
 - A rebuilt zone sends rows of an unknown kind (ADR-0065 §1 says never); `accountReturned`'s rejoin rule is in no ADR;
   ADR-0069 §3's family with no child can't be copied; "Delete for good" says it is for both parents.
 - `ProgressRecorder` stores an entry for a child not in the family; no 1.0 screen reaches it, a remote removal would.
+- A photo's record stays in the zone when its entry's deletion and the photo's save cross between two iPhones (the
+  deletion is sent before the photo is fetched): nothing knows the photo any more. It needs a sweep of photo records
+  whose entry the zone lacks, built with the fetch of a photo whose write failed (never asked for again today).
 - `FilePhotoStore.adopt` keeps a JPEG's metadata and orientation, so such a photo is sideways in the film only. Only a
   hand-made copy does it today; decide before sync whether to refuse it or decode with the transform.
 

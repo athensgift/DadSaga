@@ -95,21 +95,28 @@ struct SyncLedgerTests {
         ])
     }
 
-    @Test("Given a record never sent, when it is saved and then deleted, then nothing waits; in one read or in two")
-    func aNeverSentPairLeavesNothing() async throws {
+    @Test("Given a save with no system fields kept, when the record is deleted, then the deletion waits; in one read or in two")
+    func aDeletionOfARecordNotKnownSentWaits() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let ledger = try await ledger()
+        let wardrobe = RecordName.wardrobe(skill: "care")
 
+        // The zone may hold the record: its save on its way, or reported to an app that was killed.
         try await ledger.record([.save(entry, fields: nil), .save(entry, fields: ["note"]), .delete(entry)], through: nil)
-        #expect(try await ledger.pending().isEmpty)
+        #expect(try await ledger.pending() == [
+            PendingChange(name: entry, isDeletion: true, fields: [], revision: 3, behindFetch: false)
+        ])
 
-        try await ledger.record([.save(entry, fields: nil)], through: nil)
-        try await ledger.record([.delete(entry)], through: nil)
-        #expect(try await ledger.pending().isEmpty)
+        try await ledger.record([.save(wardrobe, fields: nil)], through: nil)
+        try await ledger.record([.delete(wardrobe)], through: nil)
+        #expect(try await ledger.pending().last == PendingChange(
+            name: wardrobe, isDeletion: true, fields: [], revision: 2, behindFetch: false
+        ))
 
-        // The same read again, as after a kill before the history was deleted: still nothing.
-        try await ledger.record([.save(entry, fields: nil), .delete(entry)], through: nil)
-        #expect(try await ledger.pending().isEmpty)
+        // The same read again, as after a kill before the history was deleted: still one deletion of each.
+        try await ledger.record([.save(entry, fields: nil), .save(entry, fields: ["note"]), .delete(entry)], through: nil)
+        #expect(try await ledger.pending().map(\.name) == [entry, wardrobe])
+        #expect(try await ledger.pending().allSatisfy(\.isDeletion))
     }
 
     @Test("Given a slot never sent, when it is set, cleared and set again in one read, then one save of every field waits")
@@ -125,7 +132,8 @@ struct SyncLedgerTests {
 
         #expect(try await ledger.pending() == [
             PendingChange(name: hero, isDeletion: false, fields: ["beard"], revision: 1, behindFetch: false),
-            PendingChange(name: wardrobe, isDeletion: false, fields: nil, revision: 1, behindFetch: false)
+            // The deletion in between waited too: the same row, in its first place, changed twice since.
+            PendingChange(name: wardrobe, isDeletion: false, fields: nil, revision: 3, behindFetch: false)
         ])
     }
 
@@ -149,7 +157,7 @@ struct SyncLedgerTests {
         let batch = Dictionary(uniqueKeysWithValues: try await ledger.pending().map { ($0.name, $0.revision) })
 
         try await ledger.record([.save(child, fields: ["skinTone"])], through: nil)
-        try await ledger.sent(saved: [saved(child), saved(hero)], revisions: batch, deleted: [])
+        try await ledger.sent(saved: [saved(child), saved(hero)], revisions: batch, photoEntries: [:], deleted: [])
 
         #expect(try await ledger.pending() == [
             PendingChange(name: child, isDeletion: false, fields: ["name", "skinTone"], revision: 2, behindFetch: false)
@@ -158,7 +166,7 @@ struct SyncLedgerTests {
         #expect(try await ledger.systemFields(of: child) == Data([1]))
         #expect(try await ledger.systemFields(of: hero) == Data([1]))
 
-        try await ledger.sent(saved: [saved(child, tag: 2)], revisions: [child: 2], deleted: [])
+        try await ledger.sent(saved: [saved(child, tag: 2)], revisions: [child: 2], photoEntries: [:], deleted: [])
         #expect(try await ledger.pending().isEmpty)
         #expect(try await ledger.systemFields(of: child) == Data([2]))
     }
@@ -171,10 +179,34 @@ struct SyncLedgerTests {
         try await ledger.record([.save(entry, fields: ["note"])], through: nil)
 
         try await ledger.record([.delete(entry)], through: nil)
-        try await ledger.sent(saved: [saved(entry, tag: 2)], revisions: [entry: 1], deleted: [])
+        try await ledger.sent(saved: [saved(entry, tag: 2)], revisions: [entry: 1], photoEntries: [:], deleted: [])
 
         #expect(try await ledger.pending().map(\.isDeletion) == [true])
         #expect(try await ledger.systemFields(of: entry) == Data([2]))
+    }
+
+    @Test("Given a photo reported saved that no entry lists any more, then its deletion waits, and it is not known")
+    func aSavedPhotoNoEntryListsIsDeleted() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let ledger = try await ledger()
+        let (listed, unlisted) = (RecordName.photo("listed"), RecordName.photo("unlisted"))
+        let forgotten = RecordName.photo("forgotten")
+        let entryID = UUID()
+        try await ledger.record([.save(listed, fields: nil), .save(unlisted, fields: nil)], through: nil)
+
+        // `forgotten`: nothing waited for it any more when its save was reported.
+        try await ledger.sent(
+            saved: [saved(listed), saved(unlisted), saved(forgotten)], revisions: [listed: 1, unlisted: 1, forgotten: 1],
+            photoEntries: [listed.id: entryID], deleted: []
+        )
+
+        #expect(try await ledger.pending() == [
+            PendingChange(name: unlisted, isDeletion: true, fields: [], revision: 2, behindFetch: false),
+            PendingChange(name: forgotten, isDeletion: true, fields: [], revision: 1, behindFetch: false)
+        ])
+        #expect(try await ledger.systemFields(of: unlisted) == Data([1]))
+        #expect(try await ledger.systemFields(of: forgotten) == Data([1]))
+        #expect(try await ledger.knownPhotos() == [listed.id: entryID])
     }
 
     @Test("Given a deletion sent, then it and the system fields go; saved again meanwhile, the save stays, to go as new")
@@ -186,7 +218,7 @@ struct SyncLedgerTests {
         try await ledger.record([.delete(entry), .delete(wardrobe)], through: nil)
 
         try await ledger.record([.save(wardrobe, fields: nil)], through: nil)
-        try await ledger.sent(saved: [], revisions: [:], deleted: [entry, wardrobe])
+        try await ledger.sent(saved: [], revisions: [:], photoEntries: [:], deleted: [entry, wardrobe])
 
         #expect(try await ledger.pending() == [
             PendingChange(name: wardrobe, isDeletion: false, fields: nil, revision: 2, behindFetch: false)
