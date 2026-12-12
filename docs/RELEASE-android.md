@@ -59,13 +59,12 @@ Done on 2026-12-01, kept here for a new account or a second app.
 ## Each build sent to Play
 Every AAB sent to Play, internal testing included, is built from a release branch, and each has a versionCode Play
 hasn't seen (ADR-0112 §3).
-- [ ] `android/contract-pending.json` is `[]` on `develop`.
-- [ ] The previous build's release branch has merged back and been deleted: testing builds reuse the name
-      `release/android/0.1.0`.
-- [ ] Cut `release/android/<version>` from `develop`. On it, raise `versionCode` in `android/app/build.gradle.kts` by
-      one (the first build, `0.1.0` (1), needs no change); `versionName` stays `0.1.0` until Android's first
-      production release, then follows `docs/RELEASE.md`. Commit and push: CI's `android-tests` runs `check` on the
-      branch.
+- [ ] `android/contract-pending.json` is `[]` on the branch the build is cut from (`develop` for a version's first build,
+      the release branch after).
+- [ ] The version's first build: cut `release/android/<version>` from `develop`, with `versionName` the version it is a
+      candidate for (`docs/RELEASE.md`; Android 1.0 is `1.0.0`) and `versionCode` one above the last uploaded, in
+      `android/app/build.gradle.kts`. A later build of the same version (a fix found in testing): the fix and a
+      `versionCode` one higher, on the same branch. Commit and push: CI's `android-tests` runs `check` on the branch.
 - [ ] Build and sign it, with the password from the Keychain in this shell only:
   ```bash
   export DADSAGA_UPLOAD_KEYSTORE_PASSWORD="$(security find-generic-password -a "$USER" -s dadsaga-upload-key -w)"
@@ -82,8 +81,8 @@ hasn't seen (ADR-0112 §3).
       `(cd android && ./gradlew :app:installRelease)` (the password still set in that shell), then onboarding, a quest
       with a note and a photo, a first, the timeline, the film, Settings (language, appearance, export and import),
       start over. Then `adb uninstall app.dadsaga` and `unset DADSAGA_UPLOAD_KEYSTORE_PASSWORD`.
-- [ ] **Before Android's first production release,** compare with the last uploaded build: its release branch's
-      commit. The build "changes the store or the ids" if Room's schema (`android/data/schemas/`), the copy's format 1
+- [ ] **Before Android's first production release,** compare with the last uploaded build: the commit in its
+      release name. The build "changes the store or the ids" if Room's schema (`android/data/schemas/`), the copy's format 1
       or a content id changed since then (ADR-0083 §4: they freeze only at the first production release). If it
       does, its release notes say, in Greek and English, to uninstall DadSaga before updating, that what was recorded
       in earlier builds isn't kept, and, for the copy, that older copies don't import. Play updates in place, so
@@ -93,7 +92,9 @@ hasn't seen (ADR-0112 §3).
 ## Internal testing
 - [ ] **Test and release → Testing → Internal testing → Create new release.**
   - The first time: Play App Signing is offered with a key Google makes. Accept it (the default).
-  - Upload `app-release.aab`. Release name: `<versionName> (<versionCode>)`, e.g. `0.1.0 (1)`.
+  - Upload `app-release.aab`. Release name: `<versionName> (<versionCode>) <commit>`, the commit it was built from
+    (`git rev-parse --short HEAD`), e.g. `1.0.0 (2) 1a2b3c4d`. Testers don't see it; the freeze's check below reads
+    it. (`1.0.0` (1), named before this rule, was built from `dcb68720`.)
   - Release notes, `en-US` and `el-GR`, a line or two each, inside `<en-US>` and `<el-GR>` tags.
   - Next, read the warnings (none should be errors; "native debug symbols" for SQLite's prebuilt libraries is
     expected and harmless), then Save and publish. Internal testing has no review wait for
@@ -104,8 +105,8 @@ hasn't seen (ADR-0112 §3).
       the Play Store link on the same page.
 - [ ] On the owner's phone (the Samsung A32): install from Play, open it, and check that Settings' Version says
       `<versionName>`.
-- [ ] Merge `release/android/<version>` back into `develop` through a PR, with a merge commit, and delete the branch.
-      A branch with no commit of its own (the first build) is only deleted. No tag: that waits for production.
+- The branch stays open: it is tagged and merged back at the production rollout ("Tag, GitHub Release and merge
+  back").
 
 ## Production
 Android's first production release is Android 1.0 (ADR-0084 §9, ADR-0112). One AAB goes all the way: built from
@@ -139,27 +140,22 @@ answers' Android steps and the privacy pages' film section.
       `docs/play/data-safety.md`'s latest version.
 
 ### The release candidate
-- [ ] Cut `release/android/<version>` from `develop`, as in "Each build sent to Play", with `versionName` the shared
-      `major.minor` whose features Android has and patch 0 (ADR-0083 §3; Android 1.0 is `1.0.0`) and `versionCode` one
-      above the last uploaded.
+- The candidate is the version's release branch, open since its first build (ADR-0112 §3): `versionName` the shared
+  `major.minor` whose features Android has and patch 0 (ADR-0083 §3). Android 1.0's is `release/android/1.0.0`, first
+  uploaded as `1.0.0` (1) on 2026-12-12.
 - [ ] Check what the first production release freezes (below) on that branch.
-- [ ] Build, sign, check the signer and walk the release build on the emulator, then send it to internal testing, all
-      as in "Each build sent to Play" and "Internal testing". A fix found from here on is made on the release branch,
-      with `versionCode` raised again, and the candidate starts over.
+- The candidate is the last build sent to internal testing: that AAB is promoted, never built again. A fix found from
+  here on is made on the release branch, with `versionCode` raised again, built and sent to internal testing as in
+  "Each build sent to Play", and the candidate starts over. Only fixes go on the branch (ADR-0083 §2): later work on
+  `develop` waits for the next version.
 
 ### What the first production release freezes
 From Android's first production release, phones keep what they stored, so these stop changing in place (ADR-0083 §4).
-Each is compared with the commit the last AAB sent to Play was built from: the tip of its release branch, which is the
-second parent of that branch's merge into `develop`, or, for a branch that had no commit of its own and was only
-deleted, the `develop` commit it was cut from.
+Each is compared with the commit the last AAB sent to Play was built from, the one in its release name (Internal
+testing; `dcb68720` for `1.0.0` (1)).
 ```bash
 git fetch origin
-# A release branch merged back: the tip it had, the merge's second parent. Check it is the right merge.
-merge="$(git log --merges --first-parent origin/develop --grep 'release/android/' -1 --format=%H)"
-last="$merge^2"
-# None yet (the first build's branch, with no commit of its own, was only deleted): the commit it was cut from,
-# whose hash the Console doesn't show, so it is the develop commit of the day of that upload, read from
-# `git log --first-parent origin/develop` and checked against what the testers ran.
+last=<the commit in the last release's name>
 ```
 - [ ] **Room's schema** (ADR-0088 §6): `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`. If
       `git diff "$last" HEAD -- android/data/schemas` shows a change, the release notes say to uninstall first (the step
@@ -171,7 +167,9 @@ last="$merge^2"
       holds is format 2, and format 1 is read forever.
 - [ ] **The content record** of `docs/RELEASE.md` ("Once, at the first store release of either app"): if the App
       Store's first release hasn't happened, this release is the first of either app, and its branch writes
-      `ShippedContentIDs.json` and its test as that section says, before the upload; if it has, the record exists and its
+      `ShippedContentIDs.json` and its test as that section says, before the promotion to production, from the content of
+      the commit in the candidate's release name. The record is a Swift test fixture, not in the AAB, so its commit
+      needs no new build; the tag still goes on the commit the AAB was built from. If it has, the record exists and its
       test passes in CI.
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
       ported. CI's `android-tests` fails on a release branch otherwise.
@@ -215,8 +213,8 @@ rollout**.
       at launch, data lost or the calm screen for every update.
 
 ### Tag, GitHub Release and merge back
-- [ ] When the production rollout starts (ADR-0083 §2): tag the commit the AAB was built from on the release branch and
-      push it. A tag is never moved or deleted.
+- [ ] When the production rollout starts (ADR-0083 §2): tag the commit the AAB was built from (the one in its release name;
+      `dcb68720` for `1.0.0` (1)) on the release branch and push it. A tag is never moved or deleted.
   ```bash
   git tag -a android/v<version> <commit> -m "DadSaga for Android <version> (<versionCode>)"
   git push origin android/v<version>
@@ -227,6 +225,5 @@ rollout**.
   gh release create android/v<version> --verify-tag --title "DadSaga for Android <version>" --notes-file <notes.md>
   ```
 - [ ] Merge `release/android/<version>` into `develop` through a PR, with a merge commit (never squashed or rebased, so
-      the tagged commit stays in `develop`'s history), and delete the branch. From now on `versionName` follows
-      `docs/RELEASE.md`.
+      the tagged commit stays in `develop`'s history), and delete the branch.
 - [ ] `docs/ROADMAP.md`: Android 1.0 released, with the date.
