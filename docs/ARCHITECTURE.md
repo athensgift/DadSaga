@@ -19,7 +19,8 @@ A pull request that adds an ADR changing anything here updates this file in the 
 13. [The website](#13-the-website)
 14. [Process](#14-process)
 
-"Decided by" lists the ADRs latest first: where a later ADR changed an earlier one, the later one is the rule.
+"Decided by" lists the ADRs latest first: where a later ADR changed an earlier one, the later one is the rule. An
+ADR the index still marks Proposed is listed when the code follows it.
 
 ## 1. What DadSaga is
 
@@ -38,7 +39,8 @@ The product rules, on both apps and in the content:
   the two.
 
 Decided by: [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md),
-[ADR-0065](adr/0065-partner-co-op-sync.md), [ADR-0061](adr/0061-map-and-settings-tabs-and-every-world-open.md),
+[ADR-0067](adr/0067-1-0-ships-without-icloud.md), [ADR-0065](adr/0065-partner-co-op-sync.md),
+[ADR-0061](adr/0061-map-and-settings-tabs-and-every-world-open.md),
 [ADR-0021](adr/0021-undo-and-delete-entries.md), [ADR-0006](adr/0006-no-pressure-game-design.md),
 [ADR-0004](adr/0004-offline-first-on-device-data.md).
 
@@ -98,26 +100,30 @@ tests); and `Widget/WidgetContainer.swift`, the widget's own, which links `Domai
 when a module's kind (read from its plugins) isn't the table's, when it declares a project dependency the table
 doesn't allow (a "tests may use" module only from a test configuration), or when a pure module uses a library or files
 off its lists: `kotlin-stdlib` and `kotlinx-coroutines-core` for main code, plus `kotlin-test`,
-`kotlinx-coroutines-test` and JUnit 5 for tests. It checks libraries for pure modules only. `CheckModuleList` fails
+`kotlinx-coroutines-test` and JUnit 5 for tests; the test-support `:contractreplay` may also use the test libraries and
+`kotlinx-serialization-json` in its main code. It checks libraries for pure modules only. `CheckModuleList` fails
 when `settings.gradle.kts` and the table list different modules.
 
 The composition root is `android/app/src/main/kotlin/app/dadsaga/AppContainer.kt`: plain constructor injection, one
 per process, built lazily by `DadSagaApplication`; view models are AndroidX `ViewModel`s exposing one `StateFlow`, made
-by its factories.
+by the container's factories.
 
 ### The path of a feature
 
 A new feature goes Domain → Application (a use case protocol, or Kotlin `fun interface`, with a `Default…`
-implementation) → Data → Presentation (view model, view state, view) → the container. Both apps have the same 39 use
-cases. On Android a use case with more than one member is a plain `interface`; ports are interfaces of `suspend`
+implementation) → Data → Presentation (view model, view state, view) → the container. Each use case on one
+app has its counterpart on the other (Android's `LoadPhotosUseCase` also does iOS's `GetPhotoTakenDateUseCase`). On
+Android a use case with more than one member is a plain `interface`; ports are interfaces of `suspend`
 functions; `:application` names no dispatcher and returns no `Flow`, and a write that has started finishes in
 `NonCancellable`. Each screen reads what it shows through a query use case of its own (`GetHomeOverviewUseCase` for
 home and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetSagaFilmUseCase`,
 `GetWeeklyHighlightsUseCase` for the widget). Progress is recorded one way: through `ProgressRecorder`, and a note or
 photos through `EventRecorder`, on both apps.
 
-Decided by: [ADR-0096](adr/0096-android-root-and-app-shell.md), [ADR-0093](adr/0093-hero-art-as-a-description.md),
-[ADR-0087](adr/0087-android-application-layer.md), [ADR-0084](adr/0084-android-native-client.md),
+Decided by: [ADR-0122](adr/0122-android-film-renderer.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
+[ADR-0114](adr/0114-android-home-screen-widget.md), [ADR-0096](adr/0096-android-root-and-app-shell.md),
+[ADR-0093](adr/0093-hero-art-as-a-description.md), [ADR-0087](adr/0087-android-application-layer.md),
+[ADR-0085](adr/0085-android-strings-from-the-catalogs.md), [ADR-0084](adr/0084-android-native-client.md),
 [ADR-0046](adr/0046-choosing-the-saga-films-music.md), [ADR-0037](adr/0037-saga-film-drawing-sheet-and-offer.md),
 [ADR-0036](adr/0036-saga-video.md), [ADR-0028](adr/0028-screen-queries-and-hero-art-target.md),
 [ADR-0027](adr/0027-ui-string-catalog.md), [ADR-0007](adr/0007-clean-architecture.md),
@@ -167,6 +173,7 @@ Decided by: [ADR-0116](adr/0116-ios-identifiers-app-dadsaga.md), [ADR-0111](adr/
 [ADR-0088](adr/0088-android-saga-store-room.md), [ADR-0084](adr/0084-android-native-client.md),
 [ADR-0083](adr/0083-one-repository-two-apps.md) §4, [ADR-0068](adr/0068-one-queue-for-the-saga-store.md),
 [ADR-0065](adr/0065-partner-co-op-sync.md), [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md),
+[ADR-0053](adr/0053-v1-card-set-before-birth-audiences-and-retired-cards.md) §8,
 [ADR-0048](adr/0048-data-before-testflight.md),
 [ADR-0042](adr/0042-several-photos-viewer-and-firsts-in-two-steps.md),
 [ADR-0034](adr/0034-screen-snapshots-pinned-ci-and-store-threads.md),
@@ -206,7 +213,7 @@ What is built and unwired, in `Packages/DadSagaKit/Sources/Data/Sync`: the chang
 (`StoreChangeFeed`), the applier that writes fetched records on the store's one queue (`SwiftDataSyncApplier`), the
 field merge, `SyncCoordinator` behind a protocol of the `CKSyncEngine` calls it uses, and its own store, `Sync.store`
 (`SyncSchemaV1`). `SchemaV1` already carries what sync needs: a profile id, each entry's author, a child's
-`isRemoved`, `#Unique` ids. Removing a child marks it, to be brought back with every entry or deleted for good.
+`isRemoved`, `#Unique` ids.
 
 The co-op version adds CloudKit: `SyncCoordinator` takes `NoCloudFamilySync`'s place behind the same port, which is
 deleted; the family lives in a zone the inviting parent shares; each hero and title stays in its own parent's iCloud.
@@ -354,7 +361,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
 - **Weekly notification:** one gentle note a week, four scheduled ahead; Android on inexact `AlarmManager` alarms.
   [ADR-0111](adr/0111-android-weekly-reminder.md), [ADR-0024](adr/0024-weekly-notification.md)
 - **Links:** `dadsaga://quest`, `moment` and `child`, read by `AppLink` in Application; a link opens, never records.
-  [ADR-0113](adr/0113-android-links.md)
+  [ADR-0113](adr/0113-android-links.md), [ADR-0024](adr/0024-weekly-notification.md),
+  [ADR-0023](adr/0023-home-screen-widget.md)
 - **Unsaved changes:** every editor keeps them, a link waits for them, and the question never records.
   [ADR-0113](adr/0113-android-links.md), [ADR-0050](adr/0050-unsaved-changes-on-every-editor.md)
 
@@ -362,9 +370,10 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
 
 The Swift core is the reference; `contract/` keeps Android in step with it, flowing one way, Swift to Kotlin
 (`contract/README.md`). It holds the frozen fixture catalog (`catalog/`, by hand), valid and invalid content cases
-(`content/`, made by `Tools/ContractCases/make-cases.py`), the catalog as Swift reads it, the rule goldens
-(`rules/`, on the fixture catalog), the smoke golden of home and the timeline on the bundled content (`smoke/`),
-`links.json`, the hero art's geometry and palette (`hero-art/`), its reference PNGs, and `design-tokens.json`.
+(`content/`, made by `Tools/ContractCases/make-cases.py`), `content/catalog.json`, the catalog as Swift reads it
+(recorded), the rule goldens (`rules/`, on the fixture catalog), the smoke golden of home and the timeline on the
+bundled content (`smoke/`), `links.json`, the hero art's geometry and palette (`hero-art/`), its reference PNGs, and
+`design-tokens.json`.
 
 - **Who writes:** one Swift `Contract…` test per file. `DADSAGA_RECORD_CONTRACT=1` records; without it the same tests
   compare bytes; with `CI` set, recording fails.
@@ -375,7 +384,7 @@ The Swift core is the reference; `contract/` keeps Android in step with it, flow
 - **Pending:** a rule change ports its Kotlin in the same pull request, or lists each failing golden in
   `android/contract-pending.json` (`{"golden": "contract/<path>", "pullRequest": <n>}`). A listed golden that fails is
   skipped, one that passes fails until it leaves. On a push to `release/android/…` and its pull request into
-  `develop`, a non-empty list fails `check`. The list is `[]`.
+  `develop`, a non-empty list fails `check`.
 - **CI:** `package-tests` runs the Swift tests, so a stale golden fails there; `android-tests` runs `./gradlew check`
   on every pull request, which replays every golden. A card change other than its text records `smoke/` again.
 - **Film goldens:** `rules/saga-film-timing.json` (`SagaFilmTiming`, `FilmClip`'s fades, `FilmTimeline`'s length),
@@ -393,7 +402,7 @@ Neither app has network code, an account, or an analytics or advertising SDK. Wh
 | Where | What |
 | --- | --- |
 | `App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy` | No tracking, no data collected; the required-reason APIs used: `UserDefaults` (`CA92.1`) and file timestamps (`C617.1`) |
-| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, no non-exempt encryption) |
+| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, the `dadsaga` URL scheme, no non-exempt encryption) |
 | `android/app/manifest-allowlist.txt` | Every permission, component, link, initializer and system library the release build's merged manifest may hold; `:app:checkMergedManifest` fails on anything off it or a line the manifest no longer has, never allows `INTERNET` or a Google service, and checks that cloud backup excludes everything |
 | `docs/play/data-safety.md` | Play's Data safety answers (nothing collected) and what the app handles |
 | `web/privacy`, `web/el/privacy` | One privacy policy for both apps |
@@ -411,8 +420,9 @@ Decided by: [ADR-0115](adr/0115-privacy-pages-change-only-when-they-stop-being-t
 ## 13. The website
 
 `web/` is the static site of both apps at dadsaga.app, which Cloudflare Pages serves as it is. Pages:
-home, privacy and support, each in English and Greek (`web/el/`). The home page is a showcase: whole screens of the
-real app (five per language, light and dark) and a demo video per language that ends on the saga film. It runs only
+home, privacy and support, each in English and Greek (`web/el/`), and a 404. The home page is a showcase: whole
+screens of the real app (five per language, light and dark) and a demo video per language that ends on the saga film.
+It runs only
 its own `assets/site.js` and `assets/site.css`: `web/_headers` sets a Content-Security-Policy of `'self'` only, no
 third-party script, no analytics; motion respects Reduce Motion.
 
@@ -424,9 +434,10 @@ Decided by: [ADR-0120](adr/0120-website-showcase-whole-screens-light-and-dark.md
 ## 14. Process
 
 - **Git:** `develop` is the one trunk; `feature/<name>` (Android `feature/android-<name>`) from it, pull request back.
-  No `main`. Each app releases from `release/<platform>/<version>`, tagged `<platform>/v<version>` where it shipped
-  and merged back. `major.minor` is shared by both apps, the patch per app. Every Play upload, internal testing
-  included, is built from Android's release branch, which raises the versionCode.
+  No `main`. Each app releases from `release/<platform>/<version>` (a fix from `hotfix/<platform>/<version>`), tags the
+  commit that shipped `<platform>/v<version>`, and merges it back into `develop`. `major.minor` is shared by both
+  apps, the patch per app. Every Play upload, internal testing included, is built from Android's release branch,
+  which raises the versionCode.
 - **CI** (`.github/workflows/ci.yml`): three required checks, `package-tests` (SwiftLint and the package tests) and
   `app-build` (the app, UI tests and snapshots built for the simulator) on the pinned Xcode image, and
   `android-tests` (`./gradlew check` and the committed Room schema) on `ubuntu-latest`. The two Swift jobs stop after
@@ -437,14 +448,12 @@ Decided by: [ADR-0120](adr/0120-website-showcase-whole-screens-light-and-dark.md
   to [the index](adr/README.md) and itself under "Changed by" on every ADR it changes, and updates this file.
 - **Releases:** [`RELEASE.md`](RELEASE.md) for iOS, [`RELEASE-android.md`](RELEASE-android.md) for Android.
 
-Where the releases stand: iOS 1.0.0 is on `release/ios/1.0.0`, uploaded and not yet released; Android 1.0.0 is on
-`release/android/1.0.0`, in internal testing. No tag exists and nothing has frozen yet. What freezes, and with which
-release:
+Where each release stands is in those two files. What freezes, and with which release:
 
 | Freezes | With |
 | --- | --- |
 | Content ids, XP, titles and their orders, skill curves | the first store release of either app |
-| `SchemaV1` and the format 1 of iOS's copy | the first App Store release |
+| `SchemaV1`, its `StoreV1` fixture and format 1 of iOS's copy | the first App Store release |
 | Room schema v1; the photo folder, the photo and preference file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
 
 What ships is recorded at that release, as its checklist says.
