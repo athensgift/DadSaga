@@ -58,10 +58,10 @@ only; Android is Kotlin and Compose with Material 3, minSdk 33, targetSdk 36, co
 | Target | Depends on | What it holds, and what it may not import |
 | --- | --- | --- |
 | `Domain` | nothing | Entities and rules. Foundation only; its entities are not `Codable`. |
-| `Application` | `Domain` | Use cases and the repository protocols (ports). |
+| `Application` | `Domain` | Use cases and the repository protocols (ports). A file is named by its `URL`, never opened here. |
 | `Data` | `Application`, `Domain` | Repositories, DTOs, mappers, the content JSON, SwiftData, Vision. No SwiftUI. |
 | `Presentation` | `Application`, `Domain`, `DesignSystem`, `HeroArt`, `Localization`, `FilmKit` | View models and SwiftUI views; draws the film. No `Data`, SwiftData or CloudKit. |
-| `DesignSystem` | nothing | Tokens (`DSColor`, `DSSpacing`, `DSFont`) and reusable components. No game knowledge. |
+| `DesignSystem` | nothing | Tokens (`DSColor`, `DSSpacing`, `DSFont`) and reusable components. No game knowledge beyond the names of its looks (`boss`, `xp`, `legendary`, the hero's ink). |
 | `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer. |
 | `WidgetPresentation` | `Application`, `Domain`, `Localization` | What the widget shows. No SwiftUI, no WidgetKit. |
 | `Localization` | `Domain` | The UI String Catalog, shared by the app's and the widget's presenters. No SwiftUI. |
@@ -72,8 +72,8 @@ only; Android is Kotlin and Compose with Material 3, minSdk 33, targetSdk 36, co
 no product, so the app never builds them.
 
 The composition roots are `App/DI/AppContainer.swift`, which builds every repository, use case and view model, with
-`App/DI/DeviceData.swift` choosing the store, the photo folder and the defaults (the real ones, or empty ones for UI
-tests); and `Widget/WidgetContainer.swift`, the widget's own, which links `Domain`, `Application`, `Data`,
+`App/DI/DeviceData.swift` choosing the store, the photo folder, the defaults and the notification scheduler (the real
+ones, or empty ones for UI tests); and `Widget/WidgetContainer.swift`, the widget's own, which links `Domain`, `Application`, `Data`,
 `DesignSystem` and `WidgetPresentation`, never `Presentation`.
 
 ### Android
@@ -113,14 +113,17 @@ by the container's factories.
 A new feature goes Domain → Application (a use case protocol, or Kotlin `fun interface`, with a `Default…`
 implementation) → Data → Presentation (view model, view state, view) → the container. Each use case on one app has its
 counterpart on the other (Android's `LoadPhotosUseCase` also does iOS's `GetPhotoTakenDateUseCase`). On Android a use
-case with more than one member is a plain `interface`; ports are interfaces of `suspend` functions; `:application` names
-no dispatcher and returns no `Flow`, and a write that has started finishes in `NonCancellable`. Each screen reads what
-it shows through a query use case of its own (`GetHomeOverviewUseCase` for home and the map's counts,
-`GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetSagaFilmUseCase`, `GetWeeklyHighlightsUseCase`
-for the widget). Progress is recorded one way: through `ProgressRecorder`, and a note or photos through `EventRecorder`,
-on both apps.
+case with more than one member (steps of one operation) is a plain `interface`; ports are interfaces of `suspend`
+functions; `:application` names no dispatcher and returns no `Flow`, and a write that has started finishes in
+`NonCancellable`. Each screen reads what it shows through a query use case of its own (`GetHomeOverviewUseCase` for home
+and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetSagaFilmUseCase`,
+`GetWeeklyHighlightsUseCase` for the widget). Progress is recorded one way: through `ProgressRecorder`, and a note or
+photos through `EventRecorder`, on both apps. Two pieces of lasting platform storage sit outside the data layer on purpose:
+Android's film is saved to the gallery by `:presentation`, and `:widget` keeps each widget's choice in Glance's own
+state.
 
-Decided by: [ADR-0122](adr/0122-android-film-renderer.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
+Decided by: [ADR-0125](adr/0125-layering-rule-in-practice.md), [ADR-0123](adr/0123-android-film-sheet.md),
+[ADR-0122](adr/0122-android-film-renderer.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
 [ADR-0114](adr/0114-android-home-screen-widget.md), [ADR-0096](adr/0096-android-root-and-app-shell.md),
 [ADR-0093](adr/0093-hero-art-as-a-description.md), [ADR-0087](adr/0087-android-application-layer.md),
 [ADR-0085](adr/0085-android-strings-from-the-catalogs.md), [ADR-0084](adr/0084-android-native-client.md),
