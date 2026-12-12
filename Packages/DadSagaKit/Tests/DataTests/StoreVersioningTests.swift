@@ -72,7 +72,7 @@ struct StoreVersioningTests {
         try await store.profiles.save(FamilyEdit(added: [renamed]))
 
         #expect(try await store.profiles.fetchProfile()?.children == [lena])
-        #expect(try await store.wholeSaga.readAll()?.profile.removedChildren == [iris])
+        #expect(try await store.wholeSaga.readAll()?.saga.profile.removedChildren == [iris])
         #expect(try storedRowCount(ChildRecord.self, at: storeURL) == 2)
     }
 

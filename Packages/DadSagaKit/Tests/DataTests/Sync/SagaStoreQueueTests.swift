@@ -31,7 +31,7 @@ struct SagaStoreQueueTests {
         let (store, _) = try await onboarded()
         let feed = try await store.connection.open().feed
         let before = try await feed.latestToken()
-        let saga = try #require(try await store.wholeSaga.readAll())
+        let saga = try #require(try await store.wholeSaga.readAll()?.saga)
 
         try await store.wholeSaga.replaceAll(with: saga)
         try await store.profiles.save(HeroEdit(beard: .full))
@@ -74,7 +74,7 @@ struct SagaStoreQueueTests {
         let (store, entry) = try await onboarded()
         _ = try await store.outfit.setChoice(.hidden, for: .care)
         // Every repository loads every row it reads.
-        _ = try await store.wholeSaga.readAll()
+        _ = try await store.wholeSaga.readAll()?.saga
         _ = try await store.profiles.fetchProfile()
         _ = try await store.progress.fetchEvents()
         _ = try await store.outfit.fetchOutfit()
@@ -91,7 +91,7 @@ struct SagaStoreQueueTests {
         _ = try await store.outfit.setChoice(.item("g-mug"), for: .care)
         try await store.standing.keep(titleID: "t1", catalog: .threeTitles)
 
-        let saga = try #require(try await store.wholeSaga.readAll())
+        let saga = try #require(try await store.wholeSaga.readAll()?.saga)
         #expect(saga.profile.children.map(\.name) == ["Ελένη", "Νίκος"])
         #expect(saga.profile.dadAppearance.beard == .full)
         #expect(saga.events == [edited])
@@ -130,7 +130,7 @@ struct SagaStoreQueueTests {
             try await group.waitForAll()
         }
 
-        let saga = try #require(try await store.wholeSaga.readAll())
+        let saga = try #require(try await store.wholeSaga.readAll()?.saga)
         #expect(saga.outfit == Outfit(choices: [.care: .hidden]))
         #expect(saga.kept.titleID == "t1")
         #expect(saga.profile.children.map(\.id) == [lena.id, nikos.id, iris.id])

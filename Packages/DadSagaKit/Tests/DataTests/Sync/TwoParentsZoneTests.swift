@@ -15,7 +15,7 @@ struct TwoParentsZoneTests: SyncBench {
 
     /// What an iPhone shows of the saga: the family, the removed children and every entry.
     func saga(on phone: SyncPhone) async throws -> StoredSaga {
-        try #require(try await phone.store.wholeSaga.readAll())
+        try #require(try await phone.store.wholeSaga.readAll()?.saga)
     }
 
     @Test("Given the owner stops sharing, then the partner keeps everything in a zone of their own, and the owner keeps theirs")

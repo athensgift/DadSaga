@@ -131,7 +131,7 @@ struct ScreenQueriesContract: Codable, Equatable {
             if let stored = built.saga {
                 try await store.wholeSaga.replaceAll(with: stored)
                 // Kotlin seeds the recorded saga straight into its doubles: the store must read back what was written.
-                guard try await store.wholeSaga.readAll() == stored else {
+                guard try await store.wholeSaga.readAll()?.saga == stored else {
                     throw ContractValueError(text: "\(built.name) read back as it was written")
                 }
             }

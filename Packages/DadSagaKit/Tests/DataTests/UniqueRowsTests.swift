@@ -19,7 +19,7 @@ struct UniqueRowsTests: SagaCopyBench {
         _ = try await phone.store.progress.fetchEvents()
         _ = try await phone.store.outfit.fetchOutfit()
         _ = try await phone.store.standing.fetchKept()
-        _ = try await phone.store.wholeSaga.readAll()
+        _ = try await phone.store.wholeSaga.readAll()?.saga
     }
 
     func restoreCopy(_ url: URL, on phone: Phone) async throws {
@@ -28,7 +28,7 @@ struct UniqueRowsTests: SagaCopyBench {
 
     /// Every repository reads `saga` (photo ids aside, which each restore makes new), and the store holds its rows once.
     func expectStored(_ saga: StoredSaga, on phone: Phone) async throws {
-        let read = try #require(try await phone.store.wholeSaga.readAll())
+        let read = try #require(try await phone.store.wholeSaga.readAll()?.saga)
         #expect(read.profile == saga.profile)
         #expect(read.profile.removedChildren == saga.profile.removedChildren)
         #expect(read.events.map(\.id) == saga.events.map(\.id))
@@ -54,7 +54,7 @@ struct UniqueRowsTests: SagaCopyBench {
         defer { try? FileManager.default.removeItem(at: root) }
         let old = phone("old")
         _ = try await fill(old)
-        let original = try #require(try await old.store.wholeSaga.readAll())
+        let original = try #require(try await old.store.wholeSaga.readAll()?.saga)
         let made = try await make(on: old).execute(on: madeAt) { _ in }
         let new = phone("new")
         try await restoreCopy(made.url, on: new)
@@ -70,12 +70,12 @@ struct UniqueRowsTests: SagaCopyBench {
         defer { try? FileManager.default.removeItem(at: root) }
         let old = phone("old")
         _ = try await fill(old)
-        let original = try #require(try await old.store.wholeSaga.readAll())
+        let original = try #require(try await old.store.wholeSaga.readAll()?.saga)
         let made = try await make(on: old).execute(on: madeAt) { _ in }
         let new = phone("new")
         try await restoreCopy(made.url, on: new)
         // The copy's title kept and seen, a note, a birth day and a slot: each later set to nil, or the other way.
-        var changed = try #require(try await new.store.wholeSaga.readAll())
+        var changed = try #require(try await new.store.wholeSaga.readAll()?.saga)
         changed.kept = KeptStanding()
         changed.profile.heroClassID = "h-coach"
         changed.profile.children[0].name = "Άλλο όνομα"
@@ -116,7 +116,7 @@ struct UniqueRowsTests: SagaCopyBench {
             authorID: profile.id, kind: .quest(id: "q-w2-car-seat"), childID: lena.id, date: madeAt
         ))
 
-        let saga = try #require(try await new.store.wholeSaga.readAll())
+        let saga = try #require(try await new.store.wholeSaga.readAll()?.saga)
         #expect(saga.profile.children[0].name == "Λενιώ")
         #expect(saga.profile.id == SagaCopyPeople.dadID)
         #expect(saga.profile.removedChildren == [removed])

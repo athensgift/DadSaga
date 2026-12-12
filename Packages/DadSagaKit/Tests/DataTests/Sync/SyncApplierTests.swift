@@ -73,7 +73,7 @@ struct SyncApplierTests: FeedSuite {
         try await bench.apply([bench.record(of: zoe, order: 1), bench.record(of: iris, order: 1)])
 
         #expect(try await bench.store.profiles.fetchProfile()?.children == [lena, iris, nikos, zoe])
-        #expect(try await bench.store.wholeSaga.readAll()?.profile.children == [lena, iris, nikos, zoe])
+        #expect(try await bench.store.wholeSaga.readAll()?.saga.profile.children == [lena, iris, nikos, zoe])
         #expect(try storedChildOrders(at: bench.storeURL) == ["Λένα": 0, "Νίκος": 1, "Ίρις": 1, "Ζωή": 1])
     }
 
@@ -217,7 +217,7 @@ struct SyncApplierTests: FeedSuite {
     func onlyThisParentsHero() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let bench = try await synced()
-        let before = try await bench.store.wholeSaga.readAll()
+        let before = try await bench.store.wholeSaga.readAll()?.saga
 
         let applied = try await bench.apply(
             [bench.record(.hero(.partner), ["beard": .string("full"), "heldTitleID": .string("t2")])],
@@ -225,7 +225,7 @@ struct SyncApplierTests: FeedSuite {
         )
 
         #expect(applied == Applied())
-        #expect(try await bench.store.wholeSaga.readAll() == before)
+        #expect(try await bench.store.wholeSaga.readAll()?.saga == before)
         #expect(try await bench.stored(.hero(.partner)).isEmpty)
 
         try await bench.apply([bench.record(.hero(.testDad), ["beard": .string("full"), "hasPartner": .bool(false)])])

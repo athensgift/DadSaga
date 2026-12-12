@@ -222,7 +222,7 @@ struct ChangeFeedTests: FeedSuite {
         let bench = try await onboarded()
         try await bench.store.progress.add(entry(with: lena))
         try await bench.drain()
-        var saga = try #require(try await bench.store.wholeSaga.readAll())
+        var saga = try #require(try await bench.store.wholeSaga.readAll()?.saga)
         saga.profile.children.removeLast()
         saga.events = []
 
@@ -242,7 +242,7 @@ struct ChangeFeedTests: FeedSuite {
     func aRowReplacedUnderSyncSendsNothing() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let bench = try await onboarded()
-        let saga = try #require(try await bench.store.wholeSaga.readAll())
+        let saga = try #require(try await bench.store.wholeSaga.readAll()?.saga)
 
         try await bench.store.progress.add(entry(with: lena, photoIDs: ["a"]))
         try await bench.store.profiles.save(HeroEdit(beard: .full))

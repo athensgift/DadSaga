@@ -105,8 +105,9 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
 ### Sync (the co-op version, not 1.0)
 - `Data/Sync` writing a fetched record: nothing holds it to a copy's rules (photo limit, one photo on two entries, a
   blank name), so one bad record would make every export fail. Check in `FieldMerge` before CloudKit is wired.
-- `ProfileRecord`: a gender or look this version doesn't know reads as the default and leaves in a copy as it. 1.0
-  writes no unknown value; fix with ADR-0065 §9's "say what was left out".
+- ✅ `ProfileRecord`: a gender or look this version doesn't know reads as the default and leaves in a copy as it.
+  `WholeSagaRepository.readAll` now says so (`leavesOutNewerData`, with an entry or a wardrobe slot left out), and a
+  made copy carries it; the sentence on the export page is ADR-0065 §9's PR 6.
 - `SyncCoordinator+Offers`: renaming the film answers after a join deletes them all before writing any; a kill in
   between offers every film again. Mark the new ids first.
 - A rebuilt zone sends rows of an unknown kind (ADR-0065 §1 says never); `accountReturned`'s rejoin rule is in no ADR;

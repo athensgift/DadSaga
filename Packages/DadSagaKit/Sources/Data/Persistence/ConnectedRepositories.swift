@@ -61,7 +61,7 @@ struct ConnectedStandingRepository: StandingRepository {
 struct ConnectedWholeSagaRepository: WholeSagaRepository {
     let connection: StoreConnection
 
-    @concurrent func readAll() async throws -> StoredSaga? { try await connection.open().wholeSaga.readAll() }
+    @concurrent func readAll() async throws -> WholeSagaRead? { try await connection.open().wholeSaga.readAll() }
     @concurrent func replaceAll(with saga: StoredSaga) async throws {
         try await connection.open().wholeSaga.replaceAll(with: saga)
     }

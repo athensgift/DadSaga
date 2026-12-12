@@ -28,10 +28,14 @@ public protocol SagaCopyFiles: Sendable {
 public struct MadeSagaCopy: Hashable, Sendable {
     public let url: URL
     public let byteCount: Int64
+    /// The saga was read with newer data left out (`WholeSagaRead`), so the copy lacks it: the export page says to
+    /// update DadSaga so the copy holds everything (ADR-0065 §1). Set by the use case; the file port knows nothing of it.
+    public var leavesOutNewerData: Bool
 
-    public init(url: URL, byteCount: Int64) {
+    public init(url: URL, byteCount: Int64, leavesOutNewerData: Bool = false) {
         self.url = url
         self.byteCount = byteCount
+        self.leavesOutNewerData = leavesOutNewerData
     }
 }
 

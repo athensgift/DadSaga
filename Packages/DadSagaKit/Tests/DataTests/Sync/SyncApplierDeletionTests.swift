@@ -104,7 +104,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         #expect(Set(applied.photosToDelete) == ["a", "b"])
         #expect(applied.resend.isEmpty)
         #expect(applied.changedSomething)
-        let saga = try #require(try await bench.store.wholeSaga.readAll())
+        let saga = try #require(try await bench.store.wholeSaga.readAll()?.saga)
         #expect(saga.profile.children == [nikos])
         #expect(saga.profile.removedChildren.isEmpty)
         #expect(saga.events == [others])
@@ -120,7 +120,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         let learned = try await bench.apply([ChildRecord.goneRecord(childID: lena.id, zones: bench.zones)]).goneLearned
         try await bench.ledger.addGone(learned)
         let late = partnersEntry(with: lena, photoIDs: ["a", "b"])
-        let before = try await bench.store.wholeSaga.readAll()
+        let before = try await bench.store.wholeSaga.readAll()?.saga
 
         // A bring-back that raced the delete for good, and a stale iPhone's late upload.
         let applied = try await bench.apply([bench.record(of: lena, order: 0), bench.record(of: late)])
@@ -129,7 +129,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         #expect(applied == Applied(
             resend: [.gone(childID: lena.id)], deleteFromZone: [.entry(late.id), .photo("a"), .photo("b")]
         ))
-        #expect(try await bench.store.wholeSaga.readAll() == before)
+        #expect(try await bench.store.wholeSaga.readAll()?.saga == before)
         #expect(try await bench.store.profiles.fetchProfile()?.children == [nikos])
     }
 
@@ -147,7 +147,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         let applied = try await bench.apply([bench.record(of: lena, order: 0), bench.record(of: recorded)])
 
         #expect(applied == Applied(resend: [.gone(childID: lena.id)], deleteFromZone: [.entry(recorded.id)]))
-        #expect(try await bench.store.wholeSaga.readAll()?.profile.removedChildren.isEmpty == true)
+        #expect(try await bench.store.wholeSaga.readAll()?.saga.profile.removedChildren.isEmpty == true)
         #expect(try await bench.store.progress.fetchEvents().isEmpty)
         #expect(try await bench.drain().contains(.gone(childID: lena.id)))
     }
@@ -177,7 +177,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         defer { try? FileManager.default.removeItem(at: directory) }
         let bench = try await synced()
         try await bench.store.progress.add(entry(with: lena))
-        let before = try await bench.store.wholeSaga.readAll()
+        let before = try await bench.store.wholeSaga.readAll()?.saga
         let history = try storeHistory(at: bench.storeURL).count
 
         let applied = try await bench.apply(
@@ -185,7 +185,7 @@ struct SyncApplierDeletionTests: FeedSuite {
         )
 
         #expect(applied == Applied())
-        #expect(try await bench.store.wholeSaga.readAll() == before)
+        #expect(try await bench.store.wholeSaga.readAll()?.saga == before)
         #expect(try storeHistory(at: bench.storeURL).count == history)
     }
 
@@ -239,12 +239,12 @@ struct SyncApplierDeletionTests: FeedSuite {
         try await bench.store.profiles.save(HeroEdit(beard: .full))
         try await bench.drain()
         try await bench.store.profiles.save(HeroEdit(beard: .short))
-        let before = try await bench.store.wholeSaga.readAll()
+        let before = try await bench.store.wholeSaga.readAll()?.saga
         let context = ApplyContext(waiting: [:], historyToken: stale, gone: [], catalog: catalog)
         let batch = FetchedBatch(records: [bench.record(.child(lena.id), ["name": .string("Ελένη")])])
 
         await #expect(throws: SyncApplyError.historyTokenExpired) { try await bench.applier.apply(batch, context) }
 
-        #expect(try await bench.store.wholeSaga.readAll() == before)
+        #expect(try await bench.store.wholeSaga.readAll()?.saga == before)
     }
 }

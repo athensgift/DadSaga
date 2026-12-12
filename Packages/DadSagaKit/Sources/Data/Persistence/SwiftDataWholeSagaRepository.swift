@@ -19,19 +19,23 @@ actor SwiftDataWholeSagaRepository: WholeSagaRepository, SagaStoreActor {
         modelContainer = container
     }
 
-    /// In one actor turn, so no write lands between the reads.
-    func readAll() async throws -> StoredSaga? {
+    /// In one actor turn, so no write lands between the reads. What a newer DadSaga wrote and this version can't name
+    /// stays in the store and out of the saga read, and the read says so: an entry or a wardrobe row with no Domain
+    /// value, and a profile or child row with a value read as another (ADR-0065 §1).
+    func readAll() async throws -> WholeSagaRead? {
         guard let record = try modelContext.fetch(FetchDescriptor<ProfileRecord>()).first else { return nil }
-        let profile = try modelContext.readProfile(record)
-        let events = try modelContext
-            .fetch(FetchDescriptor<ProgressEventRecord>(sortBy: [SortDescriptor(\.date)]))
-            .compactMap { $0.toDomain() }
-        var outfit = Outfit()
-        for record in try modelContext.fetch(FetchDescriptor<OutfitRecord>()) {
-            guard let skill = Skill(rawValue: record.skill), let choice = OutfitCoding.decode(record.choice) else { continue }
-            outfit.choices[skill] = choice
-        }
-        return StoredSaga(profile: profile, events: events, outfit: outfit, kept: record.kept)
+        let children = try modelContext.childRows()
+        let entries = try modelContext.fetch(FetchDescriptor<ProgressEventRecord>(sortBy: [SortDescriptor(\.date)]))
+        let wardrobe = try modelContext.fetch(FetchDescriptor<OutfitRecord>())
+        let events = entries.compactMap { $0.toDomain() }
+        let slots = wardrobe.compactMap(\.slot)
+        let saga = StoredSaga(
+            profile: try record.toDomain(childRows: children), events: events, outfit: Outfit(slots: slots),
+            kept: record.kept
+        )
+        let isWhole = events.count == entries.count && slots.count == wardrobe.count
+            && record.namesEveryValue && children.allSatisfy(\.namesEveryValue)
+        return WholeSagaRead(saga: saga, leavesOutNewerData: !isWhole)
     }
 
     /// The kept standing is written column by column: `ProfileRecord(profile:)` keeps nothing. The profile's id is the
