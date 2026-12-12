@@ -7,8 +7,8 @@ Replies to the owner are in Greek.
 ## Commands (Done = green)
 Each platform's commands are in a rule that loads with its files (ADR-0083 §8): iOS (`App`, `Widget`, `UITests`,
 `SnapshotTests`, `Packages`, `Tools`, `project.yml`, `.swiftlint.yml`) in `.claude/rules/ios.md`, with the note on the
-paused snapshots and accessibility audit; Android (`android/`) in `.claude/rules/android.md`. Before calling a change
-done, read the rule of each platform it touches and run its commands.
+paused snapshots and accessibility audit; Android (`android/`) in `.claude/rules/android.md`, with `android-device.md`
+and `android-build.md`. Before calling a change done, read the rule of each platform it touches and run its commands.
 
 ## Rules that aren't in the code
 - The product rules in [ADR-0006](docs/adr/0006-no-pressure-game-design.md) are non-negotiable: XP for the dad's actions
