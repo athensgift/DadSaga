@@ -203,10 +203,14 @@ class SagaFilmScriptBuilderTests {
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("👨‍👩‍👧"))
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("小明"))
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("Ø ß"))
+        // Beyond the first plane: neither is α nor "A", though each one's low half would read as one.
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("\uD800\uDFB1"))
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("\uD800\uDC41"))
+        assertEquals("DadSaga-a-b", SagaFilmScriptBuilder.fileName("a\uD800b"))
     }
 
     @Test
-    fun `given iOS's examples, when named, then each is named as iOS names it (ADR-0125)`() {
+    fun `given iOS's examples, when named, then each is named as iOS names it`() {
         val examples =
             listOf(
                 "Νίκος" to "DadSaga-Nikos",

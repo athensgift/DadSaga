@@ -165,19 +165,24 @@ class SagaFilmScriptBuilder(
                         when {
                             greek != null ->
                                 append(if (char.isUpperCase()) greek.replaceFirstChar(Char::uppercaseChar) else greek)
-                            point < 0x80 && char.isLetterOrDigit() -> append(char)
+                            char in ASCII_KEPT && Character.isBmpCodePoint(point) -> append(char)
                             else -> append('-')
                         }
                     }
                 }
             val name =
                 latin
-                    .replace(Regex("-+"), "-")
+                    .replace(DASHES, "-")
                     .trim('-')
                     .take(NAME_LIMIT)
                     .trimEnd('-')
             return if (name.isEmpty()) APP_NAME else "$APP_NAME-$name"
         }
+
+        /** What a file name keeps as it is: ASCII letters and digits. */
+        private val ASCII_KEPT = (('a'..'z') + ('A'..'Z') + ('0'..'9')).toSet()
+
+        private val DASHES = Regex("-+")
 
         /** Swift's marks: the accents NFD splits off, and any other combining sign. */
         private val MARKS =
