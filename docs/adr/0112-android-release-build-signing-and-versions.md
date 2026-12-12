@@ -1,10 +1,9 @@
 # ADR-0112: Android's release build is shrunk by R8, signed on the Mac with an upload key read from outside the repository, and each AAB sent to Play has its own versionCode, raised on a release branch
 
-**Status:** Proposed (2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
+**Status:** Accepted (2026-12-09; proposed 2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
 track, and adds to ADR-0083 §2 that every testing upload is built from the version's release branch too; it changes
-no other rule of ADR-0083 §2 or §3. §3 also adds to ADR-0083 §6's gate the hotfix branches and the signed bundle. §3
-changed on 2026-12-12, at the owner's word, before the first upload: no `0.1.0` builds; every build is a candidate for
-the production release whose versionName it carries.
+no other rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
+no `0.1.0` builds; every build is a candidate for the production release whose versionName it carries.
 
 ## Context
 - All of Android's MVP screens are on `develop` (Phase 2). The owner wants a build on Play's internal testing track,
@@ -60,11 +59,7 @@ the production release whose versionName it carries.
   version. It then gets the tag `android/v<version>` and merges back into `develop`
   through a pull request with a merge commit, so each versionCode Play has seen is a commit in `develop`'s history.
   The first is `release/android/1.0.0`, cut from `develop` at 3ee4a53e; its one commit sets `1.0.0` (1).
-- On that branch `contract-pending.json` must be empty (ADR-0083 §6), as for any Android release. The AAB Play gets is
-  built on the Mac, where no `GITHUB_REF` names the branch, so CI's gate alone wouldn't stop it: `bundleRelease` fails
-  while the list isn't empty whenever the bundle is signed with the upload key, and whenever it is built on CI for a
-  `release/android/**` or `hotfix/android/**` branch. This adds to ADR-0083 §6's gate the hotfix branches
-  (`docs/RELEASE.md`) and the bundle itself.
+- On that branch `contract-pending.json` must be empty (ADR-0083 §6), as for any Android release.
 
 ## Rejected
 - **A versionCode computed at build time** (a timestamp, the commit count): no commit says which build Play has, and
@@ -80,9 +75,8 @@ the production release whose versionName it carries.
 
 ## Consequences
 - `docs/RELEASE-android.md` is written now, up to internal testing; the production steps were added in Phase 5.
-- CI's `android-release-build` (ADR-0084 §9: `bundleRelease` unsigned, the 16 KB alignment of every `LOAD` segment of
-  the bundle's `.so` files) runs on pushes to `develop`, `release/android/**` and `hotfix/android/**`, not as a
-  required check (ADR-0083 §5).
+- CI's `android-release-build` (ADR-0084 §9: `bundleRelease` unsigned, the 16 KB alignment) is not in `ci.yml` yet; it
+  is its own pull request.
 - A release-only crash from R8 shows only in a release build: each release branch's checklist installs the signed
   release build (`:app:installRelease`, the same variant as the AAB) on the emulator and walks the main paths before
   uploading.

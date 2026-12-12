@@ -1,6 +1,6 @@
 # ADR-0091: Android's copy made and restored: the picked file opened by Data from its Uri's text, the copy in `cacheDir/SagaCopies` as `.dadsaga-android`, photos adopted as they are, the saga replaced in one Room write, an iPhone's copy refused by its first bytes
 
-**Status:** Proposed (2026-12-01). The architect drafted it for Android PR 2.3b (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-01; proposed 2026-12-01). The architect drafted it for Android PR 2.3b (`android-plan.md` §5, Phase 2:
 "Application, Data: `MakeSagaCopyUseCase`, `RestoreSagaUseCase`; an iOS copy refused calmly by its first bytes"). The
 plan is `pr-2.3b-plan.md`, in the owner's planning notes, outside this repository.
 

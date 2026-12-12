@@ -1,6 +1,6 @@
 # ADR-0113: Android's links: a `dadsaga://` filter on a `singleTop` `MainActivity` that sends a second instance's link on to the first, the root's inbox, unsaved work read from the view models' state, the weekly note's tap opening its quest
 
-**Status:** Proposed (2026-12-10), with the pull request that builds it: Android roadmap step 3.2, one pull request, as
+**Status:** Accepted (2026-12-10; proposed 2026-12-10), with the pull request that builds it: Android roadmap step 3.2, one pull request, as
 ADR-0111 §1 planned. It is parity with iOS's links (ADR-0023, ADR-0024, ADR-0050 §4), with Android's own mechanisms where
 the platform differs.
 

@@ -69,7 +69,7 @@ hasn't seen (ADR-0112 §3).
   (cd android && ./gradlew :app:bundleRelease)
   ```
   The AAB is `android/app/build/outputs/bundle/release/app-release.aab`. A signed bundle isn't built while
-  `android/contract-pending.json` lists a golden (ADR-0083 §6): port it first. A warning that part of the upload key is
+  `android/contract-pending.json` lists a golden (ADR-0127 §1): port it first. A warning that part of the upload key is
   missing means the AAB is unsigned and Play will refuse it.
 - [ ] Check that the upload key signed it: the line must read `Owner: O=FAFOUTIS BROTHERS E.E., C=GR`, not
       `CN=Android Debug`, and "Not a signed jar file" means it is unsigned.

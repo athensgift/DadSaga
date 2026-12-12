@@ -1,6 +1,6 @@
 # ADR-0104: A first is recorded on its own page: a tap on the grid opens it, one Save records it with its date, photos and note, and home's bar offers the Undo
 
-**Status:** Proposed (2026-12-04). The owner asked for it after trying ADR-0042's two steps, in three turns on one
+**Status:** Accepted (2026-12-04; proposed 2026-12-04). The owner asked for it after trying ADR-0042's two steps, in three turns on one
 branch: step 1 asked the date and step 2 asked it again; then no ✓ on the grid, a tap opening the first's page, and
 nothing recorded until its Save; then "clean up what isn't needed, like the undo at that moment, and put the undo
 after the save". The architect decided the rest. Changes:

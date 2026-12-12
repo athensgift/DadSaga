@@ -1,6 +1,6 @@
 # ADR-0088: Android's saga store: Room 3 on the bundled SQLite, one connection with every call one transaction, and a store that doesn't open refused, never replaced
 
-**Status:** Proposed (2026-11-30). The architect drafted it for Android PR 2.2a (`android-plan.md` §5, Phase 2: "Room
+**Status:** Accepted (2026-11-30; proposed 2026-11-30). The architect drafted it for Android PR 2.2a (`android-plan.md` §5, Phase 2: "Room
 `DadSagaDatabase` v1, exported schema, one writer, `StoreConnection` → the calm screen, repositories; the privacy pages
 and `data-safety.md`"). The plan is `android-2.2a-plan.md`, in the owner's planning notes, outside this repository. It
 lands in two pull requests: 2.2a-i (the database, its connection and its schema) and 2.2a-ii (the five repositories).

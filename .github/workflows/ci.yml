@@ -240,10 +240,11 @@ jobs:
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO
 
-  # Android's release build (ADR-0084 §9): R8 and the resource shrinker run only in it, so a release-only break shows
-  # here before the Mac builds the AAB Play gets. Unsigned (CI holds no keys, ADR-0112 §2). Like `release-build`, not on
-  # a PR and not a required check: after every merge into develop, and on pushes to Android's release and hotfix
-  # branches (ADR-0083 §5). On those two, `bundleRelease` also fails while contract-pending.json lists a golden.
+  # Android's release build (ADR-0084 §9, ADR-0127 §2): R8 and the resource shrinker run only in it, so a release-only
+  # break shows here before the Mac builds the AAB Play gets. Unsigned (CI holds no keys, ADR-0112 §2). Like
+  # `release-build`, not on a PR and not a required check: after every merge into develop, and on pushes to Android's
+  # release and hotfix branches (ADR-0083 §5). On those two, `bundleRelease` also fails while contract-pending.json
+  # lists a golden.
   android-release-build:
     if: >-
       github.event_name == 'push' && (

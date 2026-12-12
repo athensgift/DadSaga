@@ -43,6 +43,7 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
    iOS, App Store, AirDrop, Files or iCloud is used.
 8. ADRs: a new ADR has its row in `docs/adr/README.md`, is listed under "Changed by" (its number and the changed ADR's
    sections, no note) on every ADR it changes, and has the right status. An accepted ADR's body is not rewritten.
+   `docs/ARCHITECTURE.md` is still true after the change.
 9. Missing tests (the Swift suite's name, Given/When/Then test names) and missing el/en text.
 
 Report findings ranked by severity with file:line. Do not edit files.

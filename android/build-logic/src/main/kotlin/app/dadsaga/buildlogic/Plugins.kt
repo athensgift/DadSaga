@@ -60,7 +60,7 @@ private fun Project.configureTests() {
     tasks.withType(Test::class.java).configureEach { useJUnitPlatform() }
 }
 
-/** True on CI for an Android release or hotfix branch and for its pull request (ADR-0083 §6). */
+/** True on CI for an Android release or hotfix branch and for its pull request (ADR-0127 §1). */
 private fun Project.androidReleaseRef(): Provider<Boolean> =
     providers
         .environmentVariable("GITHUB_REF")
@@ -156,9 +156,9 @@ class AndroidApplicationModulePlugin : Plugin<Project> {
                 }
             tasks.named("check") { dependsOn(sqliteCheck) }
 
-            // The AAB Play gets is built on the Mac, where no GITHUB_REF says it is a release (ADR-0083 §6): a bundle
-            // signed with the upload key is one, and so is any bundle built on CI for a release or hotfix branch. The DSL
-            // is final once the variants are made; the variant API can't tell whether a key is set.
+            // The AAB Play gets is built on the Mac, where no GITHUB_REF says it is a release (ADR-0127 §1): a bundle
+            // signed with the upload key is one, and so is any bundle built on CI for a release or hotfix branch. The
+            // DSL is final once the variants are made; the variant API can't tell whether a key is set.
             val signed =
                 extensions
                     .getByType(ApplicationExtension::class.java)

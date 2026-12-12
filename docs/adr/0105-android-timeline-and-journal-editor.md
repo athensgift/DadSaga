@@ -1,6 +1,6 @@
 # ADR-0105: Android's timeline and journal editor: the tab's history by month with a child filter, an entry opening to edit its note and photos (a first on its own page, as from home), deleting after a question, the journal's loading, the unsaved-changes sheet and a first's page made shared with home; in two pull requests
 
-**Status:** Proposed (2026-12-07). The architect drafted it for Android PR 2.7 (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-07; proposed 2026-12-07). The architect drafted it for Android PR 2.7 (`android-plan.md` §5, Phase 2:
 "Presentation | timeline and the journal editor | M–L"), on `feature/android-timeline`. It is parity with iOS's
 timeline as ADR-0017, ADR-0021 §4, ADR-0022 §4, ADR-0042 §4–§5, ADR-0055 §3 and ADR-0104 §2 leave it, minus what
 Android doesn't have yet (§8). The two-pull-request split (§1) and the refactor of home's code (§4) are the

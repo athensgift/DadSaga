@@ -1,6 +1,6 @@
 # ADR-0114: Android's home-screen widget: the presenter ported with its text left unresolved (3.3a), then a Glance widget in the app's process, Responsive in two sizes, its child chosen on a configuration page, refreshed when the app leaves the foreground, at the week's end by an alarm and on the system's broadcasts, with WorkManager coming in as Glance's library (3.3b)
 
-**Status:** Proposed (2026-12-10). The architect drafted it for Android roadmap step 3.3, in the two pull requests
+**Status:** Accepted (2026-12-10; proposed 2026-12-10). The architect drafted it for Android roadmap step 3.3, in the two pull requests
 ADR-0111 §1 planned: 3.3a on `feature/android-widget-presenter` (the content and the presenter, no Glance, no manifest, no
 new library) and 3.3b (the widget). It is parity with iOS (ADR-0023), with Android's own mechanisms
 where the platform differs. 3.3b is built on `feature/android-widget`, from §4 to §11, with the owner's answers

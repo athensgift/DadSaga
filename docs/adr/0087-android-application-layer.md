@@ -1,6 +1,6 @@
 # ADR-0087: Android's Application layer: ports of suspend functions that grow with their callers, use cases as `fun interface`s, errors as values in one exception, and a write that has started finishes
 
-**Status:** Proposed (2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2: "ports,
+**Status:** Accepted (2026-11-29; proposed 2026-11-29). The architect drafted it for Android PR 2.1a (`android-plan.md` §5, Phase 2: "ports,
 fakes, `ProgressRecorder`, the three recording use cases"), the first Application PR on Android. The plan is
 `android-2.1a-plan.md`, in the owner's planning notes, outside this repository. Android PR 2.1b (undo and delete,
 `android-2.1b-plan.md`) widened §4 to a deletion and an Undo while it was still Proposed. Android PR 2.1c (the screen
