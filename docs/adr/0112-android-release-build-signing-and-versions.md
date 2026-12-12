@@ -1,8 +1,8 @@
 # ADR-0112: Android's release build is shrunk by R8, signed on the Mac with an upload key read from outside the repository, and each AAB sent to Play has its own versionCode, raised on a release branch
 
 **Status:** Proposed (2026-12-09). It fills in ADR-0084 §9's "Releases" for the first build on Play's internal testing
-track, and adds to ADR-0083 §2 the release branch of a testing build, which merges back with no tag; it changes no rule
-of ADR-0083 §2 or §3.
+track; it changes no rule of ADR-0083 §2 or §3. §3 changed on 2026-12-12, at the owner's word, before the first upload:
+no `0.1.0` builds; every build is a candidate for the production release whose versionName it carries.
 
 ## Context
 - All of Android's MVP screens are on `develop` (Phase 2). The owner wants a build on Play's internal testing track,
@@ -46,18 +46,17 @@ of ADR-0083 §2 or §3.
   `.gitignore` also refuses `*.jks` and `*.keystore` anywhere.
 
 ### 3. Versions
-- **versionName** is `major.minor.patch`: the shared `major.minor` (ADR-0083 §3) and Android's own patch. Builds sent
-  to testing before Android's first production release keep `0.1.0`; their versionCode tells them apart.
+- **versionName** is `major.minor.patch`: the shared `major.minor` (ADR-0083 §3) and Android's own patch. A build sent
+  to testing already carries the versionName of the production release it is a candidate for: Android's first upload
+  is `1.0.0` (1), and its versionCode alone tells it from the next candidate. There are no `0.1.0` builds.
 - **versionCode** is a plain integer in `android/app/build.gradle.kts`, one per AAB sent to Play, on any track; it only
   goes up.
 - **Every AAB sent to Play, internal testing included, is built from a `release/android/<version>` branch**, where
-  versionCode is raised (ADR-0083 §2 as it stands). The branch merges back into `develop` through a pull request, so
-  each versionCode Play has seen is a commit in `develop`'s history. The tag `android/v<version>` stays for the
-  production rollout. The first build is `release/android/0.1.0`, as committed: `0.1.0` (1). Testing builds reuse
-  that name, so the next is cut only once the previous branch has merged back and been deleted; a branch with no
-  commit of its own is only deleted. This is the one case ADR-0083 §2 didn't describe: a release branch that merges
-  back with no tag. iOS keeps its release branch open until a build is released (`docs/RELEASE.md`); Android's testing
-  branches close after each upload, so `develop` never waits on one.
+  versionName is set and versionCode raised (ADR-0083 §2 as it stands). The branch stays open from its first upload
+  until that version's production rollout, as iOS's does (`docs/RELEASE.md`): a fix found in testing is made on it,
+  with versionCode raised, and uploaded again. It then gets the tag `android/v<version>` and merges back into `develop`
+  through a pull request with a merge commit, so each versionCode Play has seen is a commit in `develop`'s history.
+  The first is `release/android/1.0.0`, cut from `develop` at 3ee4a53e; its one commit sets `1.0.0` (1).
 - On that branch `contract-pending.json` must be empty (ADR-0083 §6), as for any Android release.
 
 ## Rejected
@@ -67,6 +66,9 @@ of ADR-0083 §2 or §3.
   a one-line pull request in the way of every Phase 3 merge.
 - **The passwords in `keystore.properties`:** a plain-text secret on disk, one `git add -f` from the repository.
 - **Keys in CI:** ADR-0084 §9 keeps them off it.
+- **Testing builds as `0.1.0` until the first production release** (this ADR's first §3): the owner, 2026-12-12,
+  wanted the build testers run to be the one that ships, under the name it ships with; a candidate that fails is
+  replaced by a higher versionCode of the same versionName, so `0.1.0` said nothing versionCode didn't.
 - **Debug-signed builds for testers:** Play takes only release-signed AABs, and testers would miss what R8 changes.
 
 ## Consequences
