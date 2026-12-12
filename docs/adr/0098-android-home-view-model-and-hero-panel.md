@@ -1,6 +1,6 @@
 # ADR-0098: Android's home, part one: `HomeViewModel` reads home's one query when Adventure shows, on coming back and at midnight, and maps it to a view state of `:heroart`'s enums and `LocalizedText`; the tabs' view models live in one `ViewModelSession` the root keeps while it shows the tabs; the root says which tab shows, as a flow; `LocalizedText` gains `Joined`, `AndList` and `Day`, so dates and joined lines are resolved where they are drawn; the dad drawn with his look, gear and medals beside his children; the cards and the firsts shown, not yet opened; two pull requests, the model first
 
-**Status:** Proposed (2026-12-02). The architect drafted it for Android PR 2.6a (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-02; proposed 2026-12-02). The architect drafted it for Android PR 2.6a (`android-plan.md` §5, Phase 2:
 "Presentation | home I: view model, view state, cards, hero panel | L"), on `feature/android-home`. The row is more than
 one review reads well, so §12 proposes two pull requests, as 2.5b was split (ADR-0097 §12). The owner agreed to the
 split, to the firsts shown read-only in 2.6a, to `workspace_premium` for the title line and to the busy sample family:

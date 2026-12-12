@@ -1,6 +1,6 @@
 # ADR-0099: Android's home, part two: a card's tap opens its quest or boss sheet, a Material modal bottom sheet whose content, save and error live in home's one view state; the tip and the survival guide as numbered steps, the medical footer under a medical tip and under every guide; "I did it!" and "We made it through!" record with the sheet's own child, the sheet staying open with "Couldn't save" on a failure and closed by nothing while it saves; "When life changes" as one closed row the view model opens and closes; the note, photos and last journal on the sheets wait for 2.6d
 
-**Status:** Proposed (2026-12-03). The architect drafted it for Android PR 2.6b (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-03; proposed 2026-12-03). The architect drafted it for Android PR 2.6b (`android-plan.md` §5, Phase 2:
 "Presentation | home II: quest and boss sheets with tips, the medical footer, the situational section | L"), on
 `feature/android-home-sheets`. The owner agreed (2026-12-03) to the journal on the sheets in 2.6d (§9), to one pull
 request rather than a model and a screens PR (§11), and to the privacy pages changing in it (§10).

@@ -1,6 +1,6 @@
 # ADR-0115: The privacy pages change only when something they say stops being true or complete
 
-**Status:** Proposed (2026-12-10), for the owner to accept with its PR, #194. Changes ADR-0051 §1, ADR-0083 §7 and
+**Status:** Accepted (2026-12-10; proposed 2026-12-10), with its PR, #194. Changes ADR-0051 §1, ADR-0083 §7 and
 ADR-0084 §6.
 
 ## Context

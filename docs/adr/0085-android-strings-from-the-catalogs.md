@@ -1,6 +1,6 @@
 # ADR-0085: Android's UI strings are generated in the build from two shared catalogs and Android's own, under names kept in `names.json`; a shared string that names an Apple product isn't generated
 
-**Status:** Proposed (2026-11-29). The architect drafted it for Android PR 1.5a (`android-plan.md` §5, Phase 1); the
+**Status:** Accepted (2026-11-29; proposed 2026-11-29). The architect drafted it for Android PR 1.5a (`android-plan.md` §5, Phase 1); the
 plan is `pr-1.5a-strings-plan.md`, in the owner's planning notes, outside this repository. It changes:
 - **ADR-0084:**
   - §2: a `:localization` module, the twin of iOS's `Localization` target; `:presentation`, `:widget` and `:app`

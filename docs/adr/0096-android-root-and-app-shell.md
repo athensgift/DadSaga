@@ -1,6 +1,6 @@
 # ADR-0096: Android's root: one launcher Activity whose `RootViewModel` (an AndroidX `ViewModel` with one `StateFlow`) opens onboarding, the four tabs or the calm screen; a navigation bar on a compact window and a rail otherwise, decided by hand; `AppContainer` built once per process by the `Application`; view states carry `LocalizedText`, made through typed accessors generated from `names.json`; the showcase behind `am start` alone
 
-**Status:** Proposed (2026-12-02). The architect drafted it for Android PR 2.5a (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-02; proposed 2026-12-02). The architect drafted it for Android PR 2.5a (`android-plan.md` §5, Phase 2:
 "Presentation, DI: `RootViewModel`, four tabs, the adaptive scaffold, the calm screen, `AppContainer.kt`;
 `ui-check-android`'s first run"). The plan is `pr-2.5a-plan.md`, in the owner's side-session notes, outside this
 repository. The owner split the row in two pull requests (2026-12-02): **2.5a-i** brings this record, text in Kotlin

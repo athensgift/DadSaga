@@ -1,6 +1,6 @@
 # ADR-0090: Android's copy of the saga: a ZIP that names itself in its first entry, read front to back trusting no header, every photo stored, checksums last
 
-**Status:** Proposed (2026-11-30). The architect drafted it for Android PR 2.3a (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-01; proposed 2026-11-30). The architect drafted it for Android PR 2.3a (`android-plan.md` §5, Phase 2:
 "Android's copy format: ZIP writer and reader, limits and refusals, checksums, Android-only fixtures"). 2.3b adds the
 port, the use cases, the copy's file and the refusal of an iPhone's copy.
 

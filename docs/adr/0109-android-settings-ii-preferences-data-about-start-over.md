@@ -1,6 +1,6 @@
 # ADR-0109: Android's Settings, part two: language through the system's per-app locale and an in-app menu, appearance and haptics held by the root and applied by the Compose theme (not by `UiModeManager`), the copy saved through the system's file picker and opened through it, About with the contact and the privacy-policy link, Start over, and onboarding's "Import data"; one pull request
 
-**Status:** Proposed (2026-12-09). The architect drafted it for Android roadmap step 2.9b ("Settings II"), on
+**Status:** Accepted (2026-12-09; proposed 2026-12-09). The architect drafted it for Android roadmap step 2.9b ("Settings II"), on
 `feature/android-settings-ii`, after ADR-0108 (2.9a, merged as PR #183). It is parity with iOS's Settings as ADR-0030,
 ADR-0057, ADR-0063 and ADR-0049 leave it, with Android's own mechanisms where the platform differs (§3, §5, §8). The
 pull request (§1), saving through the file picker instead of a share sheet (§8), the in-app language menu (§5) and

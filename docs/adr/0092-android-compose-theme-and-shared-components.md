@@ -1,6 +1,6 @@
 # ADR-0092: Android draws with Compose and Material 3 from the Compose BOM; a theme whose every Material role is a token; DesignSystem's shared components ported; Material Symbols as drawables; the start-up entries Compose brings reviewed one by one; a showcase in the debug build only
 
-**Status:** Proposed (2026-12-01). The architect drafted it for Android PR 2.4a (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-01; proposed 2026-12-01). The architect drafted it for Android PR 2.4a (`android-plan.md` §5, Phase 2:
 "DesignSystem: shared components alone (cards, rows, buttons, sheets' chrome), on the 1.5b theme"). The plan is
 `2.4a-plan.md`, in the owner's side-session notes, outside this repository. The owner split the row in two
 (2026-12-01): **2.4a-i** brings the libraries, the manifest, the privacy changes, the theme and the showcase (§1–§3,
