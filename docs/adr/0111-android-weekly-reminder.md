@@ -1,6 +1,6 @@
 # ADR-0111: Android's weekly reminder: four notes ahead as inexact AlarmManager alarms (not WorkManager), one receiver, `POST_NOTIFICATIONS` asked only when the dad says yes, the use cases ported from Swift, Settings' "Weekly reminder" page and home's offer; three pull requests
 
-**Status:** Accepted (2026-12-09; proposed 2026-12-09). The architect drafted it for Android roadmap step 3.1, on
+**Status:** Accepted (2026-12-10; proposed 2026-12-09). The architect drafted it for Android roadmap step 3.1, on
 `feature/android-weekly-reminder`, after ADR-0109 (2.9b, merged as PR #184). It is parity with iOS's reminder as
 ADR-0024 and ADR-0072 leave it, with Android's own mechanisms where the platform differs (§2, §7, §9). It changes how
 ADR-0084 §7 says the note is scheduled (§2): that ADR, accepted, names WorkManager; this one replaces it with

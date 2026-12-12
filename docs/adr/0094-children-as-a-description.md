@@ -1,6 +1,6 @@
 # ADR-0094: The children are drawn from the same description as the dad: `ChildFigureArt`'s builders, recorded in `children.json`; one `ellipseArc` for the trimmed ellipses, the children's clothes in `palette.json`, the bow as two triangles; Android draws them still, cheering as iOS does under Reduce Motion, the animations in 2.4d; a reference set of 20 PNGs from `Tools/LaunchLogo`, checked by eye
 
-**Status:** Accepted (2026-12-01; proposed 2026-12-01). The architect drafted it for Android PR 2.4c (`android-plan.md` §5, Phase 2:
+**Status:** Accepted (2026-12-02; proposed 2026-12-01). The architect drafted it for Android PR 2.4c (`android-plan.md` §5, Phase 2:
 "HeroArt: the children, idle and cheer, still with animations off; the reference set checked by eye"). The plan is
 `2.4c-plan.md`, in the owner's side-session notes, outside this repository. It changes:
 - **ADR-0093:**

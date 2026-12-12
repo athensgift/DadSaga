@@ -1,6 +1,6 @@
 # ADR-0117: Android's home holds the avatars' idle while its list scrolls, and the line between rows is `DSDivider`, softer than Material's
 
-**Status:** Accepted (2026-12-10; proposed 2026-12-10), for the owner to accept with its PR. It changes:
+**Status:** Accepted (2026-12-10; proposed 2026-12-10), with its PR. It changes:
 - **ADR-0095** §2: on home the idle's clock is the frame time less the time it was held for, shared by the avatars
   there. Deferred: a real phone's frame times are measured here; caching the parts the pose doesn't move, or a lower
   idle rate, stays open for a family standing still.
