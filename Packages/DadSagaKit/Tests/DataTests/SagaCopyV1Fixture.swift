@@ -2,9 +2,8 @@ import Domain
 import Foundation
 
 /// What the format-1 copy in `Fixtures/SagaCopyV1` holds (ADR-0057 §4), with its three photos beside it as
-/// `<id>.jpg`. Until the first App Store release format 1 changes in place, and the copy is recorded again when it
-/// changes; that release records it once more with the build submitted, and from then on it is never recorded again
-/// (ADR-0057 §4, ADR-0060 §1, §5).
+/// `<id>.jpg`. Recorded by `SagaCopyV1FixtureTests.record` with 1.0.0 (3), the build submitted for the first App Store
+/// release, and never recorded again (ADR-0057 §4, ADR-0060 §5).
 enum SagaCopyV1Fixture {
     static func id(_ text: String) -> UUID { UUID(uuidString: text) ?? UUID() }
 
