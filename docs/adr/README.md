@@ -3,10 +3,11 @@
 One short line per ADR, so the relevant ones can be found without reading all of them: **Decision** is a headline of
 at most ~20 words, not a summary. The ADRs themselves are never edited after acceptance
 ([ADR-0001](0001-record-architecture-decisions.md)); when a later ADR changes part of an earlier one, this index says so
-in **Changed by**, with the later ADR's number and the sections of it that do (`0108 §1 §5`). What changed is written
-in that later ADR, not here.
+in **Changed by**, with the later ADR's number and the sections of *this row's* ADR that it changes (`0108 §1 §5`).
+What changed is written in that later ADR, not here. A change no ADR records (an owner's decision, a commit) keeps a
+short note in its place: `owner 2026-11-24 (…)`, `` `0d36d6a` (…) ``.
 
-A new ADR adds its row here, and adds its number (and sections) to **Changed by** on every ADR it supersedes or changes.
+A new ADR adds its row here, and adds its number (and the sections it changes) to **Changed by** on every ADR it supersedes or changes.
 
 | ADR | Decision | Topics | Changed by |
 | --- | --- | --- | --- |
@@ -15,26 +16,26 @@ A new ADR adds its row here, and adds its number (and sections) to **Changed by*
 | [0003](0003-modular-spm-and-xcodegen.md) | One SwiftPM package with a target per layer; project from XcodeGen | build, modules | 0027, 0028, 0036, 0046, 0065, 0084 |
 | [0004](0004-offline-first-on-device-data.md) | All child data on device: no account, backend or analytics SDK | privacy, storage, sync | 0051, 0057, 0065, 0084 |
 | [0005](0005-content-as-data.md) | Game content is bilingual JSON, validated at load | content, localization | 0027, 0048, 0053, 0055, 0059, 0060, 0044, 0046, 0084 |
-| [0006](0006-no-pressure-game-design.md) | No pressure: XP for the dad's actions, no penalties, streaks or deadlines | product rules | 0021, 0061 §3, 0065 |
+| [0006](0006-no-pressure-game-design.md) | No pressure: XP for the dad's actions, no penalties, streaks or deadlines | product rules | 0021, 0061, 0065 |
 | [0007](0007-clean-architecture.md) | Clean Architecture: Domain, Application, Data, Presentation | architecture | 0027, 0036, 0046, 0055, 0084 |
 | [0008](0008-hero-classes-and-code-drawn-avatar.md) | Hero classes as content, a code-drawn avatar, the profile in SwiftData | hero, avatar, storage | 0010, 0026, 0028, 0029, 0044, 0093 |
 | [0009](0009-gitflow.md) | Gitflow: `feature/*` from `develop`, releases on `main` | process, git | 0051, 0062, 0083 |
 | [0010](0010-dad-archetype-heroes.md) | Heroes are dad archetypes, not fantasy classes | hero, content | 0029, 0033 |
 | [0011](0011-liquid-glass-and-adaptive-layout.md) | Liquid Glass, system styling, adaptive layout for iPhone Duo | UI, layout | 0030, 0032, 0033, 0042, 0043, 0045, 0058, 0061, 0066, 0084, 0086, 0092, 0096, 0097 |
 | [0012](0012-families.md) | Up to four children, XP shared by the dad | family, model | 0023, 0030, 0053, 0055, 0059, 0065, 0067 |
-| [0013](0013-child-avatars.md) | Child avatars by age stage | avatar, family | 0053, 0094 |
+| [0013](0013-child-avatars.md) | Child avatars by age stage | avatar, family | 0053, 0094, 0098, `26435af` (children left to right, the first half on his left) |
 | [0014](0014-hero-gear.md) | Gear earned from skills and bosses | gear, avatar | 0018, 0055, 0060 |
-| [0015](0015-legendary-moments.md) | Legendary moments are progress events with a date and a note | moments, progress | 0020, 0016, 0042, 0053, 0065, 0078 §3, 0104 |
+| [0015](0015-legendary-moments.md) | Legendary moments are progress events with a date and a note | moments, progress | 0020, 0016, 0042, 0053, 0065, 0078, 0104 |
 | [0016](0016-moment-photos.md) | Moment photos as files on device; moments editable and deletable | moments, photos, privacy | 0021, 0022, 0023, 0042, 0057, 0065 |
 | [0017](0017-timeline-and-tabs.md) | A timeline tab derived from progress events | timeline, navigation | 0021, 0022, 0061, 0065 |
 | [0018](0018-wardrobe.md) | Wardrobe: choose what the hero wears per slot | gear, avatar | 0030, 0044, 0055 |
-| [0019](0019-world-map-and-older-worlds.md) | World map, replayable worlds, worlds up to age 6 | worlds, content | 0020, 0044, 0053, 0061, 2026, 0078 |
-| [0020](0020-card-tips-and-evergreen-cards.md) | Card tips, evergreen cards, a sibling-only boss | content, cards | 0028, 0053, 0073 §1, 0061, 0102 |
+| [0019](0019-world-map-and-older-worlds.md) | World map, replayable worlds, worlds up to age 6 | worlds, content | 0020, 0044, 0053, 0061, 0078 |
+| [0020](0020-card-tips-and-evergreen-cards.md) | Card tips, evergreen cards, a sibling-only boss | content, cards | 0028, 0053, 0073, 0061, 0102, 0099 §1 |
 | [0021](0021-undo-and-delete-entries.md) | Undo and delete the dad's own entries | progress, timeline | 0042, 0055, 0065, 0104 §3 |
 | [0022](0022-journal-on-every-card.md) | A note and a photo on every card | journal, photos | 0042 §4, 0065 |
 | [0023](0023-home-screen-widget.md) | Home-screen widget: weekly quest and latest moment | widget | 0026, 0027, 0048, 0050, 0053 §8, 0055, 0065, 0072 §1, 0077 §5, 0084, 0113, 0114, 0116 |
 | [0024](0024-weekly-notification.md) | One gentle weekly notification | notifications, product rules | 0030, 0037, 0055, 0072 §1 §2, 0084, 0111 §2 §3 §4, 0113 |
-| [0025](0025-app-icon-and-launch-screen.md) | App icon in Icon Composer, native launch screen | branding | 0028, 0032, 0033, 0040 |
+| [0025](0025-app-icon-and-launch-screen.md) | App icon in Icon Composer, native launch screen | branding | 0028, 0032, 0033, 0040, 0096 |
 | [0026](0026-versioned-store-and-unavailable-screen.md) | Versioned store with migrations; a calm stop when it can't open | storage, errors | 0034, 0042, 0048, 0053 §8, 0055, 0057, 0060, 0065 §5 §6 §3, 0067, 0096 |
 | [0027](0027-ui-string-catalog.md) | UI strings in one shared String Catalog | localization | 0030, 0077 §2, 0055, 0084, 0085 §3 |
 | [0028](0028-screen-queries-and-hero-art-target.md) | One query per screen, one way to record progress, `HeroArt` target | architecture, modules | 0048, 0053, 0055, 0061, 0065 §4, 0093 §5 |
@@ -60,7 +61,7 @@ A new ADR adds its row here, and adds its number (and sections) to **Changed by*
 | [0048](0048-data-before-testflight.md) | Before TestFlight: failed saves roll back, birth date is a day (schema V5), shipped content ids never go (`formerIDs`), orphan photos swept | storage, errors, content, photos, product rules, concurrency | 0053, 0057, 0055, 0059, 0060, 0065 §1 §3 §5, 0083 §5 |
 | [0049](0049-appearance-on-the-window.md) | The Appearance choice is set on the window's `overrideUserInterfaceStyle`, so open sheets follow it, Automatic included | settings, UI | |
 | [0050](0050-unsaved-changes-on-every-editor.md) | Every editor keeps unsaved changes, a link waits for them, and the question never records | UI, product rules, widget | 0055, 0061 §2, 0103 §4, 0104 §1 §2, 0113 §4 |
-| [0051](0051-signing-versioning-and-privacy-manifest.md) | Release: privacy manifests, no export compliance question, versions and build numbers on the release branch, archived from the Mac; CI builds Release and the test targets | release, privacy, CI, process | 0060, 0062, 0065 §1, 2026, 0083 §1 §3, 0084, 0115 §1, 0116 §4 |
+| [0051](0051-signing-versioning-and-privacy-manifest.md) | Release: privacy manifests, no export compliance question, versions and build numbers on the release branch, archived from the Mac; CI builds Release and the test targets | release, privacy, CI, process | 0060, 0062, 0065 §1, owner 2026-11-24 (the privacy page names the company without its street address), 0083 §1 §3, 0084, 0115 §1, 0116 §4 |
 | [0052](0052-saga-music-outlasts-the-longest-film.md) | Every saga track outlasts the longest film the content allows: the five pieces made longer with `Tools/SagaMusic`, checked against the bundled content | video, media, content, testing | |
 | [0053](0053-v1-card-set-before-birth-audiences-and-retired-cards.md) | The v1 card set: World 0 for a child not yet born, firsts before birth, partner and sibling cards, retired cards kept (schema V6) | content, cards, worlds, family, storage, video, product rules | 0054, 0060, 0061, 0065, 0078 §3, 0079 §5, 0080 §5, 0082 §5 |
 | [0054](0054-before-birth-cards-for-a-partner.md) | Cards about the pregnant partner (World 0, and feeding wingman) are only for a dad with a partner | content, product rules | 0065 |
@@ -79,7 +80,7 @@ A new ADR adds its row here, and adds its number (and sections) to **Changed by*
 | [0067](0067-1-0-ships-without-icloud.md) | 1.0 ships every part of ADR-0065 that doesn't touch iCloud, with the sync core wired to nothing; co-op follows in PR 5 and PR 6 | release, sync, family, storage, product rules | 0081 |
 | [0068](0068-one-queue-for-the-saga-store.md) | The saga store has one queue shared by its repositories, change feed and sync applier; write rules checked in each write's turn | storage, sync, concurrency | 0069 §3 |
 | [0069](0069-co-op-answers-after-the-sync-core.md) | What the sync core left open, answered: gap edits kept, delete-for-good asked on rejoining, an import forgets the family | sync, family, storage, product rules | 0081 §1 |
-| [0070](0070-website-demo-video-and-real-screens.md) | The website shows the real app: a demo video per language that ends on the saga film, real screens on the feature cards, the demo sagas kept in `docs/demo` | website, accessibility, motion | 0078, 0120 §2 §3 |
+| [0070](0070-website-demo-video-and-real-screens.md) | The website shows the real app: a demo video per language that ends on the saga film, real screens on the feature cards, the demo sagas kept in `docs/demo` | website, accessibility, motion | 0078, 0120 §2 §3, `0d36d6a` (§2: the Greek site says «Η ιστορία σου») |
 | [0071](0071-1-0-is-free-with-no-in-app-purchases.md) | 1.0 is free in every territory, no in-app purchases; a tip waits until after 1.0 with its own ADR | release, pricing, product rules | |
 | [0072](0072-weekly-quest-longest-ago.md) | The weekly quest is the card on offer that came up longest ago, nothing stored; a week with a note gets no other | widget, notifications, product rules | 0082 §1, 0111 §3 |
 | [0073](0073-tips-of-up-to-six-steps.md) | A card's tip has one to six steps, checked when the content loads | content, cards | |
@@ -118,7 +119,7 @@ A new ADR adds its row here, and adds its number (and sections) to **Changed by*
 | [0106](0106-android-world-map.md) | **Proposed.** Android's world map (2.8): the Map tab lists every world as a stop on a path, each open at any time; `MapViewModel` | android, map, worlds, UI, accessibility, localization, privacy, concurrency, product rules, testing | 0108, 0109 §9, 0113 |
 | [0107](0107-home-draws-its-background-while-it-reads-the-maps-choice.md) | **Proposed.** After a world or child is chosen on the map, home draws only its background until the read ends (`chooseWorld(id:)`, `awaitsChoice`) | home, map, UI, concurrency | |
 | [0108](0108-android-settings-i-hero-family-wardrobe.md) | **Proposed.** Android's Settings, part one (2.9a): "Hero & family" with "Your hero", "Wardrobe" and "My family", held by `SettingsViewModel` | android, settings, hero, avatar, wardrobe, family, UI, accessibility, navigation, privacy, concurrency, product rules, testing | 0109, 0113 §9, 0117 |
-| [0109](0109-android-settings-ii-preferences-data-about-start-over.md) | **Proposed.** Android's Settings, part two (2.9b): preferences read before the profile, look applied by `DadSagaTheme` through `AppLook`, haptics | android, settings, language, appearance, haptics, export, backup, storage, privacy, navigation, UI, localization, concurrency, errors, product rules, testing | 0111, 0113 §8, 0123 §11 |
+| [0109](0109-android-settings-ii-preferences-data-about-start-over.md) | **Proposed.** Android's Settings, part two (2.9b): preferences read before the profile, look applied by `DadSagaTheme` through `AppLook`, haptics | android, settings, language, appearance, haptics, export, backup, storage, privacy, navigation, UI, localization, concurrency, errors, product rules, testing | 0111, 0113 §8, 0123 §11, 2026-12-10 (§4: the icon now has a `-night` resource) |
 | [0110](0110-ci-reruns-jobs-no-runner-took.md) | A CI run whose jobs no runner took is re-run with `gh run rerun --failed` by a `workflow_run` workflow, up to three attempts | CI, process, security | |
 | [0111](0111-android-weekly-reminder.md) | **Proposed.** Android's weekly reminder (3.1): Swift use cases ported, `AlarmManager` inexact alarms with one non-exported receiver, then the screens | android, notifications, reminder, settings, permissions, storage, privacy, concurrency, localization, product rules, testing | 0113 §9, 0114 §2 §6 §10, 0123 §9 §5 |
 | [0112](0112-android-release-build-signing-and-versions.md) | **Proposed.** Android's release build: R8 with no app keep rules, Play App Signing with the owner's upload key kept outside the repository | android, release, signing, versioning, Play, build | |
