@@ -203,6 +203,8 @@ class SagaFilmScriptBuilderTests {
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("👨‍👩‍👧"))
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("小明"))
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("Ø ß"))
+        // Only Α to ω are Greek letters here: ϴ, though its small letter is θ, and ϑ are not.
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("ϴ ϑ"))
         // Beyond the first plane: neither is α nor "A", though each one's low half would read as one.
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("\uD800\uDFB1"))
         assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("\uD800\uDC41"))
@@ -249,5 +251,9 @@ class SagaFilmScriptBuilderTests {
     fun `given a long name, when named, then at most 40 of its characters are kept and no dash ends it`() {
         assertEquals("DadSaga-" + "a".repeat(40), SagaFilmScriptBuilder.fileName("ά".repeat(100)))
         assertEquals("DadSaga-" + "a".repeat(39), SagaFilmScriptBuilder.fileName("a".repeat(39) + " b"))
+        assertEquals("DadSaga-" + "a".repeat(40), SagaFilmScriptBuilder.fileName("a".repeat(41)))
+        assertEquals("DadSaga-" + "Th".repeat(20), SagaFilmScriptBuilder.fileName("Θ".repeat(30)))
+        // A cut inside "th" keeps its first letter alone, as iOS's does.
+        assertEquals("DadSaga-a" + "Th".repeat(19) + "T", SagaFilmScriptBuilder.fileName("a" + "Θ".repeat(30)))
     }
 }

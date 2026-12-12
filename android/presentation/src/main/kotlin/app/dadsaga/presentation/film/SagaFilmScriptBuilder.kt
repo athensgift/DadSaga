@@ -161,7 +161,7 @@ class SagaFilmScriptBuilder(
                     Normalizer.normalize(childName, Normalizer.Form.NFD).codePoints().forEach { point ->
                         if (Character.getType(point).toByte() in MARKS) return@forEach
                         val char = point.toChar()
-                        val greek = if (Character.isBmpCodePoint(point)) GREEK[char.lowercaseChar()] else null
+                        val greek = if (point in GREEK_LETTERS) GREEK[char.lowercaseChar()] else null
                         when {
                             greek != null ->
                                 append(if (char.isUpperCase()) greek.replaceFirstChar(Char::uppercaseChar) else greek)
@@ -183,6 +183,9 @@ class SagaFilmScriptBuilder(
         private val ASCII_KEPT = (('a'..'z') + ('A'..'Z') + ('0'..'9')).toSet()
 
         private val DASHES = Regex("-+")
+
+        /** Greek capitals and small letters, Α to ω: ϴ, ϑ and the signs beside them are not a name's letters. */
+        private val GREEK_LETTERS = 0x0391..0x03C9
 
         /** Swift's marks: the accents NFD splits off, and any other combining sign. */
         private val MARKS =
