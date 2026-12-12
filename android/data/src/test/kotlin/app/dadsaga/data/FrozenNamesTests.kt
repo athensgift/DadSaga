@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.dadsaga.application.NotificationAuthorization
 import app.dadsaga.data.persistence.FilePhotoStore
 import app.dadsaga.data.persistence.LocalStore
 import app.dadsaga.data.reminder.AlarmNotificationScheduler
@@ -15,7 +16,6 @@ import app.dadsaga.data.settings.DataStorePreferencesRepository
 import app.dadsaga.data.settings.DataStoreSagaFilmChoicesRepository
 import app.dadsaga.data.settings.DataStoreSagaOfferRepository
 import app.dadsaga.data.settings.SettingsFileBench
-import app.dadsaga.application.NotificationAuthorization
 import app.dadsaga.domain.Appearance
 import app.dadsaga.domain.Preferences
 import app.dadsaga.domain.WeeklyReminder
