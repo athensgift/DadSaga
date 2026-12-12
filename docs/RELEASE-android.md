@@ -175,11 +175,12 @@ last="$merge^2"
       test passes in CI.
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
       ported. CI's `android-tests` fails on a release branch otherwise.
-- [ ] **The freeze's tests** pass in CI on the release branch, unchanged since 1.0.0: `StoreVersioningTests` pins
-      schema 1's identity hash, `StoreV1FixtureTests` opens the store 1.0 wrote
+- [ ] **The freeze's tests** pass in CI on the release branch, their pinned values unchanged since 1.0.0:
+      `StoreVersioningTests` pins schema 1's identity hash, `StoreV1FixtureTests` opens the store 1.0 wrote
       (`android/data/src/test/resources/store/v1/DadSaga.db`) and reads it back whole, `SagaCopyV1FixtureTests` pins
-      `copy.zip`'s SHA-256, and `FrozenNamesTests` the names of ADR-0089 §8. A pull request that changes a pinned value
-      is a new version with its migration, never a new pin.
+      `copy.zip`'s SHA-256 and that the writer still makes it, and `FrozenNamesTests` the names of ADR-0089 §8 and
+      the reminder's file. A change to a pinned value is never a new pin: the store's is version 2 with a `Migration`,
+      the copy's format 2 with its own fixture, a name's a migration of the file.
 
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to
