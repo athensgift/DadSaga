@@ -7,7 +7,8 @@ in **Changed by**, with the later ADR's number and the sections of *this row's* 
 What changed is written in that later ADR, not here. A change no ADR records (an owner's decision, a commit) keeps a
 short note in its place: `owner 2026-11-24 (…)`, `` `0d36d6a` (…) ``.
 
-A new ADR adds its row here, and adds its number (and the sections it changes) to **Changed by** on every ADR it supersedes or changes.
+A new ADR adds its row here, and adds its number (and the sections it changes) to **Changed by** on every ADR it
+supersedes or changes.
 
 | ADR | Decision | Topics | Changed by |
 | --- | --- | --- | --- |
