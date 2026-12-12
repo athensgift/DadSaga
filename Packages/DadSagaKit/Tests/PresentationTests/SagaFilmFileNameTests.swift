@@ -18,6 +18,7 @@ struct SagaFilmFileNameTests {
         ("-Άννα-", "DadSaga-Anna.mp4"),
         ("Άννα/Μαρία: η μικρή", "DadSaga-Anna-Maria-i-mikri.mp4"),
         ("Łukasz", "DadSaga-ukasz.mp4"),
+        ("ϴ", "DadSaga.mp4"),
         ("👶", "DadSaga.mp4"),
         ("👨‍👩‍👧", "DadSaga.mp4"),
         ("", "DadSaga.mp4"),
@@ -32,5 +33,21 @@ struct SagaFilmFileNameTests {
         let name = SagaFilmFileName.forChild(String(repeating: "Άννα ", count: 60))
 
         #expect(name == "DadSaga-Anna-Anna-Anna-Anna-Anna-Anna-Anna-Anna.mp4")
+    }
+
+    @Test("Given 41 letters, when naming the film, then the name keeps exactly 40")
+    func fortyLetters() {
+        let name = SagaFilmFileName.forChild(String(repeating: "a", count: 41))
+
+        #expect(name == "DadSaga-" + String(repeating: "a", count: 40) + ".mp4")
+    }
+
+    @Test("Given a cut inside a two-letter spelling, when naming the film, then it keeps the first letter alone")
+    func cutInsideTh() {
+        let even = SagaFilmFileName.forChild(String(repeating: "Θ", count: 30))
+        let odd = SagaFilmFileName.forChild("a" + String(repeating: "Θ", count: 30))
+
+        #expect(even == "DadSaga-" + String(repeating: "Th", count: 20) + ".mp4")
+        #expect(odd == "DadSaga-a" + String(repeating: "Th", count: 19) + "T.mp4")
     }
 }

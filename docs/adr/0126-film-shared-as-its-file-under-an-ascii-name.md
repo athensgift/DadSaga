@@ -1,8 +1,9 @@
 # ADR-0126: The film is shared as its own file, under an ASCII name
 
-**Status:** Accepted (2026-12-12). The owner chose both fixes for iOS 1.0 build 3 after testing build 2 on an iPhone. Changes ADR-0036 §6 (what the share sheet is handed) and
-ADR-0037 §4 (the shared item and the file's name). Android's film takes the same name rule in its own change, which
-also changes ADR-0122 (`fileName`) and ADR-0123 §5 on `develop`.
+**Status:** Accepted (2026-12-12). The owner chose both fixes for iOS 1.0 build 3 after testing build 2 on an iPhone.
+Changes ADR-0036 §6 (what the share sheet is handed) and ADR-0037 §4 (the shared item and the file's name). Android's
+film takes the same name rule in its own change, which also changes ADR-0122 §3 and §8 and ADR-0123 §5 and §6
+on its own branch.
 
 ## Context
 - On a real iPhone (2026-12-12), a made film shared to Messages fails ("Unable to download Item") and Viber receives a
@@ -15,7 +16,10 @@ also changes ADR-0122 (`fileName`) and ADR-0123 §5 on `develop`.
 - The file is named "<child's name> – DadSaga.mp4" (ADR-0037 §4). Gmail sends a non-ASCII attachment name encoded
   (RFC 2047), and iPhone Mail can't open "Νίκος – DadSaga.mp4" when it comes back. The name also holds an en dash and
   spaces.
-- Android's film (ADR-0122, ADR-0123 §5) is named the same way, and Android uses that one ASCII name everywhere: the file, the chooser's title and ClipData label, and the gallery's MediaStore DISPLAY_NAME (a film shared later from the gallery carries it as its attachment name). Only iOS shows a Greek title, in the share sheet's preview. A film should arrive under the same name from either
+- Android's film (ADR-0122, ADR-0123) is named the same way, and Android uses that one ASCII name everywhere: the
+  file, the chooser's title and ClipData label, and the gallery's MediaStore DISPLAY_NAME (a film shared later from the
+  gallery carries it as its attachment name). Only iOS shows a Greek title, in the share sheet's preview. A film should
+  arrive under the same name from either
   app.
 
 ## Decision
@@ -24,7 +28,8 @@ also changes ADR-0122 (`fileName`) and ADR-0123 §5 on `develop`.
    extension, `.mp4`: Save Video, Messages, AirDrop, Mail and Save to Files. `SagaFilmFile` is deleted.
 2. **Its lifetime is ADR-0036 §6's.** Receivers now read the app's own file. It lives as long as the film sheet: it is
    deleted on the sheet's `onDismiss`, before the next film, and at launch. The share sheet sits over the film sheet, so
-   nothing deletes the film while it is shared, and a receiver takes its copy before the share sheet closes.
+   nothing deletes the film while it is shared. Whether a receiver has read it before the film sheet is closed is
+   checked on the device.
 3. **The file is `DadSaga-<name>.mp4`, or `DadSaga.mp4` when nothing of the name is left.** `<name>` comes from the
    child's name:
    1. NFD, then every mark (Unicode general category M) dropped.
@@ -66,5 +71,7 @@ also changes ADR-0122 (`fileName`) and ADR-0123 §5 on `develop`.
   `DadSaga-ukasz.mp4`, a Cyrillic name `DadSaga.mp4`, and an all-capital Greek name "ThODORIS". The preview's title
   keeps the name whole. The file name only has to arrive.
 - Before build 3, on a real iPhone: Messages, Viber, WhatsApp, Mail to a Gmail address and opened back in iPhone Mail,
-  AirDrop, Save Video and Save to Files.
+  AirDrop, Save Video and Save to Files; in Messages and Viber also with the film sheet closed at once after sending.
+- The saga copy (`SagaCopyFile`, ADR-0050) is still shared as the system's copy. It goes to Files, AirDrop and Mail,
+  which read at once; it is checked in Messages and Viber on the same device before it is changed.
 - No new API, framework or stored field: the privacy manifests and pages don't change.

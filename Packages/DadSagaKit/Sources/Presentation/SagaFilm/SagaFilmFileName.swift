@@ -43,6 +43,8 @@ enum SagaFilmFileName {
         if scalar.isASCII, scalar.properties.isAlphabetic || ("0"..."9").contains(scalar) {
             return String(scalar)
         }
+        // Only the Greek letters of the table: Α to ω, so no symbol such as ϴ is spelled by its lowercase.
+        guard (0x391...0x3C9).contains(scalar.value) else { return nil }
         let small = Character(String(scalar).lowercased())
         guard let spelled = greek[small] else { return nil }
         return String(scalar).lowercased() == String(scalar) ? spelled : spelled.prefix(1).uppercased() + spelled.dropFirst()

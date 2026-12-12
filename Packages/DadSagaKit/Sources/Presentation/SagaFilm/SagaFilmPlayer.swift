@@ -36,8 +36,7 @@ struct SagaFilmPlayer: View {
             // Above a fold the film has the upper half; what goes with it sits at the bottom of the lower one.
             BottomAlignedScrollView(alignsBottom: fold != nil) {
                 VStack(spacing: DSSpacing.m) {
-                    // The file itself, not a copy made for each receiver: Messages and Viber read it after the
-                    // share sheet closes and failed with a copy (ADR-0126 §2).
+                    // The file itself, not the system's copy, which Messages and Viber couldn't read (ADR-0126 §2).
                     ShareLink(
                         item: made.url,
                         preview: SharePreview(made.title, image: Image(systemName: "film"))
