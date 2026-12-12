@@ -101,5 +101,5 @@ internal object SampleFilm {
     fun script(
         scenes: List<SagaFilmScene>,
         format: SagaFilmFormat = SagaFilmFormat.VERTICAL,
-    ) = SagaFilmScript(format, reduceMotion = false, scenes, music, "Νίκος – DadSaga")
+    ) = SagaFilmScript(format, reduceMotion = false, scenes, music, "DadSaga-Nikos")
 }

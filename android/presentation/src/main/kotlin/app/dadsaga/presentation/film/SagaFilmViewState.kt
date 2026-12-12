@@ -114,7 +114,7 @@ data class SagaFilmMaking(
 data class SagaFilmMade(
     /** The film's file in the cache, to play, share and save. */
     val file: File,
-    /** The film's name as the share sheet and the gallery show it, e.g. "Άννα – DadSaga". */
+    /** The film's name as the share sheet and the gallery show it, e.g. "DadSaga-Anna". */
     val title: String,
     val format: SagaFilmFormat,
     val shareTitle: LocalizedText,

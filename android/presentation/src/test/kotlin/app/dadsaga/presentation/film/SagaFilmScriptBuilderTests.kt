@@ -58,7 +58,7 @@ class SagaFilmScriptBuilderTests {
                 listOf("Opening", "Entry", "Entry", "Photo", "Credits"),
             )
             assertEquals(film.storyboard.scenes.map { it.photoID }, script.scenes.map { it.card.photoID })
-            assertEquals("Άννα – DadSaga", script.title)
+            assertEquals("DadSaga-Anna", script.title)
             assertEquals(SagaFilmFixture.music, script.music)
         }
 
@@ -170,24 +170,80 @@ class SagaFilmScriptBuilderTests {
         }
 
     @Test
-    fun `given names a file can't hold, when named, then each is replaced and the app's name ends it`() {
-        assertEquals("A-B-C – DadSaga", SagaFilmScriptBuilder.fileName("A/B:C"))
-        assertEquals("A-B – DadSaga", SagaFilmScriptBuilder.fileName("A\nB"))
-        assertEquals("Άννα – DadSaga", SagaFilmScriptBuilder.fileName("  Άννα  "))
-        // A tab is a control character, as in Swift: replaced, so never trimmed.
-        assertEquals("Άννα- – DadSaga", SagaFilmScriptBuilder.fileName("Άννα\t"))
-        // A zero-width joiner is a format character, as Swift's control characters count it.
-        assertEquals("👨-👩-👧 – DadSaga", SagaFilmScriptBuilder.fileName("👨‍👩‍👧"))
-        assertEquals(" – DadSaga", SagaFilmScriptBuilder.fileName(""))
+    fun `given a Greek name, when named, then it is written in Latin letters after the app's name`() {
+        assertEquals("DadSaga-Nikos", SagaFilmScriptBuilder.fileName("Νίκος"))
+        assertEquals("DadSaga-Anna", SagaFilmScriptBuilder.fileName("  Άννα  "))
+        assertEquals("DadSaga-Thodoris", SagaFilmScriptBuilder.fileName("Θοδωρής"))
+        assertEquals("DadSaga-Chloi", SagaFilmScriptBuilder.fileName("Χλόη"))
+        assertEquals("DadSaga-Psychi", SagaFilmScriptBuilder.fileName("Ψυχή"))
+        assertEquals("DadSaga-Xenia", SagaFilmScriptBuilder.fileName("Ξένια"))
+        assertEquals("DadSaga-Eythymios", SagaFilmScriptBuilder.fileName("Ευθύμιος"))
+        assertEquals("DadSaga-Rafail", SagaFilmScriptBuilder.fileName("Ραφαήλ"))
+        assertEquals("DadSaga-Paisios", SagaFilmScriptBuilder.fileName("Παΐσιος"))
+        assertEquals("DadSaga-Anna-Maria", SagaFilmScriptBuilder.fileName("Άννα Μαρία"))
     }
 
     @Test
-    fun `given a name longer than a file name holds, when named, then it is cut at a whole character`() {
-        val name = SagaFilmScriptBuilder.fileName("Ά".repeat(100) + "👍🏽".repeat(10))
-        val kept = name.removeSuffix(" – DadSaga")
+    fun `given accents and other scripts, when named, then accents are dropped and the rest becomes one dash`() {
+        assertEquals("DadSaga-Zoe", SagaFilmScriptBuilder.fileName("Zoë"))
+        assertEquals("DadSaga-Jose-Maria", SagaFilmScriptBuilder.fileName("José María"))
+        assertEquals("DadSaga-Francois", SagaFilmScriptBuilder.fileName("François"))
+        assertEquals("DadSaga-Mary-Jane", SagaFilmScriptBuilder.fileName("Mary - Jane"))
+        assertEquals("DadSaga-A-B-C", SagaFilmScriptBuilder.fileName("A/B:C"))
+        assertEquals("DadSaga-A-B", SagaFilmScriptBuilder.fileName("A\nB\t"))
+        assertEquals("DadSaga-Leo2", SagaFilmScriptBuilder.fileName("Leo2"))
+        assertEquals("DadSaga-Chloi", SagaFilmScriptBuilder.fileName("👶 Χλόη 👶"))
+        assertEquals("DadSaga-Ma-ia", SagaFilmScriptBuilder.fileName("Ma😀ia"))
+    }
 
-        assertTrue(kept.toByteArray().size <= 160)
-        assertEquals(80, kept.length)
-        assertTrue(kept.all { it == 'Ά' })
+    @Test
+    fun `given nothing a file name can keep, when named, then it is the app's name alone`() {
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName(""))
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("   "))
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("👨‍👩‍👧"))
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("小明"))
+        assertEquals("DadSaga", SagaFilmScriptBuilder.fileName("Ø ß"))
+    }
+
+    @Test
+    fun `given iOS's examples, when named, then each is named as iOS names it (ADR-0125)`() {
+        val examples =
+            listOf(
+                "Νίκος" to "DadSaga-Nikos",
+                "Άννα Μαρία" to "DadSaga-Anna-Maria",
+                "Zoë" to "DadSaga-Zoe",
+                "José" to "DadSaga-Jose",
+                "Θοδωρής" to "DadSaga-Thodoris",
+                "ΘΟΔΩΡΗΣ" to "DadSaga-ThODORIS",
+                "Ψάρης" to "DadSaga-Psaris",
+                "Ἀλέξανδρος" to "DadSaga-Alexandros",
+                "Χλόη 👶" to "DadSaga-Chloi",
+                "Άννα 2" to "DadSaga-Anna-2",
+                "-Άννα-" to "DadSaga-Anna",
+                "Άννα/Μαρία: η μικρή" to "DadSaga-Anna-Maria-i-mikri",
+                "Łukasz" to "DadSaga-ukasz",
+                "👶" to "DadSaga",
+                "👨‍👩‍👧" to "DadSaga",
+                "" to "DadSaga",
+                "   " to "DadSaga",
+                "Άννα ".repeat(60) to "DadSaga-Anna-Anna-Anna-Anna-Anna-Anna-Anna-Anna",
+            )
+
+        examples.forEach { (child, file) -> assertEquals(file, SagaFilmScriptBuilder.fileName(child), child) }
+    }
+
+    @Test
+    fun `given any name, when named, then the file name is ASCII letters, digits and dashes only`() {
+        val names = listOf("Νίκος", "Zoë", "👨‍👩‍👧", "", "Άννα\u200DΜαρία", "a/b:c\n", "Straße", "Łukasz")
+
+        names.map(SagaFilmScriptBuilder::fileName).forEach { name ->
+            assertTrue(name.matches(Regex("DadSaga(-[A-Za-z0-9]+)*")), name)
+        }
+    }
+
+    @Test
+    fun `given a long name, when named, then at most 40 of its characters are kept and no dash ends it`() {
+        assertEquals("DadSaga-" + "a".repeat(40), SagaFilmScriptBuilder.fileName("ά".repeat(100)))
+        assertEquals("DadSaga-" + "a".repeat(39), SagaFilmScriptBuilder.fileName("a".repeat(39) + " b"))
     }
 }
