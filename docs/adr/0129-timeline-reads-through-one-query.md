@@ -1,7 +1,7 @@
 # ADR-0129: The timeline reads its children with its entries, through one query, on both platforms
 
-**Status:** Proposed (2026-12-13). It changes **ADR-0105** (Context: `GetProfileUseCase` among what the timeline uses;
-Decision: `TimelineUseCases` without `getProfile`).
+**Status:** Proposed (2026-12-13). It changes **ADR-0105** §3 (`TimelineUseCases` without `getProfile`) and its Context
+(`GetProfileUseCase` among what the timeline uses).
 
 ## Context
 ADR-0028 §1 says a screen reads through one query use case. The timeline read two on both platforms: `GetProfile` for

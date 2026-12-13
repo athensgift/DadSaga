@@ -141,10 +141,10 @@ class TimelineViewModel(
     }
 
     /**
-     * Reads the timeline, the family's children with it, and shows them: `true` when shown, `false` when the read failed, `null` when
-     * a newer read has started meanwhile and this one changes nothing. A broad catch, as iOS's: whatever the read
-     * throws, the timeline keeps what it showed or says it failed to load. Nothing is logged: the entries are the
-     * dad's.
+     * Reads the timeline, the family's children with it, and shows them: `true` when shown, `false` when the read
+     * failed, `null` when a newer read has started meanwhile and this one changes nothing. A broad catch, as iOS's:
+     * whatever the read throws, the timeline keeps what it showed or says it failed to load. Nothing is logged: the
+     * entries are the dad's.
      */
     private suspend fun read(): Boolean? {
         generation += 1

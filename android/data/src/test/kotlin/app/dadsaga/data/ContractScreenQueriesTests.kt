@@ -75,7 +75,14 @@ class ContractScreenQueriesTests {
         listOf(recorded, smoke).forEach { file ->
             val sagas = file.cases("sagas")
             assertTrue(sagas.isNotEmpty())
-            val childIDs = sagas.map { it.getValue("timeline").jsonObject.getValue("childIDs").jsonArray }
+            val childIDs =
+                sagas.map {
+                    it
+                        .getValue("timeline")
+                        .jsonObject
+                        .getValue("childIDs")
+                        .jsonArray
+                }
             assertTrue(childIDs.any { it.isNotEmpty() } && childIDs.any { it.isEmpty() })
             val homes = sagas.flatMap { it.cases("homes") }
             assertTrue(homes.any { "overview" in it } && homes.any { "overview" !in it })

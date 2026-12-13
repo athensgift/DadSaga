@@ -126,7 +126,7 @@ struct TimelineViewModelTests {
         #expect(loadedContent(sut)?.sections.flatMap(\.items).count == 3)
     }
 
-    @Test("Given a filter on a child, when that child leaves the family and the timeline loads again, then it shows all")
+    @Test("Given a filter on a child, when the child is gone from the profile, then the timeline goes back to all")
     func filterLeavesWithTheChild() async throws {
         let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
         await sut.onAppear()

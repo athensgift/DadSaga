@@ -7,8 +7,7 @@ Android doesn't have yet (§8). The two-pull-request split (§1) and the refacto
 architect's choice; the owner decides both.
 
 Changed by ADR-0123 (§9: "Make a film", left to 4.4b by this ADR's §8, is a button with the timeline's title, shown
-while it shows an entry) and ADR-0129 (the timeline reads its children with its entries: `TimelineUseCases` has no
-`getProfile`).
+while it shows an entry) and ADR-0129 (§3, Context).
 
 It replaces the Timeline placeholder, and changes:
 - **ADR-0096:**
