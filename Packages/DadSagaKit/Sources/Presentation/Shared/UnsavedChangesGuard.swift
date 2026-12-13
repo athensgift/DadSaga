@@ -44,3 +44,8 @@ struct UnsavedChangesGuard: ViewModifier {
             }
     }
 }
+
+extension EnvironmentValues {
+    /// The presentation the views below live in (`UnsavedScope`).
+    @Entry var unsavedScope = "app"
+}

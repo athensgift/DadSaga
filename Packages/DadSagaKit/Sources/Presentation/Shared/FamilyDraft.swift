@@ -21,7 +21,7 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
     /// The day the dad picked (ADR-0048 §2), or the day the picker shows when he unticks "Not born yet": today for a
     /// child not born yet. It is kept as a day, so a time zone change while the screen is open moves nothing; only the
     /// picker converts, through `pickerDate(in:)` and `pickBirthDate(_:in:)`.
-    public private(set) var birthDay: CalendarDay
+    private(set) var birthDay: CalendarDay
     /// The day is one the dad gave, now or before, rather than the one the picker starts at.
     private var isDayChosen: Bool
     public var gender: GenderChoice
@@ -48,7 +48,7 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
         if isBorn, !isDayChosen { birthDay = CalendarDay(now, in: timeZone) }
     }
 
-    public init(
+    init(
         id: UUID = UUID(),
         name: String = "",
         birthDay: CalendarDay,
@@ -92,7 +92,7 @@ public struct FamilyDraft: Equatable, Sendable {
     }
 
     /// New children start with the newest sibling's skin tone, which is usually right.
-    public mutating func addChild(birthDay: CalendarDay) {
+    mutating func addChild(birthDay: CalendarDay) {
         guard canAddChild else { return }
         children.append(ChildDraft(birthDay: birthDay, skinTone: children.last?.skinTone ?? dadSkinTone))
     }

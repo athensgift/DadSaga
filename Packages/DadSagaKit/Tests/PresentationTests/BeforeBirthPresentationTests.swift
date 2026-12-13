@@ -1,7 +1,7 @@
 import Application
 import Domain
 import Foundation
-import Presentation
+@testable import Presentation
 import Testing
 
 /// Content with a world before birth, for the screens of ADR-0053.

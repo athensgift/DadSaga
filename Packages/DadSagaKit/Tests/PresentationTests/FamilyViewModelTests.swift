@@ -1,7 +1,7 @@
 import Application
 import Domain
 import Foundation
-import Presentation
+@testable import Presentation
 import Testing
 
 @MainActor

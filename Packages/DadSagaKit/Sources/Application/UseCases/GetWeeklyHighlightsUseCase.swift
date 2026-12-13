@@ -69,7 +69,7 @@ public struct DefaultGetWeeklyHighlightsUseCase: GetWeeklyHighlightsUseCase {
 
     public func execute(childID: UUID?, on date: Date, photoMaxPixelSize: Int?) async throws -> WeeklyHighlights? {
         guard let profile = try await profileRepository.fetchProfile(),
-              let child = profile.children.first(where: { $0.id == childID }) ?? profile.children.first
+              let child = profile.child(childID)
         else { return nil }
         let catalog = try await contentRepository.fetchCatalog()
         let events = try await progressRepository.fetchEvents()
