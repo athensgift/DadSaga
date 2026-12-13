@@ -76,11 +76,12 @@ extension SyncCoordinator {
     }
 
     /// What came, into the store and `Sync.store`: a fetched batch, and the server's record of a save that met a
-    /// newer one. A photo is placed under its id before the entry that lists it is applied, so the timeline finds it;
-    /// an offer answered on another iPhone is answered here; the rows go through the applier, which leaves every
-    /// field whose local change waits, and applies a join's child map with the batch that brings the last of the
-    /// family's children it names. Then `Sync.store` keeps the system fields of what came, the members and the family
-    /// `saga` names, and forgets what went; and the files of deleted entries go.
+    /// newer one. A photo is placed under its id before the entry that lists it is applied, so the timeline finds it,
+    /// and one that can't be placed is read again once the fetch has ended (ADR-0128); an offer answered on another
+    /// iPhone is answered here; the rows go through the applier, which leaves every field whose local change waits,
+    /// and applies a join's child map with the batch that brings the last of the family's children it names. Then
+    /// `Sync.store` keeps the system fields of what came, the members and the family `saga` names, and forgets what
+    /// went; and the files of deleted entries go.
     func apply(fetched records: [SyncRecord], deleted: [RecordName], _ ledger: SyncLedger) async throws {
         // First what the dad changed: it waits, and an expired token is dealt with before the applier meets it.
         try await drain(ledger)
@@ -109,17 +110,6 @@ extension SyncCoordinator {
         try await drain(ledger)
     }
 
-    /// A fetched photo under its own id, byte for byte (ADR-0065 §1). One this iPhone already has is left as it is.
-    /// A file that can't be placed leaves the entry without its picture, as before it came.
-    private func place(_ record: SyncRecord) async {
-        do {
-            guard let asset = record.asset, try await photos.fileURL(id: record.name.id) == nil else { return }
-            try await photos.place(fileAt: asset, id: record.name.id)
-        } catch {
-            Self.logger.error("Sync, a photo: \(error.syncLogLabel, privacy: .public)")
-        }
-    }
-
     /// A fetch ended. What was held behind it goes now: the fetch reported no deletion for it, so it is sent as a new
     /// record, with its zone saved again in case the zone was what the save didn't find (ADR-0065 §4). After an
     /// expired history token, every row the zone lacks is sent, while one it has keeps the server's values. And when
@@ -129,9 +119,14 @@ extension SyncCoordinator {
     /// batch that wasn't reads as one the zone lacks, and another member's entry would go as their deletion; and
     /// that batch may be the one that reported a held record's deletion. Until the next launch has fetched it
     /// again, what is held stays held and the family's changes wait.
+    ///
+    /// And after a fetch of the family's database, the photos this iPhone lacks are read again (ADR-0128).
     private func fetchEnded(from database: SyncDatabase, _ ledger: SyncLedger) async throws {
         let settings = try await ledger.settings()
         let scopes = SyncScope.allCases.filter { settings.database(for: $0) == database }
+        // A photo of this fetch that couldn't be placed is read again (ADR-0128 §2). Started here, never waited for:
+        // its own turns on the chain come after this one, whatever this one throws.
+        if scopes.contains(.family) { readLackingPhotos() }
         if settings.resendAfterFetch {
             var names: [RecordName] = []
             for scope in scopes { names += try await everyRecord(in: scope, ledger) }

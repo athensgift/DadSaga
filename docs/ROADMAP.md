@@ -115,10 +115,17 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
 - `ProgressRecorder` stores an entry for a child not in the family; no 1.0 screen reaches it, a remote removal would.
 - A photo's record stays in the zone when its entry's deletion and the photo's save cross between two iPhones (the
   deletion is sent before the photo is fetched): nothing knows the photo any more. It needs a sweep of photo records
-  whose entry the zone lacks, built with the fetch of a photo whose write failed (never asked for again today).
+  whose entry the zone lacks. (A photo whose write failed is read again by its record: ADR-0128.)
 - For ADR-0065's PR 5, on devices: a real `CKSyncEngine` must be seen to send a change added again while
   `sentRecordZoneChanges` is handled (forum thread 829402 says not until a relaunch), and a batch that carries a
   deletion for a name the engine held as a save. The fake engine does both; the sync core relies on them.
+- For ADR-0065's PR 5, on devices (ADR-0128 §3, §6): `CloudSync.records(_:in:of:)` answers each name by itself
+  (`unknownItem`: the zone holds none; any other record error: no answer; only a request error throws). See what
+  `records(for:desiredKeys:)` answers for a zone the database doesn't show, that a staged asset is still there in
+  the chunk's turn, and a photo read from the zone a join left. Not covered by ADR-0128: a photo lacking when the
+  family is rebuilt after the partner's sharing ended (no zone this iPhone can read holds it). Bound the asking in
+  `CloudSync`: a chunk all unanswered (an unshown zone) doesn't end the read, and a record with a lasting error of its
+  own is asked for at every family fetch end with no regard for a retry-after.
 - `FilePhotoStore.adopt` keeps a JPEG's metadata and orientation, so such a photo is sideways in the film only. Only a
   hand-made copy does it today; decide before sync whether to refuse it or decode with the transform.
 

@@ -214,15 +214,16 @@ CloudKit. Its one `FamilySync` is `NoCloudFamilySync`, whose `resume()` at launc
 
 What is built and unwired, in `Packages/DadSagaKit/Sources/Data/Sync`: the change feed over SwiftData's history
 (`StoreChangeFeed`), the applier that writes fetched records on the store's one queue (`SwiftDataSyncApplier`), the
-field merge, `SyncCoordinator` behind a protocol of the `CKSyncEngine` calls it uses, and its own store, `Sync.store`
-(`SyncSchemaV1`). `SchemaV1` already carries what sync needs: a profile id, each entry's author, a child's
-`isRemoved`, `#Unique` ids.
+field merge, `SyncCoordinator` behind a protocol of the `CKSyncEngine` calls it uses (and of the records it reads
+by name outside an engine, such as a photo this iPhone lacks), and its own store, `Sync.store` (`SyncSchemaV1`).
+`SchemaV1` already carries what sync needs: a profile id, each entry's author, a child's `isRemoved`, `#Unique` ids.
 
 The co-op version adds CloudKit: `SyncCoordinator` takes `NoCloudFamilySync`'s place behind the same port, which is
 deleted; the family lives in a zone the inviting parent shares; each hero and title stays in its own parent's iCloud.
 Android has no sync and no co-op, and a family can't be shared across platforms.
 
-Decided by: [ADR-0084](adr/0084-android-native-client.md), [ADR-0081](adr/0081-1-0-trims-the-store-history.md),
+Decided by: [ADR-0128](adr/0128-a-photo-this-iphone-lacks-is-read-again.md),
+[ADR-0084](adr/0084-android-native-client.md), [ADR-0081](adr/0081-1-0-trims-the-store-history.md),
 [ADR-0069](adr/0069-co-op-answers-after-the-sync-core.md), [ADR-0068](adr/0068-one-queue-for-the-saga-store.md),
 [ADR-0067](adr/0067-1-0-ships-without-icloud.md), [ADR-0065](adr/0065-partner-co-op-sync.md).
 

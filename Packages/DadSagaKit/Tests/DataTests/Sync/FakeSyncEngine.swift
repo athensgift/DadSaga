@@ -34,6 +34,14 @@ final class FakeSyncCloud: SyncCloud {
         return await cloud.record(.saga, in: .personal, of: account)
     }
 
+    /// A read by name fails whole with no account or no network; anything else is answered name by name.
+    func records(
+        _ names: [RecordName], in zone: SyncZone, of database: SyncDatabase
+    ) async throws -> [RecordName: RecordRead] {
+        guard let account else { throw FakeCloud.ReadFailed() }
+        return try await cloud.read(names, in: zone, by: account, in: database)
+    }
+
     /// An engine that is replaced is not told: it goes on reporting to its delegate if something still calls it.
     func makeEngine(_ id: SyncEngineID, state: Data?, delegate: any SyncEngineDelegate) -> any SyncEngine {
         let engine = FakeSyncEngine(cloud: cloud, device: self, id: id, state: state, delegate: delegate)
