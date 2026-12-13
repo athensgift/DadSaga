@@ -113,7 +113,7 @@ enum SyncSchemaV1: VersionedSchema {
     }
 
     /// The system fields of a record the server holds, as last saved or fetched: a save sets its fields on the record
-    /// rebuilt from them (ADR-0065 §4). A record without a row was never sent.
+    /// rebuilt from them (ADR-0065 §4). A record without a row isn't known to be in the zone.
     @Model
     final class SystemFieldsRecord {
         #Unique<SystemFieldsRecord>([\.scope, \.recordName])

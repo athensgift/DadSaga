@@ -66,6 +66,53 @@ struct OneParentLaunchTests: SyncBench {
         #expect(await phone.device.engine()?.pending.isEmpty == true)
     }
 
+    @Test("Given an entry's first upload on its way, when the dad deletes it, then it and its photo leave iCloud for good")
+    func anEntryDeletedWhileItsFirstUploadIsOutLeavesICloud() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = makeCloud()
+        let (phone, _) = try await started(on: cloud)
+        let photoID = try await phone.photos.save(try smallImage())
+        let entry = ProgressEvent(kind: .quest(id: "q1"), childID: nikos.id, date: .now, photoIDs: [photoID])
+        try await phone.store.progress.add(entry)
+        await phone.coordinator.drain()
+        await cloud.whileNextRequestIsOut {
+            try? await phone.store.progress.delete(id: entry.id)
+            await phone.coordinator.drain()
+        }
+
+        try await settle(phone)
+
+        // iCloud saved both after he deleted the entry: nothing kept here said so yet, and the deletion still went.
+        #expect(try await phone.cloudRecord(.entry(entry.id)) == nil)
+        #expect(try await phone.cloudRecord(.photo(photoID)) == nil)
+        #expect(try await phone.store.progress.fetchEvents().contains { $0.id == entry.id } == false)
+        #expect(try await phone.ledger().pending().isEmpty)
+        #expect(try await phone.ledger().knownPhotos()[photoID] == nil)
+        #expect(await phone.device.engine()?.pending.isEmpty == true)
+    }
+
+    @Test("Given a first upload that reached iCloud before a kill, when the dad deletes the entry later, then it leaves iCloud")
+    func anEntryWhoseUploadWasNeverReportedIsStillDeleted() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = makeCloud()
+        let (phone, _) = try await started(on: cloud)
+        let entry = ProgressEvent(kind: .quest(id: "q1"), childID: nikos.id, date: .now)
+        try await phone.store.progress.add(entry)
+        await phone.coordinator.drain()
+        // The request reached iCloud; the app was killed before iCloud's report reached it.
+        let zones = SyncZones(family: try await phone.family())
+        await cloud.write(ProgressEventRecord(event: entry).syncRecord(fields: nil, zones: zones), as: "dad")
+        let again = phone.relaunched()
+        await again.coordinator.resume()
+
+        try await again.store.progress.delete(id: entry.id)
+        try await settle(again)
+
+        #expect(try await again.cloudRecord(.entry(entry.id)) == nil)
+        #expect(try await again.store.progress.fetchEvents().contains { $0.id == entry.id } == false)
+        #expect(try await again.ledger().pending().isEmpty)
+    }
+
     @Test("Given a fetched batch that couldn't be applied, when the app launches again, then it is fetched again")
     func anUnappliedBatchIsFetchedAgain() async throws {
         defer { try? FileManager.default.removeItem(at: root) }

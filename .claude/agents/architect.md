@@ -14,7 +14,7 @@ Deliver:
 3. A new ADR in docs/adr/ (next free number) when the decision is significant, with status Proposed. Add its row to
    `docs/adr/README.md` (its Decision a headline of at most ~20 words), and add its number with the sections of that ADR
    it changes (`0108 §1 §5`) under "Changed by" on every ADR it changes; what changed is written in the new ADR, not in
-   the index.
+   the index. Update `docs/ARCHITECTURE.md` in the same PR where the new ADR changes what it says.
 4. Write the plan to `.claude/plans/<branch>.md` (the branch the brief names, else `feature/<topic>`; git ignores it),
    beginning with a line `ADRs that apply:` listing the ADRs it rests on, new and old. The reviewers' briefs take that
    list from there.

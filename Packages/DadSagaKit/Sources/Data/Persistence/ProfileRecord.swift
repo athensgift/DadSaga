@@ -57,10 +57,20 @@ extension ChildRecord {
             id: childID,
             name: name,
             birthDay: storedDay,
-            gender: Gender(rawValue: gender) ?? .boy,
-            skinTone: SkinTone(rawValue: skinTone) ?? .mediumLight
+            gender: namedGender ?? .boy,
+            skinTone: namedSkinTone ?? .mediumLight
         )
     }
+
+    /// Whether this version names every value of the row. False: a newer DadSaga wrote a gender or a skin tone that
+    /// `toDomain` reads as another (ADR-0065 §1).
+    var namesEveryValue: Bool {
+        namedGender != nil && namedSkinTone != nil
+    }
+
+    // The stored strings as this version names them; nil for a newer version's value.
+    private var namedGender: Gender? { Gender(rawValue: gender) }
+    private var namedSkinTone: SkinTone? { SkinTone(rawValue: skinTone) }
 }
 
 extension ProfileRecord {
@@ -94,22 +104,43 @@ extension ProfileRecord {
         if let glasses = edit.glasses { update(\.glasses, to: glasses.rawValue) }
     }
 
+    /// The profile with `rows` as its children, in their order: the family, and the children removed from it.
+    func toDomain(childRows rows: [ChildRecord]) throws -> PlayerProfile {
+        toDomain(
+            children: try rows.filter { !$0.isRemoved }.map { try $0.toDomain() },
+            removedChildren: try rows.filter(\.isRemoved).map { try $0.toDomain() }
+        )
+    }
+
     /// A part unknown to this version reads as the standard look for the skin tone: the look is stored as strings,
     /// not as enums (ADR-0044 §6).
     func toDomain(children: [Child], removedChildren: [Child]) -> PlayerProfile {
-        let tone = SkinTone(rawValue: dadSkinTone) ?? .mediumLight
+        let tone = namedSkinTone ?? .mediumLight
         let standard = DadAppearance.standard(for: tone)
         let look = DadAppearance(
-            hair: DadAppearance.Hair(rawValue: hairStyle) ?? standard.hair,
-            hairColor: DadAppearance.HairColor(rawValue: hairColor) ?? standard.hairColor,
-            beard: DadAppearance.Beard(rawValue: beard) ?? standard.beard,
-            glasses: DadAppearance.Glasses(rawValue: glasses) ?? standard.glasses
+            hair: namedHair ?? standard.hair,
+            hairColor: namedHairColor ?? standard.hairColor,
+            beard: namedBeard ?? standard.beard,
+            glasses: namedGlasses ?? standard.glasses
         )
         return PlayerProfile(
             id: profileID, children: children, heroClassID: heroClassID, dadSkinTone: tone, dadAppearance: look,
             hasPartner: hasPartner, removedChildren: removedChildren
         )
     }
+
+    /// Whether this version names the skin tone and every part of the look. False: a newer DadSaga wrote one that
+    /// `toDomain` reads as another (ADR-0065 §1). The hero class and the kept titles are ids, read as stored.
+    var namesEveryValue: Bool {
+        namedSkinTone != nil && namedHair != nil && namedHairColor != nil && namedBeard != nil && namedGlasses != nil
+    }
+
+    // The stored strings as this version names them; nil for a newer version's value.
+    private var namedSkinTone: SkinTone? { SkinTone(rawValue: dadSkinTone) }
+    private var namedHair: DadAppearance.Hair? { DadAppearance.Hair(rawValue: hairStyle) }
+    private var namedHairColor: DadAppearance.HairColor? { DadAppearance.HairColor(rawValue: hairColor) }
+    private var namedBeard: DadAppearance.Beard? { DadAppearance.Beard(rawValue: beard) }
+    private var namedGlasses: DadAppearance.Glasses? { DadAppearance.Glasses(rawValue: glasses) }
 }
 
 extension ModelContext {
@@ -118,19 +149,15 @@ extension ModelContext {
     /// the read as a damaged child in the family does; neither the app nor a copy writes one.
     func readProfile() throws -> PlayerProfile? {
         guard let profile = try fetch(FetchDescriptor<ProfileRecord>()).first else { return nil }
-        return try readProfile(profile)
+        return try profile.toDomain(childRows: try childRows())
     }
 
-    /// `profile` with its children, for a caller that already holds the row. By order, then by id: both parents may
-    /// add a child offline at the same order, and every iPhone must show them the same way (ADR-0065 §4).
-    func readProfile(_ profile: ProfileRecord) throws -> PlayerProfile {
-        let rows = try fetch(FetchDescriptor<ChildRecord>()).sorted {
+    /// Every child row, removed ones included. By order, then by id: both parents may add a child offline at the same
+    /// order, and every iPhone must show them the same way (ADR-0065 §4).
+    func childRows() throws -> [ChildRecord] {
+        try fetch(FetchDescriptor<ChildRecord>()).sorted {
             ($0.order, $0.childID.uuidString) < ($1.order, $1.childID.uuidString)
         }
-        return profile.toDomain(
-            children: try rows.filter { !$0.isRemoved }.map { try $0.toDomain() },
-            removedChildren: try rows.filter(\.isRemoved).map { try $0.toDomain() }
-        )
     }
 
     /// The family, then the children removed from it, numbered in that order.

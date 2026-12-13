@@ -31,11 +31,13 @@ public struct DefaultMakeSagaCopyUseCase: MakeSagaCopyUseCase {
 
     /// A photo whose file is gone, or isn't one the import would take, travels without it, as the timeline already
     /// shows the entry without it: one damaged photo never makes a copy that can't be opened (ADR-0075). A saga the
-    /// import would refuse is never written: a copy that can't come back is worse than none (ADR-0057 §6).
+    /// import would refuse is never written: a copy that can't come back is worse than none (ADR-0057 §6). A saga
+    /// read with a newer DadSaga's data left out is still copied, and the made copy says so (ADR-0065 §1).
     @concurrent
     public func execute(on date: Date, progress: @escaping @Sendable (Double) -> Void) async throws -> MadeSagaCopy {
         do {
-            guard let saga = try await wholeSaga.readAll() else { throw SagaCopyError.nothingToCopy }
+            guard let read = try await wholeSaga.readAll() else { throw SagaCopyError.nothingToCopy }
+            let saga = read.saga
             let readable = try await photoStore.readablePhotos(among: Set(saga.photoIDs))
             let kept = Dictionary(uniqueKeysWithValues: readable.map { ($0, $0) })
             do { try SagaCopyRules.checked(saga) } catch { throw SagaCopyError.failed }
@@ -45,7 +47,8 @@ public struct DefaultMakeSagaCopyUseCase: MakeSagaCopyUseCase {
                 madeAt: date
             )
             let photoStore = photoStore
-            return try await files.write(copy, photo: { try await photoStore.storedData(id: $0) }, progress: progress)
+            let made = try await files.write(copy, photo: { try await photoStore.storedData(id: $0) }, progress: progress)
+            return MadeSagaCopy(url: made.url, byteCount: made.byteCount, leavesOutNewerData: read.leavesOutNewerData)
         } catch let error as CancellationError {
             throw error
         } catch {

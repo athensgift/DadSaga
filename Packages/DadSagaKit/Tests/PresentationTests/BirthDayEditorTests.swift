@@ -1,7 +1,7 @@
 import Application
 import Domain
 import Foundation
-import Presentation
+@testable import Presentation
 import Testing
 
 /// A birth date is the day the dad picked, wherever the phone is (ADR-0048 §2): the pickers show the stored day and

@@ -32,7 +32,8 @@ public struct DefaultGetTimelineUseCase: GetTimelineUseCase {
     public func execute() async throws -> FamilyTimeline {
         async let saga = wholeSaga.readAll()
         let catalog = try await contentRepository.fetchCatalog()
-        guard let saga = try await saga else { return FamilyTimeline(children: [], entries: []) }
+        // What the read left out of a newer DadSaga's data is not said here: only a copy asks to update (ADR-0065 §1).
+        guard let saga = try await saga?.saga else { return FamilyTimeline(children: [], entries: []) }
         let children = saga.profile.children
         let family = Set(children.map(\.id))
         let entries = Timeline.entries(from: saga.events, catalog: catalog).filter { family.contains($0.childID) }

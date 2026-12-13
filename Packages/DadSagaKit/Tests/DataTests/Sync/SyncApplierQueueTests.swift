@@ -24,7 +24,7 @@ struct SyncApplierQueueTests: FeedSuite {
         try await bench.drain()
         try await bench.markEverythingSent()
         // Every repository loads every row it reads.
-        _ = try await bench.store.wholeSaga.readAll()
+        _ = try await bench.store.wholeSaga.readAll()?.saga
         _ = try await bench.store.profiles.fetchProfile()
         _ = try await bench.store.progress.fetchEvents()
         _ = try await bench.store.outfit.fetchOutfit()
@@ -46,7 +46,7 @@ struct SyncApplierQueueTests: FeedSuite {
         #expect(try await bench.store.progress.referencedPhotoIDs() == ["a", "b"])
         #expect(try await bench.store.outfit.fetchOutfit() == Outfit(choices: [.care: .item("g-mug")]))
         #expect(try await bench.store.standing.fetchKept() == KeptStanding(titleID: "t1", seenTitleID: "t1"))
-        let saga = try #require(try await bench.store.wholeSaga.readAll())
+        let saga = try #require(try await bench.store.wholeSaga.readAll()?.saga)
         #expect(saga.profile == profile)
         #expect(saga.events.map(\.id) == [recorded.id, partners.id])
         #expect(saga.kept.titleID == "t1")

@@ -16,7 +16,8 @@ and `android-build.md`. Before calling a change done, read the rule of each plat
 - Game content is JSON in `Packages/DadSagaKit/Sources/Data/Resources`, in `el` and `en`, never hardcoded in Swift.
 - A new feature goes Domain → Application (use case protocol + `Default…`) → Data → Presentation (ViewModel,
   ViewState, View) → `App/DI/AppContainer.swift` ([ADR-0007](docs/adr/0007-clean-architecture.md)).
-- Check the [ADR index](docs/adr/README.md) before a feature or design question. A significant decision is a new ADR:
+- Read [the architecture map](docs/ARCHITECTURE.md) first, then the [ADR index](docs/adr/README.md), before a feature or
+  design question. A significant decision is a new ADR:
   accepted ones aren't rewritten but superseded; add its one-line index row and its number (and sections) under
   "Changed by" on any ADR it changes.
 - A change in what either app handles always changes its declarations in the same PR: on iOS (a stored field, a

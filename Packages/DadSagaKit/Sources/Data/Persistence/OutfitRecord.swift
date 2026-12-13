@@ -36,12 +36,22 @@ actor SwiftDataOutfitRepository: OutfitRepository, SagaStoreActor {
     }
 
     private func currentOutfit() throws -> Outfit {
-        var outfit = Outfit()
-        for record in try modelContext.fetch(FetchDescriptor<OutfitRecord>()) {
-            guard let skill = Skill(rawValue: record.skill), let choice = OutfitCoding.decode(record.choice) else { continue }
-            outfit.choices[skill] = choice
-        }
-        return outfit
+        Outfit(slots: try modelContext.fetch(FetchDescriptor<OutfitRecord>()).compactMap(\.slot))
+    }
+}
+
+extension OutfitRecord {
+    /// The row as the Domain names it. `nil` for a skill or a choice this version doesn't know: the slot then counts
+    /// as automatic, and the row stays as stored (ADR-0065 §1).
+    var slot: (skill: Skill, choice: OutfitChoice)? {
+        guard let skill = Skill(rawValue: skill), let choice = OutfitCoding.decode(choice) else { return nil }
+        return (skill, choice)
+    }
+}
+
+extension Outfit {
+    init(slots: [(skill: Skill, choice: OutfitChoice)]) {
+        self.init(choices: Dictionary(slots.map { ($0.skill, $0.choice) }, uniquingKeysWith: { _, last in last }))
     }
 }
 

@@ -48,8 +48,8 @@ they were replaced by titles with no XP on screen and no "next title" hint
 
 ## Decisions worth a look
 
-Every significant decision is an Architecture Decision Record: more than 80 of them in [`docs/adr`](docs/adr), each with what
-was rejected and why. A few that show the shape of the project:
+Every significant decision is an Architecture Decision Record: more than 120 of them in [`docs/adr`](docs/adr), each
+with what was rejected and why. A few that show the shape of the project:
 
 - **The saga film is drawn frame by frame on the phone**
   ([ADR-0036](docs/adr/0036-saga-video.md)). `FilmKit` composes each frame with Core Image (Ken Burns, cross-fades,
@@ -100,7 +100,7 @@ bug before its fix, and deleting the old path when new code replaces it.
 |---|---|
 | Swift, app and package | ~30,000 lines |
 | Tests | ~30,000 lines, 1,400+ Swift Testing tests, one target per layer, plus screen snapshots and an accessibility audit |
-| Decisions | 80+ ADRs |
+| Decisions | 120+ ADRs |
 | Pull requests | 120+ merged into `develop` |
 | Languages | Greek and English, every string and card |
 | Data sent off the device | none |
@@ -140,7 +140,8 @@ Presentation ─▶ FilmKit    drawing the saga film (ADR-0037)
 - The website [dadsaga.app](https://dadsaga.app) (landing, privacy, support in el/en) is static HTML in [`web/`](web),
   deployed by Cloudflare Pages ([ADR-0031](docs/adr/0031-website-on-cloudflare-pages.md)).
 
-All decisions are recorded in [`docs/adr`](docs/adr).
+How the system is built today is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); every decision behind it is in
+[`docs/adr`](docs/adr).
 
 ## Getting started
 

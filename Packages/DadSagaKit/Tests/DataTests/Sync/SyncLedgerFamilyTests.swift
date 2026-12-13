@@ -47,7 +47,7 @@ struct SyncLedgerFamilyTests {
 
         // Written again by someone else, it no longer counts; this parent's own counts once it is saved.
         try await ledger.fetched(FetchOutcome(records: [fetched(.member(dad), ["userRecordName": .string("dad")], creator: "x")]))
-        try await ledger.sent(saved: [fetched(.member(mine))], revisions: [:], deleted: [])
+        try await ledger.sent(saved: [fetched(.member(mine))], revisions: [:], photoEntries: [:], deleted: [])
         #expect(try await ledger.members() == [mine: "mum"])
 
         try await ledger.fetched(FetchOutcome(deleted: [.member(mine)]))
@@ -100,7 +100,10 @@ struct SyncLedgerFamilyTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let ledger = try await ledger()
         let map = ChildMap(familyIDs: [UUID(): UUID()])
-        try await ledger.sent(saved: [fetched(child), fetched(.hero(mine)), fetched(.member(mine))], revisions: [:], deleted: [])
+        try await ledger.sent(
+            saved: [fetched(child), fetched(.hero(mine)), fetched(.member(mine))], revisions: [:], photoEntries: [:],
+            deleted: []
+        )
         try await ledger.store(engineState: Data([1]), for: .private)
         try await ledger.store(engineState: Data([2]), for: .shared)
         try await ledger.record([.save(child, fields: ["name"])])
@@ -123,7 +126,7 @@ struct SyncLedgerFamilyTests {
         #expect(try await ledger.familySent() == false)
         try await ledger.fullSend([child], writingAgain: [])
         #expect(try await ledger.familySent() == false)
-        try await ledger.sent(saved: [fetched(child)], revisions: [child: 2], deleted: [])
+        try await ledger.sent(saved: [fetched(child)], revisions: [child: 2], photoEntries: [:], deleted: [])
         #expect(try await ledger.familySent())
     }
 
@@ -158,13 +161,13 @@ struct SyncLedgerFamilyTests {
         try await ledger.send(neverSent: [member])
         #expect(try await ledger.pending().map(\.isDeletion) == [true])
 
-        try await ledger.sent(saved: [], revisions: [:], deleted: [member])
+        try await ledger.sent(saved: [], revisions: [:], photoEntries: [:], deleted: [member])
 
         pending = try await ledger.pending()
         #expect(pending.map(\.isDeletion) == [false])
         #expect(pending.map(\.fields) == [nil])
         #expect(try await ledger.systemFields(of: member) == nil)
-        try await ledger.sent(saved: [fetched(member)], revisions: [member: pending[0].revision], deleted: [])
+        try await ledger.sent(saved: [fetched(member)], revisions: [member: pending[0].revision], photoEntries: [:], deleted: [])
         #expect(try await ledger.pending().isEmpty)
         #expect(try await ledger.members() == [mine: "mum"])
     }

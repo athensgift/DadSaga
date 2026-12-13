@@ -4,6 +4,8 @@ import app.dadsaga.contractreplay.Contract
 import app.dadsaga.contractreplay.ContractNumbers.fractionText
 import app.dadsaga.contractreplay.ContractReplay
 import app.dadsaga.contractreplay.cases
+import app.dadsaga.contractreplay.filterNotNullValues
+import app.dadsaga.contractreplay.firstDifference
 import app.dadsaga.contractreplay.json
 import app.dadsaga.contractreplay.requireString
 import app.dadsaga.domain.SagaFilmTiming
@@ -15,7 +17,6 @@ import app.dadsaga.filmkit.FilmSpec
 import app.dadsaga.filmkit.FilmTimeline
 import app.dadsaga.filmkit.FilmTransition
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -106,7 +107,4 @@ class ContractSagaFilmTimingTests {
             ).filterNotNullValues(),
         )
     }
-
-    private fun Map<String, JsonElement?>.filterNotNullValues(): Map<String, JsonElement> =
-        mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
 }

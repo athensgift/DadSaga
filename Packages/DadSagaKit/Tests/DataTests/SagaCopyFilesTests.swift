@@ -24,7 +24,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
         defer { try? FileManager.default.removeItem(at: root) }
         let old = phone("old")
         _ = try await fill(old)
-        let original = try #require(try await old.store.wholeSaga.readAll())
+        let original = try #require(try await old.store.wholeSaga.readAll()?.saga)
         let made = try await make(on: old).execute(on: madeAt) { _ in }
         #expect(made.url.lastPathComponent.hasPrefix("DadSaga "))
         #expect(made.url.pathExtension == "dadsaga")
@@ -36,7 +36,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
         #expect(opened.madeAt == madeAt)
         try await restore(on: new).restore(opened, on: madeAt)
 
-        let restored = try #require(try await new.store.wholeSaga.readAll())
+        let restored = try #require(try await new.store.wholeSaga.readAll()?.saga)
         let renamed = Dictionary(uniqueKeysWithValues: zip(original.photoIDs, restored.photoIDs))
         #expect(restored == original.replacingPhotoIDs(renamed))
         #expect(restored.profile.id == SagaCopyPeople.dadID)
@@ -58,7 +58,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
         defer { try? FileManager.default.removeItem(at: root) }
         let old = phone("old")
         _ = try await fill(old)
-        let original = try #require(try await old.store.wholeSaga.readAll())
+        let original = try #require(try await old.store.wholeSaga.readAll()?.saga)
         let broken = try #require(original.photoIDs.first)
         let file = root.appending(path: "old/MomentPhotos/\(broken).jpg")
         #expect(FileManager.default.fileExists(atPath: file.path))
@@ -69,7 +69,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
         let opened = try await restore(on: new).open(fileAt: made.url) { _ in }
         try await restore(on: new).restore(opened, on: madeAt)
 
-        let restored = try #require(try await new.store.wholeSaga.readAll())
+        let restored = try #require(try await new.store.wholeSaga.readAll()?.saga)
         #expect(restored.photoIDs.count == original.photoIDs.count - 1)
         #expect(restored.events.map(\.id) == original.events.map(\.id))
     }
@@ -131,7 +131,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
         let app = LocalStore.live(in: folder)
         try await app.profiles.create(PlayerProfile(children: [lena], heroClassID: "h-chef"))
         try await app.progress.add(ProgressEvent(kind: .quest(id: "q1"), childID: lena.id, date: madeAt))
-        let before = try await app.wholeSaga.readAll()
+        let before = try await app.wholeSaga.readAll()?.saga
         let readOnly = LocalStore.live(in: folder, readOnly: true)
         let other = StoredSaga(
             profile: PlayerProfile(children: [unborn], heroClassID: "h-coach"), events: [], outfit: Outfit(), kept: KeptStanding()
@@ -139,7 +139,7 @@ struct SagaCopyFilesTests: SagaCopyBench {
 
         await #expect(throws: (any Error).self) { try await readOnly.wholeSaga.replaceAll(with: other) }
 
-        #expect(try await readOnly.wholeSaga.readAll() == before)
+        #expect(try await readOnly.wholeSaga.readAll()?.saga == before)
     }
 
     @Test("Given an imported saga, when the widget opens the store read-only, then it reads the new family")

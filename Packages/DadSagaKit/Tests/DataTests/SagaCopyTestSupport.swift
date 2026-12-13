@@ -106,7 +106,7 @@ extension SagaCopyBench {
 
     /// Opening `url` throws one of `errors`, and the target's saga and photos are as they were.
     func expectRefused(_ url: URL, on target: Phone, as errors: Set<SagaCopyError>) async throws {
-        let before = try await target.store.wholeSaga.readAll()
+        let before = try await target.store.wholeSaga.readAll()?.saga
         let photosBefore = try await target.photos.storedPhotos().map(\.id)
         do {
             _ = try await restore(on: target).open(fileAt: url) { _ in }
@@ -114,7 +114,7 @@ extension SagaCopyBench {
         } catch let error as SagaCopyError {
             #expect(errors.contains(error), "\(error)")
         }
-        #expect(try await target.store.wholeSaga.readAll() == before)
+        #expect(try await target.store.wholeSaga.readAll()?.saga == before)
         #expect(try await target.photos.storedPhotos().map(\.id) == photosBefore)
     }
 

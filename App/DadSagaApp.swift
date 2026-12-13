@@ -31,8 +31,8 @@ struct DadSagaApp: App {
                 makeSettings: { container.makeSettingsViewModel(preferences: $0, actions: $1) },
                 makeDataImport: { container.makeDataImportViewModel(replacesSaga: false, onImported: $0) },
                 settingsPages: container.settingsPages,
-                incomingURL: NotificationInbox.shared.url,
-                onIncomingURLHandled: { NotificationInbox.shared.url = nil }
+                incomingURL: notificationDelegate.inbox.url,
+                onIncomingURLHandled: { notificationDelegate.inbox.url = nil }
             )
         }
         // One place covers every write, now and later: the widget is only visible once the app leaves the screen,

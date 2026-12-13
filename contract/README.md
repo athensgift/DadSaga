@@ -50,7 +50,9 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
   compares it: it is looked at, side by side with Android's showcase.
 - **By the tool:** the cases under `content/invalid/` and `content/valid/`. Their list is in
   `Tools/ContractCases/make-cases.py`: add or change a case there, then run it.
-- **Every other file is recorded** by a Swift test. Change the Swift, then record; never the file.
+- **Every other file is recorded** by a Swift test. Change the Swift, then record; never the file. These inputs are
+  `ContractCoverage.inputs` in `Packages/DadSagaKit/Tests/ContractTestSupport`: a new kind of input goes there and
+  in Android's `ContractCoverageTests` too.
 - `.gitattributes` keeps every file here with LF line ends, so the bytes are the same on every machine.
 
 ## Recording
@@ -548,6 +550,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   replay that fails after a rule change whose Kotlin port is deferred (ADR-0083 §6), and for a file recorded before
   its Kotlin replay exists (no replay counts as a failing one; such an entry never passes, so it leaves the list when
   its replay lands): the pull request lists each such file there, and the list blocks only Android's releases.
+  Swift's `ContractCoverageTests` (DataTests) fails on a file here that is neither an input nor the `at:` path of a
+  `Contract.check` in a Swift test, so deleting a Swift test deletes its file too, and Kotlin stops replaying it.
   Android's `ContractCoverageTests` fails on a file under `contract/` that is neither an input, a case, replayed by
   a Kotlin test, read by the build (`design-tokens.json`) nor listed, so a pull request on the Swift side that
   records a new golden without its Kotlin replay lists it.

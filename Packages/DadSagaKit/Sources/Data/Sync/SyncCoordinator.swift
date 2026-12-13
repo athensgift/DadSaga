@@ -23,14 +23,6 @@ enum TurnOnResult: Hashable, Sendable {
 /// operation runs to its end before the next starts (`onChain`), since an actor lets other calls in at every `await`.
 /// Nothing on the chain waits for a fetch or a send: the engine calls back into the chain while one runs.
 actor SyncCoordinator: FamilySync, SyncEngineDelegate {
-    /// What a batch remembers of a record it carried, for when the engine reports it sent.
-    struct Outgoing: Sendable {
-        /// The state of the change the batch was built from: one merged in since is sent again.
-        let revision: Int
-        /// A photo's entry.
-        var entryID: UUID?
-    }
-
     static let logger = Logger(subsystem: "DadSaga", category: "sync")
     /// The server's limit for one request, saves and deletions together (ADR-0065 §1).
     static let batchLimit = 250
@@ -50,7 +42,9 @@ actor SyncCoordinator: FamilySync, SyncEngineDelegate {
     /// The engine of each database that is listened to: one replaced since may still report, and is not.
     var engineIDs: [SyncDatabase: SyncEngineID] = [:]
     private var lastGeneration = 0
-    var outgoing: [RecordName: Outgoing] = [:]
+    /// The revision of the change each save of a batch out was built from, for when the engine reports it sent: one
+    /// merged in since is sent again. Nothing else of the record is remembered: what the store holds by then decides.
+    var outgoing: [RecordName: Int] = [:]
     /// Databases whose engine state is no longer kept this run: a fetched batch couldn't be applied, so the next
     /// launch starts from the state kept before it and fetches that batch again.
     var unapplied: Set<SyncDatabase> = []

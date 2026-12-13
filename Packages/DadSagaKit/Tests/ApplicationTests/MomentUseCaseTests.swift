@@ -366,7 +366,9 @@ struct GetTimelineUseCaseTests {
 struct StoredWholeSaga: WholeSagaRepository {
     let saga: StoredSaga?
 
-    func readAll() async throws -> StoredSaga? { saga }
+    func readAll() async throws -> WholeSagaRead? {
+        saga.map { WholeSagaRead(saga: $0, leavesOutNewerData: false) }
+    }
     func replaceAll(with saga: StoredSaga) async throws { Issue.record("Not expected") }
     func eraseAll() async throws { Issue.record("Not expected") }
 }
