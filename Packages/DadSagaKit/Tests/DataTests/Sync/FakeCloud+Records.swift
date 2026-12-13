@@ -98,11 +98,13 @@ extension FakeCloud {
     /// The request never arrived: no network, or no account.
     struct ReadFailed: Error {}
 
-    /// The records of `names` as the zone holds them now, whole, outside any fetch (`records(for:desiredKeys:)`). A
-    /// name the zone doesn't hold is left out. Nil: the account's database shows no such zone.
+    /// What the zone holds now under each of `names`, outside any fetch (`records(for:desiredKeys:)`): the record
+    /// whole, or that the zone holds none. Each name is answered by itself: one given an error of its own
+    /// (`leaveUnanswered`) says nothing of the others, and in a zone the account's database doesn't show none is
+    /// answered. It throws only when the request never arrived.
     func read(
         _ names: [RecordName], in zone: SyncZone, by account: String, in database: SyncDatabase
-    ) async throws -> [SyncRecord]? {
+    ) async throws -> [RecordName: RecordRead] {
         if failsNextRead {
             failsNextRead = false
             throw ReadFailed()
@@ -113,8 +115,16 @@ extension FakeCloud {
             await happens()
         }
         let id = ZoneID(zone, for: account)
-        guard let state = zones[id], isVisible(id, state, to: account, in: database) else { return nil }
-        return names.filter { state.records[$0] != nil }.map { served($0, in: id) }
+        var answers: [RecordName: RecordRead] = [:]
+        for name in names {
+            guard let state = zones[id], isVisible(id, state, to: account, in: database), !unansweredReads.contains(name)
+            else {
+                answers[name] = .unanswered
+                continue
+            }
+            answers[name] = state.records[name] == nil ? .absent : .record(served(name, in: id))
+        }
+        return answers
     }
 
     /// The record as a fetch, a read or a conflict hands it over: whole, with its system fields and creator, and a

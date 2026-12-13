@@ -215,8 +215,8 @@ CloudKit. Its one `FamilySync` is `NoCloudFamilySync`, whose `resume()` at launc
 What is built and unwired, in `Packages/DadSagaKit/Sources/Data/Sync`: the change feed over SwiftData's history
 (`StoreChangeFeed`), the applier that writes fetched records on the store's one queue (`SwiftDataSyncApplier`), the
 field merge, `SyncCoordinator` behind a protocol of the `CKSyncEngine` calls it uses (and of the records it reads
-by name outside an engine, such as a photo this iPhone lacks), and its own store, `Sync.store` (`SyncSchemaV1`). `SchemaV1` already carries what sync needs: a profile id, each entry's author, a child's
-`isRemoved`, `#Unique` ids.
+by name outside an engine, such as a photo this iPhone lacks), and its own store, `Sync.store` (`SyncSchemaV1`).
+`SchemaV1` already carries what sync needs: a profile id, each entry's author, a child's `isRemoved`, `#Unique` ids.
 
 The co-op version adds CloudKit: `SyncCoordinator` takes `NoCloudFamilySync`'s place behind the same port, which is
 deleted; the family lives in a zone the inviting parent shares; each hero and title stays in its own parent's iCloud.

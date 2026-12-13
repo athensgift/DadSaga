@@ -60,8 +60,8 @@ actor SyncCoordinator: FamilySync, SyncEngineDelegate {
     var photoRead: Task<Void, Never>?
     /// A read was asked for while one ran: one more follows it.
     var readPhotosAgain = false
-    /// Photos read again this run whose file still isn't here: not read again until the next launch (ADR-0128 §4).
-    /// Never kept, and not forgotten with the engines.
+    /// Photos read again this run that the zone didn't hold, or whose file couldn't be placed: not read again until
+    /// the next launch (ADR-0128 §4). Never kept, and not forgotten with the engines.
     var unplaceable: Set<String> = []
 
     init(

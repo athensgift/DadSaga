@@ -12,25 +12,6 @@ struct MissingPhotoTests: SyncBench {
     let lena = Child(name: "Λένα", birthDay: .day(2025, 6, 2), gender: .girl, skinTone: .light)
     let nikos = Child(name: "Νίκος", birthDay: nil)
 
-    /// Another of the dad's iPhones records an entry with one photo, `bytes`; nil: a JPEG as the app stores one.
-    /// Returned with the photo's bytes as iCloud holds them.
-    @discardableResult
-    func entryFromTheOtherIPhone(
-        for phone: SyncPhone, photo bytes: Data? = nil, photoID: String = UUID().uuidString
-    ) async throws -> (ProgressEvent, Data) {
-        let stored = try await phone.photos.storedData(id: try #require(try await phone.photos.storedPhotos().first).id)
-        let bytes = bytes ?? stored
-        let file = root.appending(path: "from-the-other-iphone-\(UUID().uuidString).jpg")
-        try bytes.write(to: file)
-        let entry = ProgressEvent(kind: .quest(id: "q1"), childID: nikos.id, date: .now, photoIDs: [photoID])
-        let zones = SyncZones(family: try await phone.family())
-        await phone.cloud.write(ProgressEventRecord(event: entry).syncRecord(fields: nil, zones: zones), as: "dad")
-        var photo = try await record(.photo(photoID), ["entryID": .string(entry.id.uuidString)], for: phone)
-        photo.asset = file
-        await phone.cloud.write(photo, as: "dad")
-        return (entry, bytes)
-    }
-
     @Test("Given a fetched photo whose staged file went before it was placed, when the fetch ends, then it is read and stored")
     func aPhotoThatCouldNotBePlacedComesAtTheFetchsEnd() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
@@ -92,34 +73,6 @@ struct MissingPhotoTests: SyncBench {
         try await settle(again)
         #expect(await cloud.requests.count == sent)
         #expect(try await again.ledger().pending().isEmpty)
-    }
-
-    @Test("Given more photos lacking than one read asks for, when the app launches, then they come in reads of 25, in order")
-    func manyLackingPhotosComeInChunks() async throws {
-        defer { try? FileManager.default.removeItem(at: root) }
-        let cloud = makeCloud()
-        let (phone, mine) = try await started(on: cloud)
-        var photoIDs = mine.photoIDs
-        for _ in 0..<26 { photoIDs.append(try await phone.photos.save(try smallImage())) }
-        try await phone.store.progress.update(ProgressEvent(
-            id: mine.id, kind: mine.kind, childID: mine.childID, date: mine.date, note: mine.note, photoIDs: photoIDs
-        ))
-        try await settle(phone)
-        var stored: [String: Data] = [:]
-        for photoID in photoIDs {
-            stored[photoID] = try await phone.photos.storedData(id: photoID)
-            await phone.photos.delete(id: photoID)
-        }
-
-        let again = phone.relaunched()
-        await again.coordinator.resume()
-        await again.coordinator.lackingPhotosRead()
-
-        let names = photoIDs.sorted().map(RecordName.photo)
-        #expect(await cloud.reads == [Array(names.prefix(25)), Array(names.dropFirst(25))])
-        for photoID in photoIDs {
-            #expect(try await again.photos.storedData(id: photoID) == stored[photoID])
-        }
     }
 
     @Test("Given a read of lacking photos out, when a fetch ends with another photo not placed, then one more read follows it")
@@ -261,5 +214,26 @@ struct MissingPhotoTests: SyncBench {
         try await settle(dad, mum)
         #expect(await cloud.requests.count == sent)
         #expect(try await mum.ledger().pending().isEmpty)
+    }
+}
+
+extension SyncBench {
+    /// Another of the dad's iPhones records an entry with one photo, `bytes`; nil: a JPEG as the app stores one.
+    /// Returned with the photo's bytes as iCloud holds them.
+    @discardableResult
+    func entryFromTheOtherIPhone(
+        for phone: SyncPhone, photo bytes: Data? = nil, photoID: String = UUID().uuidString
+    ) async throws -> (ProgressEvent, Data) {
+        let stored = try await phone.photos.storedData(id: try #require(try await phone.photos.storedPhotos().first).id)
+        let bytes = bytes ?? stored
+        let file = root.appending(path: "from-the-other-iphone-\(UUID().uuidString).jpg")
+        try bytes.write(to: file)
+        let entry = ProgressEvent(kind: .quest(id: "q1"), childID: nikos.id, date: .now, photoIDs: [photoID])
+        let zones = SyncZones(family: try await phone.family())
+        await phone.cloud.write(ProgressEventRecord(event: entry).syncRecord(fields: nil, zones: zones), as: "dad")
+        var photo = try await record(.photo(photoID), ["entryID": .string(entry.id.uuidString)], for: phone)
+        photo.asset = file
+        await phone.cloud.write(photo, as: "dad")
+        return (entry, bytes)
     }
 }

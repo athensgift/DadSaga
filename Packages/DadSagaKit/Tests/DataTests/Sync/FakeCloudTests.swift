@@ -181,27 +181,37 @@ struct FakeCloudTests {
         #expect(await cloud.record(member, in: family, of: "dad")?.creator == "partner")
     }
 
-    @Test("Given a zone, when records are read by name, then one it lacks is left out, and a zone not shared can't be read")
-    func aReadByNameAnswersAsTheZoneIsNow() async throws {
+    @Test("Given a zone, when records are read by name, then each name is answered by itself: held, absent, or not answered")
+    func aReadByNameAnswersEachName() async throws {
         await cloud.saveZone(family, as: "dad")
         _ = await save(child, ["name": .string("Λένα")])
-        let never = RecordName.child(UUID())
+        let (never, other) = (RecordName.child(UUID()), RecordName.child(UUID()))
+        _ = await save(other, ["name": .string("Νίκος")])
         await cloud.share(family, with: "mum")
+        func fields(_ read: RecordRead?) -> [String: SyncValue]? {
+            if case .record(let record)? = read { record.fields } else { nil }
+        }
 
-        #expect(try await cloud.read([never, child], in: family, by: "dad", in: .private)?.map(\.name) == [child])
-        let hers = try await cloud.read([child], in: family, by: "mum", in: .shared)
-        #expect(hers?.map(\.fields) == [["name": .string("Λένα")]])
-        // The zone is the dad's own: his shared database doesn't show it, and hers stops once he stops sharing.
-        #expect(try await cloud.read([child], in: family, by: "dad", in: .shared) == nil)
+        await cloud.leaveUnanswered([other])
+        let his = try await cloud.read([never, child, other], in: family, by: "dad", in: .private)
+        #expect(fields(his[child]) == ["name": .string("Λένα")])
+        #expect(his[never] == .absent)
+        #expect(his[other] == .unanswered)
+        await cloud.leaveUnanswered([])
+        #expect(fields(try await cloud.read([child], in: family, by: "mum", in: .shared)[child]) == ["name": .string("Λένα")])
+        // The zone is the dad's own: his shared database doesn't show it, and hers stops once he stops sharing. A
+        // zone that isn't shown answers for none of its records, and the request itself doesn't fail.
+        let unshown = try await cloud.read([child, never], in: family, by: "dad", in: .shared)
+        #expect(unshown == [child: .unanswered, never: .unanswered])
         await cloud.stopSharing(family)
-        #expect(try await cloud.read([child], in: family, by: "mum", in: .shared) == nil)
+        #expect(try await cloud.read([child], in: family, by: "mum", in: .shared) == [child: .unanswered])
 
         // A read that fails whole never arrived; the next one does.
         let arrived = await cloud.reads
         await cloud.failNextRead()
         await #expect(throws: FakeCloud.ReadFailed.self) { try await cloud.read([child], in: family, by: "dad", in: .private) }
         #expect(await cloud.reads == arrived)
-        #expect(try await cloud.read([child], in: family, by: "dad", in: .private)?.count == 1)
+        #expect(try await cloud.read([child], in: family, by: "dad", in: .private).count == 1)
     }
 
     @Test("Given a photo's staged file taken back, when the record is handed over, then its asset names a file that isn't there")
@@ -214,10 +224,14 @@ struct FakeCloudTests {
         await cloud.write(SyncRecord(name: photo, zone: family, asset: file), as: "dad")
         await cloud.evictStagedAssets(next: 1)
 
-        let evicted = try #require(try await cloud.read([photo], in: family, by: "dad", in: .private)?.first?.asset)
-        let staged = try #require(try await cloud.read([photo], in: family, by: "dad", in: .private)?.first?.asset)
+        func handedOver() async throws -> URL? {
+            let read = try await cloud.read([photo], in: family, by: "dad", in: .private)[photo]
+            return if case .record(let record)? = read { record.asset } else { nil }
+        }
+        let gone = try #require(try await handedOver())
+        let there = try #require(try await handedOver())
 
-        #expect(!FileManager.default.fileExists(atPath: evicted.path))
-        #expect(try Data(contentsOf: staged) == Data([1, 2, 3]))
+        #expect(!FileManager.default.fileExists(atPath: gone.path))
+        #expect(try Data(contentsOf: there) == Data([1, 2, 3]))
     }
 }

@@ -4,20 +4,22 @@ import Foundation
 ///
 /// A photo is lacking when an entry lists it, `Sync.store` knows the zone holds it, and the moments folder has no
 /// file for it: a staged file that went before it was placed, a full disk, a file swept or lost since. That is worked
-/// out each time from what is already kept; nothing about it is stored, so a kill, a deleted entry or a rebuilt zone
-/// changes the answer by itself.
+/// out each time from what is already kept; nothing about it is stored, so a kill, a deleted entry or a zone fetched
+/// whole again changes the answer by itself. After a join, a photo the family's zone isn't known to hold yet is read
+/// from the zone the parent left, for as long as that zone stands.
 extension SyncCoordinator {
     /// How many records one read asks for. Each chunk is placed in one turn on the chain, at once: the system takes
     /// staged files back (ADR-0128 §3).
     static let photoReadChunk = 25
 
-    /// What one read works from.
+    /// The photos to read from one zone.
     private struct LackingPhotos: Sendable {
-        /// Where the family's zone is.
         let database: SyncDatabase
         let zone: SyncZone
         /// The record of each photo lacking, in order.
         let names: [RecordName]
+        /// The zone is the one a join left: a photo placed from it is still to be sent to the family's.
+        var isZoneLeft = false
     }
 
     // MARK: - Placing
@@ -68,50 +70,85 @@ extension SyncCoordinator {
 
     /// One read: what is lacking is worked out on the chain, each chunk is read off it (nothing on the chain waits
     /// for the network), and placed on it. A read that fails whole (no network, the account) ends here and marks
-    /// nothing: every photo still lacking is read at the next fetch's end, or the next launch (ADR-0128 §4).
+    /// nothing: every photo still lacking is read at the next fetch's end, or the next launch (ADR-0128 §4). So does
+    /// one whose chunk gave records of which none could be placed, as with a full disk: the chunks after it would
+    /// be downloaded for nothing.
     private func readLacking() async {
         do {
-            guard let lacking = try await onChain({ try await self.lackingPhotos() }) else { return }
-            var rest = lacking.names[...]
-            while !rest.isEmpty {
-                let chunk = Array(rest.prefix(Self.photoReadChunk))
-                rest = rest.dropFirst(chunk.count)
-                let records = try await cloud.records(chunk, in: lacking.zone, of: lacking.database)
-                try await onChain { try await self.place(read: records, of: chunk) }
+            for lacking in try await onChain({ try await self.lackingPhotos() }) {
+                var rest = lacking.names[...]
+                while !rest.isEmpty {
+                    let chunk = Array(rest.prefix(Self.photoReadChunk))
+                    rest = rest.dropFirst(chunk.count)
+                    let answers = try await cloud.records(chunk, in: lacking.zone, of: lacking.database)
+                    guard try await onChain({ try await self.place(read: answers, of: chunk, lacking) }) else { return }
+                }
             }
         } catch {
             Self.logger.error("Sync, the photos lacking: \(error.syncLogLabel, privacy: .public)")
         }
     }
 
-    /// The photos to read now; nil: none, or nothing is read. Not while iCloud is off or signed out, nor while the
-    /// family waits (a family to follow, a zone to fetch whole): what `Sync.store` knows of the zone is about to
-    /// change. A photo whose record hasn't come is not lacking: it is on its way in a fetch.
-    private func lackingPhotos() async throws -> LackingPhotos? {
-        guard let ledger = try await ledgerWhileOn() else { return nil }
+    /// The photos to read now, by the zone to read them from; none while nothing is read. Not while iCloud is off or
+    /// signed out, nor while the family waits (a family to follow, a zone to fetch whole): what `Sync.store` knows
+    /// of the zone is about to change.
+    ///
+    /// From the family's zone, the photos it is known to hold: one whose record hasn't come is on its way in a
+    /// fetch. From the zone a join left, while it stands, the others (ADR-0128 §6): the family's zone has been
+    /// fetched whole by now, so a photo it isn't known to hold is one of this parent's that was never sent there,
+    /// which without its file can't be, and that zone may hold the only copy.
+    private func lackingPhotos() async throws -> [LackingPhotos] {
+        guard let ledger = try await ledgerWhileOn() else { return [] }
         let settings = try await ledger.settings()
-        guard settings.pause != .signedOut, !settings.familyWaits, let zone = settings.familyZone else { return nil }
+        guard settings.pause != .signedOut, !settings.familyWaits, let zone = settings.familyZone else { return [] }
         let listed = Set(try await saga.open().feed.entryPhotos().values.flatMap(\.self))
-        let held = listed.intersection(try await ledger.knownPhotos().keys).subtracting(unplaceable)
-            .filter { UUID(uuidString: $0) != nil }
-        guard !held.isEmpty else { return nil }
+            .subtracting(unplaceable).filter { UUID(uuidString: $0) != nil }
+        guard !listed.isEmpty else { return [] }
         // One listing of the folder. It throws when the folder can't be read: never taken for a folder without files.
-        let lacking = held.subtracting(try await photos.storedPhotos().map(\.id))
-        guard !lacking.isEmpty else { return nil }
-        return LackingPhotos(
-            database: settings.database(for: .family), zone: zone, names: lacking.sorted().map(RecordName.photo)
-        )
+        let lacking = listed.subtracting(try await photos.storedPhotos().map(\.id))
+        let known = Set(try await ledger.knownPhotos().keys)
+        func names(_ photoIDs: Set<String>) -> [RecordName] { photoIDs.sorted().map(RecordName.photo) }
+        var reads = [LackingPhotos(
+            database: settings.database(for: .family), zone: zone, names: names(lacking.intersection(known))
+        )]
+        if let left = settings.oldFamilyZoneID, let account = settings.account {
+            reads.append(LackingPhotos(
+                database: .private, zone: .family(left, owner: account), names: names(lacking.subtracting(known)),
+                isZoneLeft: true
+            ))
+        }
+        return reads.filter { !$0.names.isEmpty }
     }
 
-    /// A chunk as it was read, placed in one turn. Only a photo an entry still lists: an entry deleted, or a photo
-    /// taken off, while the read was out leaves no file. One still listed whose file isn't here now (the zone left
-    /// its record out, or the file couldn't be placed) is not read again this run (ADR-0128 §4).
-    private func place(read records: [SyncRecord], of names: [RecordName]) async throws {
+    /// A chunk as it was answered, placed in one turn; whether the read goes on. Only a photo an entry still lists:
+    /// an entry deleted, or a photo taken off, while the read was out leaves no file. One still listed that the zone
+    /// doesn't hold, or whose file couldn't be placed, is not read again this run; one that got no answer stays
+    /// lacking, to be asked for at the next read (ADR-0128 §4). The read ends when records came and none could be
+    /// placed.
+    private func place(
+        read answers: [RecordName: RecordRead], of names: [RecordName], _ lacking: LackingPhotos
+    ) async throws -> Bool {
         let listed = Set(try await saga.open().feed.entryPhotos().values.flatMap(\.self))
-        let read = Dictionary(records.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        var (placed, notPlaced): ([RecordName], Int) = ([], 0)
         for name in names where listed.contains(name.id) {
-            if let record = read[name], await place(record) { continue }
-            unplaceable.insert(name.id)
+            switch answers[name] ?? .unanswered {
+            case .record(let record):
+                if await place(record) {
+                    placed.append(name)
+                } else {
+                    notPlaced += 1
+                    unplaceable.insert(name.id)
+                }
+            case .absent: unplaceable.insert(name.id)
+            case .unanswered: break
+            }
         }
+        // The family's zone isn't known to hold a photo that came from the zone a join left: it is sent there, as
+        // a launch would send it, and that zone goes once the family's holds every photo (`endMove`).
+        if lacking.isZoneLeft, !placed.isEmpty, let ledger = try await ledgerWhileOn() {
+            try await ledger.send(neverSent: placed)
+            try await give(ledger)
+        }
+        return notPlaced == 0 || !placed.isEmpty
     }
 }

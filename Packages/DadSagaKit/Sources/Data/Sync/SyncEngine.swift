@@ -190,6 +190,17 @@ public protocol SyncEngineDelegate: AnyObject, Sendable {
     func nextBatch(for pending: [SyncChange], from engine: SyncEngineID) async -> SyncBatch?
 }
 
+/// What a read by name says of one record (ADR-0128 §3).
+public enum RecordRead: Hashable, Sendable {
+    /// The record as the zone holds it now, whole.
+    case record(SyncRecord)
+    /// The zone holds no record under that name (CloudKit's `unknownItem`).
+    case absent
+    /// Nothing was learned: any other error of that one record, or a zone the database doesn't show
+    /// (`zoneNotFound`). The record may be there.
+    case unanswered
+}
+
 /// The iCloud container: the account, records read by themselves, and the engines.
 public protocol SyncCloud: Sendable {
     /// The real user record name of the Apple Account; nil: none is signed in.
@@ -197,11 +208,14 @@ public protocol SyncCloud: Sendable {
     /// The `saga` record of the parent's own zone, read outside any engine, so nothing is fetched or applied before
     /// the parent is asked which saga to keep (ADR-0065 §2). Nil: iCloud holds none.
     func sagaRecord() async throws -> SyncRecord?
-    /// The records of `names` as a zone of `database` holds them now, whole, read outside any engine as
-    /// `sagaRecord()` is: an engine can't be asked for a record it has fetched already (ADR-0128 §3). A name the zone
-    /// doesn't hold is left out. It throws when the request fails whole (no network, no account). A photo's asset is
-    /// a staged file the system may delete soon after: it is placed at once.
-    func records(_ names: [RecordName], in zone: SyncZone, of database: SyncDatabase) async throws -> [SyncRecord]
+    /// What a zone of `database` holds now under each of `names`, read outside any engine as `sagaRecord()` is: an
+    /// engine can't be asked for a record it has fetched already (ADR-0128 §3). Every name is answered by itself: one
+    /// record's error says nothing of the others, and a name the result lacks reads as `.unanswered`. It throws only
+    /// when the request itself fails (no network, no account): nothing was learned of any name. A photo's asset is a
+    /// staged file the system may delete soon after: it is placed at once.
+    func records(
+        _ names: [RecordName], in zone: SyncZone, of database: SyncDatabase
+    ) async throws -> [RecordName: RecordRead]
     /// `state`: what the last engine for this database reported in `stateUpdate`; nil starts from nothing, and its
     /// first fetch brings every zone whole. The engine names itself by `id` in every call to its delegate.
     func makeEngine(_ id: SyncEngineID, state: Data?, delegate: any SyncEngineDelegate) -> any SyncEngine

@@ -96,6 +96,8 @@ actor FakeCloud {
     var whileNextReadIsOut: (@Sendable () async -> Void)?
     /// The next read by name fails whole, as with no network: it never arrives.
     var failsNextRead = false
+    /// Records a read by name gets no answer for, each by its own error, until this is emptied.
+    var unansweredReads: Set<RecordName> = []
     /// How many of the next photos handed over point to a staged file the system has already taken back.
     var evictedAssets = 0
     /// Where a fetched photo's file is put: the staging area.
@@ -115,6 +117,11 @@ actor FakeCloud {
 
     func failNextRead() {
         failsNextRead = true
+    }
+
+    /// Every read by name from now on gets an error of their own for `names`, and answers the rest.
+    func leaveUnanswered(_ names: Set<RecordName>) {
+        unansweredReads = names
     }
 
     /// The staged file of each of the next `count` photos handed over, by a fetch or a read, is gone before anyone
