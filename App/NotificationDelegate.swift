@@ -8,13 +8,15 @@ import UserNotifications
 @MainActor
 @Observable
 final class NotificationInbox {
-    static let shared = NotificationInbox()
     var url: URL?
 }
 
 /// Opens the quest of a tapped weekly notification through the app's own link (ADR-0024), the same link the widget
 /// uses, and still shows the notification if it arrives while the app is open.
 final class NotificationDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    /// The app's only inbox, read by the scene.
+    let inbox = NotificationInbox()
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -41,7 +43,7 @@ final class NotificationDelegate: NSObject, UIApplicationDelegate, UNUserNotific
     ) {
         let link = response.notification.request.content.userInfo[UserNotificationScheduler.linkKey] as? String
         Task { @MainActor in
-            if let link, let url = URL(string: link) { NotificationInbox.shared.url = url }
+            if let link, let url = URL(string: link) { self.inbox.url = url }
             completionHandler()
         }
     }

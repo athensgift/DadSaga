@@ -27,6 +27,7 @@ enum WidgetContainer {
     /// The family, in the order the dad entered them, for the widget's "Child" setting.
     static func children() async throws -> [Child] {
         let store = LocalStore.shared(readOnly: true)
-        return try await store.profiles.fetchProfile()?.children ?? []
+        let getProfile = DefaultGetProfileUseCase(repository: store.profiles)
+        return try await getProfile.execute()?.children ?? []
     }
 }

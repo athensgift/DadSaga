@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import SwiftUI
 
 /// Which open editors hold changes the dad hasn't saved, so a link from outside the app waits instead of closing them
 /// (ADR-0050). One for the whole app: `RootViewModel` owns it, and each `UnsavedChangesGuard` on any tab reports to it
@@ -62,11 +61,6 @@ enum UnsavedScope {
     static let settings = "settings"
     /// The timeline's editor: a quest's or a boss's note and photos, or a first's page.
     static let timelineEditor = "timeline-editor"
-}
-
-extension EnvironmentValues {
-    /// The presentation the views below live in (`UnsavedScope`).
-    @Entry var unsavedScope = "app"
 }
 
 /// One editor's place in `UnsavedWork`. Its `deinit` is only the last resort: a hold normally ends earlier, at one of the
