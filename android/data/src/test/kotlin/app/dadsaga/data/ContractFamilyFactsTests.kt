@@ -5,6 +5,7 @@ import app.dadsaga.contractreplay.ContractReplay
 import app.dadsaga.contractreplay.answered
 import app.dadsaga.contractreplay.bool
 import app.dadsaga.contractreplay.cases
+import app.dadsaga.contractreplay.firstDifference
 import app.dadsaga.contractreplay.json
 import app.dadsaga.contractreplay.replayed
 import app.dadsaga.contractreplay.requireString

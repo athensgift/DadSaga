@@ -2,6 +2,7 @@ package app.dadsaga.data
 
 import app.dadsaga.contractreplay.Contract
 import app.dadsaga.contractreplay.ContractReplay
+import app.dadsaga.contractreplay.firstDifference
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
