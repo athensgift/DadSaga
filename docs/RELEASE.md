@@ -96,10 +96,10 @@ schema and its own copy format freeze with its first Play production release (`d
 - [x] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
       answer; a child born and one not born yet; a quest, a boss and a first, with photos and a note; a wardrobe
       choice; a kept title and a closed title card; what ADR-0065 freezes with it: a removed child, an entry by the
-      partner, and an entry, a child and a wardrobe choice deleted, whose ids the history keeps. Its tests: the app opens a copy read-write and finds
-      everything, column by column; the widget opens a copy read-only and reads it. Recorded with the code of 1.0.0
-      (3) through `LocalStore.live(in:)` under `swift test` on the Mac; each recorder in `Tests/DataTests` is gated by a
-      variable and refuses to write over its fixture.
+      partner, and an entry, a child and a wardrobe choice deleted, whose ids the history keeps. Its tests: the app
+      opens a copy read-write and finds everything, column by column; the widget opens a copy read-only and reads it.
+      Recorded with the code of 1.0.0 (3) through `LocalStore.live(in:)` under `swift test` on the Mac; each recorder
+      in `Tests/DataTests` is gated by a variable and refuses to write over its fixture.
 - [x] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
       then fixed: never recorded again.
 - [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
