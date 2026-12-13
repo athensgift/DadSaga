@@ -203,11 +203,12 @@ final class SagaFilmRendererTests {
 
     // MARK: Files
 
-    @Test("Given a script titled with the child's name, when rendering, then the file has that name and says no place")
+    @Test("Given a script with the film's file name, when rendering, then the file has that name and says no place")
     func fileNameAndMetadata() async throws {
-        let url = try await small().render(script([scene(FilmCards.chapter, seconds: 0.5)], title: "Άννα – DadSaga")) { _ in }
+        let film = script([scene(FilmCards.chapter, seconds: 0.5)], fileName: "DadSaga-Anna.mp4")
+        let url = try await small().render(film) { _ in }
 
-        #expect(url.lastPathComponent == "Άννα – DadSaga.mp4")
+        #expect(url.lastPathComponent == "DadSaga-Anna.mp4")
         #expect(url.deletingLastPathComponent().deletingLastPathComponent().path == directory.path)
         let asset = AVURLAsset(url: url)
         var items = try await asset.load(.metadata)
@@ -222,9 +223,9 @@ final class SagaFilmRendererTests {
     func oneFilmAtATime() async throws {
         let renderer = small()
         let scenes = [scene(FilmCards.chapter, seconds: 0.5)]
-        let earlier = try await renderer.render(script(scenes, title: "first")) { _ in }
+        let earlier = try await renderer.render(script(scenes, fileName: "first.mp4")) { _ in }
 
-        let later = try await renderer.render(script(scenes, title: "second")) { _ in }
+        let later = try await renderer.render(script(scenes, fileName: "second.mp4")) { _ in }
 
         #expect(!FileManager.default.fileExists(atPath: earlier.path))
         #expect(films().map(\.lastPathComponent) == ["second.mp4"])
@@ -257,7 +258,7 @@ final class SagaFilmRendererTests {
     func failing() async throws {
         let missing = SagaFilmScript(
             format: .vertical, reduceMotion: false, scenes: [scene(FilmCards.chapter, seconds: 0.5)],
-            music: directory.appending(path: "no-music.m4a"), title: "film"
+            music: directory.appending(path: "no-music.m4a"), title: "film", fileName: "film.mp4"
         )
         let seen = Seen()
 
@@ -299,9 +300,11 @@ final class SagaFilmRendererTests {
         _ scenes: [SagaFilmScene],
         format: SagaFilmFormat = .vertical,
         reduceMotion: Bool = false,
-        title: String = "film"
+        fileName: String = "film.mp4"
     ) -> SagaFilmScript {
-        SagaFilmScript(format: format, reduceMotion: reduceMotion, scenes: scenes, music: music, title: title)
+        SagaFilmScript(
+            format: format, reduceMotion: reduceMotion, scenes: scenes, music: music, title: "film", fileName: fileName
+        )
     }
 
     /// The films in the renderer's folder now.

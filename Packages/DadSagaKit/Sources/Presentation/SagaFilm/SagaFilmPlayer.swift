@@ -1,8 +1,6 @@
 import AVKit
-import CoreTransferable
 import DesignSystem
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The made film (ADR-0037 §4): it plays at once, and sharing is offered only here, next to it. The player uses the
 /// default audio session, so the silent switch is respected.
@@ -38,8 +36,9 @@ struct SagaFilmPlayer: View {
             // Above a fold the film has the upper half; what goes with it sits at the bottom of the lower one.
             BottomAlignedScrollView(alignsBottom: fold != nil) {
                 VStack(spacing: DSSpacing.m) {
+                    // The file itself, not the system's copy, which Messages and Viber couldn't read (ADR-0126 §2).
                     ShareLink(
-                        item: SagaFilmFile(url: made.url),
+                        item: made.url,
                         preview: SharePreview(made.title, image: Image(systemName: "film"))
                     ) {
                         Label(made.shareTitle, systemImage: "square.and.arrow.up")
@@ -82,15 +81,5 @@ struct SagaFilmPlayer: View {
             .frame(width: filmSize.width, height: filmSize.height)
             .clipShape(RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous))
             .padding(.top, fold == nil ? DSSpacing.m : 0)
-    }
-}
-
-/// The film as the share sheet takes it: an MPEG-4 file, so "Save Video", Messages and AirDrop are offered, and each
-/// receives the system's own copy (ADR-0037 §4).
-struct SagaFilmFile: Transferable {
-    let url: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .mpeg4Movie) { SentTransferredFile($0.url) }
     }
 }

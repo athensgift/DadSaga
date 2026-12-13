@@ -142,6 +142,9 @@ after it names what was done when only part was, and what is left.
       2026-11-26.
 - [x] PR 121's screens with VoiceOver: a celebration and its title heard once, the delete question of a first. Duo,
       2026-11-26.
+- [ ] ADR-0126, iOS 1.0 build 3, the film shared as its file under an ASCII name, on a real iPhone: Messages and Viber
+      (also with the film sheet closed at once after sending), WhatsApp, Mail to a Gmail address opened back in iPhone
+      Mail, AirDrop, Save Video, Save to Files; the saga copy in Messages and Viber.
 - [ ] From the audit of 2026-11-25: the weekly notification with the app closed; adding a photo from the camera; saving
       with the disk full. Duo, 2026-11-26: the notification and the camera. Tapping the notification with the app
       closed crashed it (its handler finished off the main thread); fixed in `App/NotificationDelegate.swift`, and the
