@@ -1,6 +1,6 @@
 # ADR-0129: The timeline reads its children with its entries, through one query, on both platforms
 
-**Status:** Proposed (2026-12-13). It changes **ADR-0105** §3 (`TimelineUseCases` without `getProfile`) and its Context
+**Status:** Accepted (2026-12-13, owner). It changes **ADR-0105** §3 (`TimelineUseCases` without `getProfile`) and its Context
 (`GetProfileUseCase` among what the timeline uses).
 
 ## Context
