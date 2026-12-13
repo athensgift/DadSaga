@@ -20,14 +20,13 @@ struct TimelineViewModelTests {
     /// One log per test, shared by reading and deleting.
     let logs = TimelineLogs()
 
-    func log(_ events: [ProgressEvent]) -> FakeTimelineLog {
-        logs.log(for: events)
+    func log(_ events: [ProgressEvent], children: [Child] = HeroStub.family.children) -> FakeTimelineLog {
+        logs.log(for: events, children: children)
     }
 
     func makeSUT(profile: PlayerProfile?, events: [ProgressEvent]) -> TimelineViewModel {
         TimelineViewModel(
-            getProfile: StubGetProfile(profile: profile),
-            getTimeline: log(events),
+            getTimeline: log(events, children: profile?.children ?? []),
             getPhoto: StubGetPhoto(),
             deleteEvent: log(events),
             updateJournal: log(events),
@@ -127,6 +126,19 @@ struct TimelineViewModelTests {
         #expect(loadedContent(sut)?.sections.flatMap(\.items).count == 3)
     }
 
+    @Test("Given a filter on a child, when the child is gone from the profile, then the timeline goes back to all")
+    func filterLeavesWithTheChild() async throws {
+        let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
+        await sut.onAppear()
+        sut.select(filter: HeroStub.eleni.id)
+
+        await log(familyEvents).setChildren([HeroStub.niko])
+        await sut.onAppear()
+
+        let content = try #require(loadedContent(sut))
+        #expect(content.selectedFilter == nil)
+    }
+
     @Test("Given a moment with a photo and a note, when asking to delete it, then the prompt warns they go too")
     func warnsAboutPhoto() async throws {
         let sut = makeSUT(profile: HeroStub.family, events: familyEvents)
@@ -146,8 +158,7 @@ struct TimelineViewModelTests {
         let quest = ProgressEvent(kind: .quest(id: "q1"), childID: HeroStub.niko.id, date: january, photoIDs: ["a", "b"])
         let boss = ProgressEvent(kind: .boss(id: "b1"), childID: HeroStub.niko.id, date: january, note: "δύσκολη νύχτα")
         let sut = TimelineViewModel(
-            getProfile: StubGetProfile(profile: HeroStub.profile),
-            getTimeline: log([quest, boss]),
+            getTimeline: log([quest, boss], children: HeroStub.profile.children),
             getPhoto: StubGetPhoto(),
             deleteEvent: log([quest, boss]),
             updateJournal: log([quest, boss]),
@@ -294,100 +305,5 @@ struct TimelineViewModelTests {
         )
         #expect(root.tabs.adventure == "Περιπέτεια")
         #expect(root.tabs.timeline == "Χρονολόγιο")
-    }
-}
-
-@MainActor
-final class TimelineLogs {
-    private var current: FakeTimelineLog?
-
-    func log(for events: [ProgressEvent]) -> FakeTimelineLog {
-        if let current { return current }
-        let log = FakeTimelineLog(events: events)
-        current = log
-        return log
-    }
-}
-
-actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseCase, UpdateMomentUseCase {
-    private var events: [ProgressEvent]
-    /// Every change throws from now on.
-    private var isFailing = false
-    /// Every read throws while it is set.
-    private var isFailingReads = false
-    /// The `now` the last moment update was given.
-    private(set) var lastMomentNow: Date?
-
-    func failFromNowOn() {
-        isFailing = true
-    }
-
-    func failReadsFromNowOn() {
-        isFailingReads = true
-    }
-
-    func readAgain() {
-        isFailingReads = false
-    }
-
-    init(events: [ProgressEvent]) {
-        self.events = events
-    }
-
-    func execute() async throws -> [TimelineEntry] {
-        if isFailingReads { throw StubError.boom }
-        return Timeline.entries(from: events, catalog: HeroStub.catalog)
-    }
-
-    func execute(eventID: UUID) async throws {
-        if isFailing { throw MomentError.unknownMoment }
-        events.removeAll { $0.id == eventID }
-    }
-
-    func execute(eventID: UUID, note: String?, photos: [EntryPhoto]) async throws {
-        if isFailing { throw MomentError.unknownMoment }
-        guard let index = events.firstIndex(where: { $0.id == eventID }) else { return }
-        let old = events[index]
-        let photoIDs = photos.enumerated().map { index, photo in
-            switch photo {
-            case .kept(let id): id
-            case .added: "new-photo-\(index)"
-            }
-        }
-        events[index] = ProgressEvent(
-            id: old.id, kind: old.kind, childID: old.childID, date: old.date, note: note, photoIDs: photoIDs
-        )
-    }
-
-    func execute(momentID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date) async throws {
-        guard let index = events.firstIndex(where: { $0.id == momentID }) else { return }
-        lastMomentNow = now
-        try await execute(eventID: momentID, note: note, photos: photos)
-        let old = events[index]
-        events[index] = ProgressEvent(
-            id: old.id, kind: old.kind, childID: old.childID, date: date, note: old.note, photoIDs: old.photoIDs
-        )
-    }
-}
-
-struct StubGetTimeline: GetTimelineUseCase {
-    let entries: [TimelineEntry]
-
-    func execute() async throws -> [TimelineEntry] {
-        entries
-    }
-}
-
-struct StubTakenDate: GetPhotoTakenDateUseCase {
-    var date: Date?
-
-    func execute(imageData: Data) async -> Date? {
-        date
-    }
-}
-
-struct StubGetPhoto: GetPhotoUseCase {
-    func execute(id: String, maxPixelSize: Int) async -> Data? {
-        nil
     }
 }

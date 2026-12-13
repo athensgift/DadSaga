@@ -71,10 +71,19 @@ class ContractScreenQueriesTests {
     }
 
     @Test
-    fun `given both recorded files, when reading them, then each has sagas, homes and overviews`() {
+    fun `given both recorded files, when reading them, then each has sagas, homes, overviews and timelines`() {
         listOf(recorded, smoke).forEach { file ->
             val sagas = file.cases("sagas")
             assertTrue(sagas.isNotEmpty())
+            val childIDs =
+                sagas.map {
+                    it
+                        .getValue("timeline")
+                        .jsonObject
+                        .getValue("childIDs")
+                        .jsonArray
+                }
+            assertTrue(childIDs.any { it.isNotEmpty() } && childIDs.any { it.isEmpty() })
             val homes = sagas.flatMap { it.cases("homes") }
             assertTrue(homes.any { "overview" in it } && homes.any { "overview" !in it })
             val (offering, others) = homes.mapNotNull { it["overview"]?.jsonObject }.partition { "sagaOffer" in it }
@@ -123,7 +132,13 @@ class ContractScreenQueriesTests {
             }
         return case.answered(
             listOf("name", "saga"),
-            "timeline" to json(timeline.map { it.id.uuidString }),
+            "timeline" to
+                JsonObject(
+                    mapOf(
+                        "childIDs" to json(timeline.children.map { it.id.uuidString }),
+                        "entryIDs" to json(timeline.entries.map { it.id.uuidString }),
+                    ),
+                ),
             "homes" to JsonArray(homes),
         )
     }

@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.application.CameraShot
+import app.dadsaga.application.FamilyTimeline
 import app.dadsaga.application.LoadContentCatalogUseCase
 import app.dadsaga.application.LoadPhotosUseCase
 import app.dadsaga.application.PickedFile
@@ -177,10 +178,9 @@ class RootRouteDeviceTests {
                     made.incrementAndGet()
                     TimelineViewModel(
                         TimelineUseCases(
-                            { PlayerProfile(UUID.randomUUID(), emptyList(), heroClassID = "hero") },
                             {
                                 reads.incrementAndGet()
-                                emptyList()
+                                FamilyTimeline(emptyList(), emptyList())
                             },
                             { _, _ -> null },
                             { error("Nothing is deleted here.") },

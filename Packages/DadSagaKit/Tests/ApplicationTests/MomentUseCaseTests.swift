@@ -336,9 +336,10 @@ struct GetTimelineUseCaseTests {
         let events = [ProgressEvent(kind: .quest(id: quest.id), childID: family.id, date: .now)]
         let sut = DefaultGetTimelineUseCase(contentRepository: content, wholeSaga: StoredWholeSaga(saga: saga(events: events)))
 
-        let entries = try await sut.execute()
+        let timeline = try await sut.execute()
 
-        #expect(entries.map(\.xp) == [quest.xp])
+        #expect(timeline.entries.map(\.xp) == [quest.xp])
+        #expect(timeline.children == [family])
     }
 
     @Test("Given entries of a removed child and of a child with no row, when executing, then only the family's are left")
@@ -355,8 +356,9 @@ struct GetTimelineUseCaseTests {
         let none = try await DefaultGetTimelineUseCase(contentRepository: content, wholeSaga: StoredWholeSaga(saga: nil))
             .execute()
 
-        #expect(entries.map(\.id) == [ours.id])
-        #expect(none.isEmpty)
+        #expect(entries.entries.map(\.id) == [ours.id])
+        #expect(entries.children == [family])
+        #expect(none == FamilyTimeline(children: [], entries: []))
     }
 }
 

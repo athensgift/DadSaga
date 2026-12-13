@@ -51,8 +51,9 @@ struct RemovedChildTests: SagaCopyBench {
         let timeline = try await DefaultGetTimelineUseCase(
             contentRepository: BundledContentRepository(), wholeSaga: phone.store.wholeSaga
         ).execute()
-        #expect(!timeline.isEmpty)
-        #expect(timeline.allSatisfy { $0.childID != removed.id })
+        #expect(timeline.children.map(\.id) == [lena.id, unborn.id])
+        #expect(!timeline.entries.isEmpty)
+        #expect(timeline.entries.allSatisfy { $0.childID != removed.id })
     }
 
     @Test("Given an imported removed child, when reading home, then the dad's entries with them count, the partner's don't")
@@ -176,14 +177,16 @@ struct RemovedChildTests: SagaCopyBench {
         #expect(profile.children.map(\.id) == [unborn.id])
         #expect(profile.removedChildren.map(\.id) == [lena.id])
         #expect(homeChild == unborn.id)
-        #expect(timeline.isEmpty)
+        #expect(timeline.entries.isEmpty)
+        #expect(timeline.children.map(\.id) == [unborn.id])
         #expect(try await standing(on: phone) == before)
         #expect(back.children.map(\.id) == [lena.id, unborn.id])
         #expect(back.removedChildren.isEmpty)
         let timelineBack = try await DefaultGetTimelineUseCase(
             contentRepository: BundledContentRepository(), wholeSaga: phone.store.wholeSaga
         ).execute()
-        #expect(timelineBack.count == 2)
+        #expect(timelineBack.entries.count == 2)
+        #expect(timelineBack.children.map(\.id) == [lena.id, unborn.id])
     }
 
     @Test("Given four in the family and a removed child, when bringing them back, then it is refused and nothing is written")

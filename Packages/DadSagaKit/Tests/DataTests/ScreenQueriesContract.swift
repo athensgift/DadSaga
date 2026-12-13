@@ -111,11 +111,22 @@ struct ScreenQueriesContract: Codable, Equatable {
         let overview: Overview?
     }
 
+    /// The timeline as its screen reads it in one query (ADR-0028 §1): the family's children in the profile's order,
+    /// and the entry ids, newest first.
+    struct TimelineCase: Codable, Equatable {
+        let childIDs: [String]
+        let entryIDs: [String]
+
+        init(_ timeline: FamilyTimeline) {
+            childIDs = timeline.children.map(\.id.uuidString)
+            entryIDs = timeline.entries.map(\.id.uuidString)
+        }
+    }
+
     struct SagaCase: Codable, Equatable {
         let name: String
         let saga: Saga?
-        /// The timeline's entry ids, newest first.
-        let timeline: [String]
+        let timeline: TimelineCase
         let homes: [Home]
     }
 
@@ -149,7 +160,7 @@ struct ScreenQueriesContract: Codable, Equatable {
                                   overview: try home.map(Overview.init)))
             }
             sagas.append(SagaCase(name: built.name, saga: try built.saga.map(Saga.init),
-                                  timeline: timeline.map(\.id.uuidString), homes: homes))
+                                  timeline: TimelineCase(timeline), homes: homes))
         }
         return ScreenQueriesContract(sagas: sagas)
     }

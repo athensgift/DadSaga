@@ -109,11 +109,13 @@ struct SyncApplierTests: FeedSuite {
         try await bench.apply([bench.record(of: recorded)])
 
         #expect(try await bench.store.progress.fetchEvents() == [recorded])
-        #expect(try await timeline.execute().isEmpty)
+        #expect(try await timeline.execute().entries.isEmpty)
 
         try await bench.apply([bench.record(of: iris, order: 2)])
 
-        #expect(try await timeline.execute().map(\.id) == [recorded.id])
+        let arrived = try await timeline.execute()
+        #expect(arrived.entries.map(\.id) == [recorded.id])
+        #expect(arrived.children.contains { $0.id == iris.id })
     }
 
     @Test("Given an entry, when its note and photos come changed, then only those; one without its date is no row")

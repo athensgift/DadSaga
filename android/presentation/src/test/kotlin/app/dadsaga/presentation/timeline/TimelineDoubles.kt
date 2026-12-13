@@ -1,10 +1,10 @@
 package app.dadsaga.presentation.timeline
 
-import app.dadsaga.application.DefaultGetProfileUseCase
 import app.dadsaga.application.DefaultGetTimelineUseCase
 import app.dadsaga.application.DefaultUpdateJournalUseCase
 import app.dadsaga.application.DeleteEventUseCase
 import app.dadsaga.application.EntryPhoto
+import app.dadsaga.application.FamilyTimeline
 import app.dadsaga.application.GetPhotoUseCase
 import app.dadsaga.application.GetTimelineUseCase
 import app.dadsaga.application.StubContentRepository
@@ -17,7 +17,6 @@ import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.StoredSaga
-import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.presentation.film.SagaFilmOpening
 import app.dadsaga.presentation.home.FakeLoadPhotos
 import app.dadsaga.presentation.home.HomeStores
@@ -125,7 +124,7 @@ class TimelineLog(
         held.clear()
     }
 
-    override suspend fun execute(): List<TimelineEntry> {
+    override suspend fun execute(): FamilyTimeline {
         reads += 1
         if (isFailingReads) throw StubError()
         val entries = read.execute()
@@ -205,7 +204,6 @@ class TimelineRig(
 
     val useCases =
         TimelineUseCases(
-            DefaultGetProfileUseCase(stores.profiles),
             log,
             GetPhotoUseCase { _, _ -> null },
             log,

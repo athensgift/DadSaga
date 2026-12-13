@@ -83,11 +83,11 @@ struct ContractScreenQueriesTests {
         #expect(ben.childID == ScreenQueriesSagas.childB.uuidString && ben.sagaOffer == offered)
     }
 
-    @Test("Given the family saga, when listing its timeline, then the removed, rowless and unknown are out, the partner's kept")
+    @Test("Given the family saga, when listing its timeline, its children in order, the removed, rowless and unknown out")
     func timelineLeavesOut() async throws {
         let saga = try family(try await fixtureRecord())
         let events = try #require(saga.saga).events
-        let listed = Set(saga.timeline)
+        let listed = Set(saga.timeline.entryIDs)
         let left = events.filter { !listed.contains($0.id) }
         let leftOut = [ScreenQueriesSagas.removed.uuidString, ScreenQueriesSagas.rowless.uuidString]
         #expect(Set(left.map(\.id)) == Set(events.filter {
@@ -95,7 +95,9 @@ struct ContractScreenQueriesTests {
         }.map(\.id)))
         #expect(left.count == 3)
         #expect(events.contains { listed.contains($0.id) && $0.authorID == SagaCases.partner.uuidString })
-        #expect(saga.timeline.count == listed.count)
+        #expect(saga.timeline.entryIDs.count == listed.count)
+        #expect(saga.timeline.childIDs == [ScreenQueriesSagas.childA, ScreenQueriesSagas.childB, ScreenQueriesSagas.childC]
+            .map(\.uuidString))
     }
 
     private func fixtureRecord() async throws -> ScreenQueriesContract {

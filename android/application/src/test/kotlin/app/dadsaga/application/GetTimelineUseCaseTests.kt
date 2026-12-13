@@ -31,9 +31,10 @@ class GetTimelineUseCaseTests {
             val events = listOf(event(ProgressEvent.Kind.Quest(quest.id), family.id, now))
             val sut = DefaultGetTimelineUseCase(content, StoredWholeSaga(saga(events = events)))
 
-            val entries = sut.execute()
+            val timeline = sut.execute()
 
-            assertEquals(listOf(quest.xp), entries.map { it.xp })
+            assertEquals(listOf(quest.xp), timeline.entries.map { it.xp })
+            assertEquals(listOf(family), timeline.children)
         }
 
     @Test
@@ -51,10 +52,11 @@ class GetTimelineUseCaseTests {
             val removedChilds = event(ProgressEvent.Kind.Quest(quest.id), removed.id, now)
             val stored = saga(removed = listOf(removed), events = listOf(deletedChilds, ours, removedChilds))
 
-            val entries = DefaultGetTimelineUseCase(content, StoredWholeSaga(stored)).execute()
+            val timeline = DefaultGetTimelineUseCase(content, StoredWholeSaga(stored)).execute()
             val none = DefaultGetTimelineUseCase(content, StoredWholeSaga(null)).execute()
 
-            assertEquals(listOf(ours.id), entries.map { it.id })
-            assertTrue(none.isEmpty())
+            assertEquals(listOf(ours.id), timeline.entries.map { it.id })
+            assertEquals(listOf(family), timeline.children)
+            assertEquals(FamilyTimeline(emptyList(), emptyList()), none)
         }
 }

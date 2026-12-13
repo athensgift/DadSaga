@@ -2,6 +2,7 @@ package app.dadsaga.presentation.timeline
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.dadsaga.application.FamilyTimeline
 import app.dadsaga.application.PickedFile
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.TimelineEntry
@@ -140,10 +141,10 @@ class TimelineViewModel(
     }
 
     /**
-     * Reads the profile and the timeline, and shows them: `true` when shown, `false` when the read failed, `null` when
-     * a newer read has started meanwhile and this one changes nothing. A broad catch, as iOS's: whatever the read
-     * throws, the timeline keeps what it showed or says it failed to load. Nothing is logged: the entries are the
-     * dad's.
+     * Reads the timeline, the family's children with it, and shows them: `true` when shown, `false` when the read
+     * failed, `null` when a newer read has started meanwhile and this one changes nothing. A broad catch, as iOS's:
+     * whatever the read throws, the timeline keeps what it showed or says it failed to load. Nothing is logged: the
+     * entries are the dad's.
      */
     private suspend fun read(): Boolean? {
         generation += 1
@@ -155,23 +156,20 @@ class TimelineViewModel(
         return read != null
     }
 
-    /** The profile's children and the timeline, or `null` when either can't be read. */
+    /** The family's children and their entries, from one read (ADR-0028 §1), or `null` when it can't be read. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
-    private suspend fun fetch(): Pair<List<Child>, List<TimelineEntry>>? =
+    private suspend fun fetch(): FamilyTimeline? =
         try {
-            useCases.getProfile
-                .execute()
-                ?.children
-                .orEmpty() to useCases.getTimeline.execute()
+            useCases.getTimeline.execute()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
             null
         }
 
-    private fun show(read: Pair<List<Child>, List<TimelineEntry>>) {
-        children = read.first
-        entries = read.second
+    private fun show(read: FamilyTimeline) {
+        children = read.children
+        entries = read.entries
         if (filter != null && children.none { it.id == filter }) filter = null
         val content = content()
         mutableState.value = loaded()?.copy(content = content) ?: TimelineViewState.Loaded(content)
