@@ -1,9 +1,10 @@
 import Domain
 import Foundation
 
-/// What `Fixtures/StoreV1` holds: the saga store as 1.0.0 (3), the build submitted for the first App Store release,
-/// writes it (ADR-0060 §5), with what ADR-0065 freezes with it: the profile id, entries by both parents, a removed
-/// child and an id kept in history. Recorded once by `StoreV1FixtureTests.record` and never regenerated.
+/// What `Fixtures/StoreV1` holds: the saga store as the code of 1.0.0 (3), the build submitted for the first App Store
+/// release, writes it (ADR-0060 §5), with what ADR-0065 freezes with it: the profile id, entries by both parents, a
+/// removed child and ids kept in history. Recorded once by `StoreV1FixtureTests.record`, through `LocalStore.live(in:)`
+/// with the Mac's SwiftData under `swift test` (the app runs it on iOS 26 and later), and never regenerated.
 enum StoreV1Fixture {
     static func id(_ text: String) -> UUID { UUID(uuidString: text) ?? UUID() }
 
@@ -25,7 +26,7 @@ enum StoreV1Fixture {
     static let profile = PlayerProfile(
         id: heroID, children: [lena, baby], heroClassID: "h-chef", dadSkinTone: .mediumDark,
         dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .round),
-        hasPartner: false, removedChildren: [iris]
+        hasPartner: true, removedChildren: [iris]
     )
     static let events = [
         ProgressEvent(id: id("E1000000-0000-0000-0000-000000000001"), authorID: heroID,
@@ -44,15 +45,22 @@ enum StoreV1Fixture {
                       kind: .first(id: "f-smile"), childID: iris.id,
                       date: Date(timeIntervalSinceReferenceDate: 790_200_000), note: "Χαμογέλασε")
     ]
+    /// Added, removed from the family and deleted for good, so the store's history keeps its id (ADR-0065 §4, §5).
+    static let goneForGood = Child(
+        id: id("C2000000-0000-4000-8000-00000000000C"), name: "Άλκης", birthDay: CalendarDay(year: 2024, month: 1, day: 9)
+    )
     /// Recorded and then deleted, so the store's history keeps its id (ADR-0065 §5).
     static let deleted = ProgressEvent(
         id: id("E1000000-0000-0000-0000-0000000000DE"), authorID: heroID, kind: .quest(id: "q-w0-appointment"),
         childID: baby.id, date: Date(timeIntervalSinceReferenceDate: 790_300_000)
     )
     static let outfit = Outfit(choices: [.care: .item("g-burp-cloth"), .play: .hidden])
-    /// A kept title whose card was closed.
-    static let kept = KeptStanding(titleID: "t-new-to-the-journey", seenTitleID: "t-new-to-the-journey")
+    /// Chosen and then set back to automatic, which deletes its row, so the history keeps the skill (ADR-0065 §5).
+    static let resetSkill = Skill.patience
+    /// A kept title, and the closed card of the one before it: two ids, so a swap of the two columns shows.
+    static let kept = KeptStanding(titleID: "t-apprentice-dad", seenTitleID: "t-new-to-the-journey")
 
+    /// `DadSaga.store` with its `-wal` and `-shm`: the rows are in the `-wal`, so the three files always go together.
     static var directory: URL {
         URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures/StoreV1")
     }

@@ -47,7 +47,7 @@ enum SagaCopyV1Fixture {
                               date: Date(timeIntervalSinceReferenceDate: 790_250_000), note: "Χαμογέλασε")
             ],
             outfit: Outfit(choices: [.care: .item("g-burp-cloth"), .play: .hidden]),
-            kept: KeptStanding(titleID: "t-new-to-the-journey", seenTitleID: "t-new-to-the-journey")
+            kept: KeptStanding(titleID: "t-apprentice-dad", seenTitleID: "t-new-to-the-journey")
         ),
         answeredOccasionIDs: ["eleni/birthday/1", "eleni/world/w2", "iris/birthday/1"],
         madeAt: Date(timeIntervalSinceReferenceDate: 790_300_000.5)

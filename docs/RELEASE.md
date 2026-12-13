@@ -90,14 +90,16 @@ schema and its own copy format freeze with its first Play production release (`d
       freezes with the co-op version (PR 5 and PR 6), whose release adds its own checks here: CloudKit's schema to
       production before its first TestFlight build, `aps-environment` as `production` in the archive.
 - [ ] The Data tests run once on an iOS 26 simulator: the saga store's one queue (ADR-0068), the `hasChanges` gate and
-      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0.
+      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0,
+      and `StoreV1FixtureTests` reads the store the Mac's SwiftData recorded with iOS 26's.
       The other history pins (token expiry, another store's token, tombstones) run there again before the co-op version.
 - [x] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
       answer; a child born and one not born yet; a quest, a boss and a first, with photos and a note; a wardrobe
       choice; a kept title and a closed title card; what ADR-0065 freezes with it: a removed child, an entry by the
-      partner and one deleted entry whose id the history keeps. Its tests: the app opens a copy read-write and finds
-      everything, column by column; the widget opens a copy read-only and reads it. Recorded with 1.0.0 (3); each
-      recorder in `Tests/DataTests` is gated by a variable and refuses to write over its fixture.
+      partner, and an entry, a child and a wardrobe choice deleted, whose ids the history keeps. Its tests: the app opens a copy read-write and finds
+      everything, column by column; the widget opens a copy read-only and reads it. Recorded with the code of 1.0.0
+      (3) through `LocalStore.live(in:)` under `swift test` on the Mac; each recorder in `Tests/DataTests` is gated by a
+      variable and refuses to write over its fixture.
 - [x] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
       then fixed: never recorded again.
 - [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.

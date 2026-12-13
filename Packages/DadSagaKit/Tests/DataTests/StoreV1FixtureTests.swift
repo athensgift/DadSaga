@@ -5,8 +5,9 @@ import Testing
 @testable import Data
 
 /// The store 1.0.0 (3) wrote (ADR-0060 §5). The app opens it read-write and finds everything; the widget opens it
-/// read-only and reads it. While `SchemaV1` is current, the widget's open is the test that fails when the released shape
-/// is edited in place: the app's read-write open would migrate an edit SwiftData can infer without a word.
+/// read-only and reads it. While `SchemaV1` is current, the widget's open is the test that fails when the stored shape
+/// (a column, its type, a `#Unique`, a `.preserveValueOnDeletion`) is edited in place: the app's read-write open would
+/// migrate an edit SwiftData can infer without a word. An added index or literal default changes no stored shape.
 @Suite("The store 1.0 wrote")
 struct StoreV1FixtureTests {
     /// Writes `Fixtures/StoreV1` the way the app does, through the repositories, once:
@@ -15,15 +16,20 @@ struct StoreV1FixtureTests {
     func record() async throws {
         try FixtureRecorder.refuseIfRecorded(StoreV1Fixture.directory)
         let written = Self.temporaryDirectory("record")
+        defer { try? FileManager.default.removeItem(at: written) }
         let store = LocalStore.live(in: written)
         var family = StoreV1Fixture.profile
-        family.children.append(contentsOf: family.removedChildren)
+        family.children += family.removedChildren + [StoreV1Fixture.goneForGood]
         family.removedChildren = []
         try await store.profiles.create(family)
-        try await store.profiles.save(FamilyEdit(removedIDs: Set(StoreV1Fixture.profile.removedChildren.map(\.id))))
+        let removed = StoreV1Fixture.profile.removedChildren.map(\.id) + [StoreV1Fixture.goneForGood.id]
+        try await store.profiles.save(FamilyEdit(removedIDs: Set(removed)))
+        _ = try await store.profiles.deleteForGood(childID: StoreV1Fixture.goneForGood.id)
         for event in StoreV1Fixture.events + [StoreV1Fixture.deleted] { try await store.progress.add(event) }
         try await store.progress.delete(id: StoreV1Fixture.deleted.id)
         for (skill, choice) in StoreV1Fixture.outfit.choices { _ = try await store.outfit.setChoice(choice, for: skill) }
+        _ = try await store.outfit.setChoice(.hidden, for: StoreV1Fixture.resetSkill)
+        _ = try await store.outfit.setChoice(.automatic, for: StoreV1Fixture.resetSkill)
         let catalog = try await BundledContentRepository().fetchCatalog()
         let kept = try #require(StoreV1Fixture.kept.titleID)
         try await store.standing.keep(titleID: kept, catalog: catalog)
@@ -34,35 +40,51 @@ struct StoreV1FixtureTests {
 
     @Test("Given the store 1.0 wrote, when the app opens a copy read-write, then it finds everything 1.0 stored")
     func appFindsEverything() async throws {
-        let store = LocalStore.live(in: try Self.copyOfFixture("app"))
+        let directory = try Self.copyOfFixture("app")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = LocalStore.live(in: directory)
 
         try await Self.expectEverything(in: store)
         // The app can write to it.
-        try await store.standing.markSeen(titleID: "t-apprentice-dad")
-        #expect(try await store.standing.fetchKept().seenTitleID == "t-apprentice-dad")
+        try await store.standing.markSeen(titleID: "t-dad-with-tricks")
+        #expect(try await store.standing.fetchKept().seenTitleID == "t-dad-with-tricks")
     }
 
     @Test("Given the store 1.0 wrote, when the widget opens a copy read-only, then it reads it without migrating it")
     func widgetReadsIt() async throws {
-        try await Self.expectEverything(in: LocalStore.live(in: try Self.copyOfFixture("widget"), readOnly: true))
+        let directory = try Self.copyOfFixture("widget")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try await Self.expectEverything(in: LocalStore.live(in: directory, readOnly: true))
     }
 
-    @Test("Given the store 1.0 wrote, when reading its history, then the deleted entry is named by its id")
-    func historyKeepsTheDeletedID() throws {
+    @Test("Given the store 1.0 wrote, when reading its history, then each deleted row is named by its id")
+    func historyKeepsTheDeletedIDs() throws {
         let directory = try Self.copyOfFixture("history")
+        defer { try? FileManager.default.removeItem(at: directory) }
         let container = try ModelContainer(
             for: Schema(versionedSchema: CurrentSchema.self),
             migrationPlan: DadSagaMigrationPlan.self,
             configurations: [ModelConfiguration(url: directory.appending(path: "DadSaga.store"), cloudKitDatabase: .none)]
         )
-        var deleted: [UUID?] = []
+        var events: [UUID?] = [], children: [UUID?] = [], skills: [String?] = []
         for transaction in try ModelContext(container).fetchHistory(HistoryDescriptor<DefaultHistoryTransaction>()) {
             for change in transaction.changes {
-                guard case .delete(let deletion as DefaultHistoryDelete<ProgressEventRecord>) = change else { continue }
-                deleted.append(deletion.tombstone[\.eventID] as? UUID)
+                guard case .delete(let deletion) = change else { continue }
+                switch deletion {
+                case let deletion as DefaultHistoryDelete<ProgressEventRecord>:
+                    events.append(deletion.tombstone[\.eventID] as? UUID)
+                case let deletion as DefaultHistoryDelete<ChildRecord>:
+                    children.append(deletion.tombstone[\.childID] as? UUID)
+                case let deletion as DefaultHistoryDelete<OutfitRecord>:
+                    skills.append(deletion.tombstone[\.skill] as? String)
+                default:
+                    Issue.record("An unexpected deletion: \(deletion)")
+                }
             }
         }
-        #expect(deleted == [StoreV1Fixture.deleted.id])
+        #expect(events == [StoreV1Fixture.deleted.id])
+        #expect(children == [StoreV1Fixture.goneForGood.id])
+        #expect(skills == [StoreV1Fixture.resetSkill.rawValue])
     }
 
     /// Every column 1.0 stored, read back: the profile and its look, the partner answer and the profile id; each
