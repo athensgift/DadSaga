@@ -41,3 +41,7 @@ fun replayed(
             JsonArray(cases.jsonArray.map { answer(section, it.jsonObject) })
         },
     )
+
+/** An object's entries without the absent ones: a key Swift leaves out when it has no value. */
+fun Map<String, JsonElement?>.filterNotNullValues(): Map<String, JsonElement> =
+    mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
