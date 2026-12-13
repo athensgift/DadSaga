@@ -93,8 +93,32 @@ extension FakeCloud {
         )
     }
 
-    /// The record as a fetch or a conflict hands it over: whole, with its system fields and creator, and a photo's
-    /// bytes in a file of their own.
+    // MARK: - What is read by name
+
+    /// The request never arrived: no network, or no account.
+    struct ReadFailed: Error {}
+
+    /// The records of `names` as the zone holds them now, whole, outside any fetch (`records(for:desiredKeys:)`). A
+    /// name the zone doesn't hold is left out. Nil: the account's database shows no such zone.
+    func read(
+        _ names: [RecordName], in zone: SyncZone, by account: String, in database: SyncDatabase
+    ) async throws -> [SyncRecord]? {
+        if failsNextRead {
+            failsNextRead = false
+            throw ReadFailed()
+        }
+        reads.append(names)
+        if let happens = whileNextReadIsOut {
+            whileNextReadIsOut = nil
+            await happens()
+        }
+        let id = ZoneID(zone, for: account)
+        guard let state = zones[id], isVisible(id, state, to: account, in: database) else { return nil }
+        return names.filter { state.records[$0] != nil }.map { served($0, in: id) }
+    }
+
+    /// The record as a fetch, a read or a conflict hands it over: whole, with its system fields and creator, and a
+    /// photo's bytes in a staged file of their own.
     private func served(_ name: RecordName, in id: ZoneID) -> SyncRecord {
         guard let stored = zones[id]?.records[name] else { return SyncRecord(name: name, zone: id.zone) }
         var record = SyncRecord(
@@ -104,7 +128,11 @@ extension FakeCloud {
         if let asset = stored.asset {
             let file = downloads.appending(path: UUID().uuidString + ".jpg")
             try? FileManager.default.createDirectory(at: downloads, withIntermediateDirectories: true)
-            try? asset.write(to: file)
+            if evictedAssets > 0 {
+                evictedAssets -= 1
+            } else {
+                try? asset.write(to: file)
+            }
             record.asset = file
         }
         return record

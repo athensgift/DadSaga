@@ -62,8 +62,12 @@ struct SyncPhone {
         for engine in device.engines { try await engine.sendChanges() }
     }
 
+    /// Each engine fetches, and the read of the photos this iPhone lacks that the fetch's end starts has run.
     func fetch() async throws {
-        for engine in device.engines { try await engine.fetchChanges() }
+        for engine in device.engines {
+            try await engine.fetchChanges()
+            await coordinator.lackingPhotosRead()
+        }
     }
 
     /// What the dad changed is read now and sent, without waiting for the store to wake sync.
@@ -138,7 +142,8 @@ extension SyncBench {
         return (phone, entry)
     }
 
-    /// Each iPhone in turn reads what its dad changed, sends and fetches, until a whole round moves nothing.
+    /// Each iPhone in turn reads what its dad changed, sends and fetches, and reads the photos it lacks, until a whole
+    /// round moves nothing.
     func settle(_ phones: SyncPhone...) async throws {
         for _ in 0..<10 {
             var moved = 0
@@ -148,6 +153,7 @@ extension SyncBench {
                     let before = await engine.moved
                     try await engine.sendChanges()
                     try await engine.fetchChanges()
+                    await phone.coordinator.lackingPhotosRead()
                     moved += await engine.moved - before
                 }
             }

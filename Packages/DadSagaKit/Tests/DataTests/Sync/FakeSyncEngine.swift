@@ -34,6 +34,15 @@ final class FakeSyncCloud: SyncCloud {
         return await cloud.record(.saga, in: .personal, of: account)
     }
 
+    /// A read by name fails whole with no account or no network. So does one of a zone the account's database
+    /// doesn't show: nothing was read, so every photo stays lacking for the next read.
+    func records(_ names: [RecordName], in zone: SyncZone, of database: SyncDatabase) async throws -> [SyncRecord] {
+        guard let account, let records = try await cloud.read(names, in: zone, by: account, in: database) else {
+            throw FakeCloud.ReadFailed()
+        }
+        return records
+    }
+
     /// An engine that is replaced is not told: it goes on reporting to its delegate if something still calls it.
     func makeEngine(_ id: SyncEngineID, state: Data?, delegate: any SyncEngineDelegate) -> any SyncEngine {
         let engine = FakeSyncEngine(cloud: cloud, device: self, id: id, state: state, delegate: delegate)
