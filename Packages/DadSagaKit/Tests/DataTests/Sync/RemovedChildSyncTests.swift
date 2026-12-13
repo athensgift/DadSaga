@@ -240,7 +240,7 @@ struct RemovedChildSyncTests: SyncBench {
         let family = try await phone.family()
         try await phone.record(nikos, by: .testDad, minute: 3)
         try await settle(phone)
-        let copy = try #require(try await phone.store.wholeSaga.readAll())
+        let copy = try #require(try await phone.store.wholeSaga.readAll()?.saga)
         try await phone.store.profiles.save(FamilyEdit(removedIDs: [nikos.id]))
         try await deleteForGood(nikos, on: phone)
         try await settle(phone)

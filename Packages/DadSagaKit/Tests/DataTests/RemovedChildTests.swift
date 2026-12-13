@@ -22,7 +22,7 @@ struct RemovedChildTests: SagaCopyBench {
     func imported() async throws -> Imported {
         let old = phone("old")
         _ = try await fill(old)
-        let original = try #require(try await old.store.wholeSaga.readAll())
+        let original = try #require(try await old.store.wholeSaga.readAll()?.saga)
         let made = try await make(on: old).execute(on: madeAt) { _ in }
         let new = phone("new")
         let opened = try await restore(on: new).open(fileAt: made.url) { _ in }
@@ -46,7 +46,7 @@ struct RemovedChildTests: SagaCopyBench {
 
         #expect(childNames == [lena.name, unborn.name])
         #expect(try await phone.store.profiles.fetchProfile()?.children.map(\.id) == [lena.id, unborn.id])
-        #expect(try await phone.store.wholeSaga.readAll()?.profile.removedChildren == [removed])
+        #expect(try await phone.store.wholeSaga.readAll()?.saga.profile.removedChildren == [removed])
         #expect(try await home(on: phone, childID: removed.id)?.child.id == lena.id)
         let timeline = try await DefaultGetTimelineUseCase(
             contentRepository: BundledContentRepository(), wholeSaga: phone.store.wholeSaga
@@ -86,7 +86,7 @@ struct RemovedChildTests: SagaCopyBench {
         try await DefaultUpdateFamilyUseCase(profileRepository: phone.store.profiles, renewReminders: NoReminders())
             .execute(FamilyEdit(changed: [ChildEdit(child: family[0], fields: [.name])]), on: madeAt)
 
-        let saga = try #require(try await phone.store.wholeSaga.readAll())
+        let saga = try #require(try await phone.store.wholeSaga.readAll()?.saga)
         #expect(saga.profile.children.map(\.name) == family.map(\.name))
         #expect(saga.profile.removedChildren == [removed])
         #expect(saga.events.contains { $0.childID == removed.id })
@@ -102,7 +102,7 @@ struct RemovedChildTests: SagaCopyBench {
         let other = phone("other")
         try await restore(on: other).restore(try await restore(on: other).open(fileAt: made.url) { _ in }, on: madeAt)
 
-        let again = try #require(try await other.store.wholeSaga.readAll())
+        let again = try #require(try await other.store.wholeSaga.readAll()?.saga)
         #expect(again.profile.removedChildren == [removed])
         #expect(again.profile.children == original.profile.children)
         #expect(again.events.map(\.authorID) == original.events.map(\.authorID))
@@ -234,7 +234,7 @@ struct RemovedChildTests: SagaCopyBench {
     func deletingForGoodOnlyARemovedChild() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let (phone, photo) = try await family()
-        let before = try #require(try await phone.store.wholeSaga.readAll())
+        let before = try #require(try await phone.store.wholeSaga.readAll()?.saga)
 
         await #expect(throws: ProfileEditError.notRemoved) {
             try await deleteForGood(on: phone).execute(childID: lena.id, on: madeAt)
@@ -246,7 +246,7 @@ struct RemovedChildTests: SagaCopyBench {
             try await deleteForGood(on: phone).execute(childID: UUID(), on: madeAt)
         }
 
-        #expect(try await phone.store.wholeSaga.readAll() == before)
+        #expect(try await phone.store.wholeSaga.readAll()?.saga == before)
         #expect((try? await phone.photos.storedData(id: photo)) != nil)
     }
 
@@ -265,7 +265,7 @@ struct RemovedChildTests: SagaCopyBench {
         try await restore(on: second).restore(try await restore(on: second).open(fileAt: deletedCopy.url) { _ in }, on: madeAt)
 
         #expect(try await first.store.profiles.fetchProfile()?.removedChildren.map(\.id) == [lena.id])
-        let afterDeletion = try #require(try await second.store.wholeSaga.readAll())
+        let afterDeletion = try #require(try await second.store.wholeSaga.readAll()?.saga)
         #expect(afterDeletion.profile.removedChildren.isEmpty)
         #expect(afterDeletion.profile.children.map(\.id) == [unborn.id])
         #expect(afterDeletion.events.isEmpty)

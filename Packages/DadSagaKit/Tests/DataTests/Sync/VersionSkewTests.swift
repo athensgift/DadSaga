@@ -45,7 +45,7 @@ struct VersionSkewTests: SyncBench {
 
         // Stored as they came. The kind is on no screen; the card's id is read, and a copy carries it as it is.
         #expect(try await stored(ritual, future, on: phone) == [ritual: asRitual, future: asFuture])
-        let events = try #require(try await phone.store.wholeSaga.readAll()).events
+        let events = try #require(try await phone.store.wholeSaga.readAll()?.saga).events
         #expect(events.map(\.kind) == [entry.kind, .quest(id: "q-from-the-future")])
         #expect(try await phone.home().progress.cardsDone == 1)
         // Only the rename went out: neither entry is ever sent back.
@@ -119,4 +119,48 @@ struct VersionSkewTests: SyncBench {
         #expect(try await phone.cloudRecord(child)?["name"] == .string("Ελένη"))
         #expect(try await phone.cloudRecord(slot) == ["choice": .string("aura:gold")])
     }
+
+    @Test(
+        "Given what a newer version wrote, when the saga is read whole, then it says so; never for an unknown card alone",
+        arguments: NewerWrite.allCases
+    )
+    func aWholeReadSaysWhatItLeftOut(_ write: NewerWrite) async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = makeCloud()
+        let (phone, _) = try await started(on: cloud)
+        let entry: [String: SyncValue] = [
+            "author": .string(UUID.testDad.uuidString), "childID": .string(lena.id.uuidString),
+            "date": .date(Date(timeIntervalSince1970: 1_800_000_900)), "photoIDs": .strings([])
+        ]
+        let written: (name: RecordName, fields: [String: SyncValue])? = switch write {
+        case .nothing: nil
+        case .anUnknownCard:
+            (.entry(UUID()), entry.merging(["kind": .string("quest"), "contentID": .string("q-from-the-future")]) { $1 })
+        case .anEntryKind:
+            (.entry(UUID()), entry.merging(["kind": .string("ritual"), "contentID": .string("r-bedtime")]) { $1 })
+        case .theHerosHair: (.hero(.testDad), ["hair": .string("mohawk-2030")])
+        case .theHerosSkinTone: (.hero(.testDad), ["skinTone": .string("a-newer-tone")])
+        case .aChildsGender: (.child(lena.id), ["gender": .string("a-newer-gender")])
+        case .aChildsSkinTone: (.child(nikos.id), ["skinTone": .string("a-newer-tone")])
+        case .aWardrobeChoice: (.wardrobe(skill: "care"), ["choice": .string("aura:gold")])
+        }
+        if let written {
+            await cloud.write(try await record(written.name, written.fields, for: phone), as: "dad")
+        }
+        try await settle(phone)
+
+        let read = try #require(try await phone.store.wholeSaga.readAll())
+        #expect(read.leavesOutNewerData == write.isLeftOut)
+        // The row arrived: the flag is of the read, not of a fetch that brought nothing.
+        if let written { #expect(try await stored(written.name, on: phone)[written.name] != nil) }
+    }
+}
+
+/// What a newer DadSaga wrote into the dad's zones, one thing at a time.
+enum NewerWrite: CaseIterable, Sendable {
+    case nothing, anUnknownCard
+    case anEntryKind, theHerosHair, theHerosSkinTone, aChildsGender, aChildsSkinTone, aWardrobeChoice
+
+    /// Whether this version's whole read lacks it. A card it doesn't know is a string, read and copied as stored.
+    var isLeftOut: Bool { self != .nothing && self != .anUnknownCard }
 }

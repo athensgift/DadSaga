@@ -58,6 +58,21 @@ struct SagaCopyUseCaseTests {
         #expect(await files.written?.saga.events.map(\.photoIDs) == [[kept]])
     }
 
+    @Test("Given a saga read with newer data left out, when a copy is made, then the copy says so; a whole saga's copy doesn't")
+    func exportSaysWhenNewerDataIsLeftOut() async throws {
+        let stored = saga(lena, photos: [[]])
+        func made(leavingOut: Bool) async throws -> MadeSagaCopy {
+            try await DefaultMakeSagaCopyUseCase(
+                wholeSaga: MemorySaga(stored, leavesOutNewerData: leavingOut), sagaOffers: FakeSagaOffers(),
+                photoStore: SpyPhotoStore(), files: ScriptedCopyFiles()
+            ).execute(on: today) { _ in }
+        }
+
+        // The copy is still made: it is the dad's only way to move his photos (ADR-0065 §1).
+        #expect(try await made(leavingOut: true).leavesOutNewerData)
+        #expect(try await made(leavingOut: false).leavesOutNewerData == false)
+    }
+
     @Test("Given an entry with a damaged photo file, when exporting, then the entry goes without it and the rest is written")
     func exportSkipsDamagedPhotos() async throws {
         let photos = SpyPhotoStore()
@@ -258,13 +273,18 @@ actor MemorySaga: WholeSagaRepository, ProgressRepository {
     private(set) var saga: StoredSaga?
     private(set) var replaceCount = 0
     private let replaceFails: Bool
+    /// What the read says of itself: the store holds what a newer DadSaga wrote.
+    private let leavesOutNewerData: Bool
 
-    init(_ saga: StoredSaga?, replaceFails: Bool = false) {
+    init(_ saga: StoredSaga?, replaceFails: Bool = false, leavesOutNewerData: Bool = false) {
         self.saga = saga
         self.replaceFails = replaceFails
+        self.leavesOutNewerData = leavesOutNewerData
     }
 
-    func readAll() async throws -> StoredSaga? { saga }
+    func readAll() async throws -> WholeSagaRead? {
+        saga.map { WholeSagaRead(saga: $0, leavesOutNewerData: leavesOutNewerData) }
+    }
 
     func replaceAll(with saga: StoredSaga) async throws {
         if replaceFails { throw Failure() }

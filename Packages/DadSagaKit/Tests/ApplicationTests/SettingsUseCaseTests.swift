@@ -362,7 +362,7 @@ actor SpyWholeSaga: WholeSagaRepository {
         self.fails = fails
     }
 
-    func readAll() async throws -> StoredSaga? { nil }
+    func readAll() async throws -> WholeSagaRead? { nil }
     func replaceAll(with saga: StoredSaga) async throws {}
 
     func eraseAll() async throws {

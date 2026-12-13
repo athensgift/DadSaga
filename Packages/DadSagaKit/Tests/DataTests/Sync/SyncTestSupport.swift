@@ -44,12 +44,16 @@ struct FeedBench {
     /// Everything that waits, reported sent, as an engine does once the zone holds it: nothing waits afterwards.
     func markEverythingSent() async throws {
         let pending = try await ledger.pending()
+        var listed: [String: UUID] = [:]
+        for (entryID, photoIDs) in try await feed.entryPhotos() {
+            for photoID in photoIDs { listed[photoID] = entryID }
+        }
         try await ledger.sent(
             saved: pending.filter { !$0.isDeletion }.map {
                 SyncRecord(name: $0.name, zone: zones.zone(for: $0.name.type), systemFields: Data([1]))
             },
             revisions: Dictionary(pending.map { ($0.name, $0.revision) }, uniquingKeysWith: { first, _ in first }),
-            deleted: pending.filter(\.isDeletion).map(\.name)
+            photoEntries: listed, deleted: pending.filter(\.isDeletion).map(\.name)
         )
     }
 
