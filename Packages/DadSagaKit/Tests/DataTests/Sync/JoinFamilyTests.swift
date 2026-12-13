@@ -78,7 +78,7 @@ struct JoinFamilyTests: SyncBench {
         #expect(await mum.offers.answeredOccasionIDs() == ["\(lena.id.uuidString)/birthday/1"])
     }
 
-    @Test("Given a photo only her own zone still holds, when she joins, then that zone stays until the family's holds the photo")
+    @Test("Given a photo only her own zone holds, and no answer when it is read, when she joins, then that zone stays for now")
     func theZoneSheLeavesKeepsTheOnlyCopyOfAPhoto() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let cloud = makeCloud()
@@ -90,8 +90,10 @@ struct JoinFamilyTests: SyncBench {
         let pictured = try await mum.record(partner.ownLena, by: .partner, minute: 2, photoIDs: [photoID])
         try await settle(mum)
         let (own, zone) = (try await mum.family(), try await dad.family())
-        // The file is no longer on this iPhone (swept, or a restore that came without it): iCloud has the only copy.
+        // The file is no longer on this iPhone (swept, or a restore that came without it): iCloud has the only copy,
+        // and reading it back gets no answer for now (ADR-0128 §6).
         await mum.photos.delete(id: photoID)
+        await cloud.leaveUnanswered([.photo(photoID)])
         await cloud.share(zone, with: "mum")
 
         try await mum.coordinator.join(zone, childMap: ChildMap(familyIDs: [partner.ownLena.id: lena.id]))

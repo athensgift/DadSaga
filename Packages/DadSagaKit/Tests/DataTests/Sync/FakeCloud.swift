@@ -90,7 +90,17 @@ actor FakeCloud {
     var requests: [[RecordName]] = []
     /// Runs once, when the next request has arrived and before it is answered: what happens while a batch is out.
     var whileNextRequestIsOut: (@Sendable () async -> Void)?
-    /// Where a fetched photo's file is put.
+    /// The names each read by name asked for, in the order the reads arrived.
+    var reads: [[RecordName]] = []
+    /// Runs once, when the next read by name has arrived and before it is answered.
+    var whileNextReadIsOut: (@Sendable () async -> Void)?
+    /// The next read by name fails whole, as with no network: it never arrives.
+    var failsNextRead = false
+    /// Records a read by name gets no answer for, each by its own error, until this is emptied.
+    var unansweredReads: Set<RecordName> = []
+    /// How many of the next photos handed over point to a staged file the system has already taken back.
+    var evictedAssets = 0
+    /// Where a fetched photo's file is put: the staging area.
     let downloads: URL
 
     init(downloads: URL) {
@@ -99,6 +109,25 @@ actor FakeCloud {
 
     func whileNextRequestIsOut(_ happens: @escaping @Sendable () async -> Void) {
         whileNextRequestIsOut = happens
+    }
+
+    func whileNextReadIsOut(_ happens: @escaping @Sendable () async -> Void) {
+        whileNextReadIsOut = happens
+    }
+
+    func failNextRead() {
+        failsNextRead = true
+    }
+
+    /// Every read by name from now on gets an error of their own for `names`, and answers the rest.
+    func leaveUnanswered(_ names: Set<RecordName>) {
+        unansweredReads = names
+    }
+
+    /// The staged file of each of the next `count` photos handed over, by a fetch or a read, is gone before anyone
+    /// opens it (`CKAsset`: "The system regularly deletes files in the staging area").
+    func evictStagedAssets(next count: Int) {
+        evictedAssets = count
     }
 
     func setDeliversInReverse(_ reversed: Bool) {

@@ -56,6 +56,13 @@ actor SyncCoordinator: FamilySync, SyncEngineDelegate {
     var familyZoneListed = false
     private var chain = SerialTaskQueue()
     private var listening: Task<Void, Never>?
+    /// The read of the photos this iPhone lacks, while one runs (ADR-0128 §2).
+    var photoRead: Task<Void, Never>?
+    /// A read was asked for while one ran: one more follows it.
+    var readPhotosAgain = false
+    /// Photos read again this run that the zone didn't hold, or whose file couldn't be placed: not read again until
+    /// the next launch (ADR-0128 §4). Never kept, and not forgotten with the engines.
+    var unplaceable: Set<String> = []
 
     init(
         saga: StoreConnection, syncStore: SyncStoreConnection, photos: FilePhotoStore,
@@ -131,6 +138,7 @@ actor SyncCoordinator: FamilySync, SyncEngineDelegate {
 
     func resume() async {
         await quietly("resume") { try await self.resumeOnChain() }
+        readLackingPhotos()
     }
 
     private func resumeOnChain() async throws {
