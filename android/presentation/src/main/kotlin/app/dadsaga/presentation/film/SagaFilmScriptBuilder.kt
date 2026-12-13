@@ -162,12 +162,14 @@ class SagaFilmScriptBuilder(
                         if (Character.getType(point).toByte() in MARKS) return@forEach
                         val char = point.toChar()
                         val greek = if (point in GREEK_LETTERS) GREEK[char.lowercaseChar()] else null
-                        when {
-                            greek != null ->
-                                append(if (char.isUpperCase()) greek.replaceFirstChar(Char::uppercaseChar) else greek)
-                            char in ASCII_KEPT && Character.isBmpCodePoint(point) -> append(char)
-                            else -> append('-')
-                        }
+                        val kept = char in ASCII_KEPT && Character.isBmpCodePoint(point)
+                        append(
+                            when {
+                                greek == null -> if (kept) char.toString() else "-"
+                                char.isUpperCase() -> greek.replaceFirstChar(Char::uppercaseChar)
+                                else -> greek
+                            },
+                        )
                     }
                 }
             val name =
@@ -191,14 +193,12 @@ class SagaFilmScriptBuilder(
         private val MARKS =
             setOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK)
 
+        /** Greek's small letters, and each one in Latin letters below it, in the same order. */
+        private const val GREEK_SMALL = "αβγδεζηθικλμνξοπρσςτυφχψω"
+        private const val GREEK_IN_LATIN = "a v g d e z i th i k l m n x o p r s s t y f ch ps o"
+
         /** Greek in Latin letters, one letter at a time, accents already dropped. */
-        private val GREEK =
-            mapOf(
-                'α' to "a", 'β' to "v", 'γ' to "g", 'δ' to "d", 'ε' to "e", 'ζ' to "z", 'η' to "i", 'θ' to "th",
-                'ι' to "i", 'κ' to "k", 'λ' to "l", 'μ' to "m", 'ν' to "n", 'ξ' to "x", 'ο' to "o", 'π' to "p",
-                'ρ' to "r", 'σ' to "s", 'ς' to "s", 'τ' to "t", 'υ' to "y", 'φ' to "f", 'χ' to "ch", 'ψ' to "ps",
-                'ω' to "o",
-            )
+        private val GREEK = GREEK_SMALL.toList().zip(GREEK_IN_LATIN.split(" ")).toMap()
 
         /** A note with something in it, or `null`: Swift's trimming of whitespace and newlines. */
         private fun words(note: String): String? = note.trimmingWhitespacesAndNewlines().ifEmpty { null }
