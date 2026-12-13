@@ -185,30 +185,6 @@ struct SyncLedgerTests {
         #expect(try await ledger.systemFields(of: entry) == Data([2]))
     }
 
-    @Test("Given a photo reported saved that no entry lists any more, then its deletion waits, and it is not known")
-    func aSavedPhotoNoEntryListsIsDeleted() async throws {
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let ledger = try await ledger()
-        let (listed, unlisted) = (RecordName.photo("listed"), RecordName.photo("unlisted"))
-        let forgotten = RecordName.photo("forgotten")
-        let entryID = UUID()
-        try await ledger.record([.save(listed, fields: nil), .save(unlisted, fields: nil)], through: nil)
-
-        // `forgotten`: nothing waited for it any more when its save was reported.
-        try await ledger.sent(
-            saved: [saved(listed), saved(unlisted), saved(forgotten)], revisions: [listed: 1, unlisted: 1, forgotten: 1],
-            photoEntries: [listed.id: entryID], deleted: []
-        )
-
-        #expect(try await ledger.pending() == [
-            PendingChange(name: unlisted, isDeletion: true, fields: [], revision: 2, behindFetch: false),
-            PendingChange(name: forgotten, isDeletion: true, fields: [], revision: 1, behindFetch: false)
-        ])
-        #expect(try await ledger.systemFields(of: unlisted) == Data([1]))
-        #expect(try await ledger.systemFields(of: forgotten) == Data([1]))
-        #expect(try await ledger.knownPhotos() == [listed.id: entryID])
-    }
-
     @Test("Given a deletion sent, then it and the system fields go; saved again meanwhile, the save stays, to go as new")
     func aSentDeletion() async throws {
         defer { try? FileManager.default.removeItem(at: directory) }

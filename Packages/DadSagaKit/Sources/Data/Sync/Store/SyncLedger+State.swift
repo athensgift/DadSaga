@@ -232,15 +232,21 @@ extension SyncLedger {
     /// An entry's photos now, against the photos the zone is known to hold for it (ADR-0065 §2): one it doesn't hold is
     /// a save, unless it waits already; one the entry no longer lists is a deletion. `photoIDs` nil: the entry went,
     /// and every photo known for it goes. A photo that only waited is found without an entry when its batch is built,
-    /// or when its save is reported (`sent`), and its deletion goes from there.
+    /// or when its save is reported (`sent`), and its deletion goes from there. One listed again while its deletion
+    /// waits (the dad put it back) is a save of the whole record: if the deletion is already on its way, the save
+    /// that stays goes as a new record (`sent`).
     func merge(photos photoIDs: [String]?, of entryID: UUID, _ turn: inout Turn) throws {
         let known = try modelContext.fetch(FetchDescriptor<KnownPhotoRecord>(predicate: #Predicate { $0.entryID == entryID }))
         let listed = Set(photoIDs ?? [])
         for photo in known where !listed.contains(photo.photoID) {
             try merge(deletion: .photo(photo.photoID), &turn)
         }
-        for name in (photoIDs ?? []).map(RecordName.photo) where try systemFieldsRow(name) == nil {
-            if try row(name, &turn) == nil { try merge(save: name, fields: nil, &turn) }
+        for name in (photoIDs ?? []).map(RecordName.photo) {
+            if let row = try row(name, &turn) {
+                if row.isDeletion { try merge(save: name, fields: nil, &turn) }
+            } else if try systemFieldsRow(name) == nil {
+                try merge(save: name, fields: nil, &turn)
+            }
         }
     }
 

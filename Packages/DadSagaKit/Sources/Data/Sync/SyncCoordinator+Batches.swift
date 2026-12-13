@@ -166,9 +166,15 @@ extension SyncCoordinator {
     /// waiting fields left alone, and its system fields kept; the change still waits, so it is given again and goes
     /// set on that record: one merge path, not two (ADR-0065 §4). A save onto a child deleted for good is forgotten
     /// instead, and the marker deletes the child here. A photo or an offer the zone already holds needs nothing more:
-    /// its save is forgotten as for one that is fetched (`SyncLedger.fetched`).
+    /// its save is forgotten as for one that is fetched (`SyncLedger.fetched`). Unless no entry lists the photo any
+    /// more (taken off, or its entry deleted, since the save began to wait): the zone holds it and nothing else would
+    /// delete it, so its deletion takes the save's place, and goes with what `apply` gives the engine.
     private func resolve(_ server: SyncRecord, _ ledger: SyncLedger) async throws {
-        if FieldMerge.resolve(server: server) == .drop { try await ledger.drop([server.name]) }
+        if server.name.type == .photo, try await photoEntries(try await saga.open().feed)[server.name.id] == nil {
+            try await ledger.record([.delete(server.name)])
+        } else if FieldMerge.resolve(server: server) == .drop {
+            try await ledger.drop([server.name])
+        }
         try await apply(fetched: [server], deleted: [], ledger)
     }
 }

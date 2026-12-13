@@ -160,10 +160,67 @@ struct PhotoSyncTests: SyncBench {
         #expect(try await phone.ledger().pending().isEmpty)
     }
 
+    @Test("Given a photo iCloud already holds, when its save meets it after the dad took it off the entry, then it leaves iCloud")
+    func aPhotoMetInICloudThatNoEntryListsLeavesICloud() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = makeCloud()
+        let (phone, recorded) = try await started(on: cloud)
+        let first = recorded.photoIDs[0]
+        let second = try await phone.photos.save(try smallImage())
+        try await phone.store.progress.update(entry(recorded, listing: [first, second]))
+        await phone.coordinator.drain()
+        // Its upload reached iCloud with no report (a kill): the save that waits will meet the record there.
+        var photo = try await record(.photo(second), ["entryID": .string(recorded.id.uuidString)], for: phone)
+        photo.asset = try await phone.photos.fileURL(id: second)
+        await cloud.write(photo, as: "dad")
+        let without = entry(recorded, listing: [first])
+        await cloud.whileNextRequestIsOut {
+            try? await phone.store.progress.update(without)
+            await phone.coordinator.drain()
+        }
+
+        try await settle(phone)
+
+        #expect(try await phone.cloudRecord(.photo(second)) == nil)
+        #expect(try await phone.ledger().knownPhotos() == [first: recorded.id])
+        #expect(try await phone.cloudRecord(.entry(recorded.id))?["photoIDs"] == .strings([first]))
+        #expect(try await phone.ledger().pending().isEmpty)
+    }
+
+    @Test("Given an entry and its photo uploaded with no report before a kill, when the dad deletes it, then both leave iCloud")
+    func aPhotoWhoseUploadWasNeverReportedGoesWithItsEntry() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cloud = makeCloud()
+        let (phone, _) = try await started(on: cloud)
+        let photoID = try await phone.photos.save(try smallImage())
+        let short = ProgressEvent(kind: .quest(id: "q1"), childID: nikos.id, date: .now, photoIDs: [photoID])
+        try await phone.store.progress.add(short)
+        await phone.coordinator.drain()
+        // The request reached iCloud; the app was killed before iCloud's report reached it.
+        let zones = SyncZones(family: try await phone.family())
+        await cloud.write(ProgressEventRecord(event: short).syncRecord(fields: nil, zones: zones), as: "dad")
+        var photo = try await record(.photo(photoID), ["entryID": .string(short.id.uuidString)], for: phone)
+        photo.asset = try await phone.photos.fileURL(id: photoID)
+        await cloud.write(photo, as: "dad")
+        let again = phone.relaunched()
+        await again.coordinator.resume()
+
+        // The photo's save still waits, with no entry to list it when its batch is built: its deletion goes instead.
+        try await again.store.progress.delete(id: short.id)
+        await again.coordinator.drain()
+        try await again.send()
+        try await settle(again)
+
+        #expect(try await again.cloudRecord(.photo(photoID)) == nil)
+        #expect(try await again.cloudRecord(.entry(short.id)) == nil)
+        #expect(try await again.ledger().knownPhotos()[photoID] == nil)
+        #expect(try await again.ledger().pending().isEmpty)
+    }
+
     // The entry's save and deletion merge to a deletion; the photo's save finds no entry when its batch is built and
     // goes as a deletion too: the zone may hold either (a report that never came), and deleting what it lacks is free.
-    @Test("Given an entry with a photo never sent, when the dad deletes the entry, then nothing of it reaches iCloud")
-    func aPhotoThatOnlyWaitedIsDropped() async throws {
+    @Test("Given an entry with a photo never sent, when the dad deletes the entry, then only their deletions are sent")
+    func aPhotoThatOnlyWaitedGoesAsItsDeletion() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let cloud = makeCloud()
         let (phone, _) = try await started(on: cloud)

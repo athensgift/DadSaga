@@ -116,6 +116,9 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
 - A photo's record stays in the zone when its entry's deletion and the photo's save cross between two iPhones (the
   deletion is sent before the photo is fetched): nothing knows the photo any more. It needs a sweep of photo records
   whose entry the zone lacks, built with the fetch of a photo whose write failed (never asked for again today).
+- For ADR-0065's PR 5, on devices: a real `CKSyncEngine` must be seen to send a change added again while
+  `sentRecordZoneChanges` is handled (forum thread 829402 says not until a relaunch), and a batch that carries a
+  deletion for a name the engine held as a save. The fake engine does both; the sync core relies on them.
 - `FilePhotoStore.adopt` keeps a JPEG's metadata and orientation, so such a photo is sideways in the film only. Only a
   hand-made copy does it today; decide before sync whether to refuse it or decode with the transform.
 

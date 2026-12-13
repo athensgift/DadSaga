@@ -47,9 +47,8 @@ public struct DefaultMakeSagaCopyUseCase: MakeSagaCopyUseCase {
                 madeAt: date
             )
             let photoStore = photoStore
-            var made = try await files.write(copy, photo: { try await photoStore.storedData(id: $0) }, progress: progress)
-            made.leavesOutNewerData = read.leavesOutNewerData
-            return made
+            let made = try await files.write(copy, photo: { try await photoStore.storedData(id: $0) }, progress: progress)
+            return MadeSagaCopy(url: made.url, byteCount: made.byteCount, leavesOutNewerData: read.leavesOutNewerData)
         } catch let error as CancellationError {
             throw error
         } catch {

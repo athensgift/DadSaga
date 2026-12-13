@@ -139,7 +139,7 @@ actor SyncLedger {
         try systemFieldsRow(name)?.data
     }
 
-    /// The system fields kept for each of `names`; a record never sent or fetched has none.
+    /// The system fields kept for each of `names`; a record that isn't known to be in the zone has none.
     func systemFields(of names: [RecordName]) throws -> [RecordName: Data] {
         var fields: [RecordName: Data] = [:]
         for name in names { fields[name] = try systemFieldsRow(name)?.data }
