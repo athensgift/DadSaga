@@ -123,7 +123,9 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
   (`unknownItem`: the zone holds none; any other record error: no answer; only a request error throws). See what
   `records(for:desiredKeys:)` answers for a zone the database doesn't show, that a staged asset is still there in
   the chunk's turn, and a photo read from the zone a join left. Not covered by ADR-0128: a photo lacking when the
-  family is rebuilt after the partner's sharing ended (no zone this iPhone can read holds it).
+  family is rebuilt after the partner's sharing ended (no zone this iPhone can read holds it). Bound the asking in
+  `CloudSync`: a chunk all unanswered (an unshown zone) doesn't end the read, and a record with a lasting error of its
+  own is asked for at every family fetch end with no regard for a retry-after.
 - `FilePhotoStore.adopt` keeps a JPEG's metadata and orientation, so such a photo is sideways in the film only. Only a
   hand-made copy does it today; decide before sync whether to refuse it or decode with the transform.
 
