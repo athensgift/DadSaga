@@ -68,13 +68,13 @@ Content ids, XP, titles and skill curves freeze with the first store release of 
 production release, whichever comes first (ADR-0083 §4). That release's branch writes the record below, for the build
 submitted for review. If review asks for another build, the record follows that build; it is fixed once the build is
 released, and reaches `develop` when the release branch is merged back. From then on its guard holds for both apps.
-- [ ] `Tests/DataTests/Fixtures/ShippedContentIDs.json`, from the bundled content: every world, hero, quest, boss,
+- [x] `Tests/DataTests/Fixtures/ShippedContentIDs.json`, from the bundled content: every world, hero, quest, boss,
       first, gear item and title id; each quest's and boss's skill and XP, and each first's XP; each gear item's skill;
       each title's order, cards, XP and gear; each skill's `halfGrownXP`. From then on it only grows.
-- [ ] `ShippedContentIDsTests` (as ADR-0060 deleted it, without the `skillXPBeforeTitles` checks): every shipped id
+- [x] `ShippedContentIDsTests` (as ADR-0060 deleted it, without the `skillXPBeforeTitles` checks): every shipped id
       stays, as an id or a former id; every current id is listed; every former id and retired card shipped; nothing
       earned goes down or moves skill; no title asks for more or moves; no curve grows slower.
-- [ ] `.claude/rules/domain-and-data.md`: drop the "until the first store release of either app" rule.
+- [x] `.claude/rules/domain-and-data.md`: drop the "until the first store release of either app" rule.
 
 ## Once, at the first App Store release
 What iOS's own first release freezes: `SchemaV1`, `StoreV1` and format 1 of the iOS copy (ADR-0083 §4). On
@@ -90,15 +90,19 @@ schema and its own copy format freeze with its first Play production release (`d
       freezes with the co-op version (PR 5 and PR 6), whose release adds its own checks here: CloudKit's schema to
       production before its first TestFlight build, `aps-environment` as `production` in the archive.
 - [ ] The Data tests run once on an iOS 26 simulator: the saga store's one queue (ADR-0068), the `hasChanges` gate and
-      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0.
+      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0,
+      and `StoreV1FixtureTests` reads the store the Mac's SwiftData recorded with iOS 26's.
       The other history pins (token expiry, another store's token, tombstones) run there again before the co-op version.
-- [ ] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
+- [x] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
       answer; a child born and one not born yet; a quest, a boss and a first, with photos and a note; a wardrobe
-      choice; a kept title and a closed title card. Its tests: the app opens a copy read-write and finds everything;
-      the widget opens a copy read-only and reads it.
-- [ ] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
+      choice; a kept title and a closed title card; what ADR-0065 freezes with it: a removed child, an entry by the
+      partner, and an entry, a child and a wardrobe choice deleted, whose ids the history keeps. Its tests: the app
+      opens a copy read-write and finds everything, column by column; the widget opens a copy read-only and reads it.
+      Recorded with the code of 1.0.0 (3) through `LocalStore.live(in:)` under `swift test` on the Mac; each recorder
+      in `Tests/DataTests` is gated by a variable and refuses to write over its fixture.
+- [x] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
       then fixed: never recorded again.
-- [ ] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
+- [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
 
 ## Open device checks
 What the ADRs say is still to be checked on a real phone or a real iPhone Duo; each ADR's own list has the details.
