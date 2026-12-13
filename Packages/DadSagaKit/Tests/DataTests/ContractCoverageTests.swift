@@ -22,19 +22,21 @@ struct ContractCoverageTests {
         #expect(orphans.isEmpty, "Recorded by no Swift test: \(orphans). Delete them, or record them again.")
     }
 
-    @Test("Given a file whose test was deleted, when listing, then it alone is an orphan; inputs and recorded pass")
+    @Test("Given files whose test is gone or commented out, when listing, then they are orphans; the rest pass")
     func findsAPlantedOrphan() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
-        try write(#"try Contract.check(Card(), at: "rules/cards.json")"#, at: "Tests/CardTests.swift")
-        try write(#"try Contract.check(Card(), at: "rules/gone.json", in: folder, environment: [:])"#,
-                  at: "Tests/HarnessTests.swift")
-        for path in ["rules/cards.json", "rules/gone.json", "README.md", "catalog/cards.json",
+        try write("    try Contract.check(Card(), at: \"rules/cards.json\")\n", at: "Tests/CardTests.swift")
+        try write("""
+            try Contract.check(Card(), at: "rules/harness.json", in: folder, environment: [:])
+            // try Contract.check(Card(), at: "rules/disabled.json")
+            """, at: "Tests/HarnessTests.swift")
+        for path in ["rules/cards.json", "rules/harness.json", "rules/disabled.json", "README.md", "catalog/cards.json",
                      "content/invalid/a.b/expected.json", "hero-art/reference/dad.png", ".DS_Store"] {
             try write("{}", at: "contract/\(path)")
         }
         let orphans = try ContractCoverage.orphans(
             in: folder.appending(path: "contract"), recordedBy: folder.appending(path: "Tests")
         )
-        #expect(orphans == ["rules/gone.json"])
+        #expect(orphans == ["rules/disabled.json", "rules/harness.json"])
     }
 }

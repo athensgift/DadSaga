@@ -47,19 +47,20 @@ class ContractSagaFilmCameraTests {
     private fun replayed(): JsonObject {
         val cases =
             recorded.cases("cases").map { case ->
-                val subject = case["subject"]?.jsonObject
+                val glide = SagaFilmTiming.Glide.valueOf(case.requireString("glide").uppercase())
+                val framing = case["subject"]?.jsonObject?.let(::framing)
                 val motion =
                     SagaFilmMotion.motion(
-                        SagaFilmTiming.Glide.valueOf(case.requireString("glide").uppercase()),
-                        subject?.let(::framing),
+                        glide,
+                        framing,
                         case.requireInt("pictureWidth"),
                         case.requireInt("pictureHeight"),
                         FilmSpec(case.requireInt("filmWidth"), case.requireInt("filmHeight")),
                     ) as FilmMotion.KenBurns
                 JsonObject(
                     mapOf(
-                        "glide" to json(case.requireString("glide")),
-                        "subject" to subject,
+                        "glide" to json(glide.name.lowercase()),
+                        "subject" to framing?.let(::subject),
                         "pictureWidth" to json(case.requireInt("pictureWidth")),
                         "pictureHeight" to json(case.requireInt("pictureHeight")),
                         "filmWidth" to json(case.requireInt("filmWidth")),
@@ -87,6 +88,17 @@ class ContractSagaFilmCameraTests {
                 fraction(subject.requireString("height")),
             ),
             subject.bool("showsChild"),
+        )
+
+    private fun subject(framing: PhotoFraming): JsonObject =
+        JsonObject(
+            mapOf(
+                "left" to json(fractionText(framing.region.left))!!,
+                "top" to json(fractionText(framing.region.top))!!,
+                "width" to json(fractionText(framing.region.width))!!,
+                "height" to json(fractionText(framing.region.height))!!,
+                "showsChild" to json(framing.showsChild),
+            ),
         )
 
     private fun fraction(text: String): Double = Double.fromBits(text.toULong(radix = 16).toLong())

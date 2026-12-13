@@ -51,7 +51,8 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 - **By the tool:** the cases under `content/invalid/` and `content/valid/`. Their list is in
   `Tools/ContractCases/make-cases.py`: add or change a case there, then run it.
 - **Every other file is recorded** by a Swift test. Change the Swift, then record; never the file. These inputs are
-  `ContractCoverage.inputs` in `Packages/DadSagaKit/Tests/ContractTestSupport`: a new kind of input goes there too.
+  `ContractCoverage.inputs` in `Packages/DadSagaKit/Tests/ContractTestSupport`: a new kind of input goes there and
+  in Android's `ContractCoverageTests` too.
 - `.gitattributes` keeps every file here with LF line ends, so the bytes are the same on every machine.
 
 ## Recording

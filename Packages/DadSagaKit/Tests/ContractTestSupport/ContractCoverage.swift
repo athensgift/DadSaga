@@ -16,14 +16,17 @@ public enum ContractCoverage {
             .sorted()
     }
 
-    /// Every path a Swift test under `tests` records: the literal `at:` of each `Contract.check` that writes to the
-    /// repository's `contract/` (the harness's own calls pass `in:` a temporary folder and are left out).
+    /// Every path a Swift test under `tests` records: the literal `at:` of each line that starts with
+    /// `try Contract.check(` and writes to the repository's `contract/`. A call is kept on one line; a commented-out
+    /// one doesn't count, and the harness's own calls pass `in:` a temporary folder and are left out.
     public static func recordedPaths(in tests: URL) throws -> Set<String> {
-        let call = /Contract\.check\(.*?,\s*at:\s*"([^"]+)"\s*\)/
+        let call = /^[ \t]*try Contract\.check\(.*,[ \t]*at:[ \t]*"([^"]+)"[ \t]*\)[ \t]*$/
         var paths = Set<String>()
         for file in try files(in: tests) where file.hasSuffix(".swift") {
             let source = try String(contentsOf: tests.appending(path: file), encoding: .utf8)
-            for match in source.matches(of: call) { paths.insert(String(match.1)) }
+            for line in source.split(separator: "\n") {
+                if let match = line.wholeMatch(of: call) { paths.insert(String(match.1)) }
+            }
         }
         return paths
     }
