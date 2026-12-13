@@ -5,8 +5,9 @@ import Foundation
 /// Turns the film's query into the script the renderer draws: one scene per storyboard scene, each as long as the
 /// storyboard says (ADR-0036 §5). What goes in was decided in Domain; this only chooses the words and the looks.
 struct SagaFilmScriptBuilder {
-    /// The app's name, as it ends a film's file name. A name, not a sentence, so it isn't in the String Catalog.
-    private static let fileNameSuffix = " – DadSaga"
+    /// The app's name, as it ends the film's title in the share sheet. A name, not a sentence, so it isn't in the
+    /// String Catalog.
+    private static let titleSuffix = " – DadSaga"
 
     let texts: SagaFilmTexts
     private var locale: Locale { texts.locale }
@@ -27,25 +28,10 @@ struct SagaFilmScriptBuilder {
                 }
             },
             music: music.audioURL,
-            title: Self.fileName(for: film.child.name)
+            title: film.child.name.trimmingCharacters(in: .whitespacesAndNewlines) + Self.titleSuffix,
+            fileName: SagaFilmFileName.forChild(film.child.name)
         )
     }
-
-    /// The child's name with what a file name can't hold replaced: "/" would start a folder, and Finder shows ":" as
-    /// one. A name longer than a file name can hold is cut at a whole character: a file name is at most 255 bytes,
-    /// and a Greek letter takes two.
-    static func fileName(for childName: String) -> String {
-        var name = childName
-            .components(separatedBy: CharacterSet(charactersIn: "/:").union(.newlines).union(.controlCharacters))
-            .joined(separator: "-")
-        while name.utf8.count > fileNameByteBudget {
-            name.removeLast()
-        }
-        return name.trimmingCharacters(in: .whitespaces) + fileNameSuffix
-    }
-
-    /// Leaves room for the suffix, the extension and the sidecar names a writer adds while it works.
-    private static let fileNameByteBudget = 160
 
     /// A note with something in it, or `nil`.
     private static func words(_ note: String) -> String? {

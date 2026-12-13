@@ -58,7 +58,7 @@ struct SagaFilmMakingTests: SagaFilmSheetTests {
 
         let made = try #require(finished(sut))
         #expect(renderer.films.map(\.path) == [made.url.resolvingSymlinksInPath().path])
-        #expect(made.url.lastPathComponent == "Άννα – DadSaga.mp4")
+        #expect(made.url.lastPathComponent == "DadSaga-Anna.mp4")
         #expect(made.title == "Άννα – DadSaga")
         #expect(made.format == .vertical)
         #expect(made.shareTitle == "Μοιράσου ή αποθήκευσε")

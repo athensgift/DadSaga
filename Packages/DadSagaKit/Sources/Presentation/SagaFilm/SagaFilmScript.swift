@@ -39,8 +39,10 @@ public struct SagaFilmScript: Equatable, Sendable {
     public let reduceMotion: Bool
     public let scenes: [SagaFilmScene]
     public let music: URL
-    /// The film's file name without its extension, e.g. "Άννα – DadSaga". Safe as one path component.
+    /// The film's title in the share sheet, e.g. "Άννα – DadSaga".
     public let title: String
+    /// The film's file name, e.g. "DadSaga-Anna.mp4": ASCII with no spaces (ADR-0126 §3).
+    public let fileName: String
 }
 
 public struct SagaFilmScene: Equatable, Sendable {
