@@ -46,8 +46,10 @@ paths:
 - A device test presses Back with `rule.pressBack()` (`presentation/src/androidTest/.../shared/PressBack.kt`), never with
   an injected key (`sendKeyDownUpSync`, Espresso's or UiDevice's `pressBack`): the system gives that key to whichever
   window holds its focus.
-- The copy's fixture (ADR-0090 §8): a pull request that changes format 1 before the first Play production release
-  records it again with `DADSAGA_RECORD_COPY_FIXTURE=1 ./gradlew :data:testDebugUnitTest --tests '*SagaCopyV1FixtureTests' --rerun`.
+- Frozen with Android 1.0 (ADR-0083 §4, ADR-0088 §6, ADR-0089 §8, ADR-0090 §8): Room's schema `1.json`, the store
+  1.0 wrote (`data/src/test/resources/store/v1/DadSaga.db`), the copy's fixture `sagacopy/v1/copy.zip` and the
+  names in `FrozenNamesTests`, each pinned by a test. None is recorded again: a change to the store is version 2
+  with a `Migration`, to the copy format 2 with a fixture of its own, to a name a migration of the file.
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
   `Strings.kt` in `…/strings/kotlin`;
   on a failure, `names.json` with a name suggested for every key that has none is in

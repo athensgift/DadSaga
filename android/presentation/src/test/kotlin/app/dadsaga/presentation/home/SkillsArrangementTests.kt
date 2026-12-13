@@ -13,13 +13,14 @@ class SkillsArrangementTests {
     private val grid = 24f
 
     @Test
-    fun `given room for the four and their spacing, when arranged, then they stand in a row`() {
-        assertEquals(SkillsArrangement.ROW, skillsArrangement(marks, row, grid, 260f + 3 * row))
+    fun `given four shares as wide as the widest mark and their spacing, when arranged, then they stand in a row`() {
+        assertEquals(SkillsArrangement.ROW, skillsArrangement(marks, row, grid, 4 * 80f + 3 * row))
     }
 
     @Test
-    fun `given one dp less than the row needs, when arranged, then they stand two by two`() {
-        assertEquals(SkillsArrangement.TWO_BY_TWO, skillsArrangement(marks, row, grid, 260f + 3 * row - 1))
+    fun `given room for the marks' own widths but not four equal shares, when arranged, then they stand two by two`() {
+        assertEquals(SkillsArrangement.TWO_BY_TWO, skillsArrangement(marks, row, grid, 4 * 80f + 3 * row - 1))
+        assertEquals(SkillsArrangement.TWO_BY_TWO, skillsArrangement(marks, row, grid, 260f + 3 * row))
     }
 
     @Test
