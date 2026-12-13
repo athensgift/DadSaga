@@ -19,8 +19,7 @@ on its own branch.
 - Android's film (ADR-0122, ADR-0123) is named the same way, and Android uses that one ASCII name everywhere: the
   file, the chooser's title and ClipData label, and the gallery's MediaStore DISPLAY_NAME (a film shared later from the
   gallery carries it as its attachment name). Only iOS shows a Greek title, in the share sheet's preview. A film should
-  arrive under the same name from either
-  app.
+  arrive under the same name from either app.
 
 ## Decision
 1. **Shared as its file.** The sheet shares `made.url` itself: `ShareLink(item:preview:label:)`, where `URL` is
@@ -35,10 +34,12 @@ on its own branch.
    1. NFD, then every mark (Unicode general category M) dropped.
    2. Greek letter by letter, with no digraphs: α a, β v, γ g, δ d, ε e, ζ z, η i, θ th, ι i, κ k, λ l, μ m, ν n,
       ξ x, ο o, π p, ρ r, σ and ς s, τ t, υ y, φ f, χ ch, ψ ps, ω o. A capital gives the same letters with the first
-      one capital (Θ Th, Χ Ch, Ψ Ps).
+      one capital (Θ Th, Χ Ch, Ψ Ps). Only Α to ω (U+0391 to U+03C9) are looked up; any other Greek sign, such as ϴ,
+      counts as "anything else" in step 3.
    3. ASCII letters and digits are kept. Every run of anything else between two kept characters becomes one "-"; none
       is left at the start or the end.
-   4. At most 40 characters: cut, then a trailing "-" dropped.
+   4. At most 40 characters: cut, then a trailing "-" dropped. A cut inside "th", "ch" or "ps" keeps its first letter
+      ("a" and 30 Θ end in `…ThT`).
 
    | Child's name | File |
    | --- | --- |
@@ -48,7 +49,7 @@ on its own branch.
    | Χλόη 👶 | `DadSaga-Chloi.mp4` |
    | Zoë, José | `DadSaga-Zoe.mp4`, `DadSaga-Jose.mp4` |
    | Άννα/Μαρία: η μικρή | `DadSaga-Anna-Maria-i-mikri.mp4` |
-   | 👶, an empty name | `DadSaga.mp4` |
+   | 👶, ϴ, an empty name | `DadSaga.mp4` |
 
    Both apps follow this rule, and each tests it by value with these examples. There is no contract golden for it yet.
 4. **The title stays the child's.** The share sheet's preview shows "<child's name> – DadSaga" ("Νίκος – DadSaga"). It
