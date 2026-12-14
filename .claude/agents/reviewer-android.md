@@ -46,4 +46,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
    `docs/ARCHITECTURE.md` is still true after the change.
 9. Missing tests (the Swift suite's name, Given/When/Then test names) and missing el/en text.
 
+Stay on what needs judgement: the brief's acceptance criteria and the checks above. Don't run the build, lint or test
+suites, and don't report what they, the compiler or CI already catch. A mechanical mistake a lint rule, test or CI
+check could catch is one finding that proposes that check, not a list of its instances.
+
 Report findings ranked by severity with file:line. Do not edit files.
