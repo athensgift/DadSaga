@@ -108,20 +108,23 @@ public struct FilmEncoder: Sendable {
 
     /// The writer often reports a full disk only as an unknown error. So when the writer itself failed, a small
     /// write beside the film tells which it was, without asking iOS for the free space, a required-reason API (as a
-    /// copy of the saga does, ADR-0057 §6).
-    private static func ranOutOfSpace(_ error: any Error, writerError: (any Error)?, beside url: URL) -> Bool {
+    /// copy of the saga does, ADR-0057 §6). Internal for the tests, which run it on a disk they fill.
+    static func ranOutOfSpace(_ error: any Error, writerError: (any Error)?, beside url: URL) -> Bool {
         if isOutOfSpace(error) { return true }
         guard let writerError else { return false }
         if isOutOfSpace(writerError) { return true }
         let probe = url.deletingLastPathComponent().appending(path: "space-probe-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: probe) }
         do {
-            try Data(count: 256 * 1024).write(to: probe)
+            try Data(count: probeBytes).write(to: probe)
             return false
         } catch {
             return isOutOfSpace(error)
         }
     }
+
+    /// What the probe writes: a disk with less room than this is full.
+    static let probeBytes = 256 * 1024
 
     private static func input(_ mediaType: AVMediaType, settings: [String: Any]) -> AVAssetWriterInput {
         let input = AVAssetWriterInput(mediaType: mediaType, outputSettings: settings)
