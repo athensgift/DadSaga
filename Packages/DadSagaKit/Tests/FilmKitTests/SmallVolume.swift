@@ -24,10 +24,11 @@ struct SmallVolume {
         return SmallVolume(root: root, base: base)
     }
 
-    /// Room left for files, as the volume itself counts it.
+    /// Room left for files, as the volume counts it now: asked of the file system each time, because a URL's resource
+    /// values keep the first answer.
     var freeBytes: Int {
         get throws {
-            try root.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity ?? 0
+            (try FileManager.default.attributesOfFileSystem(forPath: root.path)[.systemFreeSize] as? NSNumber)?.intValue ?? 0
         }
     }
 
