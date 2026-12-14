@@ -27,4 +27,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
 6. The website: every page change exists in both `web/` (English) and `web/el/` (Greek).
 7. Missing tests (Swift Testing, Given/When/Then names) and missing el/en content.
 
+Stay on what needs judgement: the brief's acceptance criteria and the checks above. Don't run the build, lint or test
+suites, and don't report what they, the compiler or CI already catch. A mechanical mistake a lint rule, test or CI
+check could catch is one finding that proposes that check, not a list of its instances.
+
 Report findings ranked by severity with file:line. Do not edit files.
