@@ -17,8 +17,8 @@ that check.
 
 Run `git diff develop...HEAD` and check, in order. On a re-review the brief gives the last reviewed commit: read only
 `git diff <that commit>..HEAD` and the code it touches, not the whole branch again. Check:
-1. Bugs, crashes, data loss, coroutine and threading mistakes. Room: there is no destructive fallback, a failed open shows the calm screen and touches nothing, and there is one writer
-   (ADR-0084 §4).
+1. Bugs, crashes, data loss, coroutine and threading mistakes. Room: there is no destructive
+   fallback, a failed open shows the calm screen and touches nothing, and there is one writer (ADR-0084 §4).
 2. The port against the Swift rule it copies, and the traps in ADR-0084's Context: uppercase UUID strings in hashes and
    ids, UUIDs ordered as strings, rounding half away from zero, weekday 1 = Sunday, the first day of the week from the
    system's locales, four reminders at wall-clock times, floor division and Gregorian ages, authorship. Each trap has a
@@ -26,9 +26,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
 3. The contract (ADR-0083 §6): a rule change records its goldens again and ports the Kotlin, or lists each failing
    golden in `android/contract-pending.json` with its pull request. Nothing under `contract/` is edited by hand: Swift
    tests and tools write it. Kotlin suites keep the Swift suites' names.
-4. The rules in CLAUDE.md and `.claude/rules/android*.md`. In the module layout (ADR-0007, ADR-0084 §2):
-   view models expose display models only, `AppContainer.kt` is the
-   one composition root, no Hilt. Game content is read from `Packages/DadSagaKit/Sources/Data/Resources` in place,
+4. The rules in CLAUDE.md and `.claude/rules/android*.md`. Module layout (ADR-0007, ADR-0084 §2): view
+   models expose display models only, `AppContainer.kt` is the one composition root, no Hilt. Game content is read from `Packages/DadSagaKit/Sources/Data/Resources` in place,
    never copied or hardcoded.
 5. ADR-0006 product rules (no penalties, no streaks, no deadlines, XP for the dad's actions only; a notification channel
    that shows no badge, no catch-up notes, no review or update prompts) and ADR-0004 (child data and photos stay on
