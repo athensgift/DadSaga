@@ -27,8 +27,8 @@ Run `git diff develop...HEAD` and check, in order. On a re-review the brief give
    golden in `android/contract-pending.json` with its pull request. Nothing under `contract/` is edited by hand: Swift
    tests and tools write it. Kotlin suites keep the Swift suites' names.
 4. The rules in CLAUDE.md and `.claude/rules/android*.md`. Module layout (ADR-0007, ADR-0084 §2): view
-   models expose display models only, `AppContainer.kt` is the one composition root, no Hilt. Game content is read from `Packages/DadSagaKit/Sources/Data/Resources` in place,
-   never copied or hardcoded.
+   models expose display models only, `AppContainer.kt` is the one composition root, no Hilt. Game content is
+   read from `Packages/DadSagaKit/Sources/Data/Resources` in place, never copied or hardcoded.
 5. ADR-0006 product rules (no penalties, no streaks, no deadlines, XP for the dad's actions only; a notification channel
    that shows no badge, no catch-up notes, no review or update prompts) and ADR-0004 (child data and photos stay on
    the device).
