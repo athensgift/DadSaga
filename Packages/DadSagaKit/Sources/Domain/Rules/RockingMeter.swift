@@ -1,0 +1,72 @@
+import Foundation
+
+/// How the dad rocks, at one moment.
+public enum Rocking: Hashable, Sendable {
+    /// Nothing moves. The hero still sways a little by himself.
+    case still
+    case gentle
+    /// Too quick: the swaying stops until it is calm again.
+    case abrupt
+}
+
+/// One reading of the phone, or of a finger dragging slowly across the picture (ADR-0133 §5).
+public struct RockingSample: Hashable, Sendable {
+    /// Degrees from upright, to either side.
+    public let tilt: Double
+    /// How hard the phone itself is being moved, in g, gravity left out. A finger has none.
+    public let jolt: Double
+
+    public init(tilt: Double, jolt: Double = 0) {
+        self.tilt = tilt
+        self.jolt = jolt
+    }
+}
+
+/// Tells gentle rocking from an abrupt move, from one sample after another. No clock in it: each sample comes with the
+/// seconds since the last one. Nothing asks for a hard move, and one only pauses the swaying (ADR-0133 §5).
+public struct RockingMeter: Sendable {
+    /// Starting values, to be tuned on a phone.
+    enum Limit {
+        /// Degrees a second: slower than this is a hand at rest.
+        static let gentleFrom = 4.0
+        /// Degrees a second: faster than this is abrupt.
+        static let abruptFrom = 90.0
+        static let abruptJolt = 0.5
+        /// A swing stops for a moment at each end; it is still the same rocking.
+        static let swingPause = 0.8
+        /// How long it must be calm after an abrupt move.
+        static let calmAgain = 1.0
+        /// The speed is averaged over about this long, so one noisy sample isn't a move.
+        static let smoothing = 0.12
+    }
+
+    private var lastTilt: Double?
+    private var speed = 0.0
+    private var sinceGentle = Double.infinity
+    private var sinceAbrupt = Double.infinity
+
+    public init() {}
+
+    /// What the dad is doing, now that `seconds` have passed since the last sample.
+    public mutating func read(_ sample: RockingSample, seconds: Double) -> Rocking {
+        defer { lastTilt = sample.tilt }
+        guard let lastTilt, seconds > 0 else { return .still }
+        let now = abs(sample.tilt - lastTilt) / seconds
+        speed += (now - speed) * (1 - exp(-seconds / Limit.smoothing))
+        sinceGentle += seconds
+        sinceAbrupt += seconds
+        if speed > Limit.abruptFrom || sample.jolt > Limit.abruptJolt {
+            sinceAbrupt = 0
+            sinceGentle = .infinity
+        } else if speed > Limit.gentleFrom {
+            sinceGentle = 0
+        }
+        if sinceAbrupt < Limit.calmAgain { return .abrupt }
+        return sinceGentle < Limit.swingPause ? .gentle : .still
+    }
+
+    /// Forgets the last sample: the next one starts afresh, as when the screen turned or the dad lifted his finger.
+    public mutating func reset() {
+        self = RockingMeter()
+    }
+}

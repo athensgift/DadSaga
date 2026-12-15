@@ -1,6 +1,6 @@
 # ADR-0133: "A night in the Swamp", a first mini-game: a living diorama on home, iOS only, nothing stored
 
-**Status:** Proposed (2026-12-15). A prototype: nothing merges before the owner has played it. It changes:
+**Status:** Accepted (2026-12-15, by the owner, before any code). Nothing merges before he has played it. It changes:
 - **ADR-0046** §3: the music previewer also plays the game's lullaby, and takes a volume.
 - **ADR-0083** §3: an iOS-only game ships without taking a shared `major.minor`.
 - **ADR-0094** §3: the game's figures are descriptions with no golden, until Android draws them.
@@ -50,11 +50,11 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
   writes them and `fact-check` reads every line, those without a source too. A Data test checks that each id is a card
   of the bundled content.
 - **Outside `ContentCatalog`**, as the tracks are: a port, `SwampScriptRepository`, with its own checks at load (both
-  languages, no empty pool) and its own error. A script that can't be read shows the game's calm "Try again" and Close.
+  languages, no empty pool). A script that can't be read shows the game's calm "Try again" and Close.
   Cards, home and the widget never depend on it.
 - **`contract/` isn't touched:** `content/catalog.json` is the fixture catalog, and `smoke/` records home and the
-  timeline from the catalog. Android packages only `*.json` at the top of `Resources`, so a file in `Games/` should stay
-  out of the APK. A Gradle build has to confirm it.
+  timeline from the catalog. Android packages only `*.json` at the top of `Resources`, so a file in `Games/` stays
+  out of the APK (checked in the merged resources of `:data`).
 - Buttons, hints and VoiceOver's texts are in the String Catalog, with their names in `names.json`. Android generates
   them and doesn't use them, as it does `make_a_film`.
 
@@ -167,5 +167,4 @@ polling `deviceMotion` is a documented way), `NSMotionUsageDescription`, the req
 
 Not checked, since no code exists yet:
 - the pace, and the limits between gentle and abrupt, on a real phone;
-- that Android's build leaves `Games/` out, and that SwiftPM's bundle finds the file by its flat name;
 - how the cover's dark scheme behaves with the window's appearance choice (ADR-0049).

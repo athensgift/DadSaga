@@ -1,0 +1,100 @@
+{
+  "opening": [
+    { "el": "Πρώτο στη λίστα το φαγητό: έγινε. Πάμε στα επόμενα.", "en": "First on the list, the feed: done. On to the next ones.", "sourceCardID": "b-w1-endless-cry" },
+    { "el": "Έφαγε, ρεύτηκε, κι έχει ακόμα παράπονα. Για να δούμε τι θέλει.", "en": "Fed, burped, and still has complaints. Let's see what they're after." },
+    { "el": "Τάισμα, ρέψιμο, κι ακόμα κλαίει. Πάμε να δούμε, με την ησυχία μας.", "en": "Fed, burped, still crying. Let's see what it is. There's no hurry." }
+  ],
+  "comforts": {
+    "rocking": {
+      "during": [
+        { "el": "Πέρα δώθε. Η εξέδρα λικνίζεται σαν βάρκα, κι εσύ είσαι ο καπετάνιος.", "en": "Side to side. The deck sways like a boat, and you're the captain." },
+        { "el": "Πέρα δώθε, σιγά σιγά. Ο βάτραχος στο νούφαρο κρατάει τον ρυθμό.", "en": "Back and forth, nice and slow. The frog on the lily pad keeps time." }
+      ],
+      "tried": [
+        { "el": "Η βαρκάδα άρεσε. Το μωρό έχει όμως κι άλλο αίτημα.", "en": "The boat trip went down well. The baby has one more request, though." },
+        { "el": "Κάτι έκανε το κούνημα. Ο βάτραχος, πάντως, χασμουρήθηκε.", "en": "The rocking helped a little. It certainly made the frog yawn." },
+        { "el": "Λίγο πιο ήσυχα τώρα. Η βάρκα έδεσε, το μυστήριο ταξιδεύει ακόμα.", "en": "A little quieter now. The boat is moored, the mystery sails on." }
+      ],
+      "answer": [
+        { "el": "Αυτό ήταν. Ήθελε βαρκάδα μέσα στη νύχτα. Λογικό.", "en": "That was it. A boat ride in the middle of the night. Perfectly reasonable." },
+        { "el": "Το κλάμα σταμάτησε. Λίγο κύμα ήθελε, κι εσύ έγινες θάλασσα.", "en": "The crying stops. They wanted a few waves, and you were the sea." }
+      ]
+    },
+    "nappy": {
+      "during": [
+        { "el": "Ανοίγεις την πάνα με σεβασμό. Ποτέ δεν ξέρεις.", "en": "You open the nappy with respect. You never know." },
+        { "el": "Επιχείρηση πάνα. Ο βάτραχος κοιτάζει διακριτικά αλλού.", "en": "Operation nappy. The frog politely looks the other way." }
+      ],
+      "tried": [
+        { "el": "Καθαρή. Μόλις άλλαξες καθαρή πάνα. Συμβαίνει και στους καλύτερους.", "en": "Clean. You've just changed a clean nappy. It happens to the best of us." },
+        { "el": "Στεγνή και καθαρή. Η έρευνα συνεχίζεται, με φρέσκια πάνα.", "en": "Clean and dry. The investigation continues, in a fresh nappy." },
+        { "el": "Η πάνα δεν είχε νέα. Το μωρό, πάντως, χάρηκε λίγο τη βόλτα.", "en": "No news in the nappy. The baby quite enjoyed the outing, though." }
+      ],
+      "answer": [
+        { "el": "Α. Αυτό ήταν. Δεν θα ξαναμιλήσουμε ποτέ γι' αυτή την πάνα.", "en": "Ah. That was it. We shall never speak of this nappy again." },
+        { "el": "Ησυχία. Η υπόθεση έκλεισε, ντετέκτιβ: το στοιχείο ήταν στην πάνα.", "en": "Silence. Case closed, detective: the evidence was in the nappy." }
+      ]
+    },
+    "song": {
+      "during": [
+        { "el": "Μουρμουρίζεις έναν σκοπό. Ο βάτραχος κάνει δεύτερη φωνή.", "en": "You hum a tune. The frog joins in on harmony." },
+        { "el": "Τραγουδάς σιγά. Όσα λόγια δεν θυμάσαι γίνονται «λα λα λα».", "en": "You sing softly. The words you can't remember turn into “la la la”." }
+      ],
+      "tried": [
+        { "el": "Το κοινό συγκινήθηκε λίγο. Ο βάτραχος ζητάει κι άλλο.", "en": "The audience is a little moved. The frog would like an encore." },
+        { "el": "Άκουσε μια ολόκληρη στροφή. Μετά θυμήθηκε το παράπονό του.", "en": "They listened to a whole verse. Then they remembered their complaint." },
+        { "el": "Κάπως μαλάκωσε. Καλή φωνή, λέει ο βάτραχος, που ξέρει από νύχτα.", "en": "That softened things a bit. Nice voice, says the frog, an old night singer." }
+      ],
+      "answer": [
+        { "el": "Το κλάμα σταμάτησε. Ήθελε συναυλία, κι εσύ ήσουν το πρώτο όνομα.", "en": "The crying stops. They wanted a concert, and you were the headliner." },
+        { "el": "Αυτό ήταν. Λίγο φάλτσο, πολύ δικό σου. Ό,τι ακριβώς ζητούσε.", "en": "That was it. A bit off-key, and all yours. Exactly what they ordered." }
+      ]
+    },
+    "hug": {
+      "during": [
+        { "el": "Πιο κοντά, πάνω στο στήθος σου. Η καλύτερη θέση σε όλο τον βάλτο.", "en": "Closer, up against your chest. The best seat in the whole swamp." },
+        { "el": "Αγκαλιά, χωρίς άλλο σχέδιο. Ο βάτραχος αγκαλιάζει το νούφαρό του.", "en": "A hug, and no other plan. The frog hugs its lily pad." }
+      ],
+      "tried": [
+        { "el": "Η αγκαλιά έγινε δεκτή. Θα ήθελε και κάτι ακόμα μαζί.", "en": "Hug accepted. The baby would like a little something to go with it." },
+        { "el": "Βολεύτηκε λιγάκι. Το παράπονο μίκρυνε, η αγκαλιά μένει.", "en": "Settling in a little. The complaint has shrunk, the hug stays." },
+        { "el": "Λίγο καλύτερα. Σου άφησε και λίγο σάλιο στον ώμο, για ευχαριστώ.", "en": "A bit better. And some dribble on your shoulder, by way of thanks." }
+      ],
+      "answer": [
+        { "el": "Αυτό ήταν όλο. Ήθελε εσένα, λίγο πιο κοντά.", "en": "That was all it was. They wanted you, a little closer." },
+        { "el": "Το κλάμα σταμάτησε. Μια αγκαλιά ήθελε, κι είχες μία πρόχειρη.", "en": "The crying stops. They wanted a hug, and you had one handy." }
+      ]
+    }
+  },
+  "holding": [
+    { "el": "Το κρατάς αγκαλιά. Αυτό ήδη μετράει.", "en": "You're holding them. That already counts." },
+    { "el": "Δεν χρειάζεται να κάνεις κάτι άλλο. Είσαι εδώ, κι αυτό είναι πολύ.", "en": "You don't have to do anything else. You're here, and that's a lot." },
+    { "el": "Το φεγγάρι δεν βιάζεται. Ούτε εσύ.", "en": "The moon is in no hurry. Neither are you." },
+    { "el": "Ένας μπαμπάς, ένα μωρό, ένας βάτραχος. Καλή παρέα για τη νύχτα.", "en": "One dad, one baby, one frog. Good company for the night." }
+  ],
+  "gently": [
+    { "el": "Σιγά κι απαλά, σαν βάρκα σε ήσυχο νερό.", "en": "Slowly, gently, like a boat on still water." },
+    { "el": "Μια ανάσα. Και πάλι απαλά.", "en": "One breath. Then gently again." }
+  ],
+  "awake": [
+    { "el": "Δεν κλαίει. Ούτε κοιμάται. Σε κοιτάζει και περιμένει το επόμενο νούμερο.", "en": "Not crying. Not sleeping either. Just watching you, waiting for the next act." },
+    { "el": "Δύο μάτια τεράστια, καρφωμένα πάνω σου. Ύπνος; Ποιος ύπνος;", "en": "Two enormous eyes, fixed on you. Sleep? What sleep?" },
+    { "el": "Ησυχία, και δύο μάτια ορθάνοιχτα. Του αρέσει η θέα: εσύ.", "en": "All quiet, eyes wide open. They like the view: you." }
+  ],
+  "drowsy": [
+    { "el": "Τα βλέφαρα βαραίνουν. Επόμενη στάση: η κούνια.", "en": "Eyelids getting heavy. Next stop: the cot." },
+    { "el": "Ένα χασμουρητό, μάτια μισόκλειστα. Η κούνια είναι δίπλα σας.", "en": "One yawn, eyes half shut. The cot is right beside you." }
+  ],
+  "foundEndings": [
+    { "el": "Απόψε ήθελε αυτό, αύριο βλέπουμε. Τώρα κοιμάται ανάσκελα, στη δική του άδεια κούνια, όπως σε κάθε ύπνο, μέρα και νύχτα.", "en": "Tonight it was this. Tomorrow, we'll see. Now they're asleep on their back, in their own empty cot, as for every sleep.", "sourceCardID": "q-w1-cot-check" },
+    { "el": "Απόψε ήταν αυτό. Άλλη νύχτα θα είναι κάτι άλλο. Δεν υπάρχει κόλπο.", "en": "Tonight it was this. Another night, something else. There's no trick to it." },
+    { "el": "Πήρε όση ώρα πήρε, κι ήρθε ο ύπνος. Αύριο το μωρό γράφει νέο σενάριο.", "en": "It took as long as it took, and sleep came. Tomorrow, a whole new script." },
+    { "el": "Κοιμάται. Άσε το κινητό και κοιμήσου κι εσύ. Βάρδια έχει ο βάτραχος.", "en": "They're asleep. Put the phone down and sleep too. The frog's on shift." }
+  ],
+  "unfoundEndings": [
+    { "el": "Τι ήταν; Κανείς δεν ξέρει. Πέρασε, κι ήσουν εκεί.", "en": "What was it? Nobody knows. It passed, and you were there." },
+    { "el": "Δεν έμαθες τι ήταν. Συμβαίνει. Τώρα κοιμάται όπως σε κάθε ύπνο: ανάσκελα, στη δική του άδεια κούνια.", "en": "You never found out what it was. It happens. Now they sleep as they always do: on their back, in their own empty cot.", "sourceCardID": "q-w1-cot-check" },
+    { "el": "Αν μια νύχτα φτάσεις στα όριά σου: βάλ' το ανάσκελα στην κούνια του και βγες από το δωμάτιο για λίγα λεπτά. Είναι ασφαλές και επιτρέπεται.", "en": "If one night you reach your limit: on their back in the cot, and leave the room for a few minutes. It's safe and it's allowed.", "sourceCardID": "b-w1-endless-cry" },
+    { "el": "Το μυστήριο έμεινε άλυτο, το μωρό κοιμήθηκε. Κάποιες νύχτες πάνε έτσι.", "en": "The mystery is unsolved, the baby is asleep. Some nights go like that." }
+  ]
+}
