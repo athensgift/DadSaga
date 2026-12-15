@@ -22,7 +22,8 @@ paths:
 - Frozen with Android 1.0 (ADR-0083 §4, ADR-0088 §6, ADR-0089 §8, ADR-0090 §8): Room's schema `1.json`, the store
   1.0 wrote (`data/src/test/resources/store/v1/DadSaga.db`), the copy's fixture `sagacopy/v1/copy.zip` and the
   names in `FrozenNamesTests`, each pinned by a test. None is recorded again: a change to the store is version 2
-  with a `Migration`, to the copy format 2 with a fixture of its own, to a name a migration of the file.
+  with a migration, to the copy format 2 with a fixture of its own, to a name a migration of the file. Version 2
+  (`2.json`) and format 2 (`sagacopy/v2`) change in place until a 1.1 build is sent to Play (ADR-0131 §4, §5).
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
   `Strings.kt` in `…/strings/kotlin`;
   on a failure, `names.json` with a name suggested for every key that has none is in

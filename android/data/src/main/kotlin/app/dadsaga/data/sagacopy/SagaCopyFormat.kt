@@ -9,8 +9,8 @@ import java.time.ZoneId
  * The file Android's copy of the saga is (ADR-0090): a ZIP whose entries come in this order: `mimetype` (stored),
  * `manifest.json`, `saga.json`, one stored `photos/<id>.jpg` per photo, `checksums.json`.
  *
- * Until the first Play production release format 1 changes in place; from then on it is frozen, and a change to what a
- * copy holds is a new version (ADR-0090 §8).
+ * Format 1 is frozen with Android 1.0, and a change to what a copy holds is a new version (ADR-0090 §8). Format 2
+ * (ADR-0131 §5) differs in `saga.json` alone, and changes in place until a 1.1 build is sent to Play.
  */
 internal object SagaCopyFormat {
     /** The first entry's content, so the file's first bytes say what it is (ADR-0090 §2). */
@@ -19,8 +19,11 @@ internal object SagaCopyFormat {
     /** What the manifest calls itself. Not iOS's `app.dadsaga.saga-copy`: the two formats share nothing. */
     const val KIND = "app.dadsaga.android-copy"
 
-    /** The version this build writes, and the newest it reads. */
-    const val CURRENT_VERSION = 1
+    /**
+     * The newest version this build reads and writes. It writes the lowest one that can name the whole saga, so a copy
+     * of a saga with no new look still opens on 1.0 (ADR-0131 §5).
+     */
+    const val CURRENT_VERSION = 2
 
     const val MIMETYPE_PATH = "mimetype"
     const val MANIFEST_PATH = "manifest.json"

@@ -164,9 +164,11 @@ can't be read.
 - **Store:** Room 3 (`androidx.room3`) on the bundled SQLite driver, never the framework's, in `DadSaga.db` in the
   app's databases folder. `StoreConnection` opens it on first use with a single-connection pool, throws unchanged and
   tries again on the next call, and never recreates it. Every repository call is one transaction.
-- **Schema:** version 1 (`profile`, `child`, `event`, `event_photo`, `outfit`), ids as Swift's uppercase strings,
-  exported into `android/data/schemas` and committed; CI fails when the build changes that folder. The store 1.0 wrote
-  is a test fixture (`data/src/test/resources/store/v1`), never recorded again.
+- **Schema:** version 2 (`profile`, `child`, `event`, `event_photo`, `outfit`), ids as Swift's uppercase strings.
+  Version 1 is 1.0's, frozen; version 2 adds the child's look, four columns left `NULL` on every row 1.0 wrote, with an
+  `AutoMigration`. Both are exported into `android/data/schemas` and committed; CI fails when the build changes that
+  folder. The store 1.0 wrote is a test fixture (`data/src/test/resources/store/v1`), never recorded again. Version 2
+  changes in place until a 1.1 build is sent to Play.
 - **Photos:** `filesDir/MomentPhotos/<UUID>.jpg`, downscaled to 2048 px, written through a `.part` file renamed into
   place.
 - **Preferences:** Preferences DataStore, one file per port in `filesDir/datastore`: `preferences`, `saga_film`,
@@ -198,7 +200,7 @@ row and page are "Export and import".
 | --- | --- | --- |
 | File | `DadSaga <day>.dadsaga`, an Apple Archive (LZFSE) | `DadSaga <day>.dadsaga-android`, a ZIP made with `java.util.zip` |
 | Entries | `manifest.json`, `saga.json`, `photos/<id>.jpg`, `checksums.json` | a stored `mimetype` first, `manifest.json`, `saga.json`, photos stored, `checksums.json` last |
-| Kind, version | `app.dadsaga.saga-copy`, format 1, or 2 for a saga with a look 1.0 didn't have; both read | `app.dadsaga.android-copy`, format 1 |
+| Kind, version | `app.dadsaga.saga-copy`, format 1, or 2 for a saga with a look 1.0 didn't have; both read | `app.dadsaga.android-copy`, format 1, or 2 for a saga with a look 1.0 didn't have; both read |
 | Reading | every entry size checked before it is read; a newer format refused | once, front to back with `ZipInputStream`, never the central directory; an iPhone copy refused as `MadeOnIPhone` |
 | Made in | a temporary folder of its own, emptied at launch and when the page closes | `cacheDir/SagaCopies`, deleted before a new copy, after an import, when the page closes and at the next start |
 | Leaves through | the share sheet | the system's file picker (`CreateDocument`), opened with `OpenDocument` |
@@ -465,6 +467,7 @@ Where each release stands is in those two files. What freezes, and with which re
 | `SchemaV1`, its `StoreV1` fixture and format 1 of iOS's copy | the first App Store release |
 | `SchemaV2` and format 2 of iOS's copy, with its fixture | iOS 1.1 |
 | Room schema v1; the photo folder, the photo, preference and reminder file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
+| Room schema v2 and format 2 of Android's copy, with its fixture | Android 1.1 |
 
 What ships is recorded at that release, as its checklist says.
 

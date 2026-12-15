@@ -1,7 +1,8 @@
 # ADR-0134: Work after 1.0 gathers on `feature/1.1` until both stores approve 1.0
 
 **Status:** Accepted (2026-12-15, by the owner). It ends when `feature/1.1` is merged into `develop`.
-Changes ADR-0083 §2, for this one period: where feature branches start, and how 1.0's release branches reach `develop`.
+Changes ADR-0083 §2, for this one period: where feature branches start, and how 1.0's release branches reach `develop`;
+and §5: the required checks guard `feature/1.1` too.
 
 ## Context
 - Both 1.0 apps wait for review. Their release branches merge into `develop` only after approval (ADR-0083 §2).
@@ -29,8 +30,9 @@ Changes ADR-0083 §2, for this one period: where feature branches start, and how
 ## Consequences
 - Pull requests into `feature/1.1` run the same CI. Of `develop` and `feature/1.1`, only a push to `develop` runs the
   release builds, so for 1.1 they first run after the last merge.
-- The required checks guard `develop` alone: on `feature/1.1`, waiting for green is ours to keep. So is choosing a
-  merge commit, on both: nothing enforces it.
+- Since 2026-12-15 the ruleset "Gitflow: protect develop" covers `feature/1.1` too (ADR-0083 §5): a pull request with
+  the three required checks, no deletion, no force push, and merge commits alone on both. `feature/1.1`
+  must be taken out of the ruleset before it is deleted at the end (§3; `docs/RELEASE.md`, step 8).
 - The pending list's gate (ADR-0083 §6) runs for 1.0 on pushes to `release/android/1.0.0`, not on a pull request.
 - The website is published from `develop`, so a change in `web/` is not public until the last merge. A fix the site
   needs before that goes to `develop` in a pull request of its own, and `develop` is merged into `feature/1.1`.

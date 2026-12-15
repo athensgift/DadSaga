@@ -20,6 +20,7 @@ import app.dadsaga.presentation.shared.MomentPageMaker
 import app.dadsaga.presentation.shared.SagaTexts
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
+import app.dadsaga.presentation.shared.childFeatures
 import app.dadsaga.presentation.shared.childGender
 import app.dadsaga.presentation.shared.childTrait
 import app.dadsaga.presentation.shared.heroFeatures
@@ -95,6 +96,7 @@ object HomeContentMaker {
                 stage = stage,
                 gender = child.gender.childGender,
                 skin = child.skinTone.avatarSkin,
+                features = child.look.childFeatures,
                 traits =
                     overview.catalog.firsts
                         .filter { it.id in captured }

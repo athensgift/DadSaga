@@ -5,6 +5,7 @@ import app.dadsaga.application.SagaCopyError
 import app.dadsaga.application.SagaCopyException
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.Outfit
 import app.dadsaga.domain.PlayerProfile
@@ -23,6 +24,7 @@ import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.util.UUID
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
@@ -59,7 +61,7 @@ class SagaCopyZipDeviceTests {
         )
     private val photo = ByteArray(300_000) { (it * 31).toByte() }
 
-    private fun written(): ByteArray =
+    private fun written(copy: SagaCopy = this.copy): ByteArray =
         runBlocking {
             val out = ByteArrayOutputStream()
             SagaCopyZipWriter("test").write(copy, out, photo = { photo }, progress = {})
@@ -110,6 +112,34 @@ class SagaCopyZipDeviceTests {
         assertEquals(3, read.saga.photoIDs.size)
         assertArrayEquals(resource("sagacopy/v1/11111111-1111-1111-1111-111111111111.jpg"), adopted.first())
     }
+
+    /** Both formats as the phone's ZIP code writes them: the lowest that names the whole saga (ADR-0131 §5). */
+    @Test
+    fun aNewLookMakesItFormat2AndTheFormat2FixtureReads() {
+        val look = ChildLook(hair = ChildLook.Hair.AFRO, accessory = ChildLook.Accessory.OFF)
+        val profile = copy.saga.profile.copy(children = listOf(child.copy(look = look)))
+        val styled = copy.copy(saga = copy.saga.copy(profile = profile))
+
+        val file = written(styled)
+
+        assertEquals(1, formatVersion(written()))
+        assertEquals(2, formatVersion(file))
+        assertEquals(styled.copy(saga = styled.saga.replacingPhotoIDs(mapOf(photoID to "X1"))), read(file).first)
+        val (fixture, adopted) = read(resource("sagacopy/v2/copy.zip"))
+        assertEquals(
+            ChildLook.Hair.PIGTAILS,
+            fixture.saga.profile.children
+                .first()
+                .look.hair,
+        )
+        assertArrayEquals(resource("sagacopy/v1/11111111-1111-1111-1111-111111111111.jpg"), adopted.single())
+    }
+
+    private fun formatVersion(file: ByteArray): Int =
+        ZipInputStream(ByteArrayInputStream(file)).use { zip ->
+            generateSequence { zip.nextEntry }.first { it.name == SagaCopyFormat.MANIFEST_PATH }
+            SagaCopyV1Json.manifestHead(zip.readBytes()).formatVersion
+        }
 
     @Test
     fun aNameThatClimbsOutIsDamaged() {

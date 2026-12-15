@@ -30,6 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.ChildTrait
 import app.dadsaga.heroart.HeroFeatures
@@ -383,6 +384,7 @@ class HomeScreenDeviceTests {
             CompanionStage.BABY,
             ChildGender.BOY,
             AvatarSkin.MEDIUM_LIGHT,
+            ChildFeatures.STANDARD,
             setOf(ChildTrait.SMILE),
         )
 

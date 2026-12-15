@@ -144,6 +144,7 @@ private fun StageChild(
         companion.stage,
         companion.gender,
         companion.skin,
+        companion.features,
         size,
         Modifier
             .clearAndSetSemantics {
