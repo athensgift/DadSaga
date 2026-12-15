@@ -393,6 +393,23 @@
         }
       }
     },
+    "Bottle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μπιμπερό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle"
+          }
+        }
+      }
+    },
     "Cuddle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -406,6 +423,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuddle"
+          }
+        }
+      }
+    },
+    "Drag a little to one side of the picture and hold it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε λίγο το δάχτυλο στο πλάι και κράτα το εκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag a little to one side of the picture and hold it there."
           }
         }
       }
@@ -474,6 +508,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nappy"
+          }
+        }
+      }
+    },
+    "Rest your finger on the picture and hold them close." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άφησε το δάχτυλο πάνω στην εικόνα και κράτα το κοντά σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest your finger on the picture and hold them close."
           }
         }
       }
@@ -1455,6 +1506,23 @@
         }
       }
     },
+    "Slide the old nappy to the right, then bring in the clean one the same way." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε την παλιά πάνα προς τα δεξιά, κι ύστερα φέρε την καθαρή με τον ίδιο τρόπο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide the old nappy to the right, then bring in the clean one the same way."
+          }
+        }
+      }
+    },
     "Stop the music" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1468,6 +1536,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop the music"
+          }
+        }
+      }
+    },
+    "Stroke the picture slowly: the notes follow your finger." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χάιδεψε αργά την εικόνα: οι νότες ακολουθούν το δάχτυλό σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stroke the picture slowly: the notes follow your finger."
           }
         }
       }
@@ -1519,6 +1604,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The baby is crying."
+          }
+        }
+      }
+    },
+    "The baby is drinking from the bottle." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό πίνει από το μπιμπερό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is drinking from the bottle."
           }
         }
       }
@@ -1723,6 +1825,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This file isn't a complete DadSaga copy. It may not have finished saving or sending."
+          }
+        }
+      }
+    },
+    "Tilt the phone a little to one side and hold it there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γείρε λίγο το κινητό στο πλάι και κράτα το εκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt the phone a little to one side and hold it there."
           }
         }
       }

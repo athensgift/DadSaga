@@ -11,7 +11,7 @@ struct BundledSwampScriptRepositoryTests {
     func bundled() async throws {
         let script = try await BundledSwampScriptRepository().fetchScript()
 
-        #expect(script.pools.count == 19)
+        #expect(script.pools.count == 22)
         for (name, lines) in script.pools {
             #expect(!lines.isEmpty, "\(name)")
             for line in lines {

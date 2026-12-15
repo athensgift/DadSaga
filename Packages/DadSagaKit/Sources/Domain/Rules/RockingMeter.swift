@@ -1,11 +1,12 @@
 import Foundation
 
-/// How the dad rocks, at one moment.
-public enum Rocking: Hashable, Sendable {
-    /// Nothing moves. The hero still sways a little by himself.
+/// What the dad's hands do for the baby, at one moment.
+public enum Handling: Hashable, Sendable {
+    /// No gesture. The hero goes on by himself.
     case still
+    /// The gesture of what he is doing: rocking, stroking, holding close, tipping the bottle.
     case gentle
-    /// Too quick: the swaying stops until it is calm again.
+    /// Too quick: what he does waits until it is calm again.
     case abrupt
 }
 
@@ -51,7 +52,7 @@ public struct RockingMeter: Sendable {
     public init() {}
 
     /// What the dad is doing, now that `seconds` have passed since the last sample.
-    public mutating func read(_ sample: RockingSample, seconds: Double) -> Rocking {
+    public mutating func read(_ sample: RockingSample, seconds: Double) -> Handling {
         defer { lastTilt = sample.tilt }
         guard let lastTilt, seconds > 0 else { return sinceAbrupt < Limit.calmAgain ? .abrupt : .still }
         let now = (sample.tilt - lastTilt) / seconds

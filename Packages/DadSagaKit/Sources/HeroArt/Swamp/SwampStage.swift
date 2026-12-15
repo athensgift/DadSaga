@@ -14,7 +14,11 @@ public struct SwampStage: View {
     }
 
     /// What he is doing with the baby in his arms.
-    public enum Comforting: Equatable, Sendable { case holding, rocking, singing, hugging }
+    public enum Comforting: Equatable, Sendable {
+        case holding, rocking, singing, hugging
+        /// With a bottle, tipped by `pour`, from 0 to 1.
+        case feeding(pour: Double)
+    }
 
     static let designSize = CGSize(width: 390, height: 300)
     /// Room above the drawing for the tallest hat, a bulb over a turban. Only the Swamp shows there.
@@ -110,11 +114,19 @@ public struct SwampStage: View {
         }
     }
 
+    private var pour: Double? {
+        if case .feeding(let pour) = comforting { pour } else { nil }
+    }
+
+    /// With the bottle at its mouth it looks up at him and drinks.
+    private var shownMood: SwampBabyMood { pour == nil ? mood : .awake }
+
     private func figure(pose: HeroPose) -> some View {
         let height: CGFloat = 286
         let size = HeroFigure.designSize
         return ArtView(node: SwampDadArt.dad(
-            cast, baby: picture == .inCot ? nil : mood, isHugging: picture != .inCot && comforting == .hugging, pose: pose
+            cast, baby: picture == .inCot ? nil : shownMood, isHugging: picture != .inCot && comforting == .hugging,
+            bottle: picture == .inCot ? nil : pour, pose: pose
         ))
         .frame(width: size.width, height: size.height)
         .scaleEffect(height / size.height)
@@ -133,7 +145,7 @@ public struct SwampStage: View {
     /// The cry is drawn, never played: arcs leaving the baby, fewer as it calms.
     @ViewBuilder
     private func cry(time: TimeInterval) -> some View {
-        let arcs = switch mood {
+        let arcs = switch shownMood {
         case .crying: 3
         case .sobbing: 1
         default: 0

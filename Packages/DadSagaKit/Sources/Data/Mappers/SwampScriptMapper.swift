@@ -5,8 +5,9 @@ extension SwampScriptDTO {
         SwampScript(
             opening: opening.map { $0.toDomain() },
             comforts: [
-                .rocking: comforts.rocking.toDomain(),
+                .feed: comforts.feed.toDomain(),
                 .nappy: comforts.nappy.toDomain(),
+                .rocking: comforts.rocking.toDomain(),
                 .song: comforts.song.toDomain(),
                 .hug: comforts.hug.toDomain()
             ],

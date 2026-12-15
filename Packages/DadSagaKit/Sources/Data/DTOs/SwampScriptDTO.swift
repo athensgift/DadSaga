@@ -13,8 +13,9 @@ struct SwampScriptDTO: Decodable, Sendable {
     }
 
     struct Comforts: Decodable, Sendable {
-        let rocking: Reactions
+        let feed: Reactions
         let nappy: Reactions
+        let rocking: Reactions
         let song: Reactions
         let hug: Reactions
     }

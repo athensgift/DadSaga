@@ -7,7 +7,7 @@ struct RockingMeterTests {
     /// Reads a phone swung `degrees` to each side, once every `period` seconds.
     private func swing(
         _ meter: inout RockingMeter, degrees: Double, period: Double, rate: Double, for seconds: Double = 6
-    ) -> [Rocking] {
+    ) -> [Handling] {
         (0..<Int(seconds * rate)).map { index in
             let time = Double(index) / rate
             return meter.read(RockingSample(tilt: degrees * sin(time * 2 * .pi / period)), seconds: 1 / rate)

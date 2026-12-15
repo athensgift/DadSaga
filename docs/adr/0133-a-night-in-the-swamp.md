@@ -19,12 +19,12 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 ## Decision
 
 ### 1. The rules: `SwampNight`, pure, in Domain
-- `SwampNight` is a value with the night's `need` (a `Comfort`: `rocking`, `nappy`, `song`, `hug`), how calm the baby is
-  (0 to 1), what the dad is doing, and the stage: `crying`, `awake`, `drowsy`, `inCot`.
+- `SwampNight` is a value with the night's `need` (a `Comfort`: `feed`, `nappy`, `rocking`, `song`, `hug`), how calm the
+  baby is (0 to 1), what the dad is doing, and the stage: `crying`, `awake`, `drowsy`, `inCot`.
 - **Two acts.** The answer ends the crying, not the night: the baby is then wide awake and looking at him, and rocking,
   a song or a hug, whichever he likes, brings the sleep. So a first guess that happens to be right doesn't end the night
   in twenty seconds.
-- **No clock in it.** The screen tells it how many seconds passed (`advance(seconds:rocking:)`).
+- **No clock in it.** The screen tells it how many seconds passed (`advance(seconds:handling:)`).
 - **Calm only rises.** A comfort that isn't the answer soothes a little and gets a kind, funny line, never "wrong". The
   answer ends the crying.
 - **Being held soothes too**, from the first second to the last. Doing nothing ends the crying in about 60 seconds and
@@ -37,9 +37,11 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 ### 2. No trick to learn
 - A night can settle with the answer found or with time alone. The second has its own closing lines: you never found out
   why, and that happens.
-- A hug is one of the four answers, and the baby is in his arms all along.
-- The night opens after a feed, worded for breast and bottle alike, and says that food comes first on the list and
-  tonight that one is done. No line may suggest that a crying baby is never hungry, or that a recent feed rules it out.
+- A hug is one of the five answers, and the baby is in his arms all along.
+- **The bottle is first on the list,** as food is on the card's, and the opening says so: tonight may be hunger. Nothing
+  says what milk is in it or how much the baby drank. The baby sets the pace: when it turns away, he doesn't push it. The
+  bottle is offered only while it cries, never as a way to sleep. No line may suggest that a crying baby is never hungry.
+  (The owner asked for it after playing the first version, whose night opened after a feed.)
 - One closing line in the pool carries the card's way out: at your limit, lay the baby on its back in the cot and leave
   the room for a few minutes.
 
@@ -82,24 +84,32 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 - The scene is always dark, with the tokens' dark values for the figures and its own fixed colours for the place. Text
   stands on `DSColor.surface`, never on the drawing, so the contrast already tested holds and no token is added.
 
-### 5. Rocking: tilt, a slow drag or a button
+### 5. A gesture for each comfort, none of them needed
+| What he does | The gesture |
+| --- | --- |
+| Rocks | The phone's tilt, a slow drag across the picture, or "Rock once" |
+| Changes the nappy | Slides the old one out and the clean one in: it follows his finger |
+| Sings | Strokes the picture slowly; notes leave his finger |
+| Cuddles | Rests his finger on the picture: the two come closer, and the phone taps softly like a heart |
+| Gives the bottle | Tilts the phone a little to either side, or drags, and holds it there |
+
+- **With no gesture it goes on by itself,** in twice the time, in both acts. So no gesture is a test, and the game plays
+  the same with VoiceOver.
 - `RockingMeter` (Domain, pure) reads samples of a tilt in degrees and a jolt in g, and answers `still`, `gentle` or
-  `abrupt`. The dad's drag makes the same samples, so one rule judges both.
-- **Abrupt stops the motion** and the line says "Gently". Nothing is lost, and it goes on after a calm second. Sitting
-  still also counts, more slowly, in both acts: the hero rocks by himself.
-- **No setting.** While he rocks, the phone's tilt, a slow drag across the picture and a "Rock once" button all work,
-  and the hint names the drag where there is no sensor.
+  `abrupt` (`Handling`). A finger makes the same samples, so one rule judges every gesture but the nappy's and the cuddle's.
+- **Abrupt stops the motion** and the line says "Gently". Nothing is lost, and it goes on after a calm second.
+- **No setting.** The tilt and the finger both work at any time, and where there is no sensor the hint names the finger.
 - `RockingSensing` is a `@MainActor` protocol in Presentation and `MotionRockingSensor` its implementation, inside
   `#if os(iOS)`, as `SagaMusicPreviewer` is for sound: it is one screen's input, not the saga's data, so Application
   has no port for it. The container makes the one `CMMotionManager`.
 - It uses device motion **without a handler**: the screen reads `deviceMotion` about 30 times a second. No closure runs
-  on another queue, so nothing crosses actors. It starts with the rocking step and stops with it, in the background and
-  on close.
+  on another queue, so nothing crosses actors. It runs only while he rocks or gives the bottle, and stops with them, in
+  the background and on close.
 - The interface isn't locked to an orientation: a gentle tilt is far below what turns it. If it does turn, the sample is
   dropped and the meter starts again.
 
 ### 6. Sound
-- **The cry is drawn, never heard.** Nothing plays until he taps "Sing": then `music-box-lullaby`, about 12 seconds at a
+- **The cry is drawn, never heard.** Nothing plays until he taps "Sing": then `music-box-lullaby`, up to 20 seconds at a
   low volume through `SagaMusicPreviewer`.
 - The audio session stays the default (ADR-0046 §3): the Ring/Silent switch silences it, and it interrupts other audio.
 - The step works the same muted: notes rise and the line says he hums. A track that can't be read changes nothing.
@@ -117,10 +127,11 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 
 ### 8. Accessibility
 - VoiceOver: the picture is one element that says how the baby is, then the line, then the buttons, then Close. A new
-  line is announced. The four comforts, "Rock once" and "Into the cot" are ordinary buttons.
+  line is announced. The five comforts, "Rock once" and "Into the cot" are ordinary buttons.
 - Reduce Motion: no swing, no drifting notes, figures at rest; faces and words change without moving.
 - At the accessibility text sizes the buttons are one column, and words and buttons scroll.
-- Haptics: one soft tap at each end of a gentle swing, only with the existing setting on. None for an abrupt move.
+- Haptics: soft taps at each end of a gentle swing, with each note and as a heartbeat in the cuddle, only with the
+  existing setting on. None for an abrupt move.
 
 ### 9. Nothing stored, nothing earned
 No progress event, XP, title, counter or notification, so no schema, copy or sync change. A game tap isn't something he
@@ -156,8 +167,7 @@ did for his child (ADR-0006).
 - **A framework for other worlds' games:** there is one game, and its fun is unproven.
 
 ## Consequences
-- Left out on purpose: Android, other worlds, XP or a "played" mark, a sound setting, feeding as a step, a gesture for
-  the nappy, a second parent, snapshots.
+- Left out on purpose: Android, other worlds, XP or a "played" mark, a sound setting, a second parent, snapshots.
 - If it isn't fun, deleting it is a revert: nothing is stored and no content id is spent.
 - Renaming a part in HeroArt can break the scene. Its test says so.
 - The baby takes the child's own look (`ChildFeatures`, ADR-0131) like every other drawing of the child.

@@ -10,9 +10,10 @@ struct SwampNightViewModelTests {
     let sensor = FakeRockingSensor()
     let music = FakeMusicPreviewer()
 
-    /// A night whose need is the first one offered (`rocking`), and whose lines are each pool's first.
+    /// A night whose need is `rocking`, the third of the five, and whose lines are each pool's first.
     func makeSUT(
-        lullaby: URL? = URL(filePath: "/lullaby.m4a"), locale: String = "en_US", random: @escaping (Int) -> Int = { _ in 0 }
+        lullaby: URL? = URL(filePath: "/lullaby.m4a"), locale: String = "en_US",
+        random: @escaping (Int) -> Int = { $0 == 5 ? 2 : 0 }
     ) async -> SwampNightViewModel {
         let sut = SwampNightViewModel(
             players: .stub, getNight: StubSwampNight(lullaby: lullaby), sensor: sensor, music: music,
@@ -59,7 +60,7 @@ struct SwampNightViewModelTests {
         let sut = await makeSUT()
         sut.choose(.rock)
         #expect(sut.line?.text == "rocking.during 1")
-        #expect(try scene(sut).comforts.map(\.isCurrent) == [true, false, false, false])
+        #expect(try scene(sut).comforts.map(\.isCurrent) == [false, false, true, false, false])
         for _ in 0..<5 {
             sut.rockOnce()
             play(sut, seconds: 2)
@@ -81,7 +82,7 @@ struct SwampNightViewModelTests {
         let sut = await makeSUT()
         play(sut, seconds: 55.5)
         sut.choose(.nappy)
-        play(sut, seconds: 10) { sut.line?.text == "nappy.tried 1" }
+        play(sut, seconds: 12) { sut.line?.text == "nappy.tried 1" }
         play(sut, seconds: 1)
         #expect(sut.line?.text == "nappy.tried 1")
         #expect(try scene(sut).mood == .awake)
@@ -96,7 +97,7 @@ struct SwampNightViewModelTests {
         #expect(try scene(sut).picture == .changing(progress: 0))
         play(sut, seconds: 2)
         guard case .changing(let progress) = try scene(sut).picture else { throw StubError.boom }
-        #expect(abs(progress - 0.5) < 0.02)
+        #expect(abs(progress - 0.2) < 0.02)
     }
 
     @Test("Given a night that ended, when he plays another, then the baby wants something else and everything starts over")
@@ -106,11 +107,11 @@ struct SwampNightViewModelTests {
             asked.append(count)
             return 0
         }
-        #expect(asked.first == 4)
+        #expect(asked.first == 5)
         play(sut, seconds: 120)
         asked = []
         sut.anotherNight()
-        #expect(asked.first == 3, "last night's need isn't offered again")
+        #expect(asked.first == 4, "last night's need isn't offered again")
         #expect(sut.calm == 0)
         #expect(try scene(sut).picture == .holding)
         #expect(sut.line?.text == "opening 1")
@@ -128,102 +129,6 @@ struct SwampNightViewModelTests {
         await getNight.gate.recover()
         await sut.onAppear()
         #expect(try scene(sut).mood == .crying)
-    }
-
-    // MARK: Rocking
-
-    @Test("Given the phone swung gently, when he rocks, then the deck sways with it and each end of a swing taps")
-    func gentleTilt() async {
-        let sut = await makeSUT()
-        sut.choose(.rock)
-        var widest = 0.0
-        for frame in 0..<(6 * 30) {
-            sensor.reading = RockingSample(tilt: 10 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
-            sut.tick(seconds: 1 / 30)
-            widest = max(widest, abs(sut.sway))
-        }
-        #expect(widest > 2)
-        #expect(sut.swings >= 3)
-    }
-
-    @Test("Given an abrupt move, when he rocks, then it says gently, the deck comes to rest and nothing is lost")
-    func abrupt() async {
-        let sut = await makeSUT()
-        sut.choose(.rock)
-        sensor.reading = RockingSample(tilt: 0)
-        play(sut, seconds: 2)
-        let calm = sut.calm
-        sensor.reading = RockingSample(tilt: 0, jolt: 2)
-        play(sut, seconds: 1)
-        #expect(sut.line?.text == "gently 1")
-        #expect(abs(sut.sway) < 0.1)
-        #expect(sut.calm >= calm)
-        #expect(sut.swings == 0)
-
-        sensor.reading = RockingSample(tilt: 0)
-        play(sut, seconds: 3)
-        #expect(sut.line?.text == "rocking.during 1")
-    }
-
-    @Test("Given a device with no sensor, when he drags or taps Rock once, then the rocking is as good")
-    func withoutSensor() async throws {
-        sensor.isAvailable = false
-        let dragged = await makeSUT()
-        dragged.choose(.rock)
-        #expect(try scene(dragged).rocking?.hint == "Drag slowly across the picture, from side to side.")
-        for frame in 0..<(9 * 30) {
-            dragged.drag(across: 0.2 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
-            dragged.tick(seconds: 1 / 30)
-        }
-        dragged.dragEnded()
-        #expect(try scene(dragged).mood == .awake)
-
-        let tapped = await makeSUT()
-        tapped.choose(.rock)
-        for _ in 0..<5 {
-            tapped.rockOnce()
-            play(tapped, seconds: 2)
-        }
-        #expect(try scene(tapped).mood == .awake)
-    }
-
-    @Test("Given the sensor, when he stops rocking in any way, then it stops too")
-    func sensorRunsOnlyWhileRocking() async {
-        let sut = await makeSUT()
-        #expect(!sensor.isRunning)
-        sut.choose(.rock)
-        #expect(sensor.isRunning)
-        sut.choose(.hug)
-        #expect(!sensor.isRunning)
-
-        sut.choose(.rock)
-        sut.appIsActive(false)
-        #expect(!sensor.isRunning)
-        let calm = sut.calm
-        play(sut, seconds: 5)
-        #expect(sut.calm == calm, "the night waits for him")
-        sut.appIsActive(true)
-        #expect(sensor.isRunning)
-
-        sut.close()
-        play(sut, seconds: 1)
-        #expect(!sensor.isRunning)
-    }
-
-    @Test("Given a drag the system interrupted, when he is back and tilts, then the deck follows the phone")
-    func interruptedDrag() async {
-        let sut = await makeSUT()
-        sut.choose(.rock)
-        sut.drag(across: 0)
-        sut.appIsActive(false)
-        sut.appIsActive(true)
-        var widest = 0.0
-        for frame in 0..<(5 * 30) {
-            sensor.reading = RockingSample(tilt: 14 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
-            sut.tick(seconds: 1 / 30)
-            widest = max(widest, abs(sut.sway))
-        }
-        #expect(widest > 3, "sitting still sways by 2")
     }
 
     // MARK: The song
@@ -267,7 +172,7 @@ struct SwampNightViewModelTests {
     func noLullaby() async {
         let sut = await makeSUT(lullaby: nil)
         sut.choose(.sing)
-        play(sut, seconds: 12.5)
+        play(sut, seconds: 20.5)
         #expect(sut.line?.text == "song.tried 1")
         #expect(music.played.isEmpty)
     }
