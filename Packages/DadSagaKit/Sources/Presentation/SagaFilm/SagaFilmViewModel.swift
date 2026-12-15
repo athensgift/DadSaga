@@ -215,15 +215,13 @@ public final class SagaFilmViewModel: Identifiable {
 
     /// From the finished film back to the choices. The film isn't kept.
     public func makeAnother() async {
-        guard case .made = state else { return }
-        // The film goes first, so nothing made after this can be deleted with it.
-        await renderer.discardFilms()
-        guard case .made = state else { return }
+        guard case .made(let made) = state else { return }
         showChoices(notice: nil)
+        await renderer.discard(made.url)
     }
 
-    /// The sheet was dismissed: stops a film being made, waits until it has stopped, and deletes every film. Safe to
-    /// call more than once.
+    /// The sheet was dismissed: stops a film being made, waits until it has stopped, and deletes this sheet's film,
+    /// never another's. Safe to call more than once.
     public func close() async {
         generation += 1
         loads += 1
@@ -233,13 +231,15 @@ public final class SagaFilmViewModel: Identifiable {
         let task = filmTask
         filmTask = nil
         task?.cancel()
-        _ = await task?.result
+        // A film finished just before the cancel is still this sheet's to delete.
+        var film = try? await task?.value.url
+        if case .made(let made) = state { film = made.url }
         switch state {
         case .making, .made: showChoices(notice: nil)
         case .ready: refreshChoices()
         case .loading, .unavailable: break
         }
-        await renderer.discardFilms()
+        if let film { await renderer.discard(film) }
     }
 
     // MARK: Building

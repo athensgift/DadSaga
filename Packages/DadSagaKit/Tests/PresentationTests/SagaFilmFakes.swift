@@ -225,6 +225,8 @@ actor FakeFilmRenderer: SagaFilmRendering {
         case noSpace
         /// Waits after its progress: `letGo()` finishes the film, cancelling stops it.
         case wait
+        /// Waits like `wait`, but a cancel comes too late to stop the film: it is made all the same.
+        case filmDespiteCancel
     }
 
     nonisolated let folder = FileManager.default.temporaryDirectory
@@ -263,7 +265,6 @@ actor FakeFilmRenderer: SagaFilmRendering {
     }
 
     func render(_ script: SagaFilmScript, progress: @escaping @MainActor @Sendable (Double) -> Void) async throws -> URL {
-        await discardFilms()
         scripts.append(script)
         for step in steps {
             await progress(step)
@@ -278,6 +279,9 @@ actor FakeFilmRenderer: SagaFilmRendering {
             var waiting = release.makeAsyncIterator()
             _ = await waiting.next()
             try Task.checkCancellation()
+        case .filmDespiteCancel:
+            var waiting = release.makeAsyncIterator()
+            _ = await waiting.next()
         }
         let film = folder.appending(path: UUID().uuidString, directoryHint: .isDirectory)
             .appending(path: script.title + ".mp4", directoryHint: .notDirectory)
@@ -286,8 +290,8 @@ actor FakeFilmRenderer: SagaFilmRendering {
         return film
     }
 
-    func discardFilms() async {
-        try? FileManager.default.removeItem(at: folder)
+    func discard(_ film: URL) async {
+        try? FileManager.default.removeItem(at: film.deletingLastPathComponent())
     }
 }
 
