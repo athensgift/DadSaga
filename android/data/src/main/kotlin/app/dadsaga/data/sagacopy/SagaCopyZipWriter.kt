@@ -26,11 +26,12 @@ internal class SagaCopyZipWriter(
     private val app: String,
 ) {
     /**
-     * Writes [copy] to [output], which it never closes, asking [photo] for each photo's bytes as the photo store holds
-     * them. [progress] goes from 0 to 1 as the photos are written.
+     * Writes [copy], in the lowest format that can name the whole saga (ADR-0131 §5), to [output], which it never
+     * closes, asking [photo] for each photo's bytes as the photo store holds them. [progress] goes from 0 to 1 as the
+     * photos are written.
      *
      * Throws [SagaCopyException] with `Failed` for a copy its reader would refuse (ADR-0090 §4): a saga
-     * [SagaCopyRules] refuses, a photo id that isn't a UUID, a birth day format 1 can't name, text that isn't Unicode
+     * [SagaCopyRules] refuses, a photo id that isn't a UUID, a birth day the format can't name, text that isn't Unicode
      * (a lone surrogate), an entry past its limit, or a JSON entry past its values' limit. An I/O error of [output],
      * whatever [photo] throws, and a cancellation pass through unchanged; what was written by then is no copy, and
      * nothing more is written after it.
@@ -42,12 +43,11 @@ internal class SagaCopyZipWriter(
         progress: (Double) -> Unit,
     ) {
         checkWritable(copy)
-        val manifest = SagaCopyV1Json.manifest(copy, app)
-        val saga =
+        val (formatVersion, saga) =
             try {
-                SagaCopyV1Json.saga(copy)
+                SagaCopyV1Json.saga(copy)?.let { 1 to it } ?: (2 to SagaCopyV2Json.saga(copy))
             } catch (_: SagaCopyNameException) {
-                fail("a value format 1 can't name")
+                fail("a value the format can't name")
             } catch (_: CharacterCodingException) {
                 fail("text that isn't Unicode")
             }
@@ -56,6 +56,7 @@ internal class SagaCopyZipWriter(
         } catch (_: JsonReadException) {
             fail("saga.json is past its values' limit")
         }
+        val manifest = SagaCopyV1Json.manifest(copy, app, formatVersion)
         val zip = CopyZipOutputStream(Unclosed(output))
         var written = false
         try {

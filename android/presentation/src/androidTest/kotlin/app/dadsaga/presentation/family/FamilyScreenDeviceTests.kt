@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.LocalizedText.Verbatim
@@ -126,6 +127,7 @@ class FamilyScreenDeviceTests {
             birthDay = today.minusMonths(4),
             gender = ChildGender.BOY,
             skin = AvatarSkin.MEDIUM_LIGHT,
+            features = ChildFeatures.STANDARD,
             companion = CompanionStage.BABY,
         )
 

@@ -2,6 +2,7 @@ package app.dadsaga.presentation.shared
 
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import java.time.LocalDate
 import java.util.UUID
@@ -23,6 +24,7 @@ data class ChildCardState(
     val birthDay: LocalDate,
     val gender: ChildGender,
     val skin: AvatarSkin,
+    val features: ChildFeatures,
     val companion: CompanionStage,
 ) {
     companion object {
@@ -40,6 +42,7 @@ data class ChildCardState(
                 birthDay = draft.birthDay.localDate,
                 gender = draft.gender.childGender,
                 skin = draft.skinTone.avatarSkin,
+                features = draft.look.childFeatures,
                 companion = CompanionStage.of(draft.child().age(today)),
             )
     }

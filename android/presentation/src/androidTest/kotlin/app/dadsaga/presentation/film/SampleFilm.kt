@@ -3,6 +3,7 @@ package app.dadsaga.presentation.film
 import app.dadsaga.application.Soundtrack
 import app.dadsaga.application.SoundtrackLicence
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.heroart.HeroItem
@@ -44,6 +45,7 @@ internal object SampleFilm {
                 stage,
                 ChildGender.BOY,
                 AvatarSkin.LIGHT,
+                ChildFeatures.STANDARD,
                 emptySet(),
             ),
         )
