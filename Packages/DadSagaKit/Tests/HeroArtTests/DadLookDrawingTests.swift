@@ -17,8 +17,8 @@ struct DadLookDrawingTests {
     /// The leaves of the hair in front of the head and behind it, placed from the head's centre.
     private func hairLeaves(_ body: ArtNode) -> [ArtNode] {
         (body.child("head")?.children ?? []).flatMap { part -> [ArtNode] in
-            if part.part == "hair" { return part.children }
-            let behind = ["hair.back", "hair.under", "afro", "braid", "crossing", "bun"]
+            if ["hair", "hair.edge"].contains(part.part) { return part.children }
+            let behind = ["hair.back", "hair.under", "afro", "braid", "crossing", "bun", "tail"]
             return behind.contains { part.part.hasPrefix($0) } ? [part] : []
         }
     }
@@ -68,7 +68,7 @@ struct DadLookDrawingTests {
     func hairStaysUnderTheHat() throws {
         for style in Style.allCases {
             guard let edge = style.hatEdge else { continue }
-            for hair in [Features.Hair.thinning, .afro, .braids, .bun] {
+            for hair in [Features.Hair.thinning, .afro, .braids, .bun, .ponytail] {
                 for color in Features.HairColor.allCases {
                     let leaves = try hairLeaves(body(style, Features(hair: hair, hairColor: color)))
                     #expect(!leaves.isEmpty, "\(style) \(hair)")
@@ -223,11 +223,32 @@ struct DadLookDrawingTests {
             for color in Features.HairColor.allCases {
                 let body = try body(.hero, Features(hair: hair, hairColor: color, beard: .full))
                 let leaves = hairLeaves(body) + (body.child("head")?.child("beard")?.children ?? [])
-                let edges = leaves.filter { $0.part.hasSuffix(".edge") || $0.part == "hairline" }
+                let edges = leaves.filter { $0.part.hasSuffix(".edge") }
                 #expect(edges.isEmpty == (color != .white), "\(hair) \(color)")
                 #expect(edges.allSatisfy { $0.tone == .grey }, "\(hair) \(color)")
                 let strands = leaves.filter { $0.part.hasPrefix("beard.strand") }
                 #expect(strands.isEmpty == (color != .saltAndPepper), "\(hair) \(color)")
+            }
+        }
+    }
+
+    @Test("Given white hair, when drawn, then its edge is behind the face and no line of it crosses the face or the hair")
+    func whiteEdgeStaysBehindTheHead() throws {
+        for style in Style.allCases {
+            for hair in Features.Hair.allCases where ![.shaved, .turban].contains(hair) {
+                let body = try body(style, Features(hair: hair, hairColor: .white))
+                let head = try #require(body.child("head")).children
+                let face = try #require(head.firstIndex { $0.part == "face" })
+                let inFront = head[face...].filter { $0.part == "hair" }.flatMap(\.children)
+                #expect(!inFront.contains { $0.part.hasSuffix(".edge") }, "\(style) \(hair)")
+                #expect(head[..<face].contains { $0.part.hasSuffix(".edge") }, "\(style) \(hair)")
+                // The patch at the temples covers every line behind it.
+                if let patch = head.firstIndex(where: { $0.part == "hair.under" }) {
+                    #expect(!head[patch..<face].contains { $0.part.hasSuffix(".edge") }, "\(style) \(hair)")
+                }
+                if let quiff = body.children.firstIndex(where: { $0.part == "quiff.edge" }) {
+                    #expect(quiff < (body.children.firstIndex { $0.part == "head" } ?? 0), "\(style) \(hair)")
+                }
             }
         }
     }

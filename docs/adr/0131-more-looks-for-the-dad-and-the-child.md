@@ -38,7 +38,7 @@ It changes:
 
 | Part | 1.0 | New (stored value) |
 |---|---|---|
-| Hair | short, curly, long, shaved | `thinning`, `afro`, `braids`, `bun`, `sidePart`, `turban` |
+| Hair | short, curly, long, shaved | `thinning`, `afro`, `braids`, `bun`, `ponytail`, `sidePart`, `turban` |
 | Hair colour | black, brown, blond, red, grey | `darkBlond`, `saltAndPepper`, `white` |
 | Beard | none, short, full | `moustache`, `goatee`, `stubble`, `long` |
 | Glasses | see below | see below |
@@ -103,13 +103,14 @@ it and the brows follow the hair colour, as §7 says.
   | `afro` | Άφρο | Afro |
   | `braids` | Πλεξούδες | Braids |
   | `bun` | Κότσος | Bun |
+  | `ponytail` (dad and child) | Κοτσίδα | Ponytail |
   | `sidePart` | Με χωρίστρα στο πλάι | Side parting |
   | `turban` | Τουρμπάνι | Turban |
   | `darkBlond` (dad and child), `saltAndPepper`, `white` | Σκούρα ξανθά · Αλατοπίπερο · Λευκά | Dark blond · Salt and pepper · White |
   | `moustache`, `goatee`, `stubble`, `long` | Μουστάκι · Μουσάκι · Αξύριστα · Μακριά | Moustache · Goatee · Stubble · Long |
   | glasses `hero`, `square` | Του ήρωα · Τετράγωνα | The hero's own · Square |
   | child `little` | Λίγα ή καθόλου | Little or none |
-  | child `ponytail`, `pigtails`, `braids` | Αλογοουρά · Κοτσιδάκια · Πλεξούδες | Ponytail · Pigtails · Braids |
+  | child `pigtails`, `braids` | Κοτσιδάκια · Πλεξούδες | Pigtails · Braids |
   | child accessory `none`, `bow`, `clip`, `headband` | Κανένα · Φιόγκος · Κλιπ · Στέκα | None · Bow · Clip · Headband |
 
   Never "dreadlocks", "balding" or a joke: a name says what is seen. No name is tied to a faith, a people or a gender.
@@ -158,14 +159,15 @@ eyes or the crest's letter.
 | `afro` | a round mass, the band across it | volume at both sides below the edge |
 | `braids` | a cap of braids falling to the jaw | the same, from the edge down |
 | `bun` | pulled back, the bun on top | the bun at the nape, seen at one side |
+| `ponytail` | pulled back, the tail falling at one side | the tail from the nape, at one side |
 | `sidePart` | a dome with an off-centre line | as `short` |
 | `turban` | the turban | **the turban, in place of the hat or band** |
 
 - **The turban is never covered and covers no one's hero:** the cap, toque, hard hat or band isn't drawn over it, and the
   hero keeps his clothes, tools and tint. Cool Dad's shades stay. It is drawn in the hero's own tint, so no colour token
   is added. The hair colour then shows on the brows and the beard.
-- Super Dad's quiff stays for short, curly and long alone. The afro and the bun stop short of Smart Dad's bulb; over the
-  turban, which is round and higher than other hair, it rises.
+- Super Dad's quiff stays for short, curly and long alone. The afro, the bun and the ponytail stop short of Smart
+  Dad's bulb; over the turban, which is round and higher than other hair, it rises.
 - **Beards:** `moustache` alone; `goatee` with it; `stubble` dots over a faint shadow along the jaw, with skin
   between them, so it isn't read as a short beard; `long` tapers
   to above the crest's letter. A beard that leaves the lip bare gives the smile its outline, as `none` does.
@@ -174,7 +176,7 @@ eyes or the crest's letter.
   | Colour | Hair and quiff | Brows | Beard, moustache and goatee |
   |---|---|---|---|
   | `saltAndPepper` | black on top with grey strands, grey at the temples | black | grey with dark strands |
-  | `white` | white, with a thin grey edge where it meets skin | grey | white, with the same edge |
+  | `white` | white, with a thin grey edge around it, behind the head, so no line crosses the face | grey | white, with a grey edge |
 
   - White brows would vanish on the lighter skin tones, and a white smile in a white beard: the brows are grey, and the
     smile gets the outline it has on bare skin.

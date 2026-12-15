@@ -60,7 +60,7 @@ extension HeroFigureArt {
     ) -> ArtNode {
         let tones = features.hairColor.tones
         let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
-        var parts = hairBehind(features, hatEdge: hatEdge)
+        var parts = hairBehind(features, skin: skin, hatEdge: hatEdge)
         parts += sides.map { name, side in
             .shape("ear.\(name)", .circle, 8, 8, .solid(.skin(skin, .shade)), x: side * 20, y: -23)
         }

@@ -2,13 +2,13 @@ import ContractTestSupport
 import Foundation
 import Testing
 
-/// Records `contract/hero-art/` (ADR-0093 §4), which Android's `:heroart` replays: the dad's description over 41
+/// Records `contract/hero-art/` (ADR-0093 §4), which Android's `:heroart` replays: the dad's description over 45
 /// figures, the children's over 10, the wardrobe's eight icons, the custom shapes' paths, and HeroArt's own colours.
 /// One writing test per file.
 @Suite("Contract hero art", .serialized)
 @MainActor
 struct ContractHeroArtTests {
-    @Test("Given the 41 figures, when described, then the description is the one recorded")
+    @Test("Given the 45 figures, when described, then the description is the one recorded")
     func recordedDad() throws {
         try Contract.check(DadContract(HeroArtCases.figures), at: "hero-art/geometry/dad.json")
     }

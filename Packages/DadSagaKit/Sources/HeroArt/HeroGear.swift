@@ -10,7 +10,12 @@ extension HeroFigureArt {
         let hasTurban = features.hair == .turban
         let turban = hasTurban ? [turban(style.tintInk)] : []
         switch style {
-        case .hero: return turban + quiff(features, sway: pose.sway)
+        case .hero:
+            let strand = features.hairColor.tones.hairStrand.map { tone in
+                ArtNode.shape("quiff.strand", .capsule, 11, 1.6, .solid(.hair(tone)), x: 5, y: -52,
+                              rotation: quiffTilt(sway: pose.sway))
+            }
+            return turban + quiff(features, sway: pose.sway).flatMap { [$0, strand].compactMap { $0 } }
         case .cool:
             let shades = style.wornGlasses(features.glasses) == .shades ? shades(glow: pose.glow) : []
             let cap = (hasTurban ? [] : capParts()) + shades
@@ -25,14 +30,16 @@ extension HeroFigureArt {
     /// Over short, curly and long hair alone.
     private static func quiff(_ features: HeroFeatures, sway: Double) -> [ArtNode] {
         guard [.short, .curly, .long].contains(features.hair) else { return [] }
-        let tones = features.hairColor.tones
-        return edged([
-            .shape("quiff", .ellipse, 20, 11, .solid(.hair(tones.hair)), x: 5, y: -51,
-                   rotation: .degrees(-18 + sway * 0.5))
-        ], tones.edge) + (tones.hairStrand.map { strand in
-            [.shape("quiff.strand", .capsule, 11, 1.6, .solid(.hair(strand)), x: 5, y: -52,
-                    rotation: .degrees(-18 + sway * 0.5))]
-        } ?? [])
+        return [.shape("quiff", .ellipse, 20, 11, .solid(.hair(features.hairColor.tones.hair)), x: 5, y: -51,
+                       rotation: quiffTilt(sway: sway))]
+    }
+
+    private static func quiffTilt(sway: Double) -> ArtRotation { .degrees(-18 + sway * 0.5) }
+
+    /// Super Dad's quiff has its edge behind the head, like the rest of his hair: no line where it meets the hair.
+    static func quiffEdge(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> [ArtNode] {
+        guard style == .hero else { return [] }
+        return silhouettes(quiff(features, sway: pose.sway), features.hairColor.tones.edge)
     }
 
     private static func capParts() -> [ArtNode] {

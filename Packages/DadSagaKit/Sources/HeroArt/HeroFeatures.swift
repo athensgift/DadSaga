@@ -5,7 +5,7 @@ import SwiftUI
 /// before he could choose.
 public struct HeroFeatures: Equatable, Sendable {
     public enum Hair: Sendable, CaseIterable {
-        case short, curly, long, shaved, thinning, afro, braids, bun, sidePart, turban
+        case short, curly, long, shaved, thinning, afro, braids, bun, ponytail, sidePart, turban
     }
 
     public enum HairColor: Sendable, CaseIterable { case black, brown, darkBlond, blond, red, grey, saltAndPepper, white }

@@ -36,7 +36,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `rules/screen-queries.json` | Home's overview and the timeline (`DefaultGetHomeOverviewUseCase`, `DefaultGetTimelineUseCase`) over four sagas on `catalog/`: the child's fallback, a world choice dropped or unknown, ahead and beyond content, the situational split, the family filter (the children and the entries the timeline reads in one query), the day in the phone's zone and the film offered | `ContractScreenQueriesTests.recordedQueries` (DataTests) |
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
-| `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 41 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
+| `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 45 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
 | `hero-art/geometry/children.json` | The children's description (`ChildFigureArt.figure`) over 10 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0094) | `ContractHeroArtTests.recordedChildren` (HeroArtTests) |
 | `hero-art/geometry/items.json` | The wardrobe's icons (`HeroItemArt.icon`), each of the eight items detailed on its 24 x 24 canvas: stitching dashed, the blocks' letters as text, a legendary item's glow part way (ADR-0108) | `ContractHeroArtTests.recordedItems` (HeroArtTests) |
 | `hero-art/geometry/shapes.json` | The custom shapes' paths (trapezoid, shield, crest letter, mouth, sparkle), each in the rectangle it is drawn in and in an odd one | `ContractHeroArtTests.recordedShapes` (HeroArtTests) |
@@ -428,7 +428,7 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 
 ## Hero art
 The dad and the children as descriptions (ADR-0093, ADR-0094): `HeroArt`'s builders make a tree of `ArtNode`s that
-each platform's renderer draws. `dad.json` holds that tree for 41 figures and `children.json` for 10, which Kotlin's
+each platform's renderer draws. `dad.json` holds that tree for 45 figures and `children.json` for 10, which Kotlin's
 builders must make to the bit.
 
 ### What a node means
@@ -532,7 +532,7 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   and item, and 0 to 6 medals; the pairs the code ties together: Super Dad's quiff and
   a shaved head, the shades over glasses and Smart Dad's glasses without the choice, Strong Dad's wider arm holding
   the mug, two items in one slot.
-- **The 28 looks** after them are ADR-0131's, named by the whole look: each new hair free, under a hat and with Strong
+- **The 32 looks** after them are ADR-0131's, named by the whole look: each new hair free, under a hat and with Strong
   Dad's band, the turban in their place, each new beard, salt and pepper and white once on every kind of hair,
   some with a beard and some without, and each glasses choice on Smart Dad, Cool Dad and another.
 - **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the

@@ -9815,6 +9815,27 @@
               {
                 "children" : [
                   {
+                    "children" : [
+                      {
+                        "clip" : "rect 0.0 5.5 6.6 13.1",
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -24.0",
+                        "part" : "side.left.edge",
+                        "shape" : "circle",
+                        "size" : "43.6 43.6"
+                      },
+                      {
+                        "clip" : "rect 37.0 5.5 6.6 13.1",
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -24.0",
+                        "part" : "side.right.edge",
+                        "shape" : "circle",
+                        "size" : "43.6 43.6"
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
+                  {
                     "fill" : "skin.dark.shade",
                     "offset" : "-20.0 -23.0",
                     "part" : "ear.left",
@@ -9852,22 +9873,6 @@
                         "rotation" : "-18.0 0.0 0.0",
                         "shape" : "capsule",
                         "size" : "10.0 3.0"
-                      },
-                      {
-                        "clip" : "rect 0.0 5.5 6.6 13.1",
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -24.0",
-                        "part" : "side.left.edge",
-                        "shape" : "circle",
-                        "size" : "43.6 43.6"
-                      },
-                      {
-                        "clip" : "rect 37.0 5.5 6.6 13.1",
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -24.0",
-                        "part" : "side.right.edge",
-                        "shape" : "circle",
-                        "size" : "43.6 43.6"
                       },
                       {
                         "clip" : "rect 0.0 5.5 5.0 11.5",
@@ -11485,6 +11490,18 @@
               {
                 "children" : [
                   {
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -38.2",
+                        "part" : "dome.edge",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "43.6 27.200000000000003"
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
+                  {
                     "fill" : "hair.grey",
                     "offset" : "0.0 -34.0",
                     "part" : "afro.edge",
@@ -11653,13 +11670,6 @@
                         "part" : "dome",
                         "shape" : "ellipseArc 0.5 1.0",
                         "size" : "42.0 24.0"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -38.6",
-                        "part" : "hairline",
-                        "shape" : "capsule",
-                        "size" : "40.0 0.8"
                       }
                     ],
                     "part" : "hair"
@@ -12596,11 +12606,16 @@
               {
                 "children" : [
                   {
-                    "fill" : "hair.white",
-                    "offset" : "0.0 -35.75",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 8.5"
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -38.2",
+                        "part" : "dome.edge",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "43.6 27.200000000000003"
+                      }
+                    ],
+                    "part" : "hair.edge"
                   },
                   {
                     "fill" : "hair.grey",
@@ -12827,6 +12842,13 @@
                     "size" : "5.0 1.0"
                   },
                   {
+                    "fill" : "hair.white",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
+                  },
+                  {
                     "fill" : "skin.dark.shade",
                     "offset" : "-20.0 -23.0",
                     "part" : "ear.left",
@@ -12849,13 +12871,6 @@
                   },
                   {
                     "children" : [
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -38.2",
-                        "part" : "dome.edge",
-                        "shape" : "ellipseArc 0.5 1.0",
-                        "size" : "43.6 27.200000000000003"
-                      },
                       {
                         "fill" : "hair.white",
                         "offset" : "0.0 -39.0",
@@ -13353,13 +13368,6 @@
                 "children" : [
                   {
                     "fill" : "hair.black",
-                    "offset" : "0.0 -34.25",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 5.5"
-                  },
-                  {
-                    "fill" : "hair.black",
                     "offset" : "-19.5 -24.25",
                     "part" : "braid.left.back",
                     "rotation" : "14.0 0.0 -12.25",
@@ -13517,6 +13525,13 @@
                     "rotation" : "-4.0 0.0 -20.5",
                     "shape" : "capsule",
                     "size" : "5.0 1.0"
+                  },
+                  {
+                    "fill" : "hair.black",
+                    "offset" : "0.0 -34.25",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 5.5"
                   },
                   {
                     "fill" : "skin.mediumDark.shade",
@@ -13986,13 +14001,6 @@
                 "children" : [
                   {
                     "fill" : "hair.grey",
-                    "offset" : "0.0 -35.75",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 8.5"
-                  },
-                  {
-                    "fill" : "hair.grey",
                     "offset" : "-19.5 -26.5",
                     "part" : "braid.left.back",
                     "rotation" : "14.0 0.0 -14.5",
@@ -14182,6 +14190,13 @@
                     "rotation" : "-4.0 0.0 -25.0",
                     "shape" : "capsule",
                     "size" : "5.0 1.0"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
                   },
                   {
                     "fill" : "skin.medium.shade",
@@ -14715,13 +14730,6 @@
               {
                 "children" : [
                   {
-                    "fill" : "hair.grey",
-                    "offset" : "0.0 -35.75",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 8.5"
-                  },
-                  {
                     "fill" : "hair.black",
                     "offset" : "0.0 -50.0",
                     "part" : "bun",
@@ -14735,6 +14743,13 @@
                     "rotation" : "50.0 0.0 0.0",
                     "shape" : "capsule",
                     "size" : "1.5 6.0"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
                   },
                   {
                     "fill" : "skin.mediumLight.shade",
@@ -15306,11 +15321,23 @@
               {
                 "children" : [
                   {
-                    "fill" : "hair.white",
-                    "offset" : "0.0 -34.35",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 5.700000000000003"
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "-19.0 -33.2",
+                        "part" : "sideburn.left.edge",
+                        "shape" : "capsule",
+                        "size" : "5.6 9.6"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "19.0 -33.2",
+                        "part" : "sideburn.right.edge",
+                        "shape" : "capsule",
+                        "size" : "5.6 9.6"
+                      }
+                    ],
+                    "part" : "hair.edge"
                   },
                   {
                     "fill" : "hair.grey",
@@ -15325,6 +15352,13 @@
                     "part" : "bun",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
+                  },
+                  {
+                    "fill" : "hair.white",
+                    "offset" : "0.0 -34.35",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 5.700000000000003"
                   },
                   {
                     "fill" : "skin.light.shade",
@@ -15349,20 +15383,6 @@
                   },
                   {
                     "children" : [
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "-19.0 -33.2",
-                        "part" : "sideburn.left.edge",
-                        "shape" : "capsule",
-                        "size" : "5.6 9.6"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "19.0 -33.2",
-                        "part" : "sideburn.right.edge",
-                        "shape" : "capsule",
-                        "size" : "5.6 9.6"
-                      },
                       {
                         "fill" : "hair.white",
                         "offset" : "-19.0 -33.2",
@@ -15849,17 +15869,17 @@
                 "children" : [
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "0.0 -35.75",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 8.5"
-                  },
-                  {
-                    "fill" : "hair.darkBlond",
                     "offset" : "0.0 -50.0",
                     "part" : "bun",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
+                  },
+                  {
+                    "fill" : "hair.darkBlond",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
                   },
                   {
                     "fill" : "skin.medium.shade",
@@ -16259,6 +16279,2183 @@
             "offset" : "0.0 69.0",
             "part" : "shadow",
             "shape" : "ellipse",
+            "size" : "42.0 10.0"
+          },
+          {
+            "children" : [
+              {
+                "fill" : "ink.gold ink.orange",
+                "offset" : "0.0 25.0",
+                "part" : "cape",
+                "shape" : "trapezoid 0.55",
+                "size" : "62.0 58.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.tealShade",
+                    "offset" : "-9.0 40.0",
+                    "part" : "trouser.left",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "-10.35 51.5",
+                    "part" : "shoe.left",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "-9.450000000000001 46.5",
+                    "part" : "cuff.left",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "-10.35 56.5",
+                    "part" : "sole.left",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  },
+                  {
+                    "fill" : "ink.tealShade",
+                    "offset" : "9.0 40.0",
+                    "part" : "trouser.right",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "10.35 51.5",
+                    "part" : "shoe.right",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "9.450000000000001 46.5",
+                    "part" : "cuff.right",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "10.35 56.5",
+                    "part" : "sole.right",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  }
+                ],
+                "part" : "legs"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.medium.shade",
+                    "offset" : "0.0 -6.0",
+                    "part" : "neck",
+                    "shape" : "rectangle",
+                    "size" : "12.0 8.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.teal ink.tealShade",
+                        "offset" : "0.0 14.0",
+                        "part" : "garment",
+                        "shape" : "roundedRectangle 13.0",
+                        "size" : "40.0 40.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "fill" : "ink.gold ink.orange",
+                            "part" : "shield",
+                            "shape" : "shield",
+                            "size" : "21.0 21.0"
+                          },
+                          {
+                            "part" : "shield.edge",
+                            "shape" : "shield",
+                            "size" : "21.0 21.0",
+                            "stroke" : "ink.highlight 1.5"
+                          },
+                          {
+                            "offset" : "0.0 -1.5",
+                            "part" : "letter",
+                            "shape" : "crestLetter",
+                            "size" : "7.0 8.0",
+                            "stroke" : "ink.highlight 2.2 round round"
+                          }
+                        ],
+                        "offset" : "0.0 8.0",
+                        "part" : "crest"
+                      },
+                      {
+                        "fill" : "ink.gold",
+                        "offset" : "0.0 25.0",
+                        "part" : "belt",
+                        "shape" : "capsule",
+                        "size" : "40.0 5.0"
+                      }
+                    ],
+                    "part" : "outfit"
+                  }
+                ],
+                "part" : "torso"
+              },
+              {
+                "children" : [
+
+                ],
+                "part" : "medals"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.teal ink.tealShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.medium.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "-25.0 14.0",
+                "part" : "arm.left",
+                "rotation" : "8.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.teal ink.tealShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.medium.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "25.0 14.0",
+                "part" : "arm.right",
+                "rotation" : "-12.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "hair.brown",
+                    "offset" : "16.5 -44.0",
+                    "part" : "tail.top",
+                    "rotation" : "38.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "19.0 13.0"
+                  },
+                  {
+                    "fill" : "hair.brown",
+                    "offset" : "24.5 -25.5",
+                    "part" : "tail",
+                    "rotation" : "-7.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "11.0 33.0"
+                  },
+                  {
+                    "fill" : "hair.brown",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
+                  },
+                  {
+                    "fill" : "skin.medium.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.medium.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.medium.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.brown",
+                        "offset" : "0.0 -39.0",
+                        "part" : "dome",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "42.0 20.0"
+                      },
+                      {
+                        "fill" : "hair.brown",
+                        "offset" : "-19.0 -35.0",
+                        "part" : "sideburn.left",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      },
+                      {
+                        "fill" : "hair.brown",
+                        "offset" : "19.0 -35.0",
+                        "part" : "sideburn.right",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      }
+                    ],
+                    "part" : "hair"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "-13.0 -22.5",
+                    "part" : "blush.left",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "13.0 -22.5",
+                    "part" : "blush.right",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "clip" : "rect 0.0 26.0 40.0 14.0",
+                        "fill" : "hair.brown@0.1",
+                        "offset" : "0.0 -24.0",
+                        "part" : "stubble",
+                        "shape" : "circle",
+                        "size" : "40.0 40.0"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-14.5 -16.0",
+                        "part" : "stubble.dot.0",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "14.5 -16.0",
+                        "part" : "stubble.dot.1",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-11.0 -14.0",
+                        "part" : "stubble.dot.2",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "11.0 -14.0",
+                        "part" : "stubble.dot.3",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-13.0 -12.0",
+                        "part" : "stubble.dot.4",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "13.0 -12.0",
+                        "part" : "stubble.dot.5",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-9.0 -10.5",
+                        "part" : "stubble.dot.6",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "9.0 -10.5",
+                        "part" : "stubble.dot.7",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-10.5 -8.0",
+                        "part" : "stubble.dot.8",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "10.5 -8.0",
+                        "part" : "stubble.dot.9",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-6.0 -8.0",
+                        "part" : "stubble.dot.10",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "6.0 -8.0",
+                        "part" : "stubble.dot.11",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-7.0 -5.8",
+                        "part" : "stubble.dot.12",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "7.0 -5.8",
+                        "part" : "stubble.dot.13",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-2.5 -7.5",
+                        "part" : "stubble.dot.14",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "2.5 -7.5",
+                        "part" : "stubble.dot.15",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "-3.0 -5.0",
+                        "part" : "stubble.dot.16",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "fill" : "hair.brown@0.75",
+                        "offset" : "3.0 -5.0",
+                        "part" : "stubble.dot.17",
+                        "shape" : "circle",
+                        "size" : "1.3 1.3"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "fill" : "ink.highlight",
+                            "part" : "lips",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "fill" : "ink.ink",
+                            "offset" : "0.0 1.2",
+                            "opacity" : "0.0",
+                            "part" : "inner",
+                            "scale" : "0.62 0.62 0.0 -4.5",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "part" : "outline",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0",
+                            "stroke" : "ink.ink 1.0"
+                          }
+                        ],
+                        "offset" : "0.0 -14.0",
+                        "part" : "mouth"
+                      }
+                    ],
+                    "part" : "beard"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "-8.0 -28.0",
+                    "part" : "eye.left"
+                  },
+                  {
+                    "fill" : "hair.brown",
+                    "offset" : "-8.0 -35.0",
+                    "part" : "brow.left",
+                    "rotation" : "8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "8.0 -28.0",
+                    "part" : "eye.right"
+                  },
+                  {
+                    "fill" : "hair.brown",
+                    "offset" : "8.0 -35.0",
+                    "part" : "brow.right",
+                    "rotation" : "-8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "fill" : "skin.medium.shade",
+                    "offset" : "0.0 -23.5",
+                    "part" : "nose",
+                    "shape" : "ellipse",
+                    "size" : "6.0 5.0"
+                  }
+                ],
+                "part" : "head"
+              }
+            ],
+            "offset" : "0.0 6.0",
+            "part" : "body"
+          }
+        ],
+        "part" : "figure"
+      },
+      "inputs" : {
+        "features" : {
+          "beard" : "stubble",
+          "glasses" : "off",
+          "hair" : "ponytail",
+          "hairColor" : "brown"
+        },
+        "isCheering" : false,
+        "items" : [
+
+        ],
+        "medals" : 0,
+        "pose" : {
+          "bob" : "0.0",
+          "breath" : "1.0",
+          "eyeScale" : "1.0",
+          "glow" : "0.5",
+          "look" : "0.0",
+          "pump" : "0.0",
+          "sway" : "0.0"
+        },
+        "skin" : "medium",
+        "style" : "hero"
+      },
+      "name" : "hero-ponytail-brown-stubble-off-rest"
+    },
+    {
+      "figure" : {
+        "children" : [
+          {
+            "fill" : "ink.ink@0.15",
+            "offset" : "0.0 69.0",
+            "part" : "shadow",
+            "shape" : "ellipse",
+            "size" : "58.0 10.0"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "-9.0 40.0",
+                    "part" : "trouser.left",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "-10.35 51.5",
+                    "part" : "shoe.left",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.steel",
+                    "offset" : "-9.450000000000001 46.5",
+                    "part" : "cuff.left",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "-10.35 56.5",
+                    "part" : "sole.left",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  },
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "9.0 40.0",
+                    "part" : "trouser.right",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "10.35 51.5",
+                    "part" : "shoe.right",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.steel",
+                    "offset" : "9.450000000000001 46.5",
+                    "part" : "cuff.right",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "10.35 56.5",
+                    "part" : "sole.right",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  }
+                ],
+                "part" : "legs"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "0.0 -6.0",
+                    "part" : "neck",
+                    "shape" : "rectangle",
+                    "size" : "12.0 8.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.green ink.greenShade",
+                        "offset" : "0.0 14.0",
+                        "part" : "garment",
+                        "shape" : "roundedRectangle 13.0",
+                        "size" : "40.0 40.0"
+                      },
+                      {
+                        "fill" : "ink.chef",
+                        "offset" : "0.0 4.0",
+                        "part" : "shirt",
+                        "rotation" : "180.0 0.0 0.0",
+                        "shape" : "trapezoid 0.0",
+                        "size" : "18.0 20.0"
+                      },
+                      {
+                        "fill" : "ink.orange",
+                        "offset" : "0.0 5.0",
+                        "part" : "tie",
+                        "shape" : "capsule",
+                        "size" : "4.5 15.0"
+                      },
+                      {
+                        "fill" : "ink.capeShade",
+                        "offset" : "0.0 -3.0",
+                        "part" : "knot",
+                        "shape" : "circle",
+                        "size" : "6.0 6.0"
+                      },
+                      {
+                        "fill" : "ink.gold",
+                        "offset" : "0.0 19.0",
+                        "part" : "button.0",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.gold",
+                        "offset" : "0.0 26.0",
+                        "part" : "button.1",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.greenShade",
+                        "offset" : "12.0 12.0",
+                        "part" : "pocket",
+                        "shape" : "roundedRectangle 1.0",
+                        "size" : "8.0 7.0"
+                      },
+                      {
+                        "fill" : "ink.blue",
+                        "offset" : "12.0 8.0",
+                        "part" : "pen",
+                        "shape" : "capsule",
+                        "size" : "2.0 8.0"
+                      }
+                    ],
+                    "part" : "outfit"
+                  }
+                ],
+                "part" : "torso"
+              },
+              {
+                "children" : [
+
+                ],
+                "part" : "medals"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.steel",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.dark.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "-25.0 14.0",
+                "part" : "arm.left",
+                "rotation" : "8.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.steel",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.dark.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "fill" : "ink.blue ink.navyShade",
+                                "part" : "cover",
+                                "shape" : "roundedRectangle 2.0",
+                                "size" : "16.0 20.0"
+                              },
+                              {
+                                "fill" : "ink.chef",
+                                "offset" : "5.75 0.0",
+                                "part" : "pages",
+                                "shape" : "rectangle",
+                                "size" : "2.5 17.0"
+                              },
+                              {
+                                "fill" : "ink.gold",
+                                "offset" : "-1.5 -4.0",
+                                "part" : "label",
+                                "shape" : "capsule",
+                                "size" : "7.0 2.0"
+                              }
+                            ],
+                            "offset" : "3.0 3.0",
+                            "part" : "book"
+                          }
+                        ],
+                        "part" : "held",
+                        "rotation" : "12.0 0.0 0.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "25.0 14.0",
+                "part" : "arm.right",
+                "rotation" : "-12.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -38.2",
+                        "part" : "dome.edge",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "43.6 23.200000000000003"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "-19.0 -35.0",
+                        "part" : "sideburn.left.edge",
+                        "shape" : "capsule",
+                        "size" : "5.6 9.6"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "19.0 -35.0",
+                        "part" : "sideburn.right.edge",
+                        "shape" : "capsule",
+                        "size" : "5.6 9.6"
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "16.5 -44.0",
+                    "part" : "tail.top.edge",
+                    "rotation" : "38.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "20.6 14.6"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "24.5 -25.5",
+                    "part" : "tail.edge",
+                    "rotation" : "-7.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "12.6 34.6"
+                  },
+                  {
+                    "fill" : "hair.white",
+                    "offset" : "16.5 -44.0",
+                    "part" : "tail.top",
+                    "rotation" : "38.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "19.0 13.0"
+                  },
+                  {
+                    "fill" : "hair.white",
+                    "offset" : "24.5 -25.5",
+                    "part" : "tail",
+                    "rotation" : "-7.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "11.0 33.0"
+                  },
+                  {
+                    "fill" : "hair.white",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
+                  },
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.dark.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.white",
+                        "offset" : "0.0 -39.0",
+                        "part" : "dome",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "42.0 20.0"
+                      },
+                      {
+                        "fill" : "hair.white",
+                        "offset" : "-19.0 -35.0",
+                        "part" : "sideburn.left",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      },
+                      {
+                        "fill" : "hair.white",
+                        "offset" : "19.0 -35.0",
+                        "part" : "sideburn.right",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      }
+                    ],
+                    "part" : "hair"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "-13.0 -22.5",
+                    "part" : "blush.left",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "13.0 -22.5",
+                    "part" : "blush.right",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "clip" : "rect 0.0 26.0 41.6 15.6",
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -24.0",
+                        "part" : "jaw.edge",
+                        "shape" : "circle",
+                        "size" : "41.6 41.6"
+                      },
+                      {
+                        "clip" : "rect 0.0 26.0 40.0 14.0",
+                        "fill" : "hair.white hair.white@0.85",
+                        "offset" : "0.0 -24.0",
+                        "part" : "jaw",
+                        "shape" : "circle",
+                        "size" : "40.0 40.0"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -19.5",
+                        "part" : "moustache.edge",
+                        "shape" : "capsule",
+                        "size" : "16.6 5.6"
+                      },
+                      {
+                        "fill" : "hair.white",
+                        "offset" : "0.0 -19.5",
+                        "part" : "moustache",
+                        "shape" : "capsule",
+                        "size" : "15.0 4.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "fill" : "ink.highlight",
+                            "part" : "lips",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "fill" : "ink.ink",
+                            "offset" : "0.0 1.2",
+                            "opacity" : "0.0",
+                            "part" : "inner",
+                            "scale" : "0.62 0.62 0.0 -4.5",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "part" : "outline",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0",
+                            "stroke" : "ink.ink 1.0"
+                          }
+                        ],
+                        "offset" : "0.0 -12.5",
+                        "part" : "mouth"
+                      }
+                    ],
+                    "part" : "beard"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "-8.0 -28.0",
+                    "part" : "eye.left"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "-8.0 -35.0",
+                    "part" : "brow.left",
+                    "rotation" : "8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "8.0 -28.0",
+                    "part" : "eye.right"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "8.0 -35.0",
+                    "part" : "brow.right",
+                    "rotation" : "-8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "0.0 -23.5",
+                    "part" : "nose",
+                    "shape" : "ellipse",
+                    "size" : "6.0 5.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "offset" : "-8.0 -28.0",
+                        "part" : "rim.left",
+                        "shape" : "roundedRectangle 2.5",
+                        "size" : "13.0 11.5",
+                        "stroke" : "ink.ink 1.8"
+                      },
+                      {
+                        "offset" : "8.0 -28.0",
+                        "part" : "rim.right",
+                        "shape" : "roundedRectangle 2.5",
+                        "size" : "13.0 11.5",
+                        "stroke" : "ink.ink 1.8"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "offset" : "0.0 -28.0",
+                        "part" : "bridge",
+                        "shape" : "rectangle",
+                        "size" : "4.0 1.8"
+                      }
+                    ],
+                    "part" : "glasses"
+                  }
+                ],
+                "part" : "head"
+              },
+              {
+                "effects" : [
+                  "glow ink.gold@0.4 3.0"
+                ],
+                "offset" : "0.0 -66.0",
+                "opacity" : "0.675",
+                "part" : "bulb",
+                "symbol" : "lightbulb.fill 15.0 ink.gold"
+              }
+            ],
+            "offset" : "0.0 12.0",
+            "part" : "body"
+          }
+        ],
+        "part" : "figure"
+      },
+      "inputs" : {
+        "features" : {
+          "beard" : "short",
+          "glasses" : "square",
+          "hair" : "ponytail",
+          "hairColor" : "white"
+        },
+        "isCheering" : false,
+        "items" : [
+
+        ],
+        "medals" : 0,
+        "pose" : {
+          "bob" : "0.0",
+          "breath" : "1.0",
+          "eyeScale" : "1.0",
+          "glow" : "0.5",
+          "look" : "0.0",
+          "pump" : "0.0",
+          "sway" : "0.0"
+        },
+        "skin" : "dark",
+        "style" : "smart"
+      },
+      "name" : "smart-ponytail-white-short-square-rest"
+    },
+    {
+      "figure" : {
+        "children" : [
+          {
+            "fill" : "ink.ink@0.15",
+            "offset" : "0.0 69.0",
+            "part" : "shadow",
+            "shape" : "ellipse",
+            "size" : "58.0 10.0"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "-9.0 40.0",
+                    "part" : "trouser.left",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "-10.35 51.5",
+                    "part" : "shoe.left",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.chefShade",
+                    "offset" : "-9.450000000000001 46.5",
+                    "part" : "cuff.left",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "-10.35 56.5",
+                    "part" : "sole.left",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  },
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "9.0 40.0",
+                    "part" : "trouser.right",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "10.35 51.5",
+                    "part" : "shoe.right",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.chefShade",
+                    "offset" : "9.450000000000001 46.5",
+                    "part" : "cuff.right",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "10.35 56.5",
+                    "part" : "sole.right",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  }
+                ],
+                "part" : "legs"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.light.shade",
+                    "offset" : "0.0 -6.0",
+                    "part" : "neck",
+                    "shape" : "rectangle",
+                    "size" : "12.0 8.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.chef ink.chefShade",
+                        "offset" : "0.0 14.0",
+                        "part" : "garment",
+                        "shape" : "roundedRectangle 13.0",
+                        "size" : "40.0 40.0"
+                      },
+                      {
+                        "offset" : "0.0 14.0",
+                        "part" : "seam",
+                        "shape" : "roundedRectangle 13.0",
+                        "size" : "40.0 40.0",
+                        "stroke" : "ink.chefShade 1.0"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "-6.0 8.0",
+                        "part" : "button.left.0",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "-6.0 16.0",
+                        "part" : "button.left.1",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "-6.0 24.0",
+                        "part" : "button.left.2",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "6.0 8.0",
+                        "part" : "button.right.0",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "6.0 16.0",
+                        "part" : "button.right.1",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.cloth",
+                        "offset" : "6.0 24.0",
+                        "part" : "button.right.2",
+                        "shape" : "circle",
+                        "size" : "2.8 2.8"
+                      },
+                      {
+                        "fill" : "ink.orange ink.capeShade",
+                        "offset" : "0.0 -0.5",
+                        "part" : "scarf",
+                        "rotation" : "180.0 0.0 0.0",
+                        "shape" : "trapezoid 0.0",
+                        "size" : "18.0 11.0"
+                      }
+                    ],
+                    "part" : "outfit"
+                  }
+                ],
+                "part" : "torso"
+              },
+              {
+                "children" : [
+
+                ],
+                "part" : "medals"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.chefShade",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.light.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "-25.0 14.0",
+                "part" : "arm.left",
+                "rotation" : "8.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "11.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.chefShade",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "12.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.light.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "fill" : "ink.steel ink.steelShade",
+                                    "part" : "plate",
+                                    "shape" : "roundedRectangle 2.0",
+                                    "size" : "12.0 14.0"
+                                  },
+                                  {
+                                    "fill" : "ink.ink@0.35",
+                                    "offset" : "-2.0 0.0",
+                                    "part" : "slot.left",
+                                    "shape" : "capsule",
+                                    "size" : "1.5 8.0"
+                                  },
+                                  {
+                                    "fill" : "ink.ink@0.35",
+                                    "offset" : "2.0 0.0",
+                                    "part" : "slot.right",
+                                    "shape" : "capsule",
+                                    "size" : "1.5 8.0"
+                                  }
+                                ],
+                                "offset" : "0.0 -12.5",
+                                "part" : "blade"
+                              },
+                              {
+                                "fill" : "ink.wood",
+                                "offset" : "0.0 6.5",
+                                "part" : "handle",
+                                "shape" : "capsule",
+                                "size" : "3.5 26.0"
+                              }
+                            ],
+                            "offset" : "0.0 -14.0",
+                            "part" : "spatula",
+                            "rotation" : "8.0 0.0 19.5"
+                          }
+                        ],
+                        "part" : "held",
+                        "rotation" : "12.0 0.0 0.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "25.0 14.0",
+                "part" : "arm.right",
+                "rotation" : "-12.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "hair.black",
+                    "offset" : "22.5 -14.0",
+                    "part" : "tail",
+                    "rotation" : "-24.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "10.0 21.0"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "24.0 -13.0",
+                    "part" : "tail.strand.0",
+                    "rotation" : "-24.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "1.5 11.0"
+                  },
+                  {
+                    "fill" : "hair.grey",
+                    "offset" : "0.0 -35.0",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 7.0"
+                  },
+                  {
+                    "fill" : "skin.light.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.light.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.light.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "-19.0 -34.5",
+                        "part" : "sideburn.left",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "19.0 -34.5",
+                        "part" : "sideburn.right",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      }
+                    ],
+                    "part" : "hair"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "-13.0 -22.5",
+                    "part" : "blush.left",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "13.0 -22.5",
+                    "part" : "blush.right",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "fill" : "ink.highlight",
+                            "part" : "lips",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "fill" : "ink.ink",
+                            "offset" : "0.0 1.2",
+                            "opacity" : "0.0",
+                            "part" : "inner",
+                            "scale" : "0.62 0.62 0.0 -4.5",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "part" : "outline",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0",
+                            "stroke" : "ink.ink 1.0"
+                          }
+                        ],
+                        "offset" : "0.0 -14.0",
+                        "part" : "mouth"
+                      }
+                    ],
+                    "part" : "beard"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "-8.0 -28.0",
+                    "part" : "eye.left"
+                  },
+                  {
+                    "fill" : "hair.black",
+                    "offset" : "-8.0 -35.0",
+                    "part" : "brow.left",
+                    "rotation" : "8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "8.0 -28.0",
+                    "part" : "eye.right"
+                  },
+                  {
+                    "fill" : "hair.black",
+                    "offset" : "8.0 -35.0",
+                    "part" : "brow.right",
+                    "rotation" : "-8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "fill" : "skin.light.shade",
+                    "offset" : "0.0 -23.5",
+                    "part" : "nose",
+                    "shape" : "ellipse",
+                    "size" : "6.0 5.0"
+                  }
+                ],
+                "part" : "head"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "-11.0 -57.0",
+                    "part" : "puff.left",
+                    "shape" : "circle",
+                    "size" : "19.0 19.0"
+                  },
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -61.0",
+                    "part" : "puff.middle",
+                    "shape" : "circle",
+                    "size" : "19.0 19.0"
+                  },
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "11.0 -57.0",
+                    "part" : "puff.right",
+                    "shape" : "circle",
+                    "size" : "19.0 19.0"
+                  },
+                  {
+                    "fill" : "ink.chef ink.chefShade",
+                    "offset" : "0.0 -45.0",
+                    "part" : "band",
+                    "shape" : "roundedRectangle 3.0",
+                    "size" : "36.0 13.0"
+                  },
+                  {
+                    "offset" : "0.0 -45.0",
+                    "part" : "band.edge",
+                    "shape" : "roundedRectangle 3.0",
+                    "size" : "36.0 13.0",
+                    "stroke" : "ink.chefShade 1.0"
+                  }
+                ],
+                "part" : "toque"
+              }
+            ],
+            "offset" : "0.0 12.0",
+            "part" : "body"
+          }
+        ],
+        "part" : "figure"
+      },
+      "inputs" : {
+        "features" : {
+          "beard" : "none",
+          "glasses" : "off",
+          "hair" : "ponytail",
+          "hairColor" : "saltAndPepper"
+        },
+        "isCheering" : false,
+        "items" : [
+
+        ],
+        "medals" : 0,
+        "pose" : {
+          "bob" : "0.0",
+          "breath" : "1.0",
+          "eyeScale" : "1.0",
+          "glow" : "0.5",
+          "look" : "0.0",
+          "pump" : "0.0",
+          "sway" : "0.0"
+        },
+        "skin" : "light",
+        "style" : "chef"
+      },
+      "name" : "chef-ponytail-saltAndPepper-none-off-rest"
+    },
+    {
+      "figure" : {
+        "children" : [
+          {
+            "fill" : "ink.ink@0.15",
+            "offset" : "0.0 69.0",
+            "part" : "shadow",
+            "shape" : "ellipse",
+            "size" : "58.0 10.0"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "-9.0 40.0",
+                    "part" : "trouser.left",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "-10.35 51.5",
+                    "part" : "shoe.left",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "-9.450000000000001 46.5",
+                    "part" : "cuff.left",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "-10.35 56.5",
+                    "part" : "sole.left",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  },
+                  {
+                    "fill" : "ink.cloth",
+                    "offset" : "9.0 40.0",
+                    "part" : "trouser.right",
+                    "shape" : "roundedRectangle 5.0",
+                    "size" : "13.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.leather",
+                    "offset" : "10.35 51.5",
+                    "part" : "shoe.right",
+                    "shape" : "roundedRectangle 4.0",
+                    "size" : "17.0 11.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "9.450000000000001 46.5",
+                    "part" : "cuff.right",
+                    "shape" : "capsule",
+                    "size" : "15.0 4.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "10.35 56.5",
+                    "part" : "sole.right",
+                    "shape" : "capsule",
+                    "size" : "18.0 3.0"
+                  }
+                ],
+                "part" : "legs"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "0.0 -6.0",
+                    "part" : "neck",
+                    "shape" : "rectangle",
+                    "size" : "12.0 8.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.mediumLight.base skin.mediumLight.shade",
+                        "offset" : "0.0 14.0",
+                        "part" : "chest",
+                        "shape" : "roundedRectangle 14.0",
+                        "size" : "46.0 40.0"
+                      },
+                      {
+                        "clip" : "roundedRectangle 8.0",
+                        "fill" : "ink.orange ink.capeShade",
+                        "offset" : "0.0 15.5",
+                        "part" : "tank",
+                        "shape" : "trapezoid 0.5",
+                        "size" : "42.0 37.0"
+                      },
+                      {
+                        "offset" : "0.0 14.0",
+                        "part" : "bolt",
+                        "symbol" : "bolt.fill 11.0 ink.gold"
+                      }
+                    ],
+                    "part" : "outfit"
+                  }
+                ],
+                "part" : "torso"
+              },
+              {
+                "children" : [
+
+                ],
+                "part" : "medals"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.mediumLight.base skin.mediumLight.shade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "14.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "15.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.mediumLight.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "-28.0 14.0",
+                "part" : "arm.left",
+                "rotation" : "8.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "skin.mediumLight.base skin.mediumLight.shade",
+                    "offset" : "0.0 -5.0",
+                    "part" : "sleeve",
+                    "shape" : "capsule",
+                    "size" : "14.0 22.0"
+                  },
+                  {
+                    "fill" : "ink.ink",
+                    "offset" : "0.0 6.0",
+                    "part" : "cuff",
+                    "shape" : "capsule",
+                    "size" : "15.0 6.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "skin.mediumLight.base",
+                        "part" : "palm",
+                        "shape" : "circle",
+                        "size" : "10.0 10.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "fill" : "ink.ink",
+                                "offset" : "-9.5 0.0",
+                                "part" : "weight.left",
+                                "shape" : "roundedRectangle 2.0",
+                                "size" : "7.0 15.0"
+                              },
+                              {
+                                "fill" : "ink.steel",
+                                "part" : "bar",
+                                "shape" : "rectangle",
+                                "size" : "12.0 4.0"
+                              },
+                              {
+                                "fill" : "ink.ink",
+                                "offset" : "9.5 0.0",
+                                "part" : "weight.right",
+                                "shape" : "roundedRectangle 2.0",
+                                "size" : "7.0 15.0"
+                              }
+                            ],
+                            "part" : "dumbbell"
+                          }
+                        ],
+                        "part" : "held",
+                        "rotation" : "12.0 0.0 0.0"
+                      }
+                    ],
+                    "offset" : "0.0 11.0",
+                    "part" : "hand"
+                  }
+                ],
+                "offset" : "28.0 14.0",
+                "part" : "arm.right",
+                "rotation" : "-12.0 0.0 -16.0"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "hair.red",
+                    "offset" : "16.5 -44.0",
+                    "part" : "tail.top",
+                    "rotation" : "38.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "19.0 13.0"
+                  },
+                  {
+                    "fill" : "hair.red",
+                    "offset" : "24.5 -25.5",
+                    "part" : "tail",
+                    "rotation" : "-7.0 0.0 0.0",
+                    "shape" : "ellipse",
+                    "size" : "11.0 33.0"
+                  },
+                  {
+                    "fill" : "hair.red",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "0.0 -39.0",
+                        "part" : "dome",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "42.0 20.0"
+                      },
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "-19.0 -35.0",
+                        "part" : "sideburn.left",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      },
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "19.0 -35.0",
+                        "part" : "sideburn.right",
+                        "shape" : "capsule",
+                        "size" : "4.0 8.0"
+                      }
+                    ],
+                    "part" : "hair"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "-13.0 -22.5",
+                    "part" : "blush.left",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "fill" : "ink.blush@0.55",
+                    "offset" : "13.0 -22.5",
+                    "part" : "blush.right",
+                    "shape" : "circle",
+                    "size" : "7.0 7.0"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "-4.5 -19.0",
+                        "part" : "moustache.left",
+                        "rotation" : "-12.0 0.0 0.0",
+                        "shape" : "ellipse",
+                        "size" : "11.0 4.5"
+                      },
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "4.5 -19.0",
+                        "part" : "moustache.right",
+                        "rotation" : "12.0 0.0 0.0",
+                        "shape" : "ellipse",
+                        "size" : "11.0 4.5"
+                      },
+                      {
+                        "fill" : "hair.red",
+                        "offset" : "0.0 -5.5",
+                        "part" : "chin",
+                        "shape" : "ellipse",
+                        "size" : "13.0 8.0"
+                      },
+                      {
+                        "children" : [
+                          {
+                            "fill" : "ink.highlight",
+                            "part" : "lips",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "fill" : "ink.ink",
+                            "offset" : "0.0 1.2",
+                            "opacity" : "0.0",
+                            "part" : "inner",
+                            "scale" : "0.62 0.62 0.0 -4.5",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0"
+                          },
+                          {
+                            "part" : "outline",
+                            "shape" : "mouth 0.0",
+                            "size" : "12.0 9.0",
+                            "stroke" : "ink.ink 1.0"
+                          }
+                        ],
+                        "offset" : "0.0 -14.0",
+                        "part" : "mouth"
+                      }
+                    ],
+                    "part" : "beard"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "-8.0 -28.0",
+                    "part" : "eye.left"
+                  },
+                  {
+                    "fill" : "hair.red",
+                    "offset" : "-8.0 -35.0",
+                    "part" : "brow.left",
+                    "rotation" : "8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "fill" : "ink.highlight",
+                        "part" : "white",
+                        "shape" : "ellipse",
+                        "size" : "9.0 10.0"
+                      },
+                      {
+                        "fill" : "ink.ink",
+                        "part" : "pupil",
+                        "shape" : "circle",
+                        "size" : "5.5 5.5"
+                      },
+                      {
+                        "fill" : "ink.highlight",
+                        "offset" : "1.2 -1.2",
+                        "part" : "glint",
+                        "shape" : "circle",
+                        "size" : "1.8 1.8"
+                      }
+                    ],
+                    "offset" : "8.0 -28.0",
+                    "part" : "eye.right"
+                  },
+                  {
+                    "fill" : "hair.red",
+                    "offset" : "8.0 -35.0",
+                    "part" : "brow.right",
+                    "rotation" : "-8.0 0.0 0.0",
+                    "shape" : "capsule",
+                    "size" : "9.0 2.5"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "0.0 -23.5",
+                    "part" : "nose",
+                    "shape" : "ellipse",
+                    "size" : "6.0 5.0"
+                  }
+                ],
+                "part" : "head"
+              },
+              {
+                "children" : [
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "-22.0 -33.0",
+                    "part" : "tail.0",
+                    "rotation" : "-12.0 0.0 -6.5",
+                    "shape" : "capsule",
+                    "size" : "4.0 13.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "-22.0 -33.0",
+                    "part" : "tail.1",
+                    "rotation" : "14.0 0.0 -6.5",
+                    "shape" : "capsule",
+                    "size" : "4.0 13.0"
+                  },
+                  {
+                    "fill" : "ink.gold",
+                    "offset" : "0.0 -39.0",
+                    "part" : "band",
+                    "shape" : "capsule",
+                    "size" : "44.0 6.0"
+                  }
+                ],
+                "part" : "headband"
+              }
+            ],
+            "offset" : "0.0 12.0",
+            "part" : "body"
+          }
+        ],
+        "part" : "figure"
+      },
+      "inputs" : {
+        "features" : {
+          "beard" : "goatee",
+          "glasses" : "heros",
+          "hair" : "ponytail",
+          "hairColor" : "red"
+        },
+        "isCheering" : false,
+        "items" : [
+
+        ],
+        "medals" : 0,
+        "pose" : {
+          "bob" : "0.0",
+          "breath" : "1.0",
+          "eyeScale" : "1.0",
+          "glow" : "0.5",
+          "look" : "0.0",
+          "pump" : "0.0",
+          "sway" : "0.0"
+        },
+        "skin" : "mediumLight",
+        "style" : "strong"
+      },
+      "name" : "strong-ponytail-red-goatee-heros-rest"
+    },
+    {
+      "figure" : {
+        "children" : [
+          {
+            "fill" : "ink.ink@0.15",
+            "offset" : "0.0 69.0",
+            "part" : "shadow",
+            "shape" : "ellipse",
             "size" : "58.0 10.0"
           },
           {
@@ -16505,34 +18702,6 @@
               {
                 "children" : [
                   {
-                    "fill" : "hair.white",
-                    "offset" : "0.0 -35.75",
-                    "part" : "hair.under",
-                    "shape" : "rectangle",
-                    "size" : "39.0 8.5"
-                  },
-                  {
-                    "fill" : "skin.mediumLight.shade",
-                    "offset" : "-20.0 -23.0",
-                    "part" : "ear.left",
-                    "shape" : "circle",
-                    "size" : "8.0 8.0"
-                  },
-                  {
-                    "fill" : "skin.mediumLight.shade",
-                    "offset" : "20.0 -23.0",
-                    "part" : "ear.right",
-                    "shape" : "circle",
-                    "size" : "8.0 8.0"
-                  },
-                  {
-                    "fill" : "skin.mediumLight.base",
-                    "offset" : "0.0 -24.0",
-                    "part" : "face",
-                    "shape" : "circle",
-                    "size" : "40.0 40.0"
-                  },
-                  {
                     "children" : [
                       {
                         "fill" : "hair.grey",
@@ -16562,7 +18731,40 @@
                         "rotation" : "13.0 0.0 0.0",
                         "shape" : "ellipse",
                         "size" : "30.6 13.6"
-                      },
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
+                  {
+                    "fill" : "hair.white",
+                    "offset" : "0.0 -35.75",
+                    "part" : "hair.under",
+                    "shape" : "rectangle",
+                    "size" : "39.0 8.5"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.mediumLight.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
                       {
                         "fill" : "hair.white",
                         "offset" : "0.0 -39.0",
@@ -20345,7 +22547,41 @@
                 "rotation" : "-150.0 0.0 -16.0"
               },
               {
+                "fill" : "hair.grey",
+                "offset" : "5.0 -51.0",
+                "part" : "quiff.edge",
+                "rotation" : "-16.0 0.0 0.0",
+                "shape" : "ellipse",
+                "size" : "21.6 12.6"
+              },
+              {
                 "children" : [
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -38.2",
+                        "part" : "dome.edge",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "43.6 29.200000000000003"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "-19.0 -34.0",
+                        "part" : "sideburn.left.edge",
+                        "shape" : "capsule",
+                        "size" : "6.6 12.6"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "19.0 -34.0",
+                        "part" : "sideburn.right.edge",
+                        "shape" : "capsule",
+                        "size" : "6.6 12.6"
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
                   {
                     "fill" : "hair.white",
                     "offset" : "0.0 -35.75",
@@ -20376,27 +22612,6 @@
                   },
                   {
                     "children" : [
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -38.2",
-                        "part" : "dome.edge",
-                        "shape" : "ellipseArc 0.5 1.0",
-                        "size" : "43.6 29.200000000000003"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "-19.0 -34.0",
-                        "part" : "sideburn.left.edge",
-                        "shape" : "capsule",
-                        "size" : "6.6 12.6"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "19.0 -34.0",
-                        "part" : "sideburn.right.edge",
-                        "shape" : "capsule",
-                        "size" : "6.6 12.6"
-                      },
                       {
                         "fill" : "hair.white",
                         "offset" : "0.0 -39.0",
@@ -20677,14 +22892,6 @@
                   }
                 ],
                 "part" : "head"
-              },
-              {
-                "fill" : "hair.grey",
-                "offset" : "5.0 -51.0",
-                "part" : "quiff.edge",
-                "rotation" : "-16.0 0.0 0.0",
-                "shape" : "ellipse",
-                "size" : "21.6 12.6"
               },
               {
                 "fill" : "hair.white",
@@ -21450,28 +23657,15 @@
                 "rotation" : "-12.0 0.0 -16.0"
               },
               {
+                "fill" : "hair.grey",
+                "offset" : "5.0 -51.0",
+                "part" : "quiff.edge",
+                "rotation" : "-18.0 0.0 0.0",
+                "shape" : "ellipse",
+                "size" : "21.6 12.6"
+              },
+              {
                 "children" : [
-                  {
-                    "fill" : "skin.dark.shade",
-                    "offset" : "-20.0 -23.0",
-                    "part" : "ear.left",
-                    "shape" : "circle",
-                    "size" : "8.0 8.0"
-                  },
-                  {
-                    "fill" : "skin.dark.shade",
-                    "offset" : "20.0 -23.0",
-                    "part" : "ear.right",
-                    "shape" : "circle",
-                    "size" : "8.0 8.0"
-                  },
-                  {
-                    "fill" : "skin.dark.base",
-                    "offset" : "0.0 -24.0",
-                    "part" : "face",
-                    "shape" : "circle",
-                    "size" : "40.0 40.0"
-                  },
                   {
                     "children" : [
                       {
@@ -21522,7 +23716,33 @@
                         "part" : "curl.right.edge",
                         "shape" : "circle",
                         "size" : "8.6 8.6"
-                      },
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "-20.0 -23.0",
+                    "part" : "ear.left",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.dark.shade",
+                    "offset" : "20.0 -23.0",
+                    "part" : "ear.right",
+                    "shape" : "circle",
+                    "size" : "8.0 8.0"
+                  },
+                  {
+                    "fill" : "skin.dark.base",
+                    "offset" : "0.0 -24.0",
+                    "part" : "face",
+                    "shape" : "circle",
+                    "size" : "40.0 40.0"
+                  },
+                  {
+                    "children" : [
                       {
                         "fill" : "hair.white",
                         "offset" : "-15.0 -37.0",
@@ -21696,14 +23916,6 @@
                   }
                 ],
                 "part" : "head"
-              },
-              {
-                "fill" : "hair.grey",
-                "offset" : "5.0 -51.0",
-                "part" : "quiff.edge",
-                "rotation" : "-18.0 0.0 0.0",
-                "shape" : "ellipse",
-                "size" : "21.6 12.6"
               },
               {
                 "fill" : "hair.white",
@@ -22505,7 +24717,41 @@
                 "rotation" : "-12.0 0.0 -16.0"
               },
               {
+                "fill" : "hair.grey",
+                "offset" : "5.0 -51.0",
+                "part" : "quiff.edge",
+                "rotation" : "-18.0 0.0 0.0",
+                "shape" : "ellipse",
+                "size" : "21.6 12.6"
+              },
+              {
                 "children" : [
+                  {
+                    "children" : [
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "0.0 -38.2",
+                        "part" : "dome.edge",
+                        "shape" : "ellipseArc 0.5 1.0",
+                        "size" : "43.6 29.200000000000003"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "-19.0 -34.0",
+                        "part" : "sideburn.left.edge",
+                        "shape" : "capsule",
+                        "size" : "6.6 12.6"
+                      },
+                      {
+                        "fill" : "hair.grey",
+                        "offset" : "19.0 -34.0",
+                        "part" : "sideburn.right.edge",
+                        "shape" : "capsule",
+                        "size" : "6.6 12.6"
+                      }
+                    ],
+                    "part" : "hair.edge"
+                  },
                   {
                     "fill" : "hair.grey",
                     "offset" : "0.0 -28.0",
@@ -22543,27 +24789,6 @@
                   },
                   {
                     "children" : [
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "0.0 -38.2",
-                        "part" : "dome.edge",
-                        "shape" : "ellipseArc 0.5 1.0",
-                        "size" : "43.6 29.200000000000003"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "-19.0 -34.0",
-                        "part" : "sideburn.left.edge",
-                        "shape" : "capsule",
-                        "size" : "6.6 12.6"
-                      },
-                      {
-                        "fill" : "hair.grey",
-                        "offset" : "19.0 -34.0",
-                        "part" : "sideburn.right.edge",
-                        "shape" : "capsule",
-                        "size" : "6.6 12.6"
-                      },
                       {
                         "fill" : "hair.white",
                         "offset" : "0.0 -39.0",
@@ -22739,14 +24964,6 @@
                   }
                 ],
                 "part" : "head"
-              },
-              {
-                "fill" : "hair.grey",
-                "offset" : "5.0 -51.0",
-                "part" : "quiff.edge",
-                "rotation" : "-18.0 0.0 0.0",
-                "shape" : "ellipse",
-                "size" : "21.6 12.6"
               },
               {
                 "fill" : "hair.white",

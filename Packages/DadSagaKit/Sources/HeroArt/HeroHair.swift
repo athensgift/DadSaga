@@ -23,8 +23,21 @@ private struct Braid {
 }
 
 extension HeroFigureArt {
-    /// Hair behind the head, back to front.
-    static func hairBehind(_ features: HeroFeatures, hatEdge: Double?) -> [ArtNode] {
+    /// Everything of the hair behind the head, back to front: the edge of the hair on top, so that its line never
+    /// crosses the face, then the hair itself, then what closes the gap at the temples.
+    static func hairBehind(_ features: HeroFeatures, skin: AvatarSkin, hatEdge: Double?) -> [ArtNode] {
+        let tones = features.hairColor.tones
+        let onTop = hairOnTop(features, skin: skin, hatEdge: hatEdge)?.children ?? []
+        let hair = [tones.hair, tones.temple].map { ArtPaint.solid(.hair($0)) }
+        let edges = silhouettes(onTop.filter { node in
+            guard case let .shape(_, _, paint) = node.content else { return false }
+            return hair.contains(paint)
+        }, tones.edge)
+        return (edges.isEmpty ? [] : [.group("hair.edge", edges)]) + hairMass(features, hatEdge: hatEdge)
+            + underHair(features, hatEdge: hatEdge)
+    }
+
+    private static func hairMass(_ features: HeroFeatures, hatEdge: Double?) -> [ArtNode] {
         let tones = features.hairColor.tones
         let hatEdge = room(under: hatEdge, tones)
         switch features.hair {
@@ -36,15 +49,15 @@ extension HeroFigureArt {
             ], tones.edge) +
                 strands(tones.hairStrand, "hair.back", [HairStrand(-22, -22, 4), HairStrand(22, -22, -4)], length: 13)
         case .afro: return afro(tones, hatEdge: hatEdge)
-        case .braids: return [underHair(tones, from: hatEdge)] + braids(tones, hatEdge: hatEdge)
+        case .braids: return braids(tones, hatEdge: hatEdge)
         case .bun:
             // On top, or at the nape when a hat is in the way.
             let place = hatEdge == nil ? ArtVector(x: 0, y: -50) : ArtVector(x: 21, y: -13)
-            return [underHair(tones, from: hatEdge)] + edged([
+            return edged([
                 .shape("bun", .circle, 12, 12, .solid(.hair(tones.hair)), x: place.x, y: place.y)
             ], tones.edge) + strands(tones.hairStrand, "bun", [HairStrand(place.x + 2, place.y - 2, 50)], length: 6)
-        case .short, .sidePart: return [underHair(tones, from: nil)]
-        case .curly, .shaved, .thinning, .turban: return []
+        case .ponytail: return ponytail(tones, hatEdge: hatEdge)
+        case .short, .sidePart, .curly, .shaved, .thinning, .turban: return []
         }
     }
 
@@ -57,9 +70,9 @@ extension HeroFigureArt {
         case .curly: return .group("hair", curls(tones))
         case .shaved: return .group("hair", shavedHead(tones))
         case .thinning: return .group("hair", thinning(tones, hatEdge: hatEdge))
-        case .afro: return hatEdge == nil ? .group("hair", afroHairline(tones)) : nil
+        case .afro: return hatEdge == nil ? .group("hair", [dome(tones, height: 24)]) : nil
         case .braids: return hatEdge == nil ? .group("hair", braidedTop(tones, skin: skin)) : nil
-        case .bun: return .group("hair", pulledBack(tones, hatEdge: hatEdge))
+        case .bun, .ponytail: return .group("hair", pulledBack(tones, hatEdge: hatEdge))
         case .sidePart: return .group("hair", sidePart(tones, skin: skin, hatEdge: hatEdge))
         case .turban: return nil
         }
@@ -68,22 +81,22 @@ extension HeroFigureArt {
     // MARK: Styles
 
     private static func domeAndSideburns(_ tones: HairTones) -> [ArtNode] {
-        edged([
+        [
             dome(tones, height: 26),
             .shape("sideburn.left", .capsule, 5, 11, .solid(.hair(tones.temple)), x: -19, y: -34),
             .shape("sideburn.right", .capsule, 5, 11, .solid(.hair(tones.temple)), x: 19, y: -34)
-        ], tones.edge) + crownStrands(tones)
+        ] + crownStrands(tones)
     }
 
     private static func curls(_ tones: HairTones) -> [ArtNode] {
         // Where the curls sit along the top of the head.
         let curls: [(x: Double, y: Double)] = [(-15, -37), (-7.5, -41.5), (0, -43), (7.5, -41.5), (15, -37)]
-        return edged(curls.enumerated().map { index, curl in
+        return curls.enumerated().map { index, curl in
             .shape("curl.\(index)", .circle, 14, 14, .solid(.hair(tones.hair)), x: curl.x, y: curl.y)
         } + [
             .shape("curl.left", .circle, 7, 7, .solid(.hair(tones.temple)), x: -19.5, y: -32),
             .shape("curl.right", .circle, 7, 7, .solid(.hair(tones.temple)), x: 19.5, y: -32)
-        ], tones.edge) + crownStrands(tones)
+        ] + crownStrands(tones)
     }
 
     /// No hair to speak of: a faint shadow of it and a highlight on the scalp. The shadow is the top of the head
@@ -101,7 +114,7 @@ extension HeroFigureArt {
             .shape(part, .circle, size, size, .solid(.hair(tones.temple)), y: -24,
                    clip: .rect(x: x, y: top + 24 + size / 2, width: 5, height: -28 - top))
         }
-        let sides = edged([side("side.left", x: 0), side("side.right", x: size - 5)], tones.edge)
+        let sides = [side("side.left", x: 0), side("side.right", x: size - 5)]
         guard hatEdge == nil else { return sides }
         return [scalpShadow("shadow", tones, height: 8.5, opacity: 0.15), scalpShine()] + sides
     }
@@ -131,17 +144,10 @@ extension HeroFigureArt {
         )
     }
 
-    /// Over the forehead, in front of the mass. Only the hairline meets skin: the dome is inside the afro.
-    private static func afroHairline(_ tones: HairTones) -> [ArtNode] {
-        [dome(tones, height: 24)] + (tones.edge.map { edge in
-            [.shape("hairline", .capsule, 40, 0.8, .solid(.hair(edge)), y: -38.6)]
-        } ?? [])
-    }
-
     /// The top the braids fall from, with the rows between them in the scalp's colour.
     private static func braidedTop(_ tones: HairTones, skin: AvatarSkin) -> [ArtNode] {
         let rows = [HairStrand(-12, -43, 30), HairStrand(-4, -45, 10), HairStrand(4, -45, -10), HairStrand(12, -43, -30)]
-        return edged([dome(tones, height: 24)], tones.edge) + rows.enumerated().map { index, row in
+        return [dome(tones, height: 24)] + rows.enumerated().map { index, row in
             .shape("row.\(index)", .capsule, 1.2, 9, .solid(.skin(skin, .shade)), x: row.x, y: row.y,
                    rotation: .degrees(row.tilt))
         }
@@ -176,25 +182,41 @@ extension HeroFigureArt {
         }
     }
 
-    /// Flat on the head, for the bun behind it.
+    /// Tied at the back and falling to one side, since the dad is only seen from the front: from the crown down to the
+    /// shoulder, or from the nape when a hat is in the way.
+    private static func ponytail(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
+        let hair = ArtPaint.solid(.hair(tones.hair))
+        guard hatEdge == nil else {
+            return edged([.shape("tail", .ellipse, 10, 21, hair, x: 22.5, y: -14, rotation: .degrees(-24))], tones.edge)
+                + strands(tones.hairStrand, "tail", [HairStrand(24, -13, -24)], length: 11)
+        }
+        return edged([
+            .shape("tail.top", .ellipse, 19, 13, hair, x: 16.5, y: -44, rotation: .degrees(38)),
+            .shape("tail", .ellipse, 11, 33, hair, x: 24.5, y: -25.5, rotation: .degrees(-7))
+        ], tones.edge) + strands(
+            tones.hairStrand, "tail", [HairStrand(25, -30, -7), HairStrand(27, -19, -7)], length: 11
+        )
+    }
+
+    /// Flat on the head, for the bun or the ponytail behind it.
     private static func pulledBack(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
         let y = hatEdge.map { $0 + 4 } ?? -35
         let sides: [ArtNode] = [
             .shape("sideburn.left", .capsule, 4, 8, .solid(.hair(tones.temple)), x: -19, y: y),
             .shape("sideburn.right", .capsule, 4, 8, .solid(.hair(tones.temple)), x: 19, y: y)
         ]
-        guard hatEdge == nil else { return edged(sides, tones.edge) }
-        return edged([dome(tones, height: 20)] + sides, tones.edge) + crownStrands(tones)
+        guard hatEdge == nil else { return sides }
+        return [dome(tones, height: 20)] + sides + crownStrands(tones)
     }
 
     private static func sidePart(_ tones: HairTones, skin: AvatarSkin, hatEdge: Double?) -> [ArtNode] {
         guard hatEdge == nil else { return domeAndSideburns(tones) }
-        return edged([
+        return [
             dome(tones, height: 26),
             .shape("sideburn.left", .capsule, 5, 11, .solid(.hair(tones.temple)), x: -19, y: -34),
             .shape("sideburn.right", .capsule, 5, 11, .solid(.hair(tones.temple)), x: 19, y: -34),
             .shape("sweep", .ellipse, 29, 12, .solid(.hair(tones.hair)), x: 5, y: -45, rotation: .degrees(13))
-        ], tones.edge) + crownStrands(tones) + [
+        ] + crownStrands(tones) + [
             .shape("part", .capsule, 1.6, 10, .solid(.skin(skin, .shade)), x: -9.5, y: -44.5, rotation: .degrees(16))
         ]
     }
@@ -210,10 +232,16 @@ extension HeroFigureArt {
     }
 
     /// Between the hair and the curve of the head, at the temples, where the background would show through.
-    private static func underHair(_ tones: HairTones, from hatEdge: Double?) -> ArtNode {
-        let top = hatEdge ?? -40
+    private static func underHair(_ features: HeroFeatures, hatEdge: Double?) -> [ArtNode] {
+        let tones = features.hairColor.tones
+        let top: Double
+        switch features.hair {
+        case .short, .sidePart: top = -40
+        case .braids, .bun, .ponytail: top = room(under: hatEdge, tones) ?? -40
+        case .afro, .curly, .long, .shaved, .thinning, .turban: return []
+        }
         let height = -31.5 - top
-        return .shape("hair.under", .rectangle, 39, height, .solid(.hair(tones.temple)), y: top + height / 2)
+        return [.shape("hair.under", .rectangle, 39, height, .solid(.hair(tones.temple)), y: top + height / 2)]
     }
 
     private static func dome(_ tones: HairTones, height: Double) -> ArtNode {
@@ -249,7 +277,12 @@ extension HeroFigureArt {
 
     /// The shapes over one silhouette of `edge`, `edgeWidth` larger all around; the shapes alone when the colour needs none.
     static func edged(_ shapes: [ArtNode], _ edge: HairTone?) -> [ArtNode] {
-        guard let edge else { return shapes }
+        silhouettes(shapes, edge) + shapes
+    }
+
+    /// The silhouette alone, for when something is drawn between it and the shapes.
+    static func silhouettes(_ shapes: [ArtNode], _ edge: HairTone?) -> [ArtNode] {
+        guard let edge else { return [] }
         return shapes.compactMap { node in
             guard case let .shape(shape, size, _) = node.content else { return nil }
             var silhouette = node
@@ -265,6 +298,6 @@ extension HeroFigureArt {
             }
             silhouette.content = .shape(shape, size: grown, paint: .solid(.hair(edge)))
             return silhouette
-        } + shapes
+        }
     }
 }

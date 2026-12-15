@@ -38,10 +38,11 @@ enum HeroFigureArt {
                     style: style, isRight: true, angle: rightArmAngle(style: style, pose: pose, isCheering: isCheering),
                     sway: pose.sway, equipment: equipment, skin: skin
                 ),
-                equipment.item(in: .shoulder).map { shoulderItem($0, glow: pose.glow) },
+                equipment.item(in: .shoulder).map { shoulderItem($0, glow: pose.glow) }
+            ].compactMap { $0 } + quiffEdge(style: style, pose: pose, features: features) + [
                 head(pose: pose, isCheering: isCheering, glasses: style.wornGlasses(features.glasses),
                      features: features, skin: skin, hatEdge: style.hatEdge)
-            ].compactMap { $0 } + headgear(style: style, pose: pose, features: features),
+            ] + headgear(style: style, pose: pose, features: features),
             y: 12 + pose.bob + hover + (isCheering ? -18 : 0)
         )
         return .group("figure", [shadow, equipment.item(in: .ground).map { groundItem($0, glow: pose.glow) }, body]
