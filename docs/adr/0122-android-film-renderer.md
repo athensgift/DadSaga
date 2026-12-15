@@ -1,9 +1,10 @@
 # ADR-0122: Android's film renderer: the script and the clips are `:presentation`'s, the glide plan and the music fade are Domain rules with goldens, no photo is rated, the faces are looked at one clip ahead, the cards are drawn on `Canvas` with a scrim chosen for encoded blending, and the opening's family is the hero art drawn still, with no composition
 
-**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.4a). Changed by ADR-0123 (§1 and §10: the film's
-screens, wiring and privacy pages, left to 4.4b by §7 and §9, are built there: the root hosts the sheet, `soundtracks`
-and the photo choice are wired with the film's query, and the pages are not changed). It changes (Swift's
-production behaviour is untouched; what Swift gains is named in §2):
+**Status:** Accepted (2026-12-11; proposed the same day with Phase 4.4a). Changed by ADR-0126 (§3 and §8: the film's
+file is `DadSaga-<the child's name in Latin letters>.mp4`, ASCII only, so a mail client doesn't encode it), and by
+ADR-0123 (§1 and §10: the film's screens, wiring and privacy pages, left to 4.4b by §7 and §9, are built there: the root
+hosts the sheet, `soundtracks` and the photo choice are wired with the film's query, and the pages are not changed). It
+changes (Swift's production behaviour is untouched; what Swift gains is named in §2):
 - **ADR-0121** §1 (4.4a decides: Android never asks for a rating, and the port has no `rating`) and §5 (the container's
   `photoAnalyzer`, `soundtracks` and `bundledMusic` are read by the renderer and the film's use cases).
 - **ADR-0047** §5, on Android only (the `PhotoAnalyzer` port has two members, `faces` and `salientObjects`;

@@ -79,7 +79,7 @@ class SagaFilmPlayerDeviceTests {
         val made =
             SagaFilmMade(
                 file = file,
-                title = "Νίκος – DadSaga",
+                title = "DadSaga-Nikos",
                 format = SagaFilmFormat.VERTICAL,
                 shareTitle = Strings.shareTheFilm,
                 saveTitle = Strings.saveToGallery,
@@ -129,7 +129,7 @@ class SagaFilmPlayerDeviceTests {
             rule.onAllNodes(hasText(Strings.filmCantPlay.string())).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText(Strings.shareTheFilm.string()).performClick()
-        assertEquals(listOf("share Νίκος – DadSaga"), actions.calls)
+        assertEquals(listOf("share DadSaga-Nikos"), actions.calls)
     }
 
     private fun has(description: String): Boolean =

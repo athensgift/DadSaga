@@ -224,7 +224,12 @@ class SettingsPreferencesTests {
                 ContactMail("hello@dadsaga.app", "\n\n—\nDadSaga 0.1.0 (1) · Android 16"),
                 sut.content.contact,
             )
-            assertEquals("0.1.0 (1)", sut.content.version)
+        }
+
+    @Test
+    fun `given a version and a build, when opening, then About shows the version only`() =
+        runTest {
+            assertEquals("0.1.0", settings().content.version)
         }
 
     @Test

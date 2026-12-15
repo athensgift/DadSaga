@@ -88,7 +88,7 @@ class SagaFilmRendererDeviceTests {
                     val values = mutableListOf<Double>()
                     val file = renderer(language).render(SampleFilm.script(scenes)) { values += it }
                     assertTrue(file.exists())
-                    assertEquals("Νίκος – DadSaga.mp4", file.name)
+                    assertEquals("DadSaga-Nikos.mp4", file.name)
                     assertEquals(1.0, values.last(), 0.0)
                     assertEquals(values.sorted(), values)
                     assertTrue(hasAudio(file))

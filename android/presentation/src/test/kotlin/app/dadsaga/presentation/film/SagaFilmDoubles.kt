@@ -56,7 +56,7 @@ class FakeSagaFilmRendering : SagaFilmRendering {
 
     fun report(value: Double) = checkNotNull(progress) { "No film is being made." }(value)
 
-    fun finish(file: File = File("Άννα – DadSaga.mp4")) = checkNotNull(result).complete(file)
+    fun finish(file: File = File("DadSaga-Anna.mp4")) = checkNotNull(result).complete(file)
 
     fun fail(error: Throwable) = checkNotNull(result).completeExceptionally(error)
 }

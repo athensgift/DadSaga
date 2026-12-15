@@ -69,6 +69,8 @@ Everything in the main session's context is paid for again on every later call. 
 Gitflow ([ADR-0009](docs/adr/0009-gitflow.md), as [ADR-0083](docs/adr/0083-one-repository-two-apps.md) changes it):
 `feature/<name>` (Android: `feature/android-<name>`) from `develop`, PR back into `develop`. No `main`: each app
 releases from `release/<platform>/<version>`, tagged `<platform>/v<version>` (`docs/RELEASE.md`).
+- Until both stores approve 1.0, read `feature/1.1` for `develop`: branches start from it, PRs go into it, and a
+  reviewer's brief names it as the base ([ADR-0134](docs/adr/0134-work-after-1-0-gathers-on-one-branch.md)).
 - Work touching the same files goes in one PR (e.g. the data model in one, all its UI in the next); past that, keep
   PRs small, each with its own review.
 - One session per PR. Once its PR is opened, work for another PR is offered as a new session; only that PR's review
