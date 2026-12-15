@@ -3,9 +3,9 @@ package app.dadsaga.data
 import app.dadsaga.application.Soundtrack
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.ContentItem
-import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkillCurve
 import app.dadsaga.domain.WorldSpan
@@ -28,7 +28,7 @@ internal object ContentValidator {
             ::worldAges,
             ::beforeBirth,
             ::weekly,
-            { appearance(it.appearanceOptions) },
+            { looks(it.lookOptions) },
             ::titles,
             { skillCurves(it.skillCurves) },
             // The Swift core added these three last (ADR-0084 §3), so content refused before them keeps its error.
@@ -137,12 +137,12 @@ internal object ContentValidator {
             }?.let { ContentDataError.NoWeeklyQuest(it.id) }
 
     /**
-     * Each part names every option the app can draw, once, and nothing else (ADR-0044 §3). Ids are unique within
-     * their part only, so they stay out of the catalog-wide check of ids.
+     * Each part names every option the app can draw, once, and nothing else (ADR-0044 §3, ADR-0131 §3). Ids are unique
+     * within their part only, so they stay out of the catalog-wide check of ids.
      */
-    private fun appearance(options: List<DadAppearanceOption>): ContentDataError? =
-        DadAppearance.Part.entries.firstNotNullOfOrNull { part ->
-            val known = DadAppearance.optionIDs(part)
+    private fun looks(options: List<LookOption>): ContentDataError? =
+        LookPart.entries.firstNotNullOfOrNull { part ->
+            val known = part.optionIDs
             val seen = mutableSetOf<String>()
             val listed =
                 options.filter { it.part == part }.firstNotNullOfOrNull { option ->
@@ -247,7 +247,7 @@ internal object ContentValidator {
                 catalog.bosses.map { it.id to listOf(it.title, it.intro, it.badge) + it.guide } +
                 catalog.firsts.map { it.id to listOf(it.title) } +
                 catalog.quests.map { quest -> quest.id to quest.tip?.let { listOf(it.title) + it.steps }.orEmpty() } +
-                catalog.appearanceOptions.map { "${it.part.rawValue}.${it.id}" to listOf(it.title) }
+                catalog.lookOptions.map { "${it.part.rawValue}.${it.id}" to listOf(it.title) }
         return texts
             .firstOrNull { (_, texts) -> texts.any { it.isEmptyInALanguage() } }
             ?.let { (id, _) -> ContentDataError.EmptyText(id) }

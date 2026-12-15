@@ -18,12 +18,7 @@ internal object BundledContentLoader {
                 gear = dataSource.decode("gear") { it.toGearItemDto() }.map { it.toDomain() },
                 titles = dataSource.decode("titles") { it.toDadTitleDto() }.map { it.toDomain() },
                 skillCurves = dataSource.decode("skills") { it.toSkillCurveDto() }.map { it.toDomain() },
-                appearanceOptions =
-                    dataSource
-                        .decode(
-                            "appearance",
-                        ) { it.toAppearanceOptionDto() }
-                        .map { it.toDomain() },
+                lookOptions = dataSource.decode("appearance") { it.toLookOptionDto() }.map { it.toDomain() },
             )
         ContentValidator.validate(catalog)
         return catalog

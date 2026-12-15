@@ -72,6 +72,32 @@ data class DadAppearance(
 
         /** Square, in place of the hero's own. */
         SQUARE("square"),
+        ;
+
+        /**
+         * The menu's option, which is not the stored value: 1.0's `none` and `round` mean other choices in the store
+         * than in the menu (ADR-0131 §1). 1.0's round pair has the round one's name.
+         */
+        internal val optionID: String
+            get() =
+                when (this) {
+                    HEROS -> "hero"
+                    OFF -> "none"
+                    ROUND, ROUND_UNDER_HEROS -> "round"
+                    SQUARE -> "square"
+                }
+
+        internal companion object {
+            /** The choice option [id] stands for: never [ROUND_UNDER_HEROS], which is read and not chosen again. */
+            fun ofOption(id: String): Glasses? =
+                when (id) {
+                    "hero" -> HEROS
+                    "none" -> OFF
+                    "round" -> ROUND
+                    "square" -> SQUARE
+                    else -> null
+                }
+        }
     }
 
     /** One of the four choices, named as the content names it. */
@@ -89,28 +115,26 @@ data class DadAppearance(
         }
     }
 
-    /** The option chosen for [part]; one that isn't offered yet is in no list. */
+    /** The option chosen for [part]. */
     fun optionID(part: Part): String =
         when (part) {
             Part.HAIR -> hair.rawValue
             Part.HAIR_COLOR -> hairColor.rawValue
             Part.BEARD -> beard.rawValue
-            Part.GLASSES -> glasses.rawValue
+            Part.GLASSES -> glasses.optionID
         }
 
-    /** This look with option [id] for [part], or `null` when [part] offers no such option. */
+    /** This look with option [id] for [part], or `null` when [part] has no such option. */
     fun choosing(
         id: String,
         part: Part,
-    ): DadAppearance? {
-        if (id !in optionIDs(part)) return null
-        return when (part) {
+    ): DadAppearance? =
+        when (part) {
             Part.HAIR -> Hair.entries.firstOrNull { it.rawValue == id }?.let { copy(hair = it) }
             Part.HAIR_COLOR -> HairColor.entries.firstOrNull { it.rawValue == id }?.let { copy(hairColor = it) }
             Part.BEARD -> Beard.entries.firstOrNull { it.rawValue == id }?.let { copy(beard = it) }
-            Part.GLASSES -> Glasses.entries.firstOrNull { it.rawValue == id }?.let { copy(glasses = it) }
+            Part.GLASSES -> Glasses.ofOption(id)?.let { copy(glasses = it) }
         }
-    }
 
     /**
      * This look on a dad whose skin tone changes from [from] to [to]: a hair colour that is still the old tone's
@@ -129,23 +153,13 @@ data class DadAppearance(
                 SkinTone.MEDIUM_DARK, SkinTone.DARK -> DadAppearance(hairColor = HairColor.BLACK)
             }
 
-        /**
-         * Every option of [part] the dad is offered. The content must list exactly these. Until the new ones have their
-         * names in the content, these are 1.0's (ADR-0131 §9).
-         */
+        /** Every option of [part]. The content must list exactly these, in an order of its own. */
         fun optionIDs(part: Part): List<String> =
             when (part) {
-                Part.HAIR -> listOf("short", "curly", "long", "shaved")
-                Part.HAIR_COLOR -> listOf("black", "brown", "blond", "red", "grey")
-                Part.BEARD -> listOf("none", "short", "full")
-                Part.GLASSES -> listOf("none", "round")
+                Part.HAIR -> Hair.entries.map { it.rawValue }
+                Part.HAIR_COLOR -> HairColor.entries.map { it.rawValue }
+                Part.BEARD -> Beard.entries.map { it.rawValue }
+                Part.GLASSES -> Glasses.entries.filter { it != Glasses.ROUND_UNDER_HEROS }.map { it.optionID }
             }
     }
 }
-
-/** The name of one look option, from the content. */
-data class DadAppearanceOption(
-    val part: DadAppearance.Part,
-    val id: String,
-    val title: LocalizedText,
-)

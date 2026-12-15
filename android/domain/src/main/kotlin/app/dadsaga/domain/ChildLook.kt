@@ -53,4 +53,28 @@ data class ChildLook(
         ROUND("round"),
         SQUARE("square"),
     }
+
+    /** One of the four choices, named as the content names it. */
+    enum class Part(
+        val rawValue: String,
+    ) {
+        HAIR("childHair"),
+        HAIR_COLOR("childHairColor"),
+        ACCESSORY("childAccessory"),
+        GLASSES("childGlasses"),
+    }
+
+    companion object {
+        /**
+         * Every option of [part], for a child of any age. The content must list exactly these, in an order of its own.
+         * "Not chosen" is the app's word and no option, but for the glasses, whose "none" it is.
+         */
+        fun optionIDs(part: Part): List<String> =
+            when (part) {
+                Part.HAIR -> Hair.entries.map { it.rawValue }
+                Part.HAIR_COLOR -> HairColor.entries.map { it.rawValue }
+                Part.ACCESSORY -> Accessory.entries.map { it.rawValue }
+                Part.GLASSES -> listOf("none") + Glasses.entries.map { it.rawValue }
+            }
+    }
 }

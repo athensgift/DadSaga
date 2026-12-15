@@ -320,7 +320,7 @@ class SettingsViewModelTests {
                 heroClassID = "h-cool",
                 skinTone = HomeStub.profile.dadSkinTone,
                 appearance = HomeStub.profile.dadAppearance,
-                appearanceOptions = emptyList(),
+                lookOptions = emptyList(),
             )
     }
 }

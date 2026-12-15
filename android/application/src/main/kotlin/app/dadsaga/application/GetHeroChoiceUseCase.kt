@@ -1,8 +1,8 @@
 package app.dadsaga.application
 
 import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.HeroClass
+import app.dadsaga.domain.LookOption
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.domain.hero
 
@@ -13,7 +13,7 @@ data class HeroChoice(
     val skinTone: SkinTone,
     val appearance: DadAppearance,
     /** The names of the look options, in the order the menus show them (ADR-0044). */
-    val appearanceOptions: List<DadAppearanceOption>,
+    val lookOptions: List<LookOption>,
 )
 
 /** The hero page's one query (ADR-0028). `null` before onboarding. */
@@ -35,7 +35,7 @@ class DefaultGetHeroChoiceUseCase(
             heroClassID = catalog.hero(profile)?.id ?: profile.heroClassID,
             skinTone = profile.dadSkinTone,
             appearance = profile.dadAppearance,
-            appearanceOptions = catalog.appearanceOptions,
+            lookOptions = catalog.lookOptions,
         )
     }
 }

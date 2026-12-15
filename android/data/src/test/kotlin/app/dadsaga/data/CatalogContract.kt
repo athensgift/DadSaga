@@ -22,7 +22,7 @@ import kotlinx.serialization.json.put
 // shape is the Swift core's CatalogContract.swift:
 // - a missing value is a missing key, never null;
 // - `worlds`, `firsts`, `heroClasses` and `titles` are sorted by `order`, as ContentCatalog holds them;
-// - `quests`, `bosses`, `gear`, `skillCurves` and `appearanceOptions` keep the file's order;
+// - `quests`, `bosses`, `gear`, `skillCurves` and `lookOptions` keep the file's order;
 // - `onlyFor`, a set, is ascending by raw value. Every other list keeps the file's order.
 
 internal fun ContentCatalog.toContract(): JsonObject =
@@ -44,8 +44,8 @@ internal fun ContentCatalog.toContract(): JsonObject =
             },
         )
         put(
-            "appearanceOptions",
-            list(appearanceOptions) {
+            "lookOptions",
+            list(lookOptions) {
                 buildJsonObject {
                     put("part", it.part.rawValue)
                     put("id", it.id)

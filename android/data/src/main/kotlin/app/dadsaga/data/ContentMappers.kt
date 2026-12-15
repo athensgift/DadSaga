@@ -2,13 +2,13 @@ package app.dadsaga.data
 
 import app.dadsaga.domain.Audience
 import app.dadsaga.domain.BossFight
-import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.FirstMoment
 import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.HeroClass
 import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.Quest
 import app.dadsaga.domain.QuestTip
 import app.dadsaga.domain.Skill
@@ -120,9 +120,9 @@ internal fun DadTitleDto.toDomain() =
         formerIDs = formerIDs.orEmpty(),
     )
 
-internal fun AppearanceOptionDto.toDomain() =
-    DadAppearanceOption(
-        part = DadAppearance.Part.of(part) ?: throw ContentDataError.UnknownAppearanceOption(part = part, id = id),
+internal fun LookOptionDto.toDomain() =
+    LookOption(
+        part = LookPart.of(part) ?: throw ContentDataError.UnknownAppearanceOption(part = part, id = id),
         id = id,
         title = title.toDomain(),
     )

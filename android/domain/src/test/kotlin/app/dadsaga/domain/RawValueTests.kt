@@ -30,18 +30,15 @@ class RawValueTests {
     }
 
     @Test
-    fun `given the look's parts, when listing each one's options, then they are the Swift core's, in its order`() {
+    fun `given the look's parts, when listing them, then they are the Swift core's, in its order`() {
         assertEquals(
             listOf("hair", "hairColor", "beard", "glasses"),
             DadAppearance.Part.entries.map { it.rawValue },
         )
-        assertEquals(listOf("short", "curly", "long", "shaved"), DadAppearance.optionIDs(DadAppearance.Part.HAIR))
         assertEquals(
-            listOf("black", "brown", "blond", "red", "grey"),
-            DadAppearance.optionIDs(DadAppearance.Part.HAIR_COLOR),
+            listOf("childHair", "childHairColor", "childAccessory", "childGlasses"),
+            ChildLook.Part.entries.map { it.rawValue },
         )
-        assertEquals(listOf("none", "short", "full"), DadAppearance.optionIDs(DadAppearance.Part.BEARD))
-        assertEquals(listOf("none", "round"), DadAppearance.optionIDs(DadAppearance.Part.GLASSES))
     }
 
     @Test
