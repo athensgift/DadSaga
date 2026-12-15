@@ -101,7 +101,7 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
   its own (`accessory: "none"` is the dad's choice of none).
 - **A set of fields** of a family edit is written by name, ascending: `accessory`, `birthDay`, `gender`, `glasses`,
   `hair`, `hairColor`, `name`, `skinTone` (Swift's `ChildField` has no raw value, so the names are the goldens'). A
-  field named there whose key is missing from the child is set back to none: no birth day, a part of the look not
+  field named there whose key is missing from the child is cleared: no birth day, a part of the look not
   chosen. A family edit's `removedIDs` is ascending by the uppercase string; `added` and `changed` keep their order; a
   missing `hasPartner` is the answer unchanged.
 - **An error of `ProfileRules`** is `{"code": …}`, the case's name (`noChildren`, `tooManyChildren`,

@@ -26,22 +26,21 @@ struct SagaCopyV1FixtureTests {
 
     /// 1.0 reads only what it wrote: a change in what this version writes as format 1 shows here, even one this version
     /// reads back (ADR-0131 §5).
-    @Test("Given the saga of the format-1 copy, when written now, then it is format 1, its saga.json byte for byte the same")
+    @Test("Given the saga of the format-1 copy, when written now, then every entry is the same, byte for byte")
     func stillWritesFormat1() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "dadsaga-copy-v1-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
 
-        let made = try await AppleArchiveSagaCopyFiles(app: "test", folder: folder).write(
+        let made = try await AppleArchiveSagaCopyFiles(app: FixtureRecorder.build, folder: folder).write(
             SagaCopyV1Fixture.copy, photo: { try Data(contentsOf: SagaCopyV1Fixture.photo($0)) }, progress: { _ in }
         )
 
         let written = try ArchiveFiles.entries(of: made.url)
         let shipped = try ArchiveFiles.entries(of: SagaCopyV1Fixture.file)
         #expect(written.map(\.0) == shipped.map(\.0))
-        let manifest = try #require(written.first).1
-        #expect(try JSONDecoder().decode(SagaCopyManifestHead.self, from: manifest).formatVersion == 1)
-        #expect(written[1].0 == "saga.json")
-        #expect(written[1].1 == shipped[1].1)
+        for (entry, theirs) in zip(written, shipped) {
+            #expect(entry.1 == theirs.1, "\(entry.0)")
+        }
     }
 
     @Test("Given the format-1 copy, when reading it, then it is the saga it was made from, its photos byte for byte")

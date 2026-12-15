@@ -116,7 +116,9 @@ submitted for review.
 - [ ] The comments that say "until 1.1 ships" (`SchemaV2`, `SagaCopyV2DTO`, the fixture's, `docs/ARCHITECTURE.md`) say
       it is frozen.
 - [ ] On an iPhone: 1.0 from the App Store with a family, entries, photos and a widget, then updated to this build. The
-      widget before the app is opened and after; everything there after; a copy made by 1.0 imported.
+      widget before the app is opened and after; everything there after; a copy made by 1.0 imported. Before that
+      update, or on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and one with a new look is
+      refused as a newer version's, with nothing changed.
 
 ## Open device checks
 What the ADRs say is still to be checked on a real phone or a real iPhone Duo; each ADR's own list has the details.
