@@ -51,11 +51,14 @@ import java.time.LocalDate
 
 /**
  * One child's details (iOS's `ChildEditorCard`, ADR-0097 §7), shared by onboarding and My family: the name, whether
- * the child is born yet and, once born, the birth day, the gender and the skin tone. While "Not born yet" is on, only
- * the name is asked (ADR-0053 §1). The caller keys it by the child's id, so the field's text stays with its child.
+ * the child is born yet and, once born, the birth day, the gender, the skin tone and, on My family, the look. While
+ * "Not born yet" is on, only the name is asked (ADR-0053 §1). The caller keys it by the child's id, so the field's text
+ * stays with its child.
  *
  * @param canRemove shows "Remove child", never on the only child.
  * @param latestBirthDay today: the latest day the date dialog offers.
+ * @param onSelectLookOption a part of the look and the option chosen for it. Only My family's cards have a look
+ *   (ADR-0131 §8).
  */
 @Composable
 fun ChildEditorCard(
@@ -64,6 +67,7 @@ fun ChildEditorCard(
     latestBirthDay: LocalDate,
     actions: ChildEditorActions,
     modifier: Modifier = Modifier,
+    onSelectLookOption: (part: String, option: String) -> Unit = { _, _ -> },
 ) {
     Column(modifier.fillMaxWidth().clip(DSShape.card).background(DSColor.surface)) {
         Header(child, canRemove, actions)
@@ -83,6 +87,13 @@ fun ChildEditorCard(
             CardRow { GenderPicker(child.gender) { actions.setGender(child.id, it) } }
             CardRow {
                 SkinToneRow(Strings.skinTone.text(), child.skin, { actions.setSkinTone(child.id, it) })
+            }
+            child.look?.let { look ->
+                // Its rows hold their own insets, so each answers on the card's whole width.
+                Column {
+                    RowDivider()
+                    ChildLookEditor(look, child, onSelectLookOption)
+                }
             }
         }
     }

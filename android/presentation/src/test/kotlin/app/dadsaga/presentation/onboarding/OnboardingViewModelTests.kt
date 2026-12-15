@@ -2,6 +2,7 @@ package app.dadsaga.presentation.onboarding
 
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.SkinTone
@@ -350,5 +351,25 @@ class OnboardingViewModelTests {
             assertNull(sut.loaded.error)
             assertFalse(finished)
             assertTrue(save.saved.isEmpty())
+        }
+
+    @Test
+    fun `given onboarding, when a child is entered, then no look is asked and none is saved`() =
+        runTest {
+            val sut = onboarding(save)
+            assertTrue(sut.loaded.children[0].isBorn)
+            assertNull(sut.loaded.children[0].look)
+
+            sut.readyToFinish()
+            sut.finish()
+            runCurrent()
+
+            assertEquals(
+                listOf(ChildLook()),
+                save.saved
+                    .single()
+                    .children
+                    .map { it.look },
+            )
         }
 }

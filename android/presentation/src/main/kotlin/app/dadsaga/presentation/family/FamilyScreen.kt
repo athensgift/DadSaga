@@ -138,7 +138,13 @@ private fun Form(
             // By id, not by place: a card's text stays with its child when an earlier one is removed.
             form.children.forEach { child ->
                 key(child.id) {
-                    ChildEditorCard(child, form.canRemoveChild, form.latestBirthDay, actions)
+                    ChildEditorCard(
+                        child,
+                        form.canRemoveChild,
+                        form.latestBirthDay,
+                        actions,
+                        onSelectLookOption = { part, option -> actions.selectLookOption(child.id, part, option) },
+                    )
                 }
             }
             if (form.canAddChild) {

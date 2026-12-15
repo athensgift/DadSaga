@@ -22,12 +22,12 @@ data class ChildFeatures(
         BRAIDS,
         ;
 
-        internal companion object {
+        companion object {
             /** The styles a baby can wear; with another he is drawn with [SHORT]. */
             val OF_A_BABY = setOf(LITTLE, SHORT, CURLY)
 
             /** What a child wears until the dad chooses, by age and gender. */
-            fun standard(
+            internal fun standard(
                 stage: ChildStage,
                 gender: ChildGender,
             ): Hair =

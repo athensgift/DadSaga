@@ -2,11 +2,12 @@ package app.dadsaga.presentation.family
 
 import app.dadsaga.application.BringBackChildUseCase
 import app.dadsaga.application.DeleteChildForGoodUseCase
-import app.dadsaga.application.GetProfileUseCase
+import app.dadsaga.application.GetFamilyUseCase
 import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.LookOption
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildGender
@@ -32,11 +33,12 @@ import java.util.UUID
 
 /**
  * "My family" (ADR-0108 §8), iOS's `FamilyViewModel`: add, edit or remove children after onboarding, mark a child
- * born, and the partner answer. Children keep their ids, so progress with them stays linked. Removing a child keeps
- * them, with every entry, to bring back; removing and bringing back change no one's standing (ADR-0006, ADR-0065 §4).
- * Deleting a removed child for good is the one way a child and their entries go, asked first in calm words that show
- * no counts. Removing is a change saved with Save; bringing back and deleting for good are acts saved at once, which
- * keep the dad's unsaved changes. A plain class in Settings' scope (ADR-0108 §4); its actions run on the main thread.
+ * born, choose how a child looks, and the partner answer. Children keep their ids, so progress with them stays linked.
+ * Removing a child keeps them, with every entry, to bring back; removing and bringing back change no one's standing
+ * (ADR-0006, ADR-0065 §4). Deleting a removed child for good is the one way a child and their entries go, asked first
+ * in calm words that show no counts. Removing is a change saved with Save; bringing back and deleting for good are
+ * acts saved at once, which keep the dad's unsaved changes. A plain class in Settings' scope (ADR-0108 §4); its
+ * actions run on the main thread.
  *
  * @param onClose closes the page: after a save that left nothing unsaved, or when the dad leaves (Settings'
  *   `closePage`).
@@ -47,7 +49,7 @@ import java.util.UUID
  */
 @Suppress("TooManyFunctions") // The screen's actions, one function each, as onboarding's.
 class FamilyViewModel(
-    private val getProfile: GetProfileUseCase,
+    private val getFamily: GetFamilyUseCase,
     private val updateFamily: UpdateFamilyUseCase,
     private val bringBack: BringBackChildUseCase,
     private val deleteForGood: DeleteChildForGoodUseCase,
@@ -66,6 +68,9 @@ class FamilyViewModel(
     /** The family as last loaded or saved: leaving with anything else would lose the dad's changes. */
     private var stored: FamilyDraft? = null
     private var removed: List<RemovedChildRow> = emptyList()
+
+    /** The names of a child's look options, from the content. */
+    private var lookOptions: List<LookOption> = emptyList()
 
     /** A save or an act is under way. */
     private var isSaving = false
@@ -125,6 +130,17 @@ class FamilyViewModel(
         id: UUID,
         skin: AvatarSkin,
     ) = change { family = family.updating(id) { copy(skinTone = skin.skinTone) } }
+
+    override fun selectLookOption(
+        id: UUID,
+        part: String,
+        option: String,
+    ) = change {
+        val index = family.children.indexOfFirst { it.id == id }
+        if (index < 0) return@change
+        val look = card(index).look?.choosing(option, part, family.children[index].look) ?: return@change
+        family = family.updating(id) { copy(look = look) }
+    }
 
     override fun setHasPartner(hasPartner: Boolean) = change { family = family.copy(hasPartner = hasPartner) }
 
@@ -229,23 +245,24 @@ class FamilyViewModel(
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     private fun load() {
         scope.launch {
-            val profile =
+            val overview =
                 try {
-                    getProfile.execute()
+                    getFamily.execute()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
                     mutableState.value = FamilyViewState.Failed(Strings.yourFamilyFailedToLoad)
                     return@launch
                 }
-            if (profile == null) {
+            if (overview == null) {
                 mutableState.value = FamilyViewState.Failed(Strings.noProfileFound)
                 return@launch
             }
             today = readToday()
-            family = FamilyDraft.of(profile, today)
+            lookOptions = overview.childLookOptions
+            family = FamilyDraft.of(overview.profile, today)
             stored = family
-            removed = rows(profile.removedChildren)
+            removed = rows(overview.profile.removedChildren)
             publish()
         }
     }
@@ -279,7 +296,7 @@ class FamilyViewModel(
                 return@launch
             }
             try {
-                getProfile.execute()?.let(::rebase)
+                getFamily.execute()?.let { rebase(it.profile) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failed: Exception) {
@@ -314,7 +331,7 @@ class FamilyViewModel(
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     private suspend fun readProfileOrNull(): PlayerProfile? =
         try {
-            getProfile.execute()
+            getFamily.execute()?.profile
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
@@ -339,13 +356,7 @@ class FamilyViewModel(
         mutableState.value =
             FamilyViewState.Loaded(
                 FamilyForm(
-                    children =
-                        family.children.mapIndexed {
-                            index,
-                            child,
-                            ->
-                            ChildCardState.of(child, index + 1, today)
-                        },
+                    children = family.children.indices.map(::card),
                     canAddChild = family.canAddChild,
                     canRemoveChild = family.canRemoveChild,
                     hasPartner = family.hasPartner,
@@ -362,6 +373,9 @@ class FamilyViewModel(
                 ),
             )
     }
+
+    private fun card(index: Int): ChildCardState =
+        ChildCardState.of(family.children[index], index + 1, today, lookOptions)
 
     private fun readToday(): CalendarDay = CalendarDay.of(now(), zone())
 

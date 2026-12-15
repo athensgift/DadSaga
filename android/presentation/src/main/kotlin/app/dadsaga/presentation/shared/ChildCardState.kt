@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.shared
 
 import app.dadsaga.domain.CalendarDay
+import app.dadsaga.domain.LookOption
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
@@ -15,6 +16,8 @@ import java.util.UUID
  * @property name the name as the view model last heard it: the screen owns the field's text, and starts it from this.
  * @property birthDay the day shown, or the day the date dialog starts at before birth.
  * @property companion how the child is drawn today.
+ * @property look the menus of the child's look; `null` in onboarding, which doesn't ask for it, and for a child not
+ *   born yet (ADR-0131 §8).
  */
 data class ChildCardState(
     val id: UUID,
@@ -26,15 +29,18 @@ data class ChildCardState(
     val skin: AvatarSkin,
     val features: ChildFeatures,
     val companion: CompanionStage,
+    val look: ChildLookSection? = null,
 ) {
     companion object {
-        /** The card of [draft], the [number]th child, on [today]. */
+        /** The card of [draft], the [number]th child, on [today]; [lookOptions] only where the look is chosen. */
         fun of(
             draft: ChildDraft,
             number: Int,
             today: CalendarDay,
-        ): ChildCardState =
-            ChildCardState(
+            lookOptions: List<LookOption>? = null,
+        ): ChildCardState {
+            val companion = CompanionStage.of(draft.child().age(today))
+            return ChildCardState(
                 id = draft.id,
                 number = number,
                 name = draft.name,
@@ -43,8 +49,10 @@ data class ChildCardState(
                 gender = draft.gender.childGender,
                 skin = draft.skinTone.avatarSkin,
                 features = draft.look.childFeatures,
-                companion = CompanionStage.of(draft.child().age(today)),
+                companion = companion,
+                look = lookOptions?.let { ChildLookSection.of(it, draft.look, companion) },
             )
+        }
     }
 }
 

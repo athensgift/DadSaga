@@ -6,6 +6,7 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildField
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.presentation.family.SpyUpdateFamily
+import app.dadsaga.presentation.family.StubGetFamily
 import app.dadsaga.presentation.family.form
 import app.dadsaga.presentation.family.myFamily
 import app.dadsaga.presentation.shared.ChildDraft
@@ -122,7 +123,8 @@ class BirthDayEditorTests {
             val anna = Child(name = "Άννα", birthDay = day(2025, 3, 15))
             val sut =
                 myFamily(
-                    getProfile = { PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool") },
+                    getFamily =
+                        StubGetFamily(PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool")),
                     update = update,
                     zone = { ZoneId.of("America/Los_Angeles") },
                 )
@@ -147,7 +149,8 @@ class BirthDayEditorTests {
             var zone = ZoneId.of("Europe/Athens")
             val sut =
                 myFamily(
-                    getProfile = { PlayerProfile(id = testDad, children = children, heroClassID = "h-cool") },
+                    getFamily =
+                        StubGetFamily(PlayerProfile(id = testDad, children = children, heroClassID = "h-cool")),
                     update = update,
                     clock = TestClock(ZonedDateTime.of(2026, 6, 1, 0, 30, 0, 0, zone).toInstant()),
                     zone = { zone },
@@ -171,7 +174,8 @@ class BirthDayEditorTests {
             val baby = Child(name = "Μωρό", birthDay = null)
             val sut =
                 myFamily(
-                    getProfile = { PlayerProfile(id = testDad, children = listOf(baby), heroClassID = "h-cool") },
+                    getFamily =
+                        StubGetFamily(PlayerProfile(id = testDad, children = listOf(baby), heroClassID = "h-cool")),
                     clock = clock,
                     zone = { auckland },
                 )
@@ -191,7 +195,8 @@ class BirthDayEditorTests {
             val anna = Child(name = "Άννα", birthDay = day(2025, 3, 15))
             val sut =
                 myFamily(
-                    getProfile = { PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool") },
+                    getFamily =
+                        StubGetFamily(PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool")),
                     clock = TestClock(ZonedDateTime.of(2025, 6, 1, 12, 0, 0, 0, ZoneId.of("UTC")).toInstant()),
                 )
 
