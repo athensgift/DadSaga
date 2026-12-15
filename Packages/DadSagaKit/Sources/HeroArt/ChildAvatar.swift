@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// A child companion, drawn in code like `HeroAvatar`. Four age stages, each smaller and rounder the younger the
-/// child; gender changes hair and accessories, not clothing colours. Idles, blinks and cheers. Honours Reduce Motion.
+/// child; gender changes the hair and accessories the dad hasn't chosen, not clothing colours. Idles, blinks and
+/// cheers. Honours Reduce Motion.
 ///
 /// Every stage is drawn on the same canvas with its feet on the same ground line, so children of different ages
 /// standing side by side keep their real height difference.
@@ -43,6 +44,7 @@ public struct ChildAvatar: View {
     private let size: CGFloat
     private let cheerTrigger: Int
     private let traits: Traits
+    private let features: ChildFeatures
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.avatarsAreStill) private var isStill
     @State private var isCheering = false
@@ -52,16 +54,19 @@ public struct ChildAvatar: View {
     ///   - size: the canvas height in points. A `kid` fills most of it; a `baby` about half.
     ///   - cheerTrigger: raise this value to make the child cheer. Lowering it does nothing.
     ///   - traits: changes earned by legendary moments.
+    ///   - features: the look the dad chose for the child; nothing chosen draws the child's age and gender.
     public init(
         stage: Stage,
         gender: Gender,
         skin: AvatarSkin,
         size: CGFloat = 120,
         cheerTrigger: Int = 0,
-        traits: Traits = []
+        traits: Traits = [],
+        features: ChildFeatures = .standard
     ) {
         self.stage = stage
         self.traits = traits
+        self.features = features
         self.gender = gender
         self.skin = skin
         self.size = size
@@ -77,6 +82,7 @@ public struct ChildAvatar: View {
                 gender: gender,
                 skin: skin,
                 traits: traits,
+                features: features,
                 pose: reduceMotion || isStill ? .rest : HeroPose(time: context.date.timeIntervalSinceReferenceDate + 0.7),
                 isCheering: isCheering
             )
@@ -118,12 +124,14 @@ struct ChildFigure: View {
     let gender: ChildAvatar.Gender
     let skin: AvatarSkin
     var traits: ChildAvatar.Traits = []
+    var features: ChildFeatures = .standard
     let pose: HeroPose
     let isCheering: Bool
 
     var body: some View {
         ArtView(node: ChildFigureArt.figure(
-            stage: stage, gender: gender, skin: skin, traits: traits, pose: pose, isCheering: isCheering
+            stage: stage, gender: gender, skin: skin, traits: traits, features: features, pose: pose,
+            isCheering: isCheering
         ))
         .frame(width: Self.designSize.width, height: Self.designSize.height)
         // With Reduce Motion the cheer shows at once, without the bounce.

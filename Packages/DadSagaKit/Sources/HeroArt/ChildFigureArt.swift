@@ -18,11 +18,15 @@ enum ChildFigureArt {
     // swiftlint:disable:next function_parameter_count
     static func figure(
         stage: ChildAvatar.Stage, gender: ChildAvatar.Gender, skin: AvatarSkin, traits: ChildAvatar.Traits,
-        pose: HeroPose, isCheering: Bool
+        features: ChildFeatures = .standard, pose: HeroPose, isCheering: Bool
     ) -> ArtNode {
+        var features = features
+        // A style a baby can't wear stays the dad's choice for later, also while the baby walks.
+        if stage == .baby, let hair = features.hair, !ChildFeatures.Hair.ofABaby.contains(hair) { features.hair = .short }
         // A baby who has taken first steps stands like a toddler.
         let stage = stage == .baby && traits.contains(.walks) ? .toddler : stage
-        let body = Body(stage: stage, gender: gender, skin: skin, traits: traits, pose: pose, isCheering: isCheering)
+        let body = Body(stage: stage, gender: gender, skin: skin, traits: traits, features: features, pose: pose,
+                        isCheering: isCheering)
         let shadow = ArtNode.shape("shadow", .ellipse, isCheering ? 26 : 40, 7, .solid(.ink(.ink, 0.13)), y: ground)
         // Scaled about the ground point, so the feet stay on the ground.
         let child = ArtNode.group(
@@ -66,6 +70,7 @@ private struct Body {
     let gender: ChildAvatar.Gender
     let skin: AvatarSkin
     let traits: ChildAvatar.Traits
+    let features: ChildFeatures
     let pose: HeroPose
     let isCheering: Bool
 
@@ -75,7 +80,11 @@ private struct Body {
     private var torsoBottom: Double { stage == .baby ? -8 : -proportions.legHeight }
     private var torsoCentre: Double { torsoBottom - torso.height / 2 }
     private var headCentre: Double { torsoBottom - torso.height - radius + 5 }
-    private var hair: ArtColor { .hair(skin.naturalHair.tones.hair) }
+    private var hair: ArtColor { .hair(features.hairColor?.tone ?? skin.naturalHair.tones.hair) }
+    private var style: ChildHair {
+        ChildHair(style: features.hair ?? .standard(stage, gender), stage: stage, radius: radius, color: hair,
+                  scalp: .skin(skin, .shade), sway: pose.sway)
+    }
     private var clothes: ArtPaint { .gradient(.clothes(stage, .base), .clothes(stage, .shade)) }
     private static let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
 
@@ -207,7 +216,21 @@ private struct Body {
         if traits.contains(.tooth) {
             parts.append(.shape("tooth", .roundedRectangle(cornerRadius: 0.8), 3, 3, .solid(.ink(.highlight)), y: 9))
         }
+        switch features.glasses {
+        case .round: parts.append(frames(.circle, height: 12.5))
+        case .square: parts.append(frames(.roundedRectangle(cornerRadius: 2.5), height: 11))
+        case nil: break
+        }
         return .group("face", parts, y: headCentre)
+    }
+
+    /// Two rims around the eyes and a bridge, in the dad's ink.
+    private func frames(_ rim: ArtShape, height: Double) -> ArtNode {
+        let width = 12.5
+        return .group("glasses", Self.sides.map { name, side in
+            .shape("rim.\(name)", rim, width, height, .stroke(.ink(.ink), ArtStroke(width: 1.6)),
+                   x: side * radius * 0.4, y: 1)
+        } + [.shape("bridge", .rectangle, radius * 0.8 - width, 1.6, .solid(.ink(.ink)), y: 1)])
     }
 
     // MARK: Accessories
@@ -241,60 +264,42 @@ private struct Body {
 
     // MARK: Hair
 
-    /// Hair that hangs behind the head (ponytails, pigtails), drawn before it.
+    /// Hair that hangs behind the head, drawn before it.
     private var hairBehind: ArtNode? {
-        switch (stage, gender) {
-        case (.preschooler, .girl):
-            .group("hairBehind", Self.sides.map { name, side in
-                .shape("pigtail.\(name)", .capsule, 9, 18, .solid(hair), x: side * (radius + 3), y: -2,
-                       rotation: .degrees(side * (25 + pose.sway), y: -9))
-            }, y: headCentre)
-        case (.kid, .girl):
-            .group("hairBehind", [
-                .shape("ponytail", .capsule, 12, 32, .solid(hair), x: radius + 2, y: -radius * 0.2,
-                       rotation: .degrees(28 + pose.sway, y: -16))
-            ], y: headCentre)
-        default: nil
-        }
+        let parts = style.behind
+        return parts.isEmpty ? nil : .group("hairBehind", parts, y: headCentre)
     }
 
-    /// Hair over the head, centred on it.
-    private var hairOnTop: ArtNode {
-        let parts: [ArtNode] = switch (stage, gender) {
-        case (.baby, .boy):
-            [curl]
-        case (.baby, .girl):
-            [curl, bow]
-        case (.toddler, .boy):
-            [cap(depth: 0.6)] + [-5.0, 0, 5].enumerated().map { index, x in
-                .shape("tuft.\(index)", .capsule, 4, 8, .solid(hair), x: x, y: -radius - 2, rotation: .degrees(x * 3))
-            }
-        case (.toddler, .girl):
-            [cap(depth: 0.6)] + Self.sides.map { name, side in
-                .shape("bun.\(name)", .circle, 11, 11, .solid(hair), x: side * (radius + 2), y: -radius * 0.6)
-            }
-        case (.preschooler, .boy), (.kid, .boy):
-            [
-                cap(depth: stage == .kid ? 0.9 : 0.75),
-                .shape("fringe", .capsule, radius * 1.1, 7, .solid(hair), x: -3, y: -radius * 0.62,
-                       rotation: .degrees(-12))
-            ]
-        case (.preschooler, .girl):
-            [cap(depth: 0.8)] + Self.sides.map { name, side in
-                .shape("clip.\(name)", .circle, 4, 4, .solid(.ink(.gold)), x: side * (radius + 1), y: -radius * 0.45)
-            }
-        case (.kid, .girl):
-            [
-                cap(depth: 0.9),
-                .shape("band", .capsule, 9, 4, .solid(.ink(.orange)), x: radius * 0.7, y: -radius * 0.55)
-            ]
-        }
-        return .group("hair", parts, y: headCentre)
-    }
+    /// Hair over the head and what is worn in it, centred on the head.
+    private var hairOnTop: ArtNode { .group("hair", style.onTop + accessory, y: headCentre) }
 
-    private var curl: ArtNode {
-        .shape("curl", .ellipseArc(start: 0.1, end: 0.8), 8, 8, .stroke(hair, ArtStroke(width: 2.5, cap: .round)),
-               y: -radius + 1)
+    /// The dad's choice, in one form for every age and gender, or the standard.
+    private var accessory: [ArtNode] {
+        switch features.accessory {
+        case .off: []
+        case .bow: [bow]
+        case .clip:
+            // The edge keeps the gold apart from blond hair.
+            [
+                .shape("clip", .capsule, 10, 4, .solid(.ink(.gold)), x: -radius * 0.62, y: -radius * 0.6,
+                       rotation: .degrees(-38)),
+                .shape("clipEdge", .capsule, 10, 4, .strokeBorder(.ink(.ink, 0.45), ArtStroke(width: 0.8)),
+                       x: -radius * 0.62, y: -radius * 0.6, rotation: .degrees(-38))
+            ]
+        case .headband:
+            [.shape("headband", .ellipseArc(start: 0.5, end: 1), radius * 2 + 2, radius * 1.5,
+                    .stroke(.ink(.teal), ArtStroke(width: 4, cap: .round)), y: -radius * 0.05)]
+        case nil:
+            switch (stage, gender) {
+            case (.baby, .girl): [bow]
+            case (.preschooler, .girl):
+                Self.sides.map { name, side in
+                    .shape("clip.\(name)", .circle, 4, 4, .solid(.ink(.gold)), x: side * (radius + 1), y: -radius * 0.45)
+                }
+            case (.kid, .girl): [.shape("band", .capsule, 9, 4, .solid(.ink(.orange)), x: radius * 0.7, y: -radius * 0.55)]
+            default: []
+            }
+        }
     }
 
     /// Two triangles pointing at each other. They were two `triangle.fill` symbols at 6 points in an
@@ -310,14 +315,6 @@ private struct Body {
             ],
             x: radius * 0.55, y: -radius * 0.7
         )
-    }
-
-    /// Hair covering the top of the head; `depth` is how far down the sides it reaches (0...1 of the radius). It was a
-    /// circle masked by a rectangle aligned to its top.
-    private func cap(depth: Double) -> ArtNode {
-        let side = radius * 2 + 3
-        return .shape("cap", .circle, side, side, .solid(hair),
-                      clip: .rect(x: 0, y: 0, width: side, height: radius * (0.55 + depth * 0.45)))
     }
 }
 

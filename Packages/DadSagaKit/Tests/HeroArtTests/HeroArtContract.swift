@@ -209,8 +209,25 @@ struct ChildrenContract: Encodable {
         let gender: String
         let skin: String
         let traits: [String]
+        /// Only when something is chosen, and in it only what is.
+        let features: Features?
         let pose: DadContract.Pose
         let isCheering: Bool
+    }
+
+    struct Features: Encodable {
+        let hair: String?
+        let hairColor: String?
+        let accessory: String?
+        let glasses: String?
+
+        init?(_ features: ChildFeatures) {
+            guard features != .standard else { return nil }
+            hair = features.hair.map { "\($0)" }
+            hairColor = features.hairColor.map { "\($0)" }
+            accessory = features.accessory.map { "\($0)" }
+            glasses = features.glasses.map { "\($0)" }
+        }
     }
 
     struct Figure: Encodable {
@@ -233,7 +250,7 @@ struct ChildrenContract: Encodable {
                 name: child.name,
                 inputs: Inputs(
                     stage: "\(child.stage)", gender: "\(child.gender)", skin: "\(child.skin)", traits: child.traits,
-                    pose: DadContract.Pose(child.pose), isCheering: child.isCheering
+                    features: Features(child.features), pose: DadContract.Pose(child.pose), isCheering: child.isCheering
                 ),
                 figure: NodeRecord(child.node)
             )
