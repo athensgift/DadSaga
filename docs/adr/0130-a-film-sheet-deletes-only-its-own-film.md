@@ -1,6 +1,6 @@
 # ADR-0130: A film sheet deletes only its own film
 
-**Status:** Proposed (2026-12-15), written with the fix the owner approved on 2026-12-14. It changes **ADR-0037** §4 "Files"
+**Status:** Accepted (2026-12-15, owner), written with the fix the owner approved on 2026-12-14. It changes **ADR-0037** §4 "Files"
 and, with it, the second sentence of **ADR-0036** §6, on iOS only: ADR-0122 and ADR-0123 keep Android as it is.
 
 ## Context
