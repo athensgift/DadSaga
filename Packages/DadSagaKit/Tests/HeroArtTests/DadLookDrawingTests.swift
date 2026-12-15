@@ -80,7 +80,8 @@ struct DadLookDrawingTests {
         }
     }
 
-    @Test("Given each new hair, when drawn on each hero, then none of it lies over the eyes")
+    /// Curly hair is left out: its drawing is 1.0's, frozen, and the eyes are drawn over its lowest curls.
+    @Test("Given each hair but curly, when drawn on each hero, then none of it lies over the eyes")
     func hairClearsTheEyes() throws {
         for style in Style.allCases {
             for hair in Features.Hair.allCases where hair != .curly {
