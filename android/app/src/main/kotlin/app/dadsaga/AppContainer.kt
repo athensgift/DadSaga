@@ -107,7 +107,6 @@ import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.datatransfer.DataExportViewModel
 import app.dadsaga.presentation.datatransfer.DataImportViewModel
 import app.dadsaga.presentation.family.FamilyViewModel
-import app.dadsaga.presentation.film.SagaFilmRendering
 import app.dadsaga.presentation.film.SagaFilmSheetHost
 import app.dadsaga.presentation.film.SagaFilmUseCases
 import app.dadsaga.presentation.film.SagaFilmViewModel
@@ -224,7 +223,7 @@ internal class AppContainer(
      * The film's renderer (ADR-0122 §7): the cards drawn, the photos read and looked at one clip ahead, the chosen
      * track under them. The film sheet makes films with it.
      */
-    internal val sagaFilmRenderer: SagaFilmRendering by lazy {
+    internal val sagaFilmRenderer: SagaFilmRenderer by lazy {
         SagaFilmRenderer(this.context, getPhoto, DefaultFindPhotoSubjectUseCase(photoAnalyzer), bundledMusic::source)
     }
 
@@ -761,7 +760,7 @@ internal class AppContainer(
             }
             logged("discarding the photos left in the cache") { incomingPhotos.discardLeftovers() }
             // A film left by a process that ended while the sheet was open (ADR-0123 §7).
-            logged("discarding the films") { sagaFilmRenderer.discardFilms() }
+            logged("discarding the films") { sagaFilmRenderer.discardLeftoverFilms() }
             logged("sweeping the orphan photos") {
                 DefaultSweepOrphanPhotosUseCase(store.profiles, store.progress, photos).execute(Instant.now())
             }

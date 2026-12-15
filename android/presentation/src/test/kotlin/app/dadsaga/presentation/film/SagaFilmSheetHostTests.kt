@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.File
 import java.time.ZoneOffset
 
 /** Android's own: the one film sheet the root draws, opened by home and the timeline (ADR-0123 §1). */
@@ -22,6 +23,8 @@ class SagaFilmSheetHostTests {
     private val fixture = SagaFilmFixture()
     private val renderer = FakeSagaFilmRendering()
     private val requests = mutableListOf<SagaFilmRequest>()
+
+    private val saver = FakeFilmSaving()
 
     private suspend fun TestScope.host(): SagaFilmSheetHost {
         fixture.family()
@@ -36,7 +39,7 @@ class SagaFilmSheetHostTests {
                     SagaFilmUseCases(fixture.sut(), {}, {}, { it }),
                     renderer,
                     FakeMusicPreviewing(),
-                    FakeFilmSaving(),
+                    saver,
                     zone = { ZoneOffset.UTC },
                     now = { fixture.date(months = 12) },
                     scope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job)),
@@ -74,7 +77,7 @@ class SagaFilmSheetHostTests {
             runCurrent()
 
             assertEquals(1, renderer.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
             assertEquals(2, host.sheet.value?.id)
             assertNotSame(first, host.sheet.value?.viewModel)
         }
@@ -97,7 +100,7 @@ class SagaFilmSheetHostTests {
 
             assertTrue(checkNotNull(cleanUp).isCompleted)
             assertEquals(1, renderer.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
         }
 
     @Test
@@ -116,6 +119,36 @@ class SagaFilmSheetHostTests {
 
             assertEquals(1, renderer.cancels)
             assertTrue(sheet.state.value is SagaFilmViewState.Ready)
+        }
+
+    @Test
+    fun `given a closed sheet still saving its film, when the next has made one, then only the closed one's goes`() =
+        runTest {
+            val host = host()
+            host.open(SagaFilmRequest())
+            val first = checkNotNull(host.sheet.value).viewModel
+            first.onAppear()
+            runCurrent()
+            first.makeFilm(reduceMotion = false)
+            runCurrent()
+            renderer.finish(File("first/DadSaga-Anna.mp4"))
+            runCurrent()
+            first.saveToGallery()
+            runCurrent()
+
+            host.open(SagaFilmRequest())
+            val second = checkNotNull(host.sheet.value).viewModel
+            second.onAppear()
+            runCurrent()
+            second.makeFilm(reduceMotion = false)
+            runCurrent()
+            renderer.finish(File("second/DadSaga-Anna.mp4"))
+            runCurrent()
+            saver.end(SagaFilmSaveResult.SAVED)
+            runCurrent()
+
+            assertEquals(listOf(File("second/DadSaga-Anna.mp4")), renderer.films)
+            assertEquals(File("second/DadSaga-Anna.mp4"), second.made.file)
         }
 
     @Test

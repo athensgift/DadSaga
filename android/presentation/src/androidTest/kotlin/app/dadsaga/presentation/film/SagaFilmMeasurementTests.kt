@@ -69,6 +69,8 @@ class SagaFilmMeasurementTests {
                         SystemClock.sleep(SAMPLE_MS)
                     }
                 }
+            // An earlier run's film stays otherwise: the test package is kept installed.
+            renderer.discardLeftoverFilms()
             val start = SystemClock.elapsedRealtime()
             val file = renderer.render(script) {}
             val seconds = (SystemClock.elapsedRealtime() - start) / 1000.0
