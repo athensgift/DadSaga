@@ -177,7 +177,7 @@ internal class ArtDrawing(
             when (val ref = color.ref) {
                 is ArtColor.Ref.Ink -> palette.pair(ref.ink.pair)
                 is ArtColor.Ref.Skin -> palette.pair(ref.skin.pair(ref.part))
-                is ArtColor.Ref.Hair -> palette.pair(ref.color.pair)
+                is ArtColor.Ref.Hair -> palette.pair(ref.tone.pair)
                 is ArtColor.Ref.Clothes -> palette.pair(ref.stage.clothesPair(ref.part))
                 ArtColor.Ref.TextSecondary -> textSecondary
             }

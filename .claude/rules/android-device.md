@@ -78,7 +78,7 @@ Gradle runs as `android.md` says (source `env.sh` first).
   `set-app-locales` works without a locale config.
 - The debug build's showcase, with no launcher entry, draws the family moving, the heroes, the children, the reference
   set, then the design system (ADR-0092 §7, ADR-0093 §7, ADR-0094 §5, ADR-0095):
-  `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. The reference set puts each of iOS's 20
+  `adb shell am start -n app.dadsaga/app.dadsaga.showcase.ShowcaseActivity`. The reference set puts each of iOS's 34
   PNGs in `contract/hero-art/reference/` beside Android's drawing of the same figure, each on its own appearance's
   ground, to be compared by eye. Dark:
   `adb shell cmd uimode night yes` (`no` back). Font size: `adb shell settings put system font_scale 2.0` (`1.0` back).

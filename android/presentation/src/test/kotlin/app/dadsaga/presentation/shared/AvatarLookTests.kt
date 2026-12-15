@@ -59,7 +59,7 @@ class AvatarLookTests {
     }
 
     @Test
-    fun `given every hair, colour, beard and glasses, when drawn, then each is the feature of the same name`() {
+    fun `given every hair, colour, beard and glasses, when drawn, then each is the feature it names`() {
         for (hair in DadAppearance.Hair.entries) {
             assertEquals(hair.name, DadAppearance(hair = hair).heroFeatures.hair.name)
         }
@@ -69,15 +69,19 @@ class AvatarLookTests {
         for (beard in DadAppearance.Beard.entries) {
             assertEquals(beard.name, DadAppearance(beard = beard).heroFeatures.beard.name)
         }
-        for (glasses in DadAppearance.Glasses.entries) {
-            assertEquals(glasses.name, DadAppearance(glasses = glasses).heroFeatures.glasses.name)
-        }
+        // 1.0's two values draw what 1.0 drew: Cool Dad's shades over any pair, Smart Dad's own (ADR-0131 §1).
+        assertEquals(
+            listOf(HeroFeatures.Glasses.HEROS, HeroFeatures.Glasses.ROUND_UNDER_HEROS),
+            listOf(DadAppearance.Glasses.NONE, DadAppearance.Glasses.ROUND).map {
+                DadAppearance(glasses = it).heroFeatures.glasses
+            },
+        )
         assertEquals(
             HeroFeatures(
                 HeroFeatures.Hair.CURLY,
                 HeroFeatures.HairColor.RED,
                 HeroFeatures.Beard.SHORT,
-                HeroFeatures.Glasses.ROUND,
+                HeroFeatures.Glasses.ROUND_UNDER_HEROS,
             ),
             DadAppearance(
                 DadAppearance.Hair.CURLY,

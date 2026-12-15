@@ -8,6 +8,7 @@ import app.dadsaga.contractreplay.cases
 import app.dadsaga.contractreplay.json
 import app.dadsaga.contractreplay.requireInt
 import app.dadsaga.contractreplay.requireString
+import app.dadsaga.contractreplay.string
 import app.dadsaga.designsystem.ColorPair
 import app.dadsaga.heroart.HeroArtContract.entry
 import app.dadsaga.heroart.HeroArtContract.swiftName
@@ -26,12 +27,12 @@ import java.util.Locale
 
 /**
  * Replays `contract/hero-art/` (ADR-0093 §4, ADR-0094 §3), which iOS's suite of the same name records: the dad's
- * description over 13 figures, the children's over 10, the wardrobe's eight icons (ADR-0108 §6), the custom shapes'
+ * description over 45 figures, the children's over 40, the wardrobe's eight icons (ADR-0108 §6), the custom shapes'
  * paths, and HeroArt's own colours. The numbers compare by bits.
  */
 class ContractHeroArtTests {
     @Test
-    fun `given the 13 figures, when described, then the description is the one recorded`() {
+    fun `given the 45 figures, when described, then the description is the one recorded`() {
         ContractReplay.check(ContractReplay.HERO_ART_DAD) {
             val recorded = Contract.json("hero-art/geometry/dad.json")
             assertEquals(setOf("metrics", "figures"), recorded.keys)
@@ -43,7 +44,7 @@ class ContractHeroArtTests {
                 (canvas + decimal(metrics.requireString("groundInset"))).map(::bits),
             )
             val figures = recorded.cases("figures")
-            assertEquals(13, figures.size)
+            assertEquals(45, figures.size)
             figures.forEachIndexed { index, figure ->
                 assertEquals(setOf("name", "inputs", "figure"), figure.keys)
                 val name = "figure ${index + 1} (${figure.requireString("name")})"
@@ -57,7 +58,7 @@ class ContractHeroArtTests {
     }
 
     @Test
-    fun `given the 10 children, when described, then the description is the one recorded`() {
+    fun `given the 40 children, when described, then the description is the one recorded`() {
         ContractReplay.check(ContractReplay.HERO_ART_CHILDREN) {
             val recorded = Contract.json("hero-art/geometry/children.json")
             assertEquals(setOf("metrics", "figures"), recorded.keys)
@@ -73,7 +74,7 @@ class ContractHeroArtTests {
                 (canvas + decimal(metrics.requireString("groundInset"))).map(::bits),
             )
             val figures = recorded.cases("figures")
-            assertEquals(10, figures.size)
+            assertEquals(40, figures.size)
             figures.forEachIndexed { index, figure ->
                 assertEquals(setOf("name", "inputs", "figure"), figure.keys)
                 val name = "child ${index + 1} (${figure.requireString("name")})"
@@ -176,7 +177,7 @@ class ContractHeroArtTests {
 
     /** A child's inputs as the golden writes them, traits in Swift's order. */
     private fun child(inputs: JsonObject): ArtNode {
-        assertEquals(setOf("stage", "gender", "skin", "traits", "pose", "isCheering"), inputs.keys)
+        assertEquals(setOf("stage", "gender", "skin", "traits", "pose", "isCheering"), inputs.keys - "features")
         val traits = inputs.getValue("traits").jsonArray.map { entry<ChildTrait>(it.jsonPrimitive.content) }
         assertEquals(traits.sorted(), traits, "traits in Swift's order")
         return ChildFigureArt.figure(
@@ -186,6 +187,22 @@ class ContractHeroArtTests {
             traits = traits.toSet(),
             pose = pose(inputs.getValue("pose").jsonObject),
             isCheering = inputs.bool("isCheering"),
+            features = inputs["features"]?.jsonObject?.let(::childFeatures) ?: ChildFeatures.STANDARD,
+        )
+    }
+
+    /** Only what is chosen has a key, and a child with nothing chosen has no features. */
+    private fun childFeatures(features: JsonObject): ChildFeatures {
+        assertNotEquals(emptySet<String>(), features.keys)
+        HeroArtContract.requireStrings(
+            features,
+            features.keys.intersect(setOf("hair", "hairColor", "accessory", "glasses")),
+        )
+        return ChildFeatures(
+            hair = features.string("hair")?.let { entry<ChildFeatures.Hair>(it) },
+            hairColor = features.string("hairColor")?.let { entry<ChildFeatures.HairColor>(it) },
+            accessory = features.string("accessory")?.let { entry<ChildFeatures.Accessory>(it) },
+            glasses = features.string("glasses")?.let { entry<ChildFeatures.Glasses>(it) },
         )
     }
 
@@ -220,7 +237,7 @@ class ContractHeroArtTests {
                                 JsonObject(mapOf("base" to pair(tone.basePair), "shade" to pair(tone.shadePair)))
                         },
                     ),
-                "hair" to JsonObject(HeroFeatures.HairColor.entries.associate { swiftName(it) to pair(it.pair) }),
+                "hair" to JsonObject(HairTone.entries.associate { swiftName(it) to pair(it.pair) }),
                 "naturalHair" to
                     JsonObject(
                         AvatarSkin.entries.associate { swiftName(it) to JsonPrimitive(swiftName(it.naturalHair)) },

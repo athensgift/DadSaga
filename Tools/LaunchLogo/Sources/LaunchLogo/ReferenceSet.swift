@@ -1,8 +1,9 @@
 import SwiftUI
 @testable import HeroArt
 
-/// The hero art's reference set (ADR-0094): 12 dads and 8 children, each in one appearance, at 3 px a design unit,
-/// which Android's showcase draws to be compared by eye. Written to `contract/hero-art/reference/`.
+/// The hero art's reference set (ADR-0094): 12 dads and 8 children with 1.0's looks, then 8 dads and 6 children with
+/// ADR-0131's, each in one appearance, at 3 px a design unit, which Android's showcase draws to be compared by eye.
+/// Written to `contract/hero-art/reference/`.
 enum ReferenceSet {
     struct Dad {
         let style: HeroAvatar.Style
@@ -18,6 +19,7 @@ enum ReferenceSet {
         let stage: ChildAvatar.Stage
         let gender: ChildAvatar.Gender
         let traits: ChildAvatar.Traits
+        var features = ChildFeatures.standard
         let skin: AvatarSkin
         let cheers: Bool
         let scheme: ColorScheme
@@ -65,6 +67,40 @@ enum ReferenceSet {
         Child(stage: .kid, gender: .girl, traits: .tooth, skin: .medium, cheers: true, scheme: .dark)
     ]
 
+    /// Each new hair, beard, colour and pair of glasses at least once, some hair free and some under a hat or a band
+    /// (ADR-0131 §7); `dad.json` holds the combinations.
+    static let dadLooks: [Dad] = [
+        dad(.hero, .short, .white, .long, .off, .mediumLight, [], 0, cheers: false, .light),
+        dad(.cool, .afro, .black, .goatee, .heros, .dark, [.mug], 1, cheers: true, .dark),
+        dad(.strong, .braids, .saltAndPepper, .moustache, .square, .mediumDark, [], 0, cheers: false, .light),
+        dad(.smart, .turban, .darkBlond, .stubble, .round, .medium, [], 2, cheers: false, .dark),
+        dad(.chef, .ponytail, .brown, .stubble, .off, .light, [], 0, cheers: false, .dark),
+        dad(.fixer, .thinning, .saltAndPepper, .long, .square, .mediumLight, [.duck], 0, cheers: true, .light),
+        dad(.strong, .bun, .white, .full, .round, .medium, [], 0, cheers: false, .dark),
+        dad(.hero, .sidePart, .darkBlond, .moustache, .square, .light, [], 0, cheers: false, .light)
+    ]
+
+    static let childLooks: [Child] = [
+        Child(stage: .baby, gender: .boy, traits: .smile,
+              features: ChildFeatures(hair: .curly, hairColor: .red, accessory: .bow, glasses: .round),
+              skin: .light, cheers: false, scheme: .light),
+        Child(stage: .toddler, gender: .girl, traits: [],
+              features: ChildFeatures(hair: .afro, hairColor: .black, accessory: .headband),
+              skin: .dark, cheers: true, scheme: .dark),
+        Child(stage: .preschooler, gender: .boy, traits: [],
+              features: ChildFeatures(hair: .long, hairColor: .blond, accessory: .clip, glasses: .square),
+              skin: .medium, cheers: false, scheme: .light),
+        Child(stage: .preschooler, gender: .girl, traits: [],
+              features: ChildFeatures(hair: .braids, hairColor: .darkBlond),
+              skin: .mediumLight, cheers: false, scheme: .dark),
+        Child(stage: .kid, gender: .boy, traits: .partyHat,
+              features: ChildFeatures(hair: .ponytail, accessory: .headband, glasses: .round),
+              skin: .mediumDark, cheers: false, scheme: .light),
+        Child(stage: .kid, gender: .girl, traits: [],
+              features: ChildFeatures(hair: .pigtails, hairColor: .red, accessory: .off, glasses: .square),
+              skin: .light, cheers: true, scheme: .dark)
+    ]
+
     /// iOS's `systemGroupedBackground`, `DSColor.background` on the phone (macOS's differs).
     private static func ground(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? .black : Color(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF7 / 255)
@@ -76,21 +112,34 @@ enum ReferenceSet {
     /// Writes the images drawn in `scheme`; the run draws each appearance in turn.
     @MainActor
     static func write(scheme: ColorScheme) {
+        // Numbered in one row, the looks after 1.0's, whose names stay.
+        write(dads, from: 1, scheme: scheme)
+        write(children, from: dads.count + 1, scheme: scheme)
+        write(dadLooks, from: dads.count + children.count + 1, scheme: scheme)
+        write(childLooks, from: dads.count + children.count + dadLooks.count + 1, scheme: scheme)
+    }
+
+    @MainActor
+    private static func write(_ dads: [Dad], from first: Int, scheme: ColorScheme) {
         for (index, dad) in dads.enumerated() where dad.scheme == scheme {
             let figure = HeroFigure(
                 style: dad.style, skin: dad.skin, features: dad.features,
                 equipment: HeroEquipment(items: dad.items, medals: dad.medals), pose: .rest, isCheering: dad.cheers
             )
             render(figure, size: HeroFigure.designSize, scheme: scheme,
-                   file: String(format: "dad-%02d-", index + 1) + "\(dad.style)-\(pose(dad.cheers))-\(name(scheme))")
+                   file: String(format: "dad-%02d-", first + index) + "\(dad.style)-\(pose(dad.cheers))-\(name(scheme))")
         }
+    }
+
+    @MainActor
+    private static func write(_ children: [Child], from first: Int, scheme: ColorScheme) {
         for (index, child) in children.enumerated() where child.scheme == scheme {
             let figure = ChildFigure(
-                stage: child.stage, gender: child.gender, skin: child.skin, traits: child.traits, pose: .rest,
-                isCheering: child.cheers
+                stage: child.stage, gender: child.gender, skin: child.skin, traits: child.traits,
+                features: child.features, pose: .rest, isCheering: child.cheers
             )
             render(figure, size: ChildFigure.designSize, scheme: scheme,
-                   file: String(format: "child-%02d-", dads.count + index + 1)
+                   file: String(format: "child-%02d-", first + index)
                        + "\(child.stage)-\(child.gender)-\(pose(child.cheers))-\(name(scheme))")
         }
     }

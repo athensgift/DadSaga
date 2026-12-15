@@ -90,10 +90,11 @@ val DadAppearance.heroFeatures: HeroFeatures
                     DadAppearance.Beard.SHORT -> HeroFeatures.Beard.SHORT
                     DadAppearance.Beard.FULL -> HeroFeatures.Beard.FULL
                 },
+            // The two values of 1.0 draw what 1.0 drew (ADR-0131 §1).
             glasses =
                 when (glasses) {
-                    DadAppearance.Glasses.NONE -> HeroFeatures.Glasses.NONE
-                    DadAppearance.Glasses.ROUND -> HeroFeatures.Glasses.ROUND
+                    DadAppearance.Glasses.NONE -> HeroFeatures.Glasses.HEROS
+                    DadAppearance.Glasses.ROUND -> HeroFeatures.Glasses.ROUND_UNDER_HEROS
                 },
         )
 

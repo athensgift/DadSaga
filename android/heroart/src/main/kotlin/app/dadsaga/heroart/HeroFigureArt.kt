@@ -11,7 +11,8 @@ import app.dadsaga.heroart.art.solid
 /**
  * The dad as a description (ADR-0093), iOS's `HeroFigureArt`: pure builders, one per part, in the figure's design
  * canvas. Parts are placed from the canvas centre and listed back to front. The parts' builders are in the files named
- * as iOS's: `HeroBodyPartsArt.kt`, `HeroOutfitsArt.kt`, `HeroGearArt.kt`, `HeroItemsArt.kt` and `HeroItemArt.kt`.
+ * as iOS's: `HeroBodyPartsArt.kt`, `HeroHairArt.kt`, `HeroBeardArt.kt`, `HeroOutfitsArt.kt`, `HeroGearArt.kt`,
+ * `HeroItemsArt.kt` and `HeroItemArt.kt`.
  *
  * Each number is iOS's, and each sum keeps Swift's order and parentheses: `ContractHeroArtTests` compares the tree to
  * iOS's by bits.
@@ -69,9 +70,9 @@ internal object HeroFigureArt {
                         skin = skin,
                     ),
                     equipment.item(HeroItem.Slot.SHOULDER)?.let { shoulderItem(it, pose.glow) },
-                    head(pose, isCheering, style.wornGlasses(features.glasses), features, skin),
+                ) + quiffEdge(style, pose, features) +
+                    head(pose, isCheering, style.wornGlasses(features.glasses), features, skin, style.hatEdge) +
                     headgear(style, pose, features),
-                ),
                 y = 12 + pose.bob + hover + (if (isCheering) -18.0 else 0.0),
             )
         return group(

@@ -41,7 +41,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `hero-art/geometry/items.json` | The wardrobe's icons (`HeroItemArt.icon`), each of the eight items detailed on its 24 x 24 canvas: stitching dashed, the blocks' letters as text, a legendary item's glow part way (ADR-0108) | `ContractHeroArtTests.recordedItems` (HeroArtTests) |
 | `hero-art/geometry/shapes.json` | The custom shapes' paths (trapezoid, shield, crest letter, mouth, sparkle), each in the rectangle it is drawn in and in an odd one | `ContractHeroArtTests.recordedShapes` (HeroArtTests) |
 | `hero-art/palette.json` | HeroArt's own colours: the skin tones' base and shade, the hair colours, each tone's natural hair, each style's tint and the children's clothes by stage | `ContractHeroArtTests.recordedPalette` (HeroArtTests) |
-| `hero-art/reference/*.png` | The reference set: 12 dads and 8 children, each in one appearance, drawn by iOS at 3 px a unit, which Android's showcase draws to be checked by eye (ADR-0094) | `Tools/LaunchLogo` (not a test) |
+| `hero-art/reference/*.png` | The reference set: 20 dads and 14 children, each in one appearance, drawn by iOS at 3 px a unit, which Android's showcase draws to be checked by eye (ADR-0094) | `Tools/LaunchLogo` (not a test) |
 | `design-tokens.json` | DesignSystem's tokens: the grounds, text, tints, photo label, hero and film colours, spacing, radii and font roles (ADR-0086). At the root, as an interface | `ContractDesignTokensTests.recordedTokens` (DesignSystemTests) |
 
 ## Nothing here is edited by hand, except the inputs
@@ -549,9 +549,10 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 - **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a.
 
 ### The reference set
-- `reference/` holds 20 images drawn by iOS through `Tools/LaunchLogo`: 12 dads (every style at rest and cheering,
-  with looks, gear and medals) and 8 children (every stage and gender, with traits), each on its own canvas at 3 px a
-  unit, on `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
+- `reference/` holds 34 images drawn by iOS through `Tools/LaunchLogo`: 12 dads (every style at rest and cheering,
+  with looks, gear and medals) and 8 children (every stage and gender, with traits) of 1.0, then 8 dads and 6 children
+  with the looks of ADR-0131, numbered after them. Each is on its own canvas at 3 px a unit, on
+  `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
   `child-NN-<stage>-<gender>-<rest|cheer>-<light|dark>.png`. Android's showcase draws the same figures, captioned
   with these names, to be compared by eye (ADR-0084 §3).
 - They are drawn again only with an art change: renders vary by a pixel from run to run, so an image that changed

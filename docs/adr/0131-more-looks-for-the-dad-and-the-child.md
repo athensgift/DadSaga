@@ -279,7 +279,8 @@ Not in 1.1: the dad's body type, freckles or birthmarks, a wheelchair, clothes a
   session 291 (a plan lists versions in the order released, with a lightweight stage between), `DisclosureGroup` (iOS 14);
   Google's `androidx.room3.AutoMigration` (needs the exported schemas; a spec only for a rename or a delete) and Room's
   migration guide (`room3-testing` 3.0.3).
-- Nothing is built or run: the migration of a real 1.0 store, the drawings and the words are still to be seen.
+- The drawings are built on both platforms, with the same trees (§7). The migration of a real 1.0 store and the words
+  are still to be seen.
 
 ## Consequences
 - A dad can look like himself on every hero, glasses off included, and a child like themselves, with no one's figure

@@ -80,15 +80,49 @@ enum class HeroStyle {
     internal val shoulderOffset: Double get() = if (this == STRONG) STRONG_SHOULDER else SHOULDER
 
     /**
-     * Where the archetype meets the dad's choice, the archetype wins: Smart Dad always wears his round glasses and
-     * Cool Dad's shades cover any glasses.
+     * What the dad chose wins over the hero's own pair (ADR-0131 §1). 1.0's two values keep 1.0's drawing: Smart Dad's
+     * round pair, and Cool Dad's shades over any other.
      */
-    internal fun wornGlasses(choice: HeroFeatures.Glasses): HeroFeatures.Glasses =
-        when (this) {
-            COOL -> HeroFeatures.Glasses.NONE
-            SMART -> HeroFeatures.Glasses.ROUND
-            else -> choice
+    internal fun wornGlasses(choice: HeroFeatures.Glasses): WornGlasses =
+        when (choice) {
+            HeroFeatures.Glasses.OFF -> {
+                WornGlasses.NONE
+            }
+
+            HeroFeatures.Glasses.ROUND -> {
+                WornGlasses.ROUND
+            }
+
+            HeroFeatures.Glasses.SQUARE -> {
+                WornGlasses.SQUARE
+            }
+
+            HeroFeatures.Glasses.ROUND_UNDER_HEROS -> {
+                if (this == COOL) WornGlasses.SHADES else WornGlasses.ROUND
+            }
+
+            HeroFeatures.Glasses.HEROS -> {
+                when (this) {
+                    COOL -> WornGlasses.SHADES
+                    SMART -> WornGlasses.ROUND
+                    HERO, STRONG, CHEF, FIXER -> WornGlasses.NONE
+                }
+            }
         }
+
+    /**
+     * The lower edge of the cap, the toque or the hard hat, which hair under it stays below; `null` without a hat.
+     * Strong Dad's band goes across free hair.
+     */
+    @Suppress("MagicNumber") // iOS's design units, verbatim; the golden checks each.
+    internal val hatEdge: Double?
+        get() =
+            when (this) {
+                COOL -> -38.0
+                CHEF -> -38.5
+                FIXER -> -37.0
+                HERO, STRONG, SMART -> null
+            }
 
     private companion object {
         const val ARM = 11.0

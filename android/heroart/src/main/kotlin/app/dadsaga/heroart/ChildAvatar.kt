@@ -22,6 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * @param size the canvas's height. A [ChildStage.KID] fills most of it; a [ChildStage.BABY] about half.
  * @param cheerTrigger raise it to make the child cheer. Lowering it does nothing.
  * @param traits changes earned by legendary moments.
+ * @param features the look the dad chose for the child; nothing chosen draws the child's age and gender.
  * @param contentDescription what TalkBack reads, as one image; `null` leaves the avatar out of the semantics.
  */
 @Suppress("LongParameterList") // iOS's, with Compose's modifier and the description.
@@ -34,6 +35,7 @@ fun ChildAvatar(
     size: Dp = 120.dp,
     cheerTrigger: Int = 0,
     traits: Set<ChildTrait> = emptySet(),
+    features: ChildFeatures = ChildFeatures.STANDARD,
     contentDescription: String? = null,
 ) {
     val motion = rememberAvatarMotion(cheerTrigger, growDelay = GROW_DELAY)
@@ -45,7 +47,7 @@ fun ChildAvatar(
             .grownIn(motion.grow, TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)),
     ) {
         avatarFrame(motion.clock.pose(lead = CHILD_LEAD_SECONDS), motion.cheer.progress.value) { pose, isCheering ->
-            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering)
+            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering, features)
         }
     }
 }
@@ -64,10 +66,11 @@ internal fun ChildFigure(
     pose: HeroPose,
     isCheering: Boolean,
     modifier: Modifier = Modifier,
+    features: ChildFeatures = ChildFeatures.STANDARD,
 ) {
     val node =
-        remember(stage, gender, skin, traits, pose, isCheering) {
-            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering)
+        remember(stage, gender, skin, traits, pose, isCheering, features) {
+            ChildFigureArt.figure(stage, gender, skin, traits, pose, isCheering, features)
         }
     ArtCanvas(ChildFigureArt.CANVAS, modifier) { node }
 }

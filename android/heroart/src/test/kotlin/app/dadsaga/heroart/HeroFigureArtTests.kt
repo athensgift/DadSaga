@@ -32,7 +32,11 @@ class HeroFigureArtTests {
 
     @Test
     fun `given Cool Dad who chose round glasses, when drawn, then his shades cover them and no frames are drawn`() {
-        val head = figure(HeroStyle.COOL, HeroFeatures(glasses = HeroFeatures.Glasses.ROUND)).node("body", "head")
+        val head =
+            figure(
+                HeroStyle.COOL,
+                HeroFeatures(glasses = HeroFeatures.Glasses.ROUND_UNDER_HEROS),
+            ).node("body", "head")
 
         assertNotNull(head)
         assertNull(head?.child("glasses"))
@@ -40,7 +44,8 @@ class HeroFigureArtTests {
 
     @Test
     fun `given Smart Dad who chose no glasses, when drawn, then he wears his round frames`() {
-        val head = figure(HeroStyle.SMART, HeroFeatures(glasses = HeroFeatures.Glasses.NONE)).node("body", "head")
+        val features = HeroFeatures(glasses = HeroFeatures.Glasses.HEROS)
+        val head = figure(HeroStyle.SMART, features).node("body", "head")
 
         assertNotNull(head?.child("glasses"))
     }

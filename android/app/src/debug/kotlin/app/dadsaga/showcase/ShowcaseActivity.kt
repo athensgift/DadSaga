@@ -172,33 +172,9 @@ private fun Family() {
  */
 @Composable
 private fun Heroes() {
-    val looks =
-        listOf(
-            HeroFeatures.STANDARD,
-            HeroFeatures(
-                HeroFeatures.Hair.CURLY,
-                HeroFeatures.HairColor.RED,
-                HeroFeatures.Beard.SHORT,
-                HeroFeatures.Glasses.ROUND,
-            ),
-            HeroFeatures(HeroFeatures.Hair.LONG, HeroFeatures.HairColor.BLOND, HeroFeatures.Beard.NONE),
-            HeroFeatures(
-                HeroFeatures.Hair.SHAVED,
-                HeroFeatures.HairColor.GREY,
-                HeroFeatures.Beard.FULL,
-                HeroFeatures.Glasses.ROUND,
-            ),
-            HeroFeatures(
-                HeroFeatures.Hair.SHORT,
-                HeroFeatures.HairColor.BLACK,
-                HeroFeatures.Beard.NONE,
-                HeroFeatures.Glasses.ROUND,
-            ),
-            HeroFeatures(HeroFeatures.Hair.CURLY, HeroFeatures.HairColor.BROWN, HeroFeatures.Beard.FULL),
-        )
     Text("Heroes", style = DSFont.title.style, color = DSColor.textPrimary)
     HeroGrid(HeroStyle.entries) { HeroAvatar(it, size = 120.dp) }
-    HeroGrid(HeroStyle.entries.zip(looks)) { (style, look) ->
+    HeroGrid(HeroStyle.entries.zip(LOOKS)) { (style, look) ->
         HeroAvatar(style, size = 120.dp, skin = AvatarSkin.MEDIUM, features = look)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.m.dp)) {
@@ -225,6 +201,40 @@ private fun Heroes() {
         }
     }
 }
+
+/** iOS's "Looks" preview, one per style. */
+private val LOOKS =
+    listOf(
+        HeroFeatures.STANDARD,
+        HeroFeatures(
+            HeroFeatures.Hair.CURLY,
+            HeroFeatures.HairColor.RED,
+            HeroFeatures.Beard.SHORT,
+            HeroFeatures.Glasses.ROUND,
+        ),
+        HeroFeatures(
+            HeroFeatures.Hair.AFRO,
+            HeroFeatures.HairColor.BLACK,
+            HeroFeatures.Beard.GOATEE,
+            HeroFeatures.Glasses.OFF,
+        ),
+        HeroFeatures(
+            HeroFeatures.Hair.TURBAN,
+            HeroFeatures.HairColor.SALT_AND_PEPPER,
+            HeroFeatures.Beard.LONG,
+        ),
+        HeroFeatures(
+            HeroFeatures.Hair.BRAIDS,
+            HeroFeatures.HairColor.BLACK,
+            HeroFeatures.Beard.MOUSTACHE,
+            HeroFeatures.Glasses.SQUARE,
+        ),
+        HeroFeatures(
+            HeroFeatures.Hair.BUN,
+            HeroFeatures.HairColor.WHITE,
+            HeroFeatures.Beard.FULL,
+        ),
+    )
 
 /**
  * iOS's "Children" preview: every stage, a row per gender, standing on one ground line. Tapping a row raises its
