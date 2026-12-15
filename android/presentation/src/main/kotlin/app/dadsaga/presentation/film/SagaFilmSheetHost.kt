@@ -60,7 +60,7 @@ class SagaFilmSheetHost(
     }
 
     /**
-     * Takes the sheet away at once, then stops its film, deletes the films and ends its view model, however the
+     * Takes the sheet away at once, then stops its film, deletes it and ends its view model, however the
      * caller ends (ADR-0123 §1, §7). Nothing when no sheet is open. The job is the clean-up's, for the tests.
      */
     fun close(): Job? {

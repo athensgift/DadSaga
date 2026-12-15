@@ -85,13 +85,13 @@ class SagaFilmSavingTests {
 
             sut.makeAnother()
             runCurrent()
-            assertEquals(0, renderer.discards)
+            assertEquals(1, renderer.films.size)
 
             saver.end(SagaFilmSaveResult.SAVED)
             runCurrent()
 
             assertEquals(0, saver.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
             assertTrue(sut.state.value is SagaFilmViewState.Ready)
         }
 
@@ -104,13 +104,13 @@ class SagaFilmSavingTests {
 
             val closing = backgroundScope.launch { sut.close() }
             runCurrent()
-            assertEquals(0, renderer.discards)
+            assertEquals(1, renderer.films.size)
 
             saver.end(SagaFilmSaveResult.SAVED)
             closing.join()
 
             assertEquals(0, saver.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
         }
 
     @Test
@@ -123,7 +123,7 @@ class SagaFilmSavingTests {
 
             val closing = backgroundScope.launch { sut.close() }
             runCurrent()
-            assertEquals(0, renderer.discards)
+            assertEquals(1, renderer.films.size)
 
             saver.end(SagaFilmSaveResult.SAVED)
             closing.join()
@@ -143,10 +143,10 @@ class SagaFilmSavingTests {
             runCurrent()
 
             assertSame(first, second)
-            assertEquals(0, renderer.discards)
+            assertEquals(1, renderer.films.size)
             saver.end(SagaFilmSaveResult.SAVED)
             runCurrent()
             assertEquals(0, saver.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
         }
 }

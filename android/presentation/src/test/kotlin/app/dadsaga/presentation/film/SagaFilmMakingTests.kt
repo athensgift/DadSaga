@@ -6,6 +6,7 @@ import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.localization.Strings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -208,12 +209,12 @@ class SagaFilmMakingTests {
             sut.makeAnother()
             runCurrent()
 
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
             assertNull(sut.ready.notice)
         }
 
     @Test
-    fun `given a film being made, when the sheet closes, then the film stops before every film is deleted`() =
+    fun `given a film being made, when the sheet closes, then the film stops and none is left`() =
         runTest {
             val sut = sheet()
             make(sut)
@@ -221,7 +222,7 @@ class SagaFilmMakingTests {
             sut.close()
 
             assertEquals(1, renderer.cancels)
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
             assertNull(sut.ready.notice)
             // Progress that comes late, from a film already stopped, shows nothing.
             assertTrue(sut.state.value is SagaFilmViewState.Ready)
@@ -270,6 +271,56 @@ class SagaFilmMakingTests {
 
             sut.close()
 
-            assertEquals(1, renderer.discards)
+            assertTrue(renderer.films.isEmpty())
+        }
+
+    @Test
+    fun `given a film finished too late for its cancel, when the sheet closes, then its file is gone`() =
+        runTest {
+            val sut = sheet()
+            renderer.finishesDespiteCancel = true
+            make(sut)
+
+            sut.cancel()
+            renderer.finish()
+            runCurrent()
+            assertTrue(sut.state.value is SagaFilmViewState.Ready)
+            assertEquals(1, renderer.films.size)
+            sut.close()
+
+            assertTrue(renderer.films.isEmpty())
+        }
+
+    @Test
+    fun `given a film finished too late for its cancel, when another is made, then only the new one is left`() =
+        runTest {
+            val sut = sheet()
+            renderer.finishesDespiteCancel = true
+            make(sut)
+            sut.cancel()
+            renderer.finish(File("late/DadSaga-Anna.mp4"))
+            runCurrent()
+
+            make(sut)
+            renderer.finish(File("new/DadSaga-Anna.mp4"))
+            runCurrent()
+
+            assertEquals(listOf(File("new/DadSaga-Anna.mp4")), renderer.films)
+            assertEquals(File("new/DadSaga-Anna.mp4"), sut.made.file)
+        }
+
+    @Test
+    fun `given a film finished as the sheet closes, when close returns, then its file is gone`() =
+        runTest {
+            val sut = sheet()
+            renderer.finishesDespiteCancel = true
+            make(sut)
+
+            val closing = backgroundScope.launch { sut.close() }
+            runCurrent()
+            renderer.finish()
+            closing.join()
+
+            assertTrue(renderer.films.isEmpty())
         }
 }

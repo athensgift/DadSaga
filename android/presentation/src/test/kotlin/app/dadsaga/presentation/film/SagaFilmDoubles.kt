@@ -9,10 +9,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
 import java.time.ZoneOffset
@@ -26,10 +28,15 @@ import java.util.UUID
  */
 class FakeSagaFilmRendering : SagaFilmRendering {
     val scripts = mutableListOf<SagaFilmScript>()
-    var discards = 0
-        private set
+    val discarded = mutableListOf<File>()
+
+    /** The films on the phone: made, and not discarded since. */
+    val films = mutableListOf<File>()
     var cancels = 0
         private set
+
+    /** A cancel comes too late to stop the film: it is made all the same. */
+    var finishesDespiteCancel = false
     private var progress: ((Double) -> Unit)? = null
     private var result: CompletableDeferred<File>? = null
 
@@ -40,8 +47,9 @@ class FakeSagaFilmRendering : SagaFilmRendering {
         scripts += script
         this.progress = progress
         val result = CompletableDeferred<File>().also { this.result = it }
+        if (finishesDespiteCancel) return withContext(NonCancellable) { result.await() }.also { films += it }
         try {
-            return result.await()
+            return result.await().also { films += it }
         } catch (cancelled: CancellationException) {
             cancels += 1
             throw cancelled
@@ -50,8 +58,9 @@ class FakeSagaFilmRendering : SagaFilmRendering {
         }
     }
 
-    override suspend fun discardFilms() {
-        discards += 1
+    override suspend fun discard(film: File) {
+        discarded += film
+        films -= film
     }
 
     fun report(value: Double) = checkNotNull(progress) { "No film is being made." }(value)

@@ -154,24 +154,27 @@ class SagaFilmRendererDeviceTests {
         }
 
     @Test
-    fun givenAnEarlierFilm_whenAnotherIsRendered_thenOnlyTheNewOneIsLeft() =
+    fun givenAnEarlierFilm_whenAnotherIsRendered_thenBothAreLeftAndDiscardingOneLeavesTheOther() =
         runBlocking<Unit> {
             val renderer = renderer(context) { _, file, _ -> file.writeText("film") }
             val earlier = renderer.render(SampleFilm.script(scenes)) {}
             val later = renderer.render(SampleFilm.script(scenes)) {}
 
-            assertFalse(earlier.exists())
+            assertTrue(earlier.exists())
+            renderer.discard(earlier)
+            renderer.discard(earlier)
+
             assertTrue(later.exists())
             assertEquals(listOf(later.parentFile), directory.listFiles().orEmpty().toList())
         }
 
     @Test
-    fun givenAFilm_whenTheFilmsAreDiscarded_thenNoneIsLeft() =
+    fun givenFilmsLeftBehind_whenTheLeftoversAreDiscarded_thenNoneIsLeft() =
         runBlocking<Unit> {
             val renderer = renderer(context) { _, file, _ -> file.writeText("film") }
-            renderer.render(SampleFilm.script(scenes)) {}
+            repeat(2) { renderer.render(SampleFilm.script(scenes)) {} }
 
-            renderer.discardFilms()
+            renderer.discardLeftoverFilms()
 
             assertTrue(directory.listFiles().orEmpty().isEmpty())
         }

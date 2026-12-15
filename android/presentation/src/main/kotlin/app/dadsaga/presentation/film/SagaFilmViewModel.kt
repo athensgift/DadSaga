@@ -76,6 +76,9 @@ class SagaFilmViewModel(
     private var notice: LocalizedText? = null
     private var filmJob: Deferred<Pair<File, SagaFilmScript>>? = null
 
+    /** This sheet's film on the phone, from the moment the renderer returns it until it is discarded (ADR-0135). */
+    private var ownFilm: File? = null
+
     /** Saving the made film to the gallery, if under way. */
     private var saveJob: Job? = null
     private var leaving: Job? = null
@@ -190,7 +193,11 @@ class SagaFilmViewModel(
                 ensureActive()
                 if (!chosen.hasSomethingToShow) throw NothingToShow()
                 val script = builder.script(chosen, format, reduceMotion, showsDates, music)
-                renderer.render(script) { show(it, current) } to script
+                // One finished too late for its cancel was never shown, and is still here.
+                discardOwnFilm()
+                val file = renderer.render(script) { show(it, current) }
+                ownFilm = file
+                file to script
             }
         filmJob = task
         return scope.launch {
@@ -268,7 +275,7 @@ class SagaFilmViewModel(
             .launch(start = CoroutineStart.LAZY) {
                 finishSaving()
                 // The film goes first, so nothing made after this can be deleted with it.
-                renderer.discardFilms()
+                discardOwnFilm()
                 if (state.value is SagaFilmViewState.Made) showChoices(notice = null)
             }.also {
                 leaving = it
@@ -278,8 +285,8 @@ class SagaFilmViewModel(
 
     /**
      * The sheet was dismissed: stops a film being made, waits until it has stopped and a save to the gallery has
-     * ended, and deletes every film. Safe to call more than once. The caller runs it so that it isn't cancelled
-     * halfway (ADR-0123 §1).
+     * ended, and deletes this sheet's film, never another's (ADR-0135). Safe to call more than once. The caller runs
+     * it so that it isn't cancelled halfway (ADR-0123 §1).
      */
     suspend fun close() {
         generation += 1
@@ -299,7 +306,13 @@ class SagaFilmViewModel(
         }
         // A choice the dad made is still remembered for the next sheet.
         saving?.join()
-        renderer.discardFilms()
+        discardOwnFilm()
+    }
+
+    private suspend fun discardOwnFilm() {
+        val film = ownFilm ?: return
+        ownFilm = null
+        renderer.discard(film)
     }
 
     // Building

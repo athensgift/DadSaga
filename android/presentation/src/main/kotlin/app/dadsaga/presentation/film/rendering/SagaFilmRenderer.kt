@@ -32,9 +32,9 @@ import kotlin.math.roundToInt
  * `Canvas`, its photos through the photo use case with the camera on each photo's subject, and the file with
  * `:filmkit`'s encoder, the chosen track under it.
  *
- * Films are written under [directory], each in a folder of its own, and never kept: the folder is emptied before every
- * film and whenever [discardFilms] is called. The cards are written in the app's language as it is when the film
- * starts.
+ * Films are written under [directory], each in a folder of its own, and never kept: whoever asked for a film discards
+ * it, and what a killed process left goes at the next launch (ADR-0135). The cards are written in the app's language as
+ * it is when the film starts.
  */
 class SagaFilmRenderer internal constructor(
     private val context: Context,
@@ -48,7 +48,7 @@ class SagaFilmRenderer internal constructor(
     private val progressDispatcher: CoroutineDispatcher,
     private val encode: suspend (FilmTimeline, File, (Double) -> Unit) -> Unit,
 ) : SagaFilmRendering {
-    /** @param directory where films are written; everything in it is deleted with them. */
+    /** @param directory where films are written; [discardLeftoverFilms] deletes everything in it. */
     constructor(
         context: Context,
         getPhoto: GetPhotoUseCase,
@@ -72,7 +72,6 @@ class SagaFilmRenderer internal constructor(
         script: SagaFilmScript,
         progress: (Double) -> Unit,
     ): File {
-        discardFilms()
         val folder = File(directory, UUID.randomUUID().toString())
         val file = File(folder, script.title + ".mp4")
         val painter = SagaFilmCardPainter(context, context.resourcesInAppLanguage())
@@ -106,15 +105,20 @@ class SagaFilmRenderer internal constructor(
         } catch (
             @Suppress("TooGenericExceptionCaught") failure: Throwable,
         ) {
-            withContext(Dispatchers.IO + NonCancellable) { folder.deleteRecursively() }
+            delete(folder)
             // Its own error, so the sheet can say what would help instead of "try again".
             throw if (failure is FilmError.NotEnoughSpace) SagaFilmRenderException.NotEnoughSpace(failure) else failure
         }
     }
 
-    override suspend fun discardFilms() {
-        // Finished even if the caller is cancelled: a film half deleted is still a film on the phone.
-        withContext(Dispatchers.IO + NonCancellable) { directory.deleteRecursively() }
+    override suspend fun discard(film: File) = delete(checkNotNull(film.parentFile))
+
+    /** Deletes every film. Only for launch, before any film is made. */
+    suspend fun discardLeftoverFilms() = delete(directory)
+
+    /** Finished even if the caller is cancelled: a film half deleted is still a film on the phone. */
+    private suspend fun delete(folder: File) {
+        withContext(Dispatchers.IO + NonCancellable) { folder.deleteRecursively() }
     }
 
     private fun spec(format: SagaFilmFormat): FilmSpec {

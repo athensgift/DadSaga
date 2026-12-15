@@ -253,7 +253,8 @@ than the longest film the content allows, previewed before choosing.
 | Music | the `SagaMusic` target, linked by the app only | `:app`'s assets, read in place from `SagaMusic/Resources`, uncompressed (`BundledMusic`) |
 | Sheet | the film sheet: share sheet, "Save Video" to Photos | one sheet the root hosts; `MediaPlayer` on a `TextureView`; shared over `SharedFileProvider`, saved to `Movies/DadSaga` through `MediaStore`; stops when `ProcessLifecycleOwner` stops |
 
-Decided by: [ADR-0130](adr/0130-a-film-sheet-deletes-only-its-own-film.md),
+Decided by: [ADR-0135](adr/0135-an-android-film-sheet-deletes-only-its-own-film.md),
+[ADR-0130](adr/0130-a-film-sheet-deletes-only-its-own-film.md),
 [ADR-0123](adr/0123-android-film-sheet.md), [ADR-0122](adr/0122-android-film-renderer.md),
 [ADR-0121](adr/0121-android-film-photo-analyzer-and-bundled-music.md),
 [ADR-0119](adr/0119-android-film-music-bed.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
