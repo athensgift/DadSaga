@@ -2,10 +2,14 @@ package app.dadsaga.application
 
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.ContentCatalog
+import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.HeroClass
 import app.dadsaga.domain.HeroEdit
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProfileValidationError
 import app.dadsaga.domain.ProfileValidationException
@@ -127,6 +131,34 @@ class ProfileUseCaseTests {
 
             assertEquals(ProfileValidationError.NoChildren, thrown.error)
             assertEquals(listOf(lena), repository.fetchProfile()?.children)
+        }
+
+    @Test
+    fun `Given a stored family, when read, then it has the profile and the child's options, not the dad's`() =
+        runTest {
+            val dads = LookOption(LookPart.Dad(DadAppearance.Part.HAIR), "short", Stub.text)
+            val childs =
+                listOf(
+                    LookOption(LookPart.Child(ChildLook.Part.GLASSES), "round", Stub.text),
+                    LookOption(LookPart.Child(ChildLook.Part.HAIR), "curly", Stub.text),
+                )
+            val content =
+                StubContentRepository(
+                    ContentCatalog(
+                        worlds = emptyList(),
+                        quests = emptyList(),
+                        bosses = emptyList(),
+                        firsts = emptyList(),
+                        lookOptions = listOf(dads) + childs,
+                    ),
+                )
+            val repository = SpyProfileRepository()
+            val sut = DefaultGetFamilyUseCase(content, repository)
+            assertNull(sut.execute())
+            val stored = profile(listOf(Child(name = "Νίκος", birthDay = null)))
+            repository.seed(stored)
+
+            assertEquals(FamilyOverview(stored, childs), sut.execute())
         }
 
     /** Kotlin only: the profile is read before the empty edit returns, as the Swift core's `guard` comes first. */
