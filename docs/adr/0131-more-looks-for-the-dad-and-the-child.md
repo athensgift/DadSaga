@@ -43,7 +43,7 @@ It changes:
 | Beard | none, short, full | `moustache`, `goatee`, `stubble`, `long` |
 | Glasses | see below | see below |
 
-Bald is 1.0's `shaved`; `thinning` is hair at the sides and little on top. The standard colour of each skin tone doesn't
+Bald is 1.0's `shaved`; `thinning` is short hair at the sides and a bare top. The standard colour of each skin tone doesn't
 change, and a new colour, being chosen, stays when the skin tone changes. The beard has no colour of its own to choose:
 it and the brows follow the hair colour, as §7 says.
 
@@ -154,7 +154,7 @@ eyes or the crest's letter.
 
 | Hair | Free (Super, Smart) and with Strong Dad's band | Under Cool's cap, Chef's toque, Fixer's hard hat |
 |---|---|---|
-| `thinning` | hair at the sides, a thin crown | the sides |
+| `thinning` | short hair at the sides, a bare top | the sides |
 | `afro` | a round mass, the band across it | volume at both sides below the edge |
 | `braids` | a cap of braids falling to the jaw | the same, from the edge down |
 | `bun` | pulled back, the bun on top | the bun at the nape, seen at one side |

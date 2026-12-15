@@ -44,8 +44,7 @@ extension HeroFigureArt {
                 .shape("bun", .circle, 12, 12, .solid(.hair(tones.hair)), x: place.x, y: place.y)
             ], tones.edge) + strands(tones.hairStrand, "bun", [HairStrand(place.x + 2, place.y - 2, 50)], length: 6)
         case .short, .sidePart: return [underHair(tones, from: nil)]
-        case .thinning: return hatEdge == nil ? [] : [underHair(tones, from: hatEdge)]
-        case .curly, .shaved, .turban: return []
+        case .curly, .shaved, .thinning, .turban: return []
         }
     }
 
@@ -93,19 +92,18 @@ extension HeroFigureArt {
         [scalpShadow("shadow", tones, height: 10, opacity: 0.22), scalpShine()]
     }
 
-    /// Hair at the sides and little on top.
+    /// Short hair at the sides, following the head down to the ears, and a bare top with the faintest shadow.
     private static func thinning(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
-        let height = hatEdge == nil ? 14.0 : 11.0
-        let y = hatEdge.map { $0 + height / 2 } ?? -31
-        let sides = edged([
-            .shape("side.left", .ellipse, 6.5, height, .solid(.hair(tones.temple)), x: -18.5, y: y),
-            .shape("side.right", .ellipse, 6.5, height, .solid(.hair(tones.temple)), x: 18.5, y: y)
-        ], tones.edge)
+        // The rim of a circle just larger than the face, which is 40 wide and centred at y -24.
+        let size = 42.0
+        let top = hatEdge ?? -39.5
+        func side(_ part: String, x: Double) -> ArtNode {
+            .shape(part, .circle, size, size, .solid(.hair(tones.temple)), y: -24,
+                   clip: .rect(x: x, y: top + 24 + size / 2, width: 5, height: -28 - top))
+        }
+        let sides = edged([side("side.left", x: 0), side("side.right", x: size - 5)], tones.edge)
         guard hatEdge == nil else { return sides }
-        // Combed flat across the scalp, inside the head's outline.
-        let crown = [HairStrand(-5, -40.5, 72), HairStrand(3, -41.8, 88), HairStrand(9, -39.8, 108)]
-        return [scalpShadow("shadow", tones, height: 9, opacity: 0.3)] + sides
-            + strands(tones.hair == .white ? .grey : tones.hair, "crown", crown, length: 10)
+        return [scalpShadow("shadow", tones, height: 8.5, opacity: 0.15), scalpShine()] + sides
     }
 
     /// A round mass around the head, or what a hat leaves of it at both sides.
