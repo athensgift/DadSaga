@@ -107,7 +107,7 @@ struct SwampNightTests {
     }
 
     @Test(
-        "Given any comfort, when he makes no gesture, then it ends all the same, in twice the time",
+        "Given any comfort, when he makes no gesture, then it ends all the same, in twice the time, the nappy in five",
         arguments: Comfort.allCases
     )
     func byItself(comfort: Comfort) {
@@ -117,7 +117,7 @@ struct SwampNightTests {
         let slow = play(&night) { $0 == .settled(found: comfort) }.seconds
         let quick = play(&withGesture, handling: .gentle) { $0 == .settled(found: comfort) }.seconds
         #expect(night.isFound)
-        #expect(abs(slow - quick * 2) < 0.2)
+        #expect(abs(slow - quick * (comfort == .nappy ? 5 : 2)) < 0.2)
     }
 
     @Test("Given a nappy, when his finger moves it, then it goes with the finger, and nothing else does")

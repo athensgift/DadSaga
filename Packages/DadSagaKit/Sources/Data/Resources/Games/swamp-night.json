@@ -83,7 +83,7 @@
   },
   "holding": [
     { "el": "Το κρατάς αγκαλιά. Αυτό ήδη μετράει.", "en": "You're holding them. That already counts." },
-    { "el": "Δεν χρειάζεται να κάνεις κάτι άλλο. Είσαι εδώ, κι αυτό είναι πολύ.", "en": "You don't have to do anything else. You're here, and that's a lot." },
+    { "el": "Δεν χρειάζεται να κάνεις κάτι άλλο. Είσαι εδώ, κι αυτό είναι αρκετό.", "en": "You don't have to do anything else. You're here, and that's enough." },
     { "el": "Το φεγγάρι δεν βιάζεται. Ούτε εσύ.", "en": "The moon is in no hurry. Neither are you." },
     { "el": "Ένας μπαμπάς, ένα μωρό, ένας βάτραχος. Καλή παρέα για τη νύχτα.", "en": "One dad, one baby, one frog. Good company for the night." }
   ],

@@ -281,6 +281,8 @@ extension SwampNightViewModel {
 extension SwampNightViewModel {
     private func refresh() {
         if night.current == nil { restHands() }
+        // The song ends with the step.
+        if night.current != .song { stopSong() }
         followSensor()
         // In hundredths: the Swamp glides between them, and isn't asked to change 30 times a second.
         let rounded = (night.calm * 100).rounded() / 100

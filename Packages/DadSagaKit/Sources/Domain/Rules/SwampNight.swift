@@ -49,8 +49,10 @@ public struct SwampNight: Hashable, Sendable {
         static let laterTry = 0.03
         /// As far as they can bring it: he has a moment to see how the baby took it before the crying stops by itself.
         static let triesUpTo = 0.56
-        /// With no gesture of his, whatever he started goes on by itself, more slowly.
-        static let byItself = 0.5
+
+        /// With no gesture of his, whatever he started goes on by itself, more slowly. The nappy barely moves: it is his
+        /// finger's to slide.
+        static func byItself(_ comfort: Comfort) -> Double { comfort == .nappy ? 0.2 : 0.5 }
 
         /// Seconds a comfort takes, with his gesture, before the baby shows how it took it.
         static func length(of comfort: Comfort) -> Double {
@@ -158,7 +160,7 @@ public struct SwampNight: Hashable, Sendable {
     private mutating func cry(seconds: Double, handling: Handling) -> [Event] {
         calm = min(Pace.settled, calm + seconds * Pace.settled / Pace.crying)
         if let comfort = current {
-            elapsed += seconds * pace(handling)
+            elapsed += seconds * pace(of: comfort, handling)
             if elapsed >= Pace.length(of: comfort) {
                 if comfort == need { return settle(found: comfort) }
                 let soothing = tried.insert(comfort).inserted ? Pace.firstTry : Pace.laterTry
@@ -174,10 +176,10 @@ public struct SwampNight: Hashable, Sendable {
         return calm >= Pace.settled ? settle(found: nil) : []
     }
 
-    private func pace(_ handling: Handling) -> Double {
+    private func pace(of comfort: Comfort, _ handling: Handling) -> Double {
         switch handling {
         case .gentle: 1
-        case .still: Pace.byItself
+        case .still: Pace.byItself(comfort)
         case .abrupt: 0
         }
     }
@@ -192,7 +194,7 @@ public struct SwampNight: Hashable, Sendable {
     }
 
     private mutating func lull(seconds: Double, handling: Handling) -> [Event] {
-        let lulling = current == nil ? 0 : pace(handling)
+        let lulling = current.map { pace(of: $0, handling) } ?? 0
         let rate = 1 / Pace.awake + (1 / Pace.lulled - 1 / Pace.awake) * lulling
         calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) * rate)
         guard calm >= Pace.sleepy else { return [] }

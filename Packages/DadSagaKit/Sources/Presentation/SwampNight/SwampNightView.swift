@@ -219,17 +219,29 @@ private struct SwampComfortGrid: View {
     }
 
     private func button(_ choice: SwampComfortChoice, @ViewBuilder label: () -> some View) -> some View {
+        Button { onChoose(choice.id) } label: { label() }
+            .buttonStyle(SwampComfortStyle(isCurrent: choice.isCurrent))
+            .accessibilityAddTraits(choice.isCurrent ? .isSelected : [])
+    }
+}
+
+/// The fill, the outline and the words are one drawing: they change, press and move together as the panel makes room.
+private struct SwampComfortStyle: ButtonStyle {
+    let isCurrent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
-        return Button { onChoose(choice.id) } label: {
-            label().frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.roundedRectangle(radius: DSRadius.card))
-        .controlSize(.large)
-        .overlay {
-            if choice.isCurrent { shape.strokeBorder(DSColor.accent, lineWidth: 2) }
-        }
-        .accessibilityAddTraits(choice.isCurrent ? .isSelected : [])
+        configuration.label
+            .foregroundStyle(DSColor.accent)
+            .padding(.vertical, DSSpacing.m)
+            .padding(.horizontal, DSSpacing.s)
+            .frame(maxWidth: .infinity)
+            .background(DSColor.textSecondary.opacity(0.15), in: shape)
+            // Always there, so it never arrives apart from its button.
+            .overlay { shape.strokeBorder(DSColor.accent, lineWidth: 2).opacity(isCurrent ? 1 : 0) }
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .geometryGroup()
     }
 }
 

@@ -82,7 +82,7 @@ struct SwampNightViewModelTests {
         let sut = await makeSUT()
         play(sut, seconds: 55.5)
         sut.choose(.nappy)
-        play(sut, seconds: 12) { sut.line?.text == "nappy.tried 1" }
+        play(sut, seconds: 27) { sut.line?.text == "nappy.tried 1" }
         play(sut, seconds: 1)
         #expect(sut.line?.text == "nappy.tried 1")
         #expect(try scene(sut).mood == .awake)
@@ -97,7 +97,7 @@ struct SwampNightViewModelTests {
         #expect(try scene(sut).picture == .changing)
         #expect(sut.nappy == 0)
         play(sut, seconds: 2)
-        #expect(abs(sut.nappy - 0.2) < 0.02)
+        #expect(abs(sut.nappy - 0.08) < 0.02)
     }
 
     @Test("Given a night that ended, when he plays another, then the baby wants something else and everything starts over")
@@ -166,6 +166,19 @@ struct SwampNightViewModelTests {
             _ = await returned.next()
             #expect(music.sounding == nil)
         }
+    }
+
+    @Test("Given the lullaby, when the step ends or the crying stops, then the song ends with it")
+    func songEndsWithTheStep() async {
+        let sut = await makeSUT()
+        var started = music.started.makeAsyncIterator()
+        var returned = music.returned.makeAsyncIterator()
+        sut.choose(.sing)
+        _ = await started.next()
+        play(sut, seconds: 25) { sut.line?.text == "song.tried 1" }
+        #expect(sut.line?.text == "song.tried 1")
+        _ = await returned.next()
+        #expect(music.sounding == nil)
     }
 
     @Test("Given no lullaby, when he sings, then the step works the same")

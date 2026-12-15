@@ -93,8 +93,8 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 | Cuddles | Rests his finger on the picture: the two come closer, and the phone taps softly like a heart |
 | Gives the bottle | Tilts the phone a little to either side, or drags, and holds it there |
 
-- **With no gesture it goes on by itself,** more slowly: in twice the time while the baby cries. So no gesture is a test,
-  and the game plays the same with VoiceOver.
+- **With no gesture it goes on by itself,** more slowly: in twice the time while the baby cries, and the nappy in
+  five times, since it is his finger's to slide. So no gesture is a test, and the game plays the same with VoiceOver.
 - `RockingMeter` (Domain, pure) reads samples of a tilt in degrees and a jolt in g, and answers `still`, `gentle` or
   `abrupt` (`Handling`). A finger makes the same samples, so one rule judges every gesture but the nappy's and the cuddle's.
 - **Abrupt stops the motion** and the line says "Gently". Nothing is lost, and it goes on after a calm second.
@@ -111,7 +111,7 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 
 ### 6. Sound
 - **The cry is drawn, never heard.** Nothing plays until he taps "Sing": then `music-box-lullaby`, up to 20 seconds at a
-  low volume through `SagaMusicPreviewer`.
+  low volume through `SagaMusicPreviewer`. It ends with the step, in a short fade.
 - The audio session stays the default (ADR-0046 §3): the Ring/Silent switch silences it, and it interrupts other audio.
 - The step works the same muted: notes rise and the line says he hums. A track that can't be read changes nothing.
 
