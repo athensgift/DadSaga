@@ -503,6 +503,8 @@ the first TestFlight build.
     - 5.2, the Play release, by the owner: the upload key, the first internal testing build, the A32's remaining film
       checks (sharing per app, TalkBack), the listing and Data safety in the Console, a closed test, then production
       (`docs/RELEASE-android.md`).
+  - ✅ The looks of 1.1 stored on Android, as on iOS: Room's version 2 migrating the store 1.0 wrote, format 2 of the
+    copy written only for a look 1.0 didn't have, both formats read (ADR-0131 §4, §5). No screen offers them yet.
   - The fold postures on Android, after Android 1.0.
 - iCloud sync and partner co-op, iOS only, after Android 1.0: the co-op version, ADR-0065's PR 5 (CloudKit) and PR 6
   (the iCloud and sharing screens), on the sync core 1.0 already carries (ADR-0067)

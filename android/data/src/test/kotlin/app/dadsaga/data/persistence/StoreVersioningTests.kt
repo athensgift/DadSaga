@@ -51,7 +51,7 @@ class StoreVersioningTests {
             statement.getText(0)
         }
 
-    /** A version 1 store made by the app, then closed, as a phone leaves it. */
+    /** A store made by the app, then closed, as a phone leaves it. */
     private suspend fun storeMadeByTheApp() = StoreConnection(storeFile).database().close()
 
     @Test
@@ -81,12 +81,12 @@ class StoreVersioningTests {
             assertArrayEquals(junk, storeFile.readBytes())
         }
 
-    /** Kotlin only: a newer build's store is refused, never taken down to version 1 by deleting it. */
+    /** Kotlin only: a newer build's store is refused, never taken down to this version by deleting it. */
     @Test
     fun `given a store from a newer version, when opening, then it throws and the file is unchanged`() =
         runTest {
             storeMadeByTheApp()
-            raw(storeFile) { it.run("PRAGMA user_version = 2") }
+            raw(storeFile) { it.run("PRAGMA user_version = 3") }
             val before = storeFile.readBytes()
             val driver = CountingDriver()
 
@@ -98,7 +98,7 @@ class StoreVersioningTests {
 
     /** Kotlin only: a phone that ran an earlier `develop` build is refused until DadSaga is reinstalled. */
     @Test
-    fun `given a version 1 store with another identity, when opening, then it throws and the file is unchanged`() =
+    fun `given a store of this version with another identity, when opening, then it throws and the file stays`() =
         runTest {
             storeMadeByTheApp()
             raw(storeFile) { it.run("UPDATE room_master_table SET identity_hash = 'earlier'") }
@@ -109,6 +109,25 @@ class StoreVersioningTests {
 
             assertArrayEquals(before, storeFile.readBytes())
             assertEquals(0, driver.openConnections)
+        }
+
+    /** Kotlin only: one of version 2's columns is already there, so the migration fails on it. */
+    @Test
+    fun `given a version 1 store that can't migrate, when opening, then it throws each time and the file stays`() =
+        runTest {
+            storeFile.parentFile.mkdirs()
+            File("src/test/resources/store/v1/DadSaga.db").copyTo(storeFile)
+            raw(storeFile) { it.run("ALTER TABLE child ADD COLUMN glasses TEXT") }
+            val before = storeFile.readBytes()
+            val driver = CountingDriver()
+            val connection = StoreConnection(storeFile, driver)
+
+            repeat(2) {
+                assertThrows<Exception> { connection.database() }
+
+                assertArrayEquals(before, storeFile.readBytes())
+                assertEquals(0, driver.openConnections)
+            }
         }
 
     /**
@@ -325,7 +344,7 @@ class StoreVersioningTests {
                     hair = DadAppearance.Hair.CURLY,
                     hairColor = DadAppearance.HairColor.GREY,
                     beard = DadAppearance.Beard.NONE,
-                    glasses = DadAppearance.Glasses.ROUND,
+                    glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
                 )
 
             store().profiles.save(

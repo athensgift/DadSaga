@@ -12,6 +12,7 @@ import app.dadsaga.presentation.home.HomeHero
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
+import app.dadsaga.presentation.shared.childFeatures
 import app.dadsaga.presentation.shared.childGender
 import app.dadsaga.presentation.shared.childTrait
 import app.dadsaga.presentation.shared.heroFeatures
@@ -136,6 +137,7 @@ class SagaFilmScriptBuilder(
                     stage = CompanionStage.of(film.storyboard.childAge),
                     gender = child.gender.childGender,
                     skin = child.skinTone.avatarSkin,
+                    features = child.look.childFeatures,
                     traits = film.childFirsts.mapNotNull { first -> first.companionTrait?.let(::childTrait) }.toSet(),
                 ),
         )

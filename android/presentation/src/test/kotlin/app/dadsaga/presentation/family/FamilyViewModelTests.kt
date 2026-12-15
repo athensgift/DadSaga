@@ -3,11 +3,14 @@ package app.dadsaga.presentation.family
 import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.TestClock
+import app.dadsaga.presentation.shared.childFeatures
 import app.dadsaga.presentation.shared.localDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
@@ -78,6 +81,33 @@ class FamilyViewModelTests {
             assertEquals(setOf(ChildField.NAME), edit.changed.first().fields)
             assertTrue(edit.added.isEmpty())
             assertNull(edit.hasPartner)
+        }
+
+    @Test
+    fun `given a child with a look, when only the name changes and is saved, then the look is neither sent nor lost`() =
+        runTest {
+            val look =
+                ChildLook(
+                    ChildLook.Hair.AFRO,
+                    ChildLook.HairColor.RED,
+                    ChildLook.Accessory.OFF,
+                    ChildLook.Glasses.ROUND,
+                )
+            val styled = HomeStub.eleni.copy(look = look)
+            val family = HomeStub.family.copy(children = listOf(HomeStub.niko, styled))
+            val sut = myFamily({ family }, update)
+
+            sut.setName(styled.id, "Λένα")
+            sut.save()
+            runCurrent()
+
+            val change = update.saved!!.changed.single()
+            assertEquals(setOf(ChildField.NAME), change.fields)
+            assertEquals(look, change.child.look)
+            assertEquals(
+                listOf(ChildFeatures.STANDARD, look.childFeatures),
+                sut.form.children.map { it.features },
+            )
         }
 
     @Test

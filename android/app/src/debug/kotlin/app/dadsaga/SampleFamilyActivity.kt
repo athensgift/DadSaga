@@ -192,7 +192,7 @@ class SampleFamilyActivity : ComponentActivity() {
                 hair = DadAppearance.Hair.CURLY,
                 hairColor = DadAppearance.HairColor.RED,
                 beard = DadAppearance.Beard.SHORT,
-                glasses = DadAppearance.Glasses.ROUND,
+                glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
             )
     }
 }

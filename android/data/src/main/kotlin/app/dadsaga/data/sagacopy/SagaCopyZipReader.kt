@@ -96,7 +96,7 @@ internal object SagaCopyZipReader {
             val head = damagedUnlessRead { SagaCopyV1Json.manifestHead(bytes) }
             if (head.kind != SagaCopyFormat.KIND) refuse(SagaCopyError.NotACopy)
             if (head.formatVersion > SagaCopyFormat.CURRENT_VERSION) refuse(SagaCopyError.NewerFormat)
-            if (head.formatVersion != SagaCopyFormat.CURRENT_VERSION) refuse(SagaCopyError.Damaged)
+            if (head.formatVersion < 1) refuse(SagaCopyError.Damaged)
             return damagedUnlessRead { SagaCopyV1Json.manifest(bytes) }
         }
 
@@ -104,7 +104,15 @@ internal object SagaCopyZipReader {
         private suspend fun saga(manifest: SagaCopyManifestV1): SagaCopy {
             val (entry, bytes) = next(SagaCopyFormat.SAGA_LIMIT)
             if (entry.name != SagaCopyFormat.SAGA_PATH) refuse(SagaCopyError.Damaged)
-            val copy = damagedUnlessRead { SagaCopyV1Json.saga(bytes, manifest.madeAt) }
+            // Each format read with its own names, whatever this build writes (ADR-0131 §5).
+            val copy =
+                damagedUnlessRead {
+                    if (manifest.formatVersion == 1) {
+                        SagaCopyV1Json.saga(bytes, manifest.madeAt)
+                    } else {
+                        SagaCopyV2Json.saga(bytes, manifest.madeAt)
+                    }
+                }
             try {
                 SagaCopyRules.checked(copy.saga)
             } catch (_: SagaCopyRuleException) {

@@ -78,7 +78,7 @@ class SagaCopyDamagedFilesTests {
     @Test
     fun `given a copy from a newer format, when reading it, then it asks for an update and hands on no photo`() {
         val entries = CopyFiles.entries()
-        val manifest = """{"formatVersion":2,"kind":"app.dadsaga.android-copy","somethingNew":true}"""
+        val manifest = """{"formatVersion":3,"kind":"app.dadsaga.android-copy","somethingNew":true}"""
         entries[1] = entries[1].copy(bytes = manifest.toByteArray())
 
         assertRefused(CopyFiles.zip(entries), SagaCopyError.NewerFormat)
@@ -334,11 +334,11 @@ class SagaCopyDamagedFilesTests {
     // The format, pinned
 
     /**
-     * Every column of the committed Room schema, in format 1 or named as not travelling: a new column fails here
+     * Every column of the committed Room schema, in format 2 or named as not travelling: a new column fails here
      * until a format version decides where it goes (ADR-0090 §8).
      */
     @Test
-    fun `given the committed schema, when listing its columns, then format 1 covers every one`() {
+    fun `given the committed schema, when listing its columns, then format 2 covers every one`() {
         val covered =
             mapOf(
                 "profile" to
@@ -354,7 +354,20 @@ class SagaCopyDamagedFilesTests {
                         "held_title_id",
                         "seen_title_id",
                     ),
-                "child" to setOf("id", "name", "birth_day", "gender", "skin_tone", "position", "is_removed"),
+                "child" to
+                    setOf(
+                        "id",
+                        "name",
+                        "birth_day",
+                        "gender",
+                        "skin_tone",
+                        "position",
+                        "is_removed",
+                        "hair",
+                        "hair_color",
+                        "accessory",
+                        "glasses",
+                    ),
                 "event" to
                     setOf("id", "author_id", "kind", "content_id", "child_id", "date_second", "date_nano", "note"),
                 "event_photo" to setOf("event_id", "position", "photo_id"),
@@ -362,7 +375,7 @@ class SagaCopyDamagedFilesTests {
             )
         val schema =
             Json
-                .parseToJsonElement(File("schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json").readText())
+                .parseToJsonElement(File("schemas/app.dadsaga.data.persistence.DadSagaDatabase/2.json").readText())
                 .jsonObject
                 .getValue("database")
                 .jsonObject
@@ -390,13 +403,15 @@ class SagaCopyDamagedFilesTests {
         val names = SagaCopyNamesV1
         assertEquals(SkinTone.entries, SkinTone.entries.map { names.skinTone(names.name(it)) })
         assertEquals(Gender.entries, Gender.entries.map { names.gender(names.name(it)) })
-        assertEquals(DadAppearance.Hair.entries, DadAppearance.Hair.entries.map { names.hair(names.name(it)) })
-        assertEquals(
-            DadAppearance.HairColor.entries,
-            DadAppearance.HairColor.entries.map { names.hairColor(names.name(it)) },
-        )
-        assertEquals(DadAppearance.Beard.entries, DadAppearance.Beard.entries.map { names.beard(names.name(it)) })
-        assertEquals(DadAppearance.Glasses.entries, DadAppearance.Glasses.entries.map { names.glasses(names.name(it)) })
+        // The looks format 1 names, which are 1.0's; the others are format 2's.
+        DadAppearance.Hair.entries.forEach { look -> names.name(look)?.let { assertEquals(look, names.hair(it)) } }
+        DadAppearance.HairColor.entries.forEach { look ->
+            names.name(look)?.let { assertEquals(look, names.hairColor(it)) }
+        }
+        DadAppearance.Beard.entries.forEach { look -> names.name(look)?.let { assertEquals(look, names.beard(it)) } }
+        DadAppearance.Glasses.entries.forEach { look ->
+            names.name(look)?.let { assertEquals(look, names.glasses(it)) }
+        }
         assertEquals(Skill.entries, Skill.entries.map { names.skill(names.name(it)) })
         val kinds = listOf(ProgressEvent.Kind.Quest("x"), ProgressEvent.Kind.Boss("x"), ProgressEvent.Kind.First("x"))
         assertEquals(kinds, kinds.map { names.kind(names.name(it), "x") })
@@ -407,10 +422,13 @@ class SagaCopyDamagedFilesTests {
         val names = SagaCopyNamesV1
         assertEquals(listOf("light", "mediumLight", "medium", "mediumDark", "dark"), SkinTone.entries.map(names::name))
         assertEquals(listOf("boy", "girl"), Gender.entries.map(names::name))
-        assertEquals(listOf("short", "curly", "long", "shaved"), DadAppearance.Hair.entries.map(names::name))
-        assertEquals(listOf("black", "brown", "blond", "red", "grey"), DadAppearance.HairColor.entries.map(names::name))
-        assertEquals(listOf("none", "short", "full"), DadAppearance.Beard.entries.map(names::name))
-        assertEquals(listOf("none", "round"), DadAppearance.Glasses.entries.map(names::name))
+        assertEquals(listOf("short", "curly", "long", "shaved"), DadAppearance.Hair.entries.mapNotNull(names::name))
+        assertEquals(
+            listOf("black", "brown", "blond", "red", "grey"),
+            DadAppearance.HairColor.entries.mapNotNull(names::name),
+        )
+        assertEquals(listOf("none", "short", "full"), DadAppearance.Beard.entries.mapNotNull(names::name))
+        assertEquals(listOf("none", "round"), DadAppearance.Glasses.entries.mapNotNull(names::name))
         assertEquals(listOf("care", "play", "patience", "resilience"), Skill.entries.map(names::name))
         val kinds = listOf(ProgressEvent.Kind.Quest("x"), ProgressEvent.Kind.Boss("x"), ProgressEvent.Kind.First("x"))
         assertEquals(listOf("quest", "boss", "first"), kinds.map(names::name))
@@ -438,7 +456,7 @@ class SagaCopyDamagedFilesTests {
                                         DadAppearance.Hair.LONG,
                                         DadAppearance.HairColor.RED,
                                         DadAppearance.Beard.SHORT,
-                                        DadAppearance.Glasses.ROUND,
+                                        DadAppearance.Glasses.ROUND_UNDER_HEROS,
                                     ),
                                 hasPartner = false,
                                 removedChildren = listOf(iris),

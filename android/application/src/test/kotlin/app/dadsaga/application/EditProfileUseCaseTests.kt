@@ -58,7 +58,7 @@ class EditProfileUseCaseTests {
             DadAppearance.Hair.SHAVED,
             DadAppearance.HairColor.GREY,
             DadAppearance.Beard.NONE,
-            DadAppearance.Glasses.ROUND,
+            DadAppearance.Glasses.ROUND_UNDER_HEROS,
         )
 
     /** Every hero field, as the hero page sends when the dad changes all of them. */

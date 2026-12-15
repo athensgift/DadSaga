@@ -4,6 +4,7 @@ import app.dadsaga.data.JsonFields
 import app.dadsaga.data.JsonReadException
 import app.dadsaga.data.parseStrictJson
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.KeptStanding
 import app.dadsaga.domain.Outfit
@@ -33,7 +34,9 @@ internal data class SagaCopyManifestHead(
     val formatVersion: Int,
 )
 
+/** The manifest of formats 1 and 2, which differ only in `saga.json`. */
 internal data class SagaCopyManifestV1(
+    val formatVersion: Int,
     val madeAt: Instant,
     /** The versionName and versionCode that wrote it, such as `1.0.0 (7)`. */
     val app: String,
@@ -41,42 +44,77 @@ internal data class SagaCopyManifestV1(
     val photoCount: Int,
 )
 
+/** The dad's look as `saga.json` names it, in the names of the copy's format. */
+internal data class SagaCopyLookNames(
+    val hair: String,
+    val hairColor: String,
+    val beard: String,
+    val glasses: String,
+)
+
 /**
  * Format 1's JSON (ADR-0090 §2, §3), written compact with sorted keys and no absent value, and read strictly: text that
  * isn't UTF-8, a key twice, a quoted number or a value format 1 has no name for throws [JsonReadException],
  * kotlinx.serialization's `SerializationException`, [SagaCopyNameException] or a `CharacterCodingException`, which the
  * reader turns into `Damaged`. An unknown key is ignored.
+ *
+ * Format 1 is FROZEN as 1.0 wrote it, and still written for a saga it can name whole (ADR-0131 §5). [SagaCopyV2Json]
+ * takes from here what format 2 didn't change: the manifest, the checksums and all of `saga.json` but the looks.
+ * So a change made here for format 2 must leave format 1's bytes as they are (`SagaCopyV1FixtureTests`).
  */
 internal object SagaCopyV1Json {
     fun manifest(
         copy: SagaCopy,
         app: String,
+        formatVersion: Int,
     ): ByteArray =
         encode(
             "app" to JsonPrimitive(app),
-            "formatVersion" to JsonPrimitive(SagaCopyFormat.CURRENT_VERSION),
+            "formatVersion" to JsonPrimitive(formatVersion),
             "kind" to JsonPrimitive(SagaCopyFormat.KIND),
             "madeAt" to JsonPrimitive(copy.madeAt.toString()),
             "photoCount" to JsonPrimitive(copy.saga.photoIDs.size),
         )
 
-    fun saga(copy: SagaCopy): ByteArray {
+    /** `null` when the saga holds something format 1 has no name for: a look 1.0 didn't have (ADR-0131 §5). */
+    @Suppress("ReturnCount")
+    fun saga(copy: SagaCopy): ByteArray? {
         val profile = copy.saga.profile
         val look = profile.dadAppearance
+        if ((profile.children + profile.removedChildren).any { it.look != ChildLook() }) return null
+        return saga(
+            copy,
+            SagaCopyLookNames(
+                hair = SagaCopyNamesV1.name(look.hair) ?: return null,
+                hairColor = SagaCopyNamesV1.name(look.hairColor) ?: return null,
+                beard = SagaCopyNamesV1.name(look.beard) ?: return null,
+                glasses = SagaCopyNamesV1.name(look.glasses) ?: return null,
+            ),
+            childLook = { emptyList() },
+        )
+    }
+
+    /** `saga.json` of either format: the dad's [look] by its names, and the keys [childLook] adds to each child. */
+    fun saga(
+        copy: SagaCopy,
+        look: SagaCopyLookNames,
+        childLook: (Child) -> List<Pair<String, JsonElement?>>,
+    ): ByteArray {
+        val profile = copy.saga.profile
         val hero =
             jsonObject(
-                "beard" to JsonPrimitive(SagaCopyNamesV1.name(look.beard)),
+                "beard" to JsonPrimitive(look.beard),
                 "classID" to JsonPrimitive(profile.heroClassID),
-                "glasses" to JsonPrimitive(SagaCopyNamesV1.name(look.glasses)),
-                "hair" to JsonPrimitive(SagaCopyNamesV1.name(look.hair)),
-                "hairColor" to JsonPrimitive(SagaCopyNamesV1.name(look.hairColor)),
+                "glasses" to JsonPrimitive(look.glasses),
+                "hair" to JsonPrimitive(look.hair),
+                "hairColor" to JsonPrimitive(look.hairColor),
                 "hasPartner" to JsonPrimitive(profile.hasPartner),
                 "id" to JsonPrimitive(profile.id.uuidString),
                 "skinTone" to JsonPrimitive(SagaCopyNamesV1.name(profile.dadSkinTone)),
             )
         val children =
-            profile.children.map { child(it, removed = false) } +
-                profile.removedChildren.map { child(it, removed = true) }
+            profile.children.map { child(it, removed = false, childLook(it)) } +
+                profile.removedChildren.map { child(it, removed = true, childLook(it)) }
         val wardrobe =
             Skill.entries.mapNotNull { skill ->
                 when (val choice = copy.saga.outfit.choice(skill)) {
@@ -126,6 +164,7 @@ internal object SagaCopyV1Json {
     fun manifest(bytes: ByteArray): SagaCopyManifestV1 {
         val fields = read(bytes)
         return SagaCopyManifestV1(
+            formatVersion = fields.int("formatVersion"),
             madeAt = instant(fields.string("madeAt")),
             app = fields.string("app"),
             photoCount = fields.int("photoCount"),
@@ -135,13 +174,34 @@ internal object SagaCopyV1Json {
     fun saga(
         bytes: ByteArray,
         madeAt: Instant,
+    ): SagaCopy =
+        saga(
+            bytes,
+            madeAt,
+            look = {
+                DadAppearance(
+                    hair = SagaCopyNamesV1.hair(it.hair),
+                    hairColor = SagaCopyNamesV1.hairColor(it.hairColor),
+                    beard = SagaCopyNamesV1.beard(it.beard),
+                    glasses = SagaCopyNamesV1.glasses(it.glasses),
+                )
+            },
+            childLook = { ChildLook() },
+        )
+
+    /** `saga.json` of either format: what its names for the dad's look mean, and the look it keeps for a child. */
+    fun saga(
+        bytes: ByteArray,
+        madeAt: Instant,
+        look: (SagaCopyLookNames) -> DadAppearance,
+        childLook: (JsonFields) -> ChildLook,
     ): SagaCopy {
         val fields = read(bytes)
         val profile = fields.item("hero") { hero -> hero }
         val skinTone = SagaCopyNamesV1.skinTone(profile.string("skinTone"))
         val children = fields.items("children") { it }
-        val family = children.filterNot { it.bool("removed") }.map(::child)
-        val removed = children.filter { it.bool("removed") }.map(::child)
+        val family = children.filterNot { it.bool("removed") }.map { child(it).copy(look = childLook(it)) }
+        val removed = children.filter { it.bool("removed") }.map { child(it).copy(look = childLook(it)) }
         val saga =
             StoredSaga(
                 profile =
@@ -151,11 +211,13 @@ internal object SagaCopyV1Json {
                         heroClassID = profile.string("classID"),
                         dadSkinTone = skinTone,
                         dadAppearance =
-                            DadAppearance(
-                                hair = SagaCopyNamesV1.hair(profile.string("hair")),
-                                hairColor = SagaCopyNamesV1.hairColor(profile.string("hairColor")),
-                                beard = SagaCopyNamesV1.beard(profile.string("beard")),
-                                glasses = SagaCopyNamesV1.glasses(profile.string("glasses")),
+                            look(
+                                SagaCopyLookNames(
+                                    hair = profile.string("hair"),
+                                    hairColor = profile.string("hairColor"),
+                                    beard = profile.string("beard"),
+                                    glasses = profile.string("glasses"),
+                                ),
                             ),
                         hasPartner = profile.bool("hasPartner"),
                         removedChildren = removed,
@@ -191,6 +253,7 @@ internal object SagaCopyV1Json {
     private fun child(
         child: Child,
         removed: Boolean,
+        look: List<Pair<String, JsonElement?>>,
     ): JsonObject =
         jsonObject(
             "birthDay" to child.birthDay?.let { JsonPrimitive(SagaCopyNamesV1.name(it)) },
@@ -199,6 +262,7 @@ internal object SagaCopyV1Json {
             "name" to JsonPrimitive(child.name),
             "removed" to JsonPrimitive(removed),
             "skinTone" to JsonPrimitive(SagaCopyNamesV1.name(child.skinTone)),
+            *look.toTypedArray(),
         )
 
     private fun child(fields: JsonFields): Child =

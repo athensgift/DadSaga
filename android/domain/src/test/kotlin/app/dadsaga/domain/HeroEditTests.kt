@@ -18,6 +18,6 @@ class HeroEditTests {
         assertEquals(DadAppearance.Beard.NONE, result.dadAppearance.beard)
         assertEquals(stored.copy(dadAppearance = stored.dadAppearance.copy(beard = DadAppearance.Beard.NONE)), result)
         assertEquals(stored, HeroEdit().appliedTo(stored))
-        assertTrue(HeroEdit().isEmpty && !HeroEdit(glasses = DadAppearance.Glasses.NONE).isEmpty)
+        assertTrue(HeroEdit().isEmpty && !HeroEdit(glasses = DadAppearance.Glasses.HEROS).isEmpty)
     }
 }

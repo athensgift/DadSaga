@@ -6,6 +6,7 @@ paths:
   - "android/build-logic/**/GenerateStrings*"
   - "Packages/DadSagaKit/Sources/SagaMusic/**"
   - "android/data/src/main/**/sagacopy/**"
+  - "android/data/src/main/**/persistence/**"
   - "android/data/src/main/**/reminder/**"
   - "android/data/src/main/**/photoanalysis/**"
   - "android/data/src/main/**/*Photo*"
@@ -24,7 +25,8 @@ Gradle runs as `android.md` says (source `env.sh` first).
 ## Instrumented tests
 - The instrumented tests of the photo codec and the copy (ADR-0089 §6, ADR-0090 §9, ADR-0091 §8): `check` only
   compiles them. A pull request that changes `AndroidPhotoCodec`, `PixelSize`, `FilePhotoStore`'s save or adopt path, or
-  anything in `data/sagacopy` (the copy's writer, reader, format or file) or in `data/reminder` (the weekly notes'
+  anything in `data/sagacopy` (the copy's writer, reader, format or file), Room's schema or a migration (`data/persistence`,
+  ADR-0131 §4), or in `data/reminder` (the weekly notes'
   alarms, channel and calendar) or in `data/photoanalysis` (the film's photo analyzer, ADR-0121 §6) also runs
   `./gradlew :data:connectedDebugAndroidTest -q` with `spike36` booted (below), and its description gives the result.
   So does one that changes `:designsystem`'s components or theme, with
