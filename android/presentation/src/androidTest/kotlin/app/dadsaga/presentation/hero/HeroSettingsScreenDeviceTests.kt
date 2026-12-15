@@ -28,6 +28,7 @@ import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.HeroOption
+import app.dadsaga.presentation.shared.LookRow
 import app.dadsaga.presentation.shared.MenuOption
 import org.junit.Assert.assertEquals
 import org.junit.Rule

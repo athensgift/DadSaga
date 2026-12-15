@@ -11,6 +11,7 @@ import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.HeroOption
+import app.dadsaga.presentation.shared.LookRow
 import app.dadsaga.presentation.shared.MenuOption
 import app.dadsaga.presentation.shared.avatarSkin
 import app.dadsaga.presentation.shared.bilingual
