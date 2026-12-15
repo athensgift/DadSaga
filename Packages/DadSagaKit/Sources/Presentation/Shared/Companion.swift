@@ -48,6 +48,7 @@ public struct CompanionModel: Equatable, Identifiable, Sendable {
     public let stage: CompanionStage
     public let gender: GenderChoice
     public let skin: SkinToneChoice
+    public let look: ChildLookChoice
     public let traits: Set<CompanionTrait>
 }
 
@@ -73,6 +74,7 @@ extension CompanionModel {
             stage: stage,
             gender: GenderChoice(child.gender),
             skin: SkinToneChoice(child.skinTone),
+            look: ChildLookChoice(child.look),
             traits: traits
         )
     }

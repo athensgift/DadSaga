@@ -176,9 +176,12 @@ struct WorldMapTests {
         sut.leftForAnotherTab()
         sut.chooseWorld(id: id)
         #expect(sut.awaitsChoice, "from Adventure's first frame, before its onAppear runs")
-        let reads = [Task { await sut.reload() }, Task { await sut.onAppear() }]
+        // One after the other: started together, either could be the oldest held.
+        let mapsRead = Task { await sut.reload() }
+        await progress.waitUntilHeld(1)
+        let adventuresRead = Task { await sut.onAppear() }
         await progress.waitUntilHeld(2)
-        return reads
+        return [mapsRead, adventuresRead]
     }
 
     @Test("Given a world tapped, when Adventure shows before home's read ends, then the world it showed isn't drawn")

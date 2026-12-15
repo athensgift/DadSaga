@@ -70,7 +70,7 @@ struct LocalStoreTests {
             ],
             heroClassID: "h-cool",
             dadSkinTone: .mediumDark,
-            dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .round)
+            dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .roundUnderHeros)
         )
 
         try await sut.create(profile)
@@ -166,7 +166,7 @@ struct LocalStoreTests {
 
         let look = record.toDomain(children: [], removedChildren: []).dadAppearance
 
-        #expect(look == DadAppearance(hair: .short, hairColor: .grey, beard: .full, glasses: .round))
+        #expect(look == DadAppearance(hair: .short, hairColor: .grey, beard: .full, glasses: .roundUnderHeros))
     }
 
     @Test("Given stored events, when fetching, then they come back oldest first with their ids and kinds")

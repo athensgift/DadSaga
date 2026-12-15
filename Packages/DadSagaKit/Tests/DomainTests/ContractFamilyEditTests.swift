@@ -37,10 +37,17 @@ struct ContractFamilyEditTests {
     func differencesCoverEachPart() throws {
         let edits = try FamilyEditContract.recorded().differences.map(\.edit)
         let fields = Set(edits.flatMap(\.changed).flatMap(\.fields))
-        #expect(fields == ["birthDay", "gender", "name", "skinTone"])
-        #expect(edits.contains { $0.changed.contains { $0.fields.count == 4 } })
+        #expect(fields == ["accessory", "birthDay", "gender", "glasses", "hair", "hairColor", "name", "skinTone"])
+        #expect(edits.contains { $0.changed.contains { $0.fields.count == fields.count } })
         #expect(edits.contains { $0.hasPartner == true } && edits.contains { $0.hasPartner == false })
         #expect(edits.contains { !$0.added.isEmpty } && edits.contains { $0.removedIDs.count > 1 })
+    }
+
+    @Test("Given the edits applied, when reading them, then every field is applied in one")
+    func appliedCoversEachField() throws {
+        let edits = try FamilyEditContract.recorded().applied.map(\.edit)
+        let fields = Set(edits.flatMap(\.changed).flatMap(\.fields))
+        #expect(fields == ["accessory", "birthDay", "gender", "glasses", "hair", "hairColor", "name", "skinTone"])
     }
 
     @Test("Given an edit applied, when reading the cases, then the last change wins and the first of an added id lands")

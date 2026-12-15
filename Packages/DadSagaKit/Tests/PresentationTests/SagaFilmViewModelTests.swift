@@ -163,6 +163,7 @@ struct SagaFilmViewModelTests: SagaFilmSheetTests {
         #expect(script.scenes.map(\.seconds) == [3.5, 2.5, 4.5, 2.5, 3.5, 2.5, 3, 2.5, 6])
         #expect(script.music == FilmStub.theme.audioURL)
         #expect(script.title == "Άννα – DadSaga")
+        #expect(script.fileName == "DadSaga-Anna.mp4")
     }
 
     @Test("Given year two with quests and no boss, when making the film, then its credits count the quests alone")
@@ -240,7 +241,7 @@ struct SagaFilmViewModelTests: SagaFilmSheetTests {
         }
     }
 
-    @Test("Given a name with a slash and a colon, when making the film, then its file name is one safe component")
+    @Test("Given a name with a slash and a colon, when making the film, then its file name is ASCII and its title whole")
     func fileName() async throws {
         let child = Child(id: FilmStub.anna.id, name: "Άννα/Μαρία: η μικρή", birthDay: CalendarDay(FilmStub.birth, in: .gmt))
         let profile = PlayerProfile(children: [child], heroClassID: "h-cool")
@@ -249,11 +250,12 @@ struct SagaFilmViewModelTests: SagaFilmSheetTests {
 
         await sut.makeFilm(reduceMotion: false)
 
-        #expect(await renderer.scripts.first?.title == "Άννα-Μαρία- η μικρή – DadSaga")
-        #expect(finished(sut)?.url.lastPathComponent == "Άννα-Μαρία- η μικρή – DadSaga.mp4")
+        #expect(await renderer.scripts.first?.title == "Άννα/Μαρία: η μικρή – DadSaga")
+        #expect(finished(sut)?.title == "Άννα/Μαρία: η μικρή – DadSaga")
+        #expect(finished(sut)?.url.lastPathComponent == "DadSaga-Anna-Maria-i-mikri.mp4")
     }
 
-    @Test("Given a name longer than a file name can be, when making the film, then its file name still fits and ends the same")
+    @Test("Given a name longer than 40 letters, when making the film, then its file name is cut at 40")
     func longFileName() async throws {
         let child = Child(
             id: FilmStub.anna.id, name: String(repeating: "Άννα ", count: 60), birthDay: CalendarDay(FilmStub.birth, in: .gmt)
@@ -264,10 +266,20 @@ struct SagaFilmViewModelTests: SagaFilmSheetTests {
 
         await sut.makeFilm(reduceMotion: false)
 
-        let name = try #require(finished(sut)?.url.lastPathComponent)
-        #expect(name.utf8.count <= 255)
-        #expect(name.hasPrefix("Άννα Άννα"))
-        #expect(name.hasSuffix(" – DadSaga.mp4"))
+        #expect(finished(sut)?.url.lastPathComponent == "DadSaga-Anna-Anna-Anna-Anna-Anna-Anna-Anna-Anna.mp4")
+    }
+
+    @Test("Given a name of only an emoji, when making the film, then the file is DadSaga.mp4 and the title keeps the emoji")
+    func emojiFileName() async throws {
+        let child = Child(id: FilmStub.anna.id, name: "👶", birthDay: CalendarDay(FilmStub.birth, in: .gmt))
+        let profile = PlayerProfile(children: [child], heroClassID: "h-cool")
+        let sut = makeSUT(FakeGetSagaFilm(profile: profile))
+        await sut.onAppear()
+
+        await sut.makeFilm(reduceMotion: false)
+
+        #expect(finished(sut)?.url.lastPathComponent == "DadSaga.mp4")
+        #expect(finished(sut)?.title == "👶 – DadSaga")
     }
 
     @Test("Given Reduce Motion, when making the film, then the script asks for still photos", arguments: [true, false])

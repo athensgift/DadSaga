@@ -116,7 +116,7 @@ extension FeedSuite {
         let bench = try await FeedBench(in: directory)
         try await bench.store.profiles.create(PlayerProfile(
             children: [lena, nikos], heroClassID: "h-cool",
-            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .none)
+            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .heros)
         ))
         try await bench.drain()
         return bench

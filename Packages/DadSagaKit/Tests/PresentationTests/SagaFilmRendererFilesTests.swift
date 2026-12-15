@@ -7,11 +7,12 @@ import Testing
 
 /// The renderer's files: their names, and which go when (ADR-0130).
 extension SagaFilmRendererTests {
-    @Test("Given a script titled with the child's name, when rendering, then the file has that name and says no place")
+    @Test("Given a script with the film's file name, when rendering, then the file has that name and says no place")
     func fileNameAndMetadata() async throws {
-        let url = try await small().render(script([scene(FilmCards.chapter, seconds: 0.5)], title: "Άννα – DadSaga")) { _ in }
+        let film = script([scene(FilmCards.chapter, seconds: 0.5)], fileName: "DadSaga-Anna.mp4")
+        let url = try await small().render(film) { _ in }
 
-        #expect(url.lastPathComponent == "Άννα – DadSaga.mp4")
+        #expect(url.lastPathComponent == "DadSaga-Anna.mp4")
         #expect(url.deletingLastPathComponent().deletingLastPathComponent().path == directory.path)
         let asset = AVURLAsset(url: url)
         var items = try await asset.load(.metadata)
@@ -26,9 +27,9 @@ extension SagaFilmRendererTests {
     func filmsOfTheirOwn() async throws {
         let renderer = small()
         let scenes = [scene(FilmCards.chapter, seconds: 0.5)]
-        let earlier = try await renderer.render(script(scenes, title: "film")) { _ in }
+        let earlier = try await renderer.render(script(scenes, fileName: "film.mp4")) { _ in }
 
-        let later = try await renderer.render(script(scenes, title: "film")) { _ in }
+        let later = try await renderer.render(script(scenes, fileName: "film.mp4")) { _ in }
 
         #expect(films().count == 2)
         await renderer.discard(earlier)
@@ -40,8 +41,8 @@ extension SagaFilmRendererTests {
     @Test("Given films a crash left behind, when discarding the leftovers, then none is left")
     func leftovers() async throws {
         let renderer = small()
-        for title in ["first", "second"] {
-            _ = try await renderer.render(script([scene(FilmCards.chapter, seconds: 0.5)], title: title)) { _ in }
+        for name in ["first.mp4", "second.mp4"] {
+            _ = try await renderer.render(script([scene(FilmCards.chapter, seconds: 0.5)], fileName: name)) { _ in }
         }
 
         await renderer.discardLeftoverFilms()
@@ -103,11 +104,11 @@ extension SagaFilmRendererTests {
     func failing() async throws {
         let missing = SagaFilmScript(
             format: .vertical, reduceMotion: false, scenes: [scene(FilmCards.chapter, seconds: 0.5)],
-            music: directory.appending(path: "no-music.m4a"), title: "film"
+            music: directory.appending(path: "no-music.m4a"), title: "film", fileName: "film.mp4"
         )
         let seen = Seen()
 
-        let other = try await small().render(script([scene(FilmCards.chapter, seconds: 0.5)], title: "other")) { _ in }
+        let other = try await small().render(script([scene(FilmCards.chapter, seconds: 0.5)], fileName: "other.mp4")) { _ in }
 
         await #expect(throws: (any Error).self) {
             try await self.small().render(missing) { seen.values.append($0) }

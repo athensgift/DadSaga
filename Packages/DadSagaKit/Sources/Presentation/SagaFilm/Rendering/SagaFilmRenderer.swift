@@ -51,7 +51,7 @@ public struct SagaFilmRenderer: SagaFilmRendering {
         progress: @escaping @MainActor @Sendable (Double) -> Void
     ) async throws -> URL {
         let folder = directory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        let url = folder.appending(path: script.title + ".mp4", directoryHint: .notDirectory)
+        let url = folder.appending(path: script.fileName, directoryHint: .notDirectory)
         // The encoder reports after every frame, from its own task. Only whole percents go on, the newest waits if
         // the main actor is busy, and they arrive there in order.
         let (values, input) = AsyncStream.makeStream(of: Double.self, bufferingPolicy: .bufferingNewest(1))

@@ -15,7 +15,7 @@ struct SettingsViewModelTests {
         heroClasses: HeroStub.catalog.heroClasses,
         heroClassID: "h-cool",
         skinTone: .mediumDark,
-        appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .none),
+        appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros),
         appearanceOptions: []
     )
 
@@ -93,7 +93,7 @@ struct SettingsViewModelTests {
             [content.heroTitle, content.wardrobeTitle, content.familyTitle]
                 == ["Ο ήρωάς σου", "Ντουλάπα", "Η οικογένειά μου"]
         )
-        #expect(content.about.versionValue == "0.1.0 (1)")
+        #expect(content.about.versionValue == "0.1.0")
     }
 
     @Test("Given an English iPhone, when opening, then the language row says English")

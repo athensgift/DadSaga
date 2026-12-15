@@ -39,8 +39,7 @@ child avatars, hero gear and wardrobe, world map, timeline, Liquid Glass and ada
   column `SchemaV1` requires, or a junk file; a `develop` store whose profile was saved since version 6 migrates
   silently instead (ADR-0060 §6, "Verification status").
 - ✅ The widget opening an older store read-only fails without touching it, tested from a test-only older schema
-  (`OlderStoreTests`, ADR-0060). The first `SchemaV2` adds the test from the `StoreV1` fixture the first App Store
-  release writes.
+  (`OlderStoreTests`, ADR-0060), and from the store 1.0 wrote (`StoreV1FixtureTests`, ADR-0131 §4).
 - iCloud and partner co-op: designed in ADR-0065. ✅ Its PR 1 (a profile id, the entries' authors, a
   child's `isRemoved` and `#Unique` ids in `SchemaV1`, and the same in a copy), before the first App Store release
   branch. ✅ PR 2 (two players, every change says what changed) and ✅ PR 3 (removed children: removing marks,

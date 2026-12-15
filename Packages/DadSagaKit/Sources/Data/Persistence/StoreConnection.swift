@@ -42,7 +42,7 @@ actor StoreConnection {
         do {
             // Only the app migrates (ADR-0026). Read-only, no stage may run: a stage's own work would write to a store
             // the widget must leave as it found it (ADR-0053 §8). An older store then fails to open, untouched, until
-            // the app has migrated it. Until the first App Store release there is one version and no stage (ADR-0060).
+            // the app has migrated it (ADR-0131 §4).
             let container = try ModelContainer(
                 for: Self.schema,
                 migrationPlan: readOnly ? nil : DadSagaMigrationPlan.self,

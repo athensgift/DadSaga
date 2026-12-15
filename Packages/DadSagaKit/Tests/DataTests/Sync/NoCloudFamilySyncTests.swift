@@ -19,7 +19,7 @@ struct NoCloudFamilySyncTests {
         let store = LocalStore.live(in: directory)
         try await store.profiles.create(PlayerProfile(
             children: [lena, nikos], heroClassID: "h-cool",
-            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .none)
+            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .heros)
         ))
         let kept = ProgressEvent(kind: .quest(id: "q1"), childID: lena.id, date: .now, note: "πρώτο")
         let deleted = ProgressEvent(kind: .quest(id: "q2"), childID: nikos.id, date: .now, note: nil)

@@ -1,8 +1,8 @@
 import Foundation
 
 /// The hero fields an edit on "Your hero" sets; `nil` leaves the stored value, even one this version can't name
-/// (ADR-0065 §1). Never the children, the kept title or the id. Spell out `DadAppearance.Beard.none` and
-/// `DadAppearance.Glasses.none`: a bare `.none` is `Optional.none`, which leaves the part as stored.
+/// (ADR-0065 §1). Never the children, the kept title or the id. Spell out `DadAppearance.Beard.none`: a bare `.none` is
+/// `Optional.none`, which leaves the beard as stored.
 public struct HeroEdit: Hashable, Sendable {
     public var heroClassID: String?
     public var dadSkinTone: SkinTone?

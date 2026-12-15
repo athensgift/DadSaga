@@ -52,7 +52,7 @@ Count again after any change, for example:
 
 | Setting | Value |
 | --- | --- |
-| Price | Free, every territory ([ADR-0071](../adr/0071-1-0-is-free-with-no-in-app-purchases.md)) |
+| Price | Free, in 174 of 175 countries or regions: not China mainland, which asks for a security assessment and an AIGC filing ([ADR-0071](../adr/0071-1-0-is-free-with-no-in-app-purchases.md)) |
 | In-app purchases | None |
 | Primary language | English (U.S.); Greek added as a localization |
 | Support URL | en `https://dadsaga.app/support/`, el `https://dadsaga.app/el/support/` |
@@ -60,8 +60,8 @@ Count again after any change, for example:
 | Marketing URL | en `https://dadsaga.app/`, el `https://dadsaga.app/el/` |
 | Copyright | `2026 FAFOUTIS BROTHERS E.E.` |
 | App Privacy | **Data Not Collected**. It must match `web/privacy`, `web/el/privacy` and the privacy manifests (ADR-0051) |
-| Age rating | "Medical or Treatment Information": **Infrequent**. "Health or Wellness Topics": **Yes** (self-care advice: the Resilience skill, sleep, feeding). Read the live table in App Store Connect for the tier these give. Everything else None or No: no violence, no mature themes, no gambling or contests, no unrestricted web access, no user-generated content shared with others (notes and photos stay on the iPhone), no messaging, no ads. Not "Made for Kids": the app is for parents |
-| Category | The owner's choice; Lifestyle fits a parenting app best |
+| Age rating | "Medical or Treatment Information": **Infrequent**. "Health or Wellness Topics": **Yes** (self-care advice: the Resilience skill, sleep, feeding). "Alcohol, Tobacco, or Drug Use or References": **Infrequent** (the safe-sleep tips, the smoke-free quest). "Mature or Suggestive Themes": **Infrequent** (sex after the birth, a child's questions about death). App Store Connect gives 13+ (2026-12-10). Everything else None or No: no violence, no gambling or contests, no unrestricted web access, no user-generated content shared with others (notes and photos stay on the iPhone), no messaging, no ads. Not "Made for Kids": the app is for parents |
+| Category | Lifestyle, no secondary (the owner, 2026-12-10) |
 
 ## Screenshots
 
@@ -112,3 +112,28 @@ recorded on camera, so the saga stays as imported).
 
 They go out of date as `docs/demo/README.md` says the demo video does: when a screen they show changes, and as the demo
 saga ages (Lena leaves the Swamp of No Sleep at 9 months, on 12 April 2027). Taking them again follows the steps above.
+The map shots were taken again on 2026-12-10 (World 2 is "9–23 months").
+
+### What is uploaded
+
+The store shows the shots inside a phone on a coloured background, under one short line (the owner, 2026-12-10).
+[`frame.swift`](frame.swift) draws them from the folders above, with the lines in both languages and the upload order:
+
+`xcrun swiftc -O docs/appstore/frame.swift -o /tmp/frame && /tmp/frame docs/appstore/screenshots <out>`
+
+The order puts the strongest screens first: home, boss, first, then quest, title, timeline, film and map on the iPhone;
+home, boss, first, timeline, film and map on the Duo. The iPhone frame adds the Dynamic Island the simulator leaves out;
+the Duo's displays are cut with the screen masks of the simulator's iPhone Duo profile (the closed display is almost
+square on the hinge side). The drawn images are not kept in the repository: draw them again before an upload.
+
+The product page header (3840 × 1646, PNG) and the search results tile (3840 × 2560, PNG) are drawn by the scripts in
+[`header/`](header/): `swift run -c release -Xswiftc -enable-testing --package-path docs/appstore/header HeaderArt <out>/family.png`
+renders the cheering family from the app's own figures, then `compose.swift` and `search.swift` draw both languages.
+Apple's [creative asset specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications)
+ask for PNG headers (a JPEG, and the 5244 × 2950 "universal" size as JPEG, were refused as "File dimensions are
+invalid") and keep only a centred safe area in view on every device: 1646 × 661 for the header, 2168 × 1030 for the
+search tile. The words and the family stay inside it; only background and the phones' edges run past.
+
+App Store Connect has one iPhone Duo slot of at most 10 screenshots, which takes both displays' sizes. It holds five open
+(home, boss, first, film, map), then the same five closed; the timeline is left out. The images go up through Asset
+Library (named `<locale>_<iphone|duo-open|duo-closed>_NN-name.jpg`), then Browse Assets on each display and language.

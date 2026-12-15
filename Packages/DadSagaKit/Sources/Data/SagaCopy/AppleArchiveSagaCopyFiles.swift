@@ -92,11 +92,12 @@ public struct AppleArchiveSagaCopyFiles: SagaCopyFiles {
             try Self.writeEntry(path, data, to: encoder)
         }
 
+        let (version, saga) = try Self.encodedSaga(copy, with: json)
         try add(
-            SagaCopyFormat.manifestPath, json.encode(SagaCopyManifestV1(copy: copy, app: app)),
+            SagaCopyFormat.manifestPath, json.encode(SagaCopyManifestV1(copy: copy, app: app, formatVersion: version)),
             limit: SagaCopyFormat.manifestLimit
         )
-        try add(SagaCopyFormat.sagaPath, json.encode(SagaCopySagaV1(copy: copy)), limit: SagaCopyFormat.sagaLimit)
+        try add(SagaCopyFormat.sagaPath, saga, limit: SagaCopyFormat.sagaLimit)
         let photoIDs = copy.saga.photoIDs
         for (index, id) in photoIDs.enumerated() {
             try Task.checkCancellation()
@@ -110,6 +111,12 @@ public struct AppleArchiveSagaCopyFiles: SagaCopyFiles {
         try closeCompressed()
         try closeFile()
         progress(1)
+    }
+
+    /// `saga.json` in the lowest format that can name the whole saga, and that format (ADR-0131 §5).
+    private static func encodedSaga(_ copy: SagaCopy, with json: JSONEncoder) throws -> (version: Int, data: Data) {
+        if let saga = SagaCopySagaV1(copy: copy) { return (1, try json.encode(saga)) }
+        return (2, try json.encode(SagaCopySagaV2(copy: copy)))
     }
 
     /// A regular file with only a path, a type and its data: no dates, owners or permissions travel.
@@ -163,7 +170,7 @@ public struct AppleArchiveSagaCopyFiles: SagaCopyFiles {
 
         var hashes: [String: String] = [:]
         let manifest = try readManifest(from: decoder, orElse: notWhole, hashes: &hashes)
-        let copy = try readSaga(from: decoder, madeAt: manifest.madeAt, photoCount: manifest.photoCount, hashes: &hashes)
+        let copy = try readSaga(from: decoder, manifest: manifest, hashes: &hashes)
         let expected = Set(copy.saga.photoIDs)
         var newIDs: [String: String] = [:]
         let checksums = try await readPhotos(from: decoder, expected: expected, hashes: &hashes) { id, data in

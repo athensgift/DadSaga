@@ -30,6 +30,7 @@ struct SyncRecordWritingTests {
             childID: UUID(), name: "Λένα", birthYear: 2024, birthMonth: 3, birthDay: 1, gender: "girl", skinTone: "light",
             order: 2, isRemoved: true
         )
+        (child.hair, child.hairColor, child.accessory, child.glasses) = ("braids", "red", "none", "square")
         let unborn = ChildRecord(
             childID: UUID(), name: "Νίκος", birthYear: nil, birthMonth: nil, birthDay: nil, gender: "boy",
             skinTone: "dark", order: 0, isRemoved: false
@@ -50,10 +51,13 @@ struct SyncRecordWritingTests {
         #expect(taking(mug, into: hidden) == mug.syncFields)
         // And back to nil: a title's card not closed, a child not born, an entry with no note.
         hero.set(["seenTitleID": .cleared])
-        child.set(["birthDay": .cleared])
+        child.set([
+            "birthDay": .cleared, "hair": .cleared, "hairColor": .cleared, "accessory": .cleared, "glasses": .cleared
+        ])
         entry.set(["note": .cleared, "photoIDs": .strings([])])
         #expect(hero.seenTitleID == nil)
         #expect((child.birthYear, child.birthMonth, child.birthDay) == (nil, nil, nil))
+        #expect((child.hair, child.hairColor, child.accessory, child.glasses) == (nil, nil, nil, nil))
         #expect((entry.note, entry.photoIDs) == (nil, []))
     }
 
@@ -95,7 +99,7 @@ struct SyncRecordWritingTests {
 
         child.set([
             "name": .cleared, "order": .string("3"), "isRemoved": .int(1), "birthDay": .string("2024-02-30"),
-            "gone": .bool(true), "nickname": .string("Λενάκι")
+            "hair": .int(1), "gone": .bool(true), "nickname": .string("Λενάκι")
         ])
 
         #expect(child.syncFields == before)
@@ -113,7 +117,10 @@ struct SyncRecordWritingTests {
         ]
 
         let child = try #require(ChildRecord.inserted(childID: childID, from: childFields))
-        #expect(child.syncFields == childFields.merging(["isRemoved": .bool(false), "birthDay": .cleared]) { first, _ in first })
+        #expect(child.syncFields == childFields.merging([
+            "isRemoved": .bool(false), "birthDay": .cleared, "hair": .cleared, "hairColor": .cleared,
+            "accessory": .cleared, "glasses": .cleared
+        ]) { first, _ in first })
         let removed = try #require(ChildRecord.inserted(
             childID: childID, from: childFields.merging(["isRemoved": .bool(true), "birthDay": .string("2024-03-01")]) { $1 }
         ))

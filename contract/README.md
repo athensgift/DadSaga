@@ -96,11 +96,14 @@ DADSAGA_RECORD_CONTRACT=1 swift test --build-system swiftbuild --filter Contract
 - **A 64-bit hash** is 16 lowercase hex digits, the bits of Swift's `UInt64`.
 - **An event** is its id, author, kind (`quest`, `boss` or `first`), content id, child, instant, note and photo ids. A
   missing note is a missing key; an empty one is `""`.
-- **A child** is `{id, name, birthDay, gender, skinTone}`, the gender and skin tone by raw value; a child not born yet
-  has no `birthDay` key.
-- **A set of fields** of a family edit is written by name, ascending: `birthDay`, `gender`, `name`, `skinTone`
-  (Swift's `ChildField` has no raw value, so the names are the goldens'). A family edit's `removedIDs` is ascending by
-  the uppercase string; `added` and `changed` keep their order; a missing `hasPartner` is the answer unchanged.
+- **A child** is `{id, name, birthDay?, gender, skinTone, hair?, hairColor?, accessory?, glasses?}`, the gender, skin
+  tone and look by raw value; a child not born yet has no `birthDay` key, and a part of the look not chosen no key of
+  its own (`accessory: "none"` is the dad's choice of none).
+- **A set of fields** of a family edit is written by name, ascending: `accessory`, `birthDay`, `gender`, `glasses`,
+  `hair`, `hairColor`, `name`, `skinTone` (Swift's `ChildField` has no raw value, so the names are the goldens'). A
+  field named there whose key is missing from the child is cleared: no birth day, a part of the look not
+  chosen. A family edit's `removedIDs` is ascending by the uppercase string; `added` and `changed` keep their order; a
+  missing `hasPartner` is the answer unchanged.
 - **An error of `ProfileRules`** is `{"code": …}`, the case's name (`noChildren`, `tooManyChildren`,
   `emptyChildName`, `birthDateInFuture`, `unknownHeroClass`), plus `"id"`, the id refused, for `unknownHeroClass`. A
   case that passes writes its answer and no `error`; one that fails writes the `error` and no answer.

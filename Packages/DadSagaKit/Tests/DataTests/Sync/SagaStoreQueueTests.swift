@@ -18,7 +18,7 @@ struct SagaStoreQueueTests {
         let store = LocalStore.live(in: directory)
         try await store.profiles.create(PlayerProfile(
             children: [lena, nikos], heroClassID: "h-cool",
-            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .none)
+            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .heros)
         ))
         let entry = ProgressEvent(kind: .quest(id: "q1"), childID: lena.id, date: .now, note: "πρώτο")
         try await store.progress.add(entry)

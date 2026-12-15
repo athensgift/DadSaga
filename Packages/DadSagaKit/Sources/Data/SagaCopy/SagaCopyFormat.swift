@@ -9,8 +9,9 @@ enum SagaCopyFormat {
     /// What the manifest calls itself, and the file's type.
     static let kind = "app.dadsaga.saga-copy"
     static let fileExtension = "dadsaga"
-    /// The version this build writes, and the newest it reads.
-    static let currentVersion = 1
+    /// The newest version this build reads and writes. It writes the lowest one that can name the whole saga, so a saga
+    /// with no new look still opens on 1.0 (ADR-0131 §5).
+    static let currentVersion = 2
 
     static let manifestPath = "manifest.json"
     static let sagaPath = "saga.json"

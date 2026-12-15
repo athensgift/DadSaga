@@ -29,6 +29,7 @@ struct CompanionFigure: View {
     let stage: CompanionStage
     let gender: GenderChoice
     let skin: SkinToneChoice
+    let look: ChildLookChoice
     let size: CGFloat
     var cheerTrigger = 0
     var traits: Set<CompanionTrait> = []
@@ -41,7 +42,8 @@ struct CompanionFigure: View {
                 skin: skin.avatarSkin,
                 size: size,
                 cheerTrigger: cheerTrigger,
-                traits: traits.avatarTraits
+                traits: traits.avatarTraits,
+                features: look.avatarFeatures
             )
         } else {
             OnTheWayMark(size: size)

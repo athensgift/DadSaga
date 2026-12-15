@@ -19,19 +19,22 @@ public struct Child: Hashable, Identifiable, Sendable {
     public var birthDay: CalendarDay?
     public var gender: Gender
     public var skinTone: SkinTone
+    public var look: ChildLook
 
     public init(
         id: UUID = UUID(),
         name: String,
         birthDay: CalendarDay?,
         gender: Gender = .boy,
-        skinTone: SkinTone = .mediumLight
+        skinTone: SkinTone = .mediumLight,
+        look: ChildLook = ChildLook()
     ) {
         self.id = id
         self.name = name
         self.birthDay = birthDay
         self.gender = gender
         self.skinTone = skinTone
+        self.look = look
     }
 
     public var isBorn: Bool { birthDay != nil }

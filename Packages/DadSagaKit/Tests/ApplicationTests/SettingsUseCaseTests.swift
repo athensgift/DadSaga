@@ -146,7 +146,7 @@ struct EditProfileUseCaseTests {
         ],
         appearanceOptions: [DadAppearanceOption(part: .beard, id: "none", title: text)]
     )))
-    let shavedNoBeard = DadAppearance(hair: .shaved, hairColor: .grey, beard: .none, glasses: .round)
+    let shavedNoBeard = DadAppearance(hair: .shaved, hairColor: .grey, beard: .none, glasses: .roundUnderHeros)
 
     /// Every hero field, as the hero page sends when the dad changes all of them.
     func everything(_ heroID: String, _ tone: SkinTone, _ look: DadAppearance) -> HeroEdit {

@@ -22,6 +22,10 @@ extension ChildRecord {
             order: order,
             isRemoved: isRemoved
         )
+        hair = child.look.hair?.rawValue
+        hairColor = child.look.hairColor?.rawValue
+        accessory = child.look.accessory?.rawValue
+        glasses = child.look.glasses?.rawValue
     }
 
     /// Sets only the fields the edit names, and only values that differ (ADR-0065 §1). Never writes `childID`, `order`
@@ -36,6 +40,10 @@ extension ChildRecord {
         }
         if edit.fields.contains(.gender) { update(\.gender, to: child.gender.rawValue) }
         if edit.fields.contains(.skinTone) { update(\.skinTone, to: child.skinTone.rawValue) }
+        if edit.fields.contains(.hair) { update(\.hair, to: child.look.hair?.rawValue) }
+        if edit.fields.contains(.hairColor) { update(\.hairColor, to: child.look.hairColor?.rawValue) }
+        if edit.fields.contains(.accessory) { update(\.accessory, to: child.look.accessory?.rawValue) }
+        if edit.fields.contains(.glasses) { update(\.glasses, to: child.look.glasses?.rawValue) }
     }
 
     /// Three empty day columns are a child not born yet (ADR-0053 §8). Some of them, or a day the calendar doesn't have,
@@ -58,19 +66,27 @@ extension ChildRecord {
             name: name,
             birthDay: storedDay,
             gender: namedGender ?? .boy,
-            skinTone: namedSkinTone ?? .mediumLight
+            skinTone: namedSkinTone ?? .mediumLight,
+            look: ChildLook(hair: namedHair, hairColor: namedHairColor, accessory: namedAccessory, glasses: namedGlasses)
         )
     }
 
     /// Whether this version names every value of the row. False: a newer DadSaga wrote a gender or a skin tone that
-    /// `toDomain` reads as another (ADR-0065 §1).
+    /// `toDomain` reads as another, or a part of the look it reads as not chosen (ADR-0065 §1).
     var namesEveryValue: Bool {
         namedGender != nil && namedSkinTone != nil
+            && (hair == nil || namedHair != nil) && (hairColor == nil || namedHairColor != nil)
+            && (accessory == nil || namedAccessory != nil) && (glasses == nil || namedGlasses != nil)
     }
 
     // The stored strings as this version names them; nil for a newer version's value.
     private var namedGender: Gender? { Gender(rawValue: gender) }
     private var namedSkinTone: SkinTone? { SkinTone(rawValue: skinTone) }
+    // Nil also where the dad hasn't chosen.
+    private var namedHair: ChildLook.Hair? { hair.flatMap(ChildLook.Hair.init) }
+    private var namedHairColor: ChildLook.HairColor? { hairColor.flatMap(ChildLook.HairColor.init) }
+    private var namedAccessory: ChildLook.Accessory? { accessory.flatMap(ChildLook.Accessory.init) }
+    private var namedGlasses: ChildLook.Glasses? { glasses.flatMap(ChildLook.Glasses.init) }
 }
 
 extension ProfileRecord {

@@ -1,10 +1,8 @@
 import Foundation
 import SwiftData
 
-/// The one stored version (ADR-0026, ADR-0060 §2). Until the first App Store release nothing has shipped, so it is
-/// changed in place: a PR that changes it says so, and devices running `develop` delete the app first. From that
-/// release on it is never edited: a change to a stored property is a new version with a stage in
-/// `DadSagaMigrationPlan`.
+/// What 1.0 stored (ADR-0026, ADR-0060 §2). Never edited: a change to a stored property is a new version with a stage
+/// in `DadSagaMigrationPlan`. `SchemaV2` shares the three models it doesn't change.
 /// A column is optional only where nil means something. No literal defaults and no indexes. Every id is `#Unique`, one
 /// row per id, and kept in the history when its row is deleted, so a change can name the row it took (ADR-0065 §5).
 /// No write relies on the upsert a unique column does: a row whose id may be stored is fetched, then updated or

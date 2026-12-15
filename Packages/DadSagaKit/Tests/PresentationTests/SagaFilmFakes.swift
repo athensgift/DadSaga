@@ -284,7 +284,7 @@ actor FakeFilmRenderer: SagaFilmRendering {
             _ = await waiting.next()
         }
         let film = folder.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-            .appending(path: script.title + ".mp4", directoryHint: .notDirectory)
+            .appending(path: script.fileName, directoryHint: .notDirectory)
         try FileManager.default.createDirectory(at: film.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("film".utf8).write(to: film)
         return film

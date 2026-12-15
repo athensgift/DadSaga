@@ -26,6 +26,8 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
     private var isDayChosen: Bool
     public var gender: GenderChoice
     public var skinTone: SkinToneChoice
+    /// Held while the family is edited, so saving another change never clears it.
+    public var look: ChildLookChoice
 
     public var hasName: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -55,7 +57,8 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
         isDayChosen: Bool = false,
         isBorn: Bool = true,
         gender: GenderChoice = .boy,
-        skinTone: SkinToneChoice = .mediumLight
+        skinTone: SkinToneChoice = .mediumLight,
+        look: ChildLookChoice = .standard
     ) {
         self.id = id
         self.name = name
@@ -64,6 +67,7 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
         self.isDayChosen = isDayChosen
         self.gender = gender
         self.skinTone = skinTone
+        self.look = look
     }
 }
 
@@ -196,7 +200,8 @@ extension ChildDraft {
             isDayChosen: child.birthDay != nil,
             isBorn: child.isBorn,
             gender: GenderChoice(child.gender),
-            skinTone: SkinToneChoice(child.skinTone)
+            skinTone: SkinToneChoice(child.skinTone),
+            look: ChildLookChoice(child.look)
         )
     }
 
@@ -206,7 +211,8 @@ extension ChildDraft {
             name: name,
             birthDay: isBorn ? birthDay : nil,
             gender: gender.domain,
-            skinTone: skinTone.domain
+            skinTone: skinTone.domain,
+            look: look.domain
         )
     }
 }
