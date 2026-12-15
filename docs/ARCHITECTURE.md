@@ -62,7 +62,7 @@ only; Android is Kotlin and Compose with Material 3, minSdk 33, targetSdk 36, co
 | `Data` | `Application`, `Domain` | Repositories, DTOs, mappers, the content JSON, SwiftData, Vision. No SwiftUI. |
 | `Presentation` | `Application`, `Domain`, `DesignSystem`, `HeroArt`, `Localization`, `FilmKit` | View models and SwiftUI views; draws the film. No `Data`, SwiftData or CloudKit. |
 | `DesignSystem` | nothing | Tokens (`DSColor`, `DSSpacing`, `DSFont`) and reusable components. No game knowledge beyond the names of its looks (`boss`, `xp`, `legendary`, the hero's ink). |
-| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer. |
+| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer, and the mini-game's place in plain SwiftUI. |
 | `WidgetPresentation` | `Application`, `Domain`, `Localization` | What the widget shows. No SwiftUI, no WidgetKit. |
 | `Localization` | `Domain` | The UI String Catalog, shared by the app's and the widget's presenters. No SwiftUI. |
 | `SagaMusic` | nothing | The film's tracks and `soundtracks.json`; linked by the app only. |
