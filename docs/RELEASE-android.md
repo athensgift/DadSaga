@@ -104,7 +104,7 @@ hasn't seen (ADR-0112 §3).
       the Play Store link on the same page.
 - [ ] On the owner's phone (the Samsung A32): install from Play, open it, and check that Settings' Version says
       `<versionName>`.
-- The branch stays open: it is tagged and merged back at the production rollout ("Tag, GitHub Release and merge
+- The branch stays open: it is tagged at the production rollout and merged back after it ("Tag, GitHub Release and merge
   back").
 
 ## Production
