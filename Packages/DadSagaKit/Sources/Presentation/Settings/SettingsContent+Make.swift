@@ -30,7 +30,7 @@ extension SettingsContent {
             about: AboutSection(
                 title: strings.text("About"),
                 versionTitle: strings.text("Version"),
-                versionValue: "\(appInfo.version) (\(appInfo.build))",
+                versionValue: appInfo.version,
                 privacyStatement: strings.text(
                     """
                     DadSaga has no account and no tracking. Your family, quests, moments and photos stay on this \

@@ -4,10 +4,26 @@ import Foundation
 import Testing
 @testable import Data
 
-/// Every later version reads format 1 (ADR-0057 §4): the file in `Fixtures/SagaCopyV1` was written by the build that
-/// introduced it.
+/// Every later version reads format 1 (ADR-0057 §4): the file in `Fixtures/SagaCopyV1` was written by 1.0.0 (3), the
+/// build submitted for the first App Store release (ADR-0060 §5).
 @Suite("A copy in format 1")
 struct SagaCopyV1FixtureTests {
+    /// Writes `Fixtures/SagaCopyV1/copy.dadsaga` with the app's writer, once:
+    /// `DADSAGA_RECORD_SAGA_COPY_V1=1 swift test --build-system swiftbuild --filter SagaCopyV1FixtureTests/record`.
+    @Test("Recording the format-1 copy", .enabled(if: FixtureRecorder.isOn("DADSAGA_RECORD_SAGA_COPY_V1")))
+    func record() async throws {
+        try FixtureRecorder.refuseIfRecorded(SagaCopyV1Fixture.file)
+        let folder = FileManager.default.temporaryDirectory.appending(path: "dadsaga-copy-v1-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let files = AppleArchiveSagaCopyFiles(app: FixtureRecorder.build, folder: folder)
+
+        let made = try await files.write(SagaCopyV1Fixture.copy, photo: { id in
+            try Data(contentsOf: SagaCopyV1Fixture.photo(id))
+        }, progress: { _ in })
+
+        try FileManager.default.copyItem(at: made.url, to: SagaCopyV1Fixture.file)
+    }
+
     @Test("Given the format-1 copy, when reading it, then it is the saga it was made from, its photos byte for byte")
     func readsFormat1() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "dadsaga-copy-v1-" + UUID().uuidString)

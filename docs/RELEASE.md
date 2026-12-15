@@ -26,35 +26,36 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
       `app.dadsaga.widget`) under the organization's team.
 - [x] `DEVELOPMENT_TEAM` in `project.yml` (ADR-0051 §4).
 - [x] The App Group `group.app.dadsaga` registered for both ids (ADR-0116).
-- [ ] Trader details for the EU (Digital Services Act): name, address, phone and email, entered and verified in App
-      Store Connect. Verification can take weeks: start early.
-- [ ] Privacy label: "Data Not Collected". It must match `web/privacy` and the privacy manifests.
-- [ ] Age rating: "Medical or Treatment Information" is **Infrequent**, and "Health or Wellness Topics" is **Yes**
-      (self-care advice: the Resilience skill, sleep, feeding). Read the live table in App Store Connect for the tier it
-      gives before relying on one.
+- [x] Trader details for the EU (Digital Services Act): verified in App Store Connect, active since 2026-12-10.
+- [x] Privacy label: "Data Not Collected" (published 2026-12-10). It must match `web/privacy` and the privacy manifests.
+- [x] Age rating: 13+, with the answers in `docs/appstore/README.md`.
 - [ ] Accessibility Nutrition Labels: claim only what has been checked on every screen, in light and dark (the
-      accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too.
+      accessibility audit, ADR-0033); "Sufficient Contrast" only once dark mode has been checked too. Owner,
+      2026-12-11: the audit and the snapshots wait until after 1.0, so 1.0 claims no label.
 - [ ] App Store listing from `docs/appstore/` (text, screenshots, settings): the price is Free (ADR-0071), and the
       text claims only what the build does (no iCloud, no co-op, no restore from an iCloud backup).
-- [ ] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el): they
-      show World 2 as "9–24 months"; the app says 9–23.
-- [ ] App Review contact (name, phone, email) and notes: no sign-in; where the film (Timeline), the copy of the saga
+- [x] The six map screenshots retaken (`08-map.jpg` on the iPhone, `06-map.jpg` on both Duo displays, en-US and el):
+      World 2 is "9–23 months" (2026-12-10).
+- [x] App Review contact (name, phone, email) and notes (2026-12-10): no sign-in; where the film (Timeline), the copy of the saga
       (Settings › Export and import) and the widget are.
-- [ ] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
+- [x] Content Rights: the app shows no third-party content (the music is original, `Tools/SagaMusic`).
 - [ ] Release: **manual**, so the website's App Store badge can go live with the app.
-- [x] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show: 6845707094, on
-      `develop` (2026-12-11). The release branch needs it too before its next build.
-- [ ] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
-      holds after the accessibility audit; otherwise soften it with the description's.
+- [x] The App Store id in `DadSagaAppStoreID` (`project.yml`), so "Rate" and "Tell a friend" show: 6845707094
+      (2026-12-11), from build 2 on; build 1 in TestFlight has none.
+- [x] The website's accessibility line (`web/index.html` and `web/el/index.html`: large text, VoiceOver, Reduce Motion)
+      holds after the accessibility audit; otherwise soften it with the description's. Owner, 2026-12-11: kept, as the
+      description's.
 - [ ] The website's video recorded again (`docs/demo/README.md`) if what it shows has changed. Known: the boss sheet's
       title is in the column since PR 109. The screens (taken from the demo sagas on 2026-12-11, light and dark,
       ADR-0120) are taken again, same recipe, when a screen they show changes.
 - [ ] Privacy policy and support URLs per language, as `docs/appstore/README.md` lists them.
-- [ ] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
-      otherwise soften it in `docs/appstore/` before submitting.
+- [x] The description's accessibility line (large text, VoiceOver, Reduce Motion) holds after the accessibility audit;
+      otherwise soften it in `docs/appstore/` before submitting. Owner, 2026-12-11: kept as it is without the audit
+      (built in from the start, VoiceOver tried on the Duo); the audit comes after 1.0.
 - [ ] ADR-0042 §7, never written: snapshots of the grid of firsts and a first's page (with three photos, ADR-0104),
       the photo viewer and the timeline with photos; the audit of a first's page and the viewer, from a debug launch argument that starts on a saga with
       photos (`DeviceData`). Today the audit opens no moment, boss sheet, "My family", reminder or Export and import.
+      Owner, 2026-12-11: after 1.0, with the audit.
       Write them when the snapshots and the audit come back (`.claude/rules/ios.md`), or drop them in an ADR.
 
 ## Once the app is live
@@ -69,13 +70,13 @@ Content ids, XP, titles and skill curves freeze with the first store release of 
 production release, whichever comes first (ADR-0083 §4). That release's branch writes the record below, for the build
 submitted for review. If review asks for another build, the record follows that build; it is fixed once the build is
 released, and reaches `develop` when the release branch is merged back. From then on its guard holds for both apps.
-- [ ] `Tests/DataTests/Fixtures/ShippedContentIDs.json`, from the bundled content: every world, hero, quest, boss,
+- [x] `Tests/DataTests/Fixtures/ShippedContentIDs.json`, from the bundled content: every world, hero, quest, boss,
       first, gear item and title id; each quest's and boss's skill and XP, and each first's XP; each gear item's skill;
       each title's order, cards, XP and gear; each skill's `halfGrownXP`. From then on it only grows.
-- [ ] `ShippedContentIDsTests` (as ADR-0060 deleted it, without the `skillXPBeforeTitles` checks): every shipped id
+- [x] `ShippedContentIDsTests` (as ADR-0060 deleted it, without the `skillXPBeforeTitles` checks): every shipped id
       stays, as an id or a former id; every current id is listed; every former id and retired card shipped; nothing
       earned goes down or moves skill; no title asks for more or moves; no curve grows slower.
-- [ ] `.claude/rules/domain-and-data.md`: drop the "until the first store release of either app" rule.
+- [x] `.claude/rules/domain-and-data.md`: drop the "until the first store release of either app" rule.
 
 ## Once, at the first App Store release
 What iOS's own first release freezes: `SchemaV1`, `StoreV1` and format 1 of the iOS copy (ADR-0083 §4). On
@@ -91,15 +92,19 @@ schema and its own copy format freeze with its first Play production release (`d
       freezes with the co-op version (PR 5 and PR 6), whose release adds its own checks here: CloudKit's schema to
       production before its first TestFlight build, `aps-environment` as `production` in the archive.
 - [ ] The Data tests run once on an iOS 26 simulator: the saga store's one queue (ADR-0068), the `hasChanges` gate and
-      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0.
+      the history trim (`NoCloudFamilySyncTests`, `ChangeFeedHistoryTests.trimEmptiesTheHistory`, ADR-0081) run in 1.0,
+      and `StoreV1FixtureTests` reads the store the Mac's SwiftData recorded with iOS 26's.
       The other history pins (token expiry, another store's token, tombstones) run there again before the co-op version.
-- [ ] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
+- [x] `Tests/DataTests/Fixtures/StoreV1`, written by that build and never regenerated: a dad with a look and a partner
       answer; a child born and one not born yet; a quest, a boss and a first, with photos and a note; a wardrobe
-      choice; a kept title and a closed title card. Its tests: the app opens a copy read-write and finds everything;
-      the widget opens a copy read-only and reads it.
-- [ ] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
+      choice; a kept title and a closed title card; what ADR-0065 freezes with it: a removed child, an entry by the
+      partner, and an entry, a child and a wardrobe choice deleted, whose ids the history keeps. Its tests: the app
+      opens a copy read-write and finds everything, column by column; the widget opens a copy read-only and reads it.
+      Recorded with the code of 1.0.0 (3) through `LocalStore.live(in:)` under `swift test` on the Mac; each recorder
+      in `Tests/DataTests` is gated by a variable and refuses to write over its fixture.
+- [x] `Tests/DataTests/Fixtures/SagaCopyV1`: recorded again with that build (a format-1 copy of the saga, ADR-0057 §4),
       then fixed: never recorded again.
-- [ ] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
+- [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
 
 ## Open device checks
 What the ADRs say is still to be checked on a real phone or a real iPhone Duo; each ADR's own list has the details.
@@ -128,20 +133,25 @@ after it names what was done when only part was, and what is left.
       message, VoiceOver. ADR-0049: the appearance choice with a sheet open. Duo, 2026-11-26: all but the failure
       message, which can't be made by hand (tests cover it). The shaved head's shadow stood out above the scalp and the
       short beard began below the top of the smile; both fixed (`HeroFaceDrawingTests`) and checked again.
-- [ ] ADR-0047, the film's photos: the time to make a film on the oldest iPhone at hand, and the child/adult
+- [x] ADR-0047, the film's photos: the time to make a film on the oldest iPhone at hand, and the child/adult
       classification on real photos; write the numbers here. Also: leave the app for a minute mid-film and come back.
-      Duo, 2026-11-26: leaving mid-film. Left: the time and the classification (no older iPhone at hand).
-- [ ] ADR-0023: restoring an offloaded app keeps the saga and the widget. ADR-0046: a preview with the silent switch on.
-      Duo, 2026-11-26: the silent switch. Left: the offloaded app, on the first TestFlight build (an app installed from
-      Xcode can't be downloaded again).
+      Duo, 2026-11-26: leaving mid-film. Owner, 2026-12-11: the time and the classification passed on a real iPhone
+      (no numbers recorded).
+- [x] ADR-0023: restoring an offloaded app keeps the saga and the widget. ADR-0046: a preview with the silent switch on.
+      Duo, 2026-11-26: the silent switch. Owner, 2026-12-11: the offloaded app restored with its saga and widget, and a
+      restore from a copy, on a real iPhone.
 - [x] The website in Safari on an iPhone (ADR-0039, ADR-0040, ADR-0070): motion, the family, the demo video. Duo,
       2026-11-26.
 - [x] PR 121's screens with VoiceOver: a celebration and its title heard once, the delete question of a first. Duo,
       2026-11-26.
+- [ ] ADR-0126, iOS 1.0 build 3, the film shared as its file under an ASCII name, on a real iPhone: Messages and Viber
+      (also with the film sheet closed at once after sending), WhatsApp, Mail to a Gmail address opened back in iPhone
+      Mail, AirDrop, Save Video, Save to Files; the saga copy in Messages and Viber.
 - [ ] From the audit of 2026-11-25: the weekly notification with the app closed; adding a photo from the camera; saving
       with the disk full. Duo, 2026-11-26: the notification and the camera. Tapping the notification with the app
       closed crashed it (its handler finished off the main thread); fixed in `App/NotificationDelegate.swift`, and the
-      tap checked again. Left: the full disk (skipped: too much free space to fill by hand).
+      tap checked again. Owner, 2026-12-11: notification and camera passed again on a real iPhone. Left: the full disk
+      (skipped: too much free space to fill by hand).
 
 ## Every TestFlight build before the first App Store release
 - [ ] Compare with the last uploaded build: the release branch's commit that set its build number (ADR-0060 §6). The

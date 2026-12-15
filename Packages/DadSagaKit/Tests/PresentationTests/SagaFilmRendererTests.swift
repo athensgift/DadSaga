@@ -234,9 +234,11 @@ final class SagaFilmRendererTests {
         _ scenes: [SagaFilmScene],
         format: SagaFilmFormat = .vertical,
         reduceMotion: Bool = false,
-        title: String = "film"
+        fileName: String = "film.mp4"
     ) -> SagaFilmScript {
-        SagaFilmScript(format: format, reduceMotion: reduceMotion, scenes: scenes, music: music, title: title)
+        SagaFilmScript(
+            format: format, reduceMotion: reduceMotion, scenes: scenes, music: music, title: "film", fileName: fileName
+        )
     }
 
     /// The films in the renderer's folder now.
