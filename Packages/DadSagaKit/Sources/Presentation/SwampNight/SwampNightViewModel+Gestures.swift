@@ -8,7 +8,8 @@ struct Finger: Equatable {
     var y: Double
     /// How long a way it has made, in any direction.
     var travelled = 0.0
-    var hasMoved: Bool { travelled > 0.03 }
+    /// Whether it has gone to one side, which a resting thumb's small shakes never add up to.
+    var hasMoved = false
 
     init(x: Double, y: Double) {
         startX = x
@@ -33,6 +34,7 @@ extension SwampNightViewModel {
         finger.travelled += (across * across + (y - finger.y) * (y - finger.y)).squareRoot()
         finger.x = x
         finger.y = y
+        if abs(x - finger.startX) > 0.03 { finger.hasMoved = true }
         // It takes over from the phone's tilt: a new measure, not a move.
         if finger.hasMoved, self.finger?.hasMoved == false, night.current != .song { meter.lift() }
         self.finger = finger

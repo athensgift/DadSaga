@@ -159,9 +159,10 @@ extension SwampNightViewModelTests {
         let sut = await makeSUT()
         sensor.reading = RockingSample(tilt: 0)
         sut.choose(.rock)
-        sut.touch(x: 0.5, y: 0.5)
         var widest = 0.0
         for frame in 0..<90 {
+            // It shakes a little, as a thumb does.
+            sut.touch(x: frame.isMultiple(of: 2) ? 0.5 : 0.51, y: 0.5)
             sensor.reading = RockingSample(tilt: 12 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
             sut.tick(seconds: 1 / 30)
             widest = max(widest, abs(sut.sway))
