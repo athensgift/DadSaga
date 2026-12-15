@@ -15,7 +15,7 @@ public struct SwampNightScene: Equatable, Sendable {
     public enum Picture: Equatable, Sendable {
         case holding, rocking, singing, hugging, feeding
         /// The nappy, from 0 to 1 of the way to a clean one.
-        case changing(progress: Double)
+        case changing
         case inCot
     }
 

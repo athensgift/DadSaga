@@ -2,8 +2,8 @@ import DesignSystem
 import HeroArt
 import SwiftUI
 
-/// The picture and his finger on it, in a view of its own: the only one that reads the swing and the bottle, which
-/// change 30 times a second.
+/// The picture and his finger on it, in a view of its own: the only one that reads the swing, the nappy and the
+/// bottle, which change 30 times a second.
 struct SwampNightPicture: View {
     let viewModel: SwampNightViewModel
     let cast: SwampCast
@@ -15,7 +15,7 @@ struct SwampNightPicture: View {
 
     var body: some View {
         SwampStage(
-            cast: cast, picture: scene.picture.stage, mood: scene.mood.art,
+            cast: cast, picture: scene.picture.stage(nappy: viewModel.nappy), mood: scene.mood.art,
             comforting: scene.picture.comforting(pour: viewModel.pour), sway: viewModel.sway
         )
         // Closer to the two of them while he holds the baby.
@@ -29,9 +29,10 @@ struct SwampNightPicture: View {
             DragGesture(minimumDistance: 0)
                 .updating($isTouching) { _, isTouching, _ in isTouching = true }
                 .onChanged { drag in
-                    guard stage.width > 0 else { return }
+                    let width = SwampStage.width(in: stage.size)
+                    guard width > 0 else { return }
                     finger = drag.location
-                    viewModel.touch(x: drag.location.x / stage.width, y: drag.location.y / stage.width)
+                    viewModel.touch(x: drag.location.x / width, y: drag.location.y / width)
                 }
         )
         .onChange(of: isTouching) { _, isTouching in
@@ -104,10 +105,10 @@ extension SwampCast {
 }
 
 private extension SwampNightScene.Picture {
-    var stage: SwampStage.Picture {
+    func stage(nappy: Double) -> SwampStage.Picture {
         switch self {
         case .holding, .rocking, .singing, .hugging, .feeding: .inArms
-        case .changing(let progress): .onMat(progress: progress)
+        case .changing: .onMat(progress: nappy, way: SwampNightViewModel.nappyWidths)
         case .inCot: .inCot
         }
     }

@@ -93,12 +93,13 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 | Cuddles | Rests his finger on the picture: the two come closer, and the phone taps softly like a heart |
 | Gives the bottle | Tilts the phone a little to either side, or drags, and holds it there |
 
-- **With no gesture it goes on by itself,** in twice the time, in both acts. So no gesture is a test, and the game plays
-  the same with VoiceOver.
+- **With no gesture it goes on by itself,** more slowly: in twice the time while the baby cries. So no gesture is a test,
+  and the game plays the same with VoiceOver.
 - `RockingMeter` (Domain, pure) reads samples of a tilt in degrees and a jolt in g, and answers `still`, `gentle` or
   `abrupt` (`Handling`). A finger makes the same samples, so one rule judges every gesture but the nappy's and the cuddle's.
 - **Abrupt stops the motion** and the line says "Gently". Nothing is lost, and it goes on after a calm second.
-- **No setting.** The tilt and the finger both work at any time, and where there is no sensor the hint names the finger.
+- **No setting.** The tilt and the finger both work at any time: a drag takes over from the tilt, a thumb that only rests
+  on the picture doesn't. Where there is no sensor the hint names the finger.
 - `RockingSensing` is a `@MainActor` protocol in Presentation and `MotionRockingSensor` its implementation, inside
   `#if os(iOS)`, as `SagaMusicPreviewer` is for sound: it is one screen's input, not the saga's data, so Application
   has no port for it. The container makes the one `CMMotionManager`.

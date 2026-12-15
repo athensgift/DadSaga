@@ -94,10 +94,10 @@ struct SwampNightViewModelTests {
     func nappyProgress() async throws {
         let sut = await makeSUT()
         sut.choose(.nappy)
-        #expect(try scene(sut).picture == .changing(progress: 0))
+        #expect(try scene(sut).picture == .changing)
+        #expect(sut.nappy == 0)
         play(sut, seconds: 2)
-        guard case .changing(let progress) = try scene(sut).picture else { throw StubError.boom }
-        #expect(abs(progress - 0.2) < 0.02)
+        #expect(abs(sut.nappy - 0.2) < 0.02)
     }
 
     @Test("Given a night that ended, when he plays another, then the baby wants something else and everything starts over")

@@ -13,8 +13,8 @@ public final class SwampNightViewModel: Identifiable {
     /// Degrees a finger counts for, across the whole picture: as it rocks or tips the bottle, and as it strokes.
     static let degreesAcross = 60.0
     static let strokeDegrees = 40.0
-    /// The nappy's change takes this many widths of the picture: two easy strokes.
-    static let nappyWidths = 1.2
+    /// The finger's way for a whole change of the nappy, in widths of the drawing: two easy strokes.
+    nonisolated static let nappyWidths = 1.1
     /// Degrees the bottle is tipped by.
     static let pourDegrees = 12.0
     static let noteSeconds = 0.5
@@ -34,6 +34,8 @@ public final class SwampNightViewModel: Identifiable {
     public private(set) var calm = 0.0
     /// Degrees the deck leans to the right as he rocks.
     public internal(set) var sway = 0.0
+    /// How far the nappy's change has come, from 0 to 1.
+    public private(set) var nappy = 0.0
     /// How far he tips the bottle, from 0 to 1.
     public internal(set) var pour = 0.0
     /// His finger holds the baby closer.
@@ -77,14 +79,11 @@ public final class SwampNightViewModel: Identifiable {
         let stage: SwampNight.Stage
         let mood: SwampNight.Mood
         let current: Comfort?
-        let progress: Double
 
         init(_ night: SwampNight) {
             stage = night.stage
             mood = night.mood
             current = night.current
-            // Only the nappy's picture moves with it.
-            progress = night.current == .nappy ? night.progress : 0
         }
     }
 
@@ -286,6 +285,8 @@ extension SwampNightViewModel {
         // In hundredths: the Swamp glides between them, and isn't asked to change 30 times a second.
         let rounded = (night.calm * 100).rounded() / 100
         if calm != rounded { calm = rounded }
+        let change = night.current == .nappy ? night.progress : 0
+        if nappy != change { nappy = change }
         // The words of the scene are looked up only when something in it changed.
         let now = Shown(night)
         guard shown != now else { return }

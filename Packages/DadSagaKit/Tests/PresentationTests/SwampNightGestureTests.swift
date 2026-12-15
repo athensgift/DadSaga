@@ -137,6 +137,39 @@ extension SwampNightViewModelTests {
         #expect(sut.notes == notes)
     }
 
+    @Test("Given one abrupt stroke, when he touches softly later, then gently isn't said again")
+    func softAfterAbrupt() async {
+        let sut = await makeSUT()
+        sut.choose(.sing)
+        for frame in 0..<10 {
+            sut.touch(x: 0.3, y: frame.isMultiple(of: 2) ? 0.2 : 0.8)
+            sut.tick(seconds: 1 / 30)
+        }
+        #expect(sut.line?.text == "gently 1")
+        sut.touchEnded()
+        play(sut, seconds: 5)
+        #expect(sut.line?.text == "song.during 1")
+        sut.touch(x: 0.6, y: 0.4)
+        play(sut, seconds: 1)
+        #expect(sut.line?.text == "song.during 1")
+    }
+
+    @Test("Given a thumb resting on the picture, when he tilts the phone, then the deck still follows it")
+    func restingThumb() async {
+        let sut = await makeSUT()
+        sensor.reading = RockingSample(tilt: 0)
+        sut.choose(.rock)
+        sut.touch(x: 0.5, y: 0.5)
+        var widest = 0.0
+        for frame in 0..<90 {
+            sensor.reading = RockingSample(tilt: 12 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
+            sut.tick(seconds: 1 / 30)
+            widest = max(widest, abs(sut.sway))
+        }
+        #expect(widest > 3)
+        #expect(sut.line?.text == "rocking.during 1")
+    }
+
     @Test("Given a cuddle, when his finger rests on the picture, then the baby is closer and a heart beats, until he lifts it")
     func holdingClose() async {
         let sut = await makeSUT()

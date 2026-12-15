@@ -7,8 +7,9 @@ public struct SwampStage: View {
     public enum Picture: Equatable, Sendable {
         /// The baby in his arms.
         case inArms
-        /// From above: the baby on its back on the changing mat, `progress` (0 to 1) of the way to a clean nappy.
-        case onMat(progress: Double)
+        /// From above: the baby on its back on the changing mat, `progress` (0 to 1) of the way to a clean nappy. The
+        /// nappies slide `way` widths of the drawing in all.
+        case onMat(progress: Double, way: Double)
         /// The baby on its back in its cot, the dad beside it.
         case inCot
     }
@@ -49,6 +50,9 @@ public struct SwampStage: View {
         return size.height - (designSize.height - 88) * scale
     }
 
+    /// How wide the drawing is in a stage of `size`.
+    public static func width(in size: CGSize) -> CGFloat { designSize.width * scale(in: size) }
+
     private static func scale(in size: CGSize) -> CGFloat {
         min(size.width / designSize.width, size.height / (designSize.height + headroom))
     }
@@ -73,10 +77,10 @@ public struct SwampStage: View {
     @ViewBuilder
     private func scene(time: TimeInterval?) -> some View {
         let pose = time.map { HeroPose(time: $0) } ?? .rest
-        if case .onMat(let progress) = picture {
+        if case .onMat(let progress, let way) = picture {
             SwampMat(
                 baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast, progress: progress,
-                isResting: isResting
+                way: Self.designSize.width * way, isResting: isResting
             )
         } else {
             deck(time: time ?? 0, pose: pose)
@@ -188,6 +192,7 @@ private struct SwampMat: View {
     let baby: ArtNode
     let hand: SwampCast
     let progress: Double
+    let way: Double
     /// The nappies change places without sliding.
     let isResting: Bool
 
@@ -202,12 +207,12 @@ private struct SwampMat: View {
                 .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(SwampPalette.matEdge, lineWidth: 6) }
                 .frame(width: 214, height: 268)
             ArtView(node: baby).scaleEffect(2.1).offset(y: -62)
-            // The old one leaves to the right, the clean one comes from the left; one is always on its way.
+            // The old one leaves to the right and the clean one follows it from the left, as one with his finger.
             if isResting {
                 nappy(isClean: progress >= 0.5).offset(y: 38)
             } else {
-                nappy(isClean: false).offset(x: max(0, progress - 0.15) * 620, y: 38)
-                nappy(isClean: true).offset(x: -max(0, 0.75 - progress) * 420, y: 38)
+                nappy(isClean: false).offset(x: progress * way, y: 38)
+                nappy(isClean: true).offset(x: (progress - 1) * way, y: 38)
             }
             if progress > 0.8 {
                 Sparkle().fill(SwampPalette.firefly).frame(width: 22, height: 22).offset(x: 56, y: 10)

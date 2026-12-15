@@ -1,13 +1,14 @@
 import Domain
 import Foundation
 
-/// A finger on the picture. Places and lengths are parts of the picture's width.
+/// A finger on the picture. Places and lengths are parts of the drawing's width.
 struct Finger: Equatable {
     let startX: Double
     var x: Double
     var y: Double
     /// How long a way it has made, in any direction.
     var travelled = 0.0
+    var hasMoved: Bool { travelled > 0.03 }
 
     init(x: Double, y: Double) {
         startX = x
@@ -21,7 +22,7 @@ struct Finger: Equatable {
 /// One for each thing he does, with one hand (ADR-0133 §5): tilt or drag to rock, slide the nappy, stroke as he sings,
 /// hold to cuddle, tip the bottle. None is needed: with no gesture it goes on by itself, more slowly.
 extension SwampNightViewModel {
-    /// The finger is here on the picture, in parts of its width.
+    /// The finger is here on the picture, in parts of the drawing's width.
     public func touch(x: Double, y: Double) {
         guard var finger else {
             meter.lift()
@@ -32,6 +33,8 @@ extension SwampNightViewModel {
         finger.travelled += (across * across + (y - finger.y) * (y - finger.y)).squareRoot()
         finger.x = x
         finger.y = y
+        // It takes over from the phone's tilt: a new measure, not a move.
+        if finger.hasMoved, self.finger?.hasMoved == false, night.current != .song { meter.lift() }
         self.finger = finger
         // Both nappies go the same way: the old one out, the clean one in.
         if night.current == .nappy { night.change(by: across / Self.nappyWidths) }
@@ -61,10 +64,16 @@ extension SwampNightViewModel {
         }
     }
 
+    /// His drag as a tilt. A thumb that only rests on the picture isn't one, and leaves the phone's tilt to work.
+    private var dragged: RockingSample? {
+        guard let finger, finger.hasMoved else { return nil }
+        return RockingSample(tilt: (finger.x - finger.startX) * Self.degreesAcross)
+    }
+
     // MARK: Singing
 
     private func stroke(seconds: Double) -> Handling {
-        guard let finger else { return .still }
+        guard let finger else { return meter.rest(seconds: seconds) }
         let stroke = meter.read(RockingSample(tilt: finger.travelled * Self.strokeDegrees), seconds: seconds)
         guard stroke == .gentle else { return stroke }
         if passes(every: Self.noteSeconds, at: 0, seconds: seconds) {
@@ -101,16 +110,17 @@ extension SwampNightViewModel {
 
     /// Tipped a little to either side and held there: how far is his own, from where the phone was as he began.
     private func tipBottle(seconds: Double) -> Handling {
-        let sample = finger.map { RockingSample(tilt: ($0.x - $0.startX) * Self.degreesAcross) } ?? sensor.sample()
+        let drag = dragged
+        let sample = drag ?? sensor.sample()
         var handling = Handling.still
         var tipped = 0.0
         if let sample {
             handling = meter.read(sample, seconds: seconds)
-            if finger == nil, restingTilt == nil { restingTilt = sample.tilt }
-            let resting = finger == nil ? restingTilt ?? sample.tilt : 0
+            if drag == nil, restingTilt == nil { restingTilt = sample.tilt }
+            let resting = drag == nil ? restingTilt ?? sample.tilt : 0
             tipped = min(1, abs(sample.tilt - resting) / Self.pourDegrees)
         } else {
-            meter.lift()
+            handling = meter.rest(seconds: seconds)
             restingTilt = nil
         }
         if handling == .abrupt { tipped = 0 }
@@ -123,12 +133,12 @@ extension SwampNightViewModel {
 
     private func rock(seconds: Double) -> Handling {
         rockingSeconds += seconds
-        let sample = finger.map { RockingSample(tilt: ($0.x - $0.startX) * Self.degreesAcross) } ?? sensor.sample()
+        let sample = dragged ?? sensor.sample()
         var rocking = Handling.still
         if let sample {
             rocking = meter.read(sample, seconds: seconds)
         } else {
-            meter.lift()
+            rocking = meter.rest(seconds: seconds)
             restingTilt = nil
         }
         // "Rock once" swings by itself; a hand that moves abruptly still stops it.
@@ -153,7 +163,7 @@ extension SwampNightViewModel {
 
     /// How far the phone leans from where it rests in his hand, which follows him slowly.
     private func leaning(_ tilt: Double, seconds: Double) -> Double {
-        if finger != nil { return tilt / 3 }
+        if dragged != nil { return tilt / 3 }
         let resting = restingTilt ?? tilt
         restingTilt = resting + (tilt - resting) * min(1, seconds / 3)
         return (tilt - resting) / 2

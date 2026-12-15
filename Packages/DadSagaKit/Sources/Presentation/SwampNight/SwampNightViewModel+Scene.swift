@@ -32,7 +32,7 @@ extension SwampNightViewModel {
         case .song: .singing
         case .hug: .hugging
         case .feed: .feeding
-        case .nappy: .changing(progress: night.progress)
+        case .nappy: .changing
         }
     }
 
@@ -46,14 +46,13 @@ extension SwampNightViewModel {
         case .feed: strings.text("Drag a little to one side of the picture and hold it there.")
         case .nappy: strings.text("Slide the old nappy to the right, then bring in the clean one the same way.")
         case .song: strings.text("Stroke the picture slowly: the notes follow your finger.")
-        case .hug: strings.text("Rest your finger on the picture and hold them close.")
+        case .hug: strings.text("Rest your finger on the picture and hold the baby close.")
         }
         return SwampNightScene.Help(hint: hint, rockOnce: comfort == .rocking ? strings.text("Rock once") : nil)
     }
 
     private var spoken: String {
-        if night.current == .feed { return strings.text("The baby is drinking from the bottle.") }
-        return switch night.mood {
+        switch night.mood {
         case .crying: strings.text("The baby is crying.")
         case .sobbing: strings.text("The baby is crying more softly.")
         case .sniffling: strings.text("The baby is sniffling.")

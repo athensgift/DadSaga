@@ -135,8 +135,10 @@ struct SwampNightView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($scroll)
-        // A night's last line and the next one's first are read from their start, at any text size.
-        .onChange(of: scene.ending == nil) { scroll.scrollTo(edge: .top) }
+        // Beside the picture the words stand across from it, not up in the corner.
+        .defaultScrollAnchor(isWide ? .center : .top, for: .alignment)
+        // Each step's words, like a night's first and last, are read from their start, at any text size.
+        .onChange(of: scene.picture) { scroll.scrollTo(edge: .top) }
     }
 
     private func gesture(_ help: SwampNightScene.Help) -> some View {
@@ -170,7 +172,7 @@ struct SwampNightView: View {
             let seconds = last.duration(to: now) / .seconds(1)
             last = now
             // After a pause, such as the app in the background, the night goes on from where it was.
-            viewModel.tick(seconds: min(seconds, 0.1))
+            viewModel.tick(seconds: min(seconds, 0.5))
         }
     }
 

@@ -512,19 +512,19 @@
         }
       }
     },
-    "Rest your finger on the picture and hold them close." : {
+    "Rest your finger on the picture and hold the baby close." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Άφησε το δάχτυλο πάνω στην εικόνα και κράτα το κοντά σου."
+            "value" : "Άφησε το δάχτυλο πάνω στην εικόνα και κράτα το μωρό κοντά σου."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest your finger on the picture and hold them close."
+            "value" : "Rest your finger on the picture and hold the baby close."
           }
         }
       }
@@ -1604,23 +1604,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The baby is crying."
-          }
-        }
-      }
-    },
-    "The baby is drinking from the bottle." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Το μωρό πίνει από το μπιμπερό."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The baby is drinking from the bottle."
           }
         }
       }

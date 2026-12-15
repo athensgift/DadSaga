@@ -79,6 +79,14 @@ public struct RockingMeter: Sendable {
         speed = 0
     }
 
+    /// `seconds` pass with no finger and no sensor: an abrupt move is forgotten after the same calm second.
+    public mutating func rest(seconds: Double) -> Handling {
+        lift()
+        sinceGentle += seconds
+        sinceAbrupt += seconds
+        return sinceAbrupt < Limit.calmAgain ? .abrupt : .still
+    }
+
     /// Forgets everything, as when the screen turned or he starts rocking again.
     public mutating func reset() {
         self = RockingMeter()
