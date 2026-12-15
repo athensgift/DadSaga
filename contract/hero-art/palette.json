@@ -54,6 +54,10 @@
       "dark" : "#7A5238",
       "light" : "#5B3A29"
     },
+    "darkBlond" : {
+      "dark" : "#8E6C3B",
+      "light" : "#8A6838"
+    },
     "grey" : {
       "dark" : "#A3A3A9",
       "light" : "#8C8C92"
@@ -61,6 +65,10 @@
     "red" : {
       "dark" : "#B5573A",
       "light" : "#A0482A"
+    },
+    "white" : {
+      "dark" : "#F4F4F6",
+      "light" : "#F1F1F3"
     }
   },
   "naturalHair" : {

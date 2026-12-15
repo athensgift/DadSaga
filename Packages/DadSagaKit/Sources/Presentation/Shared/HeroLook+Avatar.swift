@@ -74,11 +74,12 @@ private extension DadAppearanceChoice.Beard {
     }
 }
 
+/// The two values of 1.0 draw what 1.0 drew (ADR-0131 §1).
 private extension DadAppearanceChoice.Glasses {
     var avatar: HeroFeatures.Glasses {
         switch self {
-        case .none: .none
-        case .round: .round
+        case .none: .heros
+        case .round: .roundUnderHeros
         }
     }
 }

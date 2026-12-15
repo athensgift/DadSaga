@@ -4,22 +4,53 @@ import SwiftUI
 // What makes each dad recognisable: what he wears on his head, on his back and holds in his hand.
 
 extension HeroFigureArt {
-    static func headgear(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> ArtNode? {
+    /// What he wears on his head, back to front. A turban takes the place of his hero's hat or band, and leaves Cool
+    /// Dad's shades and Smart Dad's bulb (ADR-0131 §7).
+    static func headgear(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> [ArtNode] {
+        let hasTurban = features.hair == .turban
+        let turban = hasTurban ? [turban(style.tintInk)] : []
         switch style {
-        case .hero: features.hair == .shaved ? nil : quiff(features.hairColor, sway: pose.sway)
-        case .cool: capAndShades(glow: pose.glow)
-        case .strong: headband(sway: pose.sway)
-        case .smart: idea(glow: pose.glow)
-        case .chef: toque(sway: pose.sway)
-        case .fixer: hardHat()
+        case .hero:
+            let strand = features.hairColor.tones.hairStrand.map { tone in
+                ArtNode.shape("quiff.strand", .capsule, 11, 1.6, .solid(.hair(tone)), x: 5, y: -52,
+                              rotation: quiffTilt(sway: pose.sway))
+            }
+            return turban + quiff(features, sway: pose.sway).flatMap { [$0, strand].compactMap { $0 } }
+        case .cool:
+            let shades = style.wornGlasses(features.glasses) == .shades ? shades(glow: pose.glow) : []
+            let cap = (hasTurban ? [] : capParts()) + shades
+            return turban + (cap.isEmpty ? [] : [.group("cap", cap)])
+        case .strong: return hasTurban ? turban : [headband(sway: pose.sway)]
+        case .smart: return turban + [idea(glow: pose.glow, rise: hasTurban ? turbanRise : 0)]
+        case .chef: return hasTurban ? turban : [toque(sway: pose.sway)]
+        case .fixer: return hasTurban ? turban : [hardHat()]
         }
     }
 
-    private static func quiff(_ hair: HeroFeatures.HairColor, sway: Double) -> ArtNode {
-        .shape("quiff", .ellipse, 20, 11, .solid(.hair(hair)), x: 5, y: -51, rotation: .degrees(-18 + sway * 0.5))
+    /// Over short, curly and long hair alone.
+    private static func quiff(_ features: HeroFeatures, sway: Double) -> [ArtNode] {
+        guard [.short, .curly, .long].contains(features.hair) else { return [] }
+        return [.shape("quiff", .ellipse, 20, 11, .solid(.hair(features.hairColor.tones.hair)), x: 5, y: -51,
+                       rotation: quiffTilt(sway: sway))]
     }
 
-    private static func capAndShades(glow: Double) -> ArtNode {
+    private static func quiffTilt(sway: Double) -> ArtRotation { .degrees(-18 + sway * 0.5) }
+
+    /// Super Dad's quiff has its edge behind the head, like the rest of his hair: no line where it meets the hair.
+    static func quiffEdge(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> [ArtNode] {
+        guard style == .hero else { return [] }
+        return silhouettes(quiff(features, sway: pose.sway), features.hairColor.tones.edge)
+    }
+
+    private static func capParts() -> [ArtNode] {
+        [
+            .shape("dome", .ellipseArc(start: 0.5, end: 1), 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
+            .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
+            .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
+        ]
+    }
+
+    private static func shades(glow: Double) -> [ArtNode] {
         let lenses: [ArtNode] = [("left", -8.0), ("right", 8.0)].map { name, side in
             .group("lens.\(name)", [
                 .shape("lens", .roundedRectangle(cornerRadius: 3.5), 13, 10, .solid(.ink(.ink))),
@@ -29,13 +60,29 @@ extension HeroFigureArt {
                        rotation: .degrees(-30))
             ], x: side, y: -28)
         }
-        return .group("cap", [
-            .shape("dome", .ellipseArc(start: 0.5, end: 1), 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
-            .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
-            .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
-        ] + lenses + [
-            .shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)
-        ])
+        return lenses + [.shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)]
+    }
+
+    /// How much higher a turban is than the other hair: Smart Dad's bulb rises by it.
+    private static let turbanRise = 5.0
+
+    /// Wrapped in the hero's own tint, full and round: folds rise from both sides to meet over the forehead.
+    private static func turban(_ tint: HeroInk) -> ArtNode {
+        // Each fold's centre on the right, lowest first, and its length.
+        let folds: [(centre: ArtVector, length: Double)] = [
+            (ArtVector(x: 11, y: -42), 23), (ArtVector(x: 10.5, y: -47.2), 22), (ArtVector(x: 8.8, y: -52.4), 18),
+            (ArtVector(x: 5.5, y: -57), 11)
+        ]
+        return .group("turban", [
+            .shape("wrap", .ellipse, 48, 34, .solid(.ink(tint)), y: -45,
+                   clip: .rect(x: 0, y: 0, width: 48, height: 24.5)),
+            .shape("front", .trapezoid(topRatio: 0), 13, 6.5, .solid(.ink(.ink, 0.35)), y: -40.7)
+        ] + folds.enumerated().flatMap { index, fold in
+            [("left", -1.0), ("right", 1.0)].map { name, side in
+                .shape("fold.\(name).\(index)", .capsule, fold.length, 1.3, .solid(.ink(.ink, 0.3)),
+                       x: side * fold.centre.x, y: fold.centre.y, rotation: .degrees(side * 24))
+            }
+        })
     }
 
     private static func headband(sway: Double) -> ArtNode {
@@ -48,10 +95,10 @@ extension HeroFigureArt {
     }
 
     /// Smart Dad's glasses are on his face (`head`); the bulb is his own.
-    private static func idea(glow: Double) -> ArtNode {
+    private static func idea(glow: Double, rise: Double) -> ArtNode {
         ArtNode(
             part: "bulb", content: .symbol("lightbulb.fill", pointSize: 15, color: .ink(.gold)),
-            offset: ArtVector(x: 0, y: -66), opacity: 0.35 + 0.65 * glow,
+            offset: ArtVector(x: 0, y: -66 - rise), opacity: 0.35 + 0.65 * glow,
             effects: [.glow(color: .ink(.gold, 0.8 * glow), radius: 6 * glow)]
         )
     }
@@ -211,5 +258,18 @@ struct HeroMouth: Shape {
 
     func path(in rect: CGRect) -> Path {
         Path(HeroShapePaths.mouth(openness: openness, in: ShapeRect(rect)))
+    }
+}
+
+extension HeroAvatar.Style {
+    /// The lower edge of the cap, the toque or the hard hat, which hair under it stays below; `nil` without a hat.
+    /// Strong Dad's band goes across free hair.
+    var hatEdge: Double? {
+        switch self {
+        case .cool: -38
+        case .chef: -38.5
+        case .fixer: -37
+        case .hero, .strong, .smart: nil
+        }
     }
 }

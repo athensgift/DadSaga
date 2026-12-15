@@ -16,13 +16,13 @@ struct HeroFigureArtTests {
 
     @Test("Given Cool Dad who chose round glasses, when drawn, then his shades cover them and no frames are drawn")
     func coolDadWearsNoFrames() throws {
-        let head = try #require(figure(.cool, features: HeroFeatures(glasses: .round)).node(at: ["body", "head"]))
+        let head = try #require(figure(.cool, features: HeroFeatures(glasses: .roundUnderHeros)).node(at: ["body", "head"]))
         #expect(head.child("glasses") == nil)
     }
 
     @Test("Given Smart Dad who chose no glasses, when drawn, then he wears his round frames")
     func smartDadWearsFrames() throws {
-        let head = try #require(figure(.smart, features: HeroFeatures(glasses: .none)).node(at: ["body", "head"]))
+        let head = try #require(figure(.smart, features: HeroFeatures(glasses: .heros)).node(at: ["body", "head"]))
         #expect(head.child("glasses") != nil)
     }
 
@@ -123,7 +123,7 @@ extension ArtNode {
         return point(at: path, local: pivot)
     }
 
-    private func placing(_ point: ArtVector) -> ArtVector {
+    func placing(_ point: ArtVector) -> ArtVector {
         var point = point
         if let scale {
             point = ArtVector(

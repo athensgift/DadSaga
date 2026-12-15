@@ -5,7 +5,7 @@ struct ArtColor: Equatable, Sendable {
     enum Ref: Equatable, Sendable {
         case ink(HeroInk)
         case skin(AvatarSkin, AvatarSkin.Part)
-        case hair(HeroFeatures.HairColor)
+        case hair(HairTone)
         /// A child's clothes, by age stage.
         case clothes(ChildAvatar.Stage, ChildAvatar.Stage.Clothes)
         /// The steam over a hot drink.
@@ -19,8 +19,8 @@ struct ArtColor: Equatable, Sendable {
 
     static func skin(_ skin: AvatarSkin, _ part: AvatarSkin.Part) -> ArtColor { ArtColor(ref: .skin(skin, part)) }
 
-    static func hair(_ color: HeroFeatures.HairColor, _ opacity: Double = 1) -> ArtColor {
-        ArtColor(ref: .hair(color), opacity: opacity)
+    static func hair(_ tone: HairTone, _ opacity: Double = 1) -> ArtColor {
+        ArtColor(ref: .hair(tone), opacity: opacity)
     }
 
     static func clothes(_ stage: ChildAvatar.Stage, _ part: ChildAvatar.Stage.Clothes) -> ArtColor {

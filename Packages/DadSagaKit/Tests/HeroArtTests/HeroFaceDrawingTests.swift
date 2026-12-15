@@ -51,7 +51,8 @@ struct HeroFaceDrawingTests {
         @MainActor
         init(features: HeroFeatures) throws {
             let head = HeroFigureArt.head(
-                pose: .rest, isCheering: false, glasses: .none, features: features, skin: .mediumLight
+                pose: .rest, isCheering: false, glasses: .none, features: features, skin: .mediumLight,
+                hatEdge: nil
             )
             let view = ArtView(node: head)
                 .offset(y: 24)

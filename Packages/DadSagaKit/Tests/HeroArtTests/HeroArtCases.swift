@@ -14,8 +14,12 @@ enum HeroArtCases {
         let pose: HeroPose
         let isCheering: Bool
 
+        /// One of ADR-0131's looks: named by its whole look.
+        var isLook = false
+
         var name: String {
-            "\(style)-\(features.hair)-\(poseName)" + (isCheering ? "-cheering" : "")
+            let look = isLook ? "-\(features.hairColor)-\(features.beard)-\(features.glasses)" : ""
+            return "\(style)-\(features.hair)\(look)-\(poseName)" + (isCheering ? "-cheering" : "")
         }
 
         var equipment: HeroEquipment { HeroEquipment(items: items, medals: medals) }
@@ -63,30 +67,83 @@ enum HeroArtCases {
         )
     }
 
-    static let figures: [Figure] = [
-        figure(.hero, .short, .brown, .full, .none, .mediumLight, [], 0, "rest"),
+    static let figures: [Figure] = standing + looks
+
+    /// 1.0's 13 dads: their trees change only by the patch at the temples (ADR-0131 §7).
+    private static let standing: [Figure] = [
+        figure(.hero, .short, .brown, .full, .heros, .mediumLight, [], 0, "rest"),
         // Cool Dad's shades over his own glasses.
-        figure(.cool, .curly, .black, .short, .round, .dark, [.burpCloth], 1, "rest"),
+        figure(.cool, .curly, .black, .short, .roundUnderHeros, .dark, [.burpCloth], 1, "rest"),
         // Strong Dad's wide arm, holding the mug and pumping.
-        figure(.strong, .long, .blond, .none, .none, .light, [.mug], 2, "high"),
+        figure(.strong, .long, .blond, .none, .heros, .light, [.mug], 2, "high"),
         // Smart Dad's glasses, without the choice.
-        figure(.smart, .shaved, .grey, .full, .none, .medium, [.duck], 3, "low"),
-        figure(.chef, .short, .red, .none, .round, .mediumDark, [.diaperBag], 4, "rest"),
+        figure(.smart, .shaved, .grey, .full, .heros, .medium, [.duck], 3, "low"),
+        figure(.chef, .short, .red, .none, .roundUnderHeros, .mediumDark, [.diaperBag], 4, "rest"),
         // Every legendary item, and medals above four.
-        figure(.fixer, .curly, .brown, .short, .round, .mediumLight, [.burpClothGold, .thermos, .blocks, .megaBag], 6,
+        figure(.fixer, .curly, .brown, .short, .roundUnderHeros, .mediumLight, [.burpClothGold, .thermos, .blocks, .megaBag], 6,
                "high"),
         // A shaved Super Dad: no quiff.
-        figure(.hero, .shaved, .grey, .short, .round, .medium, [.thermos], 0, "high", cheering: true),
-        figure(.cool, .long, .red, .full, .none, .light, [.blocks], 2, "low", cheering: true),
-        figure(.strong, .short, .black, .short, .round, .dark, [.burpCloth, .mug, .duck, .diaperBag], 3, "low",
+        figure(.hero, .shaved, .grey, .short, .roundUnderHeros, .medium, [.thermos], 0, "high", cheering: true),
+        figure(.cool, .long, .red, .full, .heros, .light, [.blocks], 2, "low", cheering: true),
+        figure(.strong, .short, .black, .short, .roundUnderHeros, .dark, [.burpCloth, .mug, .duck, .diaperBag], 3, "low",
                cheering: true),
         // Two items in one slot: the last is worn.
-        figure(.smart, .curly, .blond, .none, .none, .mediumDark, [.burpCloth, .burpClothGold, .megaBag], 1, "rest",
+        figure(.smart, .curly, .blond, .none, .heros, .mediumDark, [.burpCloth, .burpClothGold, .megaBag], 1, "rest",
                cheering: true),
-        figure(.chef, .long, .brown, .short, .none, .medium, [.mug], 0, "high", cheering: true),
-        figure(.fixer, .shaved, .black, .none, .round, .light, [.duck, .diaperBag], 5, "rest", cheering: true),
+        figure(.chef, .long, .brown, .short, .heros, .medium, [.mug], 0, "high", cheering: true),
+        figure(.fixer, .shaved, .black, .none, .roundUnderHeros, .light, [.duck, .diaperBag], 5, "rest", cheering: true),
         // A long-haired Super Dad.
-        figure(.hero, .long, .blond, .none, .none, .dark, [], 1, "low")
+        figure(.hero, .long, .blond, .none, .heros, .dark, [], 1, "low")
+    ]
+
+    // One row of the table below.
+    // swiftlint:disable:next function_parameter_count
+    private static func look(
+        _ style: HeroAvatar.Style, _ hair: HeroFeatures.Hair, _ color: HeroFeatures.HairColor,
+        _ beard: HeroFeatures.Beard, _ glasses: HeroFeatures.Glasses, _ skin: AvatarSkin, _ pose: String = "rest",
+        cheering: Bool = false
+    ) -> Figure {
+        var figure = figure(style, hair, color, beard, glasses, skin, [], 0, pose, cheering: cheering)
+        figure.isLook = true
+        return figure
+    }
+
+    /// ADR-0131's looks: each new hair free, under a hat and with the band; each new beard; the two mixed colours once
+    /// on every kind of hair, some with a beard and some without, the quiff's edge and strand swaying; each choice of
+    /// glasses on Smart Dad, Cool Dad and another.
+    private static let looks: [Figure] = [
+        look(.hero, .thinning, .darkBlond, .moustache, .square, .light),
+        look(.cool, .thinning, .saltAndPepper, .stubble, .off, .medium),
+        look(.strong, .thinning, .white, .long, .heros, .dark),
+        look(.smart, .afro, .black, .goatee, .off, .dark),
+        look(.chef, .afro, .white, .full, .square, .mediumDark),
+        look(.hero, .afro, .white, .none, .round, .medium),
+        look(.strong, .afro, .saltAndPepper, .none, .off, .mediumDark, cheering: true),
+        look(.hero, .braids, .white, .moustache, .off, .dark),
+        look(.fixer, .braids, .black, .long, .round, .mediumDark),
+        look(.strong, .braids, .saltAndPepper, .goatee, .heros, .medium),
+        look(.smart, .bun, .saltAndPepper, .full, .square, .mediumLight),
+        look(.cool, .bun, .white, .goatee, .round, .light, cheering: true),
+        look(.strong, .bun, .darkBlond, .stubble, .square, .medium),
+        look(.hero, .ponytail, .brown, .stubble, .off, .medium),
+        look(.smart, .ponytail, .white, .short, .square, .dark),
+        look(.chef, .ponytail, .saltAndPepper, .none, .off, .light),
+        look(.strong, .ponytail, .red, .goatee, .heros, .mediumLight),
+        look(.smart, .sidePart, .white, .none, .round, .mediumLight),
+        look(.chef, .sidePart, .darkBlond, .long, .off, .light),
+        look(.strong, .sidePart, .saltAndPepper, .moustache, .round, .dark),
+        look(.smart, .turban, .black, .long, .heros, .medium),
+        look(.cool, .turban, .saltAndPepper, .long, .heros, .mediumDark),
+        look(.fixer, .turban, .white, .short, .off, .dark),
+        look(.strong, .turban, .darkBlond, .full, .heros, .light),
+        look(.hero, .short, .white, .stubble, .heros, .medium, "high", cheering: true),
+        look(.hero, .short, .saltAndPepper, .short, .heros, .light, "low"),
+        look(.hero, .curly, .white, .none, .heros, .dark),
+        look(.smart, .curly, .saltAndPepper, .none, .roundUnderHeros, .light),
+        look(.hero, .long, .white, .full, .off, .mediumDark),
+        look(.chef, .long, .saltAndPepper, .none, .heros, .mediumLight),
+        look(.smart, .shaved, .white, .none, .off, .light),
+        look(.cool, .shaved, .saltAndPepper, .full, .square, .medium)
     ]
 
     /// Each custom shape in the rectangle it is drawn in, and in one with an origin off zero and odd sides.

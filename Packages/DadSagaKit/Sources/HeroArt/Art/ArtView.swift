@@ -194,7 +194,7 @@ extension ArtColor {
         let base = switch ref {
         case .ink(let ink): ink.color
         case let .skin(skin, part): skin.color(part)
-        case .hair(let hair): hair.color
+        case .hair(let tone): tone.color
         case let .clothes(stage, part): stage.color(part)
         case .textSecondary: DSColor.textSecondary
         }

@@ -223,10 +223,10 @@ struct HeroFigure: View {
     let looks: [HeroFeatures] = [
         .standard,
         .init(hair: .curly, hairColor: .red, beard: .short, glasses: .round),
-        .init(hair: .long, hairColor: .blond, beard: .none),
-        .init(hair: .shaved, hairColor: .grey, beard: .full, glasses: .round),
-        .init(hair: .short, hairColor: .black, beard: .none, glasses: .round),
-        .init(hair: .curly, hairColor: .brown, beard: .full)
+        .init(hair: .afro, hairColor: .black, beard: .goatee, glasses: .off),
+        .init(hair: .turban, hairColor: .saltAndPepper, beard: .long),
+        .init(hair: .braids, hairColor: .black, beard: .moustache, glasses: .square),
+        .init(hair: .bun, hairColor: .white, beard: .full)
     ]
     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3)) {
         ForEach(Array(zip(HeroAvatar.Style.allCases, looks)), id: \.0) { style, look in
