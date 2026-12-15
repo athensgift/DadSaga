@@ -14,8 +14,9 @@ Changes ADR-0083 §2, for this one period: where feature branches start, and how
    go into it, each reviewed as before, against `feature/1.1`. `develop` takes nothing from 1.1 meanwhile.
 2. **Both 1.0 release branches are merged into it**, with merge commits. The branches themselves stay as they are until
    the end: they alone can give a new build of 1.0. A fix made on one is merged into `feature/1.1` again.
-   - The merge is made on a feature branch cut from `feature/1.1`, and that branch gets the pull request. One from the
-     release or hotfix branch itself would fail the pending list's gate, and GitHub would delete the branch on merging.
+   - The merge is made on a feature branch cut from `feature/1.1`, and that branch gets the pull request. On one from
+     the release or hotfix branch itself, GitHub would delete the branch on merging, and an Android one would fail the
+     pending list's gate while the list isn't empty.
    - Such a pull request, and the last one (§3), are merged with a merge commit, never squashed or rebased: the tagged
      commits reach `develop` only through them.
 3. **Each app is tagged at its own approval or rollout**, as ADR-0083 §2 says. When both stores have approved, one pull
@@ -28,8 +29,8 @@ Changes ADR-0083 §2, for this one period: where feature branches start, and how
 ## Consequences
 - Pull requests into `feature/1.1` run the same CI. Of `develop` and `feature/1.1`, only a push to `develop` runs the
   release builds, so for 1.1 they first run after the last merge.
-- The required checks guard `develop` alone: on `feature/1.1`, waiting for green and choosing a merge commit are ours
-  to keep.
+- The required checks guard `develop` alone: on `feature/1.1`, waiting for green is ours to keep. So is choosing a
+  merge commit, on both: nothing enforces it.
 - The pending list's gate (ADR-0083 §6) runs for 1.0 on pushes to `release/android/1.0.0`, not on a pull request.
 - The website is published from `develop`, so a change in `web/` is not public until the last merge. A fix the site
   needs before that goes to `develop` in a pull request of its own, and `develop` is merged into `feature/1.1`.

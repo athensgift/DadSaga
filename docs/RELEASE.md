@@ -197,7 +197,7 @@ after it names what was done when only part was, and what is left.
    `feature/1.1` instead, once both stores have approved (ADR-0134 §3). Before that pull request, this must
    print nothing (a name printed is not in `feature/1.1` yet):
    ```bash
-   git fetch --tags origin && for r in ios/v1.0.0 android/v1.0.0 origin/release/ios/1.0.0 origin/release/android/1.0.0; do git merge-base --is-ancestor $r origin/feature/1.1 || echo $r; done
+   git fetch --tags origin && for r in ios/v1.0.0 android/v1.0.0 $(git tag -l 'ios/v*' 'android/v*') origin/release/ios/1.0.0 origin/release/android/1.0.0; do git merge-base --is-ancestor $r origin/feature/1.1 || echo $r; done
    ```
 
 A TestFlight build that is never released still takes its build number, and the next upload takes the next one. It
