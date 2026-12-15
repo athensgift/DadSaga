@@ -379,7 +379,7 @@ struct NoFilmRenderer: SagaFilmRendering {
         throw CancellationError()
     }
 
-    func discardFilms() async {}
+    func discard(_ film: URL) async {}
 }
 
 extension SagaFixture {

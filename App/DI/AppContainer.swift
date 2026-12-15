@@ -29,7 +29,7 @@ final class AppContainer {
     private lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
     /// Draws and writes the films, into a temporary folder it empties itself (ADR-0036 §6). One for the whole app,
     /// so every sheet and the launch clean-up share that folder.
-    private lazy var sagaFilmRenderer: any SagaFilmRendering = SagaFilmRenderer(
+    private lazy var sagaFilmRenderer = SagaFilmRenderer(
         getPhoto: DefaultGetPhotoUseCase(photoStore: photoStore),
         findSubject: DefaultFindPhotoSubjectUseCase(analyzer: photoAnalyzer)
     )
@@ -240,7 +240,7 @@ final class AppContainer {
     /// Deletes the films a crash or a kill left in the temporary folder (ADR-0037 §4). Run once, at launch.
     func discardLeftoverFilms() {
         let renderer = sagaFilmRenderer
-        Task { await renderer.discardFilms() }
+        Task { await renderer.discardLeftoverFilms() }
     }
 
     /// Deletes photo files no entry points to, left when the app stopped between two writes (ADR-0048 §6). Run once,

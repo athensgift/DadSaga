@@ -23,15 +23,15 @@ public enum SagaFilmRenderError: Error, Equatable {
 /// Draws a saga film: its cards with SwiftUI, its photos through the photo use case with the camera on each photo's
 /// subject, and the file with `FilmKit` (ADR-0036 §3–§6, ADR-0037 §1, ADR-0047 §3).
 ///
-/// Films are written under one folder, each in a folder of its own, and never kept: the folder is emptied before
-/// every film and whenever `discardFilms()` is called.
+/// Films are written under one folder, each in a folder of its own, and never kept: whoever asked for a film discards
+/// it, and what a crash or a kill left goes at the next launch (ADR-0130).
 public struct SagaFilmRenderer: SagaFilmRendering {
     private let photos: SagaFilmPhotoLoader
     private let directory: URL
     /// The film's size as a share of 1080 × 1920 or 1920 × 1080. Only tests make smaller films.
     private let pixelScale: Double
 
-    /// - Parameter directory: where films are written; everything in it is deleted with them.
+    /// - Parameter directory: where films are written; `discardLeftoverFilms()` deletes everything in it.
     public init(
         getPhoto: any GetPhotoUseCase,
         findSubject: any FindPhotoSubjectUseCase,
@@ -50,7 +50,6 @@ public struct SagaFilmRenderer: SagaFilmRendering {
         _ script: SagaFilmScript,
         progress: @escaping @MainActor @Sendable (Double) -> Void
     ) async throws -> URL {
-        await discardFilms()
         let folder = directory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         let url = folder.appending(path: script.title + ".mp4", directoryHint: .notDirectory)
         // The encoder reports after every frame, from its own task. Only whole percents go on, the newest waits if
@@ -92,7 +91,12 @@ public struct SagaFilmRenderer: SagaFilmRendering {
         }
     }
 
-    public func discardFilms() async {
+    public func discard(_ film: URL) async {
+        try? FileManager.default.removeItem(at: film.deletingLastPathComponent())
+    }
+
+    /// Deletes every film. Only for launch, before any film is made.
+    public func discardLeftoverFilms() async {
         try? FileManager.default.removeItem(at: directory)
     }
 

@@ -68,7 +68,7 @@ private final class ScriptCatcher: SagaFilmRendering {
         throw CancellationError()
     }
 
-    func discardFilms() async {}
+    func discard(_ film: URL) async {}
 }
 
 private extension SagaFilmCard {

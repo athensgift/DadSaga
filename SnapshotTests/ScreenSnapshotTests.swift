@@ -151,7 +151,7 @@ private struct StalledFilmRenderer: SagaFilmRendering {
         throw CancellationError()
     }
 
-    func discardFilms() async {}
+    func discard(_ film: URL) async {}
 }
 
 private extension SagaFilmViewModel {

@@ -61,8 +61,10 @@ extension SagaFilmSheetTests {
     }
 
     /// Starts a film that waits after its progress, and returns once that progress has been shown.
-    func startFilm(_ sut: SagaFilmViewModel, reporting steps: [Double] = [0.5]) async -> Task<Void, Never> {
-        await renderer.end(.wait, reporting: steps)
+    func startFilm(
+        _ sut: SagaFilmViewModel, reporting steps: [Double] = [0.5], ending: FakeFilmRenderer.Ending = .wait
+    ) async -> Task<Void, Never> {
+        await renderer.end(ending, reporting: steps)
         let film = Task { await sut.makeFilm(reduceMotion: false) }
         var reported = renderer.reported.makeAsyncIterator()
         _ = await reported.next()

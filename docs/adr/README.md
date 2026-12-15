@@ -49,8 +49,8 @@ that picture, in the same pull request.
 | [0033](0033-accessibility-audit-and-secondary-text.md) | Accessibility audit of the main screens, readable secondary text, "D" on the crest | accessibility, testing, colour, hero | 0034, 0035, 0036, 0037, 0042, 0040, 0086 §4 |
 | [0034](0034-screen-snapshots-pinned-ci-and-store-threads.md) | Screen snapshots, a pinned CI toolchain, the store's work off the main thread | testing, CI, storage, concurrency | 0035, 0036, 0038, 0042, 0051, 0060, 0074 §5, 0076, 0068, 0083 §5, 0110 |
 | [0035](0035-audit-on-ios-27-shaded-glass.md) | The audit on iOS 27.2: re-measure labels on shaded glass | accessibility, testing | |
-| [0036](0036-saga-video.md) | Saga film: drawn frame by frame on the device from the timeline, offered gently, never stored | video, media, product rules, concurrency | 0037, 0041, 0042, 0044, 0046, 0047, 0048, 0052, 0053, 0065 §7, 0078 §7, 0084, 0118 §5 |
-| [0037](0037-saga-film-drawing-sheet-and-offer.md) | Drawing the saga film in Presentation, its sheet, one offer card for the family | video, architecture, product rules, UI | 0041, 0042, 0046, 0047, 0055, 0057 §5, 0065 §5, 0075, 0078 §5, 0118 §3, 0122 §2 §3, 0123 §4 §5 §6 |
+| [0036](0036-saga-video.md) | Saga film: drawn frame by frame on the device from the timeline, offered gently, never stored | video, media, product rules, concurrency | 0037, 0041, 0042, 0044, 0046, 0047, 0048, 0052, 0053, 0065 §7, 0078 §7, 0084, 0118 §5, 0130 §6 |
+| [0037](0037-saga-film-drawing-sheet-and-offer.md) | Drawing the saga film in Presentation, its sheet, one offer card for the family | video, architecture, product rules, UI | 0041, 0042, 0046, 0047, 0055, 0057 §5, 0065 §5, 0075, 0078 §5, 0118 §3, 0122 §2 §3, 0123 §4 §5 §6, 0130 §4 |
 | [0038](0038-date-picker-sized-by-its-date.md) | The date picker is as wide as the date it shows, not as today's | UI, testing, accessibility | |
 | [0039](0039-website-motion-in-css.md) | Website motion in CSS only: reveals on scroll, a sticky header, Reduce Motion respected | website, accessibility, motion | 0040, 0120 |
 | [0040](0040-website-script-tappable-family-timeline-clip.md) | The website's own script, a family that cheers when tapped, a clip of the real timeline | website, motion, accessibility | 0070 §3 |
@@ -142,3 +142,4 @@ that picture, in the same pull request.
 | [0127](0127-android-release-gates.md) | Android's release gates: the pending list on hotfix branches and the signed bundle, `android-release-build` in CI, the candidate's instrumented tests | android, release, CI, contract, build | |
 | [0128](0128-a-photo-this-iphone-lacks-is-read-again.md) | A photo this iPhone lacks is read again by its record at launch and after each family fetch; nothing stored | sync, photos, storage, concurrency | |
 | [0129](0129-timeline-reads-through-one-query.md) | The timeline reads its children with its entries through one query (`FamilyTimeline`), on both platforms | architecture, timeline, android, contract | |
+| [0130](0130-a-film-sheet-deletes-only-its-own-film.md) | A film sheet deletes only its own film; the whole folder is emptied at launch alone (iOS) | video, media, concurrency | |
