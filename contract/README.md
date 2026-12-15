@@ -37,7 +37,7 @@ files, and Android's Kotlin tests replay them. Apart from the inputs below, it f
 | `smoke/screen-queries.json` | The same sagas and queries on the bundled content: the one check that the real cards give Android the same home as iOS (ADR-0084 §3) | `ContractScreenQueriesTests.recordedSmoke` (DataTests) |
 | `links.json` | `AppLink.url` and `AppLink(url:)`: each link written and read back, and URLs read as links or none. At the root, as an interface rather than a rule over `catalog/` | `ContractAppLinkTests.recordedLinks` (ApplicationTests) |
 | `hero-art/geometry/dad.json` | The dad's description (`HeroFigureArt.figure`) over 45 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0093) | `ContractHeroArtTests.recordedDad` (HeroArtTests) |
-| `hero-art/geometry/children.json` | The children's description (`ChildFigureArt.figure`) over 10 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0094) | `ContractHeroArtTests.recordedChildren` (HeroArtTests) |
+| `hero-art/geometry/children.json` | The children's description (`ChildFigureArt.figure`) over 40 figures: each one's inputs and its tree of shapes; the canvas and the ground inset (ADR-0094) | `ContractHeroArtTests.recordedChildren` (HeroArtTests) |
 | `hero-art/geometry/items.json` | The wardrobe's icons (`HeroItemArt.icon`), each of the eight items detailed on its 24 x 24 canvas: stitching dashed, the blocks' letters as text, a legendary item's glow part way (ADR-0108) | `ContractHeroArtTests.recordedItems` (HeroArtTests) |
 | `hero-art/geometry/shapes.json` | The custom shapes' paths (trapezoid, shield, crest letter, mouth, sparkle), each in the rectangle it is drawn in and in an odd one | `ContractHeroArtTests.recordedShapes` (HeroArtTests) |
 | `hero-art/palette.json` | HeroArt's own colours: the skin tones' base and shade, the hair colours, each tone's natural hair, each style's tint and the children's clothes by stage | `ContractHeroArtTests.recordedPalette` (HeroArtTests) |
@@ -428,7 +428,7 @@ The rule goldens of `rules/` pin where `java.time` and Foundation could part. Wh
 
 ## Hero art
 The dad and the children as descriptions (ADR-0093, ADR-0094): `HeroArt`'s builders make a tree of `ArtNode`s that
-each platform's renderer draws. `dad.json` holds that tree for 45 figures and `children.json` for 10, which Kotlin's
+each platform's renderer draws. `dad.json` holds that tree for 45 figures and `children.json` for 40, which Kotlin's
 builders must make to the bit.
 
 ### What a node means
@@ -538,8 +538,11 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 - **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the
   eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded;
   Kotlin's port has tests of its own (ADR-0095).
-- **The 10 children** hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
+- **The first 10 children** are 1.0's, whose trees never change (ADR-0131 §7). They hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
   twice, each stage cheering once and a baby who walks, in the same three poses.
+- **The 30 after them** are ADR-0131's: each style at each stage that can wear it, each accessory, colour and pair of
+  glasses, some parts left to 1.0's, and a baby with a style he can't wear. Their inputs have `features`, which holds only
+  the parts that are chosen; a child with nothing chosen has no such key.
 - **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a.
 
 ### The reference set

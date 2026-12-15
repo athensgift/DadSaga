@@ -1,4 +1,5 @@
 [
   {"golden": "contract/hero-art/geometry/dad.json", "pullRequest": 235},
-  {"golden": "contract/hero-art/palette.json", "pullRequest": 235}
+  {"golden": "contract/hero-art/palette.json", "pullRequest": 235},
+  {"golden": "contract/hero-art/geometry/children.json", "pullRequest": 236}
 ]

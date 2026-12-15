@@ -43,6 +43,7 @@ public struct ChildAvatar: View {
     private let size: CGFloat
     private let cheerTrigger: Int
     private let traits: Traits
+    private let features: ChildFeatures
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.avatarsAreStill) private var isStill
     @State private var isCheering = false
@@ -52,16 +53,19 @@ public struct ChildAvatar: View {
     ///   - size: the canvas height in points. A `kid` fills most of it; a `baby` about half.
     ///   - cheerTrigger: raise this value to make the child cheer. Lowering it does nothing.
     ///   - traits: changes earned by legendary moments.
+    ///   - features: the look the dad chose for the child; nothing chosen draws the child's age and gender.
     public init(
         stage: Stage,
         gender: Gender,
         skin: AvatarSkin,
         size: CGFloat = 120,
         cheerTrigger: Int = 0,
-        traits: Traits = []
+        traits: Traits = [],
+        features: ChildFeatures = .standard
     ) {
         self.stage = stage
         self.traits = traits
+        self.features = features
         self.gender = gender
         self.skin = skin
         self.size = size
@@ -77,6 +81,7 @@ public struct ChildAvatar: View {
                 gender: gender,
                 skin: skin,
                 traits: traits,
+                features: features,
                 pose: reduceMotion || isStill ? .rest : HeroPose(time: context.date.timeIntervalSinceReferenceDate + 0.7),
                 isCheering: isCheering
             )
@@ -118,12 +123,14 @@ struct ChildFigure: View {
     let gender: ChildAvatar.Gender
     let skin: AvatarSkin
     var traits: ChildAvatar.Traits = []
+    var features: ChildFeatures = .standard
     let pose: HeroPose
     let isCheering: Bool
 
     var body: some View {
         ArtView(node: ChildFigureArt.figure(
-            stage: stage, gender: gender, skin: skin, traits: traits, pose: pose, isCheering: isCheering
+            stage: stage, gender: gender, skin: skin, traits: traits, features: features, pose: pose,
+            isCheering: isCheering
         ))
         .frame(width: Self.designSize.width, height: Self.designSize.height)
         // With Reduce Motion the cheer shows at once, without the bounce.

@@ -169,6 +169,7 @@ enum HeroArtCases {
         let gender: ChildAvatar.Gender
         let skin: AvatarSkin
         let traits: [String]
+        var features = ChildFeatures.standard
         let poseName: String
         let pose: HeroPose
         let isCheering: Bool
@@ -182,27 +183,37 @@ enum HeroArtCases {
         }
 
         var name: String {
-            "\(stage)-\(gender)-\(poseName)" + (isCheering ? "-cheering" : "") + traits.map { "+\($0)" }.joined()
+            // The look, when one is chosen, as the dads' names hold theirs.
+            let look = features == .standard ? "" : "-" + [
+                features.hair.map { "\($0)" }, features.hairColor.map { "\($0)" }, features.accessory.map { "\($0)" },
+                features.glasses.map { "\($0)" }
+            ].map { $0 ?? "auto" }.joined(separator: "-")
+            return "\(stage)-\(gender)\(look)-\(poseName)" + (isCheering ? "-cheering" : "")
+                + traits.map { "+\($0)" }.joined()
         }
 
         var node: ArtNode {
             ChildFigureArt.figure(
-                stage: stage, gender: gender, skin: skin, traits: traitSet, pose: pose, isCheering: isCheering
+                stage: stage, gender: gender, skin: skin, traits: traitSet, features: features, pose: pose,
+                isCheering: isCheering
             )
         }
     }
 
     private static func child(
         _ stage: ChildAvatar.Stage, _ gender: ChildAvatar.Gender, _ skin: AvatarSkin, _ traits: [String],
-        _ pose: String, cheering: Bool = false
+        _ pose: String, cheering: Bool = false, _ features: ChildFeatures = .standard
     ) -> Child {
         let poses = ["rest": rest, "high": high, "low": low]
-        return Child(stage: stage, gender: gender, skin: skin, traits: traits, poseName: pose,
+        return Child(stage: stage, gender: gender, skin: skin, traits: traits, features: features, poseName: pose,
                      pose: poses[pose] ?? rest, isCheering: cheering)
     }
 
-    /// Every stage and gender, each trait, every skin tone twice, each stage cheering once, a walking baby.
-    static let children: [Child] = [
+    static let children: [Child] = todaysChildren + chosenChildren
+
+    /// 1.0's ten, whose trees never change (ADR-0131 §7): every stage and gender, each trait, every skin tone twice, each
+    /// stage cheering once, a walking baby.
+    private static let todaysChildren: [Child] = [
         // The dummy.
         child(.baby, .boy, .mediumLight, [], "rest"),
         child(.baby, .girl, .dark, ["smile"], "high"),
@@ -215,6 +226,42 @@ enum HeroArtCases {
         child(.preschooler, .girl, .mediumLight, ["partyHat"], "high", cheering: true),
         child(.kid, .boy, .medium, [], "low", cheering: true),
         child(.kid, .girl, .mediumDark, ["tooth", "partyHat"], "high")
+    ]
+
+    /// ADR-0131's: each style a stage can wear, each accessory at each stage, each colour and both glasses, some parts
+    /// left to 1.0's, a baby with a style he can't wear.
+    private static let chosenChildren: [Child] = [
+        child(.baby, .boy, .light, [], "rest", .init(hair: .little, hairColor: .red, accessory: .clip, glasses: .round)),
+        child(.baby, .girl, .medium, [], "high", .init(hair: .short, hairColor: .black)),
+        child(.baby, .boy, .dark, ["smile"], "low", .init(hair: .curly, accessory: .headband, glasses: .square)),
+        child(.baby, .boy, .mediumLight, ["walks"], "rest", .init(hair: .braids, hairColor: .brown, accessory: .bow)),
+        child(.toddler, .boy, .light, [], "rest", .init(hair: .little, hairColor: .blond, accessory: .headband)),
+        child(.toddler, .girl, .mediumDark, [], "high", .init(hair: .short, accessory: .clip)),
+        child(.toddler, .boy, .medium, [], "low", .init(hair: .curly, hairColor: .darkBlond, accessory: .bow)),
+        child(.toddler, .girl, .dark, ["partyHat"], "rest", .init(hair: .afro, glasses: .round)),
+        child(.toddler, .boy, .mediumLight, [], "high", .init(hair: .long, hairColor: .brown, accessory: .off)),
+        child(.toddler, .girl, .light, [], "high", .init(hair: .ponytail, hairColor: .red, glasses: .square)),
+        child(.toddler, .boy, .dark, [], "rest", .init(hair: .pigtails, accessory: .headband)),
+        child(.toddler, .girl, .mediumDark, [], "low", .init(hair: .braids, hairColor: .black, accessory: .clip)),
+        child(.preschooler, .girl, .mediumLight, [], "rest", .init(hair: .little, accessory: .clip)),
+        child(.preschooler, .girl, .light, [], "high", .init(hair: .short, hairColor: .blond, glasses: .round)),
+        child(.preschooler, .boy, .mediumDark, [], "rest", .init(hair: .curly, accessory: .headband)),
+        child(.preschooler, .girl, .dark, [], "high", .init(hair: .afro, accessory: .bow, glasses: .square)),
+        child(.preschooler, .girl, .medium, [], "low", .init(hair: .long, hairColor: .darkBlond)),
+        child(.preschooler, .boy, .light, [], "high", .init(hair: .ponytail, hairColor: .red, accessory: .clip)),
+        child(.preschooler, .boy, .mediumLight, ["partyHat"], "high", .init(hair: .pigtails, hairColor: .brown)),
+        child(.preschooler, .girl, .dark, [], "high", .init(hair: .braids, accessory: .off)),
+        child(.kid, .boy, .medium, [], "rest", .init(hair: .little, hairColor: .black, glasses: .square)),
+        child(.kid, .girl, .mediumDark, [], "rest", .init(hair: .short, accessory: .off)),
+        child(.kid, .boy, .light, ["tooth"], "high", .init(hair: .curly, hairColor: .red, accessory: .clip)),
+        child(.kid, .boy, .dark, [], "high", .init(hair: .afro, accessory: .headband, glasses: .round)),
+        child(.kid, .girl, .mediumLight, [], "low", .init(hair: .long, hairColor: .blond, accessory: .headband)),
+        child(.kid, .girl, .medium, [], "high", .init(hair: .ponytail, hairColor: .brown, accessory: .bow)),
+        child(.kid, .girl, .light, [], "high", .init(hair: .pigtails, hairColor: .darkBlond)),
+        child(.kid, .boy, .mediumDark, ["partyHat"], "low", cheering: true, .init(hair: .braids, accessory: .bow)),
+        // Hair not chosen.
+        child(.kid, .girl, .medium, [], "rest", .init(hairColor: .red, accessory: .off, glasses: .round)),
+        child(.preschooler, .girl, .dark, [], "rest", .init(accessory: .headband))
     ]
 
     /// Every item, each drawn as the wardrobe's detailed icon (ADR-0108 §6).
