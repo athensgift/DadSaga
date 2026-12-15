@@ -54,7 +54,7 @@ extension HeroFigureArt {
 
     /// Along the jaw and the chin, clear of the smile.
     private static let stubbleDots: [ArtVector] = [
-        (14.5, -16), (11, -14), (13, -12), (9, -10.5), (10.5, -8), (6, -8), (7, -5.8), (2.5, -7.5), (3, -5)
+        (14.5, -16), (11, -14), (13, -12), (9, -10.5), (10.5, -8), (6, -8), (6.8, -6.4), (2.5, -7.5), (3, -5)
     ].flatMap { x, y in [ArtVector(x: -x, y: y), ArtVector(x: x, y: y)] }
 
     /// The bottom of the face, `height` high, in the beard's tone.

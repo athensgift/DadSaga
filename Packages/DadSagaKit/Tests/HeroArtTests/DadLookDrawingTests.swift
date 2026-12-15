@@ -141,11 +141,14 @@ struct DadLookDrawingTests {
     @Test("Given free hair or a turban, when drawn, then it stays clear of Smart Dad's bulb")
     func tallHairClearsTheBulb() throws {
         for hair in Features.Hair.allCases {
-            let body = try body(.smart, Features(hair: hair))
-            let tops = (hairLeaves(body) + (body.child("turban")?.children ?? [])).compactMap(\.top)
-            let bulb = try #require(body.child("bulb"))
-            // The bulb is drawn 8 down from its centre.
-            #expect(try #require(tops.min()) >= bulb.offset.y + 8, "\(hair)")
+            // White's edge reaches a little higher.
+            for color in [Features.HairColor.brown, .white] {
+                let body = try body(.smart, Features(hair: hair, hairColor: color))
+                let tops = (hairLeaves(body) + (body.child("turban")?.children ?? [])).compactMap(\.top)
+                let bulb = try #require(body.child("bulb"))
+                // The bulb is drawn 8 down from its centre.
+                #expect(try #require(tops.min()) >= bulb.offset.y + 8, "\(hair) \(color)")
+            }
         }
     }
 
@@ -180,6 +183,19 @@ struct DadLookDrawingTests {
             let bottom = try #require(beard.children.compactMap(\.bottom).max())
             #expect(bottom <= letter.y - 5.1, "\(color): beard \(bottom), letter \(letter.y - 5.1)")
         }
+    }
+
+    @Test("Given stubble, when drawn, then its dots are on the face and clear of the mouth", arguments: [false, true])
+    func stubbleDotsStayOnTheFace(isCheering: Bool) throws {
+        let beard = HeroFigureArt.beard(Features(beard: .stubble), isCheering: isCheering)
+        let dots = beard.children.filter { $0.part.hasPrefix("stubble.dot") }.flatMap(\.outline)
+        #expect(!dots.isEmpty)
+        // The face is 40 wide, centred at y -24.
+        #expect(dots.allSatisfy { hypot($0.x, $0.y + 24) <= 20 })
+        let mouth = try #require(beard.child("mouth"))
+        let width = try #require(mouth.all.flatMap(\.outline).map(\.x).max())
+        let bottom = mouth.offset.y + (try #require(mouth.all.flatMap(\.outline).map(\.y).max()))
+        #expect(dots.allSatisfy { abs($0.x) >= width || $0.y >= bottom })
     }
 
     /// The tones of hair, brows and beard as §7 gives them: the hair on top, the temples, the brows, the beard, and the
@@ -246,9 +262,10 @@ struct DadLookDrawingTests {
                 if let patch = head.firstIndex(where: { $0.part == "hair.under" }) {
                     #expect(!head[patch..<face].contains { $0.part.hasSuffix(".edge") }, "\(style) \(hair)")
                 }
-                if let quiff = body.children.firstIndex(where: { $0.part == "quiff.edge" }) {
-                    #expect(quiff < (body.children.firstIndex { $0.part == "head" } ?? 0), "\(style) \(hair)")
-                }
+                let parts = body.children.map(\.part)
+                let quiffEdge = parts.firstIndex(of: "quiff.edge")
+                #expect((quiffEdge != nil) == parts.contains("quiff"), "\(style) \(hair)")
+                if let quiffEdge { #expect(quiffEdge < (try #require(parts.firstIndex(of: "head"))), "\(style) \(hair)") }
             }
         }
     }
