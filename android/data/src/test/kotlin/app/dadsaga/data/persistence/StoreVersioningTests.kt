@@ -111,6 +111,25 @@ class StoreVersioningTests {
             assertEquals(0, driver.openConnections)
         }
 
+    /** Kotlin only: one of version 2's columns is already there, so the migration fails on it. */
+    @Test
+    fun `given a version 1 store that can't migrate, when opening, then it throws each time and the file stays`() =
+        runTest {
+            storeFile.parentFile.mkdirs()
+            File("src/test/resources/store/v1/DadSaga.db").copyTo(storeFile)
+            raw(storeFile) { it.run("ALTER TABLE child ADD COLUMN glasses TEXT") }
+            val before = storeFile.readBytes()
+            val driver = CountingDriver()
+            val connection = StoreConnection(storeFile, driver)
+
+            repeat(2) {
+                assertThrows<Exception> { connection.database() }
+
+                assertArrayEquals(before, storeFile.readBytes())
+                assertEquals(0, driver.openConnections)
+            }
+        }
+
     /**
      * Kotlin only: an open whose caller is cancelled halfway finishes and is kept, so no connection is left on the file
      * outside the store, and the next call gets that database.

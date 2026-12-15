@@ -114,13 +114,10 @@ class StoreV1FixtureTests {
             first.store.profiles.save(FamilyEdit(changed = listOf(ChildEdit(styled, fields))))
             first.connection.database().close()
 
-            val children =
-                LocalStore
-                    .at(file)
-                    .profiles
-                    .fetchProfile()
-                    ?.children
-            assertEquals(listOf(styled, SagaCopyFixture.baby), children)
+            val second = TestStore(file)
+            val profile = second.store.profiles.fetchProfile()
+            assertEquals(listOf(styled, SagaCopyFixture.baby), profile?.children)
+            second.connection.database().close()
         }
 
     /** Every row of [table], each value as SQLite writes it out, in an order of their own. */

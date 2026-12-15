@@ -10,7 +10,7 @@ import java.time.ZoneId
  * `manifest.json`, `saga.json`, one stored `photos/<id>.jpg` per photo, `checksums.json`.
  *
  * Format 1 is frozen with Android 1.0, and a change to what a copy holds is a new version (ADR-0090 §8). Format 2
- * (ADR-0131 §5) differs in `saga.json` alone, and changes in place until Android 1.1 ships.
+ * (ADR-0131 §5) differs in `saga.json` alone, and changes in place until a 1.1 build is sent to Play.
  */
 internal object SagaCopyFormat {
     /** The first entry's content, so the file's first bytes say what it is (ADR-0090 §2). */

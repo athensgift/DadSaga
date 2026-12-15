@@ -165,10 +165,10 @@ can't be read.
   app's databases folder. `StoreConnection` opens it on first use with a single-connection pool, throws unchanged and
   tries again on the next call, and never recreates it. Every repository call is one transaction.
 - **Schema:** version 2 (`profile`, `child`, `event`, `event_photo`, `outfit`), ids as Swift's uppercase strings.
-  Version 1 is 1.0's, frozen; version 2 adds the child's look, four columns left `NULL` on every row, with an
+  Version 1 is 1.0's, frozen; version 2 adds the child's look, four columns left `NULL` on every row 1.0 wrote, with an
   `AutoMigration`. Both are exported into `android/data/schemas` and committed; CI fails when the build changes that
   folder. The store 1.0 wrote is a test fixture (`data/src/test/resources/store/v1`), never recorded again. Version 2
-  changes in place until Android 1.1 ships.
+  changes in place until a 1.1 build is sent to Play.
 - **Photos:** `filesDir/MomentPhotos/<UUID>.jpg`, downscaled to 2048 px, written through a `.part` file renamed into
   place.
 - **Preferences:** Preferences DataStore, one file per port in `filesDir/datastore`: `preferences`, `saga_film`,

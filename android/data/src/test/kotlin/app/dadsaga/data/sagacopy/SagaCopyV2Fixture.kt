@@ -17,7 +17,7 @@ import java.time.Instant
 /**
  * What the format-2 copy in `src/test/resources/sagacopy/v2` holds (ADR-0131 §5), iOS's `SagaCopyV2Fixture`: looks 1.0
  * has no name for, on the dad, on a child and on a removed one, beside a child with nothing chosen. Its one photo is
- * format 1's fixture's. Recorded by `SagaCopyV2Tests`, again only until Android 1.1 ships.
+ * format 1's fixture's. Recorded by `SagaCopyV2Tests`, again only until a 1.1 build is sent to Play.
  */
 internal object SagaCopyV2Fixture {
     const val APP = "1.1.0 (0)"

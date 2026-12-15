@@ -60,6 +60,7 @@ internal data class SagaCopyLookNames(
  *
  * Format 1 is FROZEN as 1.0 wrote it, and still written for a saga it can name whole (ADR-0131 §5). [SagaCopyV2Json]
  * takes from here what format 2 didn't change: the manifest, the checksums and all of `saga.json` but the looks.
+ * So a change made here for format 2 must leave format 1's bytes as they are (`SagaCopyV1FixtureTests`).
  */
 internal object SagaCopyV1Json {
     fun manifest(

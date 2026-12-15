@@ -199,6 +199,8 @@ after it names what was done when only part was, and what is left.
    ```bash
    git fetch --tags origin && for r in ios/v1.0.0 android/v1.0.0 $(git tag -l 'ios/v*' 'android/v*') origin/release/ios/1.0.0 origin/release/android/1.0.0; do git merge-base --is-ancestor $r origin/feature/1.1 || echo $r; done
    ```
+   After it, take `feature/1.1` out of the ruleset "Gitflow: protect develop", which refuses its deletion, then delete
+   it (ADR-0134).
 
 A TestFlight build that is never released still takes its build number, and the next upload takes the next one. It
 gets no tag, and the release branch stays open until a build is released.

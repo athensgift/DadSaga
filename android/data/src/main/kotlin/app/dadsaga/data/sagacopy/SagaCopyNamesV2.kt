@@ -5,7 +5,8 @@ import app.dadsaga.domain.DadAppearance
 
 /**
  * Format 2's names for the looks, both ways (ADR-0131 §5); every other value keeps format 1's. Each writing `when` is
- * exhaustive, so a new case doesn't compile until it has a name: here until Android 1.1 ships, in a new format after.
+ * exhaustive, so a new case doesn't compile until it has a name: here until a 1.1 build is sent to
+ * Play, in a new format after.
  */
 @Suppress("TooManyFunctions")
 internal object SagaCopyNamesV2 {

@@ -11,8 +11,8 @@ import java.time.Instant
 
 /**
  * Format 2's `saga.json` (ADR-0131 §5): format 1's, with a child's look and names for the looks 1.0 didn't have.
- * Written only for a saga format 1 can't name whole. Changed in place until Android 1.1 ships, and FROZEN after, as
- * format 1 is. It is read as strictly: a look it has no name for throws, never guessed.
+ * Written only for a saga format 1 can't name whole. Changed in place until a 1.1 build is sent to Play, and FROZEN
+ * after, as format 1 is. It is read as strictly: a look it has no name for throws, never guessed.
  */
 internal object SagaCopyV2Json {
     fun saga(copy: SagaCopy): ByteArray {

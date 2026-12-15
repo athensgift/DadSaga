@@ -23,7 +23,7 @@ paths:
   1.0 wrote (`data/src/test/resources/store/v1/DadSaga.db`), the copy's fixture `sagacopy/v1/copy.zip` and the
   names in `FrozenNamesTests`, each pinned by a test. None is recorded again: a change to the store is version 2
   with a migration, to the copy format 2 with a fixture of its own, to a name a migration of the file. Version 2
-  (`2.json`) and format 2 (`sagacopy/v2`) change in place until Android 1.1 ships (ADR-0131 §4, §5).
+  (`2.json`) and format 2 (`sagacopy/v2`) change in place until a 1.1 build is sent to Play (ADR-0131 §4, §5).
 - The strings: `./gradlew :localization:generateStrings` (output in `android/localization/build/generated/strings/res`,
   `Strings.kt` in `…/strings/kotlin`;
   on a failure, `names.json` with a name suggested for every key that has none is in
