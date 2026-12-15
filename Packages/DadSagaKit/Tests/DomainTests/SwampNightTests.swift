@@ -92,6 +92,20 @@ struct SwampNightTests {
         }
     }
 
+    @Test("Given a comfort, when it goes on, then its progress rises from 0, and is 0 once the baby is calm or he only holds it")
+    func progress() {
+        var night = SwampNight(need: .hug)
+        #expect(night.progress == 0)
+        night.start(.hug)
+        _ = night.advance(seconds: 3)
+        #expect(night.progress == 0.5)
+        _ = night.advance(seconds: 3)
+        #expect(night.stage == .awake)
+        night.start(.song)
+        _ = night.advance(seconds: 3)
+        #expect(night.progress == 0)
+    }
+
     @Test("Given a dad who keeps changing his mind, when the night passes, then the baby settles all the same")
     func keepsSwitching() {
         for need in Comfort.allCases {

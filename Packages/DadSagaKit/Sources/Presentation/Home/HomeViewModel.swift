@@ -315,9 +315,33 @@ public final class HomeViewModel {
                 ? strings.text("Adventures for your child's age are coming soon.")
                 : nil,
             arrivalLine: child.isBorn ? nil : strings.text("When they arrive, untick “Not born yet” in My family."),
+            swampInvitation: swampInvitation(overview),
             cards: questCards(overview) + bossCards(overview.bosses, overview: overview),
             situational: situationalCards(overview),
             moments: momentsFormatter.section(for: child, age: adventure.age, catalog: catalog, moments: overview.moments)
+        )
+    }
+}
+
+// MARK: The Swamp's night
+
+extension HomeViewModel {
+    private func swampInvitation(_ overview: HomeOverview) -> SwampInvitation? {
+        guard overview.shownWorld?.id == SwampNight.worldID, overview.child.isBorn,
+              let child = companions(overview).first(where: { $0.id == overview.child.id })
+        else { return nil }
+        let profile = overview.profile
+        return SwampInvitation(
+            title: strings.text("A night in the Swamp"),
+            detail: strings.text("A minute or two, just the two of you."),
+            players: SwampPlayers(
+                hero: HeroLook(look: overview.catalog.hero(for: profile)?.look),
+                heroSkin: SkinToneChoice(profile.dadSkinTone),
+                heroAppearance: DadAppearanceChoice(profile.dadAppearance),
+                gear: overview.equippedGear.compactMap { HeroGearLook(look: $0.look) },
+                medals: overview.progress.allDefeatedBossIDs.count,
+                child: child
+            )
         )
     }
 }

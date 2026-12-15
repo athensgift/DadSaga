@@ -381,6 +381,11 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   [ADR-0023](adr/0023-home-screen-widget.md)
 - **Unsaved changes:** every editor keeps them, a link waits for them, and the question never records.
   [ADR-0113](adr/0113-android-links.md), [ADR-0050](adr/0050-unsaved-changes-on-every-editor.md)
+- **Mini-game (iOS, debug builds only until its release):** "A night in the Swamp" opens full screen from home while the
+  Swamp is shown for a born child. The rules are Domain's `SwampNight` and `RockingMeter`, the picture HeroArt's
+  `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks. Nothing
+  is stored or earned, and every night ends with the baby on its back in the cot.
+  [ADR-0133](adr/0133-a-night-in-the-swamp.md)
 
 ## 11. Android and the contract
 
@@ -418,7 +423,7 @@ Neither app has network code, an account, or an analytics or advertising SDK. Wh
 | Where | What |
 | --- | --- |
 | `App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy` | No tracking, no data collected; the required-reason APIs used: `UserDefaults` (`CA92.1`) and file timestamps (`C617.1`) |
-| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, the `dadsaga` URL scheme, no non-exempt encryption) |
+| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, motion for the mini-game, the `dadsaga` URL scheme, no non-exempt encryption) |
 | `android/app/manifest-allowlist.txt` | Every permission, component, link, initializer and system library the release build's merged manifest may hold; `:app:checkMergedManifest` fails on anything off it or a line the manifest no longer has, never allows `INTERNET` or a Google service, and checks that cloud backup excludes everything |
 | `docs/play/data-safety.md` | Play's Data safety answers (nothing collected) and what the app handles |
 | `web/privacy`, `web/el/privacy` | One privacy policy for both apps |
@@ -428,7 +433,8 @@ key or a required-reason API changes the privacy manifests; on Android, a stored
 manifest component changes the allow-list and `data-safety.md`. The privacy pages change only when something they say
 stops being true or complete.
 
-Decided by: [ADR-0115](adr/0115-privacy-pages-change-only-when-they-stop-being-true.md),
+Decided by: [ADR-0133](adr/0133-a-night-in-the-swamp.md) §10,
+[ADR-0115](adr/0115-privacy-pages-change-only-when-they-stop-being-true.md),
 [ADR-0113](adr/0113-android-links.md), [ADR-0092](adr/0092-android-compose-theme-and-shared-components.md),
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §7,
 [ADR-0051](adr/0051-signing-versioning-and-privacy-manifest.md), [ADR-0004](adr/0004-offline-first-on-device-data.md).

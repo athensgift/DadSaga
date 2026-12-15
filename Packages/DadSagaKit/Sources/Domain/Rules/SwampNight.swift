@@ -98,6 +98,12 @@ public struct SwampNight: Hashable, Sendable {
         }
     }
 
+    /// How far what he is doing has come while the baby cries, from 0 to 1.
+    public var progress: Double {
+        guard stage == .crying, let current else { return 0 }
+        return min(1, elapsed / Pace.length(of: current))
+    }
+
     /// Whether he can start `comfort` now.
     public func offers(_ comfort: Comfort) -> Bool {
         switch stage {
