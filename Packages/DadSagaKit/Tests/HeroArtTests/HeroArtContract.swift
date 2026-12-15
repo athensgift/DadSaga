@@ -331,7 +331,7 @@ struct PaletteContract: Encodable {
         skin = try Dictionary(uniqueKeysWithValues: AvatarSkin.allCases.map { tone in
             try ("\(tone)", Skin(base: Pair(tone.basePair), shade: Pair(tone.shadePair)))
         })
-        hair = try Dictionary(uniqueKeysWithValues: HeroFeatures.HairColor.allCases.map { try ("\($0)", Pair($0.pair)) })
+        hair = try Dictionary(uniqueKeysWithValues: HairTone.allCases.map { try ("\($0)", Pair($0.pair)) })
         naturalHair = Dictionary(uniqueKeysWithValues: AvatarSkin.allCases.map { ("\($0)", "\($0.naturalHair)") })
         styleTint = Dictionary(uniqueKeysWithValues: HeroAvatar.Style.allCases.map { ("\($0)", $0.tintInk.rawValue) })
         clothes = try Dictionary(uniqueKeysWithValues: ChildAvatar.Stage.allCases.map { stage in

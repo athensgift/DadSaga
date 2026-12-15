@@ -164,8 +164,8 @@ eyes or the crest's letter.
 - **The turban is never covered and covers no one's hero:** the cap, toque, hard hat or band isn't drawn over it, and the
   hero keeps his clothes, tools and tint. Cool Dad's shades stay. It is drawn in the hero's own tint, so no colour token
   is added. The hair colour then shows on the brows and the beard.
-- Super Dad's quiff stays for short, curly and long alone. Smart Dad's bulb rises clear of the afro, the bun and the
-  turban.
+- Super Dad's quiff stays for short, curly and long alone. The afro, the bun and the turban stop short of Smart Dad's
+  bulb, which doesn't move.
 - **Beards:** `moustache` alone; `goatee` with it; `stubble` a faint shadow along the jaw in the hair colour; `long` tapers
   to above the crest's letter. A beard that leaves the lip bare gives the smile its outline, as `none` does.
 - **The hair colour, the brows and the beard.** Every colour but two is one tone for all three, as today. The other two:

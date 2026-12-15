@@ -4,22 +4,46 @@ import SwiftUI
 // What makes each dad recognisable: what he wears on his head, on his back and holds in his hand.
 
 extension HeroFigureArt {
-    static func headgear(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> ArtNode? {
+    /// What he wears on his head, back to front. A turban takes the place of his hero's hat or band, and leaves Cool
+    /// Dad's shades and Smart Dad's bulb (ADR-0131 §7).
+    static func headgear(style: HeroAvatar.Style, pose: HeroPose, features: HeroFeatures) -> [ArtNode] {
+        let hasTurban = features.hair == .turban
+        let turban = hasTurban ? [turban(style.tintInk)] : []
         switch style {
-        case .hero: features.hair == .shaved ? nil : quiff(features.hairColor, sway: pose.sway)
-        case .cool: capAndShades(glow: pose.glow)
-        case .strong: headband(sway: pose.sway)
-        case .smart: idea(glow: pose.glow)
-        case .chef: toque(sway: pose.sway)
-        case .fixer: hardHat()
+        case .hero: return turban + quiff(features, sway: pose.sway)
+        case .cool:
+            let shades = style.wornGlasses(features.glasses) == .shades ? shades(glow: pose.glow) : []
+            let cap = (hasTurban ? [] : capParts()) + shades
+            return turban + (cap.isEmpty ? [] : [.group("cap", cap)])
+        case .strong: return hasTurban ? turban : [headband(sway: pose.sway)]
+        case .smart: return turban + [idea(glow: pose.glow)]
+        case .chef: return hasTurban ? turban : [toque(sway: pose.sway)]
+        case .fixer: return hasTurban ? turban : [hardHat()]
         }
     }
 
-    private static func quiff(_ hair: HeroFeatures.HairColor, sway: Double) -> ArtNode {
-        .shape("quiff", .ellipse, 20, 11, .solid(.hair(hair)), x: 5, y: -51, rotation: .degrees(-18 + sway * 0.5))
+    /// Over short, curly and long hair alone.
+    private static func quiff(_ features: HeroFeatures, sway: Double) -> [ArtNode] {
+        guard [.short, .curly, .long].contains(features.hair) else { return [] }
+        let tones = features.hairColor.tones
+        return edged([
+            .shape("quiff", .ellipse, 20, 11, .solid(.hair(tones.hair)), x: 5, y: -51,
+                   rotation: .degrees(-18 + sway * 0.5))
+        ], tones.edge) + (tones.hairStrand.map { strand in
+            [.shape("quiff.strand", .capsule, 11, 1.6, .solid(.hair(strand)), x: 5, y: -52,
+                    rotation: .degrees(-18 + sway * 0.5))]
+        } ?? [])
     }
 
-    private static func capAndShades(glow: Double) -> ArtNode {
+    private static func capParts() -> [ArtNode] {
+        [
+            .shape("dome", .ellipseArc(start: 0.5, end: 1), 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
+            .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
+            .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
+        ]
+    }
+
+    private static func shades(glow: Double) -> [ArtNode] {
         let lenses: [ArtNode] = [("left", -8.0), ("right", 8.0)].map { name, side in
             .group("lens.\(name)", [
                 .shape("lens", .roundedRectangle(cornerRadius: 3.5), 13, 10, .solid(.ink(.ink))),
@@ -29,13 +53,25 @@ extension HeroFigureArt {
                        rotation: .degrees(-30))
             ], x: side, y: -28)
         }
-        return .group("cap", [
-            .shape("dome", .ellipseArc(start: 0.5, end: 1), 45, 30, .gradient(.ink(.purple), .ink(.purpleShade)), y: -40),
-            .shape("brim", .capsule, 46, 4, .solid(.ink(.purpleShade)), y: -40),
-            .shape("button", .circle, 4, 4, .solid(.ink(.highlight)), y: -54)
-        ] + lenses + [
-            .shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)
-        ])
+        return lenses + [.shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)]
+    }
+
+    /// Wrapped in the hero's own tint, wider than the head: folds rise from both sides to meet over the forehead.
+    private static func turban(_ tint: HeroInk) -> ArtNode {
+        // Each fold's centre on the right, lowest first, and its length.
+        let folds: [(centre: ArtVector, length: Double)] = [
+            (ArtVector(x: 12, y: -41.2), 25), (ArtVector(x: 11, y: -45.6), 23), (ArtVector(x: 8.5, y: -50), 17)
+        ]
+        return .group("turban", [
+            .shape("wrap", .ellipse, 53, 31, .solid(.ink(tint)), y: -40.5,
+                   clip: .rect(x: 0, y: 0, width: 53, height: 18.5)),
+            .shape("front", .trapezoid(topRatio: 0), 15, 5.5, .solid(.ink(.ink, 0.35)), y: -40.2)
+        ] + folds.enumerated().flatMap { index, fold in
+            [("left", -1.0), ("right", 1.0)].map { name, side in
+                .shape("fold.\(name).\(index)", .capsule, fold.length, 1.3, .solid(.ink(.ink, 0.3)), x: side * fold.centre.x,
+                       y: fold.centre.y, rotation: .degrees(side * 17))
+            }
+        })
     }
 
     private static func headband(sway: Double) -> ArtNode {
@@ -211,5 +247,18 @@ struct HeroMouth: Shape {
 
     func path(in rect: CGRect) -> Path {
         Path(HeroShapePaths.mouth(openness: openness, in: ShapeRect(rect)))
+    }
+}
+
+extension HeroAvatar.Style {
+    /// The lower edge of the cap, the toque or the hard hat, which hair under it stays below; `nil` without a hat.
+    /// Strong Dad's band goes across free hair.
+    var hatEdge: Double? {
+        switch self {
+        case .cool: -38
+        case .chef: -38.5
+        case .fixer: -37
+        case .hero, .strong, .smart: nil
+        }
     }
 }

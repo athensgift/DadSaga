@@ -75,7 +75,7 @@ private struct Body {
     private var torsoBottom: Double { stage == .baby ? -8 : -proportions.legHeight }
     private var torsoCentre: Double { torsoBottom - torso.height / 2 }
     private var headCentre: Double { torsoBottom - torso.height - radius + 5 }
-    private var hair: ArtColor { .hair(skin.naturalHair) }
+    private var hair: ArtColor { .hair(skin.naturalHair.tones.hair) }
     private var clothes: ArtPaint { .gradient(.clothes(stage, .base), .clothes(stage, .shade)) }
     private static let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
 

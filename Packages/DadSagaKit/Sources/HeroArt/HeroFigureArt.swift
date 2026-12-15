@@ -40,9 +40,8 @@ enum HeroFigureArt {
                 ),
                 equipment.item(in: .shoulder).map { shoulderItem($0, glow: pose.glow) },
                 head(pose: pose, isCheering: isCheering, glasses: style.wornGlasses(features.glasses),
-                     features: features, skin: skin),
-                headgear(style: style, pose: pose, features: features)
-            ].compactMap { $0 },
+                     features: features, skin: skin, hatEdge: style.hatEdge)
+            ].compactMap { $0 } + headgear(style: style, pose: pose, features: features),
             y: 12 + pose.bob + hover + (isCheering ? -18 : 0)
         )
         return .group("figure", [shadow, equipment.item(in: .ground).map { groundItem($0, glow: pose.glow) }, body]

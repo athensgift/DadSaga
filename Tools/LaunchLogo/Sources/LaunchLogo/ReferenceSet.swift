@@ -38,19 +38,20 @@ enum ReferenceSet {
     }
 
     static let dads: [Dad] = [
-        dad(.hero, .short, .brown, .full, .none, .mediumLight, [], 0, cheers: false, .light),
-        dad(.hero, .shaved, .grey, .short, .round, .medium, [.thermos], 0, cheers: true, .dark),
-        dad(.cool, .curly, .black, .short, .round, .dark, [.burpCloth], 1, cheers: false, .dark),
-        dad(.cool, .long, .red, .full, .none, .light, [.blocks], 2, cheers: true, .light),
-        dad(.strong, .long, .blond, .none, .none, .light, [.mug], 2, cheers: false, .light),
-        dad(.strong, .short, .black, .short, .round, .dark, [.burpCloth, .mug, .duck, .diaperBag], 3, cheers: true, .dark),
-        dad(.smart, .shaved, .grey, .full, .none, .medium, [.duck], 3, cheers: false, .dark),
-        dad(.smart, .curly, .blond, .none, .none, .mediumDark, [.burpClothGold, .megaBag], 1, cheers: true, .light),
-        dad(.chef, .short, .red, .none, .round, .mediumDark, [.diaperBag], 4, cheers: false, .light),
-        dad(.chef, .long, .brown, .short, .none, .medium, [.mug], 0, cheers: true, .dark),
-        dad(.fixer, .curly, .brown, .short, .round, .mediumLight, [.burpClothGold, .thermos, .blocks, .megaBag], 6,
+        dad(.hero, .short, .brown, .full, .heros, .mediumLight, [], 0, cheers: false, .light),
+        dad(.hero, .shaved, .grey, .short, .roundUnderHeros, .medium, [.thermos], 0, cheers: true, .dark),
+        dad(.cool, .curly, .black, .short, .roundUnderHeros, .dark, [.burpCloth], 1, cheers: false, .dark),
+        dad(.cool, .long, .red, .full, .heros, .light, [.blocks], 2, cheers: true, .light),
+        dad(.strong, .long, .blond, .none, .heros, .light, [.mug], 2, cheers: false, .light),
+        dad(.strong, .short, .black, .short, .roundUnderHeros, .dark, [.burpCloth, .mug, .duck, .diaperBag], 3,
+            cheers: true, .dark),
+        dad(.smart, .shaved, .grey, .full, .heros, .medium, [.duck], 3, cheers: false, .dark),
+        dad(.smart, .curly, .blond, .none, .heros, .mediumDark, [.burpClothGold, .megaBag], 1, cheers: true, .light),
+        dad(.chef, .short, .red, .none, .roundUnderHeros, .mediumDark, [.diaperBag], 4, cheers: false, .light),
+        dad(.chef, .long, .brown, .short, .heros, .medium, [.mug], 0, cheers: true, .dark),
+        dad(.fixer, .curly, .brown, .short, .roundUnderHeros, .mediumLight, [.burpClothGold, .thermos, .blocks, .megaBag], 6,
             cheers: false, .dark),
-        dad(.fixer, .shaved, .black, .none, .round, .light, [.duck, .diaperBag], 5, cheers: true, .light)
+        dad(.fixer, .shaved, .black, .none, .roundUnderHeros, .light, [.duck, .diaperBag], 5, cheers: true, .light)
     ]
 
     static let children: [Child] = [
