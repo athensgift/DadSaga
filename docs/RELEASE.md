@@ -193,7 +193,8 @@ after it names what was done when only part was, and what is left.
 8. **Tag and merge** once Apple approves: tag the commit of the approved build `ios/v<version>` on the release branch,
    push the tag and make a GitHub Release for it. Then merge `release/ios/<version>` into `develop` through a PR, with a
    merge commit (never squashed or rebased, so the tagged commit stays in `develop`'s history), and delete the branch.
-   A tag is never moved or deleted (the tag ruleset refuses it).
+   A tag is never moved or deleted (the tag ruleset refuses it). 1.0's release branches reach `develop` through
+   `feature/1.1` instead, once both stores have approved (ADR-0134 §3).
 
 A TestFlight build that is never released still takes its build number, and the next upload takes the next one. It
 gets no tag, and the release branch stays open until a build is released.

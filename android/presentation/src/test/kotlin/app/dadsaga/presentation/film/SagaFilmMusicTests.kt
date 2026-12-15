@@ -32,7 +32,7 @@ class SagaFilmMusicTests {
         val sut = sheet()
         sut.makeFilm(reduceMotion = false)
         runCurrent()
-        renderer.finish(File("Άννα – DadSaga.mp4"))
+        renderer.finish(File("DadSaga-Anna.mp4"))
         runCurrent()
         return sut
     }

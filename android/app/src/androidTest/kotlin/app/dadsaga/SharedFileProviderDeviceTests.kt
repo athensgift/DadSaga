@@ -94,13 +94,13 @@ class SharedFileProviderDeviceTests {
         val container = (context.applicationContext as DadSagaApplication).container
         val bytes = ByteArray(4096) { it.toByte() }
         val film =
-            File(context.cacheDir, "${SagaFilmRenderer.FILMS_FOLDER}/${UUID.randomUUID()}/Άννα – DadSaga.mp4").apply {
+            File(context.cacheDir, "${SagaFilmRenderer.FILMS_FOLDER}/${UUID.randomUUID()}/DadSaga-Anna.mp4").apply {
                 parentFile?.mkdirs()
                 writeBytes(bytes)
             }
         try {
             val uri = container.sagaFilmUri(film)
-            val chooser = SagaFilmShare.intent(uri, "Άννα – DadSaga")
+            val chooser = SagaFilmShare.intent(uri, "DadSaga-Anna")
             val send = requireNotNull(chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java))
 
             assertEquals(SharedFileProvider.authority(context.packageName), uri.authority)
@@ -114,7 +114,7 @@ class SharedFileProviderDeviceTests {
                 .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
                 .use { cursor ->
                     assertTrue(requireNotNull(cursor).moveToFirst())
-                    assertEquals("Άννα – DadSaga.mp4", cursor.getString(0))
+                    assertEquals("DadSaga-Anna.mp4", cursor.getString(0))
                     assertEquals(bytes.size.toLong(), cursor.getLong(1))
                 }
         } finally {

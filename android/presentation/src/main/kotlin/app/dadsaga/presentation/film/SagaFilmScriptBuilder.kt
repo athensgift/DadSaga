@@ -17,7 +17,7 @@ import app.dadsaga.presentation.shared.childTrait
 import app.dadsaga.presentation.shared.heroFeatures
 import app.dadsaga.presentation.shared.heroItem
 import app.dadsaga.presentation.shared.heroStyle
-import java.text.BreakIterator
+import java.text.Normalizer
 import java.time.ZoneId
 
 /**
@@ -142,46 +142,63 @@ class SagaFilmScriptBuilder(
     }
 
     companion object {
-        /** The app's name, as it ends a film's file name. A name, not a sentence, so it isn't in the catalog. */
-        private const val FILE_NAME_SUFFIX = " – DadSaga"
+        /** The app's name, as it starts a film's file name. A name, not a sentence, so it isn't in the catalog. */
+        private const val APP_NAME = "DadSaga"
 
-        /** Leaves room for the suffix, the extension and the sidecar names a writer adds while it works. */
-        private const val FILE_NAME_BYTE_BUDGET = 160
+        /** The most characters of the child's name a film's file name keeps. */
+        private const val NAME_LIMIT = 40
 
         /**
-         * The child's name with what a file name can't hold replaced by "-", as Swift's `CharacterSet` does it, code
-         * point by code point: "/" would start a folder, ":" reads as one in a Mac's Finder, and newlines, controls and
-         * format characters (a zero-width joiner among them). A name longer than a file name can hold is cut at a whole
-         * character: a file name is at most 255 bytes, and a Greek letter takes two.
+         * The film's file name without its extension: "DadSaga-Nikos" for "Νίκος", or "DadSaga" when nothing of the
+         * name is left. ASCII letters, digits and "-" only, never a space: a mail client encodes any other name
+         * (RFC 2047), and iPhone Mail can't open an attachment named that way. The same rule as iOS's: accents are
+         * dropped, Greek is written letter by letter in Latin (θ "th", χ "ch", ψ "ps"), and every run of anything else
+         * between the letters kept becomes one "-". The name is cut at [NAME_LIMIT] characters.
          */
         fun fileName(childName: String): String {
-            val replaced =
+            val latin =
                 buildString {
-                    childName.codePoints().forEach { point ->
-                        if (isUnsafe(point)) append('-') else appendCodePoint(point)
+                    Normalizer.normalize(childName, Normalizer.Form.NFD).codePoints().forEach { point ->
+                        if (Character.getType(point).toByte() in MARKS) return@forEach
+                        val char = point.toChar()
+                        val greek = if (point in GREEK_LETTERS) GREEK[char.lowercaseChar()] else null
+                        val kept = char in ASCII_KEPT && Character.isBmpCodePoint(point)
+                        append(
+                            when {
+                                greek == null -> if (kept) char.toString() else "-"
+                                char.isUpperCase() -> greek.replaceFirstChar(Char::uppercaseChar)
+                                else -> greek
+                            },
+                        )
                     }
                 }
-            var name = replaced
-            while (name.toByteArray(Charsets.UTF_8).size > FILE_NAME_BYTE_BUDGET) {
-                val characters = BreakIterator.getCharacterInstance().apply { setText(name) }
-                characters.last()
-                name = name.substring(0, characters.previous())
-            }
-            return name.trim(::isSpace) + FILE_NAME_SUFFIX
+            val name =
+                latin
+                    .replace(DASHES, "-")
+                    .trim('-')
+                    .take(NAME_LIMIT)
+                    .trimEnd('-')
+            return if (name.isEmpty()) APP_NAME else "$APP_NAME-$name"
         }
 
-        /** Swift's `.newlines`, `.controlCharacters` (Cc and Cf) and "/:". */
-        private fun isUnsafe(point: Int): Boolean =
-            point == '/'.code ||
-                point == ':'.code ||
-                point in NEWLINES ||
-                Character.getType(point).toByte() in setOf(Character.CONTROL, Character.FORMAT)
+        /** What a file name keeps as it is: ASCII letters and digits. */
+        private val ASCII_KEPT = (('a'..'z') + ('A'..'Z') + ('0'..'9')).toSet()
 
-        private val NEWLINES = setOf(0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0x2028, 0x2029)
+        private val DASHES = Regex("-+")
 
-        /** Swift's `.whitespaces`: the space separators and the tab. */
-        private fun isSpace(character: Char): Boolean =
-            character == '\t' || Character.getType(character) == Character.SPACE_SEPARATOR.toInt()
+        /** Greek capitals and small letters, Α to ω: ϴ, ϑ and the signs beside them are not a name's letters. */
+        private val GREEK_LETTERS = 0x0391..0x03C9
+
+        /** Swift's marks: the accents NFD splits off, and any other combining sign. */
+        private val MARKS =
+            setOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK)
+
+        /** Greek's small letters, and each one in Latin letters below it, in the same order. */
+        private const val GREEK_SMALL = "αβγδεζηθικλμνξοπρσςτυφχψω"
+        private const val GREEK_IN_LATIN = "a v g d e z i th i k l m n x o p r s s t y f ch ps o"
+
+        /** Greek in Latin letters, one letter at a time, accents already dropped. */
+        private val GREEK = GREEK_SMALL.toList().zip(GREEK_IN_LATIN.split(" ")).toMap()
 
         /** A note with something in it, or `null`: Swift's trimming of whitespace and newlines. */
         private fun words(note: String): String? = note.trimmingWhitespacesAndNewlines().ifEmpty { null }
