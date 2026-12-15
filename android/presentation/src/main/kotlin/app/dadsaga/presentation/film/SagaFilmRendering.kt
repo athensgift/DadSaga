@@ -9,8 +9,9 @@ import java.io.File
  */
 interface SagaFilmRendering {
     /**
-     * Deletes every earlier film, writes this one to a new file and returns it. Cancelling the caller stops it and
-     * leaves no file. A device that runs out of room throws [SagaFilmRenderException.NotEnoughSpace].
+     * Writes the film to a file in a folder of its own and returns it; no other film is touched. Whoever asked for it
+     * deletes it with [discard]. Cancelling the caller stops it and leaves no file. A device that runs out of room
+     * throws [SagaFilmRenderException.NotEnoughSpace].
      *
      * @param progress rising, and 1 once the file is complete; called on the main thread, in order, and never after
      *   this returns or throws.
@@ -20,8 +21,11 @@ interface SagaFilmRendering {
         progress: (Double) -> Unit,
     ): File
 
-    /** Deletes every film this renderer made. Never fails. */
-    suspend fun discardFilms()
+    /**
+     * Deletes a film [render] returned, with its folder, and no other: another sheet may hold or be making one
+     * (ADR-0135). Never fails.
+     */
+    suspend fun discard(film: File)
 }
 
 /** Why a film wasn't made, when it is something the sheet can name. */
