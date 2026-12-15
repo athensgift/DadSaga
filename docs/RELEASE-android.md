@@ -86,9 +86,9 @@ hasn't seen (ADR-0112 §3).
       does, its release notes say, in Greek and English, to uninstall DadSaga before updating, that what was recorded
       in earlier builds isn't kept, and, for the copy, that older copies don't import. Play updates in place, so
       without this a tester would be stuck on the calm screen.
-- [ ] **Before the first 1.1 build goes to any track,** freeze what "What Android 1.1 freezes" lists. A tester may have
-      1.0's saga on the phone, so uninstalling is no way out: after that build, a change to the store is version 3 and
-      to the copy format 3.
+- [ ] **Before the first 1.1 build goes to any track,** do the first three steps of "What Android 1.1
+      freezes". A tester may have 1.0's saga on the phone, so uninstalling is no way out: after that build, a change
+      to the store is version 3 and to the copy format 3.
 - [ ] Keep the AAB's `mapping.txt` (`android/app/build/outputs/mapping/release/`): the AAB carries it to Play too.
 
 ## Internal testing
@@ -200,10 +200,10 @@ to Play, on any track: it migrates a saga 1.0 recorded, with no way back.
       dad and the children, and its test.
 - [ ] `android/data/src/test/resources/sagacopy/v2/copy.zip`: recorded again with that build, then never again.
 - [ ] Every comment and line `git grep -n "until a 1.1 build"` lists says it is frozen.
-- [ ] On a phone, with the candidate: 1.0 from Play with a family, entries, photos and a widget, then updated to this build. The widget
-      before the app is opened and after; everything there after; a copy made by 1.0 imported. Before that update, or
-      on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and one with a new look is refused as
-      a newer version's, with nothing changed.
+- [ ] On a phone, with the candidate: 1.0 from Play with a family, entries, photos and a widget, then updated
+      to this build. The widget before the app is opened and after; everything there after; a copy made by 1.0
+      imported. Before that update, or on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and
+      one with a new look is refused as a newer version's, with nothing changed.
 
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to

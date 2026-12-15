@@ -1,7 +1,8 @@
 # ADR-0134: Work after 1.0 gathers on `feature/1.1` until both stores approve 1.0
 
 **Status:** Accepted (2026-12-15, by the owner). It ends when `feature/1.1` is merged into `develop`.
-Changes ADR-0083 §2, for this one period: where feature branches start, and how 1.0's release branches reach `develop`.
+Changes ADR-0083 §2, for this one period: where feature branches start, and how 1.0's release branches reach `develop`;
+and §5: the required checks guard `feature/1.1` too.
 
 ## Context
 - Both 1.0 apps wait for review. Their release branches merge into `develop` only after approval (ADR-0083 §2).
