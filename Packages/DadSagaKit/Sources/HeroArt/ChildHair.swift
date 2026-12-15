@@ -1,5 +1,3 @@
-import Foundation
-
 /// A child's hair, the same for every gender (ADR-0131 §7). Parts are placed from the head's centre,
 /// in shares of its radius, so a style keeps its form as the child grows.
 struct ChildHair {
@@ -35,13 +33,15 @@ struct ChildHair {
     }
 
     private var afro: [ArtNode] {
-        let puffs = stride(from: 170.0, through: 370, by: 25).map { degrees in
-            let angle = degrees * .pi / 180
-            return ArtVector(x: radius * 1.02 * cos(angle), y: radius * (-0.32 + 1.0 * sin(angle)))
-        }
+        // Around the mass from one ear over the top to the other, in shares of the radius.
+        let puffs: [(x: Double, y: Double)] = [
+            (-1.005, -0.146), (-0.985, -0.579), (-0.781, -0.963), (-0.431, -1.226), (0, -1.32), (0.431, -1.226),
+            (0.781, -0.963), (0.985, -0.579), (1.005, -0.146)
+        ]
         return [.shape("afro", .circle, radius * 2.2, radius * 2.2, .solid(color), y: -radius * 0.32)]
             + puffs.enumerated().map { index, puff in
-                .shape("afro.\(index)", .circle, radius * 0.62, radius * 0.62, .solid(color), x: puff.x, y: puff.y)
+                .shape("afro.\(index)", .circle, radius * 0.62, radius * 0.62, .solid(color), x: radius * puff.x,
+                       y: radius * puff.y)
             }
     }
 
@@ -130,13 +130,14 @@ struct ChildHair {
     }
 
     private var curls: [ArtNode] {
-        // Along the top of the head, then one by each temple.
-        let places = [200.0, 226, 248, 270, 292, 314, 340].map { degrees in
-            let angle = degrees * .pi / 180
-            return ArtVector(x: radius * 0.9 * cos(angle), y: radius * 0.86 * sin(angle))
-        }
+        // Over the top of the head from temple to temple, in shares of the radius.
+        let places: [(x: Double, y: Double)] = [
+            (-0.846, -0.294), (-0.625, -0.619), (-0.337, -0.797), (0, -0.86), (0.337, -0.797), (0.625, -0.619),
+            (0.846, -0.294)
+        ]
         return [cap(depth: 0.1)] + places.enumerated().map { index, place in
-            .shape("curl.\(index)", .circle, radius * 0.6, radius * 0.6, .solid(color), x: place.x, y: place.y)
+            .shape("curl.\(index)", .circle, radius * 0.6, radius * 0.6, .solid(color), x: radius * place.x,
+                   y: radius * place.y)
         }
     }
 

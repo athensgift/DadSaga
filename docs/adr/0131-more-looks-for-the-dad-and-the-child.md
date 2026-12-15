@@ -283,7 +283,7 @@ Not in 1.1: the dad's body type, freckles or birthmarks, a wheelchair, clothes a
 
 ## Consequences
 - A dad can look like himself on every hero, glasses off included, and a child like themselves, with no one's figure
-  changed by the update.
+  changed by the update but for §7's two fixes.
 - Each platform has a second schema version and a second copy format, with 1.0's kept forever.
 - `round` and `none` in the store mean what 1.0 meant; whoever reads them must use the Domain's names.
 - A new option is again a name, a case and a drawing on both apps, and a name in format 2 or a later one if 1.1 shipped.

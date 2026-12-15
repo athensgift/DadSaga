@@ -2,7 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// A child companion, drawn in code like `HeroAvatar`. Four age stages, each smaller and rounder the younger the
-/// child; gender changes hair and accessories, not clothing colours. Idles, blinks and cheers. Honours Reduce Motion.
+/// child; gender changes the hair and accessories the dad hasn't chosen, not clothing colours. Idles, blinks and
+/// cheers. Honours Reduce Motion.
 ///
 /// Every stage is drawn on the same canvas with its feet on the same ground line, so children of different ages
 /// standing side by side keep their real height difference.

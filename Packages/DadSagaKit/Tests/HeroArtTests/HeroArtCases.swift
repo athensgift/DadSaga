@@ -228,11 +228,11 @@ enum HeroArtCases {
         child(.kid, .girl, .mediumDark, ["tooth", "partyHat"], "high")
     ]
 
-    /// ADR-0131's: each style a stage can wear, each accessory at each stage, each colour and both glasses, some parts
+    /// ADR-0131's: each style a stage can wear, each accessory, each colour and both glasses, some parts
     /// not chosen, a baby with a style he can't wear.
     private static let chosenChildren: [Child] = [
         child(.baby, .boy, .light, [], "rest", .init(hair: .little, hairColor: .red, accessory: .clip, glasses: .round)),
-        child(.baby, .girl, .medium, [], "high", .init(hair: .short, hairColor: .black)),
+        child(.baby, .girl, .medium, [], "high", .init(hair: .short, hairColor: .black, accessory: .off)),
         child(.baby, .boy, .dark, ["smile"], "low", .init(hair: .curly, accessory: .headband, glasses: .square)),
         child(.baby, .boy, .mediumLight, ["walks"], "rest", .init(hair: .braids, hairColor: .brown, accessory: .bow)),
         child(.toddler, .boy, .light, [], "rest", .init(hair: .little, hairColor: .blond, accessory: .headband)),

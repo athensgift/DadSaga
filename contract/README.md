@@ -502,8 +502,10 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 - **A figure** is `{name, inputs, figure}`. `inputs` is `{style, skin, features: {hair, hairColor, beard, glasses},
   items, medals, pose: {bob, breath, eyeScale, look, sway, glow, pump}, isCheering}`, names being Swift's case names
   and the pose's numbers decimal text. **A child** is the same, its `inputs` being `{stage, gender, skin, traits,
-  pose, isCheering}`, `traits` a list of `smile`, `tooth`, `walks` and `partyHat`; a baby who walks is drawn standing,
-  as a toddler. `metrics` holds the `canvas` and the `groundInset`.
+  features?, pose, isCheering}`, `traits` a list of `smile`, `tooth`, `walks` and `partyHat`; a baby who walks is drawn
+  standing, as a toddler. `features` is `{hair?, hairColor?, accessory?, glasses?}`: a part left out isn't chosen and is
+  the standard for the age and gender, as is a child without the key; accessory `off` is the dad's choice of none. A baby
+  with a style he can't wear is drawn with `short`, which is settled before a walking baby becomes a toddler. `metrics` holds the `canvas` and the `groundInset`.
 - **A path** (`shapes.json`) is `{shape, rect, path}`: `rect` is `x y width height`; `path` is the elements
   `HeroShapePaths` and `Sparkle.elements(in:)` compute in `Double`: `move x y`, `line x y`, `quad <to x> <to y>
   <control x> <control y>`, `cubic <to x> <to y> <c1 x> <c1 y> <c2 x> <c2 y>`, `close`. In the rect, `maxX` is

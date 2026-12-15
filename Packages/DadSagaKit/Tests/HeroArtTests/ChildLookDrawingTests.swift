@@ -106,8 +106,8 @@ struct ChildLookDrawingTests {
                     #expect(natural.map(\.part) == dyed.map(\.part))
                     let drawn = Set(dyed.compactMap(\.hairTone))
                     #expect(drawn == [tone], "\(stage) \(String(describing: hair)) \(color)")
-                    for (before, after) in zip(natural, dyed) where before.hairTone == nil && before.children.isEmpty {
-                        #expect(before == after, "\(stage) \(color) › \(before.part)")
+                    for (before, after) in zip(natural, dyed) {
+                        #expect(before.withoutHairTone == after.withoutHairTone, "\(stage) \(color) › \(before.part)")
                     }
                 }
             }
@@ -179,6 +179,23 @@ struct ChildLookDrawingTests {
 }
 
 private extension ArtNode {
+    /// The node alone, without its children, its hair in one fixed tone: what a hair colour must leave as it is.
+    var withoutHairTone: ArtNode {
+        var node = self
+        switch content {
+        case .group: node.content = .group([])
+        case let .shape(shape, size, paint) where hairTone != nil:
+            let plain: ArtPaint = switch paint {
+            case .stroke(_, let stroke): .stroke(.ink(.ink), stroke)
+            case .strokeBorder(_, let stroke): .strokeBorder(.ink(.ink), stroke)
+            default: .solid(.ink(.ink))
+            }
+            node.content = .shape(shape, size: size, paint: plain)
+        default: break
+        }
+        return node
+    }
+
     /// The hair tone a leaf is painted with, filled or stroked.
     var hairTone: HairTone? {
         guard case let .shape(_, _, paint) = content else { return nil }

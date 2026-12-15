@@ -3578,28 +3578,6 @@
                     "rotation" : "15.0 0.0 0.0",
                     "shape" : "capsule",
                     "size" : "4.0 8.0"
-                  },
-                  {
-                    "children" : [
-                      {
-                        "fill" : "ink.orange",
-                        "offset" : "-3.2 0.0",
-                        "part" : "left",
-                        "rotation" : "90.0 0.0 0.0",
-                        "shape" : "trapezoid 0.0",
-                        "size" : "6.2 5.6"
-                      },
-                      {
-                        "fill" : "ink.orange",
-                        "offset" : "3.2 0.0",
-                        "part" : "right",
-                        "rotation" : "-90.0 0.0 0.0",
-                        "shape" : "trapezoid 0.0",
-                        "size" : "6.2 5.6"
-                      }
-                    ],
-                    "offset" : "12.100000000000001 -15.399999999999999",
-                    "part" : "bow"
                   }
                 ],
                 "offset" : "0.0 -51.0",
@@ -3691,6 +3669,7 @@
       },
       "inputs" : {
         "features" : {
+          "accessory" : "off",
           "hair" : "short",
           "hairColor" : "black"
         },
@@ -3711,7 +3690,7 @@
 
         ]
       },
-      "name" : "baby-girl-short-black-auto-auto-high"
+      "name" : "baby-girl-short-black-off-auto-high"
     },
     {
       "figure" : {
@@ -3869,49 +3848,49 @@
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-18.605913891560988 -6.47102111172165",
+                    "offset" : "-18.612 -6.468",
                     "part" : "curl.0",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-13.75423573508815 -13.609909022407273",
+                    "offset" : "-13.75 -13.618",
                     "part" : "curl.1",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-7.4172105496350635 -17.542318528403616",
+                    "offset" : "-7.414000000000001 -17.534000000000002",
                     "part" : "curl.2",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-3.637200993467639e-15 -18.919999999999998",
+                    "offset" : "0.0 -18.919999999999998",
                     "part" : "curl.3",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "7.417210549635057 -17.542318528403616",
+                    "offset" : "7.414000000000001 -17.534000000000002",
                     "part" : "curl.4",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "13.754235735088136 -13.60990902240729",
+                    "offset" : "13.75 -13.618",
                     "part" : "curl.5",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "18.605913891560988 -6.471021111721649",
+                    "offset" : "18.612 -6.468",
                     "part" : "curl.6",
                     "shape" : "circle",
                     "size" : "13.2 13.2"
@@ -5316,49 +5295,49 @@
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "-17.76019053285367 -6.176883788461575",
+                    "offset" : "-17.766 -6.1739999999999995",
                     "part" : "curl.0",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "-13.129043201675053 -12.991276794116034",
+                    "offset" : "-13.125 -12.999",
                     "part" : "curl.1",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "-7.080064615560743 -16.74494041347618",
+                    "offset" : "-7.077000000000001 -16.737000000000002",
                     "part" : "curl.2",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "-3.4718736755827464e-15 -18.06",
+                    "offset" : "0.0 -18.06",
                     "part" : "curl.3",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "7.080064615560737 -16.74494041347618",
+                    "offset" : "7.077000000000001 -16.737000000000002",
                     "part" : "curl.4",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "13.129043201675039 -12.99127679411605",
+                    "offset" : "13.125 -12.999",
                     "part" : "curl.5",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
                   },
                   {
                     "fill" : "hair.darkBlond",
-                    "offset" : "17.76019053285367 -6.176883788461574",
+                    "offset" : "17.766 -6.1739999999999995",
                     "part" : "curl.6",
                     "shape" : "circle",
                     "size" : "12.6 12.6"
@@ -5554,63 +5533,63 @@
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-21.094582069521497 -3.0733882689944645",
+                    "offset" : "-21.104999999999997 -3.066",
                     "part" : "afro.0",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-20.690131199111846 -12.155199947152928",
+                    "offset" : "-20.685 -12.158999999999999",
                     "part" : "afro.1",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-16.40867197160851 -20.218539803417325",
+                    "offset" : "-16.401 -20.223",
                     "part" : "afro.2",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-9.052483166485793 -25.752463527769642",
+                    "offset" : "-9.051 -25.746",
                     "part" : "afro.3",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-3.9347901656604455e-15 -27.720000000000002",
+                    "offset" : "0.0 -27.720000000000002",
                     "part" : "afro.4",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "9.052483166485786 -25.75246352776965",
+                    "offset" : "9.051 -25.746",
                     "part" : "afro.5",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "16.408671971608506 -20.21853980341733",
+                    "offset" : "16.401 -20.223",
                     "part" : "afro.6",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "20.690131199111846 -12.155199947152935",
+                    "offset" : "20.685 -12.158999999999999",
                     "part" : "afro.7",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "21.0945820695215 -3.073388268994472",
+                    "offset" : "21.104999999999997 -3.066",
                     "part" : "afro.8",
                     "shape" : "circle",
                     "size" : "13.02 13.02"
@@ -8321,49 +8300,49 @@
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-16.914467174146353 -5.8827464652015005",
+                    "offset" : "-16.919999999999998 -5.88",
                     "part" : "curl.0",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-12.503850668261954 -12.372644565824794",
+                    "offset" : "-12.5 -12.379999999999999",
                     "part" : "curl.1",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-6.7429186814864215 -15.94756229854874",
+                    "offset" : "-6.74 -15.940000000000001",
                     "part" : "curl.2",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-3.3065463576978533e-15 -17.2",
+                    "offset" : "0.0 -17.2",
                     "part" : "curl.3",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "6.742918681486415 -15.947562298548743",
+                    "offset" : "6.74 -15.940000000000001",
                     "part" : "curl.4",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "12.50385066826194 -12.37264456582481",
+                    "offset" : "12.5 -12.379999999999999",
                     "part" : "curl.5",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "16.914467174146353 -5.8827464652015",
+                    "offset" : "16.919999999999998 -5.88",
                     "part" : "curl.6",
                     "shape" : "circle",
                     "size" : "12.0 12.0"
@@ -8499,63 +8478,63 @@
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-20.090078161449043 -2.9270364466613947",
+                    "offset" : "-20.099999999999998 -2.92",
                     "part" : "afro.0",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-19.704886856296994 -11.576380902050406",
+                    "offset" : "-19.7 -11.579999999999998",
                     "part" : "afro.1",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-15.62730663962715 -19.255752193730785",
+                    "offset" : "-15.620000000000001 -19.259999999999998",
                     "part" : "afro.2",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-8.621412539510278 -24.526155740732992",
+                    "offset" : "-8.62 -24.52",
                     "part" : "afro.3",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-3.7474192053909e-15 -26.400000000000002",
+                    "offset" : "0.0 -26.400000000000002",
                     "part" : "afro.4",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "8.62141253951027 -24.526155740732996",
+                    "offset" : "8.62 -24.52",
                     "part" : "afro.5",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "15.627306639627147 -19.255752193730792",
+                    "offset" : "15.620000000000001 -19.259999999999998",
                     "part" : "afro.6",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "19.70488685629699 -11.576380902050413",
+                    "offset" : "19.7 -11.579999999999998",
                     "part" : "afro.7",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "20.090078161449046 -2.927036446661402",
+                    "offset" : "20.099999999999998 -2.92",
                     "part" : "afro.8",
                     "shape" : "circle",
                     "size" : "12.4 12.4"
@@ -11022,49 +11001,49 @@
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "-16.068743815439035 -5.588609141941426",
+                    "offset" : "-16.073999999999998 -5.585999999999999",
                     "part" : "curl.0",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "-11.878658134848857 -11.754012337533554",
+                    "offset" : "-11.875 -11.761",
                     "part" : "curl.1",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "-6.405772747412101 -15.150184183621304",
+                    "offset" : "-6.4030000000000005 -15.143",
                     "part" : "curl.2",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "-3.141219039812961e-15 -16.34",
+                    "offset" : "0.0 -16.34",
                     "part" : "curl.3",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "6.405772747412095 -15.150184183621306",
+                    "offset" : "6.4030000000000005 -15.143",
                     "part" : "curl.4",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "11.878658134848845 -11.754012337533569",
+                    "offset" : "11.875 -11.761",
                     "part" : "curl.5",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
                   },
                   {
                     "fill" : "hair.red",
-                    "offset" : "16.068743815439035 -5.588609141941425",
+                    "offset" : "16.073999999999998 -5.585999999999999",
                     "part" : "curl.6",
                     "shape" : "circle",
                     "size" : "11.4 11.4"
@@ -11224,63 +11203,63 @@
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-19.085574253376592 -2.780684624328325",
+                    "offset" : "-19.095 -2.774",
                     "part" : "afro.0",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-18.719642513482146 -10.997561856947886",
+                    "offset" : "-18.715 -11.001",
                     "part" : "afro.1",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-14.845941307645793 -18.292964584044245",
+                    "offset" : "-14.839 -18.297",
                     "part" : "afro.2",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-8.190341912534764 -23.299847953696343",
+                    "offset" : "-8.189 -23.294",
                     "part" : "afro.3",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "-3.5600482451213555e-15 -25.080000000000002",
+                    "offset" : "0.0 -25.080000000000002",
                     "part" : "afro.4",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "8.190341912534757 -23.299847953696347",
+                    "offset" : "8.189 -23.294",
                     "part" : "afro.5",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "14.84594130764579 -18.292964584044253",
+                    "offset" : "14.839 -18.297",
                     "part" : "afro.6",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "18.719642513482142 -10.997561856947893",
+                    "offset" : "18.715 -11.001",
                     "part" : "afro.7",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
                   },
                   {
                     "fill" : "hair.black",
-                    "offset" : "19.085574253376592 -2.7806846243283316",
+                    "offset" : "19.095 -2.774",
                     "part" : "afro.8",
                     "shape" : "circle",
                     "size" : "11.78 11.78"
