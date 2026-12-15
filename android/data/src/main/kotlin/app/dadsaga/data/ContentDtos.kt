@@ -214,7 +214,7 @@ internal data class SkillCurveDto(
 
 internal fun JsonFields.toSkillCurveDto() = SkillCurveDto(skill = string("skill"), halfGrownXP = int("halfGrownXP"))
 
-/** The name of one of the dad's look options (ADR-0044 §3). `id` is unique within its `part` only. */
+/** The name of a look option, the dad's or a child's (ADR-0131 §3). `id` is unique within its `part` only. */
 internal data class LookOptionDto(
     val part: String,
     val id: String,

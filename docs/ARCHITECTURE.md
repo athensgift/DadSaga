@@ -285,8 +285,8 @@ in `contract/content/valid/`.
 - **Looks:** `appearance.json` names each option of the dad's four parts (`hair`, `hairColor`, `beard`, `glasses`) and a
   child's four (`childHair`, `childHairColor`, `childAccessory`, `childGlasses`) once, in the order the menus show them:
   exactly the options the Domain lists (`LookPart.optionIDs`). An option's id is its stored value, but for the dad's
-  glasses, where the menu's `none` and `round` are not 1.0's stored `none` and `round`. "Your hero" offers "The hero's
-  own" glasses only on Smart and Cool Dad. No screen offers the child's options yet.
+  glasses, where the menu's `none` and `round` are not 1.0's stored `none` and `round`, and a child's glasses' `none`,
+  which is stored as no value. "Your hero" offers "The hero's own" glasses only on Smart and Cool Dad. No screen offers the child's options yet.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 - **The mini-game's script (iOS):** `Games/swamp-night.json` is outside the catalog, with its own repository and checks,

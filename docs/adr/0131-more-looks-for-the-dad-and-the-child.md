@@ -280,7 +280,9 @@ Not in 1.1: the dad's body type, freckles or birthmarks, a wheelchair, clothes a
   Google's `androidx.room3.AutoMigration` (needs the exported schemas; a spec only for a rename or a delete) and Room's
   migration guide (`room3-testing` 3.0.3).
 - The drawings are built on both platforms, with the same trees (§7). The words of §3 are in the
-  content and the dad's menus on both; how they sit in the menus is still to be seen.
+  content and the dad's menus on both. Seen on 2026-12-16 on the iPhone 17 and Android's emulator: nothing is clipped in
+  Greek or English, at the largest text too. The hair menu has eleven names, not §8's ten, and the last can be reached.
+- `HeroLook.hasOwnGlasses` (§8) is `HeroStyle.hasOwnGlasses` on Android, computed from `wornGlasses`.
 - The store 1.0.0 (3) wrote (`StoreV1`) migrates to `SchemaV2` with every row as it was, version 1's unchanged types
   shared between the two. Read-only, it throws and its files keep every byte until the app has migrated it
   (`StoreV1FixtureTests`, on the Mac's SwiftData; not yet on an iPhone).
