@@ -46,7 +46,7 @@ struct SwampNightView: View {
         .onChange(of: viewModel.line) { _, line in
             if let line { AccessibilityNotification.Announcement(line.text).post() }
         }
-        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: viewModel.swings) { _, _ in
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: viewModel.taps) { _, _ in
             isHapticsEnabled
         }
         .onChange(of: viewModel.isPlaying, initial: true) { _, isPlaying in keepScreenAwake(isPlaying) }
@@ -110,7 +110,7 @@ struct SwampNightView: View {
                         .frame(maxWidth: .infinity)
                         .contentTransition(.opacity)
                 }
-                if let help = scene.rocking { rocking(help) }
+                if let help = scene.help { gesture(help) }
                 if !scene.comforts.isEmpty { comforts(scene.comforts) }
                 if let layDown = scene.layDown {
                     PrimaryButton(layDown) { viewModel.layDown() }
@@ -135,20 +135,24 @@ struct SwampNightView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($scroll)
-        // A night's last line and the next one's first are read from their start, at any text size.
-        .onChange(of: scene.ending == nil) { scroll.scrollTo(edge: .top) }
+        // Beside the picture the words stand across from it, not up in the corner.
+        .defaultScrollAnchor(isWide ? .center : .top, for: .alignment)
+        // Each step's words, like a night's first and last, are read from their start, at any text size.
+        .onChange(of: scene.picture) { scroll.scrollTo(edge: .top) }
     }
 
-    private func rocking(_ help: SwampNightScene.RockingHelp) -> some View {
+    private func gesture(_ help: SwampNightScene.Help) -> some View {
         VStack(spacing: DSSpacing.s) {
             Text(help.hint)
                 .font(DSFont.subheadline)
                 .foregroundStyle(DSColor.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(help.rockOnce) { viewModel.rockOnce() }
-                .font(DSFont.headline)
-                .buttonStyle(.bordered)
+            if let rockOnce = help.rockOnce {
+                Button(rockOnce) { viewModel.rockOnce() }
+                    .font(DSFont.headline)
+                    .buttonStyle(.bordered)
+            }
         }
     }
 
@@ -168,7 +172,7 @@ struct SwampNightView: View {
             let seconds = last.duration(to: now) / .seconds(1)
             last = now
             // After a pause, such as the app in the background, the night goes on from where it was.
-            viewModel.tick(seconds: min(seconds, 0.1))
+            viewModel.tick(seconds: min(seconds, 0.5))
         }
     }
 
@@ -179,68 +183,65 @@ struct SwampNightView: View {
     }
 }
 
-/// The picture, in a view of its own: the only one that reads the swing, which changes 30 times a second.
-private struct SwampNightPicture: View {
-    let viewModel: SwampNightViewModel
-    let cast: SwampCast
-    let scene: SwampNightScene
-    @Binding var stage: CGRect
-    /// Back to `false` also when the system takes the drag away, which `onEnded` doesn't tell.
-    @GestureState private var isDragging = false
-
-    var body: some View {
-        SwampStage(
-            cast: cast, picture: scene.picture.stage, mood: scene.mood.art, comforting: scene.picture.comforting,
-            sway: viewModel.sway
-        )
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { stage = $0 }
-        .padding(.top, DSSpacing.xl)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 4)
-                .updating($isDragging) { _, isDragging, _ in isDragging = true }
-                .onChanged { drag in
-                    guard stage.width > 0 else { return }
-                    viewModel.drag(across: drag.translation.width / stage.width)
-                }
-        )
-        .onChange(of: isDragging) { _, isDragging in
-            if !isDragging { viewModel.dragEnded() }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(scene.spoken)
-        .accessibilityAddTraits(.isImage)
-    }
-}
-
-/// The comforts two by two, or one under the other at the accessibility text sizes.
+/// The comforts three to a row, or one under the other at the accessibility text sizes.
 private struct SwampComfortGrid: View {
     let choices: [SwampComfortChoice]
     let onChoose: (SwampComfort) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    private var rows: [ArraySlice<SwampComfortChoice>] {
+        stride(from: 0, to: choices.count, by: 3).map { choices[$0..<min($0 + 3, choices.count)] }
+    }
+
     var body: some View {
-        let column = GridItem(.flexible(), spacing: DSSpacing.s)
-        LazyVGrid(
-            columns: dynamicTypeSize.isAccessibilitySize ? [column] : [column, column], spacing: DSSpacing.s
-        ) {
-            ForEach(choices) { choice in
-                Button { onChoose(choice.id) } label: {
-                    Label(choice.title, systemImage: choice.symbol)
-                        .font(DSFont.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .overlay {
-                    if choice.isCurrent {
-                        Capsule().strokeBorder(DSColor.accent, lineWidth: 2)
+        VStack(spacing: DSSpacing.s) {
+            if dynamicTypeSize.isAccessibilitySize {
+                ForEach(choices) { choice in
+                    button(choice) {
+                        Label(choice.title, systemImage: choice.symbol).font(DSFont.headline)
                     }
                 }
-                .buttonBorderShape(.capsule)
-                .accessibilityAddTraits(choice.isCurrent ? .isSelected : [])
+            } else {
+                ForEach(rows, id: \.first?.id) { row in
+                    HStack(spacing: DSSpacing.s) {
+                        ForEach(row) { choice in
+                            button(choice) {
+                                VStack(spacing: DSSpacing.xs) {
+                                    Image(systemName: choice.symbol).font(DSFont.symbol).frame(height: 26)
+                                    Text(choice.title).font(DSFont.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private func button(_ choice: SwampComfortChoice, @ViewBuilder label: () -> some View) -> some View {
+        Button { onChoose(choice.id) } label: { label() }
+            .buttonStyle(SwampComfortStyle(isCurrent: choice.isCurrent))
+            .accessibilityAddTraits(choice.isCurrent ? .isSelected : [])
+    }
+}
+
+/// The fill, the outline and the words are one drawing: they change, press and move together as the panel makes room.
+private struct SwampComfortStyle: ButtonStyle {
+    let isCurrent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
+        configuration.label
+            .foregroundStyle(DSColor.accent)
+            .padding(.vertical, DSSpacing.m)
+            .padding(.horizontal, DSSpacing.s)
+            .frame(maxWidth: .infinity)
+            .background(DSColor.textSecondary.opacity(0.15), in: shape)
+            // Always there, so it never arrives apart from its button.
+            .overlay { shape.strokeBorder(DSColor.accent, lineWidth: 2).opacity(isCurrent ? 1 : 0) }
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .geometryGroup()
     }
 }
 
@@ -257,54 +258,5 @@ extension View {
         #else
         self
         #endif
-    }
-}
-
-// MARK: - The picture's own words
-
-private extension SwampCast {
-    init(_ players: SwampPlayers) {
-        self.init(
-            style: players.hero.avatarStyle,
-            skin: players.heroSkin.avatarSkin,
-            features: players.heroAppearance.avatarFeatures,
-            items: players.gear.map(\.heroItem),
-            medals: players.medals,
-            childGender: players.child.gender.avatarGender,
-            childSkin: players.child.skin.avatarSkin,
-            childFeatures: players.child.look.avatarFeatures
-        )
-    }
-}
-
-private extension SwampNightScene.Picture {
-    var stage: SwampStage.Picture {
-        switch self {
-        case .holding, .rocking, .singing, .hugging: .inArms
-        case .changing(let progress): .onMat(progress: progress)
-        case .inCot: .inCot
-        }
-    }
-
-    var comforting: SwampStage.Comforting {
-        switch self {
-        case .rocking: .rocking
-        case .singing: .singing
-        case .hugging: .hugging
-        case .holding, .changing, .inCot: .holding
-        }
-    }
-}
-
-private extension SwampNightScene.Mood {
-    var art: SwampBabyMood {
-        switch self {
-        case .crying: .crying
-        case .sobbing: .sobbing
-        case .sniffling: .sniffling
-        case .awake: .awake
-        case .drowsy: .drowsy
-        case .asleep: .asleep
-        }
     }
 }

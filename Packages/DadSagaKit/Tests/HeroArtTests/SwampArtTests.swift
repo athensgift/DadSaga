@@ -70,7 +70,11 @@ struct SwampArtTests {
 
     @Test("Given any dad beside the cot, when he is drawn, then no baby is in his arms")
     func besideTheCot() {
-        for cast in Self.casts { #expect(!parts(of: SwampDadArt.dad(cast, baby: nil)).contains("baby")) }
+        for cast in Self.casts {
+            let dad = SwampDadArt.dad(cast, baby: nil)
+            #expect(!parts(of: dad).contains("baby"))
+            checkNodeRules(dad, "\(cast.style) beside the cot")
+        }
     }
 
     @Test("Given any child, when the baby lies in the cot, then it faces up, unturned, with nothing on its head or in its mouth")
@@ -101,6 +105,7 @@ struct SwampArtTests {
         for cast in Self.casts {
             for mood in SwampBabyMood.allCases {
                 checkNodeRules(SwampDadArt.dad(cast, baby: mood, isHugging: mood == .sobbing), "\(cast.style) \(mood)")
+                checkNodeRules(SwampDadArt.dad(cast, baby: mood, bottle: 0.5), "\(cast.style) bottle")
                 for body in SwampBabyArt.Body.allCases {
                     checkNodeRules(SwampBabyArt.baby(cast, mood: mood, body: body), "\(body) \(mood)")
                 }

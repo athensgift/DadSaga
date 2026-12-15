@@ -1,10 +1,25 @@
 {
   "opening": [
-    { "el": "Πρώτο στη λίστα το φαγητό: έγινε. Πάμε στα επόμενα.", "en": "First on the list, the feed: done. On to the next ones.", "sourceCardID": "b-w1-endless-cry" },
-    { "el": "Το φαγητό, πρώτο στη λίστα, έγινε. Κι έχει ακόμα παράπονα. Για να δούμε.", "en": "The feed comes first, and it's done. Still some complaints, though. Let's see.", "sourceCardID": "b-w1-endless-cry" },
-    { "el": "Πρώτα πρώτα έφαγε. Κλαίει ακόμα. Πάμε στη λίστα, με την ησυχία μας.", "en": "Food came first. Still crying. On down the list, then. There's no hurry.", "sourceCardID": "b-w1-endless-cry" }
+    { "el": "Νύχτα, κλάμα, κι εσύ εδώ. Η λίστα αρχίζει από πάνω: πρώτα το φαγητό.", "en": "Night, crying, and you're here. The list starts at the top: food first.", "sourceCardID": "b-w1-endless-cry" },
+    { "el": "Ο βάλτος ησυχάζει, το μωρό κλαίει, κι εσύ το έχεις αγκαλιά. Πάμε με τη σειρά: πρώτο στη λίστα το τάισμα.", "en": "The swamp is quiet, the baby is crying, and you've got them in your arms. One thing at a time: first on the list, a feed.", "sourceCardID": "b-w1-endless-cry" },
+    { "el": "Το μωρό κλαίει, ο μπαμπάς είναι εδώ, ο βάτραχος άναψε φως. Πάμε τη λίστα από την αρχή: φαγητό, και βλέπουμε.", "en": "The baby is crying, Dad is here, the frog has put a light on. From the top of the list, then: food, and we'll see.", "sourceCardID": "b-w1-endless-cry" }
   ],
   "comforts": {
+    "feed": {
+      "during": [
+        { "el": "Το κρατάς μισοκαθιστό, να σε βλέπει. Το μπιμπερό περιμένει ν' ανοίξει το στοματάκι.", "en": "Half upright in your arms, where they can see you. The bottle waits for that little mouth to open.", "sourceCardID": "q-w1-feeding-wingman" },
+        { "el": "Με παύσεις, χωρίς βιασύνη. Ο βάτραχος στέκεται σαν σερβιτόρος, με πετσέτα στο μπράτσο.", "en": "With pauses, and no rush. The frog stands by like a waiter, napkin over one arm.", "sourceCardID": "q-w1-feeding-wingman" }
+      ],
+      "tried": [
+        { "el": "Μία γουλιά, σαν κριτικός εστιατορίων. Μετά γύρισε το κεφάλι, άρα τελειώσατε.", "en": "One sip, like a restaurant critic. Then the head turned away, so you're done here.", "sourceCardID": "q-w1-feeding-wingman" },
+        { "el": "Αυτή τη φορά δεν ήταν πείνα. Συγχαρητήρια στην κουζίνα. Τι άλλο έχει το μενού;", "en": "Not hunger this time. Compliments to the kitchen. What else is on the menu?" },
+        { "el": "Το στόμα έμεινε κλειστό, κι εσύ δεν επιμένεις. Ούτε ο βάτραχος πεινάει.", "en": "The mouth stays shut, and you don't push it. The frog isn't hungry either.", "sourceCardID": "q-w1-feeding-wingman" }
+      ],
+      "answer": [
+        { "el": "Πείνα ήταν. Το κλάμα σταμάτησε, κι ο σεφ της νύχτας υποκλίνεται.", "en": "It was hunger. The crying stops, and the night chef takes a bow." },
+        { "el": "Η κοιλίτσα ήταν άδεια. Το κλάμα σταμάτησε, τώρα ακούγονται μόνο γουλιές.", "en": "An empty tummy. The crying stops, and all you can hear is little swallows." }
+      ]
+    },
     "rocking": {
       "during": [
         { "el": "Πέρα δώθε. Η εξέδρα λικνίζεται σαν βάρκα, κι εσύ είσαι ο καπετάνιος.", "en": "Side to side. The deck sways like a boat, and you're the captain." },
@@ -68,7 +83,7 @@
   },
   "holding": [
     { "el": "Το κρατάς αγκαλιά. Αυτό ήδη μετράει.", "en": "You're holding them. That already counts." },
-    { "el": "Δεν χρειάζεται να κάνεις κάτι άλλο. Είσαι εδώ, κι αυτό είναι πολύ.", "en": "You don't have to do anything else. You're here, and that's a lot." },
+    { "el": "Δεν χρειάζεται να κάνεις κάτι άλλο. Είσαι εδώ, κι αυτό είναι αρκετό.", "en": "You don't have to do anything else. You're here, and that's enough." },
     { "el": "Το φεγγάρι δεν βιάζεται. Ούτε εσύ.", "en": "The moon is in no hurry. Neither are you." },
     { "el": "Ένας μπαμπάς, ένα μωρό, ένας βάτραχος. Καλή παρέα για τη νύχτα.", "en": "One dad, one baby, one frog. Good company for the night." }
   ],

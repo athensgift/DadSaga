@@ -21,6 +21,8 @@ public struct SagaMusicPreviewer: SagaMusicPreviewing {
 /// screen. Being one actor keeps "only one plays at a time": a new preview starts only after the last one's
 /// `player.play()` returned, and stops it first.
 private actor Deck {
+    private static let stopSeconds = 0.3
+
     private var current: AVAudioPlayer?
 
     func play(_ url: URL, seconds: Double, volume: Double, fadeSeconds: Double) async {
@@ -39,9 +41,13 @@ private actor Deck {
         // listening again at once instead of 20 s of silence.
         guard !Task.isCancelled, player.play() else { return }
         let length = min(seconds, player.duration)
-        // `try?` swallows cancellation, so check before fading: a stopped preview stops at once.
         try? await Task.sleep(for: .seconds(max(0, length - fadeSeconds)))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            // Stopped early: a short fade, not a cut. In a task of its own, or the cancelled sleep would return at once.
+            player.setVolume(0, fadeDuration: Self.stopSeconds)
+            await Task { try? await Task.sleep(for: .seconds(Self.stopSeconds)) }.value
+            return
+        }
         player.setVolume(0, fadeDuration: fadeSeconds)
         try? await Task.sleep(for: .seconds(fadeSeconds))
     }

@@ -7,7 +7,7 @@ struct RockingMeterTests {
     /// Reads a phone swung `degrees` to each side, once every `period` seconds.
     private func swing(
         _ meter: inout RockingMeter, degrees: Double, period: Double, rate: Double, for seconds: Double = 6
-    ) -> [Rocking] {
+    ) -> [Handling] {
         (0..<Int(seconds * rate)).map { index in
             let time = Double(index) / rate
             return meter.read(RockingSample(tilt: degrees * sin(time * 2 * .pi / period)), seconds: 1 / rate)
@@ -58,6 +58,15 @@ struct RockingMeterTests {
         calm.lift()
         _ = calm.read(RockingSample(tilt: 30), seconds: 1 / 30)
         #expect(calm.read(RockingSample(tilt: 30), seconds: 1 / 30) == .still)
+    }
+
+    @Test("Given an abrupt drag, when the finger stays up for a second, then the next one starts calm")
+    func restedFinger() {
+        var meter = RockingMeter()
+        _ = swing(&meter, degrees: 40, period: 0.8, rate: 30, for: 2)
+        #expect(meter.rest(seconds: 0.5) == .abrupt)
+        #expect(meter.rest(seconds: 0.6) == .still)
+        #expect(meter.read(RockingSample(tilt: 30), seconds: 1 / 30) == .still)
     }
 
     @Test("Given a jolt, when the phone is calm again, then it stays abrupt for a second and gentle rocking counts after")
