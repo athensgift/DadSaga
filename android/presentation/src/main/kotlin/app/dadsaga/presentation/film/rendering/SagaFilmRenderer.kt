@@ -111,7 +111,9 @@ class SagaFilmRenderer internal constructor(
         }
     }
 
-    override suspend fun discard(film: File) = delete(checkNotNull(film.parentFile))
+    override suspend fun discard(film: File) {
+        film.parentFile?.let { delete(it) }
+    }
 
     /** Deletes every film. Only for launch, before any film is made. */
     suspend fun discardLeftoverFilms() = delete(directory)

@@ -3,6 +3,7 @@ package app.dadsaga.presentation.film
 import app.dadsaga.application.SagaFilmFixture
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.localization.Strings
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -114,7 +115,7 @@ class SagaFilmSavingTests {
         }
 
     @Test
-    fun `given "Make another" waiting for a save, when the sheet closes, then the save still ends first`() =
+    fun `given "Make another" waiting for a save, when the sheet closes, then the save and the film go first`() =
         runTest {
             val sut = madeSheet()
             sut.saveToGallery()
@@ -125,10 +126,16 @@ class SagaFilmSavingTests {
             runCurrent()
             assertEquals(1, renderer.films.size)
 
+            val deleting = CompletableDeferred<Unit>().also { renderer.deleting = it }
             saver.end(SagaFilmSaveResult.SAVED)
+            runCurrent()
+            // "Make another" deletes the film: the close waits for that too.
+            assertTrue(closing.isActive)
+            deleting.complete(Unit)
             closing.join()
 
             assertEquals(0, saver.cancels)
+            assertTrue(renderer.films.isEmpty())
         }
 
     @Test

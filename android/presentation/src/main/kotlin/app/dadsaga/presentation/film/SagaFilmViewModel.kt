@@ -274,9 +274,9 @@ class SagaFilmViewModel(
         return leaving?.takeIf { it.isActive } ?: scope
             .launch(start = CoroutineStart.LAZY) {
                 finishSaving()
-                // The film goes first, so nothing made after this can be deleted with it.
-                discardOwnFilm()
+                // The choices come first, so nothing on screen shares or plays a film being deleted.
                 if (state.value is SagaFilmViewState.Made) showChoices(notice = null)
+                discardOwnFilm()
             }.also {
                 leaving = it
                 it.start()
@@ -306,6 +306,8 @@ class SagaFilmViewModel(
         }
         // A choice the dad made is still remembered for the next sheet.
         saving?.join()
+        // "Make another" may be deleting the film: gone by the time this returns.
+        leaving?.join()
         discardOwnFilm()
     }
 

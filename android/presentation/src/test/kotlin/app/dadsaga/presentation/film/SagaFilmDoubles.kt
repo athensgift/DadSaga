@@ -28,8 +28,6 @@ import java.util.UUID
  */
 class FakeSagaFilmRendering : SagaFilmRendering {
     val scripts = mutableListOf<SagaFilmScript>()
-    val discarded = mutableListOf<File>()
-
     /** The films on the phone: made, and not discarded since. */
     val films = mutableListOf<File>()
     var cancels = 0
@@ -58,8 +56,11 @@ class FakeSagaFilmRendering : SagaFilmRendering {
         }
     }
 
+    /** Set by a test to hold a deletion under way until it is completed. */
+    var deleting: CompletableDeferred<Unit>? = null
+
     override suspend fun discard(film: File) {
-        discarded += film
+        deleting?.await()
         films -= film
     }
 
