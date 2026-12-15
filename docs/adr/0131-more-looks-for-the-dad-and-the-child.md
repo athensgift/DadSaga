@@ -164,9 +164,10 @@ eyes or the crest's letter.
 - **The turban is never covered and covers no one's hero:** the cap, toque, hard hat or band isn't drawn over it, and the
   hero keeps his clothes, tools and tint. Cool Dad's shades stay. It is drawn in the hero's own tint, so no colour token
   is added. The hair colour then shows on the brows and the beard.
-- Super Dad's quiff stays for short, curly and long alone. The afro, the bun and the turban stop short of Smart Dad's
-  bulb, which doesn't move.
-- **Beards:** `moustache` alone; `goatee` with it; `stubble` a faint shadow along the jaw in the hair colour; `long` tapers
+- Super Dad's quiff stays for short, curly and long alone. The afro and the bun stop short of Smart Dad's bulb; over the
+  turban, which is round and higher than other hair, it rises.
+- **Beards:** `moustache` alone; `goatee` with it; `stubble` dots over a faint shadow along the jaw, with skin
+  between them, so it isn't read as a short beard; `long` tapers
   to above the crest's letter. A beard that leaves the lip bare gives the smile its outline, as `none` does.
 - **The hair colour, the brows and the beard.** Every colour but two is one tone for all three, as today. The other two:
 
@@ -185,8 +186,11 @@ eyes or the crest's letter.
   worn. Chosen, one form for every age and gender: the bow in today's place, one gold clip at the side, a band across
   the hair from ear to ear. Each sits on every style, on `little` too, and beside the party hat, which sits on every
   style as on today's. Pigtails on a toddler are today's buns.
-- **What proves nothing moved:** the trees of the 13 dads and 10 children already in `dad.json` and `children.json` stay
-  the same, byte for byte; only the name of a glasses input may change. New figures are added after them: each hair on a
+- **The one change to 1.0's drawing** (owner, 2026-12-15): between short hair and the curve of the head the background
+  showed through at the temples. A patch of the hair's colour behind the face (`hair.under`) closes it; every style that
+  had the gap has the patch. The dad's look is the one he chose, drawn whole.
+- **What proves nothing else moved:** without that patch, the trees of the 13 dads and 10 children already in `dad.json`
+  and `children.json` stay the same; only the name of a glasses input may change. New figures are added after them: each hair on a
   free, a capped and a banded hero, each beard, the two mixed colours with and without a beard, each glasses choice on
   Smart, Cool and one other; each child style at each stage, each accessory. Beside them, rules tested over every
   combination: no hair part above a hat's edge, a turban with no hat, the worn glasses table of §1, the tones table above,

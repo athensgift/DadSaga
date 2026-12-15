@@ -16,7 +16,7 @@ extension HeroFigureArt {
             let cap = (hasTurban ? [] : capParts()) + shades
             return turban + (cap.isEmpty ? [] : [.group("cap", cap)])
         case .strong: return hasTurban ? turban : [headband(sway: pose.sway)]
-        case .smart: return turban + [idea(glow: pose.glow)]
+        case .smart: return turban + [idea(glow: pose.glow, rise: hasTurban ? turbanRise : 0)]
         case .chef: return hasTurban ? turban : [toque(sway: pose.sway)]
         case .fixer: return hasTurban ? turban : [hardHat()]
         }
@@ -56,20 +56,24 @@ extension HeroFigureArt {
         return lenses + [.shape("bridge", .rectangle, 6, 2, .solid(.ink(.ink)), y: -30)]
     }
 
-    /// Wrapped in the hero's own tint, wider than the head: folds rise from both sides to meet over the forehead.
+    /// How much higher a turban is than the other hair: Smart Dad's bulb rises by it.
+    private static let turbanRise = 5.0
+
+    /// Wrapped in the hero's own tint, full and round: folds rise from both sides to meet over the forehead.
     private static func turban(_ tint: HeroInk) -> ArtNode {
         // Each fold's centre on the right, lowest first, and its length.
         let folds: [(centre: ArtVector, length: Double)] = [
-            (ArtVector(x: 12, y: -41.2), 25), (ArtVector(x: 11, y: -45.6), 23), (ArtVector(x: 8.5, y: -50), 17)
+            (ArtVector(x: 11, y: -42), 23), (ArtVector(x: 10.5, y: -47.2), 22), (ArtVector(x: 8.8, y: -52.4), 18),
+            (ArtVector(x: 5.5, y: -57), 11)
         ]
         return .group("turban", [
-            .shape("wrap", .ellipse, 53, 31, .solid(.ink(tint)), y: -40.5,
-                   clip: .rect(x: 0, y: 0, width: 53, height: 18.5)),
-            .shape("front", .trapezoid(topRatio: 0), 15, 5.5, .solid(.ink(.ink, 0.35)), y: -40.2)
+            .shape("wrap", .ellipse, 48, 34, .solid(.ink(tint)), y: -45,
+                   clip: .rect(x: 0, y: 0, width: 48, height: 24.5)),
+            .shape("front", .trapezoid(topRatio: 0), 13, 6.5, .solid(.ink(.ink, 0.35)), y: -40.7)
         ] + folds.enumerated().flatMap { index, fold in
             [("left", -1.0), ("right", 1.0)].map { name, side in
-                .shape("fold.\(name).\(index)", .capsule, fold.length, 1.3, .solid(.ink(.ink, 0.3)), x: side * fold.centre.x,
-                       y: fold.centre.y, rotation: .degrees(side * 17))
+                .shape("fold.\(name).\(index)", .capsule, fold.length, 1.3, .solid(.ink(.ink, 0.3)),
+                       x: side * fold.centre.x, y: fold.centre.y, rotation: .degrees(side * 24))
             }
         })
     }
@@ -84,10 +88,10 @@ extension HeroFigureArt {
     }
 
     /// Smart Dad's glasses are on his face (`head`); the bulb is his own.
-    private static func idea(glow: Double) -> ArtNode {
+    private static func idea(glow: Double, rise: Double) -> ArtNode {
         ArtNode(
             part: "bulb", content: .symbol("lightbulb.fill", pointSize: 15, color: .ink(.gold)),
-            offset: ArtVector(x: 0, y: -66), opacity: 0.35 + 0.65 * glow,
+            offset: ArtVector(x: 0, y: -66 - rise), opacity: 0.35 + 0.65 * glow,
             effects: [.glow(color: .ink(.gold, 0.8 * glow), radius: 6 * glow)]
         )
     }

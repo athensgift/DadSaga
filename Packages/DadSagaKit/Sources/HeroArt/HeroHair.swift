@@ -36,14 +36,16 @@ extension HeroFigureArt {
             ], tones.edge) +
                 strands(tones.hairStrand, "hair.back", [HairStrand(-22, -22, 4), HairStrand(22, -22, -4)], length: 13)
         case .afro: return afro(tones, hatEdge: hatEdge)
-        case .braids: return braids(tones, hatEdge: hatEdge)
+        case .braids: return [underHair(tones, from: hatEdge)] + braids(tones, hatEdge: hatEdge)
         case .bun:
             // On top, or at the nape when a hat is in the way.
             let place = hatEdge == nil ? ArtVector(x: 0, y: -50) : ArtVector(x: 21, y: -13)
-            return edged([
+            return [underHair(tones, from: hatEdge)] + edged([
                 .shape("bun", .circle, 12, 12, .solid(.hair(tones.hair)), x: place.x, y: place.y)
             ], tones.edge) + strands(tones.hairStrand, "bun", [HairStrand(place.x + 2, place.y - 2, 50)], length: 6)
-        case .short, .curly, .shaved, .thinning, .sidePart, .turban: return []
+        case .short, .sidePart: return [underHair(tones, from: nil)]
+        case .thinning: return hatEdge == nil ? [] : [underHair(tones, from: hatEdge)]
+        case .curly, .shaved, .turban: return []
         }
     }
 
@@ -207,6 +209,13 @@ extension HeroFigureArt {
     /// Where hair may start under a hat: its edge, or lower by the width of the hair's own.
     private static func room(under hatEdge: Double?, _ tones: HairTones) -> Double? {
         hatEdge.map { tones.edge == nil ? $0 : $0 + edgeWidth }
+    }
+
+    /// Between the hair and the curve of the head, at the temples, where the background would show through.
+    private static func underHair(_ tones: HairTones, from hatEdge: Double?) -> ArtNode {
+        let top = hatEdge ?? -40
+        let height = -31.5 - top
+        return .shape("hair.under", .rectangle, 39, height, .solid(.hair(tones.temple)), y: top + height / 2)
     }
 
     private static func dome(_ tones: HairTones, height: Double) -> ArtNode {

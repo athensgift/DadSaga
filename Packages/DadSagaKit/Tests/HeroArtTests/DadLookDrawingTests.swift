@@ -18,7 +18,8 @@ struct DadLookDrawingTests {
     private func hairLeaves(_ body: ArtNode) -> [ArtNode] {
         (body.child("head")?.children ?? []).flatMap { part -> [ArtNode] in
             if part.part == "hair" { return part.children }
-            return ["hair.back", "afro", "braid", "crossing", "bun"].contains { part.part.hasPrefix($0) } ? [part] : []
+            let behind = ["hair.back", "hair.under", "afro", "braid", "crossing", "bun"]
+            return behind.contains { part.part.hasPrefix($0) } ? [part] : []
         }
     }
 
@@ -142,7 +143,9 @@ struct DadLookDrawingTests {
         for hair in Features.Hair.allCases {
             let body = try body(.smart, Features(hair: hair))
             let tops = (hairLeaves(body) + (body.child("turban")?.children ?? [])).compactMap(\.top)
-            #expect(try #require(tops.min()) >= -59, "\(hair)")
+            let bulb = try #require(body.child("bulb"))
+            // The bulb is drawn 8 down from its centre.
+            #expect(try #require(tops.min()) >= bulb.offset.y + 8, "\(hair)")
         }
     }
 

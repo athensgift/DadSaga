@@ -526,7 +526,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
   Swift's order and parentheses: the "low" pose's inexact decimals catch a reordered sum or a fused multiply-add.
 
 ### The cases
-- **The first 13 figures** are 1.0's dads, whose trees never change (ADR-0131 §7). They hold every style twice (Super
+- **The first 13 figures** are 1.0's dads, whose trees change only by the patch at the
+  temples, `hair.under` (ADR-0131 §7). They hold every style twice (Super
   Dad three times), each style cheering once, every hair, hair colour, beard and glasses choice of 1.0, every skin tone
   and item, and 0 to 6 medals; the pairs the code ties together: Super Dad's quiff and
   a shaved head, the shades over glasses and Smart Dad's glasses without the choice, Strong Dad's wider arm holding

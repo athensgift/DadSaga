@@ -32,10 +32,13 @@ extension HeroFigureArt {
             parts = edged(moustache(hair) + [.shape("chin", .ellipse, 13, 8, hair, y: -5.5)], tones.edge)
                 + strands(tones.beardStrand, "beard", [HairStrand(0, -5, 0)], length: 4, width: 1.1)
         case .stubble:
+            // Dots over the faintest shadow: skin shows between them, so it isn't a short beard.
             parts = [
-                .shape("stubble", .circle, 40, 40, .solid(.hair(tones.shadow, 0.24)), y: -24,
-                       clip: .rect(x: 0, y: 25, width: 40, height: 15))
-            ]
+                .shape("stubble", .circle, 40, 40, .solid(.hair(tones.shadow, 0.1)), y: -24,
+                       clip: .rect(x: 0, y: 26, width: 40, height: 14))
+            ] + stubbleDots.enumerated().map { index, dot in
+                .shape("stubble.dot.\(index)", .circle, 1.3, 1.3, .solid(.hair(tones.shadow, 0.75)), x: dot.x, y: dot.y)
+            }
         case .none:
             break
         }
@@ -48,6 +51,11 @@ extension HeroFigureArt {
     private static let jawStrands = [
         HairStrand(-14, -16, -14), HairStrand(-9, -9.5, -24), HairStrand(9, -9.5, 24), HairStrand(14, -16, 14)
     ]
+
+    /// Along the jaw and the chin, clear of the smile.
+    private static let stubbleDots: [ArtVector] = [
+        (14.5, -16), (11, -14), (13, -12), (9, -10.5), (10.5, -8), (6, -8), (7, -5.8), (2.5, -7.5), (3, -5)
+    ].flatMap { x, y in [ArtVector(x: -x, y: y), ArtVector(x: x, y: y)] }
 
     /// The bottom of the face, `height` high, in the beard's tone.
     private static func jaw(_ tone: HairTone, height: Double) -> ArtNode {

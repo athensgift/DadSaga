@@ -69,7 +69,7 @@ enum HeroArtCases {
 
     static let figures: [Figure] = standing + looks
 
-    /// 1.0's 13 dads: their trees never change (ADR-0131 §7).
+    /// 1.0's 13 dads: their trees change only by the patch at the temples (ADR-0131 §7).
     private static let standing: [Figure] = [
         figure(.hero, .short, .brown, .full, .heros, .mediumLight, [], 0, "rest"),
         // Cool Dad's shades over his own glasses.
