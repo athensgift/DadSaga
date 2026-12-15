@@ -45,7 +45,7 @@ public final class HeroSettingsViewModel {
     private let getHeroChoice: any GetHeroChoiceUseCase
     private let updateHero: any UpdateHeroUseCase
     private let locale: Locale
-    private var options: [DadAppearanceOption] = []
+    private var options: [LookOption] = []
     /// What is shown.
     private var current: Selection?
     /// What the store holds.
@@ -71,14 +71,14 @@ public final class HeroSettingsViewModel {
                 state = .failed(message: strings.text("No profile found."))
                 return
             }
-            options = choice.appearanceOptions
+            options = choice.lookOptions
             let selection = Selection(heroID: choice.heroClassID, skinTone: choice.skinTone, appearance: choice.appearance)
             stored = selection
-            show(selection)
             state = .loaded(HeroSettingsContent(
                 title: strings.text("Your hero"),
                 picker: HeroPickerContent.make(heroClasses: choice.heroClasses, locale: locale)
             ))
+            show(selection)
         } catch {
             state = .failed(message: strings.text("Content failed to load."))
         }
@@ -95,9 +95,12 @@ public final class HeroSettingsViewModel {
         }
     }
 
-    /// `rowID` is a part of the look and `optionID` one of its options; anything else is ignored.
+    /// `rowID` is a part of the look and `optionID` one its menu offers; anything else is ignored, and so is the one
+    /// already marked: it may name a stored value that isn't its own (ADR-0131 §8).
     public func selectOption(rowID: String, optionID: String) async {
-        guard let part = DadAppearance.Part(rawValue: rowID),
+        guard let row = looks?.rows.first(where: { $0.id == rowID }), row.selectedID != optionID,
+              row.options.contains(where: { $0.id == optionID }),
+              let part = DadAppearance.Part(rawValue: rowID),
               let look = current?.appearance.choosing(optionID, for: part) else { return }
         await change { $0.appearance = look }
     }
@@ -137,7 +140,9 @@ public final class HeroSettingsViewModel {
         selectedHeroID = selection.heroID
         skinTone = SkinToneChoice(selection.skinTone)
         appearance = DadAppearanceChoice(selection.appearance)
-        looks = AppearanceSection.make(options: options, appearance: selection.appearance, locale: locale)
+        looks = AppearanceSection.make(
+            options: options, appearance: selection.appearance, hero: previewLook ?? .hero, locale: locale
+        )
     }
 
     private var strings: Strings { Strings(locale: locale) }

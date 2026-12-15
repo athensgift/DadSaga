@@ -23,6 +23,14 @@ public struct ChildLook: Hashable, Sendable {
     /// No case for none: a child wears no glasses until the dad chooses a pair.
     public enum Glasses: String, CaseIterable, Hashable, Sendable { case round, square }
 
+    /// One of the four choices, named as the content names it.
+    public enum Part: String, CaseIterable, Hashable, Sendable {
+        case hair = "childHair"
+        case hairColor = "childHairColor"
+        case accessory = "childAccessory"
+        case glasses = "childGlasses"
+    }
+
     public var hair: Hair?
     public var hairColor: HairColor?
     public var accessory: Accessory?
@@ -33,5 +41,16 @@ public struct ChildLook: Hashable, Sendable {
         self.hairColor = hairColor
         self.accessory = accessory
         self.glasses = glasses
+    }
+
+    /// Every option of `part`, for a child of any age. The content must list exactly these, in an order of its own.
+    /// "Not chosen" is the app's word and no option, but for the glasses, whose "none" it is.
+    public static func optionIDs(for part: Part) -> [String] {
+        switch part {
+        case .hair: Hair.allCases.map(\.rawValue)
+        case .hairColor: HairColor.allCases.map(\.rawValue)
+        case .accessory: Accessory.allCases.map(\.rawValue)
+        case .glasses: ["none"] + Glasses.allCases.map(\.rawValue)
+        }
     }
 }

@@ -82,9 +82,7 @@ struct ContentBeforeBirthTests {
             },
             firsts: [],
             skillCurves: SkillCurve.forEverySkill,
-            appearanceOptions: DadAppearance.Part.allCases.flatMap { part in
-                DadAppearance.optionIDs(for: part).map { DadAppearanceOption(part: part, id: $0, title: domainText) }
-            }
+            lookOptions: LookOption.everyOption
         )
     }
 

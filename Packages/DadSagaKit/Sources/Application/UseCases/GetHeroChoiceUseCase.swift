@@ -6,21 +6,21 @@ public struct HeroChoice: Sendable {
     public let heroClassID: String
     public let skinTone: SkinTone
     public let appearance: DadAppearance
-    /// The names of the look options, in the order the menus show them (ADR-0044).
-    public let appearanceOptions: [DadAppearanceOption]
+    /// The names of the look options, each part's in the order its menu shows them (ADR-0044, ADR-0131 §3).
+    public let lookOptions: [LookOption]
 
     public init(
         heroClasses: [HeroClass],
         heroClassID: String,
         skinTone: SkinTone,
         appearance: DadAppearance,
-        appearanceOptions: [DadAppearanceOption]
+        lookOptions: [LookOption]
     ) {
         self.heroClasses = heroClasses
         self.heroClassID = heroClassID
         self.skinTone = skinTone
         self.appearance = appearance
-        self.appearanceOptions = appearanceOptions
+        self.lookOptions = lookOptions
     }
 }
 
@@ -49,7 +49,7 @@ public struct DefaultGetHeroChoiceUseCase: GetHeroChoiceUseCase {
             heroClassID: catalog.hero(for: profile)?.id ?? profile.heroClassID,
             skinTone: profile.dadSkinTone,
             appearance: profile.dadAppearance,
-            appearanceOptions: catalog.appearanceOptions
+            lookOptions: catalog.lookOptions
         )
     }
 }

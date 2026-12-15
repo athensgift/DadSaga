@@ -152,7 +152,7 @@ struct ContractCatalogTests {
         texts += catalog.quests.compactMap(\.tip).flatMap { [$0.title] + $0.steps }
         texts += catalog.bosses.flatMap { [$0.title, $0.intro, $0.badge] + $0.guide }
         texts += catalog.firsts.map(\.title) + catalog.heroClasses.flatMap { [$0.title, $0.tagline] }
-        texts += catalog.gear.map(\.title) + catalog.titles.map(\.name) + catalog.appearanceOptions.map(\.title)
+        texts += catalog.gear.map(\.title) + catalog.titles.map(\.name) + catalog.lookOptions.map(\.title)
         #expect(texts.allSatisfy { $0.el != $0.en })
         let greek = texts.map(\.el).joined()
         #expect(greek.contains("«") && greek.contains("ά") && greek.contains("🚀"))
@@ -192,7 +192,7 @@ struct ContractCatalogTests {
         #expect(properties(catalog.gear.first) == CatalogContract.Gear.domainProperties)
         #expect(properties(catalog.titles.first) == CatalogContract.Title.domainProperties)
         #expect(properties(catalog.skillCurves.first) == CatalogContract.Curve.domainProperties)
-        #expect(properties(catalog.appearanceOptions.first) == CatalogContract.Option.domainProperties)
+        #expect(properties(catalog.lookOptions.first) == CatalogContract.Option.domainProperties)
         #expect(properties(catalog.worlds.first?.title) == CatalogContract.Text.domainProperties)
     }
 }

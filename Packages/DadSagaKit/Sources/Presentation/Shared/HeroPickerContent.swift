@@ -33,22 +33,41 @@ public struct AppearanceSection: Equatable, Sendable {
     public let title: String
     public let rows: [AppearanceRow]
 
-    /// The rows in the Domain's part order, each listing the content's names in the content's order.
-    static func make(options: [DadAppearanceOption], appearance: DadAppearance, locale: Locale) -> AppearanceSection {
+    /// The rows in the Domain's part order, each listing the content's names in the content's order. "The hero's own"
+    /// glasses are offered only for a hero who has a pair (ADR-0131 §8).
+    static func make(options: [LookOption], appearance: DadAppearance, hero: HeroLook, locale: Locale) -> AppearanceSection {
         let strings = Strings(locale: locale)
+        let shown = appearance.asNamed(on: hero)
+        let offered = options.filter { $0.part != .dad(.glasses) || $0.id != Self.herosOwnGlasses || hero.hasOwnGlasses }
         return AppearanceSection(
             title: strings.text("Your look"),
             rows: DadAppearance.Part.allCases.map { part in
                 AppearanceRow(
                     id: part.rawValue,
                     title: strings.text(part.title),
-                    options: options.filter { $0.part == part }.map {
+                    options: offered.filter { $0.part == .dad(part) }.map {
                         AppearanceOptionModel(id: $0.id, title: $0.title.resolved(for: locale))
                     },
-                    selectedID: appearance.optionID(for: part)
+                    selectedID: shown.optionID(for: part)
                 )
             }
         )
+    }
+
+    private static let herosOwnGlasses = DadAppearance(glasses: .heros).optionID(for: .glasses)
+}
+
+private extension DadAppearance {
+    /// This look in the choices the menus name on `hero`: what 1.0 stored for the glasses reads as what he is drawn
+    /// with, the hero's own pair, or none or round on a hero without one (ADR-0131 §8).
+    func asNamed(on hero: HeroLook) -> DadAppearance {
+        var look = self
+        switch glasses {
+        case .heros: look.glasses = hero.hasOwnGlasses ? .heros : .off
+        case .roundUnderHeros: look.glasses = hero.hasOwnGlasses ? .heros : .round
+        case .off, .round, .square: break
+        }
+        return look
     }
 }
 

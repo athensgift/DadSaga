@@ -75,7 +75,7 @@ public actor BundledContentRepository: ContentRepository {
             gear: try dataSource.decode([GearItemDTO].self, resource: "gear").map { try $0.toDomain() },
             titles: try dataSource.decode([DadTitleDTO].self, resource: "titles").map { $0.toDomain() },
             skillCurves: try dataSource.decode([SkillCurveDTO].self, resource: "skills").map { try $0.toDomain() },
-            appearanceOptions: try dataSource.decode([AppearanceOptionDTO].self, resource: "appearance")
+            lookOptions: try dataSource.decode([LookOptionDTO].self, resource: "appearance")
                 .map { try $0.toDomain() }
         )
         try ContentValidator.validate(catalog)

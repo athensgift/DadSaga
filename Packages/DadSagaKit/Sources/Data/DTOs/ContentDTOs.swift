@@ -117,7 +117,7 @@ struct SkillCurveDTO: Decodable, Sendable {
 }
 
 /// The name of one of the dad's look options (ADR-0044 §3). `id` is unique within its `part` only.
-struct AppearanceOptionDTO: Decodable, Sendable {
+struct LookOptionDTO: Decodable, Sendable {
     let part: String
     let id: String
     let title: LocalizedTextDTO

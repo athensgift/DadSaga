@@ -20,7 +20,6 @@ struct DadAppearanceTests {
 
         #expect(look.choosing("none", for: .beard)
             == DadAppearance(hair: .curly, hairColor: .red, beard: .none, glasses: .roundUnderHeros))
-        #expect(look.choosing("round", for: .glasses) == look)
     }
 
     @Test("Given the tone's own hair colour, when the tone changes, then the hair follows; a chosen colour stays")
@@ -34,7 +33,7 @@ struct DadAppearanceTests {
 
     @Test("Given an option a part doesn't have, when choosing it, then there is no look")
     func unknownOption() {
-        #expect(DadAppearance().choosing("goatee", for: .beard) == nil)
+        #expect(DadAppearance().choosing("braided", for: .beard) == nil)
         #expect(DadAppearance().choosing("curly", for: .beard) == nil)
     }
 
@@ -47,25 +46,45 @@ struct DadAppearanceTests {
         #expect(DadAppearance().glasses == .heros)
     }
 
-    /// The names come with the content (ADR-0131 §9): until then the menus offer what 1.0 did, and choose the same.
-    @Test("Given the new looks, when listing the options, then 1.0's alone are offered, and only those can be chosen")
-    func onlyOneZerosOptionsAreOffered() {
-        #expect(DadAppearance.optionIDs(for: .hair) == ["short", "curly", "long", "shaved"])
-        #expect(DadAppearance.optionIDs(for: .hairColor) == ["black", "brown", "blond", "red", "grey"])
-        #expect(DadAppearance.optionIDs(for: .beard) == ["none", "short", "full"])
-        #expect(DadAppearance.optionIDs(for: .glasses) == ["none", "round"])
-        #expect(DadAppearance(glasses: .square).choosing("none", for: .glasses)?.glasses == .heros)
-        #expect(DadAppearance().choosing("round", for: .glasses)?.glasses == .roundUnderHeros)
-        for (id, part) in [("turban", DadAppearance.Part.hair), ("white", .hairColor), ("off", .glasses), ("square", .glasses)] {
-            #expect(DadAppearance().choosing(id, for: part) == nil, "\(id)")
+    @Test("Given each part, when listing its options, then every choice the app can draw is one")
+    func options() {
+        #expect(DadAppearance.optionIDs(for: .hair) == [
+            "short", "curly", "long", "shaved", "thinning", "afro", "braids", "bun", "ponytail", "sidePart", "turban"
+        ])
+        #expect(DadAppearance.optionIDs(for: .hairColor)
+            == ["black", "brown", "darkBlond", "blond", "red", "grey", "saltAndPepper", "white"])
+        #expect(DadAppearance.optionIDs(for: .beard)
+            == ["none", "short", "full", "moustache", "goatee", "stubble", "long"])
+        #expect(DadAppearance.optionIDs(for: .glasses) == ["hero", "none", "round", "square"])
+    }
+
+    /// The menu's `none` and `round` are the dad's choice, not 1.0's stored `none` and `round` (ADR-0131 §1).
+    @Test("Given each glasses option, when choosing it, then the hero's own is 1.0's value and the rest are new ones",
+          arguments: [
+              ("hero", DadAppearance.Glasses.heros), ("none", .off), ("round", .round), ("square", .square)
+          ])
+    func choosingGlasses(id: String, glasses: DadAppearance.Glasses) {
+        for old in DadAppearance.Glasses.allCases {
+            let look = DadAppearance(glasses: old).choosing(id, for: .glasses)
+            #expect(look == DadAppearance(glasses: glasses))
+            #expect(look?.optionID(for: .glasses) == id)
         }
     }
 
-    @Test("Given each part, when listing its options, then the chosen one is always among them")
-    func optionIDsCoverChoices() {
-        let look = DadAppearance(hair: .long, hairColor: .grey, beard: .short, glasses: .roundUnderHeros)
+    @Test("Given a stored value that isn't an option, when choosing glasses by it, then there is no look")
+    func storedValuesAreNotOptions() {
+        for id in ["off", "roundFrames", "heros", "roundUnderHeros"] {
+            #expect(DadAppearance().choosing(id, for: .glasses) == nil, "\(id)")
+        }
+        #expect(DadAppearance(glasses: .roundUnderHeros).optionID(for: .glasses) == "round")
+    }
+
+    @Test("Given each option of each part, when choosing it, then it is the one chosen")
+    func everyOptionCanBeChosen() {
         for part in DadAppearance.Part.allCases {
-            #expect(DadAppearance.optionIDs(for: part).contains(look.optionID(for: part)))
+            for id in DadAppearance.optionIDs(for: part) {
+                #expect(DadAppearance().choosing(id, for: part)?.optionID(for: part) == id, "\(part) \(id)")
+            }
         }
     }
 
