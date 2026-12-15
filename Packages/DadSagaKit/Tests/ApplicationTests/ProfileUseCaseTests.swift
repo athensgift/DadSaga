@@ -70,6 +70,16 @@ struct ProfileUseCaseTests {
         #expect(family.profile == profile)
         #expect(family.childLookOptions == childs)
     }
+
+    @Test("Given a stored family and content that can't be read, when reading it, then it fails, not a family with no looks")
+    func familyOverviewWithoutContent() async throws {
+        let repository = SpyProfileRepository()
+        await repository.seed(PlayerProfile(children: [Child(name: "Νίκος", birthDay: nil)], heroClassID: "h1"))
+        let content = StubContentRepository(result: .failure(StubError.boom))
+        let sut = DefaultGetFamilyUseCase(contentRepository: content, profileRepository: repository)
+
+        await #expect(throws: StubError.self) { _ = try await sut.execute() }
+    }
 }
 
 actor SpyProfileRepository: ProfileRepository {
