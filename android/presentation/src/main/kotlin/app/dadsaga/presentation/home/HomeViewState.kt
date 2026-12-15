@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.home
 
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.ChildTrait
 import app.dadsaga.heroart.HeroFeatures
@@ -250,6 +251,7 @@ data class Companion(
     val stage: CompanionStage,
     val gender: ChildGender,
     val skin: AvatarSkin,
+    val features: ChildFeatures,
     val traits: Set<ChildTrait>,
 )
 

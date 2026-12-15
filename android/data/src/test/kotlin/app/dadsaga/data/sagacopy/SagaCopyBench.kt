@@ -172,7 +172,7 @@ internal class CopyBench(
                     hair = DadAppearance.Hair.CURLY,
                     hairColor = DadAppearance.HairColor.GREY,
                     beard = DadAppearance.Beard.NONE,
-                    glasses = DadAppearance.Glasses.ROUND,
+                    glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
                 ),
             hasPartner = false,
         )

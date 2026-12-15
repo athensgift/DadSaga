@@ -86,6 +86,9 @@ hasn't seen (ADR-0112 §3).
       does, its release notes say, in Greek and English, to uninstall DadSaga before updating, that what was recorded
       in earlier builds isn't kept, and, for the copy, that older copies don't import. Play updates in place, so
       without this a tester would be stuck on the calm screen.
+- [ ] **Before the first 1.1 build goes to any track,** do the first three steps of "What Android 1.1
+      freezes". A tester may have 1.0's saga on the phone, so uninstalling is no way out: after that build, a change
+      to the store is version 3 and to the copy format 3.
 - [ ] Keep the AAB's `mapping.txt` (`android/app/build/outputs/mapping/release/`): the AAB carries it to Play too.
 
 ## Internal testing
@@ -167,7 +170,7 @@ last=<the commit in the last release's name>
 ```
 - [ ] **Room's schema** (ADR-0088 §6): `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/1.json`. If
       `git diff "$last" HEAD -- android/data/schemas` shows a change, the release notes say to uninstall first (the step
-      in "Each build sent to Play"). After the release, a change to a stored column is version 2 with a `Migration` and
+      in "Each build sent to Play"). After the release, a change to a stored column is version 2 with a migration and
       a test that opens version 1, never a destructive fallback.
 - [ ] **The copy's format 1** (ADR-0090 §8): the format's code in `android/data/src/main/kotlin/app/dadsaga/data/sagacopy`
       and its fixture `android/data/src/test/resources/sagacopy/v1/copy.zip`. `git diff "$last" HEAD --
@@ -186,8 +189,21 @@ last=<the commit in the last release's name>
       `StoreVersioningTests` pins schema 1's identity hash, `StoreV1FixtureTests` opens the store 1.0 wrote
       (`android/data/src/test/resources/store/v1/DadSaga.db`) and reads it back whole, `SagaCopyV1FixtureTests` pins
       `copy.zip`'s SHA-256 and that the writer still makes it, and `FrozenNamesTests` the names of ADR-0089 §8 and
-      the reminder's file. A change to a pinned value is never a new pin: the store's is version 2 with a `Migration`,
+      the reminder's file. A change to a pinned value is never a new pin: the store's is version 2 with a migration,
       the copy's format 2 with its own fixture, a name's a migration of the file.
+
+### What Android 1.1 freezes
+Room's version 2 and format 2 of the copy (ADR-0131 §4, §5), on `release/android/1.1.0`, with the first 1.1 build sent
+to Play, on any track: it migrates a saga 1.0 recorded, with no way back.
+- [ ] `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/2.json`: its identity pinned by a test as
+      `1.json`'s is, and `android/data/src/test/resources/store/v2`, the store that build writes, with looks on the
+      dad and the children, and its test.
+- [ ] `android/data/src/test/resources/sagacopy/v2/copy.zip`: recorded again with that build, then never again.
+- [ ] Every comment and line `git grep -n "until a 1.1 build"` lists says it is frozen.
+- [ ] On a phone, with the candidate: 1.0 from Play with a family, entries, photos and a widget, then updated
+      to this build. The widget before the app is opened and after; everything there after; a copy made by 1.0
+      imported. Before that update, or on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and
+      one with a new look is refused as a newer version's, with nothing changed.
 
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to

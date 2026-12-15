@@ -1,9 +1,11 @@
 package app.dadsaga.presentation.shared
 
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.ChildTrait
 import app.dadsaga.heroart.HeroFeatures
@@ -71,9 +73,16 @@ class AvatarLookTests {
         }
         // 1.0's two values draw what 1.0 drew: Cool Dad's shades over any pair, Smart Dad's own (ADR-0131 §1).
         assertEquals(
-            listOf(HeroFeatures.Glasses.HEROS, HeroFeatures.Glasses.ROUND_UNDER_HEROS),
-            listOf(DadAppearance.Glasses.NONE, DadAppearance.Glasses.ROUND).map {
-                DadAppearance(glasses = it).heroFeatures.glasses
+            listOf(
+                HeroFeatures.Glasses.HEROS,
+                HeroFeatures.Glasses.ROUND_UNDER_HEROS,
+                HeroFeatures.Glasses.OFF,
+                HeroFeatures.Glasses.ROUND,
+                HeroFeatures.Glasses.SQUARE,
+            ),
+            listOf("none", "round", "off", "roundFrames", "square").map { stored ->
+                val glasses = DadAppearance.Glasses.entries.single { it.rawValue == stored }
+                DadAppearance(glasses = glasses).heroFeatures.glasses
             },
         )
         assertEquals(
@@ -87,8 +96,39 @@ class AvatarLookTests {
                 DadAppearance.Hair.CURLY,
                 DadAppearance.HairColor.RED,
                 DadAppearance.Beard.SHORT,
-                DadAppearance.Glasses.ROUND,
+                DadAppearance.Glasses.ROUND_UNDER_HEROS,
             ).heroFeatures,
+        )
+    }
+
+    @Test
+    fun `given every part of a child's look, when drawn, then each is the feature it names, and not chosen stays so`() {
+        assertEquals(ChildFeatures.STANDARD, ChildLook().childFeatures)
+        for (hair in ChildLook.Hair.entries) {
+            assertEquals(hair.name, ChildLook(hair = hair).childFeatures.hair?.name)
+        }
+        for (color in ChildLook.HairColor.entries) {
+            assertEquals(color.name, ChildLook(hairColor = color).childFeatures.hairColor?.name)
+        }
+        for (accessory in ChildLook.Accessory.entries) {
+            assertEquals(accessory.name, ChildLook(accessory = accessory).childFeatures.accessory?.name)
+        }
+        for (glasses in ChildLook.Glasses.entries) {
+            assertEquals(glasses.name, ChildLook(glasses = glasses).childFeatures.glasses?.name)
+        }
+        assertEquals(
+            ChildFeatures(
+                ChildFeatures.Hair.AFRO,
+                ChildFeatures.HairColor.RED,
+                ChildFeatures.Accessory.BOW,
+                ChildFeatures.Glasses.SQUARE,
+            ),
+            ChildLook(
+                ChildLook.Hair.AFRO,
+                ChildLook.HairColor.RED,
+                ChildLook.Accessory.BOW,
+                ChildLook.Glasses.SQUARE,
+            ).childFeatures,
         )
     }
 

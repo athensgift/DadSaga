@@ -236,7 +236,7 @@ internal class SagaFilmCardPainter(
             listOfNotNull(
                 childStage?.let {
                     PlacedFigure(
-                        StillFigure.Child(it, child.gender, child.skin, child.traits),
+                        StillFigure.Child(it, child.gender, child.skin, child.traits, child.features),
                         childLeft,
                         childBottom - childHeight,
                         childHeight,
