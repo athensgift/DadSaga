@@ -36,7 +36,7 @@ class HeroSettingsViewModelTests {
             hair = DadAppearance.Hair.CURLY,
             hairColor = DadAppearance.HairColor.BLACK,
             beard = DadAppearance.Beard.FULL,
-            glasses = DadAppearance.Glasses.NONE,
+            glasses = DadAppearance.Glasses.HEROS,
         )
     private val update = SpyUpdateHero(curlyBlack)
 
@@ -129,7 +129,7 @@ class HeroSettingsViewModelTests {
             val last = update.saves.last()
             assertEquals("h-super", last.heroClassID)
             assertEquals(SkinTone.LIGHT, last.dadSkinTone)
-            assertEquals(DadAppearance.Glasses.ROUND, last.dadAppearance.glasses)
+            assertEquals(DadAppearance.Glasses.ROUND_UNDER_HEROS, last.dadAppearance.glasses)
             assertEquals("h-super", sut.loaded.selectedHeroID)
         }
 

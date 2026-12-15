@@ -4,7 +4,18 @@ import java.text.Normalizer
 import java.util.UUID
 
 /** A child's field a family edit can change (ADR-0065 §4). Not the order: "My family" never reorders. */
-enum class ChildField { NAME, BIRTH_DAY, GENDER, SKIN_TONE }
+enum class ChildField {
+    NAME,
+    BIRTH_DAY,
+    GENDER,
+    SKIN_TONE,
+
+    // The parts of the child's look (ADR-0131 §2).
+    HAIR,
+    HAIR_COLOR,
+    ACCESSORY,
+    GLASSES,
+}
 
 /**
  * A child the edit changes: [child] carries the id and the new values, and only [fields] are applied, so a field the
@@ -21,6 +32,13 @@ data class ChildEdit(
             birthDay = if (ChildField.BIRTH_DAY in fields) child.birthDay else stored.birthDay,
             gender = if (ChildField.GENDER in fields) child.gender else stored.gender,
             skinTone = if (ChildField.SKIN_TONE in fields) child.skinTone else stored.skinTone,
+            look =
+                ChildLook(
+                    hair = if (ChildField.HAIR in fields) child.look.hair else stored.look.hair,
+                    hairColor = if (ChildField.HAIR_COLOR in fields) child.look.hairColor else stored.look.hairColor,
+                    accessory = if (ChildField.ACCESSORY in fields) child.look.accessory else stored.look.accessory,
+                    glasses = if (ChildField.GLASSES in fields) child.look.glasses else stored.look.glasses,
+                ),
         )
 }
 
@@ -101,6 +119,10 @@ data class FamilyEdit(
                     if (child.birthDay != before.birthDay) add(ChildField.BIRTH_DAY)
                     if (child.gender != before.gender) add(ChildField.GENDER)
                     if (child.skinTone != before.skinTone) add(ChildField.SKIN_TONE)
+                    if (child.look.hair != before.look.hair) add(ChildField.HAIR)
+                    if (child.look.hairColor != before.look.hairColor) add(ChildField.HAIR_COLOR)
+                    if (child.look.accessory != before.look.accessory) add(ChildField.ACCESSORY)
+                    if (child.look.glasses != before.look.glasses) add(ChildField.GLASSES)
                 }
             return if (fields.isEmpty()) null else ChildEdit(child, fields)
         }

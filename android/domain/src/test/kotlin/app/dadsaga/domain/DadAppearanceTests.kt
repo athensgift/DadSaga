@@ -21,7 +21,7 @@ class DadAppearanceTests {
                 hair = DadAppearance.Hair.SHORT,
                 hairColor = hairColor,
                 beard = DadAppearance.Beard.FULL,
-                glasses = DadAppearance.Glasses.NONE,
+                glasses = DadAppearance.Glasses.HEROS,
             ),
             DadAppearance.standard(tone),
         )
@@ -34,7 +34,7 @@ class DadAppearanceTests {
                 hair = DadAppearance.Hair.CURLY,
                 hairColor = DadAppearance.HairColor.RED,
                 beard = DadAppearance.Beard.FULL,
-                glasses = DadAppearance.Glasses.ROUND,
+                glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
             )
 
         assertEquals(look.copy(beard = DadAppearance.Beard.NONE), look.choosing("none", DadAppearance.Part.BEARD))
@@ -59,6 +59,73 @@ class DadAppearanceTests {
         assertNull(DadAppearance().choosing("curly", DadAppearance.Part.BEARD))
     }
 
+    /** What 1.0 stored for each option is what it still means: no saga is rewritten (ADR-0131 §1). */
+    @Test
+    fun `given the glasses, when stored, then 1-0's two strings are the hero's own and the round pair under them`() {
+        assertEquals(
+            listOf("none", "round", "off", "roundFrames", "square"),
+            DadAppearance.Glasses.entries.map { it.rawValue },
+        )
+        assertEquals("none", DadAppearance.Glasses.HEROS.rawValue)
+        assertEquals("round", DadAppearance.Glasses.ROUND_UNDER_HEROS.rawValue)
+        assertEquals(DadAppearance.Glasses.HEROS, DadAppearance().glasses)
+    }
+
+    /** Kotlin only: Swift's enums are these words by their case names; here each is written out. */
+    @Test
+    fun `given the hair, its colours and the beards, when stored, then each is the Swift core's string`() {
+        assertEquals(
+            listOf(
+                "short",
+                "curly",
+                "long",
+                "shaved",
+                "thinning",
+                "afro",
+                "braids",
+                "bun",
+                "ponytail",
+                "sidePart",
+                "turban",
+            ),
+            DadAppearance.Hair.entries.map { it.rawValue },
+        )
+        assertEquals(
+            listOf("black", "brown", "darkBlond", "blond", "red", "grey", "saltAndPepper", "white"),
+            DadAppearance.HairColor.entries.map { it.rawValue },
+        )
+        assertEquals(
+            listOf("none", "short", "full", "moustache", "goatee", "stubble", "long"),
+            DadAppearance.Beard.entries.map { it.rawValue },
+        )
+    }
+
+    /** The names come with the content (ADR-0131 §9): until then the menus offer what 1.0 did, and choose the same. */
+    @Test
+    fun `given the new looks, when listing the options, then 1-0's alone are offered, and only those can be chosen`() {
+        assertEquals(listOf("short", "curly", "long", "shaved"), DadAppearance.optionIDs(DadAppearance.Part.HAIR))
+        assertEquals(
+            listOf("black", "brown", "blond", "red", "grey"),
+            DadAppearance.optionIDs(DadAppearance.Part.HAIR_COLOR),
+        )
+        assertEquals(listOf("none", "short", "full"), DadAppearance.optionIDs(DadAppearance.Part.BEARD))
+        assertEquals(listOf("none", "round"), DadAppearance.optionIDs(DadAppearance.Part.GLASSES))
+        assertEquals(
+            DadAppearance.Glasses.HEROS,
+            DadAppearance(glasses = DadAppearance.Glasses.SQUARE)
+                .choosing("none", DadAppearance.Part.GLASSES)
+                ?.glasses,
+        )
+        assertEquals(
+            DadAppearance.Glasses.ROUND_UNDER_HEROS,
+            DadAppearance().choosing("round", DadAppearance.Part.GLASSES)?.glasses,
+        )
+        assertNull(DadAppearance().choosing("turban", DadAppearance.Part.HAIR))
+        assertNull(DadAppearance().choosing("white", DadAppearance.Part.HAIR_COLOR))
+        assertNull(DadAppearance().choosing("off", DadAppearance.Part.GLASSES))
+        assertNull(DadAppearance().choosing("square", DadAppearance.Part.GLASSES))
+    }
+
     @Test
     fun `given each part, when listing its options, then the chosen one is always among them`() {
         val look =
@@ -66,12 +133,11 @@ class DadAppearanceTests {
                 hair = DadAppearance.Hair.LONG,
                 hairColor = DadAppearance.HairColor.GREY,
                 beard = DadAppearance.Beard.SHORT,
-                glasses = DadAppearance.Glasses.ROUND,
+                glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
             )
         for (part in DadAppearance.Part.entries) {
             assertTrue(DadAppearance.optionIDs(part).contains(look.optionID(part)), part.rawValue)
         }
-        assertEquals(listOf("none", "short", "full"), DadAppearance.optionIDs(DadAppearance.Part.BEARD))
     }
 
     @Test

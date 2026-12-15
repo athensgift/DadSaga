@@ -13,6 +13,7 @@ import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildAge
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadStanding
 import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.FamilyEdit
@@ -210,7 +211,10 @@ internal object ContractValues {
             "photoIDs" to json(event.photoIDs),
         )
 
-    /** A child: `{id, name, birthDay?, gender, skinTone}`, the gender and skin tone by raw value. */
+    /**
+     * A child: `{id, name, birthDay?, gender, skinTone, hair?, hairColor?, accessory?, glasses?}`, the gender, skin
+     * tone and look by raw value; a part of the look not chosen has no key.
+     */
     fun child(json: JsonObject): Child =
         Child(
             id = uuid(json.requireString("id")),
@@ -218,6 +222,20 @@ internal object ContractValues {
             birthDay = json.string("birthDay")?.let(::day),
             gender = Gender.entries.single { it.rawValue == json.requireString("gender") },
             skinTone = SkinTone.entries.single { it.rawValue == json.requireString("skinTone") },
+            look =
+                ChildLook(
+                    hair = json.string("hair")?.let { raw -> ChildLook.Hair.entries.single { it.rawValue == raw } },
+                    hairColor =
+                        json.string("hairColor")?.let { raw ->
+                            ChildLook.HairColor.entries.single { it.rawValue == raw }
+                        },
+                    accessory =
+                        json.string("accessory")?.let { raw ->
+                            ChildLook.Accessory.entries.single { it.rawValue == raw }
+                        },
+                    glasses =
+                        json.string("glasses")?.let { raw -> ChildLook.Glasses.entries.single { it.rawValue == raw } },
+                ),
         )
 
     fun json(child: Child): JsonObject =
@@ -228,6 +246,10 @@ internal object ContractValues {
             "birthDay" to json(child.birthDay?.let(::text)),
             "gender" to json(child.gender.rawValue),
             "skinTone" to json(child.skinTone.rawValue),
+            "hair" to json(child.look.hair?.rawValue),
+            "hairColor" to json(child.look.hairColor?.rawValue),
+            "accessory" to json(child.look.accessory?.rawValue),
+            "glasses" to json(child.look.glasses?.rawValue),
         )
 
     fun strings(
@@ -289,6 +311,10 @@ internal object ContractValues {
             ChildField.BIRTH_DAY to "birthDay",
             ChildField.GENDER to "gender",
             ChildField.SKIN_TONE to "skinTone",
+            ChildField.HAIR to "hair",
+            ChildField.HAIR_COLOR to "hairColor",
+            ChildField.ACCESSORY to "accessory",
+            ChildField.GLASSES to "glasses",
         )
 
     /**

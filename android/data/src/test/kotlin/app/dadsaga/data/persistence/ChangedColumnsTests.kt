@@ -5,6 +5,7 @@ import app.dadsaga.application.testDad
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.Gender
@@ -46,7 +47,7 @@ class ChangedColumnsTests {
             hair = DadAppearance.Hair.CURLY,
             hairColor = DadAppearance.HairColor.BLACK,
             beard = DadAppearance.Beard.FULL,
-            glasses = DadAppearance.Glasses.NONE,
+            glasses = DadAppearance.Glasses.HEROS,
         )
 
     private val childUpdate = listOf(RowWrite("child", "update"))
@@ -220,6 +221,51 @@ class ChangedColumnsTests {
                     .fetchKept()
                     .titleID,
             )
+        }
+
+    /** Swift's column list of each part, at row level: the part named is written, set or cleared, and no other. */
+    @Test
+    fun `given a child's look, when one part is set or cleared, then one update writes it and the others stay`() =
+        runTest {
+            val (test, _) = onboarded()
+            val chosen =
+                ChildLook(
+                    ChildLook.Hair.LONG,
+                    ChildLook.HairColor.RED,
+                    ChildLook.Accessory.OFF,
+                    ChildLook.Glasses.ROUND,
+                )
+
+            suspend fun save(
+                look: ChildLook,
+                field: ChildField,
+            ) = test.writes {
+                test.store.profiles.save(
+                    FamilyEdit(changed = listOf(ChildEdit(lena.copy(look = look), setOf(field)))),
+                )
+            }
+
+            suspend fun stored() =
+                test.store.profiles
+                    .fetchProfile()
+                    ?.children
+                    ?.map { it.look }
+
+            var expected = ChildLook()
+            val parts =
+                listOf<Pair<ChildField, (ChildLook, ChildLook) -> ChildLook>>(
+                    ChildField.HAIR to { look, from -> look.copy(hair = from.hair) },
+                    ChildField.HAIR_COLOR to { look, from -> look.copy(hairColor = from.hairColor) },
+                    ChildField.ACCESSORY to { look, from -> look.copy(accessory = from.accessory) },
+                    ChildField.GLASSES to { look, from -> look.copy(glasses = from.glasses) },
+                )
+            for (target in listOf(chosen, ChildLook())) {
+                for ((field, taking) in parts) {
+                    assertEquals(childUpdate, save(target, field), "$field")
+                    expected = taking(expected, target)
+                    assertEquals(listOf(expected, ChildLook()), stored(), "$field")
+                }
+            }
         }
 
     @Test

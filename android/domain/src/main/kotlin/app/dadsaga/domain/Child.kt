@@ -32,6 +32,7 @@ data class Child(
     val birthDay: CalendarDay?,
     val gender: Gender = Gender.BOY,
     val skinTone: SkinTone = SkinTone.MEDIUM_LIGHT,
+    val look: ChildLook = ChildLook(),
 ) {
     val isBorn: Boolean get() = birthDay != null
 

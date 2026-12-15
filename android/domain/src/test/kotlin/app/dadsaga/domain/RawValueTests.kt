@@ -51,7 +51,7 @@ class RawValueTests {
                 DadAppearance.Hair.SHORT,
                 DadAppearance.HairColor.BROWN,
                 DadAppearance.Beard.FULL,
-                DadAppearance.Glasses.NONE,
+                DadAppearance.Glasses.HEROS,
             ),
             DadAppearance(),
         )

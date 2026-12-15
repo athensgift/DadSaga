@@ -5,6 +5,7 @@ import app.dadsaga.data.readCalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.HeroEdit
@@ -91,6 +92,10 @@ internal fun childRecord(
         skinTone = child.skinTone.rawValue,
         position = position,
         isRemoved = isRemoved,
+        hair = child.look.hair?.rawValue,
+        hairColor = child.look.hairColor?.rawValue,
+        accessory = child.look.accessory?.rawValue,
+        glasses = child.look.glasses?.rawValue,
     )
 
 /** The family, then the children removed from it, numbered from 0 in that order. */
@@ -107,12 +112,17 @@ internal fun ChildRecord.applying(edit: ChildEdit): ChildRecord {
         birthDay = if (ChildField.BIRTH_DAY in edit.fields) child.birthDay?.let(::calendarDayText) else birthDay,
         gender = if (ChildField.GENDER in edit.fields) child.gender.rawValue else gender,
         skinTone = if (ChildField.SKIN_TONE in edit.fields) child.skinTone.rawValue else skinTone,
+        hair = if (ChildField.HAIR in edit.fields) child.look.hair?.rawValue else hair,
+        hairColor = if (ChildField.HAIR_COLOR in edit.fields) child.look.hairColor?.rawValue else hairColor,
+        accessory = if (ChildField.ACCESSORY in edit.fields) child.look.accessory?.rawValue else accessory,
+        glasses = if (ChildField.GLASSES in edit.fields) child.look.glasses?.rawValue else glasses,
     )
 }
 
 /**
  * No birth day is a child not born yet (ADR-0053 §1). A text that isn't a day the calendar has is a damaged row: it
- * throws rather than quietly making a born child not born.
+ * throws rather than quietly making a born child not born. A part of the look unknown to this version reads as not
+ * chosen (ADR-0131 §4).
  */
 internal fun ChildRecord.toDomain(): Child =
     Child(
@@ -122,6 +132,13 @@ internal fun ChildRecord.toDomain(): Child =
             birthDay?.let { readCalendarDay(it) ?: throw StoredDataException(StoredDataError.UnreadableBirthDay(id)) },
         gender = Gender.entries.firstOrNull { it.rawValue == gender } ?: Gender.BOY,
         skinTone = SkinTone.entries.firstOrNull { it.rawValue == skinTone } ?: SkinTone.MEDIUM_LIGHT,
+        look =
+            ChildLook(
+                hair = ChildLook.Hair.entries.firstOrNull { it.rawValue == hair },
+                hairColor = ChildLook.HairColor.entries.firstOrNull { it.rawValue == hairColor },
+                accessory = ChildLook.Accessory.entries.firstOrNull { it.rawValue == accessory },
+                glasses = ChildLook.Glasses.entries.firstOrNull { it.rawValue == glasses },
+            ),
     )
 
 /**

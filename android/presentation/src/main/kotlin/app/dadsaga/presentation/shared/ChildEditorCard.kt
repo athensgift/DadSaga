@@ -103,7 +103,7 @@ private fun Header(
         horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompanionFigure(child.companion, child.gender, child.skin, FIGURE_SIZE.dp)
+        CompanionFigure(child.companion, child.gender, child.skin, child.features, FIGURE_SIZE.dp)
         // As iOS's "\(childTitle) \(number)".
         Text(
             "${Strings.child.text()} ${child.number}",

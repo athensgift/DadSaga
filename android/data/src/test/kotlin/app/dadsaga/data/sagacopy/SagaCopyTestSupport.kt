@@ -88,7 +88,7 @@ internal object SagaCopyFixture {
                                     hair = DadAppearance.Hair.LONG,
                                     hairColor = DadAppearance.HairColor.RED,
                                     beard = DadAppearance.Beard.SHORT,
-                                    glasses = DadAppearance.Glasses.ROUND,
+                                    glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
                                 ),
                             hasPartner = false,
                             removedChildren = listOf(iris),
@@ -162,12 +162,13 @@ internal data class TestEntry(
 /** Builds copies, whole or with exactly one fault, and reads them back. */
 internal object CopyFiles {
     /** The fixture's copy as this build writes it, its photos the fixture's. */
-    fun written(copy: SagaCopy = SagaCopyFixture.copy): ByteArray =
+    fun written(
+        copy: SagaCopy = SagaCopyFixture.copy,
+        app: String = SagaCopyFixture.APP,
+    ): ByteArray =
         runBlocking {
             val out = ByteArrayOutputStream()
-            SagaCopyZipWriter(
-                SagaCopyFixture.APP,
-            ).write(copy, out, photo = { SagaCopyFixture.photo(it) }, progress = {})
+            SagaCopyZipWriter(app).write(copy, out, photo = { SagaCopyFixture.photo(it) }, progress = {})
             out.toByteArray()
         }
 

@@ -9,6 +9,7 @@ import app.dadsaga.application.testDad
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildEdit
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.DadAppearance
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.Gender
@@ -92,7 +93,7 @@ class LocalStoreTests {
                             hair = DadAppearance.Hair.LONG,
                             hairColor = DadAppearance.HairColor.RED,
                             beard = DadAppearance.Beard.SHORT,
-                            glasses = DadAppearance.Glasses.ROUND,
+                            glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
                         ),
                 )
 
@@ -238,11 +239,37 @@ class LocalStoreTests {
                 hair = DadAppearance.Hair.SHORT,
                 hairColor = DadAppearance.HairColor.GREY,
                 beard = DadAppearance.Beard.FULL,
-                glasses = DadAppearance.Glasses.ROUND,
+                glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
             ),
             look,
         )
     }
+
+    /** A part this version can't name is not chosen, and a save of another field leaves it as stored (ADR-0131 §4). */
+    @Test
+    fun `given a child's look this version doesn't know, when renamed, then it reads as not chosen and stays stored`() =
+        runTest {
+            val look =
+                ChildLook(
+                    ChildLook.Hair.BRAIDS,
+                    ChildLook.HairColor.DARK_BLOND,
+                    ChildLook.Accessory.OFF,
+                    ChildLook.Glasses.SQUARE,
+                )
+            val anna = Child(name = "Άννα", birthDay = birthDay, look = look)
+            store().profiles.create(PlayerProfile(id = testDad, children = listOf(anna), heroClassID = "h-cool"))
+            assertEquals(listOf(anna), store().profiles.fetchProfile()?.children)
+            val file = storeFile(directory)
+            raw(file) { it.run("UPDATE child SET hair = 'mohawk', accessory = 'crown'") }
+
+            val renamed = anna.copy(name = "Αννούλα")
+            store().profiles.save(FamilyEdit(changed = listOf(ChildEdit(renamed, setOf(ChildField.NAME)))))
+
+            val read = store().profiles.fetchProfile()?.children
+            assertEquals(listOf(renamed.copy(look = look.copy(hair = null, accessory = null))), read)
+            val kept = "SELECT COUNT(*) FROM child WHERE hair = 'mohawk' AND accessory = 'crown'"
+            assertEquals(1L, raw(file) { it.long(kept) })
+        }
 
     @Test
     fun `given stored events, when fetching, then they come back oldest first with their ids and kinds`() =
