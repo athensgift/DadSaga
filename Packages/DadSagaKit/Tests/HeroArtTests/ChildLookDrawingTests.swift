@@ -1,8 +1,8 @@
 @testable import HeroArt
 import Testing
 
-/// The look chosen for a child, as drawn (ADR-0131 §2, §7). That nothing chosen draws 1.0's is in the golden: the first
-/// ten children of `children.json`.
+/// The look chosen for a child, as drawn (ADR-0131 §2, §7). What nothing chosen draws is in the golden: the first ten
+/// children of `children.json`.
 struct ChildLookDrawingTests {
     typealias Stage = ChildAvatar.Stage
     typealias Gender = ChildAvatar.Gender
@@ -69,6 +69,25 @@ struct ChildLookDrawingTests {
                         #expect(look.worn.map(\.part) == expected, "\(stage) \(gender) \(accessory)")
                     }
                 }
+            }
+        }
+    }
+
+    @Test("Given nothing chosen, when drawn, then a girl's pigtails and ponytail show beside her head at every sway",
+          arguments: [HeroArtCases.rest, HeroArtCases.high, HeroArtCases.low])
+    func tiedHairShowsBesideTheHead(_ pose: HeroPose) throws {
+        let tails: [(stage: Stage, parts: [String])] = [(.preschooler, ["pigtail.left", "pigtail.right"]), (.kid, ["tail"])]
+        for (stage, parts) in tails {
+            let figure = ChildFigureArt.figure(
+                stage: stage, gender: .girl, skin: .medium, traits: [], features: .standard, pose: pose, isCheering: false
+            )
+            let proportions = ChildFigureArt.Proportions(stage)
+            for part in parts {
+                let node = try #require(figure.node(at: ["child", "hairBehind", part]))
+                guard case let .shape(_, size, _) = node.content else { Issue.record("\(part) isn't a shape"); continue }
+                let end = ArtVector(x: 0, y: size.height / 2)
+                let tip = try #require(figure.point(at: ["child", "hairBehind", part], local: end))
+                #expect(abs(tip.x) > proportions.headRadius * proportions.scale, "\(stage) \(part): \(tip.x)")
             }
         }
     }

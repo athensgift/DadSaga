@@ -538,10 +538,11 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 - **Poses are inputs:** rest; "high", the top of every idle wave; "low", decimals no binary fraction holds with the
   eyes mid-blink. `HeroPose(time:)` uses `sin`, which neither platform rounds correctly, so it isn't recorded;
   Kotlin's port has tests of its own (ADR-0095).
-- **The first 10 children** are 1.0's, whose trees never change (ADR-0131 §7). They hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
+- **The first 10 children** are 1.0's, whose trees change only by the girls' pigtails and ponytail (ADR-0131
+  §7). They hold every stage and gender, each trait (the dummy without a smile or a tooth), every skin tone
   twice, each stage cheering once and a baby who walks, in the same three poses.
 - **The 30 after them** are ADR-0131's: each style at each stage that can wear it, each accessory, colour and pair of
-  glasses, some parts left to 1.0's, and a baby with a style he can't wear. Their inputs have `features`, which holds only
+  glasses, some parts not chosen, and a baby with a style he can't wear. Their inputs have `features`, which holds only
   the parts that are chosen; a child with nothing chosen has no such key.
 - **Not recorded:** the wardrobe's detailed icons (letters, dashed strokes), which come with Android's 2.9a.
 

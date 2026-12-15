@@ -1,6 +1,6 @@
 import Foundation
 
-/// The hair the dad chose for a child, the same for every gender (ADR-0131 §7). Parts are placed from the head's centre,
+/// A child's hair, the same for every gender (ADR-0131 §7). Parts are placed from the head's centre,
 /// in shares of its radius, so a style keeps its form as the child grows.
 struct ChildHair {
     let style: ChildFeatures.Hair
@@ -93,12 +93,12 @@ struct ChildHair {
         case .little: little
         case .short: short
         case .curly: curls
-        case .afro: [Self.cap(radius: radius, depth: 0.55, color: color)]
-        case .long, .ponytail: [Self.cap(radius: radius, depth: 0.8, color: color)]
-        case .pigtails: [Self.cap(radius: radius, depth: stage == .toddler ? 0.6 : 0.8, color: color)]
-            + (stage == .toddler ? Self.buns(radius: radius, color: color) : [])
+        case .afro: [cap(depth: 0.55)]
+        case .long, .ponytail: [cap(depth: stage == .kid ? 0.9 : 0.8)]
+        case .pigtails: [cap(depth: stage == .toddler ? 0.6 : 0.8)]
+            + (stage == .toddler ? buns : [])
         case .braids: [
-            Self.cap(radius: radius, depth: 0.7, color: color),
+            cap(depth: 0.7),
             .shape("parting", .capsule, 1.3, radius * 0.6, .solid(scalp), y: -radius * 0.72)
         ]
         }
@@ -106,7 +106,6 @@ struct ChildHair {
 
     /// A baby's curl, over the faintest shadow once he stands.
     private var little: [ArtNode] {
-        let curl = Self.curl(radius: radius, color: color)
         guard stage != .baby else { return [curl] }
         var shadow = color
         shadow.opacity = 0.15
@@ -114,11 +113,19 @@ struct ChildHair {
                        clip: .rect(x: 0, y: 0, width: radius * 2, height: radius * 0.6)), curl]
     }
 
-    /// Today's hair of a boy, at every age.
+    /// Three tufts on the youngest, a fringe from the preschooler on.
     private var short: [ArtNode] {
         switch stage {
-        case .baby, .toddler: Self.tufted(radius: radius, color: color)
-        case .preschooler, .kid: Self.fringed(radius: radius, stage: stage, color: color)
+        case .baby, .toddler:
+            [cap(depth: 0.6)] + [-5.0, 0, 5].enumerated().map { index, x in
+                .shape("tuft.\(index)", .capsule, 4, 8, .solid(color), x: x, y: -radius - 2, rotation: .degrees(x * 3))
+            }
+        case .preschooler, .kid:
+            [
+                cap(depth: stage == .kid ? 0.9 : 0.75),
+                .shape("fringe", .capsule, radius * 1.1, 7, .solid(color), x: -3, y: -radius * 0.62,
+                       rotation: .degrees(-12))
+            ]
         }
     }
 
@@ -128,40 +135,27 @@ struct ChildHair {
             let angle = degrees * .pi / 180
             return ArtVector(x: radius * 0.9 * cos(angle), y: radius * 0.86 * sin(angle))
         }
-        return [Self.cap(radius: radius, depth: 0.1, color: color)] + places.enumerated().map { index, place in
+        return [cap(depth: 0.1)] + places.enumerated().map { index, place in
             .shape("curl.\(index)", .circle, radius * 0.6, radius * 0.6, .solid(color), x: place.x, y: place.y)
         }
     }
 
-    // MARK: Pieces 1.0's hair shares
+    // MARK: Pieces
 
-    static func curl(radius: Double, color: ArtColor) -> ArtNode {
+    private var curl: ArtNode {
         .shape("curl", .ellipseArc(start: 0.1, end: 0.8), 8, 8, .stroke(color, ArtStroke(width: 2.5, cap: .round)),
                y: -radius + 1)
     }
 
-    static func tufted(radius: Double, color: ArtColor) -> [ArtNode] {
-        [cap(radius: radius, depth: 0.6, color: color)] + [-5.0, 0, 5].enumerated().map { index, x in
-            .shape("tuft.\(index)", .capsule, 4, 8, .solid(color), x: x, y: -radius - 2, rotation: .degrees(x * 3))
-        }
-    }
-
-    static func fringed(radius: Double, stage: ChildAvatar.Stage, color: ArtColor) -> [ArtNode] {
-        [
-            cap(radius: radius, depth: stage == .kid ? 0.9 : 0.75, color: color),
-            .shape("fringe", .capsule, radius * 1.1, 7, .solid(color), x: -3, y: -radius * 0.62, rotation: .degrees(-12))
-        ]
-    }
-
-    static func buns(radius: Double, color: ArtColor) -> [ArtNode] {
-        sides.map { name, side in
+    private var buns: [ArtNode] {
+        Self.sides.map { name, side in
             .shape("bun.\(name)", .circle, 11, 11, .solid(color), x: side * (radius + 2), y: -radius * 0.6)
         }
     }
 
     /// Hair covering the top of the head; `depth` is how far down the sides it reaches (0...1 of the radius). It was a
     /// circle masked by a rectangle aligned to its top.
-    static func cap(radius: Double, depth: Double, color: ArtColor) -> ArtNode {
+    private func cap(depth: Double) -> ArtNode {
         let side = radius * 2 + 3
         return .shape("cap", .circle, side, side, .solid(color),
                       clip: .rect(x: 0, y: 0, width: side, height: radius * (0.55 + depth * 0.45)))

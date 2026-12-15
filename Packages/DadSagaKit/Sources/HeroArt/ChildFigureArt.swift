@@ -81,10 +81,9 @@ private struct Body {
     private var torsoCentre: Double { torsoBottom - torso.height / 2 }
     private var headCentre: Double { torsoBottom - torso.height - radius + 5 }
     private var hair: ArtColor { .hair(features.hairColor?.tone ?? skin.naturalHair.tones.hair) }
-    private var chosenHair: ChildHair? {
-        features.hair.map {
-            ChildHair(style: $0, stage: stage, radius: radius, color: hair, scalp: .skin(skin, .shade), sway: pose.sway)
-        }
+    private var style: ChildHair {
+        ChildHair(style: features.hair ?? .standard(stage, gender), stage: stage, radius: radius, color: hair,
+                  scalp: .skin(skin, .shade), sway: pose.sway)
     }
     private var clothes: ArtPaint { .gradient(.clothes(stage, .base), .clothes(stage, .shade)) }
     private static let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
@@ -265,46 +264,16 @@ private struct Body {
 
     // MARK: Hair
 
-    /// Hair that hangs behind the head (ponytails, pigtails), drawn before it.
+    /// Hair that hangs behind the head, drawn before it.
     private var hairBehind: ArtNode? {
-        if let chosenHair {
-            let parts = chosenHair.behind
-            return parts.isEmpty ? nil : .group("hairBehind", parts, y: headCentre)
-        }
-        return switch (stage, gender) {
-        case (.preschooler, .girl):
-            .group("hairBehind", Self.sides.map { name, side in
-                .shape("pigtail.\(name)", .capsule, 9, 18, .solid(hair), x: side * (radius + 3), y: -2,
-                       rotation: .degrees(side * (25 + pose.sway), y: -9))
-            }, y: headCentre)
-        case (.kid, .girl):
-            .group("hairBehind", [
-                .shape("ponytail", .capsule, 12, 32, .solid(hair), x: radius + 2, y: -radius * 0.2,
-                       rotation: .degrees(28 + pose.sway, y: -16))
-            ], y: headCentre)
-        default: nil
-        }
+        let parts = style.behind
+        return parts.isEmpty ? nil : .group("hairBehind", parts, y: headCentre)
     }
 
     /// Hair over the head and what is worn in it, centred on the head.
-    private var hairOnTop: ArtNode {
-        .group("hair", (chosenHair?.onTop ?? todaysHair) + accessory, y: headCentre)
-    }
+    private var hairOnTop: ArtNode { .group("hair", style.onTop + accessory, y: headCentre) }
 
-    /// 1.0's, by age and gender.
-    private var todaysHair: [ArtNode] {
-        switch (stage, gender) {
-        case (.baby, _): [ChildHair.curl(radius: radius, color: hair)]
-        case (.toddler, .boy): ChildHair.tufted(radius: radius, color: hair)
-        case (.toddler, .girl):
-            [ChildHair.cap(radius: radius, depth: 0.6, color: hair)] + ChildHair.buns(radius: radius, color: hair)
-        case (.preschooler, .boy), (.kid, .boy): ChildHair.fringed(radius: radius, stage: stage, color: hair)
-        case (.preschooler, .girl): [ChildHair.cap(radius: radius, depth: 0.8, color: hair)]
-        case (.kid, .girl): [ChildHair.cap(radius: radius, depth: 0.9, color: hair)]
-        }
-    }
-
-    /// The dad's choice, in one form for every age and gender, or 1.0's.
+    /// The dad's choice, in one form for every age and gender, or the standard.
     private var accessory: [ArtNode] {
         switch features.accessory {
         case .off: []

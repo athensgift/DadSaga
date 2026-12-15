@@ -211,8 +211,8 @@ enum HeroArtCases {
 
     static let children: [Child] = todaysChildren + chosenChildren
 
-    /// 1.0's ten, whose trees never change (ADR-0131 §7): every stage and gender, each trait, every skin tone twice, each
-    /// stage cheering once, a walking baby.
+    /// 1.0's ten, whose trees change only by the girls' pigtails and ponytail (ADR-0131 §7): every stage and gender, each
+    /// trait, every skin tone twice, each stage cheering once, a walking baby.
     private static let todaysChildren: [Child] = [
         // The dummy.
         child(.baby, .boy, .mediumLight, [], "rest"),
@@ -229,7 +229,7 @@ enum HeroArtCases {
     ]
 
     /// ADR-0131's: each style a stage can wear, each accessory at each stage, each colour and both glasses, some parts
-    /// left to 1.0's, a baby with a style he can't wear.
+    /// not chosen, a baby with a style he can't wear.
     private static let chosenChildren: [Child] = [
         child(.baby, .boy, .light, [], "rest", .init(hair: .little, hairColor: .red, accessory: .clip, glasses: .round)),
         child(.baby, .girl, .medium, [], "high", .init(hair: .short, hairColor: .black)),

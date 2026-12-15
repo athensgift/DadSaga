@@ -65,7 +65,7 @@ it and the brows follow the hair colour, as §7 says.
 
 ### 2. The child's look
 - **Domain:** `ChildLook(hair: Hair?, hairColor: HairColor?, accessory: Accessory?, glasses: Glasses?)` on `Child.look`,
-  every part optional. **nil is "not chosen"**, and draws for that part exactly what 1.0 draws, at every stage.
+  every part optional. **nil is "not chosen"**, and draws for that part what 1.0 draws, at every stage (one fix: §7).
 
   | Part | Options (stored value) | nil |
   |---|---|---|
@@ -191,8 +191,11 @@ eyes or the crest's letter.
 - **The one change to 1.0's drawing** (owner, 2026-12-15): between short hair and the curve of the head the background
   showed through at the temples. A patch of the hair's colour behind the face (`hair.under`) closes it; every style that
   had the gap has the patch. The dad's look is the one he chose, drawn whole.
-- **What proves nothing else moved:** without that patch, the trees of the 13 dads and 10 children already in `dad.json`
-  and `children.json` stay the same; only the name of a glasses input may change. New figures are added after them: each hair on a
+- **And one to 1.0's girls** (owner, 2026-12-15): from the preschooler on, the pigtails and the ponytail leaned inwards and
+  hid behind the head. Hair not chosen is now one of the same styles the dad can choose (`ChildFeatures.Hair.standard`),
+  so they fall outwards, beside it. A girl nobody chose hair for shows the fix.
+- **What proves nothing else moved:** without that patch and the girls' `hairBehind`, the trees of the 13 dads and 10
+  children already in `dad.json` and `children.json` stay the same; only the name of a glasses input may change. New figures are added after them: each hair on a
   free, a capped and a banded hero, each beard, the two mixed colours with and without a beard, each glasses choice on
   Smart, Cool and one other; each child style at each stage, each accessory. Beside them, rules tested over every
   combination: no hair part above a hat's edge, a turban with no hat, the worn glasses table of §1, the tones table above,

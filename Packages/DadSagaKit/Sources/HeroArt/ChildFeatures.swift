@@ -1,15 +1,25 @@
 import DesignSystem
 
-/// A child's own look (ADR-0131 §2): each part is the dad's choice, or `nil`, which draws 1.0's for the child's age and
-/// gender.
+/// A child's own look (ADR-0131 §2): each part is the dad's choice, or `nil`, which draws the standard for the child's
+/// age and gender.
 public struct ChildFeatures: Equatable, Sendable {
     public enum Hair: Sendable, CaseIterable {
         /// Little or none.
         case little
         case short, curly, afro, long, ponytail, pigtails, braids
 
-        /// The styles short hair can wear; a baby with another is drawn with `short`.
+        /// The styles a baby can wear; with another he is drawn with `short`.
         static let ofABaby: [Self] = [.little, .short, .curly]
+
+        /// What a child wears until the dad chooses, by age and gender.
+        static func standard(_ stage: ChildAvatar.Stage, _ gender: ChildAvatar.Gender) -> Self {
+            switch (stage, gender) {
+            case (.baby, _): .little
+            case (_, .boy): .short
+            case (.toddler, .girl), (.preschooler, .girl): .pigtails
+            case (.kid, .girl): .ponytail
+            }
+        }
     }
 
     public enum HairColor: Sendable, CaseIterable { case black, brown, darkBlond, blond, red }
