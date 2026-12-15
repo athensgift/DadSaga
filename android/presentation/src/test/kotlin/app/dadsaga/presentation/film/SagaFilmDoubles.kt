@@ -28,6 +28,7 @@ import java.util.UUID
  */
 class FakeSagaFilmRendering : SagaFilmRendering {
     val scripts = mutableListOf<SagaFilmScript>()
+
     /** The films on the phone: made, and not discarded since. */
     val films = mutableListOf<File>()
     var cancels = 0
