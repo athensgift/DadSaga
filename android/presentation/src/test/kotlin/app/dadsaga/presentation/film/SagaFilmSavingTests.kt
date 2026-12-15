@@ -34,7 +34,7 @@ class SagaFilmSavingTests {
         val sut = sheet()
         sut.makeFilm(reduceMotion = false)
         runCurrent()
-        renderer.finish(File("Άννα – DadSaga.mp4"))
+        renderer.finish(File("DadSaga-Anna.mp4"))
         runCurrent()
         return sut
     }
@@ -54,7 +54,7 @@ class SagaFilmSavingTests {
             runCurrent()
 
             assertEquals(SagaFilmSave.Saved(Strings.filmSaved), sut.made.save)
-            assertEquals(listOf(File("Άννα – DadSaga.mp4") to "Άννα – DadSaga"), saver.saved)
+            assertEquals(listOf(File("DadSaga-Anna.mp4") to "DadSaga-Anna"), saver.saved)
             assertNull(sut.saveToGallery())
         }
 

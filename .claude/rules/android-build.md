@@ -31,7 +31,7 @@ The build fails when one is broken; this says why and what goes with it.
   `<device-transfer>` section; the same task checks it.
 - **`android/contract-pending.json`** (ADR-0083 §6) is `[]` unless a rule change recorded its goldens before its Kotlin
   port: then one `{"golden": "contract/<path>", "pullRequest": <number>}` per failing golden. In CI, on an
-  Android release or hotfix branch and on its pull request into `develop`, a non-empty list fails `check`, and
+  Android release or hotfix branch and on its pull request, whatever the base, a non-empty list fails `check`, and
   `bundleRelease` fails there and on any bundle signed with the upload key (the Mac's).
 - **The contract replay** (`contract/README.md`) is the `Contract…` suites in `android/data/src/test`,
   `android/heroart/src/test` and `android/presentation/src/test`, named as the Swift suites they replay, through the test-only `:contractreplay` module

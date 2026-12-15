@@ -33,7 +33,7 @@ class MediaStoreFilmSaverDeviceTests {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val resolver = context.contentResolver
     private val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-    private val name = "Test ${UUID.randomUUID()} – DadSaga"
+    private val name = "DadSaga-Test-${UUID.randomUUID()}"
     private val film = File(context.cacheDir, "$name.mp4").apply { writeBytes(ByteArray(BYTES) { it.toByte() }) }
 
     @After

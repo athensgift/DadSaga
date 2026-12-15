@@ -30,7 +30,7 @@ data class SagaFilmScript(
     val scenes: List<SagaFilmScene>,
     /** The track chosen; the renderer opens it. */
     val music: Soundtrack,
-    /** The film's file name without its extension, e.g. "Άννα – DadSaga". Safe as one path component. */
+    /** The film's file name without its extension, e.g. "DadSaga-Anna": ASCII, no space. */
     val title: String,
 )
 

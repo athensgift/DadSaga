@@ -104,7 +104,7 @@ hasn't seen (ADR-0112 §3).
       the Play Store link on the same page.
 - [ ] On the owner's phone (the Samsung A32): install from Play, open it, and check that Settings' Version says
       `<versionName>`.
-- The branch stays open: it is tagged and merged back at the production rollout ("Tag, GitHub Release and merge
+- The branch stays open: it is tagged at the production rollout and merged back after it ("Tag, GitHub Release and merge
   back").
 
 ## Production
@@ -182,8 +182,12 @@ last=<the commit in the last release's name>
 - [ ] **`android/contract-pending.json` is `[]`** on the release branch: every golden the Swift side recorded is
       ported. CI's `android-tests` fails on a release or hotfix branch otherwise, and `bundleRelease` fails on a signed
       bundle.
-- [ ] In the merge back's pull request (below): `.claude/rules/android.md` loses the line that records the copy's
-      fixture again before the first production release, and says the schema's `1.json` and the fixture are frozen.
+- [ ] **The freeze's tests** pass in CI on the release branch, their pinned values unchanged since 1.0.0:
+      `StoreVersioningTests` pins schema 1's identity hash, `StoreV1FixtureTests` opens the store 1.0 wrote
+      (`android/data/src/test/resources/store/v1/DadSaga.db`) and reads it back whole, `SagaCopyV1FixtureTests` pins
+      `copy.zip`'s SHA-256 and that the writer still makes it, and `FrozenNamesTests` the names of ADR-0089 §8 and
+      the reminder's file. A change to a pinned value is never a new pin: the store's is version 2 with a `Migration`,
+      the copy's format 2 with its own fixture, a name's a migration of the file.
 
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to
@@ -234,5 +238,6 @@ rollout**.
   gh release create android/v<version> --verify-tag --title "DadSaga for Android <version>" --notes-file <notes.md>
   ```
 - [ ] Merge `release/android/<version>` into `develop` through a PR, with a merge commit (never squashed or rebased, so
-      the tagged commit stays in `develop`'s history), and delete the branch.
+      the tagged commit stays in `develop`'s history), and delete the branch. For 1.0.0 it goes through `feature/1.1`
+      instead, once both stores have approved (ADR-0134 §3).
 - [ ] `docs/ROADMAP.md`: Android 1.0 released, with the date.

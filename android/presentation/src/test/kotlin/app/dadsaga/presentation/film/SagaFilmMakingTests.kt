@@ -52,12 +52,12 @@ class SagaFilmMakingTests {
             renderer.report(1.5)
             assertEquals(1.0, sut.making.progress)
 
-            val file = File("Άννα – DadSaga.mp4")
+            val file = File("DadSaga-Anna.mp4")
             renderer.finish(file)
             runCurrent()
 
             assertEquals(file, sut.made.file)
-            assertEquals("Άννα – DadSaga", sut.made.title)
+            assertEquals("DadSaga-Anna", sut.made.title)
             assertEquals(SagaFilmFormat.VERTICAL, sut.made.format)
             assertEquals(SagaFilmSave.Idle, sut.made.save)
             assertEquals(Strings.shareTheFilm, sut.made.shareTitle)
@@ -245,7 +245,7 @@ class SagaFilmMakingTests {
             assertTrue(sut.state.value is SagaFilmViewState.Making)
             renderer.finish()
             runCurrent()
-            assertEquals("Άννα – DadSaga", sut.made.title)
+            assertEquals("DadSaga-Anna", sut.made.title)
             assertEquals(1, renderer.scripts.size)
         }
 

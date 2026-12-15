@@ -42,7 +42,7 @@ class SagaFilmTimelineBuilderTests {
             reduceMotion = false,
             scenes = cards.map { SagaFilmScene(2.5, it) },
             music = SagaFilmFixture.music,
-            title = "x – DadSaga",
+            title = "DadSaga-x",
         )
 
     @Test
