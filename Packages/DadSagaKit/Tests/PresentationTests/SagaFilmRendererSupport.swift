@@ -22,7 +22,7 @@ enum FilmCards {
         family: SagaFilmFamily(
             hero: .cool, heroSkin: .mediumDark, heroAppearance: .standard, heroGear: [.burpCloth, .mug], medals: 2,
             child: CompanionModel(
-                id: UUID(), name: "Άννα", spokenName: "Άννα", stage: .toddler, gender: .girl, skin: .medium,
+                id: UUID(), name: "Άννα", spokenName: "Άννα", stage: .toddler, gender: .girl, skin: .medium, look: .standard,
                 traits: [.smile, .walks]
             )
         )

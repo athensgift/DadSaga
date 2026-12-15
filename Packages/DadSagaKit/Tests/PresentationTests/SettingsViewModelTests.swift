@@ -15,7 +15,7 @@ struct SettingsViewModelTests {
         heroClasses: HeroStub.catalog.heroClasses,
         heroClassID: "h-cool",
         skinTone: .mediumDark,
-        appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .none),
+        appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros),
         appearanceOptions: []
     )
 

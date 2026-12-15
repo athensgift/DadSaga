@@ -84,6 +84,7 @@ struct FamilyStage: View {
             stage: companion.stage,
             gender: companion.gender,
             skin: companion.skin,
+            look: companion.look,
             size: size,
             cheerTrigger: taps[companion.id, default: 0] + (isSelected ? cheerTrigger : 0),
             traits: companion.traits

@@ -70,6 +70,21 @@ struct FamilyViewModelTests {
         #expect(edit?.hasPartner == nil)
     }
 
+    @Test("Given a child with a look, when only the name changes and is saved, then the look is neither sent nor lost")
+    func renameKeepsTheLook() async {
+        var profile = HeroStub.profile
+        profile.children[0].look = ChildLook(hair: .afro, hairColor: .red, accessory: .off, glasses: .round)
+        let sut = makeSUT(profile: profile)
+        await sut.onAppear()
+        sut.family.children[0].name = "Νικόλας"
+
+        await sut.save()
+
+        let edit = await update.saved
+        #expect(edit?.changed.map(\.fields) == [[.name]])
+        #expect(edit?.changed.first?.child.look == profile.children[0].look)
+    }
+
     @Test("Given two children, when one is removed and saved, then only its id is sent")
     func removalSendsOnlyTheID() async {
         let sut = makeSUT(profile: HeroStub.family)

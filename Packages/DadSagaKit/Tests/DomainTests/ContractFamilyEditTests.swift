@@ -37,7 +37,7 @@ struct ContractFamilyEditTests {
     func differencesCoverEachPart() throws {
         let edits = try FamilyEditContract.recorded().differences.map(\.edit)
         let fields = Set(edits.flatMap(\.changed).flatMap(\.fields))
-        #expect(fields == ["birthDay", "gender", "name", "skinTone"])
+        #expect(fields == ["accessory", "birthDay", "gender", "glasses", "hair", "hairColor", "name", "skinTone"])
         #expect(edits.contains { $0.changed.contains { $0.fields.count == 4 } })
         #expect(edits.contains { $0.hasPartner == true } && edits.contains { $0.hasPartner == false })
         #expect(edits.contains { !$0.added.isEmpty } && edits.contains { $0.removedIDs.count > 1 })

@@ -300,14 +300,14 @@ extension ProfileRulesContract {
     // swiftlint:disable:next large_tuple
     private static let heroEditCases: [(String, HeroEdit, [HeroClass])] = [
         ("noHeroNoClasses", HeroEdit(), []),
-        ("lookOnlyNoClasses", HeroEdit(beard: DadAppearance.Beard.none, glasses: DadAppearance.Glasses.none), []),
+        ("lookOnlyNoClasses", HeroEdit(beard: DadAppearance.Beard.none, glasses: .heros), []),
         ("currentID", HeroEdit(heroClassID: "h-bold"), heroClasses),
         ("unknownID", HeroEdit(heroClassID: "nope"), heroClasses),
         ("formerID", HeroEdit(heroClassID: "h-brave"), heroClasses),
         ("emptyID", HeroEdit(heroClassID: ""), heroClasses),
         ("everyPart",
          HeroEdit(heroClassID: "h-calm", dadSkinTone: .mediumDark, hair: .curly, hairColor: .grey, beard: .short,
-                  glasses: .round),
+                  glasses: .roundUnderHeros),
          heroClasses)
     ]
 }

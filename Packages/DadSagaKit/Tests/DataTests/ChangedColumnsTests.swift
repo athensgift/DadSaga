@@ -13,7 +13,7 @@ struct ChangedColumnsTests {
     var storeURL: URL { directory.appending(path: "DadSaga.store") }
     let lena = Child(name: "Λένα", birthDay: .day(2025, 6, 2), gender: .girl, skinTone: .light)
     let nikos = Child(name: "Νίκος", birthDay: nil)
-    let look = DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .none)
+    let look = DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros)
 
     /// A store on disk with the dad, Λένα and Νίκος, and one entry of his.
     func onboarded() async throws -> (store: LocalStore, entry: ProgressEvent) {
@@ -311,5 +311,30 @@ struct ChangedColumnsTests {
         try await store.profiles.save(FamilyEdit(added: [other], removedIDs: [other.id]))
 
         #expect(try await store.profiles.fetchProfile()?.children == [lena, nikos])
+    }
+}
+
+// A child's look (ADR-0131 §2).
+extension ChangedColumnsTests {
+    @Test("Given a child, when one part of the look is chosen, then only its column; when not chosen again, the same one")
+    func eachPartOfTheLookIsItsOwnColumn() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let (store, _) = try await onboarded()
+        let all = ChildLook(hair: .afro, hairColor: .red, accessory: .off, glasses: .square)
+        let parts: [(ChildField, PartialKeyPath<ChildRecord> & Sendable)] = [
+            (.hair, \.hair), (.hairColor, \.hairColor), (.accessory, \.accessory), (.glasses, \.glasses)
+        ]
+
+        for look in [all, ChildLook()] {
+            var changed = lena
+            changed.look = look
+            for (field, column) in parts {
+                let written = try await changes {
+                    try await store.profiles.save(FamilyEdit(changed: [ChildEdit(child: changed, fields: [field])]))
+                }
+                #expect(written == [[.update(ChildRecord.self, [column])]], "\(field)")
+            }
+            #expect(try await store.profiles.fetchProfile()?.children.first?.look == look)
+        }
     }
 }

@@ -118,7 +118,7 @@ extension SyncBench {
     func onboard(_ phone: SyncPhone) async throws -> ProgressEvent {
         try await phone.store.profiles.create(PlayerProfile(
             children: [lena, nikos], heroClassID: "h-cool",
-            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .none)
+            dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .heros)
         ))
         _ = try await phone.store.outfit.setChoice(.hidden, for: .care)
         await phone.offers.markAnswered("\(lena.id.uuidString)/birthday/1")

@@ -19,7 +19,7 @@ struct HeroSettingsViewModelTests {
             heroClasses: HeroStub.catalog.heroClasses,
             heroClassID: "h-cool",
             skinTone: .mediumDark,
-            appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .none),
+            appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros),
             appearanceOptions: options
         )
     ) -> HeroSettingsViewModel {
@@ -67,7 +67,7 @@ struct HeroSettingsViewModelTests {
         let saved = await update.saves.last
         #expect(saved?.heroClassID == "h-cool")
         #expect(saved?.skinTone == .mediumDark)
-        #expect(saved?.appearance == DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .none))
+        #expect(saved?.appearance == DadAppearance(hair: .curly, hairColor: .black, beard: .none, glasses: .heros))
     }
 
     @Test("Given the Cool Dad, when choosing his own hero again, then nothing is stored")
@@ -94,7 +94,7 @@ struct HeroSettingsViewModelTests {
         let last = await update.saves.last
         #expect(last?.heroClassID == "h-super")
         #expect(last?.skinTone == .light)
-        #expect(last?.appearance.glasses == .round)
+        #expect(last?.appearance.glasses == .roundUnderHeros)
         #expect(sut.previewLook == .hero)
     }
 
@@ -200,7 +200,7 @@ actor SpyUpdateHero: UpdateHeroUseCase {
     private(set) var saves: [Save] = []
     private var held = PlayerProfile(
         id: UUID(), children: [], heroClassID: "h-cool", dadSkinTone: .mediumDark,
-        dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .none)
+        dadAppearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros)
     )
     private var shouldFail = false
     private var shouldDelay = false

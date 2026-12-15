@@ -2,9 +2,9 @@ import Application
 import Domain
 import Foundation
 
-// Format 1 of a copy of the saga (ADR-0057 §3, §4). FROZEN once released on the App Store: a copy written by any
-// version that wrote format 1 is read with exactly these types. A change to what a copy holds is then `SagaCopyV2DTO`,
-// not an edit here. Until that first release nothing has shipped, and format 1 changes in place (ADR-0060 §1).
+// Format 1 of a copy of the saga (ADR-0057 §3, §4), as 1.0 wrote it. FROZEN: every copy in format 1 is read with exactly
+// these types, and a change to what a copy holds is a new format (`SagaCopyV2DTO`), which takes from here the parts it
+// doesn't change. It is still written, for a saga it can name whole (ADR-0131 §5).
 //
 // `hero.id`, each child's `removed` and each entry's `author` are required (ADR-0065 §5), so a copy made before they
 // were added is damaged: nothing had shipped, and no reader is kept for those.
@@ -19,6 +19,7 @@ struct SagaCopyManifestHead: Decodable {
     let formatVersion: Int
 }
 
+/// The manifest of formats 1 and 2, which differ only in `saga.json`.
 struct SagaCopyManifestV1: Codable, Equatable {
     let kind: String
     let formatVersion: Int
@@ -92,6 +93,7 @@ struct SagaCopySagaV1: Codable, Equatable {
     let answeredOccasionIDs: [String]
 }
 
+/// The checksums of formats 1 and 2.
 struct SagaCopyChecksumsV1: Codable, Equatable {
     /// SHA-256 of each entry before `checksums.json`, in lowercase hex, by path.
     let sha256: [String: String]
@@ -100,10 +102,10 @@ struct SagaCopyChecksumsV1: Codable, Equatable {
 // MARK: - Mapping
 
 extension SagaCopyManifestV1 {
-    init(copy: SagaCopy, app: String) {
+    init(copy: SagaCopy, app: String, formatVersion: Int) {
         self.init(
             kind: SagaCopyFormat.kind,
-            formatVersion: 1,
+            formatVersion: formatVersion,
             madeAt: copy.madeAt.timeIntervalSinceReferenceDate,
             app: app,
             photoCount: copy.saga.photoIDs.count
@@ -112,48 +114,28 @@ extension SagaCopyManifestV1 {
 }
 
 extension SagaCopySagaV1 {
-    init(copy: SagaCopy) {
+    /// Nil when the saga holds something format 1 has no name for: a look 1.0 didn't have (ADR-0131 §5).
+    init?(copy: SagaCopy) {
         let profile = copy.saga.profile
+        let look = profile.dadAppearance
+        let family = profile.children + profile.removedChildren
+        guard let hair = SagaCopyNamesV1.name(of: look.hair), let hairColor = SagaCopyNamesV1.name(of: look.hairColor),
+              let beard = SagaCopyNamesV1.name(of: look.beard), let glasses = SagaCopyNamesV1.name(of: look.glasses),
+              family.allSatisfy({ $0.look == ChildLook() }) else { return nil }
         hero = Hero(
-            id: profile.id,
-            classID: profile.heroClassID,
-            skinTone: SagaCopyNamesV1.name(of: profile.dadSkinTone),
-            hair: SagaCopyNamesV1.name(of: profile.dadAppearance.hair),
-            hairColor: SagaCopyNamesV1.name(of: profile.dadAppearance.hairColor),
-            beard: SagaCopyNamesV1.name(of: profile.dadAppearance.beard),
-            glasses: SagaCopyNamesV1.name(of: profile.dadAppearance.glasses),
-            hasPartner: profile.hasPartner
+            id: profile.id, classID: profile.heroClassID, skinTone: SagaCopyNamesV1.name(of: profile.dadSkinTone),
+            hair: hair, hairColor: hairColor, beard: beard, glasses: glasses, hasPartner: profile.hasPartner
         )
-        let family = profile.children.map { ($0, false) } + profile.removedChildren.map { ($0, true) }
-        children = family.map { child, removed in
-            Child(
-                id: child.id, name: child.name, birthDay: child.birthDay.map(SagaCopyNamesV1.name(of:)),
-                gender: SagaCopyNamesV1.name(of: child.gender), skinTone: SagaCopyNamesV1.name(of: child.skinTone),
-                removed: removed
-            )
-        }
-        entries = copy.saga.events.map { event in
-            let (kind, contentID) = SagaCopyNamesV1.names(of: event.kind)
-            return Entry(
-                id: event.id, author: event.authorID, kind: kind, contentID: contentID, childID: event.childID,
-                date: event.date.timeIntervalSinceReferenceDate, note: event.note, photos: event.photoIDs
-            )
-        }
-        wardrobe = Skill.allCases.compactMap { skill in
-            switch copy.saga.outfit.choice(for: skill) {
-            case .automatic: nil
-            case .hidden: WardrobeChoice(skill: SagaCopyNamesV1.name(of: skill), choice: "hidden", itemID: nil)
-            case .item(let id): WardrobeChoice(skill: SagaCopyNamesV1.name(of: skill), choice: "item", itemID: id)
-            }
-        }
-        let kept = copy.saga.kept
-        standing = Standing(titleID: kept.titleID, seenTitleID: kept.seenTitleID)
+        children = profile.children.map { Child($0, removed: false) }
+            + profile.removedChildren.map { Child($0, removed: true) }
+        entries = copy.saga.events.map(Entry.init)
+        wardrobe = WardrobeChoice.all(of: copy.saga.outfit)
+        standing = Standing(titleID: copy.saga.kept.titleID, seenTitleID: copy.saga.kept.seenTitleID)
         answeredOccasionIDs = copy.answeredOccasionIDs.sorted()
     }
 
     /// Throws `.damaged` for any value format 1 doesn't have.
     func toDomain(madeAt: Date) throws(SagaCopyError) -> SagaCopy {
-        let tone = try SagaCopyNamesV1.skinTone(hero.skinTone)
         let look = DadAppearance(
             hair: try SagaCopyNamesV1.hair(hero.hair), hairColor: try SagaCopyNamesV1.hairColor(hero.hairColor),
             beard: try SagaCopyNamesV1.beard(hero.beard), glasses: try SagaCopyNamesV1.glasses(hero.glasses)
@@ -162,13 +144,45 @@ extension SagaCopySagaV1 {
         var removed: [Domain.Child] = []
         for child in children {
             let read = Domain.Child(
-                id: child.id, name: child.name, birthDay: try child.birthDay.map { day throws(SagaCopyError) in
-                    try SagaCopyNamesV1.day(day)
-                },
+                id: child.id, name: child.name, birthDay: try SagaCopyNamesV1.birthDay(child.birthDay),
                 gender: try SagaCopyNamesV1.gender(child.gender), skinTone: try SagaCopyNamesV1.skinTone(child.skinTone)
             )
             if child.removed { removed.append(read) } else { family.append(read) }
         }
+        let saga = StoredSaga(
+            profile: PlayerProfile(
+                id: hero.id, children: family, heroClassID: hero.classID,
+                dadSkinTone: try SagaCopyNamesV1.skinTone(hero.skinTone), dadAppearance: look,
+                hasPartner: hero.hasPartner, removedChildren: removed
+            ),
+            events: try Entry.events(entries),
+            outfit: try WardrobeChoice.outfit(wardrobe),
+            kept: KeptStanding(titleID: standing.titleID, seenTitleID: standing.seenTitleID)
+        )
+        return SagaCopy(saga: saga, answeredOccasionIDs: Set(answeredOccasionIDs), madeAt: madeAt)
+    }
+}
+
+private extension SagaCopySagaV1.Child {
+    init(_ child: Domain.Child, removed: Bool) {
+        self.init(
+            id: child.id, name: child.name, birthDay: child.birthDay.map(SagaCopyNamesV1.name(of:)),
+            gender: SagaCopyNamesV1.name(of: child.gender), skinTone: SagaCopyNamesV1.name(of: child.skinTone),
+            removed: removed
+        )
+    }
+}
+
+extension SagaCopySagaV1.Entry {
+    init(_ event: ProgressEvent) {
+        let (kind, contentID) = SagaCopyNamesV1.names(of: event.kind)
+        self.init(
+            id: event.id, author: event.authorID, kind: kind, contentID: contentID, childID: event.childID,
+            date: event.date.timeIntervalSinceReferenceDate, note: event.note, photos: event.photoIDs
+        )
+    }
+
+    static func events(_ entries: [Self]) throws(SagaCopyError) -> [ProgressEvent] {
         var events: [ProgressEvent] = []
         for entry in entries {
             events.append(ProgressEvent(
@@ -177,6 +191,22 @@ extension SagaCopySagaV1 {
                 date: Date(timeIntervalSinceReferenceDate: entry.date), note: entry.note, photoIDs: entry.photos
             ))
         }
+        return events
+    }
+}
+
+extension SagaCopySagaV1.WardrobeChoice {
+    static func all(of outfit: Outfit) -> [Self] {
+        Skill.allCases.compactMap { skill in
+            switch outfit.choice(for: skill) {
+            case .automatic: nil
+            case .hidden: Self(skill: SagaCopyNamesV1.name(of: skill), choice: "hidden", itemID: nil)
+            case .item(let id): Self(skill: SagaCopyNamesV1.name(of: skill), choice: "item", itemID: id)
+            }
+        }
+    }
+
+    static func outfit(_ wardrobe: [Self]) throws(SagaCopyError) -> Outfit {
         var outfit = Outfit()
         for choice in wardrobe {
             let skill = try SagaCopyNamesV1.skill(choice.skill)
@@ -187,21 +217,12 @@ extension SagaCopySagaV1 {
             default: throw .damaged
             }
         }
-        let saga = StoredSaga(
-            profile: PlayerProfile(
-                id: hero.id, children: family, heroClassID: hero.classID, dadSkinTone: tone, dadAppearance: look,
-                hasPartner: hero.hasPartner, removedChildren: removed
-            ),
-            events: events,
-            outfit: outfit,
-            kept: KeptStanding(titleID: standing.titleID, seenTitleID: standing.seenTitleID)
-        )
-        return SagaCopy(saga: saga, answeredOccasionIDs: Set(answeredOccasionIDs), madeAt: madeAt)
+        return outfit
     }
 }
 
-/// Format 1's names for the Domain's values, both ways. Each switch is exhaustive, so a new case doesn't compile until
-/// it has a name, and the format-coverage test then asks for a new format version.
+/// Format 1's names for the Domain's values, both ways. A value with no name here gives nil, which decides that the copy
+/// is written in a later format: no list of "new" values is kept by hand (ADR-0131 §5).
 enum SagaCopyNamesV1 {
     static func name(of tone: SkinTone) -> String {
         switch tone {
@@ -239,12 +260,13 @@ enum SagaCopyNamesV1 {
         }
     }
 
-    static func name(of hair: DadAppearance.Hair) -> String {
+    static func name(of hair: DadAppearance.Hair) -> String? {
         switch hair {
         case .short: "short"
         case .curly: "curly"
         case .long: "long"
         case .shaved: "shaved"
+        default: nil
         }
     }
 
@@ -258,13 +280,14 @@ enum SagaCopyNamesV1 {
         }
     }
 
-    static func name(of color: DadAppearance.HairColor) -> String {
+    static func name(of color: DadAppearance.HairColor) -> String? {
         switch color {
         case .black: "black"
         case .brown: "brown"
         case .blond: "blond"
         case .red: "red"
         case .grey: "grey"
+        default: nil
         }
     }
 
@@ -279,11 +302,12 @@ enum SagaCopyNamesV1 {
         }
     }
 
-    static func name(of beard: DadAppearance.Beard) -> String {
+    static func name(of beard: DadAppearance.Beard) -> String? {
         switch beard {
         case .none: "none"
         case .short: "short"
         case .full: "full"
+        default: nil
         }
     }
 
@@ -296,17 +320,18 @@ enum SagaCopyNamesV1 {
         }
     }
 
-    static func name(of glasses: DadAppearance.Glasses) -> String {
+    static func name(of glasses: DadAppearance.Glasses) -> String? {
         switch glasses {
-        case .none: "none"
-        case .round: "round"
+        case .heros: "none"
+        case .roundUnderHeros: "round"
+        default: nil
         }
     }
 
     static func glasses(_ name: String) throws(SagaCopyError) -> DadAppearance.Glasses {
         switch name {
-        case "none": DadAppearance.Glasses.none
-        case "round": .round
+        case "none": .heros
+        case "round": .roundUnderHeros
         default: throw .damaged
         }
     }
@@ -349,6 +374,11 @@ enum SagaCopyNamesV1 {
 
     static func name(of day: CalendarDay) -> String {
         String(format: "%04d-%02d-%02d", day.year, day.month, day.day)
+    }
+
+    static func birthDay(_ name: String?) throws(SagaCopyError) -> CalendarDay? {
+        guard let name else { return nil }
+        return try day(name)
     }
 
     /// Only `yyyy-MM-dd` naming a day the Gregorian calendar has.

@@ -60,12 +60,18 @@ enum SyncField {
         static let isRemoved = "isRemoved"
         /// The three day columns as one field, so a day moves whole.
         static let birthDay = "birthDay"
+        /// The parts of the look the dad chose; absent: not chosen (ADR-0131 §6).
+        static let hair = "hair"
+        static let hairColor = "hairColor"
+        static let accessory = "accessory"
+        static let glasses = "glasses"
         /// Set once the child is deleted for good, every other field cleared (ADR-0065 §4). No column: `Sync.store`
         /// keeps the id.
         static let gone = "gone"
         /// The fields a row has, and what each holds; `gone` is apart.
         static let kinds: [String: Kind] = [
-            name: .string, gender: .string, skinTone: .string, order: .int, isRemoved: .bool, birthDay: .birthDay
+            name: .string, gender: .string, skinTone: .string, order: .int, isRemoved: .bool, birthDay: .birthDay,
+            hair: .optionalString, hairColor: .optionalString, accessory: .optionalString, glasses: .optionalString
         ]
         static let all = Set(kinds.keys)
     }
@@ -208,6 +214,7 @@ extension ChildRecord: SyncedRow {
         (tombstone[\.childID] as? UUID).map(RecordName.child)
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     static func syncField(for column: PartialKeyPath<ChildRecord>) -> String? {
         switch column {
         case \ChildRecord.name: SyncField.Child.name
@@ -216,6 +223,10 @@ extension ChildRecord: SyncedRow {
         case \ChildRecord.order: SyncField.Child.order
         case \ChildRecord.isRemoved: SyncField.Child.isRemoved
         case \ChildRecord.birthYear, \ChildRecord.birthMonth, \ChildRecord.birthDay: SyncField.Child.birthDay
+        case \ChildRecord.hair: SyncField.Child.hair
+        case \ChildRecord.hairColor: SyncField.Child.hairColor
+        case \ChildRecord.accessory: SyncField.Child.accessory
+        case \ChildRecord.glasses: SyncField.Child.glasses
         default: nil
         }
     }
@@ -228,7 +239,11 @@ extension ChildRecord: SyncedRow {
             SyncField.Child.gender: .string(gender),
             SyncField.Child.skinTone: .string(skinTone),
             SyncField.Child.order: .int(order),
-            SyncField.Child.isRemoved: .bool(isRemoved)
+            SyncField.Child.isRemoved: .bool(isRemoved),
+            SyncField.Child.hair: hair.map(SyncValue.string) ?? .cleared,
+            SyncField.Child.hairColor: hairColor.map(SyncValue.string) ?? .cleared,
+            SyncField.Child.accessory: accessory.map(SyncValue.string) ?? .cleared,
+            SyncField.Child.glasses: glasses.map(SyncValue.string) ?? .cleared
         ]
         switch (birthYear, birthMonth, birthDay) {
         case (nil, nil, nil): fields[SyncField.Child.birthDay] = .cleared

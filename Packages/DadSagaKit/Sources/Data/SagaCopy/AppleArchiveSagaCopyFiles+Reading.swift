@@ -3,7 +3,7 @@ import Application
 import Domain
 import Foundation
 
-/// Reading a copy, entry by entry, in the order format 1 writes them (ADR-0057 §3, §7). Each step refuses what it
+/// Reading a copy, entry by entry, in the order every format writes them (ADR-0057 §3, §7). Each step refuses what it
 /// doesn't expect before the next one starts.
 extension AppleArchiveSagaCopyFiles {
     /// Anything that isn't a manifest is not a copy; a newer one goes no further. A first entry that can't be read at
@@ -25,7 +25,7 @@ extension AppleArchiveSagaCopyFiles {
         guard let head = try? json.decode(SagaCopyManifestHead.self, from: entry.data),
               head.kind == SagaCopyFormat.kind else { throw SagaCopyError.notACopy }
         guard head.formatVersion <= SagaCopyFormat.currentVersion else { throw SagaCopyError.newerFormat }
-        guard head.formatVersion == 1, let manifest = try? json.decode(SagaCopyManifestV1.self, from: entry.data) else {
+        guard head.formatVersion >= 1, let manifest = try? json.decode(SagaCopyManifestV1.self, from: entry.data) else {
             throw SagaCopyError.damaged
         }
         hashes[entry.path] = sha256(entry.data)
@@ -34,19 +34,30 @@ extension AppleArchiveSagaCopyFiles {
 
     /// The saga, checked whole before any photo is stored.
     static func readSaga(
-        from decoder: ArchiveStream, madeAt: Double, photoCount: Int, hashes: inout [String: String]
+        from decoder: ArchiveStream, manifest: SagaCopyManifestV1, hashes: inout [String: String]
     ) throws -> SagaCopy {
         let entry = try nextEntry(from: decoder, limit: SagaCopyFormat.sagaLimit, orElse: .incomplete)
-        guard entry.path == SagaCopyFormat.sagaPath,
-              let dto = try? JSONDecoder().decode(SagaCopySagaV1.self, from: entry.data) else { throw SagaCopyError.damaged }
+        guard entry.path == SagaCopyFormat.sagaPath else { throw SagaCopyError.damaged }
         hashes[entry.path] = sha256(entry.data)
-        let copy = try dto.toDomain(madeAt: Date(timeIntervalSinceReferenceDate: madeAt))
+        let copy = try saga(in: entry.data, of: manifest)
         do { try SagaCopyRules.checked(copy.saga) } catch { throw SagaCopyError.damaged }
         let photoIDs = Set(copy.saga.photoIDs)
-        guard photoIDs.count == photoCount, photoIDs.allSatisfy({ UUID(uuidString: $0) != nil }) else {
+        guard photoIDs.count == manifest.photoCount, photoIDs.allSatisfy({ UUID(uuidString: $0) != nil }) else {
             throw SagaCopyError.damaged
         }
         return copy
+    }
+
+    /// Each format read with its own types, whatever this build writes (ADR-0057 §4).
+    private static func saga(in data: Data, of manifest: SagaCopyManifestV1) throws -> SagaCopy {
+        let madeAt = Date(timeIntervalSinceReferenceDate: manifest.madeAt)
+        let json = JSONDecoder()
+        if manifest.formatVersion == 1 {
+            guard let dto = try? json.decode(SagaCopySagaV1.self, from: data) else { throw SagaCopyError.damaged }
+            return try dto.toDomain(madeAt: madeAt)
+        }
+        guard let dto = try? json.decode(SagaCopySagaV2.self, from: data) else { throw SagaCopyError.damaged }
+        return try dto.toDomain(madeAt: madeAt)
     }
 
     /// Each photo named by the saga, once, handed to `store` as it comes. Returns the checksums entry that follows them.

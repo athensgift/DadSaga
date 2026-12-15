@@ -58,7 +58,8 @@ extension SagaCopyBench {
     ) async throws -> [String] {
         try await phone.store.profiles.create(PlayerProfile(
             id: SagaCopyPeople.dadID, children: [lena, unborn], heroClassID: "h-chef", dadSkinTone: .mediumDark,
-            dadAppearance: DadAppearance(hair: .curly, hairColor: .grey, beard: .none, glasses: .round), hasPartner: false
+            dadAppearance: DadAppearance(hair: .curly, hairColor: .grey, beard: .none, glasses: .roundUnderHeros),
+            hasPartner: false
         ))
         var photoIDs: [String] = []
         for side in [40, 60, 80, 100, 120, 140] {

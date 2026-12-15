@@ -60,7 +60,7 @@ struct SagaCopyDamagedFilesTests: SagaCopyBench {
     func newerFormatIsRefused() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         var (entries, target) = try await entries()
-        entries[0].1 = Data(#"{"kind":"app.dadsaga.saga-copy","formatVersion":2,"somethingNew":true}"#.utf8)
+        entries[0].1 = Data(#"{"kind":"app.dadsaga.saga-copy","formatVersion":3,"somethingNew":true}"#.utf8)
 
         try await expectRefused(try ArchiveFiles.write(entries, in: root), on: target, as: [.newerFormat])
     }
@@ -142,16 +142,16 @@ struct SagaCopyDamagedFilesTests: SagaCopyBench {
 
     // MARK: The format, pinned
 
-    /// Every stored property of every entity, in format 1 or named as not travelling. A new column fails here until a
+    /// Every stored property of every entity, in format 2 or named as not travelling. A new column fails here until a
     /// format version decides where it goes (ADR-0057 §4).
-    @Test("Given the current schema, when listing its stored properties, then format 1 covers every one")
+    @Test("Given the current schema, when listing its stored properties, then format 2 covers every one")
     func formatCoversTheSchema() {
         let covered: [String: Set<String>] = [
             "ProfileRecord": ["profileID", "heroClassID", "dadSkinTone", "hairStyle", "hairColor", "beard", "glasses",
                               "hasPartner",
                               "heldTitleID", "seenTitleID"],
             "ChildRecord": ["childID", "name", "birthYear", "birthMonth", "birthDay", "gender", "skinTone", "order",
-                            "isRemoved"],
+                            "isRemoved", "hair", "hairColor", "accessory", "glasses"],
             "ProgressEventRecord": ["eventID", "authorID", "kind", "contentID", "childID", "date", "note", "photoIDs"],
             "OutfitRecord": ["skill", "choice"]
         ]
@@ -181,12 +181,18 @@ struct SagaCopyDamagedFilesTests: SagaCopyBench {
         typealias Names = SagaCopyNamesV1
         #expect(try SkinTone.allCases.map { try Names.skinTone(Names.name(of: $0)) } == SkinTone.allCases)
         #expect(try Gender.allCases.map { try Names.gender(Names.name(of: $0)) } == Gender.allCases)
-        #expect(try DadAppearance.Hair.allCases.map { try Names.hair(Names.name(of: $0)) } == DadAppearance.Hair.allCases)
-        #expect(try DadAppearance.HairColor.allCases.map { try Names.hairColor(Names.name(of: $0)) }
-            == DadAppearance.HairColor.allCases)
-        #expect(try DadAppearance.Beard.allCases.map { try Names.beard(Names.name(of: $0)) } == DadAppearance.Beard.allCases)
-        #expect(try DadAppearance.Glasses.allCases.map { try Names.glasses(Names.name(of: $0)) }
-            == DadAppearance.Glasses.allCases)
+        for hair in DadAppearance.Hair.allCases {
+            if let name = Names.name(of: hair) { #expect(try Names.hair(name) == hair) }
+        }
+        for color in DadAppearance.HairColor.allCases {
+            if let name = Names.name(of: color) { #expect(try Names.hairColor(name) == color) }
+        }
+        for beard in DadAppearance.Beard.allCases {
+            if let name = Names.name(of: beard) { #expect(try Names.beard(name) == beard) }
+        }
+        for glasses in DadAppearance.Glasses.allCases {
+            if let name = Names.name(of: glasses) { #expect(try Names.glasses(name) == glasses) }
+        }
         #expect(try Skill.allCases.map { try Names.skill(Names.name(of: $0)) } == Skill.allCases)
         let kinds: [ProgressEvent.Kind] = [.quest(id: "x"), .boss(id: "x"), .first(id: "x")]
         #expect(try kinds.map { try Names.kind(Names.names(of: $0).kind, contentID: "x") } == kinds)
@@ -228,7 +234,7 @@ struct SagaCopyDamagedFilesTests: SagaCopyBench {
                 profile: PlayerProfile(
                     id: SagaCopyV1Fixture.id("D0000000-0000-0000-0000-00000000000D"),
                     children: [eleni, baby], heroClassID: "h-cool", dadSkinTone: .medium,
-                    dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .round),
+                    dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .roundUnderHeros),
                     hasPartner: false, removedChildren: [iris]
                 ),
                 events: [ProgressEvent(
@@ -249,10 +255,12 @@ struct SagaCopyDamagedFilesTests: SagaCopyBench {
     func formatNamesArePinned() {
         #expect(SkinTone.allCases.map(SagaCopyNamesV1.name(of:)) == ["light", "mediumLight", "medium", "mediumDark", "dark"])
         #expect(Gender.allCases.map(SagaCopyNamesV1.name(of:)) == ["boy", "girl"])
-        #expect(DadAppearance.Hair.allCases.map(SagaCopyNamesV1.name(of:)) == ["short", "curly", "long", "shaved"])
-        #expect(DadAppearance.HairColor.allCases.map(SagaCopyNamesV1.name(of:)) == ["black", "brown", "blond", "red", "grey"])
-        #expect(DadAppearance.Beard.allCases.map(SagaCopyNamesV1.name(of:)) == ["none", "short", "full"])
-        #expect(DadAppearance.Glasses.allCases.map(SagaCopyNamesV1.name(of:)) == ["none", "round"])
+        // The looks 1.1 added have no name here, so a saga with one is written in format 2 (ADR-0131 §5).
+        #expect(DadAppearance.Hair.allCases.compactMap(SagaCopyNamesV1.name(of:)) == ["short", "curly", "long", "shaved"])
+        #expect(DadAppearance.HairColor.allCases.compactMap(SagaCopyNamesV1.name(of:))
+            == ["black", "brown", "blond", "red", "grey"])
+        #expect(DadAppearance.Beard.allCases.compactMap(SagaCopyNamesV1.name(of:)) == ["none", "short", "full"])
+        #expect(DadAppearance.Glasses.allCases.compactMap(SagaCopyNamesV1.name(of:)) == ["none", "round"])
         #expect(Skill.allCases.map(SagaCopyNamesV1.name(of:)) == ["care", "play", "patience", "resilience"])
         let kinds: [ProgressEvent.Kind] = [.quest(id: "x"), .boss(id: "x"), .first(id: "x")]
         #expect(kinds.map { SagaCopyNamesV1.names(of: $0).kind } == ["quest", "boss", "first"])

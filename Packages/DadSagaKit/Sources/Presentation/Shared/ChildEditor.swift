@@ -22,6 +22,7 @@ struct ChildEditorCard: View {
                     stage: child.stage(at: latestBirthDate, timeZone: timeZone),
                     gender: child.gender,
                     skin: child.skinTone,
+                    look: child.look,
                     size: 76
                 )
                 .accessibilityHidden(true)

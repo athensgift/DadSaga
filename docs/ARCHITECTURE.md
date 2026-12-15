@@ -142,21 +142,22 @@ can't be read.
 
 ### iOS
 
-- **Store:** SwiftData, one stored version, `SchemaV1` (`Data/Persistence/Schema`), with every id `#Unique`.
-  `DadSagaMigrationPlan` lists `SchemaV1` and no stage.
+- **Store:** SwiftData, two stored versions (`Data/Persistence/Schema`), with every id `#Unique`: `SchemaV1` is 1.0's,
+  and `SchemaV2` adds a child's look, four optional columns. `DadSagaMigrationPlan` moves a store between them with a
+  lightweight stage.
 - **One queue:** `StoreConnection`, an actor, opens the store on first use and shares one `ModelContext` and one
   `DefaultSerialModelExecutor` among the five repositories, the change feed and the sync applier; no repository is a
   `@ModelActor`. A save goes through `ModelContext+SaveAllOrNothing`, which rolls back on failure.
 - **Where:** `DadSaga.store` and the `MomentPhotos` folder are in the App Group `group.app.dadsaga`'s
   `Library/Application Support`, shared with the widget. A release build without the App Group shows the calm screen;
   only a debug build falls back to the app's own folder. Photos are JPEGs downscaled to 2048 px.
-- **Widget:** opens the store read-only and without the migration plan, fresh for every request.
+- **Widget:** opens the store read-only and without the migration plan, fresh for every request. After an update that
+  changes the schema it can't read the store until the app has opened once and migrated it.
 - **Preferences:** the look, haptics, the reminder, the film's choices and the film offers' answers are in the app's
   own `UserDefaults`, outside the saga.
-- **The first schema change after the first App Store release:** `SchemaV1` is never edited again. A change to a stored
-  property is `SchemaV2` with a stage in `DadSagaMigrationPlan`, and a test that opens a store from the previous version
-  read-write (the app) and read-only (the widget). The widget then can't open an older store until the app has migrated
-  it. Store fixtures are never regenerated.
+- **A schema change:** a released schema is never edited. A change to a stored property is a new version with a stage in
+  `DadSagaMigrationPlan`, and a test that opens a store from the previous version read-write (the app) and read-only
+  (the widget). Store fixtures are never regenerated. `SchemaV2` changes in place until 1.1 ships.
 
 ### Android
 
@@ -171,7 +172,8 @@ can't be read.
   `saga_offers` and `weekly_reminder` (each `.preferences_pb`). The widget's choice of child is in Glance's own state.
 - **Backup:** cloud backup excludes every domain; a device-to-device transfer is left as the system does it.
 
-Decided by: [ADR-0116](adr/0116-ios-identifiers-app-dadsaga.md), [ADR-0111](adr/0111-android-weekly-reminder.md),
+Decided by: [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §4,
+[ADR-0116](adr/0116-ios-identifiers-app-dadsaga.md), [ADR-0111](adr/0111-android-weekly-reminder.md),
 [ADR-0096](adr/0096-android-root-and-app-shell.md), [ADR-0089](adr/0089-android-photo-files-and-preferences.md),
 [ADR-0088](adr/0088-android-saga-store-room.md), [ADR-0084](adr/0084-android-native-client.md),
 [ADR-0083](adr/0083-one-repository-two-apps.md) §4, [ADR-0068](adr/0068-one-queue-for-the-saga-store.md),
@@ -195,12 +197,13 @@ row and page are "Export and import".
 | --- | --- | --- |
 | File | `DadSaga <day>.dadsaga`, an Apple Archive (LZFSE) | `DadSaga <day>.dadsaga-android`, a ZIP made with `java.util.zip` |
 | Entries | `manifest.json`, `saga.json`, `photos/<id>.jpg`, `checksums.json` | a stored `mimetype` first, `manifest.json`, `saga.json`, photos stored, `checksums.json` last |
-| Kind, version | `app.dadsaga.saga-copy`, format 1 | `app.dadsaga.android-copy`, format 1 |
+| Kind, version | `app.dadsaga.saga-copy`, format 1, or 2 for a saga with a look 1.0 didn't have; both read | `app.dadsaga.android-copy`, format 1 |
 | Reading | every entry size checked before it is read; a newer format refused | once, front to back with `ZipInputStream`, never the central directory; an iPhone copy refused as `MadeOnIPhone` |
 | Made in | a temporary folder of its own, emptied at launch and when the page closes | `cacheDir/SagaCopies`, deleted before a new copy, after an import, when the page closes and at the next start |
 | Leaves through | the share sheet | the system's file picker (`CreateDocument`), opened with `OpenDocument` |
 
-Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start-over.md),
+Decided by: [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §5,
+[ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start-over.md),
 [ADR-0091](adr/0091-android-copy-made-and-restored.md), [ADR-0090](adr/0090-android-copy-format.md),
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0075](adr/0075-photos-that-cant-be-read.md),
 [ADR-0065](adr/0065-partner-co-op-sync.md), [ADR-0063](adr/0063-export-and-import-name.md),
@@ -458,6 +461,7 @@ Where each release stands is in those two files. What freezes, and with which re
 | --- | --- |
 | Content ids, XP, titles and their orders, skill curves | the first store release of either app |
 | `SchemaV1`, its `StoreV1` fixture and format 1 of iOS's copy | the first App Store release |
+| `SchemaV2` and format 2 of iOS's copy, with its fixture | iOS 1.1 |
 | Room schema v1; the photo folder, the photo and preference file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
 
 What ships is recorded at that release, as its checklist says.

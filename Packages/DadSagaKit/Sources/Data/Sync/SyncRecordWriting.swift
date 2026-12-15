@@ -50,6 +50,7 @@ extension OutfitRecord {
 }
 
 extension ChildRecord {
+    // swiftlint:disable:next cyclomatic_complexity
     func set(_ field: String, to value: SyncValue) {
         switch (field, value) {
         case (SyncField.Child.name, .string(let value)): update(\.name, to: value)
@@ -60,6 +61,18 @@ extension ChildRecord {
         case (SyncField.Child.birthDay, .cleared): setBirthDay(year: nil, month: nil, day: nil)
         case (SyncField.Child.birthDay, .string(let value)):
             if let day = BirthDayCoding.day(value) { setBirthDay(year: day.year, month: day.month, day: day.day) }
+        case (_, .string(let value)): setLook(field, to: value)
+        case (_, .cleared): setLook(field, to: nil)
+        default: break
+        }
+    }
+
+    private func setLook(_ field: String, to value: String?) {
+        switch field {
+        case SyncField.Child.hair: update(\.hair, to: value)
+        case SyncField.Child.hairColor: update(\.hairColor, to: value)
+        case SyncField.Child.accessory: update(\.accessory, to: value)
+        case SyncField.Child.glasses: update(\.glasses, to: value)
         default: break
         }
     }

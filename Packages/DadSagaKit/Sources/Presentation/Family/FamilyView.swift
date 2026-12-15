@@ -252,6 +252,7 @@ private struct FamilyPortrait: View {
                         stage: child.stage(at: day, timeZone: timeZone),
                         gender: child.gender,
                         skin: child.skinTone,
+                        look: child.look,
                         size: figureSize
                     )
                     // A child with no name yet keeps the line, so the figures stand on one baseline.

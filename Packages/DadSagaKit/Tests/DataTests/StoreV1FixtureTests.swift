@@ -4,10 +4,11 @@ import SwiftData
 import Testing
 @testable import Data
 
-/// The store 1.0.0 (3) wrote (ADR-0060 §5). The app opens it read-write and finds everything; the widget opens it
-/// read-only and reads it. While `SchemaV1` is current, the widget's open is the test that fails when the stored shape
-/// (a column, its type, a `#Unique`, a `.preserveValueOnDeletion`) is edited in place: the app's read-write open would
-/// migrate an edit SwiftData can infer without a word. An added index or literal default changes no stored shape.
+/// The store 1.0.0 (3) wrote (ADR-0060 §5). The app opens it read-write, which migrates it, and finds everything; the
+/// widget can't read it until the app has, and leaves it as it was (ADR-0131 §4). `versionOneIsFrozen` fails when the
+/// shape `SchemaV1` stores (a column, its type, a `#Unique`, a `.preserveValueOnDeletion`) is edited in place: the
+/// app's read-write open would migrate an edit SwiftData can infer without a word. An added index or literal default
+/// changes no stored shape.
 @Suite("The store 1.0 wrote")
 struct StoreV1FixtureTests {
     /// Writes `Fixtures/StoreV1` the way the app does, through the repositories, once:
@@ -50,11 +51,55 @@ struct StoreV1FixtureTests {
         #expect(try await store.standing.fetchKept().seenTitleID == "t-dad-with-tricks")
     }
 
-    @Test("Given the store 1.0 wrote, when the widget opens a copy read-only, then it reads it without migrating it")
-    func widgetReadsIt() async throws {
+    @Test("Given the store 1.0 wrote, when the widget opens it before the app has, then it throws and changes nothing")
+    func widgetWaitsForTheApp() async throws {
         let directory = try Self.copyOfFixture("widget")
         defer { try? FileManager.default.removeItem(at: directory) }
-        try await Self.expectEverything(in: LocalStore.live(in: directory, readOnly: true))
+        let widget = LocalStore.live(in: directory, readOnly: true)
+        let before = try Self.storeFiles(in: directory)
+
+        await #expect(throws: (any Error).self) { try await widget.profiles.fetchProfile() }
+        #expect(try Self.storeFiles(in: directory) == before)
+
+        // The app migrates it, untouched by the widget's try; the widget's next read finds everything.
+        try await Self.expectEverything(in: LocalStore.live(in: directory))
+        try await Self.expectEverything(in: widget)
+    }
+
+    @Test("Given the store 1.0 wrote, when the dad chooses looks, then they come back, and the rest is as 1.0 stored it")
+    func newLooksOnAnOldStore() async throws {
+        let directory = try Self.copyOfFixture("looks")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var lena = StoreV1Fixture.lena
+        lena.look = ChildLook(hair: .braids, hairColor: .darkBlond, accessory: .off, glasses: .round)
+        var expected = StoreV1Fixture.profile
+        expected.children[0] = lena
+        expected.dadAppearance = DadAppearance(hair: .turban, hairColor: .red, beard: .short, glasses: .off)
+
+        let store = LocalStore.live(in: directory)
+        try await store.profiles.save(FamilyEdit(
+            changed: [ChildEdit(child: lena, fields: [.hair, .hairColor, .accessory, .glasses])]
+        ))
+        try await store.profiles.save(HeroEdit(hair: .turban, glasses: .off))
+
+        #expect(try await LocalStore.live(in: directory).profiles.fetchProfile() == expected)
+        #expect(try await LocalStore.live(in: directory, readOnly: true).profiles.fetchProfile() == expected)
+    }
+
+    @Test("Given the store 1.0 wrote, when opened read-only as version 1, then it opens: SchemaV1 is as 1.0 shipped it")
+    func versionOneIsFrozen() throws {
+        let directory = try Self.copyOfFixture("frozen")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(
+            schema: schema, url: directory.appending(path: "DadSaga.store"), allowsSave: false, cloudKitDatabase: .none
+        )])
+        let context = ModelContext(container)
+
+        #expect(try context.fetch(FetchDescriptor<SchemaV1.ProfileRecord>()).map(\.profileID) == [StoreV1Fixture.heroID])
+        #expect(try context.fetchCount(FetchDescriptor<SchemaV1.ChildRecord>()) == 3)
+        #expect(try context.fetchCount(FetchDescriptor<SchemaV1.ProgressEventRecord>()) == StoreV1Fixture.events.count)
+        #expect(try context.fetchCount(FetchDescriptor<SchemaV1.OutfitRecord>()) == 2)
     }
 
     @Test("Given the store 1.0 wrote, when reading its history, then each deleted row is named by its id")
@@ -88,8 +133,8 @@ struct StoreV1FixtureTests {
     }
 
     /// Every column 1.0 stored, read back: the profile and its look, the partner answer and the profile id; each
-    /// child's id, name, birth day, gender, skin tone, order and whether removed; each entry's id, author, kind,
-    /// card, child, date, note and photos; the wardrobe; the kept title and the closed card.
+    /// child's id, name, birth day, gender, skin tone, order and whether removed, with no look chosen; each
+    /// entry's id, author, kind, card, child, date, note and photos; the wardrobe; the kept title and the closed card.
     private static func expectEverything(in store: LocalStore) async throws {
         let profile = try #require(try await store.profiles.fetchProfile())
         #expect(profile.id == StoreV1Fixture.profile.id)
@@ -114,6 +159,11 @@ struct StoreV1FixtureTests {
         #expect(try await store.progress.referencedPhotoIDs() == Set(StoreV1Fixture.events.flatMap(\.photoIDs)))
         #expect(try await store.outfit.fetchOutfit() == StoreV1Fixture.outfit)
         #expect(try await store.standing.fetchKept() == StoreV1Fixture.kept)
+    }
+
+    /// The store and its log as they are on disk now.
+    private static func storeFiles(in directory: URL) throws -> [Data] {
+        try ["DadSaga.store", "DadSaga.store-wal"].map { try Data(contentsOf: directory.appending(path: $0)) }
     }
 
     private static func temporaryDirectory(_ name: String) -> URL {

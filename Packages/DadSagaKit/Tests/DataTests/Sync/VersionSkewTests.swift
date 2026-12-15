@@ -97,7 +97,8 @@ struct VersionSkewTests: SyncBench {
         let (phone, _) = try await started(on: cloud)
         let (hero, child, slot) = (RecordName.hero(.testDad), RecordName.child(lena.id), RecordName.wardrobe(skill: "care"))
         await cloud.write(try await record(hero, ["hair": .string("mohawk-2030")], for: phone), as: "dad")
-        await cloud.write(try await record(child, ["gender": .string("a-newer-gender")], for: phone), as: "dad")
+        let newerChild: [String: SyncValue] = ["gender": .string("a-newer-gender"), "hair": .string("mohawk-2030")]
+        await cloud.write(try await record(child, newerChild, for: phone), as: "dad")
         await cloud.write(try await record(slot, ["choice": .string("aura:gold")], for: phone), as: "dad")
         try await settle(phone)
 
@@ -108,14 +109,17 @@ struct VersionSkewTests: SyncBench {
         // Read as this version reads them, stored and kept in iCloud as they came.
         #expect(try await phone.store.profiles.fetchProfile()?.dadAppearance.beard == .full)
         #expect(try await phone.children().first?.gender == .boy)
+        #expect(try await phone.children().first?.look == ChildLook())
         #expect(try await phone.store.outfit.fetchOutfit().choice(for: .care) == .automatic)
         let rows = try await stored(hero, child, slot, on: phone)
         #expect(rows[hero]?["hair"] == .string("mohawk-2030"))
         #expect(rows[child]?["gender"] == .string("a-newer-gender"))
+        #expect(rows[child]?["hair"] == .string("mohawk-2030"))
         #expect(rows[slot] == ["choice": .string("aura:gold")])
         #expect(try await phone.cloudRecord(hero)?["hair"] == .string("mohawk-2030"))
         #expect(try await phone.cloudRecord(hero)?["beard"] == .string("full"))
         #expect(try await phone.cloudRecord(child)?["gender"] == .string("a-newer-gender"))
+        #expect(try await phone.cloudRecord(child)?["hair"] == .string("mohawk-2030"))
         #expect(try await phone.cloudRecord(child)?["name"] == .string("Ελένη"))
         #expect(try await phone.cloudRecord(slot) == ["choice": .string("aura:gold")])
     }
@@ -124,6 +128,7 @@ struct VersionSkewTests: SyncBench {
         "Given what a newer version wrote, when the saga is read whole, then it says so; never for an unknown card alone",
         arguments: NewerWrite.allCases
     )
+    // swiftlint:disable:next cyclomatic_complexity
     func aWholeReadSaysWhatItLeftOut(_ write: NewerWrite) async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let cloud = makeCloud()
@@ -142,6 +147,10 @@ struct VersionSkewTests: SyncBench {
         case .theHerosSkinTone: (.hero(.testDad), ["skinTone": .string("a-newer-tone")])
         case .aChildsGender: (.child(lena.id), ["gender": .string("a-newer-gender")])
         case .aChildsSkinTone: (.child(nikos.id), ["skinTone": .string("a-newer-tone")])
+        case .aChildsHair: (.child(lena.id), ["hair": .string("mohawk-2030")])
+        case .aChildsHairColor: (.child(lena.id), ["hairColor": .string("a-newer-colour")])
+        case .aChildsAccessory: (.child(lena.id), ["accessory": .string("crown")])
+        case .aChildsGlasses: (.child(lena.id), ["glasses": .string("a-newer-pair")])
         case .aWardrobeChoice: (.wardrobe(skill: "care"), ["choice": .string("aura:gold")])
         }
         if let written {
@@ -160,6 +169,7 @@ struct VersionSkewTests: SyncBench {
 enum NewerWrite: CaseIterable, Sendable {
     case nothing, anUnknownCard
     case anEntryKind, theHerosHair, theHerosSkinTone, aChildsGender, aChildsSkinTone, aWardrobeChoice
+    case aChildsHair, aChildsHairColor, aChildsAccessory, aChildsGlasses
 
     /// Whether this version's whole read lacks it. A card it doesn't know is a string, read and copied as stored.
     var isLeftOut: Bool { self != .nothing && self != .anUnknownCard }

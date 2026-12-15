@@ -29,7 +29,7 @@ enum SagaCopyV1Fixture {
         saga: StoredSaga(
             profile: PlayerProfile(
                 id: heroID, children: [eleni, baby], heroClassID: "h-cool", dadSkinTone: .dark,
-                dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .round),
+                dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .roundUnderHeros),
                 hasPartner: false, removedChildren: [iris]
             ),
             events: [

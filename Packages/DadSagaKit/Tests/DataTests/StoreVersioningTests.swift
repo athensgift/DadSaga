@@ -145,11 +145,11 @@ struct StoreVersioningTests {
         let lena = Child(name: "Λένα", birthDay: .day(2025, 6, 2))
         var dad = PlayerProfile(children: [lena], heroClassID: "chef", dadSkinTone: .medium)
         try await LocalStore.live(in: directory).profiles.create(dad)
-        dad.dadAppearance = DadAppearance(hair: .curly, hairColor: .grey, beard: .none, glasses: .round)
+        dad.dadAppearance = DadAppearance(hair: .curly, hairColor: .grey, beard: .none, glasses: .roundUnderHeros)
         dad.hasPartner = !dad.hasPartner
 
         try await LocalStore.live(in: directory).profiles.save(
-            HeroEdit(hair: .curly, hairColor: .grey, beard: DadAppearance.Beard.none, glasses: .round)
+            HeroEdit(hair: .curly, hairColor: .grey, beard: DadAppearance.Beard.none, glasses: .roundUnderHeros)
         )
         try await LocalStore.live(in: directory).profiles.save(FamilyEdit(hasPartner: dad.hasPartner))
 

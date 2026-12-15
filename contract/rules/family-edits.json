@@ -619,6 +619,104 @@
           "skinTone" : "mediumLight"
         }
       ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "hair" : "afro",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "hair"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "round",
+          "hair" : "long",
+          "hairColor" : "red",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "onePartOfALook",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "round",
+          "hair" : "afro",
+          "hairColor" : "red",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "accessory",
+              "hairColor"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "accessory" : "none",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "hair" : "braids",
+          "hairColor" : "black",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "partsSetBack",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "hair" : "braids",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
     }
   ],
   "differences" : [
@@ -1406,6 +1504,343 @@
           "gender" : "girl",
           "id" : "5E000000-0000-4000-8000-0000000000C5",
           "name" : "Ίρις",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "headband",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "glasses" : "square",
+              "hair" : "pigtails",
+              "hairColor" : "darkBlond",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "accessory",
+              "glasses",
+              "hair",
+              "hairColor"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "lookChosen",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "id" : "8B000000-0000-4000-8000-0000000000C2",
+          "name" : "Νίκος",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "headband",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "glasses" : "square",
+              "hair" : "little",
+              "hairColor" : "darkBlond",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "hair"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "little",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "onePartOfALook",
+      "shown" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "headband",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "hair" : "pigtails",
+              "hairColor" : "darkBlond",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "glasses"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "partSetBack",
+      "shown" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "none",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "accessory"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "none",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "accessoryOfNone",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "headband",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "glasses" : "square",
+              "hair" : "pigtails",
+              "hairColor" : "darkBlond",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "name"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "light"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "renamedWithALook",
+      "shown" : [
+        {
+          "accessory" : "headband",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "pigtails",
+          "hairColor" : "darkBlond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+          {
+            "gender" : "boy",
+            "hair" : "curly",
+            "id" : "3C000000-0000-4000-8000-0000000000C3",
+            "name" : "Ίρις",
+            "skinTone" : "mediumLight"
+          }
+        ],
+        "changed" : [
+
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        },
+        {
+          "gender" : "boy",
+          "hair" : "curly",
+          "id" : "3C000000-0000-4000-8000-0000000000C3",
+          "name" : "Ίρις",
+          "skinTone" : "mediumLight"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "newChildWithALook",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
           "skinTone" : "light"
         }
       ],

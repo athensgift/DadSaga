@@ -30,6 +30,36 @@ struct FamilyEditTests {
         #expect(edit.added.isEmpty && edit.removedIDs.isEmpty && edit.hasPartner == nil)
     }
 
+    @Test("Given one part of a look chosen, or set back to not chosen, then only that part changes, and applies alone")
+    func eachPartOfTheLook() {
+        let chosen = ChildLook(hair: .long, hairColor: .blond, accessory: .clip, glasses: .round)
+        let only: [ChildField: ChildLook] = [
+            .hair: ChildLook(hair: .long), .hairColor: ChildLook(hairColor: .blond),
+            .accessory: ChildLook(accessory: .clip), .glasses: ChildLook(glasses: .round)
+        ]
+        let without: [ChildField: ChildLook] = [
+            .hair: ChildLook(hairColor: .blond, accessory: .clip, glasses: .round),
+            .hairColor: ChildLook(hair: .long, accessory: .clip, glasses: .round),
+            .accessory: ChildLook(hair: .long, hairColor: .blond, glasses: .round),
+            .glasses: ChildLook(hair: .long, hairColor: .blond, accessory: .clip)
+        ]
+        var (plain, styled) = (lena, lena)
+        plain.look = ChildLook()
+        styled.look = chosen
+        for field in [ChildField.hair, .hairColor, .accessory, .glasses] {
+            var edited = lena
+            edited.look = only[field] ?? ChildLook()
+            let set = FamilyEdit(shown: [plain], hasPartner: true, edited: [edited], hasPartner: true)
+            #expect(set.changed.map(\.fields) == [[field]])
+            #expect(set.applied(to: [plain]).map(\.look) == [only[field]])
+
+            edited.look = without[field] ?? ChildLook()
+            let cleared = FamilyEdit(shown: [styled], hasPartner: true, edited: [edited], hasPartner: true)
+            #expect(cleared.changed.map(\.fields) == [[field]])
+            #expect(cleared.applied(to: [styled]).map(\.look) == [without[field]])
+        }
+    }
+
     @Test("Given a birth day set on a child not born, and one cleared, then only birthDay changes for each")
     func birthDays() {
         var born = nikos

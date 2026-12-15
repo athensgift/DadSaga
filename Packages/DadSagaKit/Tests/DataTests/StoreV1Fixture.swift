@@ -25,7 +25,7 @@ enum StoreV1Fixture {
     )
     static let profile = PlayerProfile(
         id: heroID, children: [lena, baby], heroClassID: "h-chef", dadSkinTone: .mediumDark,
-        dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .round),
+        dadAppearance: DadAppearance(hair: .long, hairColor: .red, beard: .short, glasses: .roundUnderHeros),
         hasPartner: true, removedChildren: [iris]
     )
     static let events = [

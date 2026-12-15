@@ -107,9 +107,23 @@ struct SyncRecordRowsTests {
 
         #expect(record == SyncRecord(name: .child(childID), zone: zones.family, fields: [
             "name": .string("Λένα 🌟"), "gender": .string("girl"), "skinTone": .string("light"), "order": .int(2),
-            "isRemoved": .bool(true), "birthDay": .string("2024-03-01")
+            "isRemoved": .bool(true), "birthDay": .string("2024-03-01"), "hair": .cleared, "hairColor": .cleared,
+            "accessory": .cleared, "glasses": .cleared
         ]))
         #expect(Set(record.fields.keys) == SyncField.Child.all)
+    }
+
+    @Test("Given a child's look, when read as a record, then each part as stored, one this version doesn't know too")
+    func childLookFields() {
+        let row = child()
+        (row.hair, row.hairColor, row.accessory, row.glasses) = ("pigtails", "darkBlond", "none", "a-newer-pair")
+
+        let fields = row.syncRecord(fields: ["hair", "hairColor", "accessory", "glasses"], zones: zones).fields
+
+        #expect(fields == [
+            "hair": .string("pigtails"), "hairColor": .string("darkBlond"), "accessory": .string("none"),
+            "glasses": .string("a-newer-pair")
+        ])
     }
 
     @Test("Given a child not born, then birthDay is cleared; given a row with part of a day, then it sends no birthDay")
@@ -125,7 +139,8 @@ struct SyncRecordRowsTests {
 
         #expect(record == SyncRecord(name: .child(childID), zone: zones.family, fields: [
             "gone": .bool(true), "name": .cleared, "gender": .cleared, "skinTone": .cleared, "order": .cleared,
-            "isRemoved": .cleared, "birthDay": .cleared
+            "isRemoved": .cleared, "birthDay": .cleared, "hair": .cleared, "hairColor": .cleared,
+            "accessory": .cleared, "glasses": .cleared
         ]))
     }
 
@@ -185,6 +200,10 @@ struct SyncRecordRowsTests {
         #expect(ChildRecord.syncField(for: \.birthYear) == "birthDay")
         #expect(ChildRecord.syncField(for: \.birthMonth) == "birthDay")
         #expect(ChildRecord.syncField(for: \.birthDay) == "birthDay")
+        #expect(ChildRecord.syncField(for: \.hair) == "hair")
+        #expect(ChildRecord.syncField(for: \.hairColor) == "hairColor")
+        #expect(ChildRecord.syncField(for: \.accessory) == "accessory")
+        #expect(ChildRecord.syncField(for: \.glasses) == "glasses")
         #expect(ChildRecord.syncField(for: \.childID) == nil)
 
         #expect(ProgressEventRecord.syncField(for: \.authorID) == "author")
