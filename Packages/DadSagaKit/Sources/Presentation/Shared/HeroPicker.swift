@@ -127,6 +127,8 @@ private struct LookMenuRow: View {
             }
             .lineLimit(wrapping ? nil : 1)
             .fixedSize(horizontal: !wrapping, vertical: true)
+            // A child's card colours all its text, and the value would look like one that can't be changed.
+            .foregroundStyle(.tint)
         }
         // The menu's own label is only the value: VoiceOver reads the row's name with it.
         .accessibilityLabel(row.title)
