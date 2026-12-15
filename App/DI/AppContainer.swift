@@ -26,7 +26,9 @@ final class AppContainer {
     /// What the film sheet remembers: the dates switch and the music (ADR-0041 §5, ADR-0046 §4). Starting over keeps it.
     private let sagaFilmChoices: any SagaFilmChoicesRepository
     /// The saga film's music, from the bundle only the app carries (ADR-0036 §8).
-    private lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
+    private(set) lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
+    /// The phone's tilt, for the Swamp's night: Core Motion wants one manager for the whole app.
+    private(set) lazy var rockingSensor = MotionRockingSensor()
     /// Draws and writes the films, each into a temporary folder of its own. One for the whole app: each sheet deletes
     /// its film, and launch what a crash left (ADR-0130).
     private lazy var sagaFilmRenderer = SagaFilmRenderer(

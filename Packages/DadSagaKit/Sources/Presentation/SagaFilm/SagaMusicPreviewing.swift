@@ -7,5 +7,5 @@ public protocol SagaMusicPreviewing: Sendable {
     /// Plays `url` from its start for at most `seconds`, fading out at the end. Returns once it has played, or as
     /// soon as its task is cancelled, with the sound stopped either way. Never throws: a file that can't be played
     /// returns at once.
-    func play(_ url: URL, seconds: Double) async
+    func play(_ url: URL, seconds: Double, volume: Double) async
 }

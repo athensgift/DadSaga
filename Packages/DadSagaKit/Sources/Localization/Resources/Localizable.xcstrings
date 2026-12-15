@@ -257,6 +257,40 @@
         }
       }
     },
+    "A minute or two, just the two of you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα-δυο λεπτά, οι δυο σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A minute or two, just the two of you."
+          }
+        }
+      }
+    },
+    "A night in the Swamp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια νύχτα στον Βάλτο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A night in the Swamp"
+          }
+        }
+      }
+    },
     "A short film?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -308,6 +342,23 @@
         }
       }
     },
+    "Another night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλη μια νύχτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another night"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -338,6 +389,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beard"
+          }
+        }
+      }
+    },
+    "Cuddle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγκαλιά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuddle"
+          }
+        }
+      }
+    },
+    "Drag slowly across the picture, from side to side." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε αργά το δάχτυλο πάνω στην εικόνα, δεξιά κι αριστερά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag slowly across the picture, from side to side."
+          }
+        }
+      }
+    },
+    "Good night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καληνύχτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good night"
+          }
+        }
+      }
+    },
+    "Into the cot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στην κούνια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into the cot"
+          }
+        }
+      }
+    },
+    "Nappy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nappy"
+          }
+        }
+      }
+    },
+    "Rock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κούνημα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rock"
+          }
+        }
+      }
+    },
+    "Rock once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κούνα μία φορά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rock once"
           }
         }
       }
@@ -1268,6 +1438,23 @@
         }
       }
     },
+    "Sing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τραγούδι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sing"
+          }
+        }
+      }
+    },
     "Stop the music" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1281,6 +1468,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop the music"
+          }
+        }
+      }
+    },
+    "The baby is asleep on its back, in its cot." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό κοιμάται ανάσκελα, στην κούνια του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is asleep on its back, in its cot."
+          }
+        }
+      }
+    },
+    "The baby is crying more softly." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό κλαίει πιο σιγά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is crying more softly."
+          }
+        }
+      }
+    },
+    "The baby is crying." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό κλαίει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is crying."
+          }
+        }
+      }
+    },
+    "The baby is sniffling." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό ρουφάει τη μύτη του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is sniffling."
+          }
+        }
+      }
+    },
+    "The baby is wide awake, looking at you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μωρό είναι ξύπνιο και σε κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby is wide awake, looking at you."
+          }
+        }
+      }
+    },
+    "The baby's eyes are closing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μάτια του μωρού κλείνουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The baby's eyes are closing."
           }
         }
       }
@@ -1353,6 +1642,23 @@
         }
       }
     },
+    "The Swamp failed to load." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο Βάλτος δεν φόρτωσε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Swamp failed to load."
+          }
+        }
+      }
+    },
     "There isn't enough free space on this iPhone. Free up some space and try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1417,6 +1723,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This file isn't a complete DadSaga copy. It may not have finished saving or sending."
+          }
+        }
+      }
+    },
+    "Tilt the phone gently from side to side, or drag slowly across the picture." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γείρε απαλά το κινητό δεξιά κι αριστερά, ή σύρε αργά το δάχτυλο πάνω στην εικόνα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt the phone gently from side to side, or drag slowly across the picture."
           }
         }
       }

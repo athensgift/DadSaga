@@ -53,7 +53,7 @@ public struct RockingMeter: Sendable {
     /// What the dad is doing, now that `seconds` have passed since the last sample.
     public mutating func read(_ sample: RockingSample, seconds: Double) -> Rocking {
         defer { lastTilt = sample.tilt }
-        guard let lastTilt, seconds > 0 else { return .still }
+        guard let lastTilt, seconds > 0 else { return sinceAbrupt < Limit.calmAgain ? .abrupt : .still }
         let now = (sample.tilt - lastTilt) / seconds
         let share = 1 - exp(-seconds / Limit.smoothing)
         swing += (now - swing) * share

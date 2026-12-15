@@ -333,7 +333,7 @@ final class FakeMusicPreviewer: SagaMusicPreviewing {
         current?.end.finish()
     }
 
-    func play(_ url: URL, seconds: Double) async {
+    func play(_ url: URL, seconds: Double, volume: Double) async {
         played.append(url)
         let number = played.count
         let (end, endSignal) = AsyncStream<Void>.makeStream()

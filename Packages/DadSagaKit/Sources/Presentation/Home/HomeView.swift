@@ -8,6 +8,8 @@ import SwiftUI
 /// flat, and on an iPad, it is one column again (ADR-0043, ADR-0066).
 /// The map and Settings are tabs of their own.
 public struct HomeView: View {
+    public typealias MakeSwampNight = @MainActor (SwampPlayers) -> SwampNightViewModel
+
     @State var viewModel: HomeViewModel
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -35,21 +37,27 @@ public struct HomeView: View {
     @State var sagaFilm: SagaFilmViewModel?
     /// A moment's photos, full screen.
     @State var photoViewer: PhotoViewerContent?
+    /// The Swamp's night, full screen.
+    @State var swampNight: SwampNightViewModel?
     let makeSagaFilm: SagaFilmSheet.MakeViewModel
+    let makeSwampNight: MakeSwampNight?
     let pendingLink: PendingLink?
     let onLinkHandled: @MainActor (PendingLink) -> Void
 
     /// - Parameters:
     ///   - makeSagaFilm: builds the film sheet for the film home offers.
+    ///   - makeSwampNight: builds the Swamp's night; `nil` in a build that doesn't offer it yet (ADR-0133 §11).
     ///   - pendingLink: a link from outside the app (the widget) to open; `onLinkHandled` gets it once it is open.
     public init(
         viewModel: HomeViewModel,
         makeSagaFilm: @escaping SagaFilmSheet.MakeViewModel,
+        makeSwampNight: MakeSwampNight? = nil,
         pendingLink: PendingLink? = nil,
         onLinkHandled: @escaping @MainActor (PendingLink) -> Void = { _ in }
     ) {
         _viewModel = State(initialValue: viewModel)
         self.makeSagaFilm = makeSagaFilm
+        self.makeSwampNight = makeSwampNight
         self.pendingLink = pendingLink
         self.onLinkHandled = onLinkHandled
     }
@@ -102,6 +110,7 @@ public struct HomeView: View {
                 .environment(\.unsavedScope, UnsavedScope.homeSheet)
         }
         .photoViewer($photoViewer, loader: { await viewModel.photoData(id: $0, maxPixelSize: $1) })
+        .swampNight($swampNight)
         // Last, so the sheets see it too.
         .environment(unsavedWork)
     }
@@ -190,6 +199,9 @@ public struct HomeView: View {
             offerCard
             WorldHeader(content: content) {
                 Task { await viewModel.showWorld(id: nil) }
+            }
+            if let makeSwampNight, let invitation = content.swampInvitation {
+                SwampInvitationCard(invitation: invitation) { swampNight = makeSwampNight(invitation.players) }
             }
             if let emptyMessage = content.emptyMessage {
                 // With no world to show, the arrival line goes with the message, centred under it.

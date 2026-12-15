@@ -361,11 +361,14 @@ func makeHomeViewModel(
     reminder: ReminderUseCases = .neverOffered,
     film: FakeFilmOffers = FakeFilmOffers(),
     catalog: ContentCatalog = HeroStub.catalog,
+    adventure: @escaping @Sendable (Child) -> Adventure = HeroStub.adventure,
     now: @escaping @Sendable () -> Date = { HeroStub.today }
 ) -> HomeViewModel {
     HomeViewModel(
         useCases: HomeViewModel.UseCases(
-            getOverview: FakeHomeOverview(profile: profile, catalog: catalog, progress: progress, film: film),
+            getOverview: FakeHomeOverview(
+                profile: profile, catalog: catalog, progress: progress, adventure: adventure, film: film
+            ),
             completeQuest: progress,
             defeatBoss: progress,
             deleteEvent: progress,
