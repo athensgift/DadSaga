@@ -18,6 +18,7 @@ import app.dadsaga.designsystem.DSColor
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildAvatar
 import app.dadsaga.heroart.ChildAvatarDefaults
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.ChildTrait
 import app.dadsaga.presentation.R
@@ -60,6 +61,7 @@ fun OnTheWayMark(
  * A child as drawn (iOS's `CompanionFigure`): the code-drawn child, or [OnTheWayMark] while they are on the way, who
  * neither cheers nor wears a trait.
  *
+ * @param features the look the dad chose for the child (ADR-0131 §2).
  * @param cheerTrigger raise it to make the child cheer.
  * @param traits what the child's captured firsts give them (ADR-0098 §5).
  */
@@ -69,6 +71,7 @@ fun CompanionFigure(
     stage: CompanionStage,
     gender: ChildGender,
     skin: AvatarSkin,
+    features: ChildFeatures,
     size: Dp,
     modifier: Modifier = Modifier,
     cheerTrigger: Int = 0,
@@ -78,7 +81,16 @@ fun CompanionFigure(
     if (childStage == null) {
         OnTheWayMark(size, modifier)
     } else {
-        ChildAvatar(childStage, gender, skin, modifier, size = size, cheerTrigger = cheerTrigger, traits = traits)
+        ChildAvatar(
+            childStage,
+            gender,
+            skin,
+            modifier,
+            size = size,
+            cheerTrigger = cheerTrigger,
+            traits = traits,
+            features = features,
+        )
     }
 }
 

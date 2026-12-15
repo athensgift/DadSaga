@@ -5,12 +5,14 @@ import app.dadsaga.application.SagaFilmFixture
 import app.dadsaga.application.event
 import app.dadsaga.application.profile
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.SagaPeriod
 import app.dadsaga.domain.photoID
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.CompanionStage
+import app.dadsaga.presentation.shared.childFeatures
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -127,6 +129,20 @@ class SagaFilmScriptBuilderTests {
             assertEquals(CompanionStage.of(film.storyboard.childAge), family.child.stage)
             assertEquals(CompanionStage.BABY, family.child.stage)
             assertEquals(film.medalCount, family.hero.medals)
+        }
+
+    @Test
+    fun `given a child with a look, when the family is drawn, then the child has it`() =
+        runTest {
+            val look = ChildLook(hair = ChildLook.Hair.CURLY, glasses = ChildLook.Glasses.ROUND)
+            val baby = Child(name = "Μπέμπης", birthDay = null, look = look)
+            fixture.profiles.seed(profile(listOf(baby)))
+            fixture.progress.add(event(ProgressEvent.Kind.First("f-walk"), baby.id, fixture.date(1)))
+            val film = checkNotNull(fixture.sut().execute(baby.id, SagaPeriod.Everything, fixture.date(2)))
+
+            val opening = script(film).scenes.first().card as SagaFilmCard.Opening
+
+            assertEquals(look.childFeatures, opening.family.child.features)
         }
 
     @Test

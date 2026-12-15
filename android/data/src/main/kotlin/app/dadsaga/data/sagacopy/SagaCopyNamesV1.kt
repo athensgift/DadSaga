@@ -9,14 +9,15 @@ import app.dadsaga.domain.ProgressEvent
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkinTone
 
-/** A value format 1 has no name for: the copy is damaged, never guessed (ADR-0090 §3). */
+/** A value the copy's format has no name for: the copy is damaged, never guessed (ADR-0090 §3). */
 internal class SagaCopyNameException(
     name: String,
-) : Exception("$name is not a name format 1 has")
+) : Exception("$name is not a name the copy's format has")
 
 /**
- * Format 1's names for the Domain's values, both ways (ADR-0090 §3). Each `when` is exhaustive, so a new case doesn't
- * compile until it has a name; never a `rawValue` or an enum's name, so renaming a case can't change the file.
+ * Format 1's names for the Domain's values, both ways (ADR-0090 §3): never a `rawValue` or an enum's name, so renaming
+ * a case can't change the file. FROZEN with Android 1.0. A look with no name here gives `null`, which decides that the
+ * copy is written in a later format: no list of "new" looks is kept by hand (ADR-0131 §5).
  */
 @Suppress("TooManyFunctions")
 internal object SagaCopyNamesV1 {
@@ -52,12 +53,13 @@ internal object SagaCopyNamesV1 {
             else -> unknown(name)
         }
 
-    fun name(hair: DadAppearance.Hair): String =
+    fun name(hair: DadAppearance.Hair): String? =
         when (hair) {
             DadAppearance.Hair.SHORT -> "short"
             DadAppearance.Hair.CURLY -> "curly"
             DadAppearance.Hair.LONG -> "long"
             DadAppearance.Hair.SHAVED -> "shaved"
+            else -> null
         }
 
     fun hair(name: String): DadAppearance.Hair =
@@ -69,13 +71,14 @@ internal object SagaCopyNamesV1 {
             else -> unknown(name)
         }
 
-    fun name(color: DadAppearance.HairColor): String =
+    fun name(color: DadAppearance.HairColor): String? =
         when (color) {
             DadAppearance.HairColor.BLACK -> "black"
             DadAppearance.HairColor.BROWN -> "brown"
             DadAppearance.HairColor.BLOND -> "blond"
             DadAppearance.HairColor.RED -> "red"
             DadAppearance.HairColor.GREY -> "grey"
+            else -> null
         }
 
     fun hairColor(name: String): DadAppearance.HairColor =
@@ -88,11 +91,12 @@ internal object SagaCopyNamesV1 {
             else -> unknown(name)
         }
 
-    fun name(beard: DadAppearance.Beard): String =
+    fun name(beard: DadAppearance.Beard): String? =
         when (beard) {
             DadAppearance.Beard.NONE -> "none"
             DadAppearance.Beard.SHORT -> "short"
             DadAppearance.Beard.FULL -> "full"
+            else -> null
         }
 
     fun beard(name: String): DadAppearance.Beard =
@@ -103,16 +107,17 @@ internal object SagaCopyNamesV1 {
             else -> unknown(name)
         }
 
-    fun name(glasses: DadAppearance.Glasses): String =
+    fun name(glasses: DadAppearance.Glasses): String? =
         when (glasses) {
-            DadAppearance.Glasses.NONE -> "none"
-            DadAppearance.Glasses.ROUND -> "round"
+            DadAppearance.Glasses.HEROS -> "none"
+            DadAppearance.Glasses.ROUND_UNDER_HEROS -> "round"
+            else -> null
         }
 
     fun glasses(name: String): DadAppearance.Glasses =
         when (name) {
-            "none" -> DadAppearance.Glasses.NONE
-            "round" -> DadAppearance.Glasses.ROUND
+            "none" -> DadAppearance.Glasses.HEROS
+            "round" -> DadAppearance.Glasses.ROUND_UNDER_HEROS
             else -> unknown(name)
         }
 

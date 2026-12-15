@@ -6,7 +6,8 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
-// The saga's rows, version 1 (ADR-0088 §5): the twin of the Swift store's `SchemaV1`, without what only sync keeps.
+// The saga's rows, version 2 (ADR-0088 §5, ADR-0131 §4): the twin of the Swift store's `SchemaV2`, without what only
+// sync keeps.
 // Ids are stored as Swift's `uuidString` (uppercase), so SQLite's byte order is Swift's order, never
 // `UUID.compareTo`'s.
 
@@ -41,6 +42,11 @@ internal data class ChildRecord(
     /** Place in the family, as the dad entered them; ties go by `id` (ADR-0065 §4). */
     val position: Int,
     @ColumnInfo(name = "is_removed") val isRemoved: Boolean,
+    /** The look's raw values (ADR-0131 §2); `null`: not chosen. An unknown one reads as not chosen, and stays. */
+    val hair: String?,
+    @ColumnInfo(name = "hair_color") val hairColor: String?,
+    val accessory: String?,
+    val glasses: String?,
 )
 
 /** One entry; its photos are [EventPhotoRecord]s. No foreign key to `child`: a removed child's entries stay. */

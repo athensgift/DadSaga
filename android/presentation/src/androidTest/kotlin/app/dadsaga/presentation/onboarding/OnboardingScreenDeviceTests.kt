@@ -50,6 +50,7 @@ import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.HeroClass
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.heroart.AvatarSkin
+import app.dadsaga.heroart.ChildFeatures
 import app.dadsaga.heroart.ChildGender
 import app.dadsaga.heroart.HeroStyle
 import app.dadsaga.localization.LocalizedText
@@ -419,6 +420,7 @@ class OnboardingScreenDeviceTests {
                     birthDay = TODAY,
                     gender = ChildGender.BOY,
                     skin = AvatarSkin.MEDIUM_LIGHT,
+                    features = ChildFeatures.STANDARD,
                     companion = CompanionStage.BABY,
                 ),
             ),

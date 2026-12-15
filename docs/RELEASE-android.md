@@ -189,6 +189,19 @@ last=<the commit in the last release's name>
       the reminder's file. A change to a pinned value is never a new pin: the store's is version 2 with a `Migration`,
       the copy's format 2 with its own fixture, a name's a migration of the file.
 
+### What Android 1.1 freezes
+Room's version 2 and format 2 of the copy (ADR-0131 §4, §5), on `release/android/1.1.0`, with the candidate's build.
+- [ ] `android/data/schemas/app.dadsaga.data.persistence.DadSagaDatabase/2.json`: its identity pinned by a test as
+      `1.json`'s is, and `android/data/src/test/resources/store/v2`, the store that build writes, with looks on the
+      dad and the children, and its test.
+- [ ] `android/data/src/test/resources/sagacopy/v2/copy.zip`: recorded again with that build, then never again.
+- [ ] The comments that say "until Android 1.1 ships" (`DadSagaDatabase`, `SagaCopyFormat`, the fixture's,
+      `docs/ARCHITECTURE.md`, `.claude/rules/android.md`) say it is frozen.
+- [ ] On a phone: 1.0 from Play with a family, entries, photos and a widget, then updated to this build. The widget
+      before the app is opened and after; everything there after; a copy made by 1.0 imported. Before that update, or
+      on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and one with a new look is refused as
+      a newer version's, with nothing changed.
+
 ### Closed testing
 Google's rule of a closed test with at least 12 testers opted in for 14 days in a row before production applies to
 "personal accounts created after November 13, 2023" ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465),

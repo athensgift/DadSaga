@@ -30,6 +30,34 @@ class FamilyEditTests {
     }
 
     @Test
+    fun `given one part of a look chosen, or set back, then only that part changes, and applies alone`() {
+        val chosen =
+            ChildLook(
+                ChildLook.Hair.LONG,
+                ChildLook.HairColor.BLOND,
+                ChildLook.Accessory.CLIP,
+                ChildLook.Glasses.ROUND,
+            )
+        val parts =
+            listOf(
+                Triple(ChildField.HAIR, ChildLook(hair = chosen.hair), chosen.copy(hair = null)),
+                Triple(ChildField.HAIR_COLOR, ChildLook(hairColor = chosen.hairColor), chosen.copy(hairColor = null)),
+                Triple(ChildField.ACCESSORY, ChildLook(accessory = chosen.accessory), chosen.copy(accessory = null)),
+                Triple(ChildField.GLASSES, ChildLook(glasses = chosen.glasses), chosen.copy(glasses = null)),
+            )
+        val styled = lena.copy(look = chosen)
+        for ((field, only, without) in parts) {
+            val set = FamilyEdit.of(listOf(lena), true, listOf(lena.copy(look = only)), true)
+            assertEquals(listOf(setOf(field)), set.changed.map { it.fields })
+            assertEquals(listOf(only), set.appliedTo(listOf(lena)).map { it.look })
+
+            val cleared = FamilyEdit.of(listOf(styled), true, listOf(lena.copy(look = without)), true)
+            assertEquals(listOf(setOf(field)), cleared.changed.map { it.fields })
+            assertEquals(listOf(without), cleared.appliedTo(listOf(styled)).map { it.look })
+        }
+    }
+
+    @Test
     fun `given a birth day set on a child not born, and one cleared, then only birthDay changes for each`() {
         val born = nikos.copy(birthDay = day(2026, 11, 1))
         val notBorn = lena.copy(birthDay = null)

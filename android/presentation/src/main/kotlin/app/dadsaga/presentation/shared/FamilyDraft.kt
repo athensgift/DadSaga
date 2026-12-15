@@ -2,6 +2,7 @@ package app.dadsaga.presentation.shared
 
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.Gender
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.SkinTone
@@ -16,6 +17,7 @@ import java.util.UUID
  * @property birthDay the day the dad picked (ADR-0048 §2), or the day the date dialog starts at: today for a child not
  *   born yet. A day, so a time zone change while the screen is open moves nothing.
  * @property isDayChosen the day is one the dad gave, rather than the one the dialog starts at.
+ * @property look held while the family is edited, so saving another change never clears it.
  */
 data class ChildDraft(
     val id: UUID,
@@ -25,6 +27,7 @@ data class ChildDraft(
     val isBorn: Boolean = true,
     val gender: Gender = Gender.BOY,
     val skinTone: SkinTone = SkinTone.MEDIUM_LIGHT,
+    val look: ChildLook = ChildLook(),
 ) {
     /** A name that isn't only spaces. */
     val hasName: Boolean get() = name.isNotBlank()
@@ -40,7 +43,14 @@ data class ChildDraft(
 
     /** The child as stored: no day before birth. */
     fun child(): Child =
-        Child(id = id, name = name, birthDay = birthDay.takeIf { isBorn }, gender = gender, skinTone = skinTone)
+        Child(
+            id = id,
+            name = name,
+            birthDay = birthDay.takeIf { isBorn },
+            gender = gender,
+            skinTone = skinTone,
+            look = look,
+        )
 
     companion object {
         /** A stored [child] to edit: a stored day is chosen; a child not born yet starts the dialog at [today]. */
@@ -56,6 +66,7 @@ data class ChildDraft(
                 isBorn = child.isBorn,
                 gender = child.gender,
                 skinTone = child.skinTone,
+                look = child.look,
             )
     }
 }

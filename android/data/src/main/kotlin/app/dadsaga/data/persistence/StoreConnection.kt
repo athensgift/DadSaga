@@ -50,7 +50,7 @@ internal class StoreConnection(
                 .setSingleConnectionPool()
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()
-        // Room opens lazily: this read creates version 1, or checks the stored version and identity, now.
+        // Room opens lazily: this read creates the store, or migrates it and checks its version and identity, now.
         var isOpen = false
         try {
             database.useReaderConnection { connection ->

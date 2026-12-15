@@ -1,11 +1,15 @@
 package app.dadsaga.data.persistence
 
+import androidx.room3.AutoMigration
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
 /**
- * The saga's database, version 1 (ADR-0088 §5). It changes in place until Android's first Play production release
- * (ADR-0083 §4), and the schema the build exports into `android/data/schemas` is committed with every change (§6).
+ * The saga's database, version 2 (ADR-0088 §5, ADR-0131 §4). Version 1 is Android 1.0's and never changes; version 2
+ * adds a child's look, four columns that are `NULL` on every row 1.0 wrote. It changes in place until Android 1.1
+ * ships; a change after that is version 3, with a migration of its own. The schema the build exports into
+ * `android/data/schemas` is committed with every change (ADR-0088 §6), and Room makes the migration from the two
+ * committed there.
  */
 @Database(
     entities = [
@@ -15,7 +19,8 @@ import androidx.room3.RoomDatabase
         EventPhotoRecord::class,
         OutfitRecord::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 internal abstract class DadSagaDatabase : RoomDatabase() {
