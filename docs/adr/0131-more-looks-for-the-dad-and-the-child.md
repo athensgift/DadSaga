@@ -188,19 +188,19 @@ eyes or the crest's letter.
   worn. Chosen, one form for every age and gender: the bow in today's place, one gold clip at the side, a band across
   the hair from ear to ear. Each sits on every style, on `little` too, and beside the party hat, which sits on every
   style as on today's. Pigtails on a toddler are today's buns.
-- **The one change to 1.0's drawing** (owner, 2026-12-15): between short hair and the curve of the head the background
+- **A fix to 1.0's dads** (owner, 2026-12-15): between short hair and the curve of the head the background
   showed through at the temples. A patch of the hair's colour behind the face (`hair.under`) closes it; every style that
   had the gap has the patch. The dad's look is the one he chose, drawn whole.
 - **And one to 1.0's girls** (owner, 2026-12-15): from the preschooler on, the pigtails and the ponytail leaned inwards and
   hid behind the head. Hair not chosen is now one of the same styles the dad can choose (`ChildFeatures.Hair.standard`),
   so they fall outwards, beside it. A girl nobody chose hair for shows the fix.
 - **What proves nothing else moved:** without that patch and the girls' `hairBehind`, the trees of the 13 dads and 10
-  children already in `dad.json` and `children.json` stay the same; only the name of a glasses input may change. New figures are added after them: each hair on a
-  free, a capped and a banded hero, each beard, the two mixed colours with and without a beard, each glasses choice on
-  Smart, Cool and one other; each child style at each stage, each accessory. Beside them, rules tested over every
-  combination: no hair part above a hat's edge, a turban with no hat, the worn glasses table of §1, the tones table above,
-  a child with nothing chosen equal to 1.0's, chosen hair the same for both genders, and the whole figure the same once
-  hair and accessory are both chosen.
+  children already in `dad.json` and `children.json` stay the same; only the name of a glasses input may change. New
+  figures are added after them: each hair on a free, a capped and a banded hero, each beard, the two mixed colours with
+  and without a beard, each glasses choice on Smart, Cool and one other; each child style at each stage, each accessory.
+  Beside them, rules tested over every combination: no hair part above a hat's edge, a turban with no hat, the worn
+  glasses table of §1, the tones table above, a girl's tied hair beside her head, chosen hair the same for both genders,
+  and the whole figure the same once hair and accessory are both chosen.
 - `palette.json` gains the tones `darkBlond` and `white`, read against all five skin tones in light and dark; the values it
   has don't change. `design-tokens.json` doesn't change.
 
