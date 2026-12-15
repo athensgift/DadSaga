@@ -2,7 +2,7 @@ package app.dadsaga.heroart.art
 
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.heroart.ChildStage
-import app.dadsaga.heroart.HeroFeatures
+import app.dadsaga.heroart.HairTone
 import app.dadsaga.heroart.HeroInk
 
 /** A colour of the drawing, by reference: the renderer resolves it in the current appearance (ADR-0093 §3). */
@@ -21,7 +21,7 @@ internal data class ArtColor(
         ) : Ref
 
         data class Hair(
-            val color: HeroFeatures.HairColor,
+            val tone: HairTone,
         ) : Ref
 
         /** A child's garment, by age stage (ADR-0094 §2). */
@@ -46,9 +46,9 @@ internal fun skin(
 ): ArtColor = ArtColor(ArtColor.Ref.Skin(skin, part))
 
 internal fun hair(
-    color: HeroFeatures.HairColor,
+    tone: HairTone,
     opacity: Double = 1.0,
-): ArtColor = ArtColor(ArtColor.Ref.Hair(color), opacity)
+): ArtColor = ArtColor(ArtColor.Ref.Hair(tone), opacity)
 
 internal fun clothes(
     stage: ChildStage,

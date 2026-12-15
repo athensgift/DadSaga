@@ -2,10 +2,12 @@
 
 package app.dadsaga.heroart
 
+import app.dadsaga.heroart.art.ArtClip
 import app.dadsaga.heroart.art.ArtContent
 import app.dadsaga.heroart.art.ArtEffect
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtPaint
+import app.dadsaga.heroart.art.ArtRotation
 import app.dadsaga.heroart.art.ArtShape
 import app.dadsaga.heroart.art.ArtStroke
 import app.dadsaga.heroart.art.ArtVector
@@ -20,36 +22,129 @@ import app.dadsaga.heroart.art.solid
 // What makes each dad recognisable: what he wears on his head, on his back and holds in his hand. iOS's
 // `HeroGear.swift`.
 
+/**
+ * What he wears on his head, back to front. A turban takes the place of his hero's hat or band, and leaves Cool Dad's
+ * shades and Smart Dad's bulb (ADR-0131 §7).
+ */
 internal fun HeroFigureArt.headgear(
     style: HeroStyle,
     pose: HeroPose,
     features: HeroFeatures,
-): ArtNode? =
-    when (style) {
-        HeroStyle.HERO -> if (features.hair == HeroFeatures.Hair.SHAVED) null else quiff(features.hairColor, pose.sway)
-        HeroStyle.COOL -> capAndShades(pose.glow)
-        HeroStyle.STRONG -> headband(pose.sway)
-        HeroStyle.SMART -> idea(pose.glow)
-        HeroStyle.CHEF -> toque(pose.sway)
-        HeroStyle.FIXER -> hardHat()
+): List<ArtNode> {
+    val hasTurban = features.hair == HeroFeatures.Hair.TURBAN
+    val turban = if (hasTurban) listOf(turban(style.tintInk)) else emptyList()
+    return when (style) {
+        HeroStyle.HERO -> {
+            turban + quiff(features, pose.sway).flatMap { listOfNotNull(it, quiffStrand(features, pose.sway)) }
+        }
+
+        HeroStyle.COOL -> {
+            turban + listOfNotNull(capAndShades(features, pose.glow))
+        }
+
+        HeroStyle.STRONG -> {
+            if (hasTurban) turban else listOf(headband(pose.sway))
+        }
+
+        HeroStyle.SMART -> {
+            turban + idea(pose.glow, rise = if (hasTurban) TURBAN_RISE else 0.0)
+        }
+
+        HeroStyle.CHEF -> {
+            if (hasTurban) turban else listOf(toque(pose.sway))
+        }
+
+        HeroStyle.FIXER -> {
+            if (hasTurban) turban else listOf(hardHat())
+        }
+    }
+}
+
+/** Over short, curly and long hair alone. */
+private fun quiff(
+    features: HeroFeatures,
+    sway: Double,
+): List<ArtNode> =
+    when (features.hair) {
+        HeroFeatures.Hair.SHORT, HeroFeatures.Hair.CURLY, HeroFeatures.Hair.LONG -> {
+            listOf(
+                shape(
+                    "quiff",
+                    ArtShape.Ellipse,
+                    20.0,
+                    11.0,
+                    solid(hair(features.hairColor.tones.hair)),
+                    x = 5.0,
+                    y = -51.0,
+                    rotation = quiffTilt(sway),
+                ),
+            )
+        }
+
+        HeroFeatures.Hair.SHAVED, HeroFeatures.Hair.THINNING, HeroFeatures.Hair.AFRO, HeroFeatures.Hair.BRAIDS,
+        HeroFeatures.Hair.BUN, HeroFeatures.Hair.PONYTAIL, HeroFeatures.Hair.SIDE_PART, HeroFeatures.Hair.TURBAN,
+        -> {
+            emptyList()
+        }
     }
 
-private fun quiff(
-    color: HeroFeatures.HairColor,
+private fun quiffStrand(
+    features: HeroFeatures,
     sway: Double,
-): ArtNode =
-    shape(
-        "quiff",
-        ArtShape.Ellipse,
-        20.0,
-        11.0,
-        solid(hair(color)),
-        x = 5.0,
-        y = -51.0,
-        rotation = degrees(-18 + sway * 0.5),
+): ArtNode? =
+    features.hairColor.tones.hairStrand?.let { tone ->
+        shape(
+            "quiff.strand",
+            ArtShape.Capsule,
+            11.0,
+            1.6,
+            solid(hair(tone)),
+            x = 5.0,
+            y = -52.0,
+            rotation = quiffTilt(sway),
+        )
+    }
+
+private fun quiffTilt(sway: Double): ArtRotation = degrees(-18 + sway * 0.5)
+
+/** Super Dad's quiff has its edge behind the head, like the rest of his hair: no line where it meets the hair. */
+internal fun HeroFigureArt.quiffEdge(
+    style: HeroStyle,
+    pose: HeroPose,
+    features: HeroFeatures,
+): List<ArtNode> =
+    if (style == HeroStyle.HERO) {
+        silhouettes(quiff(features, pose.sway), features.hairColor.tones.edge)
+    } else {
+        emptyList()
+    }
+
+/** Cool Dad's, without the cap under a turban and without the shades when he chose other glasses or none. */
+private fun capAndShades(
+    features: HeroFeatures,
+    glow: Double,
+): ArtNode? {
+    val cap = if (features.hair == HeroFeatures.Hair.TURBAN) emptyList() else capParts()
+    val isShaded = HeroStyle.COOL.wornGlasses(features.glasses) == WornGlasses.SHADES
+    val parts = cap + if (isShaded) shades(glow) else emptyList()
+    return if (parts.isEmpty()) null else group("cap", parts)
+}
+
+private fun capParts(): List<ArtNode> =
+    listOf(
+        shape(
+            "dome",
+            ArtShape.EllipseArc(0.5, 1.0),
+            45.0,
+            30.0,
+            gradient(ink(HeroInk.PURPLE), ink(HeroInk.PURPLE_SHADE)),
+            y = -40.0,
+        ),
+        shape("brim", ArtShape.Capsule, 46.0, 4.0, solid(ink(HeroInk.PURPLE_SHADE)), y = -40.0),
+        shape("button", ArtShape.Circle, 4.0, 4.0, solid(ink(HeroInk.HIGHLIGHT)), y = -54.0),
     )
 
-private fun capAndShades(glow: Double): ArtNode {
+private fun shades(glow: Double): List<ArtNode> {
     val lenses =
         listOf("left" to -8.0, "right" to 8.0).map { (name, side) ->
             group(
@@ -73,20 +168,50 @@ private fun capAndShades(glow: Double): ArtNode {
                 y = -28.0,
             )
         }
+    return lenses + shape("bridge", ArtShape.Rectangle, 6.0, 2.0, solid(ink(HeroInk.INK)), y = -30.0)
+}
+
+/** How much higher a turban is than the other hair: Smart Dad's bulb rises by it. */
+private const val TURBAN_RISE = 5.0
+
+/** Wrapped in the hero's own tint, full and round: folds rise from both sides to meet over the forehead. */
+private fun turban(tint: HeroInk): ArtNode {
+    // Each fold's centre on the right, lowest first, and its length.
+    val folds =
+        listOf(
+            ArtVector(11.0, -42.0) to 23.0,
+            ArtVector(10.5, -47.2) to 22.0,
+            ArtVector(8.8, -52.4) to 18.0,
+            ArtVector(5.5, -57.0) to 11.0,
+        )
     return group(
-        "cap",
+        "turban",
         listOf(
             shape(
-                "dome",
-                ArtShape.EllipseArc(0.5, 1.0),
-                45.0,
-                30.0,
-                gradient(ink(HeroInk.PURPLE), ink(HeroInk.PURPLE_SHADE)),
-                y = -40.0,
+                "wrap",
+                ArtShape.Ellipse,
+                48.0,
+                34.0,
+                solid(ink(tint)),
+                y = -45.0,
+                clip = ArtClip.Rect(0.0, 0.0, 48.0, 24.5),
             ),
-            shape("brim", ArtShape.Capsule, 46.0, 4.0, solid(ink(HeroInk.PURPLE_SHADE)), y = -40.0),
-            shape("button", ArtShape.Circle, 4.0, 4.0, solid(ink(HeroInk.HIGHLIGHT)), y = -54.0),
-        ) + lenses + shape("bridge", ArtShape.Rectangle, 6.0, 2.0, solid(ink(HeroInk.INK)), y = -30.0),
+            shape("front", ArtShape.Trapezoid(0.0), 13.0, 6.5, solid(ink(HeroInk.INK, 0.35)), y = -40.7),
+        ) +
+            folds.flatMapIndexed { index, (centre, length) ->
+                listOf("left" to -1.0, "right" to 1.0).map { (name, side) ->
+                    shape(
+                        "fold.$name.$index",
+                        ArtShape.Capsule,
+                        length,
+                        1.3,
+                        solid(ink(HeroInk.INK, 0.3)),
+                        x = side * centre.x,
+                        y = centre.y,
+                        rotation = degrees(side * 24),
+                    )
+                }
+            },
     )
 }
 
@@ -109,11 +234,14 @@ private fun headband(sway: Double): ArtNode {
 }
 
 /** Smart Dad's glasses are on his face (`head`); the bulb is his own. */
-private fun idea(glow: Double): ArtNode =
+private fun idea(
+    glow: Double,
+    rise: Double,
+): ArtNode =
     ArtNode(
         part = "bulb",
         content = ArtContent.Symbol("lightbulb.fill", 15.0, ink(HeroInk.GOLD)),
-        offset = ArtVector(0.0, -66.0),
+        offset = ArtVector(0.0, -66 - rise),
         opacity = 0.35 + 0.65 * glow,
         effects = listOf(ArtEffect.Glow(ink(HeroInk.GOLD, 0.8 * glow), 6 * glow)),
     )

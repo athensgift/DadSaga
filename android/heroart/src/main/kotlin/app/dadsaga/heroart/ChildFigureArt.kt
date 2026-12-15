@@ -2,8 +2,6 @@
 
 package app.dadsaga.heroart
 
-import app.dadsaga.heroart.art.ArtClip
-import app.dadsaga.heroart.art.ArtColor
 import app.dadsaga.heroart.art.ArtContent
 import app.dadsaga.heroart.art.ArtNode
 import app.dadsaga.heroart.art.ArtPaint
@@ -45,10 +43,15 @@ internal object ChildFigureArt {
         traits: Set<ChildTrait>,
         pose: HeroPose,
         isCheering: Boolean,
+        features: ChildFeatures = ChildFeatures.STANDARD,
     ): ArtNode {
+        // A style a baby can't wear stays the dad's choice for later, also while the baby walks.
+        val wearsShort =
+            stage == ChildStage.BABY && features.hair != null && features.hair !in ChildFeatures.Hair.OF_A_BABY
+        val drawn = if (wearsShort) features.copy(hair = ChildFeatures.Hair.SHORT) else features
         // A baby who has taken first steps stands like a toddler.
         val standing = if (stage == ChildStage.BABY && ChildTrait.WALKS in traits) ChildStage.TODDLER else stage
-        val body = ChildBody(standing, gender, skin, traits, pose, isCheering)
+        val body = ChildBody(standing, gender, skin, traits, drawn, pose, isCheering)
         val shadow =
             shape(
                 "shadow",
@@ -100,6 +103,7 @@ private class ChildBody(
     private val gender: ChildGender,
     private val skin: AvatarSkin,
     private val traits: Set<ChildTrait>,
+    private val features: ChildFeatures,
     private val pose: HeroPose,
     private val isCheering: Boolean,
 ) {
@@ -109,7 +113,15 @@ private class ChildBody(
     private val torsoBottom = if (stage == ChildStage.BABY) -8.0 else -proportions.legHeight
     private val torsoCentre = torsoBottom - torso.height / 2
     private val headCentre = torsoBottom - torso.height - radius + 5
-    private val hair: ArtColor = hair(skin.naturalHair)
+    private val hair =
+        ChildHair(
+            style = features.hair ?: ChildFeatures.Hair.standard(stage, gender),
+            stage = stage,
+            radius = radius,
+            color = hair(features.hairColor?.tone ?: skin.naturalHair.tones.hair),
+            scalp = skin(skin, AvatarSkin.Part.SHADE),
+            sway = pose.sway,
+        )
     private val clothes: ArtPaint =
         gradient(clothes(stage, ChildStage.Clothes.BASE), clothes(stage, ChildStage.Clothes.SHADE))
 
@@ -356,7 +368,34 @@ private class ChildBody(
             parts +=
                 shape("tooth", ArtShape.RoundedRectangle(0.8), 3.0, 3.0, solid(ink(HeroInk.HIGHLIGHT)), y = 9.0)
         }
+        when (features.glasses) {
+            ChildFeatures.Glasses.ROUND -> parts += frames(ArtShape.Circle, height = 12.5)
+            ChildFeatures.Glasses.SQUARE -> parts += frames(ArtShape.RoundedRectangle(2.5), height = 11.0)
+            null -> Unit
+        }
         return group("face", parts, y = headCentre)
+    }
+
+    /** Two rims around the eyes and a bridge, in the dad's ink. */
+    private fun frames(
+        rim: ArtShape,
+        height: Double,
+    ): ArtNode {
+        val width = 12.5
+        return group(
+            "glasses",
+            SIDES.map { (name, side) ->
+                shape(
+                    "rim.$name",
+                    rim,
+                    width,
+                    height,
+                    ArtPaint.Stroke(ink(HeroInk.INK), ArtStroke(1.6)),
+                    x = side * radius * 0.4,
+                    y = 1.0,
+                )
+            } + shape("bridge", ArtShape.Rectangle, radius * 0.8 - width, 1.6, solid(ink(HeroInk.INK)), y = 1.0),
+        )
     }
 
     /** The dummy on a baby without a smile or a tooth, else the mouth. */
@@ -425,116 +464,81 @@ private class ChildBody(
 
     // Hair
 
-    /** Hair that hangs behind the head (ponytails, pigtails), drawn before it. */
-    private fun hairBehind(): ArtNode? =
-        when {
-            stage == ChildStage.PRESCHOOLER && gender == ChildGender.GIRL -> {
-                group(
-                    "hairBehind",
-                    SIDES.map { (name, side) ->
-                        shape(
-                            "pigtail.$name",
-                            ArtShape.Capsule,
-                            9.0,
-                            18.0,
-                            solid(hair),
-                            x = side * (radius + 3),
-                            y = -2.0,
-                            rotation = degrees(side * (25 + pose.sway), y = -9.0),
-                        )
-                    },
-                    y = headCentre,
-                )
+    /** Hair that hangs behind the head, drawn before it. */
+    private fun hairBehind(): ArtNode? {
+        val parts = hair.behind()
+        return if (parts.isEmpty()) null else group("hairBehind", parts, y = headCentre)
+    }
+
+    /** Hair over the head and what is worn in it, centred on the head. */
+    private fun hairOnTop(): ArtNode = group("hair", hair.onTop() + accessory(), y = headCentre)
+
+    /** The dad's choice, in one form for every age and gender, or the standard. */
+    private fun accessory(): List<ArtNode> =
+        when (features.accessory) {
+            ChildFeatures.Accessory.OFF -> {
+                emptyList()
             }
 
-            stage == ChildStage.KID && gender == ChildGender.GIRL -> {
-                group(
-                    "hairBehind",
-                    listOf(
-                        shape(
-                            "ponytail",
-                            ArtShape.Capsule,
-                            12.0,
-                            32.0,
-                            solid(hair),
-                            x = radius + 2,
-                            y = -radius * 0.2,
-                            rotation = degrees(28 + pose.sway, y = -16.0),
-                        ),
+            ChildFeatures.Accessory.BOW -> {
+                listOf(bow())
+            }
+
+            ChildFeatures.Accessory.CLIP -> {
+                clip()
+            }
+
+            ChildFeatures.Accessory.HEADBAND -> {
+                listOf(
+                    shape(
+                        "headband",
+                        ArtShape.EllipseArc(0.5, 1.0),
+                        radius * 2 + 2,
+                        radius * 1.5,
+                        ArtPaint.Stroke(ink(HeroInk.TEAL), ArtStroke(4.0, ArtStroke.Cap.ROUND)),
+                        y = -radius * 0.05,
                     ),
-                    y = headCentre,
                 )
             }
 
-            else -> {
-                null
+            null -> {
+                if (gender == ChildGender.GIRL) girlsAccessory() else emptyList()
             }
         }
 
-    /** Hair over the head, centred on it. */
-    private fun hairOnTop(): ArtNode {
-        val parts =
-            when (stage) {
-                ChildStage.BABY -> {
-                    if (gender == ChildGender.BOY) listOf(curl()) else listOf(curl(), bow())
-                }
-
-                ChildStage.TODDLER -> {
-                    if (gender == ChildGender.BOY) {
-                        listOf(cap(0.6)) +
-                            listOf(-5.0, 0.0, 5.0).mapIndexed { index, x ->
-                                shape(
-                                    "tuft.$index",
-                                    ArtShape.Capsule,
-                                    4.0,
-                                    8.0,
-                                    solid(hair),
-                                    x = x,
-                                    y = -radius - 2,
-                                    rotation = degrees(x * 3),
-                                )
-                            }
-                    } else {
-                        listOf(cap(0.6)) +
-                            SIDES.map { (name, side) ->
-                                shape(
-                                    "bun.$name",
-                                    ArtShape.Circle,
-                                    11.0,
-                                    11.0,
-                                    solid(hair),
-                                    x = side * (radius + 2),
-                                    y = -radius * 0.6,
-                                )
-                            }
-                    }
-                }
-
-                ChildStage.PRESCHOOLER, ChildStage.KID -> {
-                    if (gender == ChildGender.BOY) boyHair() else girlHair()
-                }
-            }
-        return group("hair", parts, y = headCentre)
+    private fun clip(): List<ArtNode> {
+        fun piece(
+            part: String,
+            paint: ArtPaint,
+        ): ArtNode =
+            shape(
+                part,
+                ArtShape.Capsule,
+                10.0,
+                4.0,
+                paint,
+                x = -radius * 0.62,
+                y = -radius * 0.6,
+                rotation = degrees(-38.0),
+            )
+        return listOf(
+            piece("clip", solid(ink(HeroInk.GOLD))),
+            // The edge keeps the gold apart from blond hair.
+            piece("clipEdge", ArtPaint.StrokeBorder(ink(HeroInk.INK, 0.45), ArtStroke(0.8))),
+        )
     }
 
-    private fun boyHair(): List<ArtNode> =
-        listOf(
-            cap(if (stage == ChildStage.KID) 0.9 else 0.75),
-            shape(
-                "fringe",
-                ArtShape.Capsule,
-                radius * 1.1,
-                7.0,
-                solid(hair),
-                x = -3.0,
-                y = -radius * 0.62,
-                rotation = degrees(-12.0),
-            ),
-        )
+    private fun girlsAccessory(): List<ArtNode> =
+        when (stage) {
+            ChildStage.BABY -> {
+                listOf(bow())
+            }
 
-    private fun girlHair(): List<ArtNode> =
-        if (stage == ChildStage.PRESCHOOLER) {
-            listOf(cap(0.8)) +
+            ChildStage.TODDLER -> {
+                emptyList()
+            }
+
+            ChildStage.PRESCHOOLER -> {
                 SIDES.map { (name, side) ->
                     shape(
                         "clip.$name",
@@ -546,30 +550,22 @@ private class ChildBody(
                         y = -radius * 0.45,
                     )
                 }
-        } else {
-            listOf(
-                cap(0.9),
-                shape(
-                    "band",
-                    ArtShape.Capsule,
-                    9.0,
-                    4.0,
-                    solid(ink(HeroInk.ORANGE)),
-                    x = radius * 0.7,
-                    y = -radius * 0.55,
-                ),
-            )
-        }
+            }
 
-    private fun curl(): ArtNode =
-        shape(
-            "curl",
-            ArtShape.EllipseArc(0.1, 0.8),
-            8.0,
-            8.0,
-            ArtPaint.Stroke(hair, ArtStroke(2.5, ArtStroke.Cap.ROUND)),
-            y = -radius + 1,
-        )
+            ChildStage.KID -> {
+                listOf(
+                    shape(
+                        "band",
+                        ArtShape.Capsule,
+                        9.0,
+                        4.0,
+                        solid(ink(HeroInk.ORANGE)),
+                        x = radius * 0.7,
+                        y = -radius * 0.55,
+                    ),
+                )
+            }
+        }
 
     /**
      * Two triangles pointing at each other. They were two `triangle.fill` symbols at 6 points in an
@@ -585,22 +581,6 @@ private class ChildBody(
             ),
             x = radius * 0.55,
             y = -radius * 0.7,
-        )
-    }
-
-    /**
-     * Hair covering the top of the head; [depth] is how far down the sides it reaches (0...1 of the radius). It was a
-     * circle masked by a rectangle aligned to its top.
-     */
-    private fun cap(depth: Double): ArtNode {
-        val side = radius * 2 + 3
-        return shape(
-            "cap",
-            ArtShape.Circle,
-            side,
-            side,
-            solid(hair),
-            clip = ArtClip.Rect(0.0, 0.0, side, radius * (0.55 + depth * 0.45)),
         )
     }
 }

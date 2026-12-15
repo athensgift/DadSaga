@@ -49,6 +49,7 @@ sealed interface StillFigure {
         val gender: ChildGender,
         val skin: AvatarSkin,
         val traits: Set<ChildTrait>,
+        val features: ChildFeatures = ChildFeatures.STANDARD,
     ) : StillFigure
 
     /** The figure's width against its height: its design canvas's, as the avatars' `ASPECT_RATIO`. */
@@ -157,7 +158,7 @@ private fun StillFigure.node(): ArtNode =
         }
 
         is StillFigure.Child -> {
-            ChildFigureArt.figure(stage, gender, skin, traits, HeroPose.REST, isCheering = false)
+            ChildFigureArt.figure(stage, gender, skin, traits, HeroPose.REST, isCheering = false, features)
         }
     }
 

@@ -131,7 +131,7 @@ class HeroAvatarDeviceTests {
     fun givenDarkMode_whenTheBrownHairIsDrawn_thenItIsItsDarkValue() {
         val node = figure(HeroStyle.HERO)
         val pixels = capture(dark = true) { Figure(HeroStyle.HERO) }
-        assertColor(pixels, node.at(listOf("body", "head"), HAIR_POINT), HeroFeatures.HairColor.BROWN.pair, dark = true)
+        assertColor(pixels, node.at(listOf("body", "head"), HAIR_POINT), HairTone.BROWN.pair, dark = true)
     }
 
     @Test

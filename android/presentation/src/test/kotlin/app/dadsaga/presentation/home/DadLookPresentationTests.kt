@@ -29,7 +29,7 @@ class DadLookPresentationTests {
                     hair = HeroFeatures.Hair.LONG,
                     hairColor = HeroFeatures.HairColor.RED,
                     beard = HeroFeatures.Beard.NONE,
-                    glasses = HeroFeatures.Glasses.ROUND,
+                    glasses = HeroFeatures.Glasses.ROUND_UNDER_HEROS,
                 ),
                 features,
             )
