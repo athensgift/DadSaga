@@ -165,7 +165,8 @@ can't be read.
   app's databases folder. `StoreConnection` opens it on first use with a single-connection pool, throws unchanged and
   tries again on the next call, and never recreates it. Every repository call is one transaction.
 - **Schema:** version 1 (`profile`, `child`, `event`, `event_photo`, `outfit`), ids as Swift's uppercase strings,
-  exported into `android/data/schemas` and committed; CI fails when the build changes that folder.
+  exported into `android/data/schemas` and committed; CI fails when the build changes that folder. The store 1.0 wrote
+  is a test fixture (`data/src/test/resources/store/v1`), never recorded again.
 - **Photos:** `filesDir/MomentPhotos/<UUID>.jpg`, downscaled to 2048 px, written through a `.part` file renamed into
   place.
 - **Preferences:** Preferences DataStore, one file per port in `filesDir/datastore`: `preferences`, `saga_film`,
@@ -395,8 +396,8 @@ bundled content (`smoke/`), `links.json`, the hero art's geometry and palette (`
   name.
 - **Pending:** a rule change ports its Kotlin in the same pull request, or lists each failing golden in
   `android/contract-pending.json` (`{"golden": "contract/<path>", "pullRequest": <n>}`). A listed golden that fails is
-  skipped, one that passes fails until it leaves. On a push to `release/android/…` and its pull request into
-  `develop`, a non-empty list fails `check`.
+  skipped, one that passes fails until it leaves. On a push to `release/android/…` or `hotfix/android/…` and on a
+  pull request from one, whatever its base, a non-empty list fails `check`.
 - **CI:** `package-tests` runs the Swift tests, so a stale golden fails there; `android-tests` runs `./gradlew check`
   on every pull request, which replays every golden. A card change other than its text records `smoke/` again.
 - **Film goldens:** `rules/saga-film-timing.json` (`SagaFilmTiming`, `FilmClip`'s fades, `FilmTimeline`'s length),
@@ -445,6 +446,7 @@ Decided by: [ADR-0120](adr/0120-website-showcase-whole-screens-light-and-dark.md
 ## 14. Process
 
 - **Git:** `develop` is the one trunk; `feature/<name>` (Android `feature/android-<name>`) from it, pull request back.
+  Until both stores approve 1.0, 1.1's branches start from `feature/1.1` and go back into it (ADR-0134).
   No `main`. Each app releases from `release/<platform>/<version>` (a fix from `hotfix/<platform>/<version>`), tags the
   commit that shipped `<platform>/v<version>`, and merges it back into `develop`. `major.minor` is shared by both
   apps, the patch per app. Every Play upload, internal testing included, is built from Android's release branch,
@@ -466,7 +468,7 @@ Where each release stands is in those two files. What freezes, and with which re
 | Content ids, XP, titles and their orders, skill curves | the first store release of either app |
 | `SchemaV1`, its `StoreV1` fixture and format 1 of iOS's copy | the first App Store release |
 | `SchemaV2` and format 2 of iOS's copy, with its fixture | iOS 1.1 |
-| Room schema v1; the photo folder, the photo and preference file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
+| Room schema v1; the photo folder, the photo, preference and reminder file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
 
 What ships is recorded at that release, as its checklist says.
 

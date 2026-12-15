@@ -118,7 +118,7 @@ No Sleep at 9 months, on 12 April 2027). The widget's quest of the week is the w
 
 ## Data safety: what to enter
 
-The answers are those of [`docs/play/data-safety.md`](../data-safety.md) (version 22): the release build collects and
+The answers are those of [`docs/play/data-safety.md`](../data-safety.md) (version 24): the release build collects and
 shares nothing. In Policy and programs → App content → Data safety, checked against
 [Google's page](https://support.google.com/googleplay/android-developer/answer/10787469) on 2026-12-11:
 

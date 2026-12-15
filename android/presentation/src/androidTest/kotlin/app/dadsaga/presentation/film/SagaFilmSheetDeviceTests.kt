@@ -206,7 +206,7 @@ class SagaFilmSheetDeviceTests {
         rule.onNodeWithText(Strings.shareTheFilm.string()).performScrollTo().performClick()
         rule.onNodeWithText(Strings.saveToGallery.string()).performScrollTo().performClick()
         rule.onNodeWithText(Strings.makeAnother.string()).performScrollTo().performClick()
-        assertEquals(listOf("share Άννα – DadSaga", "save", "another"), actions.calls)
+        assertEquals(listOf("share DadSaga-Anna", "save", "another"), actions.calls)
     }
 
     @Test
@@ -238,7 +238,7 @@ class SagaFilmSheetDeviceTests {
         save: SagaFilmSave = SagaFilmSave.Idle,
     ) = SagaFilmMade(
         file = file,
-        title = "Άννα – DadSaga",
+        title = "DadSaga-Anna",
         format = SagaFilmFormat.VERTICAL,
         shareTitle = Strings.shareTheFilm,
         saveTitle = Strings.saveToGallery,

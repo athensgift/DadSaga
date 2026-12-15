@@ -165,24 +165,37 @@ class StoreVersioningTests {
 
     /** Kotlin only: with CI's check that the exported schema is committed, the commit is the schema the code makes. */
     @Test
-    fun `given a new store, when it opens, then its identity is the committed schema's`() =
+    fun `given a new store, when it opens, then its identity is the committed schema's of its version`() =
         runTest {
             storeMadeByTheApp()
-            val schemas = File(checkNotNull(System.getProperty(SCHEMAS_PROPERTY)) { "$SCHEMAS_PROPERTY is not set" })
-            val schema = schemas.resolve("app.dadsaga.data.persistence.DadSagaDatabase/1.json")
-            val committed =
-                Json
-                    .parseToJsonElement(schema.readText())
-                    .jsonObject
-                    .getValue("database")
-                    .jsonObject
-                    .getValue("identityHash")
-                    .jsonPrimitive.content
+            val (version, stored) =
+                raw(storeFile) {
+                    it.long("PRAGMA user_version") to it.text("SELECT identity_hash FROM room_master_table")
+                }
 
-            val stored = raw(storeFile) { it.text("SELECT identity_hash FROM room_master_table") }
-
-            assertEquals(committed, stored)
+            assertEquals(committedIdentity(version), stored)
         }
+
+    /**
+     * Kotlin only: schema 1 is frozen with Android 1.0 (ADR-0088 §6, ADR-0083 §4). An entity edit that records `1.json`
+     * again fails here, whatever version the code is at; a change is version 2 with a migration.
+     */
+    @Test
+    fun `given schema 1, when reading its committed identity, then it is the one 1-0 shipped`() {
+        assertEquals(SCHEMA_1_IDENTITY, committedIdentity(1))
+    }
+
+    private fun committedIdentity(version: Long): String {
+        val schemas = File(checkNotNull(System.getProperty(SCHEMAS_PROPERTY)) { "$SCHEMAS_PROPERTY is not set" })
+        val schema = schemas.resolve("app.dadsaga.data.persistence.DadSagaDatabase/$version.json")
+        return Json
+            .parseToJsonElement(schema.readText())
+            .jsonObject
+            .getValue("database")
+            .jsonObject
+            .getValue("identityHash")
+            .jsonPrimitive.content
+    }
 
     private fun store() = LocalStore.at(storeFile)
 
@@ -344,5 +357,8 @@ class StoreVersioningTests {
     private companion object {
         /** Set by `dadsaga.room` on every test task. */
         const val SCHEMAS_PROPERTY = "dadsaga.room.schemas"
+
+        /** Room's identity hash of schema 1, as Android 1.0 shipped it (`1.json`'s `identityHash`). */
+        const val SCHEMA_1_IDENTITY = "a5e492dc086ff104ffc53d689f790e8d"
     }
 }
