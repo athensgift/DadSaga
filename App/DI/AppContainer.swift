@@ -260,7 +260,7 @@ final class AppContainer {
 
     func makeFamilyViewModel(onSaved: @escaping @MainActor () -> Void) -> FamilyViewModel {
         FamilyViewModel(
-            getProfile: getProfileUseCase,
+            getFamily: DefaultGetFamilyUseCase(contentRepository: contentRepository, profileRepository: store.profiles),
             updateFamily: DefaultUpdateFamilyUseCase(profileRepository: store.profiles, renewReminders: renewReminders),
             bringBack: DefaultBringBackChildUseCase(profileRepository: store.profiles),
             deleteForGood: DefaultDeleteChildForGoodUseCase(

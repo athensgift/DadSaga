@@ -18,7 +18,7 @@ struct FamilyRemovedChildrenTests {
         _ family: FakeFamily, locale: String = "el_GR", saves: (any UpdateFamilyUseCase)? = nil
     ) -> FamilyViewModel {
         FamilyViewModel(
-            getProfile: family, updateFamily: saves ?? update, bringBack: FakeBringBack(family: family),
+            getFamily: family, updateFamily: saves ?? update, bringBack: FakeBringBack(family: family),
             deleteForGood: FakeDeleteForGood(family: family),
             locale: Locale(identifier: locale), now: { HeroStub.today }, timeZone: .gmt, onSaved: {}
         )
@@ -248,7 +248,7 @@ struct FamilyRemovedChildrenTests {
 }
 
 /// One family, read and changed as the store would: removed children keep their place in the order.
-actor FakeFamily: GetProfileUseCase, UpdateFamilyUseCase {
+actor FakeFamily: GetFamilyUseCase, UpdateFamilyUseCase {
     private var children: [(child: Child, isRemoved: Bool)]
     private var fails = false
     private var failsReading = false
@@ -280,12 +280,13 @@ actor FakeFamily: GetProfileUseCase, UpdateFamilyUseCase {
         released = false
     }
 
-    func execute() async throws -> PlayerProfile? {
+    func execute() async throws -> FamilyOverview? {
         if failsReading { throw StubFailure() }
-        return PlayerProfile(
+        let profile = PlayerProfile(
             children: children.filter { !$0.isRemoved }.map(\.child), heroClassID: "h-cool",
             removedChildren: children.filter(\.isRemoved).map(\.child)
         )
+        return FamilyOverview(profile: profile, childLookOptions: StubGetFamily.lookOptions)
     }
 
     /// Only removals are kept: what these tests need of a save.

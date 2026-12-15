@@ -17,7 +17,7 @@ struct BirthDayEditorTests {
         let losAngeles = try #require(TimeZone(identifier: "America/Los_Angeles"))
         let anna = Child(name: "Άννα", birthDay: .day(2025, 3, 15))
         let sut = FamilyViewModel(
-            getProfile: StubGetProfile(profile: PlayerProfile(children: [anna], heroClassID: "h-cool")),
+            getFamily: StubGetFamily(profile: PlayerProfile(children: [anna], heroClassID: "h-cool")),
             updateFamily: update,
             bringBack: NoFamilyActs(),
             deleteForGood: NoFamilyActs(),
@@ -125,7 +125,7 @@ struct BirthDayEditorTests {
 
     private func makeFamily(profile: PlayerProfile, timeZone: TimeZone) -> FamilyViewModel {
         FamilyViewModel(
-            getProfile: StubGetProfile(profile: profile),
+            getFamily: StubGetFamily(profile: profile),
             updateFamily: update,
             bringBack: NoFamilyActs(),
             deleteForGood: NoFamilyActs(),

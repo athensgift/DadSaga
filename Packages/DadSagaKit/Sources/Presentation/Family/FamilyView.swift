@@ -95,7 +95,11 @@ struct FamilyView: View {
                     labels: content.childEditor,
                     latestBirthDate: viewModel.latestBirthDate,
                     timeZone: viewModel.timeZone,
-                    onRemove: viewModel.family.canRemoveChild ? { viewModel.removeChild(id: child.id) } : nil
+                    onRemove: viewModel.family.canRemoveChild ? { viewModel.removeChild(id: child.id) } : nil,
+                    look: viewModel.lookSection(for: child),
+                    onSelectLookOption: { row, option in
+                        viewModel.selectLookOption(childID: child.id, rowID: row, optionID: option)
+                    }
                 )
                 .transition(.scale(scale: 0.95).combined(with: .opacity))
             }
