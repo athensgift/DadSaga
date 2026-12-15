@@ -3,8 +3,9 @@ package app.dadsaga.presentation.hero
 import app.dadsaga.application.GetHeroChoiceUseCase
 import app.dadsaga.application.UpdateHeroUseCase
 import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.HeroEdit
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.AvatarSkin
 import app.dadsaga.localization.LocalizedText
@@ -62,7 +63,7 @@ class HeroSettingsViewModel(
     }
 
     private var heroes: List<HeroOption> = emptyList()
-    private var options: List<DadAppearanceOption> = emptyList()
+    private var options: List<LookOption> = emptyList()
 
     /** What is shown. */
     private var current: Selection? = null
@@ -89,11 +90,15 @@ class HeroSettingsViewModel(
             copy(skinTone = tone, appearance = appearance.changingSkinTone(skinTone, tone))
         }
 
+    /** The option already marked is ignored too: it may name a stored value that isn't its own (ADR-0131 §8). */
     override fun selectOption(
         part: String,
         option: String,
     ) {
-        val domainPart = DadAppearance.Part.of(part) ?: return
+        val row = (mutableState.value as? HeroSettingsViewState.Loaded)?.looks?.firstOrNull { it.part == part }
+        val isNew = row != null && row.selectedID != option && row.options.any { it.id == option }
+        val domainPart = DadAppearance.Part.of(part)
+        if (!isNew || domainPart == null) return
         val look = current?.appearance?.choosing(option, domainPart) ?: return
         change { copy(appearance = look) }
     }
@@ -120,7 +125,7 @@ class HeroSettingsViewModel(
                 choice.heroClasses.map {
                     HeroOption(it.id, it.title.bilingual(), it.tagline.bilingual(), heroStyle(it.look))
                 }
-            options = choice.appearanceOptions
+            options = choice.lookOptions
             val selection = Selection(choice.heroClassID, choice.skinTone, choice.appearance)
             stored = selection
             show(selection)
@@ -170,20 +175,48 @@ class HeroSettingsViewModel(
                 selectedHeroID = selection.heroID,
                 skin = selection.skinTone.avatarSkin,
                 features = selection.appearance.heroFeatures,
-                looks = lookRows(selection.appearance),
+                looks = lookRows(selection),
                 error = error,
             )
     }
 
-    /** "Your look", iOS's `AppearanceSection`: the rows in the Domain's part order, each in the content's order. */
-    private fun lookRows(appearance: DadAppearance): List<LookRow> =
-        DadAppearance.Part.entries.map { part ->
+    /**
+     * "Your look", iOS's `AppearanceSection`: the rows in the Domain's part order, each in the content's order. "The
+     * hero's own" glasses are offered only for a hero who has a pair (ADR-0131 §8).
+     */
+    private fun lookRows(selection: Selection): List<LookRow> {
+        val hasOwnGlasses = heroes.firstOrNull { it.id == selection.heroID }?.style?.hasOwnGlasses == true
+        val shown = selection.appearance.asNamed(hasOwnGlasses)
+        val offered =
+            options.filter { it.part != glassesPart || it.id != herosOwnGlasses || hasOwnGlasses }
+        return DadAppearance.Part.entries.map { part ->
             LookRow(
                 part = part.rawValue,
                 title = part.title,
-                options = options.filter { it.part == part }.map { MenuOption(it.id, it.title.bilingual()) },
-                selectedID = appearance.optionID(part),
+                options =
+                    offered.filter { it.part == LookPart.Dad(part) }.map { MenuOption(it.id, it.title.bilingual()) },
+                selectedID = shown.optionID(part),
             )
+        }
+    }
+
+    /**
+     * This look in the choices the menus name: what 1.0 stored for the glasses reads as what the hero is drawn with,
+     * his own pair when he [has one][hasOwnGlasses], or none or round (ADR-0131 §8).
+     */
+    private fun DadAppearance.asNamed(hasOwnGlasses: Boolean): DadAppearance =
+        when (glasses) {
+            DadAppearance.Glasses.HEROS -> {
+                if (hasOwnGlasses) this else copy(glasses = DadAppearance.Glasses.OFF)
+            }
+
+            DadAppearance.Glasses.ROUND_UNDER_HEROS -> {
+                copy(glasses = if (hasOwnGlasses) DadAppearance.Glasses.HEROS else DadAppearance.Glasses.ROUND)
+            }
+
+            DadAppearance.Glasses.OFF, DadAppearance.Glasses.ROUND, DadAppearance.Glasses.SQUARE -> {
+                this
+            }
         }
 
     private val DadAppearance.Part.title: LocalizedText
@@ -194,4 +227,10 @@ class HeroSettingsViewModel(
                 DadAppearance.Part.BEARD -> Strings.beard
                 DadAppearance.Part.GLASSES -> Strings.glasses
             }
+
+    private companion object {
+        val glassesPart = LookPart.Dad(DadAppearance.Part.GLASSES)
+        val herosOwnGlasses =
+            DadAppearance(glasses = DadAppearance.Glasses.HEROS).optionID(DadAppearance.Part.GLASSES)
+    }
 }

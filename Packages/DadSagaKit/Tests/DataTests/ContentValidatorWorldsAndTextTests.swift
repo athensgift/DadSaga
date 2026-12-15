@@ -11,7 +11,7 @@ struct ContentValidatorWorldsAndTextTests {
     /// A catalog with one world from birth, `quests` and `bosses` in it, and nothing else wrong.
     func catalog(
         worlds: [World]? = nil, quests: [Quest]? = nil, bosses: [BossFight]? = nil,
-        options: [DadAppearanceOption]? = nil
+        options: [LookOption]? = nil
     ) -> ContentCatalog {
         ContentCatalog(
             worlds: worlds ?? [World(id: "w", order: 1, title: text, tagline: text, span: .months(min: 0, max: nil))],
@@ -19,9 +19,7 @@ struct ContentValidatorWorldsAndTextTests {
             bosses: bosses ?? [boss()],
             firsts: [],
             skillCurves: Skill.allCases.map { SkillCurve(skill: $0, halfGrownXP: 400) },
-            appearanceOptions: options ?? DadAppearance.Part.allCases.flatMap { part in
-                DadAppearance.optionIDs(for: part).map { DadAppearanceOption(part: part, id: $0, title: text) }
-            }
+            lookOptions: options ?? LookOption.everyOption
         )
     }
 
@@ -104,10 +102,8 @@ struct ContentValidatorWorldsAndTextTests {
         let noGreek = LocalizedText(el: "", en: "x")
         let noEnglish = LocalizedText(el: "x", en: "")
         let world = World(id: "w", order: 1, title: text, tagline: noGreek, span: .months(min: 0, max: nil))
-        let options = DadAppearance.Part.allCases.flatMap { part in
-            DadAppearance.optionIDs(for: part).map {
-                DadAppearanceOption(part: part, id: $0, title: part == .beard && $0 == "full" ? noEnglish : text)
-            }
+        func options(_ part: LookPart, _ id: String, named title: LocalizedText) -> [LookOption] {
+            LookOption.everyOption.map { $0.part == part && $0.id == id ? LookOption(part: part, id: id, title: title) : $0 }
         }
         let refused: [(String, ContentCatalog)] = [
             ("w", catalog(worlds: [world])),
@@ -120,7 +116,8 @@ struct ContentValidatorWorldsAndTextTests {
             ("b", catalog(bosses: [boss(intro: noEnglish)])),
             ("b", catalog(bosses: [boss(guide: [text, noGreek])])),
             ("b", catalog(bosses: [boss(badge: noEnglish)])),
-            ("beard.full", catalog(options: options))
+            ("beard.full", catalog(options: options(.dad(.beard), "full", named: noEnglish))),
+            ("childHair.little", catalog(options: options(.child(.hair), "little", named: noGreek)))
         ]
         for (id, catalog) in refused {
             #expect(throws: ContentDataError.emptyText(itemID: id)) { try ContentValidator.validate(catalog) }
@@ -128,7 +125,7 @@ struct ContentValidatorWorldsAndTextTests {
         let first = FirstMoment(id: "f", order: 1, emoji: "", title: noGreek, xp: 1, companionTrait: nil)
         let withFirst = ContentCatalog(
             worlds: catalog().worlds, quests: [quest()], bosses: [boss()], firsts: [first],
-            skillCurves: catalog().skillCurves, appearanceOptions: catalog().appearanceOptions
+            skillCurves: catalog().skillCurves, lookOptions: catalog().lookOptions
         )
         #expect(throws: ContentDataError.emptyText(itemID: "f")) { try ContentValidator.validate(withFirst) }
     }

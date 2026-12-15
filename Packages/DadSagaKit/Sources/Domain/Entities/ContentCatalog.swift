@@ -1,5 +1,5 @@
 /// All game content: worlds, quests, boss fights, legendary moments, hero classes, hero gear, the dad's titles, how fast
-/// each skill's mark grows and the names of the dad's look options.
+/// each skill's mark grows and the names of the look options, the dad's and a child's.
 public struct ContentCatalog: Hashable, Sendable {
     public let worlds: [World]
     public let quests: [Quest]
@@ -11,8 +11,8 @@ public struct ContentCatalog: Hashable, Sendable {
     public let titles: [DadTitle]
     /// One per skill, in the content's order (ADR-0059 §2).
     public let skillCurves: [SkillCurve]
-    /// In the order the menus show them.
-    public let appearanceOptions: [DadAppearanceOption]
+    /// Each part's in the order its menu shows them.
+    public let lookOptions: [LookOption]
     /// Every current and former id of each kind, so an id stored before a rename still finds its item (ADR-0048 §5).
     private let questsByID: [String: Quest]
     private let bossesByID: [String: BossFight]
@@ -32,7 +32,7 @@ public struct ContentCatalog: Hashable, Sendable {
         gear: [GearItem] = [],
         titles: [DadTitle] = [],
         skillCurves: [SkillCurve] = [],
-        appearanceOptions: [DadAppearanceOption] = []
+        lookOptions: [LookOption] = []
     ) {
         self.worlds = worlds.sorted { $0.order < $1.order }
         self.quests = quests
@@ -42,7 +42,7 @@ public struct ContentCatalog: Hashable, Sendable {
         self.gear = gear
         self.titles = titles.sorted { $0.order < $1.order }
         self.skillCurves = skillCurves
-        self.appearanceOptions = appearanceOptions
+        self.lookOptions = lookOptions
         questsByID = Self.index(quests)
         bossesByID = Self.index(bosses)
         firstsByID = Self.index(firsts)

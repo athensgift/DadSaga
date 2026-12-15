@@ -168,6 +168,8 @@ Kotlin needn't copy the order of Swift's checks, only these rules:
   second world is named. When a world before the last is open-ended, it is the world after it that isn't in a row.
 - `noWeeklyQuest` is only for a world that has quests of its own on offer: retired ones don't count, and a world with
   none is not refused by it.
+- `unknownAppearanceOption` and `missingAppearanceOption` name the part as the content does: a child's is `childHair`,
+  never `hair`.
 - `duplicateID` has `"id"`. For a look option it is `<part>.<id>`, and so is the item of its `emptyText`. For a skill
   with two curves it is the skill.
 - The item of a curve's unknown skill is `"skills"`.

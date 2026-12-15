@@ -2,7 +2,6 @@ package app.dadsaga.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -38,7 +37,6 @@ class DadAppearanceTests {
             )
 
         assertEquals(look.copy(beard = DadAppearance.Beard.NONE), look.choosing("none", DadAppearance.Part.BEARD))
-        assertEquals(look, look.choosing("round", DadAppearance.Part.GLASSES))
     }
 
     @Test
@@ -55,7 +53,7 @@ class DadAppearanceTests {
 
     @Test
     fun `given an option a part doesn't have, when choosing it, then there is no look`() {
-        assertNull(DadAppearance().choosing("goatee", DadAppearance.Part.BEARD))
+        assertNull(DadAppearance().choosing("braided", DadAppearance.Part.BEARD))
         assertNull(DadAppearance().choosing("curly", DadAppearance.Part.BEARD))
     }
 
@@ -100,43 +98,55 @@ class DadAppearanceTests {
         )
     }
 
-    /** The names come with the content (ADR-0131 §9): until then the menus offer what 1.0 did, and choose the same. */
     @Test
-    fun `given the new looks, when listing the options, then 1-0's alone are offered, and only those can be chosen`() {
-        assertEquals(listOf("short", "curly", "long", "shaved"), DadAppearance.optionIDs(DadAppearance.Part.HAIR))
+    fun `given each part, when listing its options, then every choice the app can draw is one`() {
         assertEquals(
-            listOf("black", "brown", "blond", "red", "grey"),
+            DadAppearance.Hair.entries.map { it.rawValue },
+            DadAppearance.optionIDs(DadAppearance.Part.HAIR),
+        )
+        assertEquals(
+            DadAppearance.HairColor.entries.map { it.rawValue },
             DadAppearance.optionIDs(DadAppearance.Part.HAIR_COLOR),
         )
-        assertEquals(listOf("none", "short", "full"), DadAppearance.optionIDs(DadAppearance.Part.BEARD))
-        assertEquals(listOf("none", "round"), DadAppearance.optionIDs(DadAppearance.Part.GLASSES))
         assertEquals(
-            DadAppearance.Glasses.HEROS,
-            DadAppearance(glasses = DadAppearance.Glasses.SQUARE)
-                .choosing("none", DadAppearance.Part.GLASSES)
-                ?.glasses,
+            DadAppearance.Beard.entries.map { it.rawValue },
+            DadAppearance.optionIDs(DadAppearance.Part.BEARD),
         )
-        assertEquals(
-            DadAppearance.Glasses.ROUND_UNDER_HEROS,
-            DadAppearance().choosing("round", DadAppearance.Part.GLASSES)?.glasses,
-        )
-        assertNull(DadAppearance().choosing("turban", DadAppearance.Part.HAIR))
-        assertNull(DadAppearance().choosing("white", DadAppearance.Part.HAIR_COLOR))
-        assertNull(DadAppearance().choosing("off", DadAppearance.Part.GLASSES))
-        assertNull(DadAppearance().choosing("square", DadAppearance.Part.GLASSES))
+        assertEquals(listOf("hero", "none", "round", "square"), DadAppearance.optionIDs(DadAppearance.Part.GLASSES))
+    }
+
+    /** The menu's `none` and `round` are the dad's choice, not 1.0's stored `none` and `round` (ADR-0131 §1). */
+    @ParameterizedTest
+    @MethodSource("glassesOptions")
+    fun `given each glasses option, when choosing it, then the hero's own is 1-0's value and the rest are new ones`(
+        id: String,
+        glasses: DadAppearance.Glasses,
+    ) {
+        for (old in DadAppearance.Glasses.entries) {
+            val look = DadAppearance(glasses = old).choosing(id, DadAppearance.Part.GLASSES)
+
+            assertEquals(DadAppearance(glasses = glasses), look)
+            assertEquals(id, look?.optionID(DadAppearance.Part.GLASSES))
+        }
     }
 
     @Test
-    fun `given each part, when listing its options, then the chosen one is always among them`() {
-        val look =
-            DadAppearance(
-                hair = DadAppearance.Hair.LONG,
-                hairColor = DadAppearance.HairColor.GREY,
-                beard = DadAppearance.Beard.SHORT,
-                glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS,
-            )
+    fun `given a stored value that isn't an option, when choosing glasses by it, then there is no look`() {
+        for (id in listOf("off", "roundFrames", "heros", "roundUnderHeros")) {
+            assertNull(DadAppearance().choosing(id, DadAppearance.Part.GLASSES), id)
+        }
+        assertEquals(
+            "round",
+            DadAppearance(glasses = DadAppearance.Glasses.ROUND_UNDER_HEROS).optionID(DadAppearance.Part.GLASSES),
+        )
+    }
+
+    @Test
+    fun `given each option of each part, when choosing it, then it is the one chosen`() {
         for (part in DadAppearance.Part.entries) {
-            assertTrue(DadAppearance.optionIDs(part).contains(look.optionID(part)), part.rawValue)
+            for (id in DadAppearance.optionIDs(part)) {
+                assertEquals(id, DadAppearance().choosing(id, part)?.optionID(part), "${part.rawValue} $id")
+            }
         }
     }
 
@@ -149,6 +159,15 @@ class DadAppearanceTests {
     }
 
     companion object {
+        @JvmStatic
+        fun glassesOptions(): List<Arguments> =
+            listOf(
+                Arguments.of("hero", DadAppearance.Glasses.HEROS),
+                Arguments.of("none", DadAppearance.Glasses.OFF),
+                Arguments.of("round", DadAppearance.Glasses.ROUND),
+                Arguments.of("square", DadAppearance.Glasses.SQUARE),
+            )
+
         @JvmStatic
         fun tonesAndHair(): List<Arguments> =
             listOf(

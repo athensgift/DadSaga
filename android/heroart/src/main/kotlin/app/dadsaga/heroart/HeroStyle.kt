@@ -79,6 +79,9 @@ enum class HeroStyle {
 
     internal val shoulderOffset: Double get() = if (this == STRONG) STRONG_SHOULDER else SHOULDER
 
+    /** Whether the hero is drawn with glasses of his own: Cool Dad's shades, Smart Dad's round pair (ADR-0131 §8). */
+    val hasOwnGlasses: Boolean get() = wornGlasses(HeroFeatures.Glasses.HEROS) != WornGlasses.NONE
+
     /**
      * What the dad chose wins over the hero's own pair (ADR-0131 §1). 1.0's two values keep 1.0's drawing: Smart Dad's
      * round pair, and Cool Dad's shades over any other.

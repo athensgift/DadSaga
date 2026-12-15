@@ -93,12 +93,20 @@ case('invalidXP.first', {'code': 'invalidXP', 'itemID': 'f-scan'}, firsts=[('"xp
 case('unknownAppearanceOption.part', {'code': 'unknownAppearanceOption', 'part': 'hat', 'id': 'cap'},
      appearance=[('  { "part": "glasses", "id": "round"',
                   '  { "part": "hat", "id": "cap", "title": { "el": "Τζόκεϊ", "en": "Cap" } },\n  { "part": "glasses", "id": "round"', 1)])
-case('unknownAppearanceOption.id', {'code': 'unknownAppearanceOption', 'part': 'beard', 'id': 'goatee'},
+case('unknownAppearanceOption.id', {'code': 'unknownAppearanceOption', 'part': 'beard', 'id': 'braided'},
      appearance=[('  { "part": "glasses", "id": "round"',
-                  '  { "part": "beard", "id": "goatee", "title": { "el": "Μούσι", "en": "Goatee" } },\n  { "part": "glasses", "id": "round"', 1)])
+                  '  { "part": "beard", "id": "braided", "title": { "el": "Πλεγμένα", "en": "Braided" } },\n  { "part": "glasses", "id": "round"', 1)])
+# A child's parts are named apart from the dad's, and each has its own options: a bun is the dad's alone.
+case('unknownAppearanceOption.child-part', {'code': 'unknownAppearanceOption', 'part': 'childBeard', 'id': 'full'},
+     appearance=[('  { "part": "childGlasses", "id": "round"',
+                  '  { "part": "childBeard", "id": "full", "title": { "el": "Γεμάτα", "en": "Full" } },\n  { "part": "childGlasses", "id": "round"', 1)])
+case('unknownAppearanceOption.child-id', {'code': 'unknownAppearanceOption', 'part': 'childHair', 'id': 'bun'},
+     appearance=[('  { "part": "childHair", "id": "braids"',
+                  '  { "part": "childHair", "id": "bun", "title": { "el": "Κότσος", "en": "Bun" } },\n  { "part": "childHair", "id": "braids"', 1)])
 case('missingAppearanceOption', {'code': 'missingAppearanceOption', 'part': 'glasses', 'id': 'round'},
-     appearance=[('  { "part": "glasses", "id": "none", "title": { "el": "Καθόλου", "en": "None" } },\n  { "part": "glasses", "id": "round", "title": { "el": "Στρογγυλά", "en": "Round" } }',
-                  '  { "part": "glasses", "id": "none", "title": { "el": "Καθόλου", "en": "None" } }', 1)])
+     appearance=[('  { "part": "glasses", "id": "round", "title": { "el": "Στρογγυλά", "en": "Round" } },\n', '', 1)])
+case('missingAppearanceOption.child', {'code': 'missingAppearanceOption', 'part': 'childGlasses', 'id': 'none'},
+     appearance=[('  { "part": "childGlasses", "id": "none", "title": { "el": "Καθόλου", "en": "None" } },\n', '', 1)])
 case('unknownAudience.quest', {'code': 'unknownAudience', 'itemID': 'q-w2-fall', 'audience': 'twoHomes'},
      quests=[('"onlyFor": ["youngerSibling"]', '"onlyFor": ["twoHomes"]', 1)])
 case('unknownAudience.boss', {'code': 'unknownAudience', 'itemID': 'b-w0-plan', 'audience': 'Partner'},

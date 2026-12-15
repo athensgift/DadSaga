@@ -4,12 +4,13 @@ import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.DadTitle
 import app.dadsaga.domain.FamilyEdit
 import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.HeroClass
 import app.dadsaga.domain.HeroEdit
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.OutfitChoice
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProfileValidationError
@@ -50,7 +51,7 @@ class EditProfileUseCaseTests {
                         DadTitle("t0", order = 0, minCards = 0, minXP = 0, name = text),
                         DadTitle("t1", order = 1, minCards = 1, minXP = 20, gearIDs = listOf("cloth"), name = text),
                     ),
-                appearanceOptions = listOf(DadAppearanceOption(DadAppearance.Part.BEARD, "none", text)),
+                lookOptions = listOf(LookOption(LookPart.Dad(DadAppearance.Part.BEARD), "none", text)),
             ),
         )
     private val shavedNoBeard =
@@ -258,7 +259,7 @@ class EditProfileUseCaseTests {
             assertEquals("h1", choice.heroClassID)
             assertEquals(SkinTone.LIGHT, choice.skinTone)
             assertEquals(DadAppearance.standard(SkinTone.LIGHT), choice.appearance)
-            assertEquals(listOf("none"), choice.appearanceOptions.map { it.id })
+            assertEquals(listOf("none"), choice.lookOptions.map { it.id })
             assertNull(DefaultGetHeroChoiceUseCase(content, SpyProfileRepository()).execute())
         }
 

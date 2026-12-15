@@ -2,7 +2,7 @@ package app.dadsaga.domain
 
 /**
  * All game content: worlds, quests, boss fights, legendary moments, hero classes, hero gear, the dad's titles, how
- * fast each skill's mark grows and the names of the dad's look options.
+ * fast each skill's mark grows and the names of the look options, the dad's and a child's.
  *
  * [worlds], [firsts], [heroClasses] and [titles] are held sorted by `order`, whatever order they were given in; the
  * rest keep the order given.
@@ -21,8 +21,8 @@ class ContentCatalog(
     titles: List<DadTitle> = emptyList(),
     /** One per skill, in the content's order (ADR-0059 §2). */
     val skillCurves: List<SkillCurve> = emptyList(),
-    /** In the order the menus show them. */
-    val appearanceOptions: List<DadAppearanceOption> = emptyList(),
+    /** Each part's in the order its menu shows them. */
+    val lookOptions: List<LookOption> = emptyList(),
 ) {
     val worlds: List<World> = worlds.sortedBy { it.order }
     val firsts: List<FirstMoment> = firsts.sortedBy { it.order }
@@ -76,7 +76,7 @@ class ContentCatalog(
     override fun hashCode(): Int = collections.hashCode()
 
     private val collections: List<List<Any>>
-        get() = listOf(worlds, quests, bosses, firsts, heroClasses, gear, titles, skillCurves, appearanceOptions)
+        get() = listOf(worlds, quests, bosses, firsts, heroClasses, gear, titles, skillCurves, lookOptions)
 
     private companion object {
         /** The first item wins an id: the validator rejects content where two share one. */

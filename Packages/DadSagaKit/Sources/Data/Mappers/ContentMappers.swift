@@ -154,12 +154,12 @@ extension DadTitleDTO {
     }
 }
 
-extension AppearanceOptionDTO {
-    func toDomain() throws -> DadAppearanceOption {
-        guard let part = DadAppearance.Part(rawValue: part) else {
+extension LookOptionDTO {
+    func toDomain() throws -> LookOption {
+        guard let part = LookPart(rawValue: part) else {
             throw ContentDataError.unknownAppearanceOption(part: self.part, id: id)
         }
-        return DadAppearanceOption(part: part, id: id, title: title.toDomain())
+        return LookOption(part: part, id: id, title: title.toDomain())
     }
 }
 

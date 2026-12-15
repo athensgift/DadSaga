@@ -94,9 +94,7 @@ struct TitleValidationTests {
         ContentCatalog(
             worlds: [], quests: [], bosses: [], firsts: [], gear: gear ?? [mug], titles: titles,
             skillCurves: SkillCurve.forEverySkill,
-            appearanceOptions: DadAppearance.Part.allCases.flatMap { part in
-                DadAppearance.optionIDs(for: part).map { DadAppearanceOption(part: part, id: $0, title: text) }
-            }
+            lookOptions: LookOption.everyOption
         )
     }
 

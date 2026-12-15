@@ -37,7 +37,7 @@ enum ContentValidator {
         try validateWorldAges(catalog)
         try validateBeforeBirth(catalog)
         try validateWeekly(catalog)
-        try validateAppearance(catalog.appearanceOptions)
+        try validateLooks(catalog.lookOptions)
         try validateTitles(catalog)
         try validateSkillCurves(catalog.skillCurves)
         // These three ran only as tests of the bundled content until Android needed them as rules (ADR-0084 §3). They
@@ -80,7 +80,7 @@ enum ContentValidator {
         texts += catalog.bosses.map { ($0.id, [$0.title, $0.intro, $0.badge] + $0.guide) }
         texts += catalog.firsts.map { ($0.id, [$0.title]) }
         texts += catalog.quests.map { quest in (quest.id, quest.tip.map { [$0.title] + $0.steps } ?? []) }
-        texts += catalog.appearanceOptions.map { ("\($0.part.rawValue).\($0.id)", [$0.title]) }
+        texts += catalog.lookOptions.map { ("\($0.part.rawValue).\($0.id)", [$0.title]) }
         if let item = texts.first(where: { $0.texts.contains { $0.el.isEmpty || $0.en.isEmpty } }) {
             throw ContentDataError.emptyText(itemID: item.id)
         }
@@ -177,11 +177,11 @@ enum ContentValidator {
         }
     }
 
-    /// Each part names every option the app can draw, once, and nothing else (ADR-0044 §3). Ids are unique within
+    /// Each part names every option the app can draw, once, and nothing else (ADR-0044 §3, ADR-0131 §3). Ids are unique within
     /// their part only, so they stay out of the catalog-wide check above.
-    private static func validateAppearance(_ options: [DadAppearanceOption]) throws {
-        for part in DadAppearance.Part.allCases {
-            let known = DadAppearance.optionIDs(for: part)
+    private static func validateLooks(_ options: [LookOption]) throws {
+        for part in LookPart.allCases {
+            let known = part.optionIDs
             var seen: Set<String> = []
             for option in options where option.part == part {
                 guard known.contains(option.id) else {

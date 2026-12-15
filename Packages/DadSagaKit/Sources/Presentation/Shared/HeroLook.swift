@@ -13,4 +13,13 @@ public enum HeroLook: Equatable, Sendable {
         default: self = .hero
         }
     }
+
+    /// Whether the hero is drawn with glasses of his own: Cool Dad's shades, Smart Dad's round pair. As `HeroArt` draws
+    /// him, which a test checks (ADR-0131 §8).
+    var hasOwnGlasses: Bool {
+        switch self {
+        case .cool, .smart: true
+        case .hero, .strong, .chef, .fixer: false
+        }
+    }
 }

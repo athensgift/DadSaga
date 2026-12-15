@@ -144,7 +144,7 @@ struct EditProfileUseCaseTests {
             DadTitle(id: "t0", order: 0, minCards: 0, minXP: 0, name: text),
             DadTitle(id: "t1", order: 1, minCards: 1, minXP: 20, gearIDs: ["cloth"], name: text)
         ],
-        appearanceOptions: [DadAppearanceOption(part: .beard, id: "none", title: text)]
+        lookOptions: [LookOption(part: .dad(.beard), id: "none", title: text)]
     )))
     let shavedNoBeard = DadAppearance(hair: .shaved, hairColor: .grey, beard: .none, glasses: .roundUnderHeros)
 
@@ -325,7 +325,7 @@ struct EditProfileUseCaseTests {
         #expect(choice.heroClassID == "h1")
         #expect(choice.skinTone == .light)
         #expect(choice.appearance == .standard(for: .light))
-        #expect(choice.appearanceOptions.map(\.id) == ["none"])
+        #expect(choice.lookOptions.map(\.id) == ["none"])
         #expect(try await DefaultGetHeroChoiceUseCase(
             contentRepository: content, profileRepository: SpyProfileRepository()
         ).execute() == nil)

@@ -5,9 +5,10 @@ import app.dadsaga.application.StubError
 import app.dadsaga.application.UpdateHeroUseCase
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.HeroEdit
 import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.AvatarSkin
@@ -46,7 +47,7 @@ class HeroSettingsViewModelTests {
             heroClassID = "h-cool",
             skinTone = SkinTone.MEDIUM_DARK,
             appearance = curlyBlack,
-            appearanceOptions = options,
+            lookOptions = options,
         )
 
     private fun TestScope.hero(choice: HeroChoice? = this@HeroSettingsViewModelTests.choice): HeroSettingsViewModel =
@@ -73,13 +74,9 @@ class HeroSettingsViewModelTests {
                 listOf(Strings.hair, Strings.hairColour, Strings.beard, Strings.glasses),
                 loaded.looks.map { it.title },
             )
-            assertEquals(listOf("curly", "black", "full", "none"), loaded.looks.map { it.selectedID })
+            assertEquals(listOf("curly", "black", "full", "hero"), loaded.looks.map { it.selectedID })
             assertEquals(
-                listOf(
-                    "el-beard-none",
-                    "el-beard-short",
-                    "el-beard-full",
-                ).map { ShownText.Bilingual(it, it.substringAfterLast('-')) },
+                DadAppearance.optionIDs(DadAppearance.Part.BEARD).map { ShownText.Bilingual("el-beard-$it", it) },
                 loaded.looks[2].options.map { it.title },
             )
             assertTrue(update.saves.isEmpty())
@@ -129,7 +126,7 @@ class HeroSettingsViewModelTests {
             val last = update.saves.last()
             assertEquals("h-super", last.heroClassID)
             assertEquals(SkinTone.LIGHT, last.dadSkinTone)
-            assertEquals(DadAppearance.Glasses.ROUND_UNDER_HEROS, last.dadAppearance.glasses)
+            assertEquals(DadAppearance.Glasses.ROUND, last.dadAppearance.glasses)
             assertEquals("h-super", sut.loaded.selectedHeroID)
         }
 
@@ -230,7 +227,7 @@ class HeroSettingsViewModelTests {
         runTest {
             val sut = hero()
 
-            sut.selectOption("beard", "goatee")
+            sut.selectOption("beard", "braided")
             sut.selectOption("hat", "none")
             runCurrent()
 
@@ -246,11 +243,11 @@ class HeroSettingsViewModelTests {
             assertEquals(HeroSettingsViewState.Failed(Strings.noProfileFound), sut.state.value)
         }
 
-    private companion object {
-        val options: List<DadAppearanceOption> =
-            DadAppearance.Part.entries.flatMap { part ->
-                DadAppearance.optionIDs(part).map { id ->
-                    DadAppearanceOption(part, id, LocalizedText(el = "el-${part.rawValue}-$id", en = id))
+    companion object {
+        val options: List<LookOption> =
+            LookPart.entries.flatMap { part ->
+                part.optionIDs.map { id ->
+                    LookOption(part, id, LocalizedText(el = "el-${part.rawValue}-$id", en = id))
                 }
             }
     }

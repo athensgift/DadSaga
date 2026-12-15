@@ -63,50 +63,60 @@ public struct DadAppearance: Hashable, Sendable {
         return look
     }
 
-    /// Every option of `part` the dad is offered. The content must list exactly these. Until the new ones have their
-    /// names in the content, these are 1.0's (ADR-0131 §9).
+    /// Every option of `part`. The content must list exactly these, in an order of its own.
     public static func optionIDs(for part: Part) -> [String] {
         switch part {
-        case .hair: ["short", "curly", "long", "shaved"]
-        case .hairColor: ["black", "brown", "blond", "red", "grey"]
-        case .beard: ["none", "short", "full"]
-        case .glasses: ["none", "round"]
+        case .hair: Hair.allCases.map(\.rawValue)
+        case .hairColor: HairColor.allCases.map(\.rawValue)
+        case .beard: Beard.allCases.map(\.rawValue)
+        case .glasses: Glasses.allCases.filter { $0 != .roundUnderHeros }.map(\.optionID)
         }
     }
 
-    /// The option chosen for `part`; one that isn't offered yet is in no list.
+    /// The option chosen for `part`.
     public func optionID(for part: Part) -> String {
         switch part {
         case .hair: hair.rawValue
         case .hairColor: hairColor.rawValue
         case .beard: beard.rawValue
-        case .glasses: glasses.rawValue
+        case .glasses: glasses.optionID
         }
     }
 
-    /// This look with option `id` for `part`, or `nil` when `part` offers no such option.
+    /// This look with option `id` for `part`, or `nil` when `part` has no such option.
     public func choosing(_ id: String, for part: Part) -> DadAppearance? {
-        guard Self.optionIDs(for: part).contains(id) else { return nil }
         var look = self
         switch part {
         case .hair: guard let value = Hair(rawValue: id) else { return nil }; look.hair = value
         case .hairColor: guard let value = HairColor(rawValue: id) else { return nil }; look.hairColor = value
         case .beard: guard let value = Beard(rawValue: id) else { return nil }; look.beard = value
-        case .glasses: guard let value = Glasses(rawValue: id) else { return nil }; look.glasses = value
+        case .glasses: guard let value = Glasses(optionID: id) else { return nil }; look.glasses = value
         }
         return look
     }
 }
 
-/// The name of one look option, from the content.
-public struct DadAppearanceOption: Hashable, Sendable {
-    public let part: DadAppearance.Part
-    public let id: String
-    public let title: LocalizedText
+/// The glasses' options are not their stored values: 1.0's `none` and `round` mean other choices in the store than in
+/// the menu (ADR-0131 §1).
+private extension DadAppearance.Glasses {
+    /// 1.0's round pair has the round one's name.
+    var optionID: String {
+        switch self {
+        case .heros: "hero"
+        case .off: "none"
+        case .round, .roundUnderHeros: "round"
+        case .square: "square"
+        }
+    }
 
-    public init(part: DadAppearance.Part, id: String, title: LocalizedText) {
-        self.part = part
-        self.id = id
-        self.title = title
+    /// Never `roundUnderHeros`, which is read and not chosen again.
+    init?(optionID: String) {
+        switch optionID {
+        case "hero": self = .heros
+        case "none": self = .off
+        case "round": self = .round
+        case "square": self = .square
+        default: return nil
+        }
     }
 }

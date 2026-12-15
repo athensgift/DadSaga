@@ -69,6 +69,7 @@ class DadLookDrawingTests {
                     HeroStyle.HERO, HeroStyle.STRONG, HeroStyle.CHEF, HeroStyle.FIXER -> WornGlasses.NONE
                 }
             assertEquals(own, style.wornGlasses(Glasses.HEROS))
+            assertEquals(style == HeroStyle.COOL || style == HeroStyle.SMART, style.hasOwnGlasses)
         }
     }
 

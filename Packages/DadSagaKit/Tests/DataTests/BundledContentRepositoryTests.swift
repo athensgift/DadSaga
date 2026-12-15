@@ -84,15 +84,28 @@ struct BundledContentRepositoryTests {
         #expect(catalog.heroClasses.map(\.look) == ["hero", "cool", "strong", "smart", "chef", "fixer"])
     }
 
-    @Test("Given the bundled content, when reading the look options, then each part lists every option once, in order")
-    func appearanceOptions() async throws {
-        let catalog = try await repository.fetchCatalog()
-        for part in DadAppearance.Part.allCases {
-            let ids = catalog.appearanceOptions.filter { $0.part == part }.map(\.id)
-            #expect(ids == DadAppearance.optionIDs(for: part), "\(part)")
+    /// The file's order is the menus' (ADR-0044 §3), not the Domain's.
+    @Test("Given the bundled content, when reading the look options, then each part lists every option once, in menu order")
+    func lookOptions() async throws {
+        let options = try await repository.fetchCatalog().lookOptions
+        let menus: [(LookPart, [String])] = [
+            (.dad(.hair), ["shaved", "thinning", "short", "sidePart", "curly", "afro", "long", "ponytail", "bun", "braids",
+                           "turban"]),
+            (.dad(.hairColor), ["black", "brown", "darkBlond", "blond", "red", "saltAndPepper", "grey", "white"]),
+            (.dad(.beard), ["none", "stubble", "short", "full", "long", "goatee", "moustache"]),
+            (.dad(.glasses), ["hero", "none", "round", "square"]),
+            (.child(.hair), ["little", "short", "curly", "afro", "long", "ponytail", "pigtails", "braids"]),
+            (.child(.hairColor), ["black", "brown", "darkBlond", "blond", "red"]),
+            (.child(.accessory), ["none", "bow", "clip", "headband"]),
+            (.child(.glasses), ["none", "round", "square"])
+        ]
+        #expect(menus.map(\.0) == LookPart.allCases)
+        for (part, ids) in menus {
+            #expect(options.filter { $0.part == part }.map(\.id) == ids, "\(part)")
+            #expect(Set(ids) == Set(part.optionIDs), "\(part)")
         }
-        let beard = catalog.appearanceOptions.filter { $0.part == .beard }.map(\.title.el)
-        #expect(beard == ["Καθόλου", "Κοντά", "Γεμάτα"])
+        let beard = options.filter { $0.part == .dad(.beard) }.map(\.title.el)
+        #expect(beard == ["Καθόλου", "Αξύριστα", "Κοντά", "Γεμάτα", "Μακριά", "Μουσάκι", "Μουστάκι"])
     }
 
     /// A first is the same card for a boy and a girl, so its Greek title can't use a word that agrees with the child:
@@ -308,48 +321,55 @@ struct ContentValidatorTests {
 struct AppearanceContentTests {
     let text = LocalizedText(el: "x", en: "x")
 
-    /// Every option the Domain knows, as the content would list it.
-    var allOptions: [DadAppearanceOption] {
-        DadAppearance.Part.allCases.flatMap { part in
-            DadAppearance.optionIDs(for: part).map { DadAppearanceOption(part: part, id: $0, title: text) }
-        }
-    }
-
-    func validate(_ options: [DadAppearanceOption]) throws {
+    func validate(_ options: [LookOption]) throws {
         try ContentValidator.validate(ContentCatalog(
-            worlds: [], quests: [], bosses: [], firsts: [], skillCurves: SkillCurve.forEverySkill, appearanceOptions: options
+            worlds: [], quests: [], bosses: [], firsts: [], skillCurves: SkillCurve.forEverySkill, lookOptions: options
         ))
     }
 
     @Test("Given an option DTO with an unknown part, when mapping, then unknownAppearanceOption is thrown")
     func unknownPart() {
-        let dto = AppearanceOptionDTO(part: "hat", id: "cap", title: LocalizedTextDTO(el: "α", en: "a"))
+        let dto = LookOptionDTO(part: "hat", id: "cap", title: LocalizedTextDTO(el: "α", en: "a"))
         #expect(throws: ContentDataError.unknownAppearanceOption(part: "hat", id: "cap")) { try dto.toDomain() }
     }
 
     @Test("Given every option once, when validating, then it passes")
     func complete() throws {
-        try validate(allOptions)
+        try validate(LookOption.everyOption)
     }
 
     @Test("Given a beard the app can't draw, when validating, then unknownAppearanceOption is thrown")
     func unknownID() {
-        #expect(throws: ContentDataError.unknownAppearanceOption(part: "beard", id: "goatee")) {
-            try validate(allOptions + [DadAppearanceOption(part: .beard, id: "goatee", title: text)])
+        #expect(throws: ContentDataError.unknownAppearanceOption(part: "beard", id: "braided")) {
+            try validate(LookOption.everyOption + [LookOption(part: .dad(.beard), id: "braided", title: text)])
         }
     }
 
     @Test("Given no name for round glasses, when validating, then missingAppearanceOption is thrown")
     func missingID() {
         #expect(throws: ContentDataError.missingAppearanceOption(part: "glasses", id: "round")) {
-            try validate(allOptions.filter { !($0.part == .glasses && $0.id == "round") })
+            try validate(LookOption.everyOption.filter { !($0.part == .dad(.glasses) && $0.id == "round") })
+        }
+    }
+
+    /// A child's part has the dad's words but a list of its own (ADR-0131 §3).
+    @Test("Given a child's part, when an option is the dad's alone, missing or listed twice, then the error names the part")
+    func childParts() {
+        #expect(throws: ContentDataError.unknownAppearanceOption(part: "childHair", id: "bun")) {
+            try validate(LookOption.everyOption + [LookOption(part: .child(.hair), id: "bun", title: text)])
+        }
+        #expect(throws: ContentDataError.missingAppearanceOption(part: "childGlasses", id: "none")) {
+            try validate(LookOption.everyOption.filter { !($0.part == .child(.glasses) && $0.id == "none") })
+        }
+        #expect(throws: ContentDataError.duplicateID("childAccessory.bow")) {
+            try validate(LookOption.everyOption + [LookOption(part: .child(.accessory), id: "bow", title: text)])
         }
     }
 
     @Test("Given short hair listed twice, when validating, then duplicateID is thrown for that part")
     func repeatedID() {
         #expect(throws: ContentDataError.duplicateID("hair.short")) {
-            try validate(allOptions + [DadAppearanceOption(part: .hair, id: "short", title: text)])
+            try validate(LookOption.everyOption + [LookOption(part: .dad(.hair), id: "short", title: text)])
         }
     }
 }

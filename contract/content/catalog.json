@@ -1,118 +1,4 @@
 {
-  "appearanceOptions" : [
-    {
-      "id" : "short",
-      "part" : "hair",
-      "title" : {
-        "el" : "Κοντά",
-        "en" : "Short"
-      }
-    },
-    {
-      "id" : "curly",
-      "part" : "hair",
-      "title" : {
-        "el" : "Σγουρά",
-        "en" : "Curly"
-      }
-    },
-    {
-      "id" : "long",
-      "part" : "hair",
-      "title" : {
-        "el" : "Μακριά",
-        "en" : "Long"
-      }
-    },
-    {
-      "id" : "shaved",
-      "part" : "hair",
-      "title" : {
-        "el" : "Ξυρισμένα",
-        "en" : "Shaved"
-      }
-    },
-    {
-      "id" : "black",
-      "part" : "hairColor",
-      "title" : {
-        "el" : "Μαύρα",
-        "en" : "Black"
-      }
-    },
-    {
-      "id" : "brown",
-      "part" : "hairColor",
-      "title" : {
-        "el" : "Καστανά",
-        "en" : "Brown"
-      }
-    },
-    {
-      "id" : "blond",
-      "part" : "hairColor",
-      "title" : {
-        "el" : "Ξανθά",
-        "en" : "Blond"
-      }
-    },
-    {
-      "id" : "red",
-      "part" : "hairColor",
-      "title" : {
-        "el" : "Κόκκινα",
-        "en" : "Red"
-      }
-    },
-    {
-      "id" : "grey",
-      "part" : "hairColor",
-      "title" : {
-        "el" : "Γκρίζα",
-        "en" : "Grey"
-      }
-    },
-    {
-      "id" : "none",
-      "part" : "beard",
-      "title" : {
-        "el" : "Καθόλου",
-        "en" : "None"
-      }
-    },
-    {
-      "id" : "short",
-      "part" : "beard",
-      "title" : {
-        "el" : "Κοντά",
-        "en" : "Short"
-      }
-    },
-    {
-      "id" : "full",
-      "part" : "beard",
-      "title" : {
-        "el" : "Γεμάτα",
-        "en" : "Full"
-      }
-    },
-    {
-      "id" : "none",
-      "part" : "glasses",
-      "title" : {
-        "el" : "Καθόλου",
-        "en" : "None"
-      }
-    },
-    {
-      "id" : "round",
-      "part" : "glasses",
-      "title" : {
-        "el" : "Στρογγυλά",
-        "en" : "Round"
-      }
-    }
-  ],
   "bosses" : [
     {
       "badge" : {
@@ -553,6 +439,408 @@
       "title" : {
         "el" : "Ήρεμος Μπαμπάς",
         "en" : "Calm Dad"
+      }
+    }
+  ],
+  "lookOptions" : [
+    {
+      "id" : "shaved",
+      "part" : "hair",
+      "title" : {
+        "el" : "Ξυρισμένα",
+        "en" : "Shaved"
+      }
+    },
+    {
+      "id" : "thinning",
+      "part" : "hair",
+      "title" : {
+        "el" : "Αραιά",
+        "en" : "Thinning"
+      }
+    },
+    {
+      "id" : "short",
+      "part" : "hair",
+      "title" : {
+        "el" : "Κοντά",
+        "en" : "Short"
+      }
+    },
+    {
+      "id" : "sidePart",
+      "part" : "hair",
+      "title" : {
+        "el" : "Με χωρίστρα στο πλάι",
+        "en" : "Side parting"
+      }
+    },
+    {
+      "id" : "curly",
+      "part" : "hair",
+      "title" : {
+        "el" : "Σγουρά",
+        "en" : "Curly"
+      }
+    },
+    {
+      "id" : "afro",
+      "part" : "hair",
+      "title" : {
+        "el" : "Άφρο",
+        "en" : "Afro"
+      }
+    },
+    {
+      "id" : "long",
+      "part" : "hair",
+      "title" : {
+        "el" : "Μακριά",
+        "en" : "Long"
+      }
+    },
+    {
+      "id" : "ponytail",
+      "part" : "hair",
+      "title" : {
+        "el" : "Κοτσίδα",
+        "en" : "Ponytail"
+      }
+    },
+    {
+      "id" : "bun",
+      "part" : "hair",
+      "title" : {
+        "el" : "Κότσος",
+        "en" : "Bun"
+      }
+    },
+    {
+      "id" : "braids",
+      "part" : "hair",
+      "title" : {
+        "el" : "Πλεξούδες",
+        "en" : "Braids"
+      }
+    },
+    {
+      "id" : "turban",
+      "part" : "hair",
+      "title" : {
+        "el" : "Τουρμπάνι",
+        "en" : "Turban"
+      }
+    },
+    {
+      "id" : "black",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Μαύρα",
+        "en" : "Black"
+      }
+    },
+    {
+      "id" : "brown",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Καστανά",
+        "en" : "Brown"
+      }
+    },
+    {
+      "id" : "darkBlond",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Σκούρα ξανθά",
+        "en" : "Dark blond"
+      }
+    },
+    {
+      "id" : "blond",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Ξανθά",
+        "en" : "Blond"
+      }
+    },
+    {
+      "id" : "red",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Κόκκινα",
+        "en" : "Red"
+      }
+    },
+    {
+      "id" : "saltAndPepper",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Αλατοπίπερο",
+        "en" : "Salt and pepper"
+      }
+    },
+    {
+      "id" : "grey",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Γκρίζα",
+        "en" : "Grey"
+      }
+    },
+    {
+      "id" : "white",
+      "part" : "hairColor",
+      "title" : {
+        "el" : "Λευκά",
+        "en" : "White"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "beard",
+      "title" : {
+        "el" : "Καθόλου",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "stubble",
+      "part" : "beard",
+      "title" : {
+        "el" : "Αξύριστα",
+        "en" : "Stubble"
+      }
+    },
+    {
+      "id" : "short",
+      "part" : "beard",
+      "title" : {
+        "el" : "Κοντά",
+        "en" : "Short"
+      }
+    },
+    {
+      "id" : "full",
+      "part" : "beard",
+      "title" : {
+        "el" : "Γεμάτα",
+        "en" : "Full"
+      }
+    },
+    {
+      "id" : "long",
+      "part" : "beard",
+      "title" : {
+        "el" : "Μακριά",
+        "en" : "Long"
+      }
+    },
+    {
+      "id" : "goatee",
+      "part" : "beard",
+      "title" : {
+        "el" : "Μουσάκι",
+        "en" : "Goatee"
+      }
+    },
+    {
+      "id" : "moustache",
+      "part" : "beard",
+      "title" : {
+        "el" : "Μουστάκι",
+        "en" : "Moustache"
+      }
+    },
+    {
+      "id" : "hero",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Του ήρωα",
+        "en" : "The hero's own"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Καθόλου",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "round",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Στρογγυλά",
+        "en" : "Round"
+      }
+    },
+    {
+      "id" : "square",
+      "part" : "glasses",
+      "title" : {
+        "el" : "Τετράγωνα",
+        "en" : "Square"
+      }
+    },
+    {
+      "id" : "little",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Λίγα ή καθόλου",
+        "en" : "Little or none"
+      }
+    },
+    {
+      "id" : "short",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Κοντά",
+        "en" : "Short"
+      }
+    },
+    {
+      "id" : "curly",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Σγουρά",
+        "en" : "Curly"
+      }
+    },
+    {
+      "id" : "afro",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Άφρο",
+        "en" : "Afro"
+      }
+    },
+    {
+      "id" : "long",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Μακριά",
+        "en" : "Long"
+      }
+    },
+    {
+      "id" : "ponytail",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Κοτσίδα",
+        "en" : "Ponytail"
+      }
+    },
+    {
+      "id" : "pigtails",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Κοτσιδάκια",
+        "en" : "Pigtails"
+      }
+    },
+    {
+      "id" : "braids",
+      "part" : "childHair",
+      "title" : {
+        "el" : "Πλεξούδες",
+        "en" : "Braids"
+      }
+    },
+    {
+      "id" : "black",
+      "part" : "childHairColor",
+      "title" : {
+        "el" : "Μαύρα",
+        "en" : "Black"
+      }
+    },
+    {
+      "id" : "brown",
+      "part" : "childHairColor",
+      "title" : {
+        "el" : "Καστανά",
+        "en" : "Brown"
+      }
+    },
+    {
+      "id" : "darkBlond",
+      "part" : "childHairColor",
+      "title" : {
+        "el" : "Σκούρα ξανθά",
+        "en" : "Dark blond"
+      }
+    },
+    {
+      "id" : "blond",
+      "part" : "childHairColor",
+      "title" : {
+        "el" : "Ξανθά",
+        "en" : "Blond"
+      }
+    },
+    {
+      "id" : "red",
+      "part" : "childHairColor",
+      "title" : {
+        "el" : "Κόκκινα",
+        "en" : "Red"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "childAccessory",
+      "title" : {
+        "el" : "Κανένα",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "bow",
+      "part" : "childAccessory",
+      "title" : {
+        "el" : "Φιόγκος",
+        "en" : "Bow"
+      }
+    },
+    {
+      "id" : "clip",
+      "part" : "childAccessory",
+      "title" : {
+        "el" : "Κλιπ",
+        "en" : "Clip"
+      }
+    },
+    {
+      "id" : "headband",
+      "part" : "childAccessory",
+      "title" : {
+        "el" : "Στέκα",
+        "en" : "Headband"
+      }
+    },
+    {
+      "id" : "none",
+      "part" : "childGlasses",
+      "title" : {
+        "el" : "Καθόλου",
+        "en" : "None"
+      }
+    },
+    {
+      "id" : "round",
+      "part" : "childGlasses",
+      "title" : {
+        "el" : "Στρογγυλά",
+        "en" : "Round"
+      }
+    },
+    {
+      "id" : "square",
+      "part" : "childGlasses",
+      "title" : {
+        "el" : "Τετράγωνα",
+        "en" : "Square"
       }
     }
   ],

@@ -3,6 +3,7 @@ package app.dadsaga.data
 import app.dadsaga.application.StubError
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadAppearance
+import app.dadsaga.domain.LookPart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
@@ -31,12 +32,27 @@ class BundledContentRepositoryTests {
         assertFalse(catalog.heroClasses.isEmpty())
         assertFalse(catalog.gear.isEmpty())
         assertFalse(catalog.titles.isEmpty())
-        for (part in DadAppearance.Part.entries) {
-            assertEquals(
-                DadAppearance.optionIDs(part),
-                catalog.appearanceOptions.filter { it.part == part }.map { it.id },
-                part.rawValue,
-            )
+    }
+
+    /** The file's order is the menus' (ADR-0044 §3), not the Domain's. */
+    @Test
+    fun `given the bundled look options, when loading, then each part lists every option once, in menu order`() {
+        val options = BundledContentLoader.load().lookOptions
+        val menus =
+            mapOf(
+                "hair" to "shaved thinning short sidePart curly afro long ponytail bun braids turban",
+                "hairColor" to "black brown darkBlond blond red saltAndPepper grey white",
+                "beard" to "none stubble short full long goatee moustache",
+                "glasses" to "hero none round square",
+                "childHair" to "little short curly afro long ponytail pigtails braids",
+                "childHairColor" to "black brown darkBlond blond red",
+                "childAccessory" to "none bow clip headband",
+                "childGlasses" to "none round square",
+            ).mapValues { (_, ids) -> ids.split(" ") }
+
+        assertEquals(menus, options.groupBy({ it.part.rawValue }, { it.id }))
+        for (part in LookPart.entries) {
+            assertEquals(part.optionIDs.toSet(), menus.getValue(part.rawValue).toSet(), part.rawValue)
         }
     }
 
@@ -54,8 +70,8 @@ class BundledContentRepositoryTests {
         val catalog = BundledContentLoader.load()
 
         assertEquals(
-            listOf("Καθόλου", "Κοντά", "Γεμάτα"),
-            catalog.appearanceOptions.filter { it.part == DadAppearance.Part.BEARD }.map { it.title.el },
+            listOf("Καθόλου", "Αξύριστα", "Κοντά", "Γεμάτα", "Μακριά", "Μουσάκι", "Μουστάκι"),
+            catalog.lookOptions.filter { it.part == LookPart.Dad(DadAppearance.Part.BEARD) }.map { it.title.el },
         )
     }
 

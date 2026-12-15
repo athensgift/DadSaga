@@ -56,46 +56,70 @@ struct HeroPicker: View {
             VStack(spacing: 0) {
                 ForEach(looks.rows) { row in
                     if row.id != looks.rows.first?.id { Divider() }
-                    // Outside a Form a menu picker shows only its value, so the row's name is a label of its own;
-                    // LabeledContent reads the two together ("Beard, Full").
-                    LabeledContent {
-                        // A menu with a label of our own: the system's menu picker measured «Κοντά» a little
-                        // short beside the row's name and broke it in two, at any width.
-                        Menu {
-                            Picker(row.title, selection: optionBinding(row)) {
-                                ForEach(row.options) { Text($0.title).tag($0.id) }
-                            }
-                        } label: {
-                            HStack(spacing: DSSpacing.xs) {
-                                Text(selectedTitle(row))
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(DSFont.caption)
-                                    .accessibilityHidden(true)
-                            }
-                            .lineLimit(1)
-                            .fixedSize()
-                        }
-                        // The menu's own label is only the value: VoiceOver reads the row's name with it.
-                        .accessibilityLabel(row.title)
-                        .accessibilityValue(selectedTitle(row))
-                    } label: {
-                        Text(row.title).foregroundStyle(DSColor.textPrimary)
-                    }
-                    .font(DSFont.body)
-                    .frame(minHeight: 52)
+                    LookMenuRow(row: row) { onSelectOption(row.id, $0) }
                 }
             }
             .padding(.horizontal, DSSpacing.m)
             .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
         }
     }
+}
 
-    private func selectedTitle(_ row: AppearanceRow) -> String {
+/// One part of the look: its name and the menu of its options, side by side while both fit on one line, otherwise the
+/// name above the value, as `SkinToneRow`: «Με χωρίστρα στο πλάι» doesn't fit beside «Μαλλιά» at the larger text sizes.
+private struct LookMenuRow: View {
+    let row: AppearanceRow
+    let onSelect: (String) -> Void
+
+    private var selectedTitle: String {
         row.options.first { $0.id == row.selectedID }?.title ?? ""
     }
 
-    private func optionBinding(_ row: AppearanceRow) -> Binding<String> {
-        Binding(get: { row.selectedID }, set: { onSelectOption(row.id, $0) })
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            // Outside a Form a menu picker shows only its value, so the row's name is a label of its own;
+            // LabeledContent reads the two together ("Beard, Full").
+            LabeledContent {
+                menu(wrapping: false)
+            } label: {
+                Text(row.title).foregroundStyle(DSColor.textPrimary)
+            }
+            VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                Text(row.title)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // The menu says it with its value.
+                    .accessibilityHidden(true)
+                menu(wrapping: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, DSSpacing.s)
+        }
+        .font(DSFont.body)
+        .frame(minHeight: 52)
+    }
+
+    /// A menu with a label of our own: the system's menu picker measured «Κοντά» a little short beside the row's name
+    /// and broke it in two, at any width. Under the name, a long value may wrap whole.
+    private func menu(wrapping: Bool) -> some View {
+        Menu {
+            Picker(row.title, selection: Binding(get: { row.selectedID }, set: { onSelect($0) })) {
+                ForEach(row.options) { Text($0.title).tag($0.id) }
+            }
+        } label: {
+            HStack(spacing: DSSpacing.xs) {
+                Text(selectedTitle)
+                    .multilineTextAlignment(.leading)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(DSFont.caption)
+                    .accessibilityHidden(true)
+            }
+            .lineLimit(wrapping ? nil : 1)
+            .fixedSize(horizontal: !wrapping, vertical: true)
+        }
+        // The menu's own label is only the value: VoiceOver reads the row's name with it.
+        .accessibilityLabel(row.title)
+        .accessibilityValue(selectedTitle)
     }
 }
 

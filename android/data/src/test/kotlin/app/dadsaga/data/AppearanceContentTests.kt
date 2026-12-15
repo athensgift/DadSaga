@@ -1,10 +1,11 @@
 package app.dadsaga.data
 
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadAppearance
-import app.dadsaga.domain.DadAppearance.Part
-import app.dadsaga.domain.DadAppearanceOption
 import app.dadsaga.domain.LocalizedText
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.Skill
 import app.dadsaga.domain.SkillCurve
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,10 +17,13 @@ class AppearanceContentTests {
     private val text = LocalizedText(el = "x", en = "x")
 
     /** Every option the Domain knows, as the content would list it. */
-    private val allOptions: List<DadAppearanceOption> =
-        Part.entries.flatMap { part -> DadAppearance.optionIDs(part).map { DadAppearanceOption(part, it, text) } }
+    private val allOptions: List<LookOption> =
+        LookPart.entries.flatMap { part -> part.optionIDs.map { LookOption(part, it, text) } }
+    private val beard = LookPart.Dad(DadAppearance.Part.BEARD)
+    private val glasses = LookPart.Dad(DadAppearance.Part.GLASSES)
+    private val hair = LookPart.Dad(DadAppearance.Part.HAIR)
 
-    private fun validate(options: List<DadAppearanceOption>) =
+    private fun validate(options: List<LookOption>) =
         ContentValidator.validate(
             ContentCatalog(
                 worlds = emptyList(),
@@ -27,13 +31,13 @@ class AppearanceContentTests {
                 bosses = emptyList(),
                 firsts = emptyList(),
                 skillCurves = Skill.entries.map { SkillCurve(it, halfGrownXP = 100) },
-                appearanceOptions = options,
+                lookOptions = options,
             ),
         )
 
     @Test
     fun `given an option DTO with an unknown part, when mapping, then unknownAppearanceOption is thrown`() {
-        val dto = AppearanceOptionDto(part = "hat", id = "cap", title = LocalizedTextDto(el = "α", en = "a"))
+        val dto = LookOptionDto(part = "hat", id = "cap", title = LocalizedTextDto(el = "α", en = "a"))
 
         val error = assertThrows<ContentDataError> { dto.toDomain() }
 
@@ -49,10 +53,10 @@ class AppearanceContentTests {
     fun `given a beard the app can't draw, when validating, then unknownAppearanceOption is thrown`() {
         val error =
             assertThrows<ContentDataError> {
-                validate(allOptions + DadAppearanceOption(Part.BEARD, "goatee", text))
+                validate(allOptions + LookOption(beard, "braided", text))
             }
 
-        assertEquals(ContentDataError.UnknownAppearanceOption(part = "beard", id = "goatee"), error)
+        assertEquals(ContentDataError.UnknownAppearanceOption(part = "beard", id = "braided"), error)
     }
 
     @Test
@@ -60,7 +64,7 @@ class AppearanceContentTests {
         val error =
             assertThrows<ContentDataError> {
                 validate(
-                    allOptions.filterNot { it.part == Part.GLASSES && it.id == "round" },
+                    allOptions.filterNot { it.part == glasses && it.id == "round" },
                 )
             }
 
@@ -70,8 +74,31 @@ class AppearanceContentTests {
     @Test
     fun `given short hair listed twice, when validating, then duplicateID is thrown for that part`() {
         val error =
-            assertThrows<ContentDataError> { validate(allOptions + DadAppearanceOption(Part.HAIR, "short", text)) }
+            assertThrows<ContentDataError> { validate(allOptions + LookOption(hair, "short", text)) }
 
         assertEquals(ContentDataError.DuplicateID("hair.short"), error)
+    }
+
+    /** A child's part has the dad's words but a list of its own (ADR-0131 §3). */
+    @Test
+    fun `given a child's part, when an option is the dad's, missing or listed twice, then the error names the part`() {
+        val childHair = LookPart.Child(ChildLook.Part.HAIR)
+        val childGlasses = LookPart.Child(ChildLook.Part.GLASSES)
+        val accessory = LookPart.Child(ChildLook.Part.ACCESSORY)
+
+        assertEquals(
+            ContentDataError.UnknownAppearanceOption(part = "childHair", id = "bun"),
+            assertThrows<ContentDataError> { validate(allOptions + LookOption(childHair, "bun", text)) },
+        )
+        assertEquals(
+            ContentDataError.MissingAppearanceOption(part = "childGlasses", id = "none"),
+            assertThrows<ContentDataError> {
+                validate(allOptions.filterNot { it.part == childGlasses && it.id == "none" })
+            },
+        )
+        assertEquals(
+            ContentDataError.DuplicateID("childAccessory.bow"),
+            assertThrows<ContentDataError> { validate(allOptions + LookOption(accessory, "bow", text)) },
+        )
     }
 }

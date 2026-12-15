@@ -8,9 +8,9 @@ import Testing
 @Suite("HeroSettingsViewModel")
 struct HeroSettingsViewModelTests {
     let update = SpyUpdateHero()
-    static let options: [DadAppearanceOption] = DadAppearance.Part.allCases.flatMap { part in
-        DadAppearance.optionIDs(for: part).map { id in
-            DadAppearanceOption(part: part, id: id, title: LocalizedText(el: "el-\(part.rawValue)-\(id)", en: id))
+    static let options: [LookOption] = LookPart.allCases.flatMap { part in
+        part.optionIDs.map { id in
+            LookOption(part: part, id: id, title: LocalizedText(el: "el-\(part.rawValue)-\(id)", en: id))
         }
     }
 
@@ -20,7 +20,7 @@ struct HeroSettingsViewModelTests {
             heroClassID: "h-cool",
             skinTone: .mediumDark,
             appearance: DadAppearance(hair: .curly, hairColor: .black, beard: .full, glasses: .heros),
-            appearanceOptions: options
+            lookOptions: options
         )
     ) -> HeroSettingsViewModel {
         HeroSettingsViewModel(
@@ -49,8 +49,8 @@ struct HeroSettingsViewModelTests {
         let looks = try #require(sut.looks)
         #expect(looks.title == "Το στυλ σου")
         #expect(looks.rows.map(\.title) == ["Μαλλιά", "Χρώμα μαλλιών", "Γένια", "Γυαλιά"])
-        #expect(looks.rows.map(\.selectedID) == ["curly", "black", "full", "none"])
-        #expect(looks.rows[2].options.map(\.title) == ["el-beard-none", "el-beard-short", "el-beard-full"])
+        #expect(looks.rows.map(\.selectedID) == ["curly", "black", "full", "hero"])
+        #expect(looks.rows[2].options.map(\.title) == DadAppearance.optionIDs(for: .beard).map { "el-beard-\($0)" })
         #expect(await update.saves.isEmpty)
     }
 
@@ -94,7 +94,7 @@ struct HeroSettingsViewModelTests {
         let last = await update.saves.last
         #expect(last?.heroClassID == "h-super")
         #expect(last?.skinTone == .light)
-        #expect(last?.appearance.glasses == .roundUnderHeros)
+        #expect(last?.appearance.glasses == .round)
         #expect(sut.previewLook == .hero)
     }
 
@@ -171,7 +171,7 @@ struct HeroSettingsViewModelTests {
         let sut = makeSUT()
         await sut.onAppear()
 
-        await sut.selectOption(rowID: "beard", optionID: "goatee")
+        await sut.selectOption(rowID: "beard", optionID: "braided")
         await sut.selectOption(rowID: "hat", optionID: "none")
 
         #expect(sut.appearance.beard == .full)

@@ -5,7 +5,7 @@ import Domain
 ///
 /// - A missing value is a missing key.
 /// - `worlds`, `firsts`, `heroClasses` and `titles` are sorted by `order`, as `ContentCatalog` holds them.
-/// - `quests`, `bosses`, `gear`, `skillCurves` and `appearanceOptions` keep the file's order.
+/// - `quests`, `bosses`, `gear`, `skillCurves` and `lookOptions` keep the file's order.
 /// - `onlyFor`, a set, is ascending by raw value. Every other list keeps the file's order.
 struct CatalogContract: Encodable {
     struct Text: Encodable {
@@ -162,7 +162,7 @@ struct CatalogContract: Encodable {
     let gear: [Gear]
     let titles: [Title]
     let skillCurves: [Curve]
-    let appearanceOptions: [Option]
+    let lookOptions: [Option]
 
     init(_ catalog: ContentCatalog) {
         worlds = catalog.worlds.map(World.init)
@@ -194,7 +194,7 @@ struct CatalogContract: Encodable {
             )
         }
         skillCurves = catalog.skillCurves.map { Curve(skill: $0.skill.rawValue, halfGrownXP: $0.halfGrownXP) }
-        appearanceOptions = catalog.appearanceOptions.map {
+        lookOptions = catalog.lookOptions.map {
             Option(part: $0.part.rawValue, id: $0.id, title: Text($0.title))
         }
     }

@@ -15,9 +15,7 @@ struct SkillContentTests {
     func validate(_ curves: [SkillCurve]) throws {
         try ContentValidator.validate(ContentCatalog(
             worlds: [], quests: [], bosses: [], firsts: [], skillCurves: curves,
-            appearanceOptions: DadAppearance.Part.allCases.flatMap { part in
-                DadAppearance.optionIDs(for: part).map { DadAppearanceOption(part: part, id: $0, title: text) }
-            }
+            lookOptions: LookOption.everyOption
         ))
     }
 
