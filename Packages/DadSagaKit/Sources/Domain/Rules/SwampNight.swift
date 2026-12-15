@@ -75,6 +75,8 @@ public struct SwampNight: Hashable, Sendable {
     private var elapsed = 0.0
     private var tried: Set<Comfort> = []
     private var isAbrupt = false
+    /// Whether the current comfort began while the baby still had crying to do: only then is it waited for.
+    private var isWaitedFor = false
 
     public init(need: Comfort) {
         self.need = need
@@ -111,6 +113,7 @@ public struct SwampNight: Hashable, Sendable {
         current = comfort
         elapsed = 0
         isAbrupt = false
+        isWaitedFor = calm < Pace.settled
     }
 
     /// `seconds` pass. `rocking` counts only while he rocks.
@@ -123,7 +126,7 @@ public struct SwampNight: Hashable, Sendable {
         }
         switch stage {
         case .crying: events += cry(seconds: seconds, rocking: rocking)
-        case .awake: events += lull(seconds: seconds)
+        case .awake: events += lull(seconds: seconds, rocking: rocking)
         case .drowsy:
             calm = min(1, calm + seconds * (1 - Pace.sleepy) / Pace.drowsy)
             if calm >= 1 { events += layDown() }
@@ -152,8 +155,9 @@ public struct SwampNight: Hashable, Sendable {
                 return [.tried(comfort)]
             }
             // Held long enough to calm down by itself, but he is doing the very thing it wanted, or is halfway through
-            // a nappy: that ends first.
-            if comfort == .nappy || (comfort == need && !isAbrupt) { return [] }
+            // a nappy: that ends first. One begun after that isn't waited for, or changing his mind could hold the night
+            // open forever.
+            if isWaitedFor, comfort == .nappy || (comfort == need && !isAbrupt) { return [] }
         }
         return calm >= Pace.settled ? settle(found: nil) : []
     }
@@ -176,9 +180,10 @@ public struct SwampNight: Hashable, Sendable {
         return [.settled(found: found)]
     }
 
-    private mutating func lull(seconds: Double) -> [Event] {
-        let length = current == nil || isAbrupt ? Pace.awake : Pace.lulled
-        calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) / length)
+    private mutating func lull(seconds: Double, rocking: Rocking) -> [Event] {
+        let lulling = current.map { progress(of: $0, rocking: rocking) } ?? 0
+        let rate = 1 / Pace.awake + (1 / Pace.lulled - 1 / Pace.awake) * lulling
+        calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) * rate)
         guard calm >= Pace.sleepy else { return [] }
         stage = .drowsy
         current = nil

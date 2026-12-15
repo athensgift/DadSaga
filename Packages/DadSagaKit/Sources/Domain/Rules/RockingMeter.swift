@@ -41,6 +41,9 @@ public struct RockingMeter: Sendable {
     }
 
     private var lastTilt: Double?
+    /// To one side or the other, so the noise of a sensor at rest cancels out.
+    private var swing = 0.0
+    /// Whichever way: quick shaking back and forth doesn't cancel out.
     private var speed = 0.0
     private var sinceGentle = Double.infinity
     private var sinceAbrupt = Double.infinity
@@ -51,21 +54,31 @@ public struct RockingMeter: Sendable {
     public mutating func read(_ sample: RockingSample, seconds: Double) -> Rocking {
         defer { lastTilt = sample.tilt }
         guard let lastTilt, seconds > 0 else { return .still }
-        let now = abs(sample.tilt - lastTilt) / seconds
-        speed += (now - speed) * (1 - exp(-seconds / Limit.smoothing))
+        let now = (sample.tilt - lastTilt) / seconds
+        let share = 1 - exp(-seconds / Limit.smoothing)
+        swing += (now - swing) * share
+        speed += (abs(now) - speed) * share
         sinceGentle += seconds
         sinceAbrupt += seconds
         if speed > Limit.abruptFrom || sample.jolt > Limit.abruptJolt {
             sinceAbrupt = 0
             sinceGentle = .infinity
-        } else if speed > Limit.gentleFrom {
+        } else if abs(swing) > Limit.gentleFrom {
             sinceGentle = 0
         }
         if sinceAbrupt < Limit.calmAgain { return .abrupt }
         return sinceGentle < Limit.swingPause ? .gentle : .still
     }
 
-    /// Forgets the last sample: the next one starts afresh, as when the screen turned or the dad lifted his finger.
+    /// The finger was lifted: the next one may come down anywhere, and that isn't a move. An abrupt move isn't
+    /// forgotten.
+    public mutating func lift() {
+        lastTilt = nil
+        swing = 0
+        speed = 0
+    }
+
+    /// Forgets everything, as when the screen turned or he starts rocking again.
     public mutating func reset() {
         self = RockingMeter()
     }

@@ -44,8 +44,8 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
   the room for a few minutes.
 
 ### 3. Words: a script of its own
-- `Data/Resources/Games/swamp-night.json`, in `el` and `en`: the opening, each comfort's reactions (tried, and the
-  answer), lines while the dad only holds, drowsy, and two pools of closing lines.
+- `Data/Resources/Games/swamp-night.json`, in `el` and `en`: the opening, each comfort's reactions (as it starts, tried,
+  and the answer), lines while the dad only holds, after an abrupt move, awake, drowsy, and two pools of closing lines.
 - A line may carry a `sourceCardID`. Every line that states anything about health or safety must have one; `content`
   writes them and `fact-check` reads every line, those without a source too. A Data test checks that each id is a card
   of the bundled content.
@@ -58,13 +58,16 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 - Buttons, hints and VoiceOver's texts are in the String Catalog, with their names in `names.json`. Android generates
   them and doesn't use them, as it does `make_a_film`.
 
-### 4. Drawing: one public view in HeroArt
-- `SwampScene` (public view) draws the whole diorama from `SwampSceneArt`, pure builders in **new files**. Three
-  pictures: the dad with the baby in his arms, the baby on the changing mat, the cot.
-- It calls `HeroFigureArt.figure` and `ChildFigureArt.figure` and reworks the trees they return by part name: the dad's
-  arms go round the baby and his hands are empty; the baby loses its dummy, hat and hair accessories, and gets a crying,
-  sniffling, drowsy or sleeping face. The builders themselves don't change, so the goldens stay byte-identical and new
-  hair, beards and glasses arrive with them. A test finds every part it relies on, for every hero, hair and child.
+### 4. Drawing: two public views in HeroArt
+- `SwampStage` is the deck with everyone on it, fitted into the room it gets; `SwampBackdrop` is the Swamp behind it,
+  filling the screen, its water meeting the deck. Both in **new files** (`HeroArt/Swamp`). Three pictures: the baby in
+  the dad's arms, on the changing mat, in the cot.
+- **The figures are descriptions, the place is not.** `SwampDadArt` and `SwampBabyArt` are pure builders. They call
+  `HeroFigureArt.figure` and `ChildFigureArt.figure` and rework the trees they return by the path of each part: the dad's
+  arms go round the baby and his hands are empty; the baby loses its dummy and hair accessories, and gets a face for each
+  mood. The existing builders don't change, so the goldens stay byte-identical and new hair, beards and glasses arrive
+  with them. A test finds every part they rely on, for every hero, hair and child. The furniture, the frog and the Swamp
+  are plain SwiftUI shapes and a `Canvas`.
 - **One place, the Swamp at night:** the dad's bed and the cot side by side on a moored wooden deck, under the moon, among
   reeds, with a frog on a lily pad. While he rocks, the whole deck sways like a boat; with the baby in the cot it is still.
 - **The scene answers the crying, with no meter:** the mist thins, the stars come out and fireflies light up as the baby
@@ -74,16 +77,16 @@ What the code gives: HeroArt draws figures from `ArtNode` trees, but the baby on
 - **The cot is seen from its foot and from above.** The baby faces the viewer with its head at the far end, which reads
   as lying on its back. The same figure across a cot seen from the side would read as sleeping on its side. Nothing else is in the cot: a
   firm, flat mattress and a fitted sheet, beside the dad's bed.
-- No golden: the trees follow the node rules (tested) but aren't recorded, because Android doesn't draw them. The pull
-  request that brings the game to Android records them.
-- The scene is always dark, with the tokens' dark values. Text stands on `DSColor.surface`, never on the drawing, so the
-  contrast already tested holds and no token is added.
+- No golden: the figures' trees are tested but not recorded, because Android doesn't draw them. The pull request that
+  brings the game to Android records them.
+- The scene is always dark, with the tokens' dark values for the figures and its own fixed colours for the place. Text
+  stands on `DSColor.surface`, never on the drawing, so the contrast already tested holds and no token is added.
 
 ### 5. Rocking: tilt, a slow drag or a button
 - `RockingMeter` (Domain, pure) reads samples of a tilt in degrees and a jolt in g, and answers `still`, `gentle` or
   `abrupt`. The dad's drag makes the same samples, so one rule judges both.
 - **Abrupt stops the motion** and the line says "Gently". Nothing is lost, and it goes on after a calm second. Sitting
-  still also counts, more slowly: the hero rocks by himself.
+  still also counts, more slowly, in both acts: the hero rocks by himself.
 - **No setting.** While he rocks, the phone's tilt, a slow drag across the picture and a "Rock once" button all work,
   and the hint names the drag where there is no sensor.
 - `RockingSensing` is a `@MainActor` protocol in Presentation and `MotionRockingSensor` its implementation, inside

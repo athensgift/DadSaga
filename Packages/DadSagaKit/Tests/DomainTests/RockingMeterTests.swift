@@ -36,6 +36,30 @@ struct RockingMeterTests {
         #expect(readings.allSatisfy { $0 == .still })
     }
 
+    @Test("Given the noise of a sensor at rest, when reading it at any rate, then it is still", arguments: [15.0, 30, 60])
+    func noise(rate: Double) {
+        var meter = RockingMeter()
+        let readings = (0..<Int(rate * 5)).map { index in
+            meter.read(RockingSample(tilt: index.isMultiple(of: 2) ? 0.1 : -0.1), seconds: 1 / rate)
+        }
+        #expect(readings.allSatisfy { $0 == .still })
+    }
+
+    @Test("Given an abrupt drag, when the finger lifts and comes down elsewhere, then it is still abrupt for its second")
+    func liftedFinger() {
+        var meter = RockingMeter()
+        _ = swing(&meter, degrees: 40, period: 0.8, rate: 30, for: 2)
+        meter.lift()
+        _ = meter.read(RockingSample(tilt: 30), seconds: 1 / 30)
+        #expect(meter.read(RockingSample(tilt: 30), seconds: 1 / 30) == .abrupt)
+
+        var calm = RockingMeter()
+        _ = calm.read(RockingSample(tilt: -30), seconds: 1 / 30)
+        calm.lift()
+        _ = calm.read(RockingSample(tilt: 30), seconds: 1 / 30)
+        #expect(calm.read(RockingSample(tilt: 30), seconds: 1 / 30) == .still)
+    }
+
     @Test("Given a jolt, when the phone is calm again, then it stays abrupt for a second and gentle rocking counts after")
     func jolt() {
         var meter = RockingMeter()

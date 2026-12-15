@@ -1,8 +1,8 @@
 {
   "opening": [
     { "el": "Πρώτο στη λίστα το φαγητό: έγινε. Πάμε στα επόμενα.", "en": "First on the list, the feed: done. On to the next ones.", "sourceCardID": "b-w1-endless-cry" },
-    { "el": "Έφαγε, ρεύτηκε, κι έχει ακόμα παράπονα. Για να δούμε τι θέλει.", "en": "Fed, burped, and still has complaints. Let's see what they're after." },
-    { "el": "Τάισμα, ρέψιμο, κι ακόμα κλαίει. Πάμε να δούμε, με την ησυχία μας.", "en": "Fed, burped, still crying. Let's see what it is. There's no hurry." }
+    { "el": "Το φαγητό, πρώτο στη λίστα, έγινε. Κι έχει ακόμα παράπονα. Για να δούμε.", "en": "The feed comes first, and it's done. Still some complaints, though. Let's see.", "sourceCardID": "b-w1-endless-cry" },
+    { "el": "Πρώτα πρώτα έφαγε. Κλαίει ακόμα. Πάμε στη λίστα, με την ησυχία μας.", "en": "Food came first. Still crying. On down the list, then. There's no hurry.", "sourceCardID": "b-w1-endless-cry" }
   ],
   "comforts": {
     "rocking": {

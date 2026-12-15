@@ -92,6 +92,18 @@ struct SwampNightTests {
         }
     }
 
+    @Test("Given a dad who keeps changing his mind, when the night passes, then the baby settles all the same")
+    func keepsSwitching() {
+        for need in Comfort.allCases {
+            var night = SwampNight(need: need)
+            for frame in 0..<(120 * 30) where night.stage == .crying {
+                if frame.isMultiple(of: 60) { night.start(frame.isMultiple(of: 120) ? need : .nappy) }
+                _ = night.advance(seconds: Self.frame, rocking: .gentle)
+            }
+            #expect(night.stage != .crying, "\(need)")
+        }
+    }
+
     @Test("Given the right first guess, when he goes on lulling, then the night still lasts long enough to be one")
     func twoActs() {
         var night = SwampNight(need: .hug)
@@ -119,8 +131,11 @@ struct SwampNightTests {
         var rocked = night
         rocked.start(.rocking)
         let slow = play(&night) { $0 == .drowsy }.seconds
+        var resting = rocked
         let quick = play(&rocked, rocking: .gentle) { $0 == .drowsy }.seconds
-        #expect(quick < slow)
+        let halfway = play(&resting, rocking: .still) { $0 == .drowsy }.seconds
+        #expect(quick < halfway)
+        #expect(halfway < slow)
     }
 
     @Test("Given an abrupt move while rocking, when it goes on, then it says gently once and the rocking waits")
