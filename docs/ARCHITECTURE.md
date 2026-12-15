@@ -281,10 +281,16 @@ in `contract/content/valid/`.
 - **Situational and evergreen:** a situational boss waits in "When life changes"; an evergreen card also shows in every
   later world; a quest with `"weekly": false` is never the weekly quest, and every world keeps one that is.
 - **Tips:** one to six steps, checked at load; a medical tip carries a footer.
+- **Looks:** `appearance.json` names each option of the dad's four parts (`hair`, `hairColor`, `beard`, `glasses`) and a
+  child's four (`childHair`, `childHairColor`, `childAccessory`, `childGlasses`) once, in the order the menus show them:
+  exactly the options the Domain lists (`LookPart.optionIDs`). An option's id is its stored value, but for the dad's
+  glasses, where the menu's `none` and `round` are not 1.0's stored `none` and `round`. "Your hero" offers "The hero's
+  own" glasses only on Smart and Cool Dad. No screen offers the child's options yet.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 
-Decided by: [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
+Decided by: [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
+[ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
 [ADR-0082](adr/0082-new-sibling-waits-and-quests-never-weekly.md),
 [ADR-0080](adr/0080-the-early-start-waits-when-life-changes.md),
 [ADR-0078](adr/0078-birthday-wins-the-day-and-domain-review-rules.md),
@@ -293,7 +299,8 @@ Decided by: [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-o
 [ADR-0059](adr/0059-level-beside-the-title-and-skills-on-home.md), [ADR-0055](adr/0055-dad-titles-instead-of-levels.md),
 [ADR-0054](adr/0054-before-birth-cards-for-a-partner.md),
 [ADR-0053](adr/0053-v1-card-set-before-birth-audiences-and-retired-cards.md),
-[ADR-0048](adr/0048-data-before-testflight.md), [ADR-0029](adr/0029-hero-look-in-content.md),
+[ADR-0048](adr/0048-data-before-testflight.md), [ADR-0044](adr/0044-dad-appearance.md) §3,
+[ADR-0029](adr/0029-hero-look-in-content.md),
 [ADR-0020](adr/0020-card-tips-and-evergreen-cards.md), [ADR-0005](adr/0005-content-as-data.md).
 
 ## 8. Progress and the game's rules

@@ -279,16 +279,14 @@ Not in 1.1: the dad's body type, freckles or birthmarks, a wheelchair, clothes a
   session 291 (a plan lists versions in the order released, with a lightweight stage between), `DisclosureGroup` (iOS 14);
   Google's `androidx.room3.AutoMigration` (needs the exported schemas; a spec only for a rename or a delete) and Room's
   migration guide (`room3-testing` 3.0.3).
-- The drawings are built on both platforms, with the same trees (§7). The words are still to
-  be seen.
+- The drawings are built on both platforms, with the same trees (§7). The words of §3 are in the
+  content and the dad's menus on both; how they sit in the menus is still to be seen.
 - The store 1.0.0 (3) wrote (`StoreV1`) migrates to `SchemaV2` with every row as it was, version 1's unchanged types
   shared between the two. Read-only, it throws and its files keep every byte until the app has migrated it
   (`StoreV1FixtureTests`, on the Mac's SwiftData; not yet on an iPhone).
 - The store Android's 1.0 wrote migrates to Room's version 2 with every row as it was, by an `AutoMigration` with no
   spec, and has then the schema a new store has (`StoreV1FixtureTests` on the JVM; `StoreV1DeviceTests` with the
   bundled SQLite as built for the device, on the emulator; not yet as an update of the app on a phone).
-- Until the names of §3 are in the content, the glasses menu's `none` and `round` keep choosing 1.0's two values
-  (`heros`, `roundUnderHeros`), so `develop` behaves as 1.0.
 
 ## Consequences
 - A dad can look like himself on every hero, glasses off included, and a child like themselves, with no one's figure
