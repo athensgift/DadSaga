@@ -16,14 +16,7 @@ extension SwampNightViewModel {
                     id: .init(comfort), title: title(comfort), symbol: comfort.symbol, isCurrent: night.current == comfort
                 )
             },
-            rocking: night.current == .rocking
-                ? SwampNightScene.RockingHelp(
-                    hint: sensor.isAvailable
-                        ? strings.text("Tilt the phone gently from side to side, or drag slowly across the picture.")
-                        : strings.text("Drag slowly across the picture, from side to side."),
-                    rockOnce: strings.text("Rock once")
-                )
-                : nil,
+            help: night.current.map(help),
             layDown: night.stage == .drowsy ? strings.text("Into the cot") : nil,
             ending: isAsleep
                 ? SwampNightScene.Ending(another: strings.text("Another night"), goodNight: strings.text("Good night"))
@@ -38,8 +31,24 @@ extension SwampNightViewModel {
         case .rocking: .rocking
         case .song: .singing
         case .hug: .hugging
-        case .nappy: .changing(progress: night.progress)
+        case .feed: .feeding
+        case .nappy: .changing
         }
+    }
+
+    /// The gesture, as he can make it on this device.
+    private func help(_ comfort: Comfort) -> SwampNightScene.Help {
+        let hint = switch comfort {
+        case .rocking where sensor.isAvailable:
+            strings.text("Tilt the phone gently from side to side, or drag slowly across the picture.")
+        case .rocking: strings.text("Drag slowly across the picture, from side to side.")
+        case .feed where sensor.isAvailable: strings.text("Tilt the phone a little to one side and hold it there.")
+        case .feed: strings.text("Drag a little to one side of the picture and hold it there.")
+        case .nappy: strings.text("Slide the old nappy to the right, then bring in the clean one the same way.")
+        case .song: strings.text("Stroke the picture slowly: the notes follow your finger.")
+        case .hug: strings.text("Rest your finger on the picture and hold the baby close.")
+        }
+        return SwampNightScene.Help(hint: hint, rockOnce: comfort == .rocking ? strings.text("Rock once") : nil)
     }
 
     private var spoken: String {
@@ -55,6 +64,7 @@ extension SwampNightViewModel {
 
     private func title(_ comfort: Comfort) -> String {
         switch comfort {
+        case .feed: strings.text("Bottle")
         case .rocking: strings.text("Rock")
         case .nappy: strings.text("Nappy")
         case .song: strings.text("Sing")
@@ -66,6 +76,7 @@ extension SwampNightViewModel {
 private extension Comfort {
     var symbol: String {
         switch self {
+        case .feed: "waterbottle.fill"
         case .rocking: "water.waves"
         case .nappy: "sparkles"
         case .song: "music.note"
@@ -77,6 +88,7 @@ private extension Comfort {
 extension SwampComfort {
     init(_ comfort: Comfort) {
         self = switch comfort {
+        case .feed: .feed
         case .rocking: .rock
         case .nappy: .nappy
         case .song: .sing
@@ -86,6 +98,7 @@ extension SwampComfort {
 
     var comfort: Comfort {
         switch self {
+        case .feed: .feed
         case .rock: .rocking
         case .nappy: .nappy
         case .sing: .song

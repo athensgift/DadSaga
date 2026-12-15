@@ -5,30 +5,45 @@ import Localization
 import Observation
 
 /// Plays one night in the Swamp after another (ADR-0133). The rules are Domain's `SwampNight` and `RockingMeter`; this
-/// picks the words, joins the phone's tilt, the dad's finger and "Rock once" into one rocking, and starts and stops the
-/// sensor and the song. The view calls `tick` about 30 times a second, so there is no clock here.
+/// picks the words, reads his gestures, and starts and stops the sensor and the song. The view calls `tick` about 30
+/// times a second, so there is no clock here.
 @MainActor
 @Observable
 public final class SwampNightViewModel: Identifiable {
-    /// Degrees the finger's drag counts for, across the whole picture.
-    private static let degreesAcross = 60.0
-    private static let songSeconds = 12.0
+    /// Degrees a finger counts for, across the whole picture: as it rocks or tips the bottle, and as it strokes.
+    static let degreesAcross = 60.0
+    static let strokeDegrees = 40.0
+    /// The finger's way for a whole change of the nappy, in widths of the drawing: two easy strokes.
+    nonisolated static let nappyWidths = 1.1
+    /// Degrees the bottle is tipped by.
+    static let pourDegrees = 12.0
+    static let noteSeconds = 0.5
+    /// As long as the song lasts with no gesture of his.
+    private static let songSeconds = 20.0
     private static let songVolume = 0.4
     /// A line about what the baby made of something stays this long before the next event's.
     private static let readingSeconds = 2.5
     /// With nothing happening, a new line about this often.
     private static let quietSeconds = 9.0
-    private static let swingSeconds = 2.4
-    private static let widestSway = 7.0
+    static let swingSeconds = 2.4
+    static let widestSway = 7.0
 
     public private(set) var state = SwampNightState.loading
     public private(set) var line: SwampNightLine?
     /// 0 while the baby cries hard, 1 asleep.
     public private(set) var calm = 0.0
     /// Degrees the deck leans to the right as he rocks.
-    public private(set) var sway = 0.0
-    /// Goes up at each end of a gentle swing, for a soft tap.
-    public private(set) var swings = 0
+    public internal(set) var sway = 0.0
+    /// How far the nappy's change has come, from 0 to 1.
+    public private(set) var nappy = 0.0
+    /// How far he tips the bottle, from 0 to 1.
+    public internal(set) var pour = 0.0
+    /// His finger holds the baby closer.
+    public internal(set) var isHeldClose = false
+    /// Goes up with each note that leaves his finger as he sings.
+    public internal(set) var notes = 0
+    /// Goes up for each soft tap on the phone: the end of a swing, a note, a heartbeat.
+    public internal(set) var taps = 0
     public let players: SwampPlayers
     public let closeTitle: String
 
@@ -41,35 +56,34 @@ public final class SwampNightViewModel: Identifiable {
     @ObservationIgnored private let random: (Int) -> Int
 
     @ObservationIgnored private var material: SwampNightMaterial?
-    @ObservationIgnored private(set) var night = SwampNight(need: .hug)
+    @ObservationIgnored var night = SwampNight(need: .hug)
     @ObservationIgnored private var lastNeed: Comfort?
-    @ObservationIgnored private var meter = RockingMeter()
+    @ObservationIgnored var meter = RockingMeter()
     @ObservationIgnored private var song: Task<Void, Never>?
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var shown: Shown?
 
-    /// The finger's place, in degrees; `nil` while it is up.
-    @ObservationIgnored private var dragTilt: Double?
+    /// The finger on the picture; `nil` while it is up.
+    @ObservationIgnored var finger: Finger?
+    /// Seconds of the gesture he is making, for the notes and the heartbeat.
+    @ObservationIgnored var gestureSeconds = 0.0
     /// Seconds left of the swing "Rock once" gave.
-    @ObservationIgnored private var swingLeft = 0.0
+    @ObservationIgnored var swingLeft = 0.0
     /// Where the phone rests in his hand: the deck leans by the difference.
-    @ObservationIgnored private var restingTilt: Double?
-    @ObservationIgnored private var rockingSeconds = 0.0
-    @ObservationIgnored private var swingSide = 0.0
+    @ObservationIgnored var restingTilt: Double?
+    @ObservationIgnored var rockingSeconds = 0.0
+    @ObservationIgnored var swingSide = 0.0
 
     /// What of the night the scene is made from.
     private struct Shown: Equatable {
         let stage: SwampNight.Stage
         let mood: SwampNight.Mood
         let current: Comfort?
-        let progress: Double
 
         init(_ night: SwampNight) {
             stage = night.stage
             mood = night.mood
             current = night.current
-            // Only the nappy's picture moves with it.
-            progress = night.current == .nappy ? night.progress : 0
         }
     }
 
@@ -125,7 +139,7 @@ public final class SwampNightViewModel: Identifiable {
         night = SwampNight(need: need)
         waitingPool = nil
         calm = 0
-        restPhone()
+        restHands()
         say(material.script.opening)
         refresh()
     }
@@ -134,7 +148,7 @@ public final class SwampNightViewModel: Identifiable {
         let comfort = id.comfort
         guard let material, night.offers(comfort), night.current != comfort else { return }
         stopSong()
-        restPhone()
+        restHands()
         night.start(comfort)
         waitingPool = nil
         say(material.script.comforts[comfort]?.during ?? [])
@@ -151,91 +165,12 @@ public final class SwampNightViewModel: Identifiable {
     /// `seconds` passed on screen.
     public func tick(seconds: Double) {
         guard material != nil, !isAway, night.stage != .inCot else { return }
-        let rocking = night.current == .rocking ? rock(seconds: seconds) : .still
-        let events = night.advance(seconds: seconds, rocking: rocking)
+        let handling = handling(seconds: seconds)
+        let events = night.advance(seconds: seconds, handling: handling)
         lineAge += seconds
         handle(events)
-        if events.isEmpty { speakUp(rocking: rocking) }
+        if events.isEmpty { speakUp(handling: handling) }
         refresh()
-    }
-
-    // MARK: Rocking
-
-    /// The finger has moved this far across the picture since it came down, as a part of the picture's width.
-    public func drag(across part: Double) {
-        guard night.current == .rocking else { return }
-        if dragTilt == nil { meter.lift() }
-        dragTilt = part * Self.degreesAcross
-    }
-
-    public func dragEnded() {
-        guard dragTilt != nil else { return }
-        dragTilt = nil
-        meter.lift()
-    }
-
-    /// One gentle swing, for a dad who neither tilts nor drags.
-    public func rockOnce() {
-        guard night.current == .rocking else { return }
-        swingLeft = Self.swingSeconds
-    }
-
-    private func rock(seconds: Double) -> Rocking {
-        rockingSeconds += seconds
-        let sample = dragTilt.map { RockingSample(tilt: $0) } ?? sensor.sample()
-        var rocking = Rocking.still
-        if let sample {
-            rocking = meter.read(sample, seconds: seconds)
-        } else {
-            meter.lift()
-            restingTilt = nil
-        }
-        // "Rock once" swings by itself; a hand that moves abruptly still stops it.
-        let isSwinging = swingLeft > 0
-        swingLeft = max(0, swingLeft - seconds)
-        if isSwinging, rocking == .still { rocking = .gentle }
-
-        let lean: Double = if rocking == .abrupt {
-            0
-        } else if isSwinging {
-            Self.wave(1 - swingLeft / Self.swingSeconds) * 5
-        } else if rocking == .gentle, let sample {
-            leaning(sample.tilt, seconds: seconds)
-        } else {
-            // Sitting still, the hero rocks by himself.
-            Self.wave(rockingSeconds / 4) * 2
-        }
-        sway += (min(Self.widestSway, max(-Self.widestSway, lean)) - sway) * min(1, seconds * 8)
-        tap(rocking)
-        return rocking
-    }
-
-    /// How far the phone leans from where it rests in his hand, which follows him slowly.
-    private func leaning(_ tilt: Double, seconds: Double) -> Double {
-        if dragTilt != nil { return tilt / 3 }
-        let resting = restingTilt ?? tilt
-        restingTilt = resting + (tilt - resting) * min(1, seconds / 3)
-        return (tilt - resting) / 2
-    }
-
-    private func tap(_ rocking: Rocking) {
-        guard rocking == .gentle, abs(sway) > 1.5 else { return }
-        let side: Double = sway > 0 ? 1 : -1
-        if side != swingSide, swingSide != 0 { swings += 1 }
-        swingSide = side
-    }
-
-    /// From -1 to 1 and back, once every turn.
-    private static func wave(_ turns: Double) -> Double { sin(turns * 2 * .pi) }
-
-    private func restPhone() {
-        meter.reset()
-        dragTilt = nil
-        swingLeft = 0
-        restingTilt = nil
-        rockingSeconds = 0
-        swingSide = 0
-        sway = 0
     }
 
     // MARK: Leaving and coming back
@@ -245,7 +180,7 @@ public final class SwampNightViewModel: Identifiable {
         guard isAway == isActive else { return }
         isAway = !isActive
         // The system may have taken the finger's drag without saying it ended.
-        dragTilt = nil
+        finger = nil
         meter.lift()
         if isAway { stopSong() } else if night.current == .song { playSong() }
         followSensor()
@@ -269,9 +204,9 @@ public final class SwampNightViewModel: Identifiable {
         song = nil
     }
 
-    /// The sensor runs only while he rocks.
+    /// The sensor runs only while he rocks or gives the bottle.
     private func followSensor() {
-        if night.current == .rocking, !isAway { sensor.start() } else { sensor.stop() }
+        if night.current == .rocking || night.current == .feed, !isAway { sensor.start() } else { sensor.stop() }
     }
 }
 
@@ -309,7 +244,7 @@ extension SwampNightViewModel {
     }
 
     /// The line that was waiting, or a new one after a quiet while.
-    private func speakUp(rocking: Rocking) {
+    private func speakUp(handling: Handling) {
         guard let script = material?.script else { return }
         if let pool = waitingPool {
             guard lineAge >= Self.readingSeconds else { return }
@@ -317,7 +252,7 @@ extension SwampNightViewModel {
             say(pool, holds: true)
         } else if isSayingGently {
             // Calm again: back to what he is doing.
-            guard lineAge >= Self.readingSeconds, rocking != .abrupt else { return }
+            guard lineAge >= Self.readingSeconds, handling != .abrupt else { return }
             say(night.current.flatMap { script.comforts[$0]?.during } ?? script.holding)
         } else if night.current == nil, lineAge >= Self.quietSeconds {
             switch night.stage {
@@ -345,11 +280,15 @@ extension SwampNightViewModel {
 
 extension SwampNightViewModel {
     private func refresh() {
-        if night.current != .rocking, sway != 0 { restPhone() }
+        if night.current == nil { restHands() }
+        // The song ends with the step.
+        if night.current != .song { stopSong() }
         followSensor()
         // In hundredths: the Swamp glides between them, and isn't asked to change 30 times a second.
         let rounded = (night.calm * 100).rounded() / 100
         if calm != rounded { calm = rounded }
+        let change = night.current == .nappy ? night.progress : 0
+        if nappy != change { nappy = change }
         // The words of the scene are looked up only when something in it changed.
         let now = Shown(night)
         guard shown != now else { return }

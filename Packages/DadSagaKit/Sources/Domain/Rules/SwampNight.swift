@@ -49,15 +49,17 @@ public struct SwampNight: Hashable, Sendable {
         static let laterTry = 0.03
         /// As far as they can bring it: he has a moment to see how the baby took it before the crying stops by itself.
         static let triesUpTo = 0.56
-        /// Sitting still while rocking counts too, more slowly: the hero sways by himself.
-        static let stillRocking = 0.4
 
-        /// Seconds a comfort takes before the baby shows how it took it.
+        /// With no gesture of his, whatever he started goes on by itself, more slowly. The nappy barely moves: it is his
+        /// finger's to slide.
+        static func byItself(_ comfort: Comfort) -> Double { comfort == .nappy ? 0.2 : 0.5 }
+
+        /// Seconds a comfort takes, with his gesture, before the baby shows how it took it.
         static func length(of comfort: Comfort) -> Double {
             switch comfort {
-            case .rocking: 8
-            case .nappy: 4
-            case .song: 12
+            case .feed, .rocking: 8
+            case .nappy: 5
+            case .song: 10
             case .hug: 6
             }
         }
@@ -122,17 +124,23 @@ public struct SwampNight: Hashable, Sendable {
         isWaitedFor = calm < Pace.settled
     }
 
-    /// `seconds` pass. `rocking` counts only while he rocks.
-    public mutating func advance(seconds: Double, rocking: Rocking = .still) -> [Event] {
+    /// The nappy moves with his finger: `part` of the whole change, from 0 to 1.
+    public mutating func change(by part: Double) {
+        guard current == .nappy, stage == .crying, part > 0 else { return }
+        elapsed += part * Pace.length(of: .nappy)
+    }
+
+    /// `seconds` pass. `handling` is his gesture for what he is doing, and counts only while he does something.
+    public mutating func advance(seconds: Double, handling: Handling = .still) -> [Event] {
         guard seconds > 0 else { return [] }
         var events: [Event] = []
-        if current == .rocking {
-            if rocking == .abrupt, !isAbrupt { events.append(.gently) }
-            isAbrupt = rocking == .abrupt
+        if current != nil {
+            if handling == .abrupt, !isAbrupt { events.append(.gently) }
+            isAbrupt = handling == .abrupt
         }
         switch stage {
-        case .crying: events += cry(seconds: seconds, rocking: rocking)
-        case .awake: events += lull(seconds: seconds, rocking: rocking)
+        case .crying: events += cry(seconds: seconds, handling: handling)
+        case .awake: events += lull(seconds: seconds, handling: handling)
         case .drowsy:
             calm = min(1, calm + seconds * (1 - Pace.sleepy) / Pace.drowsy)
             if calm >= 1 { events += layDown() }
@@ -149,10 +157,10 @@ public struct SwampNight: Hashable, Sendable {
         return [.asleep]
     }
 
-    private mutating func cry(seconds: Double, rocking: Rocking) -> [Event] {
+    private mutating func cry(seconds: Double, handling: Handling) -> [Event] {
         calm = min(Pace.settled, calm + seconds * Pace.settled / Pace.crying)
         if let comfort = current {
-            elapsed += seconds * progress(of: comfort, rocking: rocking)
+            elapsed += seconds * pace(of: comfort, handling)
             if elapsed >= Pace.length(of: comfort) {
                 if comfort == need { return settle(found: comfort) }
                 let soothing = tried.insert(comfort).inserted ? Pace.firstTry : Pace.laterTry
@@ -161,18 +169,17 @@ public struct SwampNight: Hashable, Sendable {
                 return [.tried(comfort)]
             }
             // Held long enough to calm down by itself, but he is doing the very thing it wanted, or is halfway through
-            // a nappy: that ends first. One begun after that isn't waited for, or changing his mind could hold the night
-            // open forever.
-            if isWaitedFor, comfort == .nappy || (comfort == need && !isAbrupt) { return [] }
+            // a nappy or a bottle: that ends first. One begun after that isn't waited for, or changing his mind could
+            // hold the night open forever.
+            if isWaitedFor, !isAbrupt, comfort == need || comfort == .nappy || comfort == .feed { return [] }
         }
         return calm >= Pace.settled ? settle(found: nil) : []
     }
 
-    private func progress(of comfort: Comfort, rocking: Rocking) -> Double {
-        guard comfort == .rocking else { return 1 }
-        return switch rocking {
+    private func pace(of comfort: Comfort, _ handling: Handling) -> Double {
+        switch handling {
         case .gentle: 1
-        case .still: Pace.stillRocking
+        case .still: Pace.byItself(comfort)
         case .abrupt: 0
         }
     }
@@ -186,8 +193,8 @@ public struct SwampNight: Hashable, Sendable {
         return [.settled(found: found)]
     }
 
-    private mutating func lull(seconds: Double, rocking: Rocking) -> [Event] {
-        let lulling = current.map { progress(of: $0, rocking: rocking) } ?? 0
+    private mutating func lull(seconds: Double, handling: Handling) -> [Event] {
+        let lulling = current.map { pace(of: $0, handling) } ?? 0
         let rate = 1 / Pace.awake + (1 / Pace.lulled - 1 / Pace.awake) * lulling
         calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) * rate)
         guard calm >= Pace.sleepy else { return [] }

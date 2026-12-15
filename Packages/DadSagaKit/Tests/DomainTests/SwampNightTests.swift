@@ -8,13 +8,13 @@ struct SwampNightTests {
     /// Plays until something happens that `stop` accepts, or `limit` seconds pass; returns everything that happened.
     @discardableResult
     private func play(
-        _ night: inout SwampNight, rocking: Rocking = .still, atMost limit: Double = 300,
+        _ night: inout SwampNight, handling: Handling = .still, atMost limit: Double = 300,
         until stop: (SwampNight.Event) -> Bool = { _ in false }
     ) -> (events: [SwampNight.Event], seconds: Double) {
         var events: [SwampNight.Event] = []
         var seconds = 0.0
         while seconds < limit {
-            let new = night.advance(seconds: Self.frame, rocking: rocking)
+            let new = night.advance(seconds: Self.frame, handling: handling)
             seconds += Self.frame
             events += new
             if new.contains(where: stop) { break }
@@ -44,7 +44,7 @@ struct SwampNightTests {
     func answer(need: Comfort) {
         var night = SwampNight(need: need)
         night.start(need)
-        let (events, seconds) = play(&night, rocking: .gentle) { $0 == .settled(found: need) }
+        let (events, seconds) = play(&night, handling: .gentle) { $0 == .settled(found: need) }
 
         #expect(events == [.settled(found: need)])
         #expect(seconds < 13)
@@ -59,7 +59,7 @@ struct SwampNightTests {
                 var held = SwampNight(need: need)
                 var night = held
                 night.start(comfort)
-                let (events, seconds) = play(&night, rocking: .gentle) { $0 == .tried(comfort) }
+                let (events, seconds) = play(&night, handling: .gentle) { $0 == .tried(comfort) }
                 play(&held, atMost: seconds)
 
                 #expect(events == [.tried(comfort)])
@@ -75,17 +75,17 @@ struct SwampNightTests {
         for need in Comfort.allCases {
             for first in Comfort.allCases {
                 for second in Comfort.allCases {
-                    for rocking in [Rocking.gentle, .still, .abrupt] {
+                    for handling in [Handling.gentle, .still, .abrupt] {
                         var night = SwampNight(need: need)
                         var calm = 0.0
                         night.start(first)
                         for frame in 0..<(300 * 30) where night.stage != .inCot {
                             if frame == 150 { night.start(second) }
-                            _ = night.advance(seconds: Self.frame, rocking: rocking)
+                            _ = night.advance(seconds: Self.frame, handling: handling)
                             #expect(night.calm >= calm)
                             calm = night.calm
                         }
-                        #expect(night.stage == .inCot, "\(need), \(first), \(second), \(rocking)")
+                        #expect(night.stage == .inCot, "\(need), \(first), \(second), \(handling)")
                     }
                 }
             }
@@ -97,13 +97,49 @@ struct SwampNightTests {
         var night = SwampNight(need: .hug)
         #expect(night.progress == 0)
         night.start(.hug)
-        _ = night.advance(seconds: 3)
+        _ = night.advance(seconds: 3, handling: .gentle)
         #expect(night.progress == 0.5)
-        _ = night.advance(seconds: 3)
+        _ = night.advance(seconds: 3, handling: .gentle)
         #expect(night.stage == .awake)
         night.start(.song)
-        _ = night.advance(seconds: 3)
+        _ = night.advance(seconds: 3, handling: .gentle)
         #expect(night.progress == 0)
+    }
+
+    @Test(
+        "Given any comfort, when he makes no gesture, then it ends all the same, in twice the time, the nappy in five",
+        arguments: Comfort.allCases
+    )
+    func byItself(comfort: Comfort) {
+        var night = SwampNight(need: comfort)
+        night.start(comfort)
+        var withGesture = night
+        let slow = play(&night) { $0 == .settled(found: comfort) }.seconds
+        let quick = play(&withGesture, handling: .gentle) { $0 == .settled(found: comfort) }.seconds
+        #expect(night.isFound)
+        #expect(abs(slow - quick * (comfort == .nappy ? 5 : 2)) < 0.2)
+    }
+
+    @Test("Given a nappy, when his finger moves it, then it goes with the finger, and nothing else does")
+    func movedNappy() {
+        var night = SwampNight(need: .nappy)
+        night.start(.hug)
+        night.change(by: 0.6)
+        #expect(night.progress == 0)
+        night.start(.nappy)
+        night.change(by: 0.6)
+        night.change(by: -0.3)
+        #expect(abs(night.progress - 0.6) < 0.001)
+        night.change(by: 0.4)
+        #expect(night.advance(seconds: Self.frame) == [.settled(found: .nappy)])
+    }
+
+    @Test("Given a calm and awake baby, when looking at what he can do, then neither milk nor a nappy is a way to sleep")
+    func lulling() {
+        var night = SwampNight(need: .hug)
+        night.start(.hug)
+        play(&night, handling: .gentle) { $0 == .settled(found: .hug) }
+        #expect(Comfort.allCases.filter(night.offers) == [.rocking, .song, .hug])
     }
 
     @Test("Given a dad who keeps changing his mind, when the night passes, then the baby settles all the same")
@@ -112,7 +148,7 @@ struct SwampNightTests {
             var night = SwampNight(need: need)
             for frame in 0..<(120 * 30) where night.stage == .crying {
                 if frame.isMultiple(of: 60) { night.start(frame.isMultiple(of: 120) ? need : .nappy) }
-                _ = night.advance(seconds: Self.frame, rocking: .gentle)
+                _ = night.advance(seconds: Self.frame, handling: .gentle)
             }
             #expect(night.stage != .crying, "\(need)")
         }
@@ -146,8 +182,8 @@ struct SwampNightTests {
         rocked.start(.rocking)
         let slow = play(&night) { $0 == .drowsy }.seconds
         var resting = rocked
-        let quick = play(&rocked, rocking: .gentle) { $0 == .drowsy }.seconds
-        let halfway = play(&resting, rocking: .still) { $0 == .drowsy }.seconds
+        let quick = play(&rocked, handling: .gentle) { $0 == .drowsy }.seconds
+        let halfway = play(&resting, handling: .still) { $0 == .drowsy }.seconds
         #expect(quick < halfway)
         #expect(halfway < slow)
     }
@@ -156,20 +192,19 @@ struct SwampNightTests {
     func abrupt() {
         var night = SwampNight(need: .rocking)
         night.start(.rocking)
-        let abrupt = play(&night, rocking: .abrupt, atMost: 10)
+        let abrupt = play(&night, handling: .abrupt, atMost: 10)
         #expect(abrupt.events == [.gently])
         #expect(night.stage == .crying)
 
-        let gentle = play(&night, rocking: .gentle) { $0 == .settled(found: .rocking) }
+        let gentle = play(&night, handling: .gentle) { $0 == .settled(found: .rocking) }
         #expect(gentle.events == [.settled(found: .rocking)])
         #expect(gentle.seconds > 7, "nothing was gained by the abrupt move")
     }
 
-    @Test("Given abrupt moves while he does something else, when time passes, then nothing is said about them")
-    func abruptElsewhere() {
+    @Test("Given abrupt moves while he only holds the baby, when time passes, then nothing is said about them")
+    func abruptWhileHolding() {
         var night = SwampNight(need: .hug)
-        night.start(.song)
-        #expect(play(&night, rocking: .abrupt, atMost: 5).events.isEmpty)
+        #expect(play(&night, handling: .abrupt, atMost: 5).events.isEmpty)
     }
 
     @Test("Given a baby not drowsy yet, when laying it down, then it stays in his arms; once drowsy it sleeps in the cot")

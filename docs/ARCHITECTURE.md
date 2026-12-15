@@ -383,8 +383,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   [ADR-0113](adr/0113-android-links.md), [ADR-0050](adr/0050-unsaved-changes-on-every-editor.md)
 - **Mini-game (iOS, debug builds only until its release):** "A night in the Swamp" opens full screen from home while the
   Swamp is shown for a born child. The rules are Domain's `SwampNight` and `RockingMeter`, the picture HeroArt's
-  `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks. Nothing
-  is stored or earned, and every night ends with the baby on its back in the cot.
+  `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks or
+  gives the bottle. Nothing is stored or earned, and every night ends with the baby on its back in the cot.
   [ADR-0133](adr/0133-a-night-in-the-swamp.md)
 
 ## 11. Android and the contract
