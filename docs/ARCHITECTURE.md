@@ -284,8 +284,12 @@ in `contract/content/valid/`.
 - **Tips:** one to six steps, checked at load; a medical tip carries a footer.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
+- **The mini-game's script (iOS):** `Games/swamp-night.json` is outside the catalog, with its own repository and checks,
+  so a broken script closes only the game. A line about health or safety names its source card. Android packages only the
+  files at the top of the folder, and `contract/` doesn't record it.
 
-Decided by: [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
+Decided by: [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
+[ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
 [ADR-0082](adr/0082-new-sibling-waits-and-quests-never-weekly.md),
 [ADR-0080](adr/0080-the-early-start-waits-when-life-changes.md),
 [ADR-0078](adr/0078-birthday-wins-the-day-and-domain-review-rules.md),
