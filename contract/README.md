@@ -551,7 +551,8 @@ degrees and a scale of 1 × 1 whatever their pivots, an opacity of 1; ±0 alike.
 ### The reference set
 - `reference/` holds 34 images drawn by iOS through `Tools/LaunchLogo`: 12 dads (every style at rest and cheering,
   with looks, gear and medals) and 8 children (every stage and gender, with traits) of 1.0, then 8 dads and 6 children
-  with the looks of ADR-0131, numbered after them. Each is on its own canvas at 3 px a unit, on `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
+  with the looks of ADR-0131, numbered after them. Each is on its own canvas at 3 px a unit, on
+  `DSColor.background`, in one appearance, named `dad-NN-<style>-<rest|cheer>-<light|dark>.png` and
   `child-NN-<stage>-<gender>-<rest|cheer>-<light|dark>.png`. Android's showcase draws the same figures, captioned
   with these names, to be compared by eye (ADR-0084 §3).
 - They are drawn again only with an art change: renders vary by a pixel from run to run, so an image that changed

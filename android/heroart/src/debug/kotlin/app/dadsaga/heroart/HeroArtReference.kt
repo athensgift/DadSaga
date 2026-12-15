@@ -212,7 +212,10 @@ object HeroArtReference {
             ),
         )
 
-    /** Each new hair, beard, colour and pair of glasses, free and under a hat (ADR-0131 §7). */
+    /**
+     * Each new hair, beard, colour and pair of glasses at least once, some hair free and some under a hat or a band
+     * (ADR-0131 §7); `dad.json` holds the combinations.
+     */
     private val dadLooks =
         listOf(
             dad(

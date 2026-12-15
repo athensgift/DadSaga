@@ -1,8 +1,9 @@
 import SwiftUI
 @testable import HeroArt
 
-/// The hero art's reference set (ADR-0094): 12 dads and 8 children as 1.0 drew them, then 8 dads and 6 children with
-/// ADR-0131's looks, each in one appearance, at 3 px a design unit, which Android's showcase draws to be compared by eye. Written to `contract/hero-art/reference/`.
+/// The hero art's reference set (ADR-0094): 12 dads and 8 children with 1.0's looks, then 8 dads and 6 children with
+/// ADR-0131's, each in one appearance, at 3 px a design unit, which Android's showcase draws to be compared by eye.
+/// Written to `contract/hero-art/reference/`.
 enum ReferenceSet {
     struct Dad {
         let style: HeroAvatar.Style
@@ -66,7 +67,8 @@ enum ReferenceSet {
         Child(stage: .kid, gender: .girl, traits: .tooth, skin: .medium, cheers: true, scheme: .dark)
     ]
 
-    /// Each new hair, beard, colour and pair of glasses, free and under a hat (ADR-0131 §7).
+    /// Each new hair, beard, colour and pair of glasses at least once, some hair free and some under a hat or a band
+    /// (ADR-0131 §7); `dad.json` holds the combinations.
     static let dadLooks: [Dad] = [
         dad(.hero, .short, .white, .long, .off, .mediumLight, [], 0, cheers: false, .light),
         dad(.cool, .afro, .black, .goatee, .heros, .dark, [.mug], 1, cheers: true, .dark),
