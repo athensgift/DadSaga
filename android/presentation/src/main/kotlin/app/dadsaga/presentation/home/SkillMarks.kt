@@ -44,8 +44,9 @@ import app.dadsaga.presentation.shared.text
 
 /**
  * The dad's four skills under his title, each its symbol with its name under it (iOS's `SkillMarks`, ADR-0059 §2,
- * ADR-0098 §7): all four side by side when they fit, else two by two, else one column with each name beside its
- * symbol. One TalkBack node, "Your skills, Care, Play, Patience, and Resilience": never a number.
+ * ADR-0098 §7): all four side by side, each in an equal share of the row, when they fit, else two by two, else one
+ * column with each name beside its symbol. One TalkBack node, "Your skills, Care, Play, Patience, and Resilience":
+ * never a number.
  */
 @Composable
 internal fun SkillMarks(
@@ -79,8 +80,8 @@ internal fun SkillMarks(
         val marks = skills.marks.zip(names)
         when (arrangement) {
             SkillsArrangement.ROW -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
-                    marks.forEach { (mark, name) -> MarkUnder(mark, name, side) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DSSpacing.s.dp)) {
+                    marks.forEach { (mark, name) -> MarkUnder(mark, name, side, Modifier.weight(1f)) }
                 }
             }
 
@@ -131,8 +132,10 @@ private fun MarkUnder(
     mark: SkillMark,
     name: String,
     side: Dp,
+    modifier: Modifier = Modifier,
 ) {
     Column(
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DSSpacing.xs.dp),
     ) {
@@ -217,8 +220,9 @@ private const val RISE_MILLIS = 1000
 internal enum class SkillsArrangement { ROW, TWO_BY_TWO, COLUMN }
 
 /**
- * The first arrangement that fits [available]: every mark in one row [rowSpacing] apart; two by two, each column as
- * wide as its widest mark and the two [gridSpacing] apart; else one column. Widths in dp.
+ * The first arrangement that fits [available]: every mark in one row [rowSpacing] apart, each share as wide as the
+ * widest mark so every name keeps its line; two by two, each column as wide as its widest mark and the two
+ * [gridSpacing] apart; else one column. Widths in dp.
  */
 internal fun skillsArrangement(
     widths: List<Float>,
@@ -226,7 +230,7 @@ internal fun skillsArrangement(
     gridSpacing: Float,
     available: Float,
 ): SkillsArrangement {
-    val row = widths.sum() + rowSpacing * (widths.size - 1).coerceAtLeast(0)
+    val row = (widths.maxOrNull() ?: 0f) * widths.size + rowSpacing * (widths.size - 1).coerceAtLeast(0)
     val columns = listOf(0, 1).mapNotNull { column -> widths.filterIndexed { i, _ -> i % 2 == column }.maxOrNull() }
     val grid = columns.sum() + gridSpacing * (columns.size - 1).coerceAtLeast(0)
     return when {

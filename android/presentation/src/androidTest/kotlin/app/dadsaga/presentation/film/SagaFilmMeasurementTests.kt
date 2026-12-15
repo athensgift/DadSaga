@@ -36,7 +36,7 @@ import kotlin.concurrent.thread
  * -Pandroid.testInstrumentationRunnerArguments.class=app.dadsaga.presentation.film.SagaFilmMeasurementTests`
  * (`…analyzer=none` for the same film with no face looked for), then `adb logcat -d -s SagaFilmMeasure`. With
  * `-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` the film stays in the test package's cache, to be
- * copied with `adb exec-out run-as app.dadsaga.presentation.test cat cache/SagaFilms/<folder>/Νίκος\ –\ DadSaga.mp4`.
+ * copied with `adb exec-out run-as app.dadsaga.presentation.test cat cache/SagaFilms/<folder>/DadSaga-Nikos.mp4`.
  */
 @RunWith(AndroidJUnit4::class)
 class SagaFilmMeasurementTests {

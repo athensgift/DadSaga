@@ -63,7 +63,8 @@ enum class SettingsRow { REMINDER, HERO, WARDROBE, FAMILY, DATA }
  * @property contact "Contact us".
  * @property playListing the Play listing's page, for "Rate DadSaga" and "Tell a friend".
  * @property privacyPolicy the policy's page, in the language shown.
- * @property version "0.1.0 (1)", as iOS writes it.
+ * @property version "0.1.0": the version only, the owner's choice; the build is in the contact email and the Saga's
+ *   copy.
  */
 data class SettingsContent(
     val contact: ContactMail?,
@@ -83,7 +84,7 @@ data class SettingsContent(
                     },
                 playListing = info.packageName?.let(::PlayListing),
                 privacyPolicy = info.privacyPolicy,
-                version = "${info.version} (${info.build})",
+                version = info.version,
             )
     }
 }

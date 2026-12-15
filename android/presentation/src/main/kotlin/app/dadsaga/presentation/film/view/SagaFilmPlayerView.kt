@@ -84,7 +84,7 @@ internal fun SagaFilmPlayerView(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Film(player, made, Modifier.padding(top = DSSpacing.m.dp).size(filmWidth.dp, filmHeight.dp))
+            Film(player, Modifier.padding(top = DSSpacing.m.dp).size(filmWidth.dp, filmHeight.dp))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(
                     Modifier.widthIn(max = ReadableWidth).fillMaxWidth().padding(DSSpacing.m.dp),
@@ -126,10 +126,10 @@ internal fun SagaFilmPlayerView(
 @Composable
 private fun Film(
     player: SagaFilmPlayerState,
-    made: SagaFilmMade,
     modifier: Modifier,
 ) {
-    val description = "${Strings.sagaFilm.text()}, ${made.title}"
+    // Not the file name: "DadSaga-Nikos" read aloud says nothing the sheet doesn't.
+    val description = Strings.sagaFilm.text()
     Box(
         modifier
             .clip(DSShape.tile)

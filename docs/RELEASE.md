@@ -193,7 +193,12 @@ after it names what was done when only part was, and what is left.
 8. **Tag and merge** once Apple approves: tag the commit of the approved build `ios/v<version>` on the release branch,
    push the tag and make a GitHub Release for it. Then merge `release/ios/<version>` into `develop` through a PR, with a
    merge commit (never squashed or rebased, so the tagged commit stays in `develop`'s history), and delete the branch.
-   A tag is never moved or deleted (the tag ruleset refuses it).
+   A tag is never moved or deleted (the tag ruleset refuses it). 1.0's release branches reach `develop` through
+   `feature/1.1` instead, once both stores have approved (ADR-0134 §3). Before that pull request, this must
+   print nothing (a name printed is not in `feature/1.1` yet):
+   ```bash
+   git fetch --tags origin && for r in ios/v1.0.0 android/v1.0.0 $(git tag -l 'ios/v*' 'android/v*') origin/release/ios/1.0.0 origin/release/android/1.0.0; do git merge-base --is-ancestor $r origin/feature/1.1 || echo $r; done
+   ```
 
 A TestFlight build that is never released still takes its build number, and the next upload takes the next one. It
 gets no tag, and the release branch stays open until a build is released.
@@ -201,5 +206,5 @@ gets no tag, and the release branch stays open until a build is released.
 ## A hotfix
 `hotfix/ios/<version>` from iOS's last tag (`ios/v*`), where `<version>` is that tag's with the patch raised. Set
 `MARKETING_VERSION` to it and `CURRENT_PROJECT_VERSION` to the last uploaded build plus one, then follow steps 3–8 as
-above: the shipped commit is tagged `ios/v<version>` and the hotfix branch
-merges into `develop`.
+above: the shipped commit is tagged `ios/v<version>` and the hotfix branch merges
+into `develop` (while `feature/1.1` exists, into that, on a branch of its own: ADR-0134 §2 and §4).
