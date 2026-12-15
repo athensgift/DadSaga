@@ -123,7 +123,7 @@ extension ArtNode {
         return point(at: path, local: pivot)
     }
 
-    private func placing(_ point: ArtVector) -> ArtVector {
+    func placing(_ point: ArtVector) -> ArtVector {
         var point = point
         if let scale {
             point = ArtVector(

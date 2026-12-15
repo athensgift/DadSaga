@@ -19,7 +19,7 @@ extension HeroFigureArt {
                 + strands(tones.beardStrand, "beard", jawStrands, length: 4, width: 1.1)
         case .long:
             parts = edged([
-                .shape("tip", .ellipse, 20, 13, hair, y: -5.2),
+                .shape("tip", .ellipse, 20, 13, hair, y: -6),
                 .shape("length", .ellipse, 29, 15, hair, y: -8.5),
                 jaw(tones.beard, height: 18)
             ], tones.edge)

@@ -100,21 +100,24 @@ enum HeroArtCases {
     // swiftlint:disable:next function_parameter_count
     private static func look(
         _ style: HeroAvatar.Style, _ hair: HeroFeatures.Hair, _ color: HeroFeatures.HairColor,
-        _ beard: HeroFeatures.Beard, _ glasses: HeroFeatures.Glasses, _ skin: AvatarSkin, cheering: Bool = false
+        _ beard: HeroFeatures.Beard, _ glasses: HeroFeatures.Glasses, _ skin: AvatarSkin, _ pose: String = "rest",
+        cheering: Bool = false
     ) -> Figure {
-        var figure = figure(style, hair, color, beard, glasses, skin, [], 0, "rest", cheering: cheering)
+        var figure = figure(style, hair, color, beard, glasses, skin, [], 0, pose, cheering: cheering)
         figure.isLook = true
         return figure
     }
 
-    /// ADR-0131's looks: each new hair free, under each hat and with the band; each new beard; the two mixed colours
-    /// with and without a beard, on every hair; each choice of glasses on Smart Dad, Cool Dad and another.
+    /// ADR-0131's looks: each new hair free, under a hat and with the band; each new beard; the two mixed colours once
+    /// on every kind of hair, some with a beard and some without, the quiff's edge and strand swaying; each choice of
+    /// glasses on Smart Dad, Cool Dad and another.
     private static let looks: [Figure] = [
         look(.hero, .thinning, .darkBlond, .moustache, .square, .light),
         look(.cool, .thinning, .saltAndPepper, .stubble, .off, .medium),
         look(.strong, .thinning, .white, .long, .heros, .dark),
         look(.smart, .afro, .black, .goatee, .off, .dark),
         look(.chef, .afro, .white, .full, .square, .mediumDark),
+        look(.hero, .afro, .white, .none, .round, .medium),
         look(.strong, .afro, .saltAndPepper, .none, .off, .mediumDark, cheering: true),
         look(.hero, .braids, .white, .moustache, .off, .dark),
         look(.fixer, .braids, .black, .long, .round, .mediumDark),
@@ -128,8 +131,9 @@ enum HeroArtCases {
         look(.smart, .turban, .black, .long, .heros, .medium),
         look(.cool, .turban, .saltAndPepper, .long, .heros, .mediumDark),
         look(.fixer, .turban, .white, .short, .off, .dark),
-        look(.hero, .short, .white, .stubble, .heros, .medium, cheering: true),
-        look(.hero, .short, .saltAndPepper, .short, .heros, .light),
+        look(.strong, .turban, .darkBlond, .full, .heros, .light),
+        look(.hero, .short, .white, .stubble, .heros, .medium, "high", cheering: true),
+        look(.hero, .short, .saltAndPepper, .short, .heros, .light, "low"),
         look(.hero, .curly, .white, .none, .heros, .dark),
         look(.smart, .curly, .saltAndPepper, .none, .roundUnderHeros, .light),
         look(.hero, .long, .white, .full, .off, .mediumDark),

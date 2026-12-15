@@ -26,6 +26,7 @@ extension HeroFigureArt {
     /// Hair behind the head, back to front.
     static func hairBehind(_ features: HeroFeatures, hatEdge: Double?) -> [ArtNode] {
         let tones = features.hairColor.tones
+        let hatEdge = room(under: hatEdge, tones)
         switch features.hair {
         case .long:
             // Down to the jaw on both sides of the face, so it shows under every hat.
@@ -49,20 +50,14 @@ extension HeroFigureArt {
     /// Hair over the face's top edge; `nil` when none shows.
     static func hairOnTop(_ features: HeroFeatures, skin: AvatarSkin, hatEdge: Double?) -> ArtNode? {
         let tones = features.hairColor.tones
+        let hatEdge = room(under: hatEdge, tones)
         switch features.hair {
         case .short, .long: return .group("hair", domeAndSideburns(tones))
         case .curly: return .group("hair", curls(tones))
         case .shaved: return .group("hair", shavedHead(tones))
         case .thinning: return .group("hair", thinning(tones, hatEdge: hatEdge))
-        case .afro: return hatEdge == nil ? .group("hair", [dome(tones, height: 24)]) : nil
-        case .braids:
-            guard hatEdge == nil else { return nil }
-            // The rows between the braids, in the scalp's colour.
-            let rows: [(x: Double, tilt: Double)] = [(-12, 30), (-4, 10), (4, -10), (12, -30)]
-            return .group("hair", edged([dome(tones, height: 24)], tones.edge) + rows.enumerated().map { index, row in
-                .shape("row.\(index)", .capsule, 1.2, 9, .solid(.skin(skin, .shade)), x: row.x,
-                       y: abs(row.x) > 10 ? -43 : -45, rotation: .degrees(row.tilt))
-            })
+        case .afro: return hatEdge == nil ? .group("hair", afroHairline(tones)) : nil
+        case .braids: return hatEdge == nil ? .group("hair", braidedTop(tones, skin: skin)) : nil
         case .bun: return .group("hair", pulledBack(tones, hatEdge: hatEdge))
         case .sidePart: return .group("hair", sidePart(tones, skin: skin, hatEdge: hatEdge))
         case .turban: return nil
@@ -136,6 +131,22 @@ extension HeroFigureArt {
         )
     }
 
+    /// Over the forehead, in front of the mass. Only the hairline meets skin: the dome is inside the afro.
+    private static func afroHairline(_ tones: HairTones) -> [ArtNode] {
+        [dome(tones, height: 24)] + (tones.edge.map { edge in
+            [.shape("hairline", .capsule, 40, 0.8, .solid(.hair(edge)), y: -38.6)]
+        } ?? [])
+    }
+
+    /// The top the braids fall from, with the rows between them in the scalp's colour.
+    private static func braidedTop(_ tones: HairTones, skin: AvatarSkin) -> [ArtNode] {
+        let rows = [HairStrand(-12, -43, 30), HairStrand(-4, -45, 10), HairStrand(4, -45, -10), HairStrand(12, -43, -30)]
+        return edged([dome(tones, height: 24)], tones.edge) + rows.enumerated().map { index, row in
+            .shape("row.\(index)", .capsule, 1.2, 9, .solid(.skin(skin, .shade)), x: row.x, y: row.y,
+                   rotation: .degrees(row.tilt))
+        }
+    }
+
     /// Two braids a side, down to the jaw, fanning out from under the hair on top or the hat's edge.
     private static func braids(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
         let top = hatEdge.map { $0 + 0.5 } ?? -41
@@ -155,7 +166,7 @@ extension HeroFigureArt {
                 .shape("braid.\(column.name)", .capsule, 5.8, length,
                        .solid(.hair(column.isOuter ? tones.temple : tones.hair)), x: column.side * column.x,
                        y: top + length / 2, rotation: .degrees(tilt, y: -length / 2))
-            ], tones.edge) + (1...5).map { index in
+            ], tones.edge) + (1...Int((length - 6.5) / 4.5)).map { index in
                 let down = Double(index) * 4.5 + 2.5
                 return .shape("crossing.\(column.name).\(index)", .capsule, 5, 1, .solid(crossing),
                               x: column.side * column.x, y: top + down,
@@ -190,6 +201,14 @@ extension HeroFigureArt {
 
     // MARK: Pieces
 
+    /// How far the silhouette of `edged` reaches past the hair.
+    private static let edgeWidth = 0.8
+
+    /// Where hair may start under a hat: its edge, or lower by the width of the hair's own.
+    private static func room(under hatEdge: Double?, _ tones: HairTones) -> Double? {
+        hatEdge.map { tones.edge == nil ? $0 : $0 + edgeWidth }
+    }
+
     private static func dome(_ tones: HairTones, height: Double) -> ArtNode {
         .shape("dome", .ellipseArc(start: 0.5, end: 1), 42, height, .solid(.hair(tones.hair)), y: -39)
     }
@@ -221,21 +240,21 @@ extension HeroFigureArt {
         }
     }
 
-    /// The shapes over one silhouette of `edge`, 0.8 larger all around; the shapes alone when the colour needs none.
+    /// The shapes over one silhouette of `edge`, `edgeWidth` larger all around; the shapes alone when the colour needs none.
     static func edged(_ shapes: [ArtNode], _ edge: HairTone?) -> [ArtNode] {
         guard let edge else { return shapes }
         return shapes.compactMap { node in
             guard case let .shape(shape, size, _) = node.content else { return nil }
             var silhouette = node
             silhouette.part = "\(node.part).edge"
-            var grown = ArtSize(width: size.width + 1.6, height: size.height + 1.6)
+            var grown = ArtSize(width: size.width + 2 * edgeWidth, height: size.height + 2 * edgeWidth)
             if case .ellipseArc = shape {
                 // Half of an ellipse: its flat side is at the frame's centre, so it moves down by the edge's width.
-                grown.height += 1.6
-                silhouette.offset.y += 0.8
+                grown.height += 2 * edgeWidth
+                silhouette.offset.y += edgeWidth
             }
             if case let .rect(x, y, width, height)? = node.clip {
-                silhouette.clip = .rect(x: x, y: y, width: width + 1.6, height: height + 1.6)
+                silhouette.clip = .rect(x: x, y: y, width: width + 2 * edgeWidth, height: height + 2 * edgeWidth)
             }
             silhouette.content = .shape(shape, size: grown, paint: .solid(.hair(edge)))
             return silhouette

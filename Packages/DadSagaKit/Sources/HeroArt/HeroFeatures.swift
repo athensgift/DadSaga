@@ -45,7 +45,7 @@ enum HairTone: CaseIterable, Sendable {
         switch self {
         case .black: ColorPair(light: 0x2B1E17, dark: 0x3A2A20)
         case .brown: HeroInk.beard.pair
-        case .darkBlond: ColorPair(light: 0x94703F, dark: 0xA5804C)
+        case .darkBlond: ColorPair(light: 0x7F5E32, dark: 0x846234)
         case .blond: ColorPair(light: 0xC08F45, dark: 0xD0A055)
         case .red: ColorPair(light: 0xA0482A, dark: 0xB5573A)
         case .grey: ColorPair(light: 0x8C8C92, dark: 0xA3A3A9)

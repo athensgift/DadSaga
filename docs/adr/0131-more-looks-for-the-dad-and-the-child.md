@@ -13,8 +13,8 @@ It changes:
 - **ADR-0057 §3, §4** and **ADR-0090 §3, §8:** format 2 of each copy, written only when format 1 can't name the saga (§5).
 - **ADR-0065 §1:** the `Child` record gains `hair`, `hairColor`, `accessory` and `glasses` (§6).
 - **ADR-0088 §5:** the Room schema's version 2 (§4).
-- **ADR-0093 §4, ADR-0094 §1, §3, §5:** more figures in the goldens and the reference set, two more hair colours in the
-  palette; a child's description also takes the look (§7).
+- **ADR-0093 §3, §4, ADR-0094 §1, §3, §5:** a hair colour in a description is one of seven tones; more figures in
+  the goldens and the reference set, two more tones in the palette; a child's description also takes the look (§7).
 - **ADR-0108 §5, §8:** the glasses menu depends on the hero; a child's card on "My family" has a look (§8).
 
 ## Context

@@ -54,9 +54,9 @@ extension HeroFigureArt {
     /// The head, with the dad's own features. `glasses` is what he wears once his hero and his choice have met
     /// (`Style.wornGlasses`); `hatEdge` is the lower edge of his hero's hat, `nil` without one. Hair is in
     /// `HeroHair.swift`, beards in `HeroBeard.swift`.
-    static func head(
+    static func head( // swiftlint:disable:this function_parameter_count
         pose: HeroPose, isCheering: Bool, glasses: WornGlasses, features: HeroFeatures, skin: AvatarSkin,
-        hatEdge: Double? = nil
+        hatEdge: Double?
     ) -> ArtNode {
         let tones = features.hairColor.tones
         let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]

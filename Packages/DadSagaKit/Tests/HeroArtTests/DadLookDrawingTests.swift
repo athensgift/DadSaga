@@ -14,6 +14,14 @@ struct DadLookDrawingTests {
         ).child("body"))
     }
 
+    /// The leaves of the hair in front of the head and behind it, placed from the head's centre.
+    private func hairLeaves(_ body: ArtNode) -> [ArtNode] {
+        (body.child("head")?.children ?? []).flatMap { part -> [ArtNode] in
+            if part.part == "hair" { return part.children }
+            return ["hair.back", "afro", "braid", "crossing", "bun"].contains { part.part.hasPrefix($0) } ? [part] : []
+        }
+    }
+
     // MARK: Glasses
 
     @Test("Given each hero and choice of glasses, when worn, then the choice wins, and 1.0's two values draw as in 1.0")
@@ -43,21 +51,66 @@ struct DadLookDrawingTests {
 
     // MARK: Hair and hats
 
+    @Test("Given each hat, when drawn, then the edge the hair reads is the one drawn")
+    func hatEdgeIsTheDrawnOne() throws {
+        let edges: [(style: HeroAvatar.Style, path: [String])] = [
+            (.cool, ["cap", "brim"]), (.chef, ["toque", "band"]), (.fixer, ["hardHat", "brim"])
+        ]
+        for (style, path) in edges {
+            let drawn = try #require(try body(style, Features()).node(at: path)?.bottom)
+            #expect(abs(drawn - (style.hatEdge ?? 0)) < 0.001, "\(style): \(drawn)")
+        }
+        for style in [Style.hero, .strong, .smart] { #expect(style.hatEdge == nil) }
+    }
+
     @Test("Given a hat and a new hair style, when drawn, then no hair rises above the hat's lower edge")
     func hairStaysUnderTheHat() throws {
         for style in Style.allCases {
             guard let edge = style.hatEdge else { continue }
             for hair in [Features.Hair.thinning, .afro, .braids, .bun] {
                 for color in Features.HairColor.allCases {
-                    let features = Features(hair: hair, hairColor: color, beard: .none)
-                    let nodes = HeroFigureArt.hairBehind(features, hatEdge: edge)
-                        + [HeroFigureArt.hairOnTop(features, skin: .medium, hatEdge: edge)].compactMap { $0 }
-                    #expect(!nodes.isEmpty, "\(style) \(hair)")
-                    for leaf in nodes.flatMap(\.all) {
-                        // A white edge may meet the hat's: it is drawn over it.
-                        guard let top = leaf.top, !leaf.part.hasSuffix(".edge") else { continue }
+                    let leaves = try hairLeaves(body(style, Features(hair: hair, hairColor: color)))
+                    #expect(!leaves.isEmpty, "\(style) \(hair)")
+                    for leaf in leaves {
+                        let top = try #require(leaf.top)
                         #expect(top >= edge - 0.001, "\(style) \(hair) \(color) › \(leaf.part): \(top)")
                     }
+                }
+            }
+        }
+    }
+
+    @Test("Given each new hair, when drawn on each hero, then none of it lies over the eyes")
+    func hairClearsTheEyes() throws {
+        for style in Style.allCases {
+            for hair in Features.Hair.allCases where hair != .curly {
+                for color in [Features.HairColor.brown, .saltAndPepper, .white] {
+                    let body = try body(style, Features(hair: hair, hairColor: color))
+                    // Behind the head the face covers it.
+                    let leaves = [body.child("head")?.child("hair"), body.child("turban")].compactMap { $0 }
+                        .flatMap(\.children)
+                    for leaf in leaves {
+                        // The white of an eye is 9 × 10, centred at (±8, -28).
+                        let over = leaf.outline.filter { hypot((abs($0.x) - 8) / 4.5, ($0.y + 28) / 5) < 1 }
+                        #expect(over.isEmpty, "\(style) \(hair) \(color) › \(leaf.part)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("Given braids, when drawn, then each crossing lies on its braid")
+    func crossingsLieOnTheBraids() throws {
+        for style in Style.allCases {
+            let leaves = try hairLeaves(body(style, Features(hair: .braids)))
+            for side in ["left.back", "left.front", "right.back", "right.front"] {
+                let braid = try #require(leaves.first { $0.part == "braid.\(side)" })
+                let bottom = try #require(braid.bottom)
+                let crossings = leaves.filter { $0.part.hasPrefix("crossing.\(side).") }
+                #expect(crossings.count >= 4)
+                for crossing in crossings {
+                    // Clear of the rounded tip, 2.9 high.
+                    #expect(try #require(crossing.bottom) <= bottom - 1.5, "\(style) \(crossing.part)")
                 }
             }
         }
@@ -83,11 +136,11 @@ struct DadLookDrawingTests {
         #expect(try body(.smart, Features(hair: .turban)).child("bulb") != nil)
     }
 
-    @Test("Given free hair or a turban, when drawn, then it stays clear of Smart Dad's bulb and of his eyes")
+    @Test("Given free hair or a turban, when drawn, then it stays clear of Smart Dad's bulb")
     func tallHairClearsTheBulb() throws {
         for hair in Features.Hair.allCases {
             let body = try body(.smart, Features(hair: hair))
-            let tops = [body.child("turban"), body.child("head")].compactMap { $0 }.flatMap(\.all).compactMap(\.top)
+            let tops = (hairLeaves(body) + (body.child("turban")?.children ?? [])).compactMap(\.top)
             #expect(try #require(tops.min()) >= -59, "\(hair)")
         }
     }
@@ -114,30 +167,65 @@ struct DadLookDrawingTests {
         }
     }
 
-    @Test("Given a long beard, when drawn, then it ends above the crest's letter")
+    @Test("Given a long beard of each colour, when drawn, then it ends above the crest's letter")
     func longBeardEndsAboveTheCrest() throws {
-        let beard = HeroFigureArt.beard(Features(beard: .long), isCheering: false)
-        let bottom = try #require(beard.children.compactMap(\.bottom).max())
         // The letter is 8 high, with a stroke 2.2 wide around it.
         let letter = try #require(try body(.hero, Features()).point(at: ["torso", "outfit", "crest", "letter"]))
-        #expect(bottom <= letter.y - 5.1, "beard \(bottom), letter \(letter.y - 5.1)")
-    }
-
-    @Test("Given each hair colour but the two mixed ones, when painted, then hair, brows and beard are one tone")
-    func oneToneThroughout() {
-        for color in Features.HairColor.allCases where ![.saltAndPepper, .white].contains(color) {
-            #expect(color.tones == HairTones(color.tones.hair), "\(color)")
+        for color in Features.HairColor.allCases {
+            let beard = HeroFigureArt.beard(Features(hairColor: color, beard: .long), isCheering: false)
+            let bottom = try #require(beard.children.compactMap(\.bottom).max())
+            #expect(bottom <= letter.y - 5.1, "\(color): beard \(bottom), letter \(letter.y - 5.1)")
         }
     }
 
-    @Test("Given the two mixed colours, when painted, then brows, shaved head and stubble are read on every skin")
-    func mixedTones() {
-        let salt = Features.HairColor.saltAndPepper.tones
-        #expect([salt.hair, salt.temple, salt.brow, salt.beard, salt.shadow] == [.black, .grey, .black, .grey, .grey])
-        #expect(salt.hairStrand == .grey && salt.beardStrand == .black && salt.edge == nil)
-        let white = Features.HairColor.white.tones
-        #expect([white.hair, white.temple, white.brow, white.beard, white.shadow] == [.white, .white, .grey, .white, .grey])
-        #expect(white.hairStrand == nil && white.beardStrand == nil && white.edge == .grey)
+    /// The tones of hair, brows and beard as §7 gives them: the hair on top, the temples, the brows, the beard, and the
+    /// shadow of a shaved head or of stubble.
+    private static let painted: [(color: HeroFeatures.HairColor, tones: [HairTone])] = [
+        (.black, [.black, .black, .black, .black, .black]),
+        (.brown, [.brown, .brown, .brown, .brown, .brown]),
+        (.darkBlond, [.darkBlond, .darkBlond, .darkBlond, .darkBlond, .darkBlond]),
+        (.blond, [.blond, .blond, .blond, .blond, .blond]),
+        (.red, [.red, .red, .red, .red, .red]),
+        (.grey, [.grey, .grey, .grey, .grey, .grey]),
+        (.saltAndPepper, [.black, .grey, .black, .grey, .grey]),
+        (.white, [.white, .white, .grey, .white, .grey])
+    ]
+
+    @Test("Given each hair colour, when the dad is drawn, then each part has the tone §7 gives it")
+    func drawnTones() throws {
+        #expect(Self.painted.map(\.color) == Features.HairColor.allCases)
+        for (color, tones) in Self.painted {
+            let head = try #require(try body(.hero, Features(hairColor: color, beard: .full)).child("head"))
+            #expect(head.node(at: ["hair", "dome"])?.tone == tones[0], "\(color)")
+            #expect(head.node(at: ["hair", "sideburn.left"])?.tone == tones[1], "\(color)")
+            #expect(head.child("brow.left")?.tone == tones[2], "\(color)")
+            for beard in [Features.Beard.short, .full, .moustache, .goatee, .long] {
+                let node = HeroFigureArt.beard(Features(hairColor: color, beard: beard), isCheering: false)
+                let hairs = node.children.filter {
+                    ["jaw", "moustache", "moustache.left", "chin", "length", "tip"].contains($0.part)
+                }
+                #expect(!hairs.isEmpty && hairs.allSatisfy { $0.tone == tones[3] }, "\(color) \(beard)")
+            }
+            let shaved = HeroFigureArt.hairOnTop(Features(hair: .shaved, hairColor: color), skin: .medium, hatEdge: nil)
+            #expect(shaved?.child("shadow")?.tone == tones[4], "\(color)")
+            let stubble = HeroFigureArt.beard(Features(hairColor: color, beard: .stubble), isCheering: false)
+            #expect(stubble.child("stubble")?.tone == tones[4], "\(color)")
+        }
+    }
+
+    @Test("Given each hair colour, when drawn, then only salt and pepper has strands and only white has an edge")
+    func strandsAndEdges() throws {
+        for hair in Features.Hair.allCases where ![.shaved, .turban].contains(hair) {
+            for color in Features.HairColor.allCases {
+                let body = try body(.hero, Features(hair: hair, hairColor: color, beard: .full))
+                let leaves = hairLeaves(body) + (body.child("head")?.child("beard")?.children ?? [])
+                let edges = leaves.filter { $0.part.hasSuffix(".edge") || $0.part == "hairline" }
+                #expect(edges.isEmpty == (color != .white), "\(hair) \(color)")
+                #expect(edges.allSatisfy { $0.tone == .grey }, "\(hair) \(color)")
+                let strands = leaves.filter { $0.part.hasPrefix("beard.strand") }
+                #expect(strands.isEmpty == (color != .saltAndPepper), "\(hair) \(color)")
+            }
+        }
     }
 
     @Test("Given every hair, colour, beard and pair of glasses, when described, then sibling parts are unique")
@@ -159,20 +247,51 @@ struct DadLookDrawingTests {
 }
 
 private extension ArtNode {
-    /// Half the height a leaf covers once turned; an upper bound for round shapes.
-    private var halfHeight: Double? {
-        guard case let .shape(shape, size, _) = content else { return nil }
-        let radians = (rotation?.degrees ?? 0) * .pi / 180
-        switch shape {
-        case .ellipse, .circle, .ellipseArc:
-            return hypot(size.width * sin(radians), size.height * cos(radians)) / 2
-        default:
-            return (abs(size.width * sin(radians)) + abs(size.height * cos(radians))) / 2
+    /// The hair tone a leaf is painted with, at its top.
+    var tone: HairTone? {
+        guard case let .shape(_, _, .fill(fill)) = content else { return nil }
+        let color = switch fill {
+        case .color(let color): color
+        case .gradient(let top, _): top
+        }
+        if case .hair(let tone) = color.ref { return tone }
+        return nil
+    }
+
+    /// Points of a leaf's outline, clipped, turned about its pivot and placed from its parent's centre.
+    var outline: [ArtVector] {
+        guard case let .shape(shape, size, _) = content else { return [] }
+        let halfWidth = size.width / 2, halfHeight = size.height / 2
+        let steps = 72
+        let points: [ArtVector] = (0..<steps).map { step in
+            let angle = Double(step) / Double(steps) * 2 * .pi
+            switch shape {
+            case .ellipse, .circle:
+                return ArtVector(x: halfWidth * cos(angle), y: halfHeight * sin(angle))
+            case .ellipseArc:
+                // The upper half, with its flat side.
+                return ArtVector(x: halfWidth * cos(angle), y: min(halfHeight * sin(angle), 0))
+            case .capsule:
+                let radius = min(halfWidth, halfHeight)
+                return ArtVector(
+                    x: radius * cos(angle) + (cos(angle) < 0 ? -1 : 1) * (halfWidth - radius),
+                    y: radius * sin(angle) + (sin(angle) < 0 ? -1 : 1) * (halfHeight - radius)
+                )
+            default:
+                return ArtVector(x: cos(angle) < 0 ? -halfWidth : halfWidth, y: sin(angle) < 0 ? -halfHeight : halfHeight)
+            }
+        }
+        return points.map { point in
+            guard case let .rect(x, y, width, height)? = clip else { return placing(point) }
+            return placing(ArtVector(
+                x: min(max(point.x, x - halfWidth), x - halfWidth + width),
+                y: min(max(point.y, y - halfHeight), y - halfHeight + height)
+            ))
         }
     }
 
     /// The highest point a leaf draws, from its parent's centre.
-    var top: Double? { halfHeight.map { offset.y - $0 } }
+    var top: Double? { outline.map(\.y).min() }
     /// The lowest.
-    var bottom: Double? { halfHeight.map { offset.y + $0 } }
+    var bottom: Double? { outline.map(\.y).max() }
 }
