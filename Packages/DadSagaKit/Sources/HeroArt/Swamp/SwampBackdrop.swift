@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The Swamp at night, filling the screen behind `SwampStage` (ADR-0133 §4). It answers the crying, with no meter: as
 /// the baby calms, the mist thins, the stars come out and the fireflies light up, one by one.
-public struct SwampBackdrop: View {
-    private let calm: Double
+public struct SwampBackdrop: View, @MainActor Animatable {
+    private var calm: Double
     private let horizon: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.avatarsAreStill) private var isStill
@@ -14,6 +14,11 @@ public struct SwampBackdrop: View {
     public init(calm: Double, horizon: CGFloat) {
         self.calm = min(1, max(0, calm))
         self.horizon = horizon
+    }
+
+    public var animatableData: Double {
+        get { calm }
+        set { calm = newValue }
     }
 
     public var body: some View {
@@ -29,19 +34,32 @@ public struct SwampBackdrop: View {
             .opacity(calm)
             Canvas { context, size in
                 let scene = SwampLandscape(size: size, horizon: horizon, calm: calm)
-                scene.draw(in: &context)
+                scene.drawSky(in: &context)
             }
+            SwampLand(horizon: horizon)
             // Slow drifting only: twenty times a second is enough.
             TimelineView(.animation(minimumInterval: 1 / 20, paused: isResting)) { timeline in
                 let time = isResting ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 Canvas { context, size in
                     let scene = SwampLandscape(size: size, horizon: horizon, calm: calm)
+                    scene.drawMoonlight(in: &context)
                     scene.drawMist(in: &context, time: time)
                     scene.drawFireflies(in: &context, time: time)
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// What never changes through the night, in a view of its own: it isn't drawn again as the baby calms.
+private struct SwampLand: View {
+    let horizon: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            SwampLandscape(size: size, horizon: horizon, calm: 0).drawLand(in: &context)
+        }
     }
 }
 
@@ -52,12 +70,16 @@ private struct SwampLandscape {
     /// The drawing's own unit: 1 on a 390-point wide iPhone.
     private var unit: CGFloat { min(1.6, max(0.8, min(size.width, size.height) / 390)) }
 
-    func draw(in context: inout GraphicsContext) {
+    private var moon: CGPoint { CGPoint(x: size.width * 0.75, y: max(60 * unit, horizon * 0.54)) }
+
+    func drawSky(in context: inout GraphicsContext) {
         drawStars(in: &context)
-        let moon = CGPoint(x: size.width * 0.75, y: max(60 * unit, horizon * 0.54))
         drawMoon(at: moon, in: &context)
+    }
+
+    func drawLand(in context: inout GraphicsContext) {
         drawHills(in: &context)
-        drawWater(under: moon, in: &context)
+        drawWater(in: &context)
         drawWillow(in: &context)
     }
 
@@ -103,7 +125,7 @@ private struct SwampLandscape {
         }
     }
 
-    private func drawWater(under moon: CGPoint, in context: inout GraphicsContext) {
+    private func drawWater(in context: inout GraphicsContext) {
         let water = CGRect(x: 0, y: horizon, width: size.width, height: max(0, size.height - horizon))
         context.fill(
             Path(water),
@@ -112,6 +134,10 @@ private struct SwampLandscape {
                 startPoint: CGPoint(x: 0, y: water.minY), endPoint: CGPoint(x: 0, y: water.maxY)
             )
         )
+    }
+
+    /// The moon on the water.
+    func drawMoonlight(in context: inout GraphicsContext) {
         for index in 0..<6 {
             let width = CGFloat(90 - index * 11) * unit
             let line = CGRect(

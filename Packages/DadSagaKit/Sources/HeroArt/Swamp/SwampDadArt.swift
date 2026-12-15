@@ -27,9 +27,11 @@ enum SwampDadArt {
         guard let mood else { return quiet }
         return quiet.replacing(["body"]) { body in
             var body = body
-            var parts = body.children.filter { $0.part != "arm.left" && $0.part != "arm.right" }
-            let head = parts.firstIndex { $0.part == "head" } ?? parts.endIndex
-            parts.insert(contentsOf: upperArms(cast), at: head)
+            var parts = body.children
+            // Where his own arms are, so what he wears on his shoulder stays over them.
+            let arms = parts.firstIndex { $0.part == "arm.left" } ?? parts.endIndex
+            parts.insert(contentsOf: upperArms(cast), at: arms)
+            parts.removeAll { $0.part == "arm.left" || $0.part == "arm.right" }
             parts += [held(cast, mood: mood, isHugging: isHugging, pose: pose)] + forearms(cast)
             body.content = .group(parts)
             return body

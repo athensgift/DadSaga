@@ -16,7 +16,9 @@ public struct SwampStage: View {
     /// What he is doing with the baby in his arms.
     public enum Comforting: Equatable, Sendable { case holding, rocking, singing, hugging }
 
-    public static let designSize = CGSize(width: 390, height: 300)
+    static let designSize = CGSize(width: 390, height: 300)
+    /// Room above the drawing for the tallest hat, a bulb over a turban. Only the Swamp shows there.
+    static let headroom: CGFloat = 52
 
     private let cast: SwampCast
     private let picture: Picture
@@ -44,7 +46,7 @@ public struct SwampStage: View {
     }
 
     private static func scale(in size: CGSize) -> CGFloat {
-        min(size.width / designSize.width, size.height / designSize.height)
+        min(size.width / designSize.width, size.height / (designSize.height + headroom))
     }
 
     private var isResting: Bool { reduceMotion || isStill }
@@ -68,7 +70,10 @@ public struct SwampStage: View {
     private func scene(time: TimeInterval?) -> some View {
         let pose = time.map { HeroPose(time: $0) } ?? .rest
         if case .onMat(let progress) = picture {
-            SwampMat(baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast, progress: progress)
+            SwampMat(
+                baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast, progress: progress,
+                isResting: isResting
+            )
         } else {
             deck(time: time ?? 0, pose: pose)
         }
@@ -95,7 +100,7 @@ public struct SwampStage: View {
                     if comforting == .singing { notes(time: time) }
                 }
             }
-            .rotationEffect(.degrees(isResting ? 0 : sway + bob), anchor: UnitPoint(x: 0.5, y: 0.72))
+            .rotationEffect(.degrees(isResting || picture == .inCot ? 0 : sway + bob), anchor: UnitPoint(x: 0.5, y: 0.72))
             SwampFrog(
                 activity: picture == .inCot ? .asleep : isFrogSinging ? .singing : .watching,
                 beat: SwampMotion.wave(time / 1.6)
@@ -109,7 +114,7 @@ public struct SwampStage: View {
         let height: CGFloat = 286
         let size = HeroFigure.designSize
         return ArtView(node: SwampDadArt.dad(
-            cast, baby: picture == .inCot ? nil : mood, isHugging: comforting == .hugging, pose: pose
+            cast, baby: picture == .inCot ? nil : mood, isHugging: picture != .inCot && comforting == .hugging, pose: pose
         ))
         .frame(width: size.width, height: size.height)
         .scaleEffect(height / size.height)
@@ -171,6 +176,8 @@ private struct SwampMat: View {
     let baby: ArtNode
     let hand: SwampCast
     let progress: Double
+    /// The nappies change places without sliding.
+    let isResting: Bool
 
     var body: some View {
         ZStack {
@@ -184,8 +191,12 @@ private struct SwampMat: View {
                 .frame(width: 214, height: 268)
             ArtView(node: baby).scaleEffect(2.1).offset(y: -62)
             // The old one leaves to the right, the clean one comes from the left; one is always on its way.
-            nappy(isClean: false).offset(x: max(0, progress - 0.15) * 620, y: 38)
-            nappy(isClean: true).offset(x: -max(0, 0.75 - progress) * 420, y: 38)
+            if isResting {
+                nappy(isClean: progress >= 0.5).offset(y: 38)
+            } else {
+                nappy(isClean: false).offset(x: max(0, progress - 0.15) * 620, y: 38)
+                nappy(isClean: true).offset(x: -max(0, 0.75 - progress) * 420, y: 38)
+            }
             if progress > 0.8 {
                 Sparkle().fill(SwampPalette.firefly).frame(width: 22, height: 22).offset(x: 56, y: 10)
                 Sparkle().fill(SwampPalette.firefly).frame(width: 14, height: 14).offset(x: 74, y: 32)

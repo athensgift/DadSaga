@@ -49,26 +49,7 @@ struct HeroFigureArtTests {
         let trees = HeroArtCases.figures.map { ($0.name, $0.node) } + HeroArtCases.children.map { ($0.name, $0.node) }
             + HeroItem.allCases.map { ("icon \($0)", HeroItemArt.icon($0)) }
         for (name, tree) in trees {
-            for node in tree.all {
-                // Sibling parts unique, since ArtView keys children by them.
-                let parts = node.children.map(\.part)
-                #expect(Set(parts).count == parts.count, "\(name) › \(node.part): \(parts)")
-                // Opacity and clip on leaves only.
-                if case .group = node.content {
-                    #expect(node.opacity == 1 && node.clip == nil, "\(name) › \(node.part)")
-                }
-                // ArtView applies two effects at most.
-                #expect(node.effects.count <= ArtView.maximumEffects, "\(name) › \(node.part)")
-                // An arc within one turn, start before end: SwiftUI's trim clamps, Compose's addArc doesn't.
-                if case let .shape(.ellipseArc(start, end), _, _) = node.content {
-                    #expect(0 <= start && start < end && end <= 1, "\(name) › \(node.part)")
-                }
-                // An arc other than quarter turns only on a square frame, where trimming and an arc by angle agree.
-                if case let .shape(.ellipseArc(start, end), size, _) = node.content,
-                   [start, end].contains(where: { ($0 * 4).rounded() != $0 * 4 }) {
-                    #expect(size.width == size.height, "\(name) › \(node.part)")
-                }
-            }
+            checkNodeRules(tree, name)
         }
     }
 
@@ -88,6 +69,32 @@ struct HeroFigureArtTests {
         let cheering = try #require(figure(.chef, isCheering: true).node(at: ["body", "head", "beard", "mouth", "inner"]))
         #expect(atRest.opacity == 0)
         #expect(cheering.opacity == 1)
+    }
+}
+
+// MARK: - ArtView's rules
+
+/// What `ArtView` needs of a tree, checked at every node below it.
+func checkNodeRules(_ tree: ArtNode, _ name: String) {
+    for node in tree.all {
+        // Sibling parts unique, since ArtView keys children by them.
+        let parts = node.children.map(\.part)
+        #expect(Set(parts).count == parts.count, "\(name) › \(node.part): \(parts)")
+        // Opacity and clip on leaves only.
+        if case .group = node.content {
+            #expect(node.opacity == 1 && node.clip == nil, "\(name) › \(node.part)")
+        }
+        // ArtView applies two effects at most.
+        #expect(node.effects.count <= ArtView.maximumEffects, "\(name) › \(node.part)")
+        // An arc within one turn, start before end: SwiftUI's trim clamps, Compose's addArc doesn't.
+        if case let .shape(.ellipseArc(start, end), _, _) = node.content {
+            #expect(0 <= start && start < end && end <= 1, "\(name) › \(node.part)")
+        }
+        // An arc other than quarter turns only on a square frame, where trimming and an arc by angle agree.
+        if case let .shape(.ellipseArc(start, end), size, _) = node.content,
+           [start, end].contains(where: { ($0 * 4).rounded() != $0 * 4 }) {
+            #expect(size.width == size.height, "\(name) › \(node.part)")
+        }
     }
 }
 

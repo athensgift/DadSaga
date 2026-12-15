@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import HeroArt
 
@@ -95,18 +96,30 @@ struct SwampArtTests {
         }
     }
 
-    @Test("Given any picture and mood, when drawing it, then siblings have names of their own")
-    func uniqueSiblings() {
-        func check(_ node: ArtNode) {
-            let names = node.children.map(\.part)
-            #expect(Set(names).count == names.count, "\(node.part): \(names)")
-            node.children.forEach(check)
-        }
+    @Test("Given any picture and mood, when described, then the nodes follow ArtView's rules")
+    func everyNodeFollowsTheRules() {
         for cast in Self.casts {
             for mood in SwampBabyMood.allCases {
-                check(SwampDadArt.dad(cast, baby: mood, isHugging: mood == .sobbing))
-                for body in SwampBabyArt.Body.allCases { check(SwampBabyArt.baby(cast, mood: mood, body: body)) }
+                checkNodeRules(SwampDadArt.dad(cast, baby: mood, isHugging: mood == .sobbing), "\(cast.style) \(mood)")
+                for body in SwampBabyArt.Body.allCases {
+                    checkNodeRules(SwampBabyArt.baby(cast, mood: mood, body: body), "\(body) \(mood)")
+                }
             }
+        }
+    }
+
+    @Test("Given a stage of any size, when asked for the horizon, then it is inside it, where the drawing's water begins")
+    @MainActor
+    func horizon() {
+        let full = CGSize(
+            width: SwampStage.designSize.width, height: SwampStage.designSize.height + SwampStage.headroom
+        )
+        #expect(SwampStage.horizon(in: full) == SwampStage.headroom + 88)
+        // Narrow: the drawing stands at the bottom.
+        #expect(SwampStage.horizon(in: CGSize(width: 195, height: 600)) == 494)
+        #expect(SwampStage.horizon(in: .zero) == 0)
+        for size in [CGSize(width: 800, height: 1), CGSize(width: 1, height: 800)] {
+            #expect((0...size.height).contains(SwampStage.horizon(in: size)))
         }
     }
 }
