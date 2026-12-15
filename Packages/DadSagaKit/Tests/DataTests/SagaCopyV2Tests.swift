@@ -83,7 +83,10 @@ struct SagaCopyV2Tests {
     }
 
     @Test("Given a look format 2 has no name for, when importing, then it is damaged, never guessed",
-          arguments: [#""accessory":"none""#, #""hair":"pigtails""#, #""hairColor":"darkBlond""#, #""glasses":"square""#])
+          arguments: [
+              #""accessory":"none""#, #""hair":"pigtails""#, #""hairColor":"darkBlond""#, #""glasses":"square""#,
+              #""hair":"turban""#, #""hairColor":"saltAndPepper""#, #""beard":"goatee""#, #""glasses":"off""#
+          ])
     func unknownLooksAreRefused(part: String) async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         var copy = SagaCopyV2Fixture.copy

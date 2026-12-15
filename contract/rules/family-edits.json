@@ -717,6 +717,110 @@
           "skinTone" : "light"
         }
       ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "clip",
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "glasses" : "square",
+              "hair" : "ponytail",
+              "hairColor" : "blond",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "accessory",
+              "glasses",
+              "hair",
+              "hairColor"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "wholeLook",
+      "result" : [
+        {
+          "accessory" : "clip",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "ponytail",
+          "hairColor" : "blond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "birthDay" : "2025-03-01",
+              "gender" : "girl",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Λένα",
+              "skinTone" : "light"
+            },
+            "fields" : [
+              "accessory",
+              "glasses",
+              "hair",
+              "hairColor"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "family" : [
+        {
+          "accessory" : "clip",
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "glasses" : "square",
+          "hair" : "ponytail",
+          "hairColor" : "blond",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "name" : "wholeLookSetBack",
+      "result" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ]
     }
   ],
   "differences" : [
@@ -1835,6 +1939,65 @@
       "editedHasPartner" : true,
       "isEmpty" : false,
       "name" : "newChildWithALook",
+      "shown" : [
+        {
+          "birthDay" : "2025-03-01",
+          "gender" : "girl",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Λένα",
+          "skinTone" : "light"
+        }
+      ],
+      "shownHasPartner" : true
+    },
+    {
+      "edit" : {
+        "added" : [
+
+        ],
+        "changed" : [
+          {
+            "child" : {
+              "accessory" : "bow",
+              "gender" : "boy",
+              "glasses" : "round",
+              "hair" : "short",
+              "hairColor" : "brown",
+              "id" : "0A000000-0000-4000-8000-0000000000C1",
+              "name" : "Ελένη",
+              "skinTone" : "dark"
+            },
+            "fields" : [
+              "accessory",
+              "birthDay",
+              "gender",
+              "glasses",
+              "hair",
+              "hairColor",
+              "name",
+              "skinTone"
+            ]
+          }
+        ],
+        "removedIDs" : [
+
+        ]
+      },
+      "edited" : [
+        {
+          "accessory" : "bow",
+          "gender" : "boy",
+          "glasses" : "round",
+          "hair" : "short",
+          "hairColor" : "brown",
+          "id" : "0A000000-0000-4000-8000-0000000000C1",
+          "name" : "Ελένη",
+          "skinTone" : "dark"
+        }
+      ],
+      "editedHasPartner" : true,
+      "isEmpty" : false,
+      "name" : "everyFieldAndTheLook",
       "shown" : [
         {
           "birthDay" : "2025-03-01",

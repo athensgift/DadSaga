@@ -106,6 +106,18 @@ schema and its own copy format freeze with its first Play production release (`d
       then fixed: never recorded again.
 - [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
 
+## Once, at iOS 1.1
+What it freezes: `SchemaV2` and format 2 of the iOS copy (ADR-0131 §4, §5), on `release/ios/1.1.0`, with the build
+submitted for review.
+- [ ] `Tests/DataTests/Fixtures/StoreV2`, written by that build as `StoreV1` was, with looks on the dad and the children,
+      and its tests: the app and the widget find everything, and version 2 opens it read-only as `SchemaV2`
+      (`versionOneIsFrozen`'s twin).
+- [ ] `Tests/DataTests/Fixtures/SagaCopyV2`: recorded again with that build, then never again.
+- [ ] The comments that say "until 1.1 ships" (`SchemaV2`, `SagaCopyV2DTO`, the fixture's, `docs/ARCHITECTURE.md`) say
+      it is frozen.
+- [ ] On an iPhone: 1.0 from the App Store with a family, entries, photos and a widget, then updated to this build. The
+      widget before the app is opened and after; everything there after; a copy made by 1.0 imported.
+
 ## Open device checks
 What the ADRs say is still to be checked on a real phone or a real iPhone Duo; each ADR's own list has the details.
 Checked on 2026-11-26 on the owner's iPhone Duo with a `develop` build from Xcode ("Duo, 2026-11-26" below); a note

@@ -109,6 +109,15 @@ struct FamilyEditContract: Codable, Equatable {
         )
     }
 
+    /// The girl `child` with every field another.
+    private static func everyFieldChanged(_ child: Child) -> Child {
+        Child(id: child.id, name: "Ελένη", birthDay: nil, gender: .boy, skinTone: .dark,
+              look: ChildLook(hair: .short, hairColor: .brown, accessory: .bow, glasses: .round))
+    }
+
+    private static let lookFields: Set<ChildField> = [.hair, .hairColor, .accessory, .glasses]
+    private static let wholeLook = ChildLook(hair: .ponytail, hairColor: .blond, accessory: .clip, glasses: .square)
+
     private static func styled(_ child: Child, _ look: ChildLook) -> Child {
         var child = child
         child.look = look
@@ -125,7 +134,8 @@ struct FamilyEditContract: Codable, Equatable {
     /// Every case of `FamilyEditTests`; reordered only (no change: "My family" never reorders); every field of one
     /// child; a child removed and a new one of the same name added; a duplicated id in `shown`, the first kept, in
     /// both orders; one new child listed twice; a name as NFC shown and as NFD saved; a look chosen whole, one part
-    /// changed, one set back to not chosen, an accessory of none, kept through a rename, and on a new child.
+    /// changed, one set back to not chosen, an accessory of none, kept through a rename, and on a new child; all
+    /// eight fields at once.
     private static func differenceCases() throws -> [(String, [Child], Bool, [Child], Bool)] {
         let lena = try ContractChildren.kid(1, "Λένα", born: "2025-03-01", gender: .girl, skinTone: .light)
         let nikos = try ContractChildren.kid(2, "Νίκος", born: nil, gender: .boy, skinTone: .mediumLight)
@@ -172,14 +182,15 @@ struct FamilyEditContract: Codable, Equatable {
             ("partSetBack", [styled(lena, look)], true, [styled(lena, noGlasses)], true),
             ("accessoryOfNone", [lena], true, [styled(lena, ChildLook(accessory: .off))], true),
             ("renamedWithALook", [styled(lena, look)], true, [renamed(styled(lena, look), "Ελένη")], true),
-            ("newChildWithALook", [lena], true, [lena, styled(iris, ChildLook(hair: .curly))], true)
+            ("newChildWithALook", [lena], true, [lena, styled(iris, ChildLook(hair: .curly))], true),
+            ("everyFieldAndTheLook", [lena], true, [everyFieldChanged(lena)], true)
         ]
     }
 
     /// Every `applied` case of `FamilyEditTests`; one id added twice (the first lands); an id removed and added (not
     /// added); a removed id not in the family; two changes for one child (the last); removing everyone; adding to an
     /// empty family; changes listed in another order than the family's (the family's order stays); one part of a look
-    /// over a look changed meanwhile, and a part set back to not chosen.
+    /// over a look changed meanwhile, parts set back to not chosen, and a whole look set and set back.
     private static func appliedCases() throws -> [(String, FamilyEdit, [Child])] {
         let lena = try ContractChildren.kid(1, "Λένα", born: "2025-03-01", gender: .girl, skinTone: .light)
         let nikos = try ContractChildren.kid(2, "Νίκος", born: nil, gender: .boy, skinTone: .mediumLight)
@@ -223,7 +234,10 @@ struct FamilyEditContract: Codable, Equatable {
              [styled(lena, ChildLook(hair: .long, hairColor: .red, glasses: .round))]),
             ("partsSetBack",
              FamilyEdit(changed: [ChildEdit(child: lena, fields: [.accessory, .hairColor])]),
-             [styled(lena, ChildLook(hair: .braids, hairColor: .black, accessory: .off))])
+             [styled(lena, ChildLook(hair: .braids, hairColor: .black, accessory: .off))]),
+            ("wholeLook", FamilyEdit(changed: [ChildEdit(child: styled(lena, wholeLook), fields: lookFields)]), [lena]),
+            ("wholeLookSetBack", FamilyEdit(changed: [ChildEdit(child: lena, fields: lookFields)]),
+             [styled(lena, wholeLook)])
         ]
     }
     // swiftlint:enable large_tuple
