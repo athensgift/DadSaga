@@ -239,6 +239,24 @@ struct SagaFilmMakingTests: SagaFilmSheetTests {
         #expect(choices(sut)?.notice == nil)
     }
 
+    @Test(
+        "Given a film finished too late for a cancel or for leaving the app, when the sheet closes, then its file is gone",
+        arguments: [false, true]
+    )
+    func closingAfterALateCancel(leaves: Bool) async throws {
+        let sut = makeSUT()
+        await sut.onAppear()
+        let film = await startFilm(sut, ending: .filmDespiteCancel)
+
+        if leaves { sut.appWentToBackground() } else { sut.cancel() }
+        await film.value
+        #expect(finished(sut) != nil)
+        #expect(renderer.films.count == 1)
+        await sut.close()
+
+        #expect(renderer.films.isEmpty)
+    }
+
     @Test("Given a made film, when the dad makes another, then the earlier file is gone and the choices show")
     func makingAnother() async throws {
         let sut = makeSUT()
@@ -269,22 +287,6 @@ struct SagaFilmMakingTests: SagaFilmSheetTests {
 
         #expect(renderer.films.map(\.path) == [kept.url.resolvingSymlinksInPath().path])
         #expect(finished(sut) == kept)
-    }
-
-    @Test("Given a film being made, when an earlier sheet closes, then the film is finished and its file is there")
-    func earlierSheetClosesWhileMaking() async throws {
-        let (earlier, sut) = (makeSUT(), makeSUT())
-        await earlier.onAppear()
-        await earlier.makeFilm(reduceMotion: false)
-        await sut.onAppear()
-        let film = await startFilm(sut)
-
-        await earlier.close()
-        renderer.letGo()
-        await film.value
-
-        let made = try #require(finished(sut))
-        #expect(renderer.films.map(\.path) == [made.url.resolvingSymlinksInPath().path])
     }
 
     @Test("Given a made film, when the sheet appears again from under the share sheet, then the film is still there")

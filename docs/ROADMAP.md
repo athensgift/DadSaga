@@ -130,13 +130,14 @@ What the whole-app review found that its six fix PRs (from #119) left open, and 
   what the family's zone sent while it waited: `isOurs` drops it, the engine's state moves past it, and
   `SyncLedger.compare(saga:)` only clears the follow. End it as `accountReturned()` does, in the same save
   (`fullSendAfterFetch`, the zone and its engine's state forgotten), and have the coordinator make that engine again.
-- For ADR-0065's PR 5 (S2, the same read): `accountChanged(.signIn)` takes every sign-in for the account's return and
-  makes the engine again from no state. **Check on a device** whether a `CKSyncEngine` made with no state reports a
-  sign-in at its start: if it does, turning iCloud on makes engines without end and nothing is sent. Either way, call
-  `accountReturned` only while `settings.pause == .signedOut`, say so in the port, and have `FakeSyncEngine` report it.
-- For ADR-0065's PR 5 (S3, the same read, minor): `SyncLedger.attach` overwrites `oldFamilyZoneID`, so a second join
-  forgets the zone the first one left: it is never deleted, nor read for the photos this iPhone lacks (ADR-0128 §6).
-  Keep the zones left as a list.
+- For ADR-0065's PR 5 (S2, the same read): `accountChanged(.signIn)` takes every sign-in of the saga's own account for
+  its return and makes the engine again from no state. **Check on a device** whether a `CKSyncEngine` made with no state
+  reports a sign-in at its start: if it does, turning iCloud on makes engines without end and nothing is sent. Either
+  way: call `accountReturned` only while `settings.pause == .signedOut`, otherwise only `give(ledger)`; have the port's
+  `AccountChange.signIn` say an engine made with no state may report one at its start, and `FakeSyncEngine` do it.
+- For ADR-0065's PR 5 (S3, the same read, minor): `SyncLedger.attach` overwrites `oldFamilyZoneID`. A join, a rebuild
+  into a zone of one's own, then another join forget the zone the first join left: it is never deleted, nor read for
+  the photos this iPhone lacks (ADR-0128 §6). Keep the zones left as a list.
 - `FilePhotoStore.adopt` keeps a JPEG's metadata and orientation, so such a photo is sideways in the film only. Only a
   hand-made copy does it today; decide before sync whether to refuse it or decode with the transform.
 

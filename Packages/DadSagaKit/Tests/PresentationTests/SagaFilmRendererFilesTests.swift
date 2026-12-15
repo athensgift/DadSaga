@@ -65,14 +65,20 @@ extension SagaFilmRendererTests {
             renderer: renderer,
             previewer: FakeMusicPreviewer()
         )
+        let its = try await renderer.render(script([scene(FilmCards.chapter, seconds: 0.5)])) { _ in }
         var closing: Task<Void, Never>?
 
         let url = try await renderer.render(script([scene(FilmCards.chapter, seconds: 4)])) { _ in
-            if closing == nil { closing = Task { await earlier.close() } }
+            guard closing == nil else { return }
+            closing = Task {
+                await earlier.close()
+                await renderer.discard(its)
+            }
         }
         await closing?.value
 
         #expect(closing != nil)
+        #expect(films().count == 1)
         #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
