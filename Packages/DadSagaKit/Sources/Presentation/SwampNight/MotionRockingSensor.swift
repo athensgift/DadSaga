@@ -10,6 +10,8 @@ import UIKit
 public final class MotionRockingSensor: RockingSensing {
     private let manager = CMMotionManager()
     private var orientation: UIInterfaceOrientation?
+    /// When the last reading before a stop was made: an old one that is still there says nothing of the phone now.
+    private var lastReading: TimeInterval?
 
     public init() {}
 
@@ -23,11 +25,15 @@ public final class MotionRockingSensor: RockingSensing {
     }
 
     public func stop() {
+        guard manager.isDeviceMotionActive else { return }
+        lastReading = manager.deviceMotion?.timestamp ?? lastReading
         manager.stopDeviceMotionUpdates()
     }
 
     public func sample() -> RockingSample? {
-        guard let motion = manager.deviceMotion, let now = Self.interfaceOrientation else { return nil }
+        guard manager.isDeviceMotionActive, let motion = manager.deviceMotion, let now = Self.interfaceOrientation
+        else { return nil }
+        if let lastReading, motion.timestamp <= lastReading { return nil }
         // The axes swap as the screen turns: the jump between them isn't a move of his.
         guard now == orientation else {
             orientation = now

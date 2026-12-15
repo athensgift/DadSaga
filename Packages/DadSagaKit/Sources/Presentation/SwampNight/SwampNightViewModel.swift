@@ -46,6 +46,7 @@ public final class SwampNightViewModel: Identifiable {
     @ObservationIgnored private var meter = RockingMeter()
     @ObservationIgnored private var song: Task<Void, Never>?
     @ObservationIgnored private var isAway = false
+    @ObservationIgnored private var shown: Shown?
 
     /// The finger's place, in degrees; `nil` while it is up.
     @ObservationIgnored private var dragTilt: Double?
@@ -55,6 +56,22 @@ public final class SwampNightViewModel: Identifiable {
     @ObservationIgnored private var restingTilt: Double?
     @ObservationIgnored private var rockingSeconds = 0.0
     @ObservationIgnored private var swingSide = 0.0
+
+    /// What of the night the scene is made from.
+    private struct Shown: Equatable {
+        let stage: SwampNight.Stage
+        let mood: SwampNight.Mood
+        let current: Comfort?
+        let progress: Double
+
+        init(_ night: SwampNight) {
+            stage = night.stage
+            mood = night.mood
+            current = night.current
+            // Only the nappy's picture moves with it.
+            progress = night.current == .nappy ? night.progress : 0
+        }
+    }
 
     @ObservationIgnored private var lineAge = 0.0
     @ObservationIgnored private var holdsLine = false
@@ -121,11 +138,7 @@ public final class SwampNightViewModel: Identifiable {
         night.start(comfort)
         waitingPool = nil
         say(material.script.comforts[comfort]?.during ?? [])
-        if comfort == .song, let lullaby = material.lullaby {
-            song = Task { [music] in
-                await music.play(lullaby, seconds: Self.songSeconds, volume: Self.songVolume)
-            }
-        }
+        if comfort == .song { playSong() }
         refresh()
     }
 
@@ -229,9 +242,12 @@ public final class SwampNightViewModel: Identifiable {
 
     /// The app left the screen: nothing moves or sounds until it is back.
     public func appIsActive(_ isActive: Bool) {
+        guard isAway == isActive else { return }
         isAway = !isActive
-        if isAway { stopSong() }
+        // The system may have taken the finger's drag without saying it ended.
+        dragTilt = nil
         meter.lift()
+        if isAway { stopSong() } else if night.current == .song { playSong() }
         followSensor()
     }
 
@@ -239,6 +255,13 @@ public final class SwampNightViewModel: Identifiable {
         isAway = true
         stopSong()
         sensor.stop()
+    }
+
+    private func playSong() {
+        guard let lullaby = material?.lullaby else { return }
+        song = Task { [music] in
+            await music.play(lullaby, seconds: Self.songSeconds, volume: Self.songVolume)
+        }
     }
 
     private func stopSong() {
@@ -327,7 +350,10 @@ extension SwampNightViewModel {
         // In hundredths: the Swamp glides between them, and isn't asked to change 30 times a second.
         let rounded = (night.calm * 100).rounded() / 100
         if calm != rounded { calm = rounded }
-        let next = SwampNightState.playing(scene)
-        if state != next { state = next }
+        // The words of the scene are looked up only when something in it changed.
+        let now = Shown(night)
+        guard shown != now else { return }
+        shown = now
+        state = .playing(scene)
     }
 }

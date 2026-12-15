@@ -15,6 +15,7 @@ struct SwampNightView: View {
     /// Where the picture stands on the screen: the water behind it meets the deck.
     @State private var stage = CGRect.zero
     @State private var panelHeight: CGFloat = 0
+    @State private var scroll = ScrollPosition(edge: .top)
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isHapticsEnabled) private var isHapticsEnabled
 
@@ -37,7 +38,8 @@ struct SwampNightView: View {
                 .motion(.easeInOut(duration: 0.8), value: viewModel.calm)
                 .ignoresSafeArea()
         }
-        .overlay(alignment: .topTrailing) { closeButton }
+        // Over the picture, never over the words: beside them it is on the other side.
+        .overlay(alignment: isWide ? .topLeading : .topTrailing) { closeButton }
         .task { await viewModel.onAppear() }
         .task { await ticks() }
         .onChange(of: scenePhase) { _, phase in viewModel.appIsActive(phase == .active) }
@@ -70,13 +72,16 @@ struct SwampNightView: View {
 
     // MARK: Layout
 
+    private var isWide: Bool { fold == nil && size.width > size.height }
+
     private func playing(_ scene: SwampNightScene) -> some View {
-        let isWide = fold == nil && size.width > size.height
         let panes = fold.map { AnyLayout(FoldedStackLayout(fold: $0)) }
             ?? (isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0)))
         return panes {
-            picture(scene)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            SwampNightPicture(
+                viewModel: viewModel, cast: SwampCast(viewModel.players), scene: scene, stage: $stage
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             panel(scene)
                 .frame(maxWidth: .infinity, maxHeight: fold == nil && !isWide ? columnPanelHeight : .infinity)
         }
@@ -88,34 +93,7 @@ struct SwampNightView: View {
     /// Steady while the buttons come and go, so the picture doesn't jump; larger text gets more, and then it scrolls.
     private var columnPanelHeight: CGFloat {
         guard size.height > 0 else { return .infinity }
-        return min(size.height * 0.62, max(size.height * 0.42, panelHeight))
-    }
-
-    private func picture(_ scene: SwampNightScene) -> some View {
-        SwampStage(
-            cast: SwampCast(viewModel.players), picture: scene.picture.stage, mood: scene.mood.art,
-            comforting: scene.picture.comforting, sway: viewModel.sway
-        )
-        .padding(.top, DSSpacing.xl)
-        .onGeometryChange(for: CGRect.self) { proxy in
-            // Its padding is above the stage.
-            let frame = proxy.frame(in: .global)
-            return CGRect(
-                x: frame.minX, y: frame.minY + DSSpacing.xl, width: frame.width, height: max(0, frame.height - DSSpacing.xl)
-            )
-        } action: { stage = $0 }
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 4)
-                .onChanged { drag in
-                    guard stage.width > 0 else { return }
-                    viewModel.drag(across: drag.translation.width / stage.width)
-                }
-                .onEnded { _ in viewModel.dragEnded() }
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(scene.spoken)
-        .accessibilityAddTraits(.isImage)
+        return min(size.height * 0.62, max(size.height * 0.45, panelHeight))
     }
 
     // MARK: Words and buttons
@@ -130,8 +108,7 @@ struct SwampNightView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
-                        .id(line.id)
-                        .transition(.opacity)
+                        .contentTransition(.opacity)
                 }
                 if let help = scene.rocking { rocking(help) }
                 if !scene.comforts.isEmpty { comforts(scene.comforts) }
@@ -140,10 +117,12 @@ struct SwampNightView: View {
                 }
                 if let ending = scene.ending {
                     PrimaryButton(ending.goodNight, action: onClose)
-                    Button(ending.another) { viewModel.anotherNight() }
-                        .font(DSFont.headline)
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                    Button { viewModel.anotherNight() } label: {
+                        Text(ending.another).font(DSFont.headline).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
                 }
             }
             .padding(DSSpacing.m)
@@ -155,6 +134,9 @@ struct SwampNightView: View {
             .motion(.easeInOut(duration: 0.3), value: viewModel.line)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollPosition($scroll)
+        // A night's last line and the next one's first are read from their start, at any text size.
+        .onChange(of: scene.ending == nil) { scroll.scrollTo(edge: .top) }
     }
 
     private func rocking(_ help: SwampNightScene.RockingHelp) -> some View {
@@ -194,6 +176,40 @@ struct SwampNightView: View {
         #if canImport(UIKit)
         UIApplication.shared.isIdleTimerDisabled = isAwake
         #endif
+    }
+}
+
+/// The picture, in a view of its own: the only one that reads the swing, which changes 30 times a second.
+private struct SwampNightPicture: View {
+    let viewModel: SwampNightViewModel
+    let cast: SwampCast
+    let scene: SwampNightScene
+    @Binding var stage: CGRect
+    /// Back to `false` also when the system takes the drag away, which `onEnded` doesn't tell.
+    @GestureState private var isDragging = false
+
+    var body: some View {
+        SwampStage(
+            cast: cast, picture: scene.picture.stage, mood: scene.mood.art, comforting: scene.picture.comforting,
+            sway: viewModel.sway
+        )
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { stage = $0 }
+        .padding(.top, DSSpacing.xl)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 4)
+                .updating($isDragging) { _, isDragging, _ in isDragging = true }
+                .onChanged { drag in
+                    guard stage.width > 0 else { return }
+                    viewModel.drag(across: drag.translation.width / stage.width)
+                }
+        )
+        .onChange(of: isDragging) { _, isDragging in
+            if !isDragging { viewModel.dragEnded() }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(scene.spoken)
+        .accessibilityAddTraits(.isImage)
     }
 }
 

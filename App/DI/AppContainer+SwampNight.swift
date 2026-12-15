@@ -9,8 +9,10 @@ extension AppContainer {
         let getNight = DefaultGetSwampNightUseCase(
             scripts: BundledSwampScriptRepository(), soundtracks: soundtrackRepository
         )
-        return { [rockingSensor] players in
-            SwampNightViewModel(players: players, getNight: getNight, sensor: rockingSensor, music: SagaMusicPreviewer())
+        return { players in
+            SwampNightViewModel(
+                players: players, getNight: getNight, sensor: self.rockingSensor, music: SagaMusicPreviewer()
+            )
         }
         #else
         return nil

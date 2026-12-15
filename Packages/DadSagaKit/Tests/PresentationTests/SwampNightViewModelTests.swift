@@ -210,7 +210,40 @@ struct SwampNightViewModelTests {
         #expect(!sensor.isRunning)
     }
 
+    @Test("Given a drag the system interrupted, when he is back and tilts, then the deck follows the phone")
+    func interruptedDrag() async {
+        let sut = await makeSUT()
+        sut.choose(.rock)
+        sut.drag(across: 0)
+        sut.appIsActive(false)
+        sut.appIsActive(true)
+        var widest = 0.0
+        for frame in 0..<(5 * 30) {
+            sensor.reading = RockingSample(tilt: 14 * sin(Double(frame) / 30 * 2 * .pi / 2.5))
+            sut.tick(seconds: 1 / 30)
+            widest = max(widest, abs(sut.sway))
+        }
+        #expect(widest > 3, "sitting still sways by 2")
+    }
+
     // MARK: The song
+
+    @Test("Given the app left in the middle of the song, when he is back, then it plays again")
+    func songComesBack() async {
+        let sut = await makeSUT()
+        var started = music.started.makeAsyncIterator()
+        var returned = music.returned.makeAsyncIterator()
+        sut.choose(.sing)
+        _ = await started.next()
+        sut.appIsActive(false)
+        _ = await returned.next()
+        #expect(music.sounding == nil)
+        sut.appIsActive(true)
+        _ = await started.next()
+        #expect(music.sounding != nil)
+        sut.close()
+        _ = await returned.next()
+    }
 
     @Test("Given the lullaby, when he sings and then does something else, or leaves, then it stops")
     func songStops() async {
@@ -218,7 +251,7 @@ struct SwampNightViewModelTests {
         var started = music.started.makeAsyncIterator()
         var returned = music.returned.makeAsyncIterator()
         let leaving: [@MainActor (SwampNightViewModel) -> Void] = [
-            { $0.choose(.hug) }, { $0.appIsActive(false); $0.appIsActive(true); $0.choose(.hug) }, { $0.close() }
+            { $0.choose(.hug) }, { $0.close() }
         ]
         for leave in leaving {
             sut.choose(.sing)

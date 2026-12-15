@@ -50,7 +50,7 @@ struct RockingMeterTests {
         var meter = RockingMeter()
         _ = swing(&meter, degrees: 40, period: 0.8, rate: 30, for: 2)
         meter.lift()
-        _ = meter.read(RockingSample(tilt: 30), seconds: 1 / 30)
+        #expect(meter.read(RockingSample(tilt: 30), seconds: 1 / 30) == .abrupt)
         #expect(meter.read(RockingSample(tilt: 30), seconds: 1 / 30) == .abrupt)
 
         var calm = RockingMeter()
