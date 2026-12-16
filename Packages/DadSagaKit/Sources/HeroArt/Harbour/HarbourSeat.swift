@@ -300,6 +300,10 @@ struct HarbourCarriedTeddy: View {
         .onChange(of: motion.isDown) { _, isDown in
             if isDown { onDown() }
         }
+        .onAppear {
+            // In the seat from the start, such as after a fade of Reduce Motion: nothing is left to wait for.
+            if motion.isDown, case .seat = support { onDown() }
+        }
     }
 
     private var drawing: some View {

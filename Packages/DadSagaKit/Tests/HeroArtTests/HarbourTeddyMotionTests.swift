@@ -75,7 +75,7 @@ struct HarbourTeddyMotionTests {
         carry(&motion, seconds: 4) { _ in Self.ground }
         #expect(motion.isDown)
         #expect(abs(motion.place.y + HarbourTeddyMotion.sittingHeight - 250) < 0.5)
-        #expect((40...350).contains(motion.place.x))
+        #expect((39.5...350.5).contains(motion.place.x))
         #expect(motion.pose.sit > 0.99 && abs(motion.pose.body) < 1)
         let there = motion.place
         carry(&motion, seconds: 1) { _ in Self.ground }
@@ -92,6 +92,20 @@ struct HarbourTeddyMotionTests {
             last = now.place.y
         }, { _ in Self.ground })
         #expect(motion.isDown && abs(motion.place.y + HarbourTeddyMotion.sittingHeight - 250) < 0.5)
+    }
+
+    @Test("Given it is let go past a side, when it falls, then it drifts back in without a jump")
+    func letGoPastASide() {
+        for finger in [5.0, 385] {
+            var motion = HarbourTeddyMotion(sittingAt: start)
+            carry(&motion, seconds: 3) { _ in .finger(CGPoint(x: finger, y: 60)) }
+            var last = motion.place.x
+            carry(&motion, seconds: 4, each: { now in
+                #expect(abs(now.place.x - last) < 8, "a jump of \(now.place.x - last)")
+                last = now.place.x
+            }, { _ in Self.ground })
+            #expect((39.5...350.5).contains(motion.place.x) && motion.isDown)
+        }
     }
 
     @Test("Given the taxi's seat, when it is put there, then it is down only once it sits in it")

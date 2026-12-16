@@ -131,10 +131,12 @@ struct HarbourTeddyMotion: Equatable, Sendable {
             down.step(to: ground, pace: 14, damping: 1)
             across.speed -= across.speed * Feel.friction * Feel.step
         }
-        across.value += across.speed * Feel.step
-        if across.value < sides.lowerBound || across.value > sides.upperBound {
-            across.value = Self.kept(across.value, in: sides)
-            across.speed *= -0.35
+        let inside = Self.kept(across.value, in: sides)
+        if across.value == inside {
+            across.value += across.speed * Feel.step
+        } else {
+            // Let go past a side: it drifts back in as it falls.
+            across.step(to: inside, pace: 12, damping: 1)
         }
         // It starts to sit only near the ground, so it falls with its legs in the air.
         sit.step(to: ground - down.value < 46 ? 1 : 0, pace: 18, damping: 0.8)

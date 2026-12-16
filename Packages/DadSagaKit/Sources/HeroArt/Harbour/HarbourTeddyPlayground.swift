@@ -38,8 +38,9 @@ public struct HarbourTeddyPlayground: View {
         .sensoryFeedback(.impact(flexibility: .soft), trigger: landings)
     }
 
+    /// On the planks between the edge of the picture and the gull.
     private var support: HarbourTeddyMotion.Support {
-        if let finger { .finger(finger) } else { .ground(y: Self.planks, sides: 24...330) }
+        if let finger { .finger(finger) } else { .ground(y: Self.planks, sides: 56...256) }
     }
 }
 #endif
