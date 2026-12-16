@@ -8,7 +8,7 @@ public enum HarbourBoat: CaseIterable, Hashable, Sendable {
     case food
     /// Whom he calls in the rough hours: a telephone on its sail, a light in its cabin.
     case roughHours
-    /// Knows babies: small clothes on its line.
+    /// Knows babies: two mugs on a table, for a chat.
     case knowsBabies
 
     /// Where it waits on the water, its middle at the waterline, in the stage's units.
@@ -16,7 +16,7 @@ public enum HarbourBoat: CaseIterable, Hashable, Sendable {
         switch self {
         case .food: CGPoint(x: 219, y: 158)
         case .roughHours: CGPoint(x: 303, y: 159)
-        case .knowsBabies: CGPoint(x: 341, y: 105)
+        case .knowsBabies: CGPoint(x: 331, y: 105)
         }
     }
 
@@ -37,7 +37,7 @@ struct HarbourAnsweringBoat: View {
     @AnimatableIgnored var boat: HarbourBoat
     /// 0 a shape in the mist, 1 in its own light. It comes up slowly and stays.
     var glow: Double
-    /// -1 to 1: the steam and the small clothes.
+    /// -1 to 1: the steam.
     @AnimatableIgnored var drift = 0.0
 
     var body: some View {
@@ -79,11 +79,15 @@ struct HarbourAnsweringBoat: View {
     private var lamp: some View {
         ZStack {
             Rectangle().fill(GamePalette.plankLine).frame(width: 1.8, height: 15).offset(y: 10)
-            RoundedRectangle(cornerRadius: 2.5).fill(GamePalette.lampGlassUnlit)
-                .overlay { RoundedRectangle(cornerRadius: 2.5).fill(GamePalette.lampGlass).opacity(glow) }
-                .overlay { RoundedRectangle(cornerRadius: 2.5).stroke(GamePalette.plankLine, lineWidth: 1.2) }
-                .frame(width: 7, height: 9)
+            lampGlass
         }
+    }
+
+    private var lampGlass: some View {
+        RoundedRectangle(cornerRadius: 2.5).fill(GamePalette.lampGlassUnlit)
+            .overlay { RoundedRectangle(cornerRadius: 2.5).fill(GamePalette.lampGlass).opacity(glow) }
+            .overlay { RoundedRectangle(cornerRadius: 2.5).stroke(GamePalette.plankLine, lineWidth: 1.2) }
+            .frame(width: 7, height: 9)
     }
 
     private var food: some View {
@@ -122,20 +126,46 @@ struct HarbourAnsweringBoat: View {
         }
     }
 
+    /// A table for two under an awning: somebody is there for a chat.
     private var knowsBabies: some View {
         ZStack {
-            ForEach([-26.0, 26], id: \.self) { place in
-                Rectangle().fill(GamePalette.plankLine).frame(width: 2.2, height: 38).offset(x: place, y: -26)
+            ForEach([-27.0, 27], id: \.self) { place in
+                Rectangle().fill(GamePalette.plankLine).frame(width: 2.2, height: 44).offset(x: place, y: -30)
             }
-            HarbourSlack().stroke(HarbourPalette.rope, lineWidth: 1.4).frame(width: 52, height: 4).offset(y: -41)
-            Group {
-                HarbourSuit().fill(HarbourPalette.yellow).frame(width: 17, height: 18).offset(x: -13, y: -30)
-                HarbourSock().fill(HarbourPalette.sail).frame(width: 8, height: 13).offset(x: 3, y: -32)
-                HarbourSock().fill(HarbourPalette.red).frame(width: 8, height: 13).offset(x: 14, y: -32)
-            }
-            .rotationEffect(.degrees(drift * 2.5), anchor: UnitPoint(x: 0.5, y: -4))
-            lamp.offset(x: 26, y: -47)
+            awning.offset(y: -54)
+            // The lamp hangs between them.
+            Rectangle().fill(GamePalette.plankLine).frame(width: 1.2, height: 5).offset(y: -47)
+            lampGlass.offset(y: -41)
+            Rectangle().fill(GamePalette.woodShade).frame(width: 5, height: 12).offset(y: -13)
+            Capsule().fill(GamePalette.woodLight).frame(width: 46, height: 3.5).offset(y: -19)
+            mug(HarbourPalette.yellow, handle: -1).offset(x: -13, y: -27)
+            mug(HarbourPalette.sail, handle: 1).offset(x: 13, y: -27)
             hull(HarbourPalette.red, HarbourPalette.redShade, width: 64)
+        }
+    }
+
+    private var awning: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<7) { index in
+                UnevenRoundedRectangle(bottomLeadingRadius: 4, bottomTrailingRadius: 4)
+                    .fill(index.isMultiple(of: 2) ? HarbourPalette.red : HarbourPalette.sail)
+            }
+        }
+        .frame(width: 64, height: 12)
+    }
+
+    /// Just poured. `handle`: -1 on its left, 1 on its right.
+    private func mug(_ color: Color, handle side: CGFloat) -> some View {
+        ZStack {
+            ForEach([-2.5, 2.5], id: \.self) { place in
+                Capsule().fill(.white.opacity(0.65)).frame(width: 2.2, height: 8)
+                    .rotationEffect(.degrees(drift * 14 + place)).offset(x: place, y: -13)
+            }
+            Circle().stroke(color, lineWidth: 2.4).frame(width: 7).offset(x: side * 7)
+            UnevenRoundedRectangle(
+                topLeadingRadius: 1.5, bottomLeadingRadius: 4, bottomTrailingRadius: 4, topTrailingRadius: 1.5
+            )
+            .fill(color).frame(width: 13, height: 13)
         }
     }
 }
@@ -299,46 +329,6 @@ private struct HarbourSail: Shape {
             )
             path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
             path.closeSubpath()
-        }
-    }
-}
-
-/// A baby's suit on the line: sleeves, and two short legs.
-private struct HarbourSuit: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            let body = CGRect(
-                x: rect.minX + rect.width * 0.24, y: rect.minY, width: rect.width * 0.52, height: rect.height * 0.72
-            )
-            path.addRoundedRect(in: body, cornerSize: CGSize(width: 2, height: 2))
-            path.addRoundedRect(
-                in: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 0.26),
-                cornerSize: CGSize(width: 2, height: 2)
-            )
-            for side in [0.24, 0.54] {
-                path.addRoundedRect(
-                    in: CGRect(
-                        x: rect.minX + rect.width * side, y: rect.minY + rect.height * 0.5, width: rect.width * 0.22,
-                        height: rect.height * 0.5
-                    ),
-                    cornerSize: CGSize(width: 1.6, height: 1.6)
-                )
-            }
-        }
-    }
-}
-
-private struct HarbourSock: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.addRoundedRect(
-                in: CGRect(x: rect.minX, y: rect.minY, width: rect.width * 0.6, height: rect.height),
-                cornerSize: CGSize(width: 1.6, height: 1.6)
-            )
-            path.addRoundedRect(
-                in: CGRect(x: rect.minX, y: rect.maxY - rect.height * 0.4, width: rect.width, height: rect.height * 0.4),
-                cornerSize: CGSize(width: 2.4, height: 2.4)
-            )
         }
     }
 }

@@ -20,17 +20,17 @@ extension HarbourStage {
             return HarbourCot.place(place)
         }
 
-        static let loftFloor = 140.0
+        static let loftFloor = 106.0
 
         /// Its place in the loft, among the others that are up there already: the bumper under them all, the whale on the
-        /// duvet, the rabbit on the pillow. The nest goes to the gull.
+        /// duvet, the rabbit on the pillow. The nest never gets there: it goes to the gull, at the foot of the ladder.
         func loft(with others: Set<Gift>) -> CGPoint {
             let floor = Self.loftFloor - (others.contains(.bumper) ? 10 : 0)
             return switch self {
             case .bumper: CGPoint(x: 333, y: Self.loftFloor - 4.5)
             case .whale: CGPoint(x: 311, y: floor - (others.contains(.duvet) ? 41 : 14))
             case .duvet: CGPoint(x: 314, y: floor - 14)
-            case .nest: CGPoint(x: 333, y: 53)
+            case .nest: CGPoint(x: HarbourCot.gull.x, y: HarbourCot.gull.y - 11)
             case .wedge: CGPoint(x: 335, y: floor - 8)
             case .pillow: CGPoint(x: 356, y: floor - 10)
             case .rabbit: CGPoint(x: 357, y: floor - (others.contains(.pillow) ? 33 : 14))
@@ -93,10 +93,17 @@ struct HarbourGiftView: View {
 
     // MARK: Padding
 
-    /// Round the cot, tied on with bows; a strip once they are undone.
+    /// All the way round the cot, tied on with bows; a strip once they are undone.
     private var bumper: some View {
         let light = Color(rgb: 0xCBE7D6), shade = Color(rgb: 0x8FBFA9)
         return ZStack {
+            // Along the near bars.
+            RoundedRectangle(cornerRadius: 11)
+                .fill(LinearGradient(colors: [light, shade], startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    HStack(spacing: 30) { ForEach(0..<7) { _ in sailboat } }
+                }
+                .frame(width: 292, height: 30).offset(y: 96).opacity(isInCot ? 1 : 0)
             ForEach([-1.0, 1], id: \.self) { side in
                 RoundedRectangle(cornerRadius: 9)
                     .fill(LinearGradient(colors: [shade, light], startPoint: .top, endPoint: .bottom))
@@ -117,10 +124,17 @@ struct HarbourGiftView: View {
                 Capsule().fill(Color(rgb: 0x6FA48C).opacity(0.7)).frame(width: 2, height: 21).offset(x: place + 17.5)
                     .opacity(index == 6 ? 0 : 1)
                 // A little boat on each.
-                HeroTrapezoid(topRatio: 1.7).fill(Color(rgb: 0x4E8F9E)).frame(width: 10, height: 5).offset(x: place, y: 6)
-                HeroTrapezoid(topRatio: 0).fill(.white).frame(width: 12, height: 11).offset(x: place, y: -3.5)
+                sailboat.offset(x: place)
             }
         }
+    }
+
+    private var sailboat: some View {
+        ZStack {
+            HeroTrapezoid(topRatio: 1.7).fill(Color(rgb: 0x4E8F9E)).frame(width: 10, height: 5).offset(y: 6)
+            HeroTrapezoid(topRatio: 0).fill(.white).frame(width: 12, height: 11).offset(y: -3.5)
+        }
+        .frame(width: 12, height: 20)
     }
 
     /// Thick, with a corner turned over.
@@ -178,27 +192,32 @@ struct HarbourGiftView: View {
         .frame(width: 84, height: 47)
     }
 
-    /// With its bow.
+    /// Embroidered by hand: every line of it is stitches.
     private var pillow: some View {
-        ZStack {
+        let stitches = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3.2, 3.4])
+        return ZStack {
             HarbourPillow()
                 .fill(LinearGradient(colors: [.white, Color(rgb: 0xE3C9D6)], startPoint: .top, endPoint: .bottom))
                 .frame(width: 82, height: 54)
             HarbourPillow().stroke(Color(rgb: 0xC99FB4), style: StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
-                .frame(width: 70, height: 43)
-            // Embroidered by hand, in two colours.
+                .frame(width: 71, height: 44)
+            Image(systemName: "heart.fill").font(.system(size: 22)).foregroundStyle(HarbourPalette.red.opacity(0.2))
+            HarbourHeart().stroke(HarbourPalette.red, style: stitches).frame(width: 25, height: 23)
+            // A flower in cross-stitch on either side.
             ForEach([-1.0, 1], id: \.self) { side in
-                Image(systemName: "heart").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(rgb: 0x7C6BC4))
-                    .offset(x: side * 24, y: 1)
-                ForEach([-14.0, 14], id: \.self) { place in
-                    Image(systemName: "plus").font(.system(size: 6, weight: .black)).foregroundStyle(HarbourPalette.red)
-                        .offset(x: side * 24, y: place)
+                ForEach(0..<5) { index in
+                    let spot = Self.flower[index]
+                    Image(systemName: "xmark").font(.system(size: 5.5, weight: .black))
+                        .foregroundStyle(index == 0 ? HarbourPalette.yellow : Color(rgb: 0x7C6BC4))
+                        .offset(x: side * 23 + spot.x, y: spot.y)
                 }
             }
-            Capsule().fill(HarbourPalette.red).frame(width: 6, height: 46)
-            bow
         }
     }
+
+    private static let flower: [CGPoint] = [
+        .zero, CGPoint(x: -5.5, y: 0), CGPoint(x: 5.5, y: 0), CGPoint(x: 0, y: -5.5), CGPoint(x: 0, y: 5.5)
+    ]
 
     private var bow: some View {
         ZStack {
@@ -301,6 +320,21 @@ private struct HarbourPillow: Shape {
             path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - 5), control: CGPoint(x: rect.minX - 2, y: rect.maxY + 2))
             path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY + 5), control: CGPoint(x: rect.minX + dent, y: rect.midY))
             path.addQuadCurve(to: CGPoint(x: rect.minX + 5, y: rect.minY), control: CGPoint(x: rect.minX - 2, y: rect.minY - 2))
+        }
+    }
+}
+
+private struct HarbourHeart: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            let dip = CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.28), tip = CGPoint(x: rect.midX, y: rect.maxY)
+            for side in [1.0, -1] {
+                path.move(to: dip)
+                path.addCurve(
+                    to: tip, control1: CGPoint(x: rect.midX + side * rect.width * 0.28, y: rect.minY - rect.height * 0.3),
+                    control2: CGPoint(x: rect.midX + side * rect.width * 0.95, y: rect.minY + rect.height * 0.4)
+                )
+            }
         }
     }
 }

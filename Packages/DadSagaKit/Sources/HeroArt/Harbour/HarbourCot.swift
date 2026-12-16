@@ -7,6 +7,8 @@ import SwiftUI
 struct HarbourCot: View {
     /// The cot is described larger than it is here, and stands left of the middle.
     nonisolated static let scale = 0.84
+    /// Where the gull stands, at the foot of the ladder, and where it moves into the nest.
+    nonisolated static let gull = CGPoint(x: 327, y: 285)
 
     let gifts: [HarbourStage.PlacedGift]
     /// How far down his hand presses the mattress, 0 to 1; `nil` without his hand. The mattress doesn't give.
@@ -27,11 +29,13 @@ struct HarbourCot: View {
         ZStack {
             HarbourPicture {
                 room
-                loft(hasNest: inLoft.contains(.nest))
+                loft
                 Self.atTheCot {
                     teddy
                     inside
                 }
+                HarbourGull(activity: gull, hasNest: inLoft.contains(.nest), beat: beat).scaleEffect(0.86, anchor: .bottom)
+                    .frame(width: 1, height: 1).position(Self.gull)
             }
             HarbourPicture {
                 Self.atTheCot {
@@ -94,34 +98,27 @@ struct HarbourCot: View {
         }
     }
 
-    /// For what isn't for the cot: up a ladder, beside it and never over it. The gull has the top.
-    private func loft(hasNest: Bool) -> some View {
+    /// For what isn't for the cot: up a ladder, beside it and never over it.
+    private var loft: some View {
         ZStack {
             Rectangle()
                 .fill(LinearGradient(
                     colors: [Color(rgb: 0x211D42), Color(rgb: 0x312A58)], startPoint: .top, endPoint: .bottom
                 ))
-                .frame(width: 96, height: 140).position(x: 334, y: 72)
+                .frame(width: 96, height: 106).position(x: 334, y: 55)
             ladder
-            board.position(x: 334, y: 68)
-            board.position(x: 334, y: HarbourStage.Gift.loftFloor + 4)
-            Rectangle().fill(GamePalette.woodShade).frame(width: 6, height: 140).position(x: 287, y: 74)
-            HarbourGull(activity: gull, hasNest: hasNest, beat: beat).scaleEffect(0.86, anchor: .bottom)
-                .frame(width: 1, height: 1).position(x: 333, y: hasNest ? 59 : 64)
+            Rectangle().fill(wood).frame(width: 100, height: 8).position(x: 334, y: HarbourStage.Gift.loftFloor + 4)
+            Rectangle().fill(GamePalette.woodShade).frame(width: 6, height: 106).position(x: 287, y: 57)
         }
-    }
-
-    private var board: some View {
-        Rectangle().fill(wood).frame(width: 100, height: 8)
     }
 
     private var ladder: some View {
         ZStack {
-            ForEach(0..<6) { index in
-                Capsule().fill(GamePalette.wood).frame(width: 34, height: 5).position(x: 338, y: 164 + CGFloat(index) * 22)
+            ForEach(0..<8) { index in
+                Capsule().fill(GamePalette.wood).frame(width: 34, height: 5).position(x: 338, y: 126 + CGFloat(index) * 22)
             }
             ForEach([320.0, 356], id: \.self) { place in
-                Capsule().fill(wood).frame(width: 6, height: 152).position(x: place, y: 218)
+                Capsule().fill(wood).frame(width: 6, height: 184).position(x: place, y: 202)
             }
         }
     }
