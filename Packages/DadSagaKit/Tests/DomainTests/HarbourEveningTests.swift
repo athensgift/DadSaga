@@ -234,6 +234,32 @@ struct HarbourEveningTests {
         #expect(evening.advance(seconds: Self.frame) == [.did(.lower)])
     }
 
+    @Test("Given the teddy already in place, when that same moment is too quick, then it still waits")
+    func abruptAtTheEnd() {
+        var evening = Self.evening()
+        play(&evening) { $0 == .choosing }
+        _ = evening.start(.seat)
+        evening.move(by: 1)
+        #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.gently])
+        #expect(evening.advance(seconds: Self.frame) == [.did(.lower)])
+    }
+
+    @Test("Given quick moves that stop and start again, when they go on, then the teddy's wait still has an end")
+    func abruptInBursts() {
+        var evening = Self.evening()
+        play(&evening) { $0 == .choosing }
+        _ = evening.start(.seat)
+        var seconds = 0.0
+        while evening.current == .lower, seconds < 120 {
+            // Almost as long as it may wait, then one calm moment.
+            let isCalm = Int(seconds / Self.frame) % 170 == 169
+            _ = evening.advance(seconds: Self.frame, handling: isCalm ? .still : .abrupt)
+            seconds += Self.frame
+        }
+        #expect(evening.current == .straighten)
+        #expect(seconds < 20)
+    }
+
     @Test("Given a gift, when he flings it, then nobody minds")
     func flung() {
         var evening = Self.evening()
@@ -243,14 +269,16 @@ struct HarbourEveningTests {
         evening.move(by: 1)
         #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.did(.take(.pillow))])
     }
+}
 
-    // MARK: Never the same evening
+// MARK: - Never the same evening
 
+extension HarbourEveningTests {
     @Test("Given any chance, when one evening follows another, then they never match, and it starts with what was left")
     func neverTheSame() {
-        var chance = SystemRandomNumberGenerator()
-        let chances: [(Int) -> Int] = [{ _ in 0 }, { $0 - 1 }, { $0 / 2 }] + (0..<50).map { _ in
-            { Int.random(in: 0..<$0, using: &chance) }
+        let chances: [(Int) -> Int] = [{ _ in 0 }, { $0 - 1 }, { $0 / 2 }] + (1...50).map { seed in
+            // The same draws every run, so a failure can be seen again.
+            { (seed * 7919 + $0 * 104_729) % 1009 % $0 }
         }
         for random in chances {
             var last: HarbourEvening?

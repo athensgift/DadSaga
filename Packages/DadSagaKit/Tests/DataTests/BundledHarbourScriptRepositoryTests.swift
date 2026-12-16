@@ -31,6 +31,24 @@ struct BundledHarbourScriptRepositoryTests {
         #expect(script.closing.contains { $0.sourceCardID == "q-w0-systems-check" })
     }
 
+    @Test("Given a script whose every line says where it stands in the file, when mapping it, then no two pools are swapped")
+    func mapping() throws {
+        let url = try JSONResourceDataSource().url(of: "harbour-evening.json")
+        let file = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        let named = try JSONSerialization.data(withJSONObject: Self.sayingWhere(file))
+        let script = try JSONDecoder().decode(HarbourScriptDTO.self, from: named).toDomain()
+        for (name, lines) in script.pools { #expect(Set(lines.map(\.text.el)) == [name]) }
+    }
+
+    /// The same file, with the path of its pool as the words of each line.
+    private static func sayingWhere(_ value: Any, path: [String] = []) -> Any {
+        if let object = value as? [String: Any] {
+            return Dictionary(uniqueKeysWithValues: object.map { ($0, sayingWhere($1, path: path + [$0])) }) as [String: Any]
+        }
+        let name = path.joined(separator: ".")
+        return [["el": name, "en": name]]
+    }
+
     @Test("Given the bundled script and music, when the evening starts, then its song is one of the bundled tracks")
     func lullaby() async throws {
         let useCase = DefaultGetHarbourEveningUseCase(

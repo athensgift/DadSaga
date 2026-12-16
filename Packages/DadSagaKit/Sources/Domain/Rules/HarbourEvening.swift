@@ -50,7 +50,8 @@ public struct HarbourEvening: Hashable, Sendable {
             }
         }
 
-        /// Whether it goes where his finger takes it (`move(by:)`), and isn't a stroke or a hand that rests.
+        /// Whether it goes where his finger takes it, through `move(by:)`. The others are a stroke or a hand that rests:
+        /// they go on with time while he does it, and only a button moves them.
         public var followsFinger: Bool {
             switch self {
             case .pull, .lower, .buckle, .liftOut, .take, .turnDown, .call: true
@@ -114,6 +115,7 @@ public struct HarbourEvening: Hashable, Sendable {
     /// Seconds of the current act, or of the stage when there is none.
     private var elapsed = 0.0
     private var isAbrupt = false
+    /// Of the whole current act: calm moments in between don't start it again, or the act could wait forever.
     private var abruptSeconds = 0.0
 
     init(gifts: [HarbourGift], ownOrder: [Rehearsal]) {
@@ -231,6 +233,8 @@ public struct HarbourEvening: Hashable, Sendable {
         if isAbrupt {
             if !wasAbrupt { events.append(.gently) }
             abruptSeconds += seconds
+            // Even one his finger had just finished: the teddy waits until it is calm.
+            if abruptSeconds <= Pace.longestWait { return events }
         }
         elapsed += seconds * pace(of: act, handling)
         guard elapsed >= Pace.length(of: act) else { return events }
@@ -240,8 +244,7 @@ public struct HarbourEvening: Hashable, Sendable {
     }
 
     private func pace(of act: Act, _ handling: Handling) -> Double {
-        if isAbrupt { return abruptSeconds <= Pace.longestWait ? 0 : Pace.byItself }
-        if handling == .still { return Pace.byItself }
+        if isAbrupt || handling == .still { return Pace.byItself }
         return act.followsFinger ? Pace.inHand : 1
     }
 

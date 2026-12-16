@@ -34,7 +34,7 @@ struct HarbourScriptTests {
     private static let withNest = HarbourEvening(gifts: [.pillow, .nest, .whale, .wedge], ownOrder: Rehearsal.allCases)
     private static let withoutNest = HarbourEvening(gifts: [.duvet, .bumper, .rabbit, .wedge], ownOrder: Rehearsal.allCases)
 
-    /// The names of the pools for everything that happens as the hero does `order` by himself.
+    /// The names of the pools for everything that happens as the evening passes by itself.
     private func said(on evening: HarbourEvening) -> [String] {
         var evening = evening
         var names: [String] = []
@@ -70,7 +70,7 @@ struct HarbourScriptTests {
             == ["song.start", "song.verse", "song.chorus", "gently"])
     }
 
-    @Test("Given every pool but the two openings, when everything can happen, then each is said at some moment")
+    @Test("Given every pool, when everything can happen, then only the openings and \"gently\" need more than time")
     func everyPoolIsSaid() {
         let orders = Rehearsal.allCases.map { first in [first] + Rehearsal.allCases.filter { $0 != first } }
         let gifts: [[HarbourGift]] = [[.pillow, .nest, .whale, .wedge], [.duvet, .bumper, .rabbit, .wedge]]
@@ -79,5 +79,7 @@ struct HarbourScriptTests {
         })
         let never = Set(Self.script.pools.map(\.name)).subtracting(heard)
         #expect(never == ["opening", "openingBorn", "gently"])
+        #expect(Self.script.opening(isChildBorn: false) == Self.pool("opening"))
+        #expect(Self.script.opening(isChildBorn: true) == Self.pool("openingBorn"))
     }
 }

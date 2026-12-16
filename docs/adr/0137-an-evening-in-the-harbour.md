@@ -41,9 +41,10 @@ records it with its rules and its words. Accepted by the owner's merge of its pu
 
 ### 3. The words
 - `Games/harbour-evening.json`, as ADR-0133 §3 and ADR-0136 §1 decide for every game. There is one pool of lines for each
-  thing that happens, and `HarbourScript.lines(for:on:)` says which, so none is forgotten.
+  thing that happens, and `HarbourScript.lines(for:on:)` says which, and `opening(isChildBorn:)` the first, so none is forgotten.
 - **No line mentions** a partner, a bump, a birth, a due date or the child's name, or promises that a baby or the ship
-  comes. "The baby" is the part the teddy plays.
+  comes. "The baby" is the part the teddy plays. Only the opening for a born child may hint that he has already been
+  through it.
 - The closing lines are true of any evening, even one that stopped in the middle of its first rehearsal.
 - **Left out on purpose:** `b-w0-birth-day`, `b-w0-caesarean`, `q-w0-birth-partner`, `q-w0-first-aid`, `q-w0-smoke-free`.
   Labour, emergencies and smoking aren't material for a joke.

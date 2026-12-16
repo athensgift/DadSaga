@@ -15,7 +15,7 @@
     { "el": "Ένα αρκουδάκι. Απόψε κάνει το μωρό. Κακός ηθοποιός, καλή παρέα.", "en": "A teddy. Tonight it's the baby. A poor actor, and good company." }
   ],
   "choosing": [
-    { "el": "Ό,τι σου κάνει κέφι. Σειρά δεν υπάρχει, βιασύνη ούτε.", "en": "Whatever you fancy. There's no order, and no hurry." },
+    { "el": "Ό,τι σου κάνει κέφι. Σειρά δεν υπάρχει.", "en": "Whatever you fancy. There's no right order." },
     { "el": "Το αρκουδάκι δεν έχει προτίμηση. Διάλεξε εσύ, ή άσ' το στην τύχη.", "en": "The teddy has no preference. You choose, or leave it to chance." },
     { "el": "Τι λες; Ο γλάρος έχει άποψη, αλλά δεν τον ρώτησε κανείς.", "en": "What'll it be? The gull has an opinion, but nobody asked." }
   ],
@@ -27,7 +27,7 @@
   "seat": {
     "start": [
       { "el": "Το ταξί του Λιμανιού, το κάθισμα στημένο. Κατέβασε μέσα το αρκουδάκι, σιγά.", "en": "The harbour taxi, the seat already fitted. Lower the teddy in, slowly." },
-      { "el": "Το κάθισμα έτοιμο. Ο επιβάτης κρέμεται απ' το δάχτυλό σου. Βάλ' τον μέσα.", "en": "The seat is ready. The passenger is dangling from your finger. In it goes." }
+      { "el": "Το κάθισμα έτοιμο. Ο επιβάτης αιωρείται, ατάραχος. Βάλ' τον μέσα.", "en": "The seat is ready. The passenger dangles, unmoved. In it goes." }
     ],
     "gull": [
       { "el": "Το κάθισμα έχει ήδη επιβάτη. Ο γλάρος κάνει πως δεν σε βλέπει.", "en": "The seat already has a passenger. The gull pretends not to see you." },
@@ -115,7 +115,7 @@
   "song": {
     "start": [
       { "el": "Δοκιμάζεις ένα τραγούδι στο αρκουδάκι. Δύσκολο κοινό: δεν χειροκροτεί ποτέ.", "en": "You try a song out on the teddy. A tough crowd: it never applauds." },
-      { "el": "Ένα τραγούδι, σιγανά. Οι νότες φεύγουν απ' το δάχτυλό σου, προς τη θάλασσα.", "en": "A song, quietly. The notes leave your finger and head out to sea." }
+      { "el": "Ένα τραγούδι, σιγανά. Οι νότες φεύγουν μία μία προς τη θάλασσα.", "en": "A song, quietly. One by one, the notes head out to sea." }
     ],
     "verse": [
       { "el": "Μετά την πρώτη στροφή μπήκε κι ο γλάρος. Τα λόγια δεν τα ξέρει. Δεν τον νοιάζει.", "en": "After verse one the gull joins in. It doesn't know the words, and doesn't mind." },

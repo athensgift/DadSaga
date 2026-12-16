@@ -114,6 +114,8 @@ public struct HarbourScript: Hashable, Sendable {
         self.closing = closing
     }
 
+    public func opening(isChildBorn: Bool) -> [GameLine] { isChildBorn ? openingBorn : opening }
+
     /// What can be said about `event` on this `evening`.
     public func lines(for event: HarbourEvening.Event, on evening: HarbourEvening) -> [GameLine] {
         switch event {
