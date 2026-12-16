@@ -15,10 +15,12 @@ public struct SwampNightScene: Equatable, Sendable {
 
     public let mood: Mood
     public let picture: Picture
+    /// Notes rise around him: he has begun to sing.
+    public let hasNotes: Bool
     /// The picture for VoiceOver: how the baby is.
     public let spoken: String
     public let comforts: [GameChoice<SwampComfort>]
-    /// For rocking, with a button that does it for him.
+    /// What to do now, and for what he has begun, the button that does it for him.
     public let help: GameHelp?
     /// The button that lays the baby down, once it is drowsy.
     public let layDown: String?

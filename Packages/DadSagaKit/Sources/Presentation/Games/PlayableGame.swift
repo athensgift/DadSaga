@@ -20,8 +20,8 @@ protocol PlayableGame: AnyObject {
     /// Whether the phone must not lock by itself now.
     var keepsScreenOn: Bool { get }
     var closeTitle: String { get }
-    /// For a game whose line he can tap once he has read it, what that does, for VoiceOver.
-    var goOnTitle: String? { get }
+    /// What a tap on the line does once he has read it, for VoiceOver.
+    var goOnTitle: String { get }
 
     func onAppear() async
     /// `seconds` passed on screen.
@@ -34,9 +34,9 @@ protocol PlayableGame: AnyObject {
 }
 
 extension PlayableGame {
+    /// Left alone for so many seconds, the phone may lock as usual.
+    static var untouchedSeconds: Double { 120 }
     var clicks: Int { 0 }
-    var goOnTitle: String? { nil }
-    func goOn() {}
 }
 
 /// What to do with his finger now, and a button that does it for him.

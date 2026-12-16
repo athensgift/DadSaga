@@ -11,8 +11,6 @@ import Observation
 @Observable
 public final class HarbourEveningViewModel: PlayableGame {
     private static let songVolume = 0.4
-    /// Left alone for so many seconds, the phone may lock as usual.
-    private static let untouchedSeconds = 120.0
 
     public private(set) var state = GameState<HarbourEveningScene>.loading
     public var line: NarratedLine? { narrator.line }
@@ -31,7 +29,7 @@ public final class HarbourEveningViewModel: PlayableGame {
     public let player: HarbourPlayer
     public private(set) var keepsScreenOn = false
     public let closeTitle: String
-    public let goOnTitle: String?
+    public let goOnTitle: String
 
     @ObservationIgnored private let getEvening: any GetHarbourEveningUseCase
     @ObservationIgnored private let last: LastHarbourEvening
@@ -78,7 +76,7 @@ public final class HarbourEveningViewModel: PlayableGame {
         self.last = last
         self.music = music
         self.random = random
-        narrator = GameNarrator(locale: locale, readsToTheEnd: true, random: random)
+        narrator = GameNarrator(locale: locale, random: random)
         strings = Strings(locale: locale)
         closeTitle = strings.text("Close")
         goOnTitle = strings.text("Go on")
@@ -215,7 +213,7 @@ extension HarbourEveningViewModel {
 
     /// The line that waits; a word about too quick a hand, while it is; or else what comes next, once all has been read.
     private func speakUp(isAbrupt: Bool) {
-        narrator.speakUp(isAbrupt: false, now: [], quiet: nil)
+        narrator.speakUp()
         owesGently = owesGently && isAbrupt
         guard narrator.isSettled else { return }
         if owesGently {

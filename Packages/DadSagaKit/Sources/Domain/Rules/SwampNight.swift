@@ -1,7 +1,8 @@
 /// One night in the Swamp: the baby cries and the dad finds out what it wants (ADR-0133 §1).
 ///
-/// Pure, with no clock: the screen says how much time passed. Calm only rises, whatever he does, and being held is
-/// enough in the end, so every night ends with the baby in its cot and none can be lost (ADR-0006).
+/// Pure, with no clock: the screen says how much time passed, and when its words have been read. The baby calms because it
+/// is held, and that only rises, so no night can be lost (ADR-0006). What the dad does goes on only under his hand, and
+/// what he lets go half way stays as he left it (ADR-0139 §1).
 public struct SwampNight: Hashable, Sendable {
     /// The world it is played in.
     public static let worldID = "w1-swamp"
@@ -29,6 +30,8 @@ public struct SwampNight: Hashable, Sendable {
         case settled(found: Comfort?)
         /// The phone moved abruptly; the swaying waits.
         case gently
+        /// The crying grew softer while he only held the baby.
+        case eased
         case drowsy
         case asleep
     }
@@ -47,21 +50,18 @@ public struct SwampNight: Hashable, Sendable {
         /// What a comfort that isn't the answer brings, the first time and after that.
         static let firstTry = 0.1
         static let laterTry = 0.03
-        /// As far as they can bring it: he has a moment to see how the baby took it before the crying stops by itself.
-        static let triesUpTo = 0.56
+        /// As far as they can bring it: he has the time to read how the baby took it, and to try something else, before the
+        /// crying stops by itself.
+        static let triesUpTo = 0.45
+    }
 
-        /// With no gesture of his, whatever he started goes on by itself, more slowly. The nappy barely moves: it is his
-        /// finger's to slide.
-        static func byItself(_ comfort: Comfort) -> Double { comfort == .nappy ? 0.2 : 0.5 }
-
-        /// Seconds a comfort takes, with his gesture, before the baby shows how it took it.
-        static func length(of comfort: Comfort) -> Double {
-            switch comfort {
-            case .feed, .rocking: 8
-            case .nappy: 5
-            case .song: 10
-            case .hug: 6
-            }
+    /// Seconds of his gesture a comfort takes before the baby shows how it took it.
+    public static func seconds(of comfort: Comfort) -> Double {
+        switch comfort {
+        case .feed, .rocking: 8
+        case .nappy: 5
+        case .song: 10
+        case .hug: 6
         }
     }
 
@@ -77,8 +77,6 @@ public struct SwampNight: Hashable, Sendable {
     private var elapsed = 0.0
     private var tried: Set<Comfort> = []
     private var isAbrupt = false
-    /// Whether the current comfort began while the baby still had crying to do: only then is it waited for.
-    private var isWaitedFor = false
 
     public init(need: Comfort) {
         self.need = need
@@ -103,8 +101,11 @@ public struct SwampNight: Hashable, Sendable {
     /// How far what he is doing has come while the baby cries, from 0 to 1.
     public var progress: Double {
         guard stage == .crying, let current else { return 0 }
-        return min(1, elapsed / Pace.length(of: current))
+        return min(1, elapsed / Self.seconds(of: current))
     }
+
+    /// He has done all of it, and the baby shows how it took it at `goOn()`.
+    public var isDone: Bool { progress >= 1 }
 
     /// Whether he can start `comfort` now.
     public func offers(_ comfort: Comfort) -> Bool {
@@ -117,90 +118,75 @@ public struct SwampNight: Hashable, Sendable {
 
     /// He starts something, dropping what he was doing. Doing it already changes nothing.
     public mutating func start(_ comfort: Comfort) {
-        guard offers(comfort), comfort != current else { return }
+        guard offers(comfort), comfort != current, !isDone else { return }
         current = comfort
         elapsed = 0
         isAbrupt = false
-        isWaitedFor = calm < Pace.settled
     }
 
     /// The nappy moves with his finger: `part` of the whole change, from 0 to 1.
     public mutating func change(by part: Double) {
         guard current == .nappy, stage == .crying, part > 0 else { return }
-        elapsed += part * Pace.length(of: .nappy)
+        elapsed += part * Self.seconds(of: .nappy)
     }
 
-    /// `seconds` pass. `handling` is his gesture for what he is doing, and counts only while he does something.
-    public mutating func advance(seconds: Double, handling: Handling = .still) -> [Event] {
-        guard seconds > 0 else { return [] }
-        var events: [Event] = []
-        if current != nil {
-            if handling == .abrupt, !isAbrupt { events.append(.gently) }
-            isAbrupt = handling == .abrupt
-        }
+    /// `seconds` pass. `handling` is his gesture for what he is doing, and counts only while he does something: with none,
+    /// only the baby's calm rises.
+    public mutating func advance(seconds: Double, handling: Handling = .still) -> Event? {
+        guard seconds > 0 else { return nil }
+        let before = mood
+        let isAtIt = current != nil && handling == .gentle
+        let wasAbrupt = isAbrupt
+        isAbrupt = current != nil && !isDone && handling == .abrupt
         switch stage {
-        case .crying: events += cry(seconds: seconds, handling: handling)
-        case .awake: events += lull(seconds: seconds, handling: handling)
-        case .drowsy:
-            calm = min(1, calm + seconds * (1 - Pace.sleepy) / Pace.drowsy)
-            if calm >= 1 { events += layDown() }
+        case .crying:
+            calm = min(Pace.settled, calm + seconds * Pace.settled / Pace.crying)
+            if isAtIt { elapsed += seconds }
+        case .awake:
+            let rate = 1 / (isAtIt ? Pace.lulled : Pace.awake)
+            calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) * rate)
+        case .drowsy: calm = min(1, calm + seconds * (1 - Pace.sleepy) / Pace.drowsy)
         case .inCot: break
         }
-        return events
+        if isAbrupt, !wasAbrupt { return .gently }
+        return current == nil && mood != before ? .eased : nil
     }
 
-    /// Into the cot, on its back. Only a drowsy baby is laid down.
-    public mutating func layDown() -> [Event] {
-        guard stage == .drowsy else { return [] }
+    /// The words on screen have been read: how the baby took what he did, or what being held has brought. What he began and
+    /// left half way isn't taken from his hands while the baby cries. Once it is awake, all he can do is hold it some way,
+    /// and it may grow drowsy in any.
+    public mutating func goOn() -> Event? {
+        switch stage {
+        case .crying:
+            guard let comfort = current else { return calm >= Pace.settled ? settle(found: nil) : nil }
+            guard isDone else { return nil }
+            if comfort == need { return settle(found: comfort) }
+            let soothing = tried.insert(comfort).inserted ? Pace.firstTry : Pace.laterTry
+            calm = max(calm, min(Pace.triesUpTo, calm + soothing))
+            current = nil
+            return .tried(comfort)
+        case .awake:
+            guard calm >= Pace.sleepy else { return nil }
+            stage = .drowsy
+            current = nil
+            return .drowsy
+        case .drowsy, .inCot: return nil
+        }
+    }
+
+    /// He lays it in the cot, on its back. Only a drowsy baby is laid down.
+    public mutating func layDown() -> Event? {
+        guard stage == .drowsy else { return nil }
         calm = 1
         stage = .inCot
-        return [.asleep]
+        return .asleep
     }
 
-    private mutating func cry(seconds: Double, handling: Handling) -> [Event] {
-        calm = min(Pace.settled, calm + seconds * Pace.settled / Pace.crying)
-        if let comfort = current {
-            elapsed += seconds * pace(of: comfort, handling)
-            if elapsed >= Pace.length(of: comfort) {
-                if comfort == need { return settle(found: comfort) }
-                let soothing = tried.insert(comfort).inserted ? Pace.firstTry : Pace.laterTry
-                calm = max(calm, min(Pace.triesUpTo, calm + soothing))
-                current = nil
-                return [.tried(comfort)]
-            }
-            // Held long enough to calm down by itself, but he is doing the very thing it wanted, or is halfway through
-            // a nappy or a bottle: that ends first. One begun after that isn't waited for, or changing his mind could
-            // hold the night open forever.
-            if isWaitedFor, !isAbrupt, comfort == need || comfort == .nappy || comfort == .feed { return [] }
-        }
-        return calm >= Pace.settled ? settle(found: nil) : []
-    }
-
-    private func pace(of comfort: Comfort, _ handling: Handling) -> Double {
-        switch handling {
-        case .gentle: 1
-        case .still: Pace.byItself(comfort)
-        case .abrupt: 0
-        }
-    }
-
-    private mutating func settle(found: Comfort?) -> [Event] {
+    private mutating func settle(found: Comfort?) -> Event {
         calm = Pace.settled
         stage = .awake
         isFound = found != nil
         current = nil
-        isAbrupt = false
-        return [.settled(found: found)]
-    }
-
-    private mutating func lull(seconds: Double, handling: Handling) -> [Event] {
-        let lulling = current.map { pace(of: $0, handling) } ?? 0
-        let rate = 1 / Pace.awake + (1 / Pace.lulled - 1 / Pace.awake) * lulling
-        calm = min(Pace.sleepy, calm + seconds * (Pace.sleepy - Pace.settled) * rate)
-        guard calm >= Pace.sleepy else { return [] }
-        stage = .drowsy
-        current = nil
-        isAbrupt = false
-        return [.drowsy]
+        return .settled(found: found)
     }
 }

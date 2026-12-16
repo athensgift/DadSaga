@@ -23,7 +23,7 @@ struct SwampNightView: View {
     @ViewBuilder
     private func controls(_ scene: SwampNightScene) -> some View {
         if let help = scene.help {
-            GameHelpView(help: help) { viewModel.rockOnce() }
+            GameHelpView(help: help) { viewModel.act() }
         }
         if !scene.comforts.isEmpty {
             GameChoiceGrid(choices: scene.comforts) { viewModel.choose($0) }

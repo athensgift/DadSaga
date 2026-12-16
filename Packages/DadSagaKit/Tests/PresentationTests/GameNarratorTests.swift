@@ -13,67 +13,14 @@ struct GameNarratorTests {
         names.map { GameLine(text: LocalizedText(el: "\($0) (el)", en: $0)) }
     }
 
-    private func speakUp(isAbrupt: Bool = false, quiet: [GameLine]? = nil) {
-        sut.speakUp(isAbrupt: isAbrupt, now: pool("now"), quiet: quiet)
-    }
-
-    @Test("Given a held line, when another follows it, then it waits until the first has been read")
-    func follows() {
-        sut.say(pool("tried"), holds: true)
-        sut.pass(seconds: 2.4)
-        sut.follow(with: pool("answer"))
-        speakUp()
-        #expect(sut.line?.text == "tried")
-
-        sut.pass(seconds: 0.2)
-        speakUp()
-        #expect(sut.line?.text == "answer")
-    }
-
-    @Test("Given a line that isn't held, or one long read, when another follows it, then it is said at once")
-    func followsAtOnce() {
-        sut.say(pool("opening"))
-        sut.follow(with: pool("first"))
-        #expect(sut.line?.text == "first")
-        sut.pass(seconds: 2.5)
-        sut.follow(with: pool("second"))
-        #expect(sut.line?.text == "second")
-    }
-
     @Test("Given a line that waits, when the game interrupts, then the waiting one is never said")
     func interrupts() {
-        sut.say(pool("tried"), holds: true)
+        sut.say(pool("tried"))
         sut.follow(with: pool("answer"))
         sut.interrupt(with: pool("another"))
         sut.pass(seconds: 60)
-        speakUp()
+        sut.speakUp()
         #expect(sut.line?.text == "another")
-    }
-
-    @Test("Given \"gently\", when he goes on abruptly, then it stays, and gives way only once he is calm")
-    func gently() {
-        sut.sayGently(pool("gently"))
-        sut.pass(seconds: 2)
-        speakUp()
-        #expect(sut.line?.text == "gently")
-        sut.pass(seconds: 2)
-        speakUp(isAbrupt: true)
-        #expect(sut.line?.text == "gently")
-        speakUp()
-        #expect(sut.line?.text == "now")
-    }
-
-    @Test("Given a quiet while, when there is something to add, then a new line comes, and with nothing to add none does")
-    func quiet() {
-        sut.say(pool("opening"))
-        sut.pass(seconds: 8.9)
-        speakUp(quiet: pool("quiet"))
-        #expect(sut.line?.text == "opening")
-        sut.pass(seconds: 0.2)
-        speakUp(quiet: nil)
-        #expect(sut.line?.text == "opening")
-        speakUp(quiet: pool("quiet"))
-        #expect(sut.line?.text == "quiet")
     }
 
     @Test("Given a pool said again, when it has another line, then that comes, and when it hasn't, the same is still news")
@@ -100,30 +47,39 @@ struct GameNarratorTests {
         #expect(asked == [2])
     }
 
-    @Test("Given words read to the end, when one follows another, then it waits a slow read, never under four seconds")
+    @Test("Given a line, when another follows it, then it waits a slow read, never under four seconds")
     func readsToTheEnd() {
         for (count, seconds) in [(20, 4.0), (36, 4.0), (95, 1 + 95.0 / 12)] {
-            let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }
+            let sut = GameNarrator(locale: Locale(identifier: "en_US")) { _ in 0 }
             sut.say(pool(String(repeating: "a", count: count)))
             sut.follow(with: pool("next"))
             sut.pass(seconds: seconds - 0.1)
-            sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+            sut.speakUp()
             #expect(sut.isWaiting && sut.line?.text.count == count)
             sut.pass(seconds: 0.2)
-            sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+            sut.speakUp()
             #expect(sut.line?.text == "next")
             #expect(!sut.isWaiting && !sut.isSettled, "this one has its own time")
         }
     }
 
-    @Test("Given words read to the end, when he says he has read one, then the next comes at once, and only that")
+    @Test("Given nothing on screen, or a line already read, when one follows, then it is said at once")
+    func followsAtOnce() {
+        sut.follow(with: pool("first"))
+        #expect(sut.line?.text == "first")
+        sut.pass(seconds: 4)
+        sut.follow(with: pool("second"))
+        #expect(sut.line?.text == "second")
+    }
+
+    @Test("Given a line, when he says he has read it, then the next comes at once, and only that")
     func hasRead() {
-        let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }
+        let sut = GameNarrator(locale: Locale(identifier: "en_US")) { _ in 0 }
         sut.say(pool("first"))
         #expect(!sut.isSettled)
         sut.follow(with: pool("next"))
         sut.hasRead()
-        sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+        sut.speakUp()
         #expect(sut.line?.text == "next")
         #expect(!sut.isSettled)
         sut.hasRead()

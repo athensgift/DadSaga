@@ -400,8 +400,9 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
 - **The Swamp's game:** "A night in the Swamp" opens full screen from home while the
   Swamp is shown for a born child. The rules are Domain's `SwampNight` and `RockingMeter`, the picture HeroArt's
   `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks or
-  gives the bottle. Nothing is stored or earned, and every night ends with the baby on its back in the cot.
-  [ADR-0133](adr/0133-a-night-in-the-swamp.md)
+  gives the bottle. Nothing is stored or earned. The baby calms because it is held; what he does goes on only
+  under his hand, and the night ends as he lays it on its back in the cot.
+  [ADR-0139](adr/0139-the-swamp-waits-for-him-too.md), [ADR-0133](adr/0133-a-night-in-the-swamp.md)
 - **The Harbour's game:** "An evening in the Harbour", a rehearsal with a teddy on the pier, for any dad. Its rules are
   Domain's `HarbourEvening`, its picture HeroArt's `HarbourStage`. Three of four rehearsals at most, and its end is always
   the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
