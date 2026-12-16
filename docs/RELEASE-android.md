@@ -199,7 +199,7 @@ to Play, on any track: it migrates a saga 1.0 recorded, with no way back.
       `1.json`'s is, and `android/data/src/test/resources/store/v2`, the store that build writes, with looks on the
       dad and the children, and its test.
 - [ ] `android/data/src/test/resources/sagacopy/v2/copy.zip`: recorded again with that build, then never again.
-- [ ] Every comment and line `git grep -n "until a 1.1 build"` lists says it is frozen.
+- [ ] Every comment and line `git grep -n "1.1 build is sent to"` lists says it is frozen.
 - [ ] On a phone, with the candidate: 1.0 from Play with a family, entries, photos and a widget, then updated
       to this build. The widget before the app is opened and after; everything there after; a copy made by 1.0
       imported. Before that update, or on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and

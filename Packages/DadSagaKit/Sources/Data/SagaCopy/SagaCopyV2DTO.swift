@@ -3,9 +3,9 @@ import Domain
 import Foundation
 
 // Format 2 of a copy of the saga (ADR-0131 §5): format 1 with a child's look, and names for the looks 1.0 didn't have.
-// Written only for a saga format 1 can't name whole. Changed in place until 1.1 ships, and FROZEN after, as format 1 is.
-// What didn't change is format 1's own: the hero's keys, the entries, the wardrobe, the titles, the manifest, the
-// checksums and the names of every other value.
+// Written only for a saga format 1 can't name whole. Changed in place until a 1.1 build is on TestFlight, and FROZEN
+// after, as format 1 is. What didn't change is format 1's own: the hero's keys, the entries, the wardrobe, the titles,
+// the manifest, the checksums and the names of every other value.
 
 struct SagaCopySagaV2: Codable, Equatable {
     struct Child: Codable, Equatable {
@@ -104,7 +104,8 @@ private extension SagaCopySagaV2.Child {
 }
 
 /// Format 2's names for the looks, both ways; every other value keeps format 1's. Each writing switch is exhaustive, so
-/// a new case doesn't compile until it has a name: here until 1.1 ships, in a new format after.
+/// a new case doesn't compile until it has a name: here until a 1.1 build is on TestFlight, in a new
+/// format after.
 enum SagaCopyNamesV2 {
     // MARK: The dad's
 

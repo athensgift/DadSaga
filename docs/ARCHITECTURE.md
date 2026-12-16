@@ -157,7 +157,8 @@ can't be read.
   own `UserDefaults`, outside the saga.
 - **A schema change:** a released schema is never edited. A change to a stored property is a new version with a stage in
   `DadSagaMigrationPlan`, and a test that opens a store from the previous version read-write (the app) and read-only
-  (the widget). Store fixtures are never regenerated. `SchemaV2` changes in place until 1.1 ships.
+  (the widget). Store fixtures are never regenerated. `SchemaV2` changes in place until
+  a 1.1 build is on TestFlight.
 
 ### Android
 
@@ -485,9 +486,9 @@ Where each release stands is in those two files. What freezes, and with which re
 | --- | --- |
 | Content ids, XP, titles and their orders, skill curves | the first store release of either app |
 | `SchemaV1`, its `StoreV1` fixture and format 1 of iOS's copy | the first App Store release |
-| `SchemaV2` and format 2 of iOS's copy, with its fixture | iOS 1.1 |
+| `SchemaV2` and format 2 of iOS's copy, with its fixture | iOS 1.1's first TestFlight build |
 | Room schema v1; the photo folder, the photo, preference and reminder file names and keys; format 1 of Android's copy and its fixture | the first Play production release |
-| Room schema v2 and format 2 of Android's copy, with its fixture | Android 1.1 |
+| Room schema v2 and format 2 of Android's copy, with its fixture | the first 1.1 build sent to Play, on any track |
 
 What ships is recorded at that release, as its checklist says.
 

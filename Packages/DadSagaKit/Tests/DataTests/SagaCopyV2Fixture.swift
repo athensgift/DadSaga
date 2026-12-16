@@ -3,7 +3,7 @@ import Foundation
 
 /// What the format-2 copy in `Fixtures/SagaCopyV2` holds (ADR-0131 §5): looks 1.0 has no name for, on the dad, on a
 /// child and on a removed one, beside a child with nothing chosen. Its one photo is format 1's fixture's. Recorded by
-/// `SagaCopyV2Tests.record`, again only until 1.1 ships.
+/// `SagaCopyV2Tests.record`, again only until a 1.1 build is on TestFlight.
 enum SagaCopyV2Fixture {
     static let photoID = SagaCopyV1Fixture.photoIDs[0]
 
