@@ -94,7 +94,9 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
             picture(scene, $stage)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             panel(scene)
-                .frame(maxWidth: .infinity, maxHeight: fold == nil && !isWide ? columnPanelHeight : .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Its own height, not at most that: the column would share itself out in halves and cut a taller one.
+                .frame(height: fold == nil && !isWide ? columnPanelHeight : nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
@@ -102,8 +104,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
     }
 
     /// Steady while the buttons come and go, so the picture doesn't jump; larger text gets more, and then it scrolls.
-    private var columnPanelHeight: CGFloat {
-        guard size.height > 0 else { return .infinity }
+    private var columnPanelHeight: CGFloat? {
+        guard size.height > 0 else { return nil }
         return min(size.height * 0.62, max(size.height * 0.45, panelHeight))
     }
 

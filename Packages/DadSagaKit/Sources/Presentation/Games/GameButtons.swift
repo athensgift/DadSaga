@@ -30,18 +30,8 @@ struct GameEndingButtons: View {
 
     var body: some View {
         PrimaryButton(ending.goodNight, action: onLeave)
-        GameSecondaryButton(title: ending.another, action: onPlayAnother)
-    }
-}
-
-/// As wide as the panel, and quieter than the choices over it.
-struct GameSecondaryButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(DSFont.headline).frame(maxWidth: .infinity)
+        Button(action: onPlayAnother) {
+            Text(ending.another).font(DSFont.headline).frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)

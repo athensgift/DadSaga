@@ -35,7 +35,12 @@ struct HarbourEveningView: View {
             GameChoiceGrid(choices: scene.rehearsals) { viewModel.choose($0) }
         }
         if let enough = scene.enough {
-            GameSecondaryButton(title: enough) { viewModel.enough() }
+            // Always there and never pressing: quieter than what he is doing.
+            Button(enough) { viewModel.enough() }
+                .font(DSFont.subheadline)
+                .foregroundStyle(DSColor.accent)
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
         }
         if let ending = scene.ending {
             GameEndingButtons(ending: ending, onLeave: onClose) { viewModel.anotherEvening() }

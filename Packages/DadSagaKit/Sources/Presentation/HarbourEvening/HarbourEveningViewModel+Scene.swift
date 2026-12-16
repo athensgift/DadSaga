@@ -85,7 +85,7 @@ private extension Rehearsal {
         switch self {
         case .seat: "car.fill"
         case .cot: "bed.double.fill"
-        case .lamp: "light.beacon.max.fill"
+        case .lamp: "lightbulb.max.fill"
         case .song: "music.note"
         }
     }

@@ -7,6 +7,7 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
     let choices: [GameChoice<ID>]
     let onChoose: (ID) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         GameChoiceRows(mostInRow: dynamicTypeSize.isAccessibilitySize ? 1 : 3, spacing: DSSpacing.s) {
@@ -15,7 +16,10 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
                     if dynamicTypeSize.isAccessibilitySize {
                         Label(choice.title, systemImage: choice.symbol).font(DSFont.headline)
                     } else {
-                        VStack(spacing: DSSpacing.xs) {
+                        // Beside its title on a phone on its side, where every row counts.
+                        let parts = verticalSizeClass == .compact
+                            ? AnyLayout(HStackLayout(spacing: DSSpacing.xs)) : AnyLayout(VStackLayout(spacing: DSSpacing.xs))
+                        parts {
                             Image(systemName: choice.symbol).font(DSFont.symbol).frame(height: 26)
                             Text(choice.title).font(DSFont.subheadline).lineLimit(1).minimumScaleFactor(0.8)
                         }
