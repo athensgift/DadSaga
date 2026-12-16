@@ -414,7 +414,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   words are here so far: Domain's `PlainsMorning` and `plains-morning.json`, with no drawing, no screen and no way in.
   [ADR-0140](adr/0140-a-morning-in-the-plains.md)
 - **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle. Only
-  its rules and words are here so far: Domain's `RainyDay` and `rainy-day.json`, with no drawing, no screen and no way in.
+  its rules, words and drawings are here so far: Domain's `RainyDay`, `rainy-day.json` and HeroArt's `NoLandStage`, with no
+  screen and no way in.
   [ADR-0143](adr/0143-off-to-the-puddles.md)
 
 ## 11. Android and the contract

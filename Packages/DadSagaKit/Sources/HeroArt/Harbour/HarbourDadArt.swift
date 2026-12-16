@@ -31,7 +31,9 @@ enum HarbourDadArt {
         let hands = Hauling(hauled)
         let body = GameDadArt.quiet(dad, pose: prepared(pose, look: 1.6))
         return body.replacing(["body"]) { body in
-            var body = withArms(body, [Arm(dad, .left, hand: hands.left), Arm(dad, .right, hand: hands.right)], holding: rope)
+            var body = body.withArms(
+                [GameDadArm(dad, .left, hand: hands.left), GameDadArm(dad, .right, hand: hands.right)], holding: rope
+            )
             body.rotation = .degrees(-hands.lean, y: feet)
             return body
         }
@@ -98,54 +100,13 @@ enum HarbourDadArt {
             held.scale = ArtScale(x: 0.46, y: 0.46)
             held.offset = ArtVector(x: isHugging ? -9 : -12, y: isHugging ? -3 : 1)
             held.rotation = .degrees(isHugging ? 13 : 4)
-            return withArms(body, [
+            return body.withArms([
                 // One arm under its seat, the other round it.
-                Arm(dad, .left, elbow: ArtVector(x: -27, y: 28), hand: ArtVector(x: 0, y: 34)),
-                Arm(dad, .right, elbow: ArtVector(x: 29, y: 25),
+                GameDadArm(dad, .left, elbow: ArtVector(x: -27, y: 28), hand: ArtVector(x: 0, y: 34)),
+                GameDadArm(dad, .right, elbow: ArtVector(x: 29, y: 25),
                     hand: isHugging ? ArtVector(x: -3, y: 18) : ArtVector(x: 2, y: 23))
             ], holding: [held])
         }
-    }
-
-    // MARK: His arms
-
-    private enum Side: String { case left, right }
-
-    /// An arm that reaches for something: its upper half stays under what he wears on his shoulder, as his own arm does,
-    /// and its lower half is in front of all of him.
-    private struct Arm {
-        let upper: [ArtNode]
-        let lower: [ArtNode]
-
-        /// The elbow hangs between the shoulder and the hand, unless it is given.
-        init(_ dad: GameDad, _ side: Side, elbow: ArtVector? = nil, hand: ArtVector) {
-            let width = dad.style.armWidth, sleeve = dad.style.sleeve(dad.skin)
-            let shoulder = ArtVector(x: side == .left ? -dad.style.shoulderOffset : dad.style.shoulderOffset, y: 4)
-            let bend = elbow
-                ?? ArtVector(x: shoulder.x + (hand.x - shoulder.x) * 0.32, y: max(shoulder.y, hand.y) + 9)
-            // The cuff stands just before the hand, across the forearm.
-            let back = ArtVector(x: bend.x - hand.x, y: bend.y - hand.y)
-            let length = max(1, (back.x * back.x + back.y * back.y).squareRoot())
-            let cuff = ArtVector(x: hand.x + back.x / length * 6, y: hand.y + back.y / length * 6)
-            upper = [.limb("upperArm.\(side.rawValue)", from: shoulder, to: bend, width: width, sleeve)]
-            lower = [
-                .limb("forearm.\(side.rawValue)", from: bend, to: cuff, width: width, sleeve),
-                .shape("wrist.\(side.rawValue)", .capsule, width + 1, 6, .solid(dad.style.cuff), x: cuff.x, y: cuff.y,
-                       rotation: .degrees(ArtRotation.fromDown(across: -back.x, down: -back.y))),
-                .shape("palm.\(side.rawValue)", .circle, 10.5, 10.5, .solid(.skin(dad.skin, .base)), x: hand.x, y: hand.y)
-            ]
-        }
-    }
-
-    /// His body with `arms` instead of its own, and whatever those carried taken away.
-    private static func withArms(_ body: ArtNode, _ arms: [Arm], holding held: [ArtNode]) -> ArtNode {
-        var body = body
-        var parts = body.children
-        let own = parts.firstIndex { $0.part == "arm.left" } ?? parts.endIndex
-        parts.insert(contentsOf: arms.flatMap(\.upper), at: own)
-        parts.removeAll { $0.part == "arm.left" || $0.part == "arm.right" }
-        body.content = .group(parts + held + arms.flatMap(\.lower))
-        return body
     }
 
     private static func prepared(_ pose: HeroPose, look: Double) -> HeroPose {

@@ -4,10 +4,6 @@ import DesignSystem
 /// sits, goes on all fours or stands. Its age never says which: the dad does. The ground under it is at zero, in the units
 /// of its own stage (`ChildFigureArt.Proportions`).
 enum PlainsChildArt {
-    /// What is taken from the child's own drawing. `hairBehind` is there only for the hair that has it.
-    static let reliedOnHead = ["head", "hair", "face"]
-    static let reliedOnFace = ["eye.left", "eye.right", "blush.left", "blush.right", "mouth"]
-
     /// What the body does.
     enum Stance: Equatable {
         case sitting
@@ -36,7 +32,10 @@ enum PlainsChildArt {
     static func child(_ cast: PlainsCast, _ pose: Pose, idle: HeroPose = .rest) -> ArtNode {
         let size = ChildFigureArt.Proportions(cast.childStage)
         let body = Body(cast: cast, pose: pose)
-        let head = headParts(cast, pose: pose, idle: idle).map { part in
+        let head = GameChildHead.parts(
+            stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, features: cast.childFeatures,
+            look: pose.look, isLaughing: pose.isLaughing, idle: idle
+        ).map { part in
             var part = part
             part.offset = ArtVector(x: part.offset.x + body.head.x, y: part.offset.y + body.head.y)
             return part
@@ -79,34 +78,6 @@ enum PlainsChildArt {
             .shape("palm", .circle, 10, 10, base),
             .shape("hollow", .circle, 5, 5, shade, opacity: 0.5)
         ]
-    }
-
-    // MARK: Head
-
-    private static func headParts(_ cast: PlainsCast, pose: Pose, idle: HeroPose) -> [ArtNode] {
-        let figure = ChildFigureArt.figure(
-            stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, traits: .smile,
-            features: cast.childFeatures, pose: idle, isCheering: false
-        )
-        let child = figure.children.first { $0.part == "child" }?.children ?? []
-        return child.filter { $0.part == "hairBehind" || reliedOnHead.contains($0.part) }.map { part in
-            let part = part.placed(part.part)
-            return part.part == "face" ? looking(part, pose) : part
-        }
-    }
-
-    /// The face moved to where it looks, a little narrower, so that it stays on the round head.
-    private static func looking(_ face: ArtNode, _ pose: Pose) -> ArtNode {
-        var face = face
-        let across = min(1, max(-1, pose.look.x)), down = min(1, max(-1, pose.look.y))
-        face.scale = ArtScale(x: 1 - 0.16 * abs(across), y: 1)
-        face.offset = ArtVector(x: 5 * across, y: 3.5 * down)
-        guard pose.isLaughing else { return face }
-        return face.replacing(["mouth"]) { mouth in
-            var mouth = mouth
-            mouth.content = .shape(.mouth(openness: 0.85), size: ArtSize(width: 10, height: 7), paint: .solid(.ink(.ink, 0.85)))
-            return mouth
-        }
     }
 }
 
