@@ -19,8 +19,9 @@ struct HarbourHands {
     /// It finished something and hasn't left the picture: what comes next is begun with a new touch.
     var isSpent = false
     var meter = RockingMeter()
-    /// What a button asked for and hasn't been done yet, as a part of the act.
-    var owed = 0.0
+    /// How far a button has asked the act to come, from 0 to 1; `nil` once it is there. A place and not a length: many small
+    /// lengths add up to a little less than the whole, and three presses then left the act just short of done.
+    var goal: Double?
     /// Seconds of the stroke, or of the finger resting at the sea, for the notes and the heartbeat.
     var gestureSeconds = 0.0
     /// Seconds of what the picture shows on its own: the crate's lid, the teddy that looks into the cot.
@@ -92,7 +93,7 @@ extension HarbourEveningViewModel {
         hands.meter.lift()
         hands.gestureSeconds = 0
         hands.hasLetGo = false
-        hands.owed = 0
+        hands.goal = nil
         let act = evening.isDone ? nil : evening.current
         var finger = HarbourHands.Finger(start: place, place: place)
         if case .take = act, let gift = nearestGift(to: place) {
@@ -130,9 +131,9 @@ extension HarbourEveningViewModel {
     /// The button does what his finger would.
     public func act() {
         isHere()
-        hands.owed = switch evening.isDone ? nil : evening.current {
-        case .pull, .verse, .chorus: min(1, hands.owed + 1 / 3)
-        case nil: 0
+        hands.goal = switch evening.isDone ? nil : evening.current {
+        case .pull, .verse, .chorus: min(1, max(hands.goal ?? 0, evening.progress) + 1 / 3)
+        case nil: nil
         default: 1
         }
     }
@@ -172,12 +173,10 @@ extension HarbourEveningViewModel {
 
     /// What a button of his, or the teddy he let go, brings further.
     private func carryOn(seconds: Double) {
-        if hands.owed > 0 {
-            let part = min(hands.owed, seconds * Self.buttonPace)
-            let before = evening.progress
-            evening.move(by: part)
-            // A teddy that waits until it is calm is still owed it.
-            if evening.progress > before { hands.owed -= part }
+        if let goal = hands.goal {
+            evening.move(by: min(goal - evening.progress, seconds * Self.buttonPace))
+            // A teddy that waits until it is calm is still on its way there.
+            if evening.progress >= goal { hands.goal = nil }
         }
         // Also after too quick a move, when the first try counted for nothing.
         if hands.isSeated { evening.move(by: 1) }
@@ -264,7 +263,7 @@ extension HarbourEveningViewModel {
         case .liftOut: hands.lastHeld = leftOut ?? places.overTheSeat
         default: break
         }
-        hands.owed = 0
+        hands.goal = nil
         hands.pictureSeconds = 0
         hands.meter.reset()
         // The teddy stays in his hand, and a stroke or a turn of the lamp goes on into what follows.
@@ -276,7 +275,7 @@ extension HarbourEveningViewModel {
 
     /// The next act, the choice or the sea is here.
     func takeUp() {
-        hands.owed = 0
+        hands.goal = nil
         hands.pictureSeconds = 0
         hands.hasLetGo = false
         hands.isSeated = false

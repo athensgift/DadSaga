@@ -159,7 +159,7 @@ struct HarbourPierScene: View {
     private var readyForTheNight: some View {
         ZStack {
             Ellipse().fill(.black.opacity(0.22)).frame(width: 178, height: 18).position(x: 290, y: 211)
-            HarbourCotFromItsSide().position(x: 290, y: 156)
+            GameCot(baby: nil).position(x: 290, y: 156)
             HarbourCrate(lid: 0, hasTeddy: true).scaleEffect(0.82).position(x: 173, y: 200)
         }
     }

@@ -1,77 +1,51 @@
 import SwiftUI
 
-/// The cot, seen from its foot and from above. A firm, flat mattress with a fitted sheet and nothing else in it (the cards
-/// `q-w0-sleep-space` and `q-w1-cot-check`): all it can hold is the baby, on its back, its feet towards us.
+/// The cot from its side, level with the mattress: one straight line from end to end, so it is seen at once to be flat
+/// (ADR-0141). Low inside the bars, with a fitted sheet and nothing else in it (the cards `q-w0-sleep-space` and
+/// `q-w1-cot-check`): all it can hold is the baby, on its back.
 struct GameCot: View {
-    /// `nil` for an empty cot.
+    /// Lying on the level of its own zero, its feet to the left, at the foot of the cot. `nil` for an empty cot.
     let baby: ArtNode?
 
-    private let frame = LinearGradient(
-        colors: [GamePalette.woodLight, GamePalette.wood], startPoint: .top, endPoint: .bottom
-    )
+    private let wood = LinearGradient(colors: [GamePalette.woodLight, GamePalette.wood], startPoint: .top, endPoint: .bottom)
 
     var body: some View {
         ZStack {
-            headEnd
-            Trapezoid(inset: 20)
-                .fill(LinearGradient(
-                    colors: [GamePalette.sheetShade, GamePalette.sheet], startPoint: .top, endPoint: .bottom
-                ))
-                .frame(width: 166, height: 128)
-                .offset(y: -4)
-            Rectangle().fill(GamePalette.mattress).frame(width: 166, height: 8).offset(y: 63)
-            side(-1)
-            side(1)
-            if let baby { ArtView(node: baby).scaleEffect(1.18).offset(y: -34) }
-            footEnd
-        }
-    }
-
-    private var headEnd: some View {
-        ZStack {
-            ForEach(0..<7) { index in
-                Capsule().fill(GamePalette.woodShade).frame(width: 4, height: 40).offset(x: CGFloat(index) * 18 - 54, y: -84)
+            // The far side, a little higher: we look down on it only slightly.
+            bars(GamePalette.woodShade, width: 144, height: 68).offset(y: -14)
+            Capsule().fill(GamePalette.woodShade).frame(width: 150, height: 7).offset(y: -50)
+            ForEach([-1.0, 1], id: \.self) { side in
+                Path { path in
+                    path.move(to: CGPoint(x: 90 + side * 73, y: 10))
+                    path.addLine(to: CGPoint(x: 90 + side * 82, y: 23))
+                }
+                .stroke(GamePalette.wood, style: StrokeStyle(lineWidth: 7, lineCap: .round))
             }
-            Capsule().fill(GamePalette.wood).frame(width: 128, height: 8).offset(y: -104)
-        }
-    }
-
-    private func side(_ side: CGFloat) -> some View {
-        ZStack {
-            ForEach(0..<6) { index in
-                let place = CGFloat(index)
-                Capsule().fill(GamePalette.woodShade).frame(width: 4, height: 30 + place * 2)
-                    .offset(x: side * (65 + place * 3.6), y: place * 22 - 72)
+            .frame(width: 180, height: 120)
+            HeroTrapezoid(topRatio: 0.91).fill(GamePalette.sheet).frame(width: 162, height: 13).offset(y: 17)
+            Rectangle().fill(GamePalette.sheetShade).frame(width: 162, height: 11).offset(y: 29)
+            Rectangle().fill(GamePalette.woodShade).frame(width: 162, height: 5).offset(y: 37)
+            if let baby {
+                Ellipse().fill(.black.opacity(0.12)).frame(width: 112, height: 7).offset(x: -17, y: 18)
+                ArtView(node: baby).offset(x: 17, y: 19)
             }
-            Capsule().fill(GamePalette.wood).frame(width: 8, height: 146)
-                .rotationEffect(.degrees(side * -9)).offset(x: side * 76, y: -24)
-        }
-    }
-
-    private var footEnd: some View {
-        ZStack {
-            ForEach(0..<9) { index in
-                Capsule().fill(GamePalette.wood).frame(width: 5, height: 28).offset(x: CGFloat(index) * 19 - 76, y: 83)
+            // Faint in front of a baby, so that its face is seen.
+            bars(GamePalette.wood, width: 158, height: 74).offset(y: 2).opacity(baby == nil ? 1 : 0.5)
+            Capsule().fill(wood).frame(width: 170, height: 8).offset(y: -37)
+            Capsule().fill(wood).frame(width: 170, height: 8).offset(y: 40)
+            ForEach([-83.0, 83], id: \.self) { place in
+                RoundedRectangle(cornerRadius: 4).fill(wood).frame(width: 10, height: 97).offset(x: place, y: 7.5)
             }
-            Capsule().fill(frame).frame(width: 178, height: 9).offset(y: 69)
-            Capsule().fill(frame).frame(width: 178, height: 9).offset(y: 98)
-            Capsule().fill(frame).frame(width: 11, height: 78).offset(x: -88, y: 72)
-            Capsule().fill(frame).frame(width: 11, height: 78).offset(x: 88, y: 72)
         }
+        .frame(width: 180, height: 120)
     }
-}
 
-/// Narrower at the far end.
-private struct Trapezoid: Shape {
-    let inset: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            path.closeSubpath()
+    private func bars(_ wood: Color, width: CGFloat, height: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<13, id: \.self) { _ in
+                Capsule().fill(wood).frame(width: 3.6).frame(maxWidth: .infinity)
+            }
         }
+        .frame(width: width, height: height)
     }
 }

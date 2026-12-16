@@ -32,6 +32,28 @@ extension HarbourEveningViewModelTests {
         #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sut.places.overTheSeat)))
     }
 
+    @Test("Given the rope or the song, when he presses its button three times at any pace, then it is done, with no fourth press",
+          arguments: [1.0 / 120, 1.0 / 60, 1.0 / 30, 0.017, 0.05], [0.1, 0.2, 0.3, 1, 2])
+    func threePresses(frame: Double, pause: Double) async {
+        let sut = await makeSUT()
+        func press() {
+            let act = sut.evening.current
+            for _ in 0..<3 {
+                #expect(!sut.evening.isDone, "\(String(describing: act)): done too soon")
+                sut.act()
+                for _ in 0..<Int(pause / frame) { sut.tick(seconds: frame) }
+            }
+            for _ in 0..<Int(1 / frame) { sut.tick(seconds: frame) }
+            #expect(sut.evening.isDone, "\(String(describing: act)): \(sut.evening.progress)")
+        }
+        press()
+        start(.song, sut)
+        press()
+        until(sut) { sut.evening.current == .chorus }
+        sut.hands.goal = nil
+        press()
+    }
+
     @Test("Given the rope, when he drags down again and again, then the boat comes in with a tap for each hand")
     func pulls() async {
         let sut = await makeSUT()
@@ -80,7 +102,7 @@ extension HarbourEveningViewModelTests {
         let sut = await makeSUT()
         start(.seat, sut)
         until(sut) { sut.evening.current == .buckle }
-        sut.hands.owed = 0
+        sut.hands.goal = nil
         var y = 150.0
         while !sut.evening.isDone {
             sut.touch(at: CGPoint(x: 195, y: y))
@@ -184,7 +206,7 @@ extension HarbourEveningViewModelTests {
             let sut = await makeSUT()
             start(rehearsal, sut)
             if act == .press { until(sut) { sut.evening.current == .press } }
-            sut.hands.owed = 0
+            sut.hands.goal = nil
             for step in 0..<10 {
                 sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 150))
                 sut.tick(seconds: 1 / 30)
@@ -203,7 +225,7 @@ extension HarbourEveningViewModelTests {
             let sut = await makeSUT()
             start(.seat, sut)
             until(sut) { sut.evening.current == .liftOut }
-            sut.hands.owed = 0
+            sut.hands.goal = nil
             for step in 0..<10 {
                 sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 250))
                 sut.tick(seconds: 1 / 30)

@@ -69,9 +69,9 @@ public struct SwampStage: View {
                 SwampDeck()
                 SwampDadBed().position(x: 104, y: 128)
                 GameLantern(flicker: 0.5 + GameMotion.wave(time / 3.1) * 0.5).position(x: 199, y: 40)
-                GameCot(baby: picture == .inCot ? SwampBabyArt.baby(cast, mood: mood, body: .onBack) : nil)
-                    .scaleEffect(0.9)
-                    .position(x: 291, y: 108)
+                GameCot(baby: picture == .inCot ? SwampSleeperArt.baby(cast) : nil)
+                    .scaleEffect(0.95)
+                    .position(x: 291, y: 155)
                 figure(pose: pose)
                 if picture == .inCot {
                     sleep(time: time)
@@ -154,7 +154,7 @@ public struct SwampStage: View {
             Image(systemName: "zzz")
                 .font(.system(size: 16 - CGFloat(index) * 5, weight: .black))
                 .foregroundStyle(.white.opacity(0.8 - Double(index) * 0.15))
-                .position(x: 342 - CGFloat(index) * 16, y: 8 + CGFloat(index) * 18 + drift)
+                .position(x: 326 - CGFloat(index) * 16, y: 70 + CGFloat(index) * 18 + drift)
         }
     }
 }

@@ -3,7 +3,7 @@ import DesignSystem
 /// The baby of the Swamp's night (ADR-0133 §4): the head, hair and look `ChildFigureArt` draws, with a face for each
 /// mood, on a body that lies down. Its centre is the centre of the head; the feet are below it.
 enum SwampBabyArt {
-    enum Body: CaseIterable { case inArms, onBack, onMat }
+    enum Body: CaseIterable { case inArms, onMat }
 
     /// Every part of the sitting baby that is taken or reworked here.
     static let reliedOnHead = ["head", "hair", "face"]
@@ -18,28 +18,28 @@ enum SwampBabyArt {
     static func baby(_ cast: SwampCast, mood: SwampBabyMood, body: Body, pose: HeroPose = .rest) -> ArtNode {
         let limbs = switch body {
         case .inArms: held(cast.childSkin)
-        case .onBack: onBack(cast.childSkin)
         case .onMat: onMat(cast.childSkin, pose: pose)
         }
-        return .group("baby", limbs + head(cast, mood: mood, body: body, pose: pose))
+        return .group("baby", limbs + head(cast, mood: mood, pose: pose))
     }
 
     // MARK: Head
 
     /// Ears, face and hair from the child's own drawing, moved so the head's centre is at zero.
-    private static func head(_ cast: SwampCast, mood: SwampBabyMood, body: Body, pose: HeroPose) -> [ArtNode] {
+    private static func head(_ cast: SwampCast, mood: SwampBabyMood, pose: HeroPose) -> [ArtNode] {
+        ownHead(cast, pose: pose).map { $0.placed($0.part).withMood(mood, radius: radius) }
+    }
+
+    /// The parts of `reliedOnHead` as `ChildFigureArt` draws them, with nothing on the head at night.
+    static func ownHead(_ cast: SwampCast, pose: HeroPose = .rest) -> [ArtNode] {
         var features = cast.childFeatures
-        // Nothing on the head at night, and no glasses in the cot.
         features.accessory = .off
-        if body == .onBack { features.glasses = nil }
         let figure = ChildFigureArt.figure(
             stage: .baby, gender: cast.childGender, skin: cast.childSkin, traits: .smile, features: features,
             pose: pose, isCheering: false
         )
         let child = figure.children.first { $0.part == "child" }?.children ?? []
-        return child.filter { reliedOnHead.contains($0.part) }.map { part in
-            part.placed(part.part).withMood(mood, radius: radius)
-        }
+        return child.filter { reliedOnHead.contains($0.part) }
     }
 
     // MARK: Bodies
@@ -51,11 +51,6 @@ enum SwampBabyArt {
             .shape("arm", .capsule, 9, 18, sleeve, x: -9, y: 24, rotation: .degrees(50)),
             .shape("hand", .circle, 9, 9, .solid(.skin(skin, .base)), x: -1, y: 18)
         ]
-    }
-
-    /// On its back, seen from above: arms up beside the head, legs apart.
-    private static func onBack(_ skin: AvatarSkin) -> [ArtNode] {
-        legs(spread: 14) + [torso] + arms(skin, lift: 0)
     }
 
     /// On its back on the mat: the suit open from the waist down, bare legs kicking. The nappy is drawn over it.
