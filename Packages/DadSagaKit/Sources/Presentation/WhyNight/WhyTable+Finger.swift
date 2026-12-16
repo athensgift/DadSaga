@@ -287,8 +287,7 @@ extension WhyTable {
     mutating func standTheHatAside(pace: Double) {
         items[.bucket]?.partner = nil
         let teddy = max(goal(of: .teddy), 226 + Self.besideHat)
-        items[.teddy]?.goal.x = teddy
-        items[.teddy]?.pace = pace
+        if teddy != goal(of: .teddy) { send(.teddy, to: CGPoint(x: teddy, y: WhyRoom.back), pace: pace) }
         send(.bucket, to: CGPoint(x: teddy - Self.besideHat, y: WhyRoom.back), pace: pace)
     }
 
