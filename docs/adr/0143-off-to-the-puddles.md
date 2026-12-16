@@ -52,7 +52,7 @@ words and the cuts that keep it short. Accepted by the owner's merge of its pull
 ### 4. The length
 With every line and the porch's hint read to its end, the first puddle comes within 40 seconds, also when he first pushes a
 piece onto the child, as in every dress-up game. The yard's hint holds nothing back: he can stamp while he reads it. The closing words have been read by about 80. A tap on the words' card makes it
-shorter. A Data test reckons it for many days in both languages, and fails when a longer line breaks it.
+shorter. On the screen, with a hand's pace, it is 37 to 38 seconds, and 60 to 63 to the porch. A Data test reckons it for many days in both languages, and fails when a longer line breaks it.
 
 ### 5. Safety, in the rules
 Puddles only, on the house side of the fence, none above the ankle. They go in side by side, each time. The goat never
@@ -66,6 +66,18 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - **The splash never lightens or darkens the picture:** pale drops on the glass, at most one splash a second. With Reduce
   Motion nobody hops: they stand beside the puddle, and then in it.
 
+### 6. The screen: `RainyDayView` in the games' shared frame
+- **One finger, and three things it does:** it drags a piece, taps a puddle, or holds for a bigger splash. A tap on a piece
+  puts it in his hand too. In the yard a drag leads them, and each puddle on the way gets one splash.
+- **Two hints in all,** one for the porch and one for the yard, each read once. Boots and bucket have none: the line says it.
+- **A held finger never splashes by itself:** it counts to three, and they go in when he lifts it. If the system takes the
+  touch, nothing comes of it.
+- **Water, thud and drops come as they land,** not with the tap. The thud is a firm tap on the phone, with the app's setting.
+- **Every act has a button,** the long press too. None of them points at a puddle: they go to the fullest one.
+- **With Reduce Motion** they are drawn from one place to the next, and each picture fades into the other.
+- **The way in** is home's card in the Land of No, for a born child that has reached it or is past it. Debug builds only
+  (ADR-0133 §11).
+
 ## Rejected
 - **Boots and hats one after the other without a choice of his where to hold them:** the offer is the game.
 - **An insisting hand that sometimes wins:** it would make pushing worth a try.
@@ -75,7 +87,6 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - **Sound:** it would be the app's first effect, would stop a podcast and could wake a child.
 
 ## Consequences
-- The screen and the way in from home come in a pull request of their own. Until then nothing shows.
 - A day left alone stays where it is.
 - A new "no" or a new way to choose is a case in Domain, and the script doesn't load, nor its test pass, until it has words.
 - Nothing is stored, so there is no schema, sync, privacy or `contract/` change.
