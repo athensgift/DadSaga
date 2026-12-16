@@ -46,20 +46,21 @@ public struct PlainsMorning: Hashable, Sendable {
 
     /// The speed of the morning, in seconds, in one place. Starting values, from the prototype the owner liked.
     enum Pace {
-        static let grass = 2.0
         static let firstWalk = 4.0
         static let secondWalk = 2.4
         static let surprise = 1.5
         /// His hand's time at a find.
-        static let find = 5.0
+        static let find = 4.5
         static let goingOff = 2.0
         static let takingHand = 0.5
         static let toBench = 2.5
         static let lift = 0.8
     }
 
-    /// How near his hand is, in lawn widths.
+    /// How near his hand is and how much it brushes, in lawn widths.
     enum Reach {
+        /// Of the grass brushed, before the check is done.
+        static let grass = 1.5
         /// Beside the child.
         static let beside = 0.20
         /// A little more before its hand slips out of his.
@@ -88,6 +89,9 @@ public struct PlainsMorning: Hashable, Sendable {
     /// How far the child's surprise has come, from 0 to 1.
     public private(set) var surpriseProgress = 0.0
     private var isPulledAhead = false
+    /// His finger has been at the child since before this step: what it finished ended that touch.
+    private var isOldTouch = false
+    private var lastBrushed: LawnSpot?
     private var hasSat = false
     private var isSittingRead = false
 
@@ -155,11 +159,10 @@ public struct PlainsMorning: Hashable, Sendable {
     public mutating func advance(seconds: Double, hand: LawnSpot? = nil) -> Event? {
         guard seconds > 0, !isDone else { return nil }
         switch step {
-        case .walk where isSurprising: return goOnSurprising(for: seconds)
+        case .walk where isSurprising: return goOnSurprising(for: seconds, hand: hand)
         case .walk(let walk): follow(on: walk, for: seconds, hand: hand)
         case .goingOff: return goOff(for: seconds)
-        // Anywhere on the lawn: the check is for all of it.
-        case .grass: if hand != nil { bringFurther(by: seconds / Pace.grass) }
+        case .grass: brush(hand)
         case .find: play(for: seconds, of: Pace.find, hand: hand)
         case .holdingOutHand: play(for: seconds, of: Pace.takingHand, hand: hand)
         case .lift: play(for: seconds, of: Pace.lift, hand: hand)
@@ -195,6 +198,7 @@ private extension PlainsMorning {
         isDone = false
         isTogether = false
         isPulledAhead = false
+        isOldTouch = true
     }
 
     mutating func goToNext() -> Event? {
@@ -225,9 +229,19 @@ private extension PlainsMorning {
         isDone = progress >= 1
     }
 
-    /// What his hand does at the child.
+    /// Anywhere on the lawn: the check is for all of it.
+    mutating func brush(_ hand: LawnSpot?) {
+        if let hand, let lastBrushed { bringFurther(by: hand.distance(to: lastBrushed) / Reach.grass) }
+        lastBrushed = hand
+    }
+
+    /// What his hand does at the child, in a touch of its own: a finger left there from the step before does nothing.
     mutating func play(for seconds: Double, of whole: Double, hand: LawnSpot?) {
-        guard let hand, hand.distance(to: child) <= Reach.slipping else { return }
+        guard let hand, hand.distance(to: child) <= Reach.slipping else {
+            isOldTouch = false
+            return
+        }
+        guard !isOldTouch else { return }
         bringFurther(by: seconds / whole)
     }
 
@@ -238,7 +252,10 @@ private extension PlainsMorning {
         bringFurther(by: seconds / Self.seconds(of: walk))
     }
 
-    mutating func goOnSurprising(for seconds: Double) -> Event? {
+    mutating func goOnSurprising(for seconds: Double, hand: LawnSpot?) -> Event? {
+        keepCompany(with: hand)
+        // Busy with its own, it minds nothing he does.
+        isPulledAhead = false
         surpriseProgress = min(1, surpriseProgress + seconds / Pace.surprise)
         return surpriseProgress >= 1 ? .surprised(surprise) : nil
     }

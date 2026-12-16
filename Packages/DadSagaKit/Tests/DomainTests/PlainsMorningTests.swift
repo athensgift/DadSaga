@@ -24,23 +24,34 @@ struct PlainsMorningTests {
     /// Far from everywhere the child goes.
     private static let elsewhere = LawnSpot(x: 5, y: 5)
 
-    /// Plays to the end with his finger beside the child and the words read at once, calling `each` at every moment.
+    /// Plays to the end with his finger beside the child, a new touch for each step, and the words read at once. Calls `each`
+    /// at every moment, also between what he does and the words being read.
     @discardableResult
     private func play(
         _ morning: inout PlainsMorning, way: PlainsWay, each: (PlainsMorning) -> Void = { _ in }
     ) -> [PlainsMorning.Event] {
         var events: [PlainsMorning.Event] = []
-        var moments = 0
+        var moments = 0, touched: PlainsMorning.Step?
         while morning.step != .bench, moments < 10_000 {
-            if morning.step == .choosing { events += [morning.start(way)].compactMap(\.self) }
             each(morning)
-            let hand = morning.child
-            events += [morning.advance(seconds: Self.frame, hand: hand), morning.goOn()].compactMap(\.self)
+            if morning.step == .choosing {
+                events += [morning.start(way)].compactMap(\.self)
+                each(morning)
+            }
+            let hand = morning.step == .grass ? Self.brushing(moments) : morning.child
+            let isTouching = touched == morning.step
+            touched = morning.step
+            events += [morning.advance(seconds: Self.frame, hand: isTouching ? hand : nil)].compactMap(\.self)
+            each(morning)
+            events += [morning.goOn()].compactMap(\.self)
             moments += 1
         }
         each(morning)
         return events
     }
+
+    /// His finger going to and fro in the grass.
+    private static func brushing(_ moment: Int) -> LawnSpot { LawnSpot(x: moment.isMultiple(of: 2) ? 0.5 : 0.53, y: 0.1) }
 
     /// At the start of `step`, or as far as `when` says.
     private func morning(at step: PlainsMorning.Step, when: (PlainsMorning) -> Bool = { _ in true }) -> PlainsMorning {
@@ -91,7 +102,8 @@ struct PlainsMorningTests {
                 if morning.step == .choosing { _ = morning.start(.twoFeet) }
                 // One second beside it, one far ahead.
                 let isAway = moments / 30 % 2 == 1
-                events += [morning.advance(seconds: Self.frame, hand: isAway ? Self.elsewhere : morning.child)].compactMap(\.self)
+                let hand = morning.step == .grass ? Self.brushing(moments) : isAway ? Self.elsewhere : morning.child
+                events += [morning.advance(seconds: Self.frame, hand: hand)].compactMap(\.self)
                 events += [morning.goOn()].compactMap(\.self)
                 moments += 1
             }
@@ -104,10 +116,12 @@ struct PlainsMorningTests {
 
     @Test("Given any moment, when an hour passes without his finger, then no choice is made and nothing of his moves")
     func timeAlone() {
-        var morning = Self.morning(), moments = 0
+        var morning = Self.morning(), moments = 0, isChoosingSeen = false, done = 0
         play(&morning, way: .allFours) { now in
             moments += 1
-            guard moments.isMultiple(of: 10) else { return }
+            if now.step == .choosing { isChoosingSeen = true }
+            if now.isDone { done += 1 }
+            guard moments.isMultiple(of: 10) || now.isDone || now.step == .choosing else { return }
             var waited = now
             for _ in 0..<Self.hour {
                 _ = waited.advance(seconds: 1)
@@ -126,14 +140,46 @@ struct PlainsMorningTests {
             default: #expect(waited.step == now.step && waited.progress == now.progress)
             }
         }
-        #expect(moments > 300)
+        #expect(moments > 300 && isChoosingSeen)
+        #expect(done == 8, "every step of his, once it is done")
     }
 
-    @Test("Given a finger far from the child, when time passes, then only the check of the grass, which is anywhere, goes on")
-    func farFinger() {
+    @Test("Given a finger that only rests on the grass, when time passes, then nothing is checked; brushing anywhere does it")
+    func brushes() {
         var morning = Self.morning()
-        for _ in 0..<60 { _ = morning.advance(seconds: 0.1, hand: Self.elsewhere) }
+        for _ in 0..<600 { _ = morning.advance(seconds: 1, hand: Self.elsewhere) }
+        #expect(morning.progress == 0)
+        for moment in 0..<200 { _ = morning.advance(seconds: Self.frame, hand: Self.brushing(moment)) }
         #expect(morning.isDone)
+    }
+
+    @Test("Given a finger left where a step of his ended, when time passes, then it finishes none of those that follow",
+          arguments: PlainsWay.allCases)
+    func parkedFinger(way: PlainsWay) {
+        for var morning in Self.mornings {
+            var steps: [PlainsMorning.Step] = []
+            play(&morning, way: way) { now in
+                guard steps.last != now.step else { return }
+                steps.append(now.step)
+                var parked = now
+                for _ in 0..<600 {
+                    _ = parked.advance(seconds: 0.1, hand: now.child)
+                    _ = parked.goOn()
+                }
+                switch now.step {
+                // It goes off from under his finger, and then holds out its hand until he takes it.
+                case .goingOff: #expect(parked.step == .holdingOutHand && parked.progress == 0)
+                // It goes as far as his finger reaches, and waits.
+                case .walk: #expect(parked.step == now.step && parked.progress < 1)
+                default: #expect(parked.step == now.step && parked.progress == now.progress, "\(now.step)")
+                }
+            }
+            #expect(steps.count == 11)
+        }
+    }
+
+    @Test("Given a finger far from the child, when time passes, then nothing goes on")
+    func farFinger() {
         for step in [PlainsMorning.Step.walk(.toFirstFind), .find(.stick), .holdingOutHand, .walk(.toBench), .lift] {
             var far = self.morning(at: step)
             for _ in 0..<600 { #expect(far.advance(seconds: 1, hand: Self.elsewhere) == nil) }
@@ -144,7 +190,7 @@ struct PlainsMorningTests {
     @Test("Given words not read yet, when he is quick, then nothing new starts over them")
     func unreadWords() {
         var morning = Self.morning()
-        _ = morning.advance(seconds: 60, hand: morning.child)
+        for moment in 0..<200 { _ = morning.advance(seconds: Self.frame, hand: Self.brushing(moment)) }
         #expect(morning.isDone && morning.step == .grass)
         #expect(morning.start(.blanket) == nil)
         _ = morning.goOn()
@@ -166,9 +212,11 @@ struct PlainsMorningTests {
         _ = morning.goOn()
         #expect(morning.step == .walk(.toBench))
     }
+}
 
-    // MARK: Following
+// MARK: Following, and where the child goes
 
+extension PlainsMorningTests {
     @Test("Given a walk, when he lifts his finger half way, then the child waits where it is, and goes on when he is back")
     func waits() {
         var morning = morning(at: .walk(.toFirstFind)) { $0.progress > 0.4 }
@@ -238,12 +286,11 @@ struct PlainsMorningTests {
         morning.move(by: 1)
         #expect(morning.progress == 0.5)
         #expect(morning.advance(seconds: 1) == nil)
+        #expect(!morning.isTogether, "his finger is up")
         #expect(morning.surpriseProgress > 0.6 && morning.surpriseProgress < 0.7)
         #expect(morning.advance(seconds: 1) == .surprised(.drum))
         #expect(!morning.isSurprising && morning.progress == 0.5)
     }
-
-    // MARK: Where the child goes
 
     @Test("Given any way, when the morning is played, then the child never jumps, and on the blanket it goes nowhere alone",
           arguments: PlainsWay.allCases)

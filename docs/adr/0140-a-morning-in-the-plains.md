@@ -18,8 +18,9 @@ records it with its rules and its words. Accepted by the owner's merge of its pu
 - A check of the grass, a walk with a turn, a find, a shorter walk with one surprise, another find. Then the child lets go,
   goes a little way by itself, turns round and holds out its hand. He takes it, and it takes him to the bench, where they sit.
 - **The child leads.** His finger can't move it, only keep it company.
-- **Nothing is the target.** Until they sit on the bench no word names it, and no walk makes for it and turns aside. Every
-  morning ends there, so it is no prize.
+- **Nothing is the target.** Until they sit on the bench no word names it. The second walk heads its way and stops well
+  short, at a find, so that the end feels like arriving; nothing else points at it. Every morning ends there, so it is no
+  prize.
 - **He says how they set off,** every time: on all fours, on two feet or on the blanket. They are three ways, not three
   levels: the finds, the surprise, the length and the ending are the same. On the blanket the child leans out instead of
   going off. The app never guesses the way from age or from the firsts, and doesn't keep it.
@@ -31,6 +32,8 @@ records it with its rules and its words. Accepted by the owner's merge of its pu
   `PlainsRoute`). The screen gives it seconds, where his finger is, and `goOn()` when the words have been read.
 - **Without his finger nothing of his goes on.** The child waits where it is and looks at him, for as long as it takes. So
   does the hand it holds out, and the arms it lifts at the bench.
+- **A finger that only rests does nothing.** The grass needs brushing. A find, the hand and the lift each need a new touch:
+  what he finishes ends the one before (ADR-0138 §3). Left beside a walking child, it keeps it company as far as it reaches.
 - **The child's own acts go on by themselves:** the surprise, letting go, turning round. None starts over words he hasn't
   read.
 - **Its hand slips out the moment his goes too far.** Pulled ahead, it sits, once a morning, and only if he is still away
@@ -53,8 +56,8 @@ records it with its rules and its words. Accepted by the owner's merge of its pu
   them. The closing is one pool, true of any morning.
 
 ### 4. The length
-With his finger beside the child and every line read to its end, they sit on the bench after about 42 seconds, and the last
-line has been read by about 47; the shortest lines and the longest are 4 seconds either side. A tap on the words makes it
+With his finger beside the child and every line read to its end, they sit on the bench after about 43 seconds, and the last
+line has been read by about 48, some 3 seconds either side with the shortest and the longest lines. A tap on the words makes it
 shorter. A Data test reckons it for every pair, surprise and way in both languages, and fails when a longer line breaks it.
 
 ## Rejected
@@ -74,6 +77,7 @@ shorter. A Data test reckons it for every pair, surprise and way in both languag
 
 ## Verification status
 - No Apple API is used beyond those of ADR-0133.
-- In tests: every pair, surprise, route and way ends on the bench, with a finger, with only the buttons, and with a finger that
-  keeps pulling; an hour alone moves nothing of his at any moment.
+- In tests: every pair, surprise, route and way ends on the bench, with a finger, with only the buttons, and with a finger
+  that keeps pulling. An hour alone moves nothing of his, in any step or once it is done, and neither does a finger left where
+  it was.
 - Not checked, since there is no screen yet: the feel of the numbers in the hand, and the safety of what will be drawn.

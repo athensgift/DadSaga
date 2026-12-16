@@ -93,12 +93,18 @@ struct BundledPlainsScriptRepositoryTests {
         pick: ([Double]) -> Double?
     ) -> Length {
         func reading(_ pool: [GameLine]) -> Double { pick(pool.map { readingSeconds($0, language) }) ?? 0 }
-        let frame = 0.05
+        let frame = 0.05, lifted = 0.4
+        var step = PlainsMorning.Step.grass, stepSeconds = 0.0
         var morning = morning, unread = reading(script.opening), choosing = 0.0, length = Length()
         while morning.step != .bench, length.bench < 300 {
             length.bench += frame
             unread -= frame
-            var events = [morning.advance(seconds: frame, hand: morning.child)]
+            stepSeconds = morning.step == step ? stepSeconds + frame : 0
+            step = morning.step
+            // Each step but a walk is a new touch. He brushes the lawn's width in a second.
+            let isLifted = if case .walk = step { false } else { stepSeconds < lifted }
+            let hand = step == .grass ? LawnSpot(x: stepSeconds.truncatingRemainder(dividingBy: 1), y: 0) : morning.child
+            var events = [morning.advance(seconds: frame, hand: isLifted ? nil : hand)]
             if morning.step == .choosing {
                 choosing += frame
                 if choosing >= 2 { events.append(morning.start(way)) }

@@ -31,13 +31,13 @@
     ],
     "shadow": [
       { "el": "Κυνηγάει τη σκιά του χεριού σου. Κάνε τον αθώο.", "en": "They're hunting your hand's shadow. Act innocent." },
-      { "el": "Το χέρι σου το ξέρει. Η σκιά του, όμως, είναι σταρ.", "en": "Your hand is old news. Its shadow is a star." },
+      { "el": "Το χέρι σου το έχει ξαναδεί. Η σκιά του είναι σταρ.", "en": "Your hand is old news. Its shadow is a star." },
       { "el": "Παλάμη εναντίον σκιάς. Εσύ είσαι με τη σκιά.", "en": "Palm against shadow. You're on the shadow's side." }
     ]
   },
   "surprises": {
     "onceRound": [
-      { "el": "Ένας γύρος γύρω από το χέρι σου. Εξηγήσεις δεν δίνει.", "en": "Once round your hand. No reasons given." },
+      { "el": "Μια βόλτα γύρω από το χέρι σου. Εξηγήσεις δεν δίνει.", "en": "Once round your hand. No reasons given." },
       { "el": "Έκανε κύκλο γύρω από το χέρι σου. Έγινες πλατεία.", "en": "All the way round your hand. You're a roundabout." }
     ],
     "drum": [

@@ -37,11 +37,13 @@ struct PlainsMorningChanceTests {
         #expect(drawn.count == 6)
     }
 
-    @Test("Given any route, when looking at the lawn, then the second stop is nearer the bench and no way feigns it",
+    @Test("Given any route, when looking at the lawn, then only the second walk heads the bench's way, and stops short",
           arguments: PlainsRoute.allCases)
     func routes(route: PlainsRoute) {
         #expect(route.secondStop.distance(to: PlainsRoute.bench) < route.firstStop.distance(to: PlainsRoute.bench) - 0.1)
-        // Every way that doesn't end there points well aside from it.
+        // A whole reach short, so that no finger left there could bring the child to it.
+        #expect(route.secondStop.distance(to: PlainsRoute.bench) > PlainsMorning.Reach.slipping)
+        // The others point well aside from it.
         for (from, next) in [(route.start, route.turn), (route.turn, route.firstStop), (route.secondStop, route.aside)] {
             let way = (x: next.x - from.x, y: next.y - from.y)
             let bench = (x: PlainsRoute.bench.x - from.x, y: PlainsRoute.bench.y - from.y)

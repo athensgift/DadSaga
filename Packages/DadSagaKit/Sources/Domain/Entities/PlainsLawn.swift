@@ -20,12 +20,13 @@ public struct LawnSpot: Hashable, Sendable {
 }
 
 /// Where the child goes this morning, so the drawing it leaves in the dew. The second stop is nearer the bench than the
-/// first, and no way makes for the bench and turns aside (ADR-0140 §2).
+/// first, on the way there but well short of it, so that the end feels like arriving. Nothing else points at the bench
+/// (ADR-0140 §1).
 public enum PlainsRoute: CaseIterable, Hashable, Sendable {
     case rightThenLeft, leftThenRight, alongTheFront
 
     /// At the back of the lawn, the same every morning.
-    public static let bench = LawnSpot(x: 0.50, y: 0.68)
+    public static let bench = LawnSpot(x: 0.50, y: 0.76)
 
     public var start: LawnSpot {
         switch self {
