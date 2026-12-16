@@ -6,7 +6,6 @@ extension HarbourScriptDTO {
             opening: opening.map { $0.toDomain() },
             openingBorn: openingBorn.map { $0.toDomain() },
             crate: crate.map { $0.toDomain() },
-            choosing: choosing.map { $0.toDomain() },
             gently: gently.map { $0.toDomain() },
             seat: seat.toDomain(),
             cot: cot.toDomain(),
@@ -24,7 +23,6 @@ private extension HarbourScriptDTO.Seat {
             start: start.map { $0.toDomain() },
             gull: gull.map { $0.toDomain() },
             lowered: lowered.map { $0.toDomain() },
-            straightened: straightened.map { $0.toDomain() },
             buckled: buckled.map { $0.toDomain() },
             liftedOut: liftedOut.map { $0.toDomain() }
         )

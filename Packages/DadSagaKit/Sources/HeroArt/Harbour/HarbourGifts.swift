@@ -6,9 +6,24 @@ extension HarbourStage {
     public enum Gift: CaseIterable, Hashable, Sendable {
         case bumper, whale, duvet, nest, wedge, pillow, rabbit
 
-        /// Where it lies in the cot, in the stage's units.
-        public var place: CGPoint {
-            let place = switch self {
+        /// Where each of an evening's gifts lies in the cot, in the stage's units: from side to side, whichever they are, so
+        /// that no part of it looks as if one were missing.
+        public static func places(in gifts: [Gift]) -> [Gift: CGPoint] {
+            // The bumper goes round the others. The whale's tail is all on its right.
+            let lying = gifts.filter { $0 != .bumper }.sorted { $0.middle.x < $1.middle.x }
+            var places: [Gift: CGPoint] = [.bumper: HarbourCot.place(Gift.bumper.middle)]
+            for (index, gift) in lying.enumerated() {
+                let share = (Double(index) + 0.5) / Double(lying.count)
+                let inside = (45 + gift.halfWidth)...(321 - gift.halfWidth - (gift == .whale ? 28 : 0))
+                let across = min(inside.upperBound, max(inside.lowerBound, 45 + 276 * share))
+                places[gift] = HarbourCot.place(CGPoint(x: across, y: gift.middle.y))
+            }
+            return places
+        }
+
+        /// Where it would lie in a cot with all of them, in the cot's own units.
+        private var middle: CGPoint {
+            switch self {
             case .bumper: CGPoint(x: 183, y: 152)
             case .whale: CGPoint(x: 178, y: 190)
             case .duvet: CGPoint(x: 247, y: 203)
@@ -17,7 +32,18 @@ extension HarbourStage {
             case .pillow: CGPoint(x: 92, y: 180)
             case .rabbit: CGPoint(x: 112, y: 203)
             }
-            return HarbourCot.place(place)
+        }
+
+        private var halfWidth: Double {
+            switch self {
+            case .bumper: 138
+            case .whale: 88
+            case .duvet: 60
+            case .nest: 54
+            case .wedge: 44
+            case .pillow: 43
+            case .rabbit: 28
+            }
         }
 
         static let loftFloor = 106.0
@@ -63,9 +89,9 @@ extension HarbourStage {
             self.spot = spot
         }
 
-        func place(in loft: Set<Gift>) -> CGPoint {
+        func place(inCot places: [Gift: CGPoint], loft: Set<Gift>) -> CGPoint {
             switch spot {
-            case .cot: gift.place
+            case .cot: places[gift] ?? .zero
             case .finger(let finger): finger
             case .loft: gift.loft(with: loft)
             }

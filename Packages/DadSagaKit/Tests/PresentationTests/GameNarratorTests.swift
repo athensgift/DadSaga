@@ -99,4 +99,34 @@ struct GameNarratorTests {
         #expect(sut.line?.text == "two (el)")
         #expect(asked == [2])
     }
+
+    @Test("Given words read to the end, when one follows another, then it waits a slow read, never under four seconds")
+    func readsToTheEnd() {
+        for (count, seconds) in [(20, 4.0), (36, 4.0), (95, 1 + 95.0 / 12)] {
+            let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }
+            sut.say(pool(String(repeating: "a", count: count)))
+            sut.follow(with: pool("next"))
+            sut.pass(seconds: seconds - 0.1)
+            sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+            #expect(sut.isWaiting && sut.line?.text.count == count)
+            sut.pass(seconds: 0.2)
+            sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+            #expect(sut.line?.text == "next")
+            #expect(!sut.isWaiting && !sut.isSettled, "this one has its own time")
+        }
+    }
+
+    @Test("Given words read to the end, when he says he has read one, then the next comes at once, and only that")
+    func hasRead() {
+        let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }
+        sut.say(pool("first"))
+        #expect(!sut.isSettled)
+        sut.follow(with: pool("next"))
+        sut.hasRead()
+        sut.speakUp(isAbrupt: false, now: [], quiet: nil)
+        #expect(sut.line?.text == "next")
+        #expect(!sut.isSettled)
+        sut.hasRead()
+        #expect(sut.isSettled)
+    }
 }

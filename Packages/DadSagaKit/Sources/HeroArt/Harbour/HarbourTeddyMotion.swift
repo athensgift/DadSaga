@@ -10,16 +10,12 @@ struct HarbourTeddyMotion: Equatable, Sendable {
     enum Support: Equatable, Sendable {
         /// It hangs from his finger, a little under it so that its face shows.
         case finger(CGPoint)
-        /// Nothing: it drops, lands sitting at this height, and slides no further than the sides.
-        case ground(y: Double, sides: ClosedRange<Double>)
         /// It is drawn to sit with the top of its head here, such as `HarbourStage.seat`.
         case seat(CGPoint)
     }
 
     /// How large it is in his hand, next to its size in its own drawing.
     static let size = 1.2
-    /// From the top of its head to what it sits on.
-    static let sittingHeight = HarbourTeddyArt.sittingHeight * size
 
     /// Where the top of its head is.
     var place: CGPoint { CGPoint(x: across.value, y: down.value) }
@@ -70,8 +66,6 @@ struct HarbourTeddyMotion: Equatable, Sendable {
         switch support {
         case .finger(let finger): (spot, isHanging) = (Self.hung(from: finger), true)
         case .seat(let seat): (spot, isHanging) = (seat, false)
-        case let .ground(y, sides):
-            (spot, isHanging) = (CGPoint(x: Self.kept(across.value, in: sides), y: y - Self.sittingHeight), false)
         }
         self = HarbourTeddyMotion(sittingAt: spot)
         guard isHanging else { return }
@@ -92,7 +86,6 @@ struct HarbourTeddyMotion: Equatable, Sendable {
         let before = (across: across.speed, down: down.speed)
         switch support {
         case .finger(let finger): hang(from: finger)
-        case let .ground(y, sides): drop(to: y - Self.sittingHeight, sides: sides)
         case .seat(let seat): sitDown(at: seat)
         }
         // What the swing feels: how hard the place it hangs by is pulled, not how fast it goes.
@@ -109,37 +102,6 @@ struct HarbourTeddyMotion: Equatable, Sendable {
         across.step(to: finger.x, pace: grip, damping: Feel.gripDamping)
         down.step(to: finger.y, pace: grip, damping: Feel.gripDamping)
         sit.step(to: 0, pace: 16, damping: 0.9)
-    }
-
-    private mutating func drop(to ground: Double, sides: ClosedRange<Double>) {
-        held = 0
-        // Let go lower than it can sit: it is put down, and comes up to its seat on the spring below.
-        if !isDown, down.value > ground { isDown = true }
-        if !isDown {
-            down.speed += Feel.gravity * Feel.step
-            down.value += down.speed * Feel.step
-            if down.value >= ground {
-                // Stuffing doesn't bounce much: what is left of the fall goes into its squash.
-                down.value = ground
-                stretch.speed -= Feel.limited(down.speed, 1400) * Feel.squash
-                let bounce = down.speed * Feel.bounce
-                down.speed = bounce > Feel.lastBounce ? -bounce : 0
-                isDown = down.speed == 0
-            }
-        } else {
-            // Picked up off another height, or the ground moved.
-            down.step(to: ground, pace: 14, damping: 1)
-            across.speed -= across.speed * Feel.friction * Feel.step
-        }
-        let inside = Self.kept(across.value, in: sides)
-        if across.value == inside {
-            across.value += across.speed * Feel.step
-        } else {
-            // Let go past a side: it drifts back in as it falls.
-            across.step(to: inside, pace: 12, damping: 1)
-        }
-        // It starts to sit only near the ground, so it falls with its legs in the air.
-        sit.step(to: ground - down.value < 46 ? 1 : 0, pace: 18, damping: 0.8)
     }
 
     private mutating func sitDown(at seat: CGPoint) {
@@ -184,9 +146,8 @@ struct HarbourTeddyMotion: Equatable, Sendable {
 
     private static func hung(from finger: CGPoint) -> CGPoint { CGPoint(x: finger.x, y: finger.y + Feel.reach) }
 
-    private static func kept(_ value: Double, in sides: ClosedRange<Double>) -> Double {
-        min(sides.upperBound, max(sides.lowerBound, value))
-    }
+    /// Where a finger is that holds it with the top of its head at `head`.
+    nonisolated static func finger(over head: CGPoint) -> CGPoint { CGPoint(x: head.x, y: head.y - Feel.reach) }
 }
 
 // MARK: - The feel of it
@@ -220,12 +181,6 @@ private enum Feel {
 
     static let lift = 0.028
     static let stretch = 0.011
-
-    static let gravity = 2400.0
-    static let bounce = 0.24
-    static let lastBounce = 70.0
-    static let squash = 0.0042
-    static let friction = 7.0
 
     static func limited(_ value: Double, _ size: Double) -> Double { min(size, max(-size, value)) }
 }

@@ -11,7 +11,7 @@ struct BundledHarbourScriptRepositoryTests {
     func bundled() async throws {
         let script = try await BundledHarbourScriptRepository().fetchScript()
 
-        #expect(script.pools.count == 30)
+        #expect(script.pools.count == 28)
         checkLinesFit(script.pools)
     }
 

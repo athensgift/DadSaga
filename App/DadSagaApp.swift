@@ -35,9 +35,6 @@ struct DadSagaApp: App {
                 incomingURL: notificationDelegate.inbox.url,
                 onIncomingURLHandled: { notificationDelegate.inbox.url = nil }
             )
-            #if DEBUG
-            .harbourTeddyDoor()
-            #endif
         }
         // One place covers every write, now and later: the widget is only visible once the app leaves the screen,
         // and reloads asked for while the app is in the foreground do not count against the widget's budget.

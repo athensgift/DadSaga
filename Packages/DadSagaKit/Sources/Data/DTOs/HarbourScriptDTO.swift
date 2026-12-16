@@ -4,7 +4,6 @@ struct HarbourScriptDTO: Decodable, Sendable {
         let start: [GameLineDTO]
         let gull: [GameLineDTO]
         let lowered: [GameLineDTO]
-        let straightened: [GameLineDTO]
         let buckled: [GameLineDTO]
         let liftedOut: [GameLineDTO]
     }
@@ -42,7 +41,6 @@ struct HarbourScriptDTO: Decodable, Sendable {
     let opening: [GameLineDTO]
     let openingBorn: [GameLineDTO]
     let crate: [GameLineDTO]
-    let choosing: [GameLineDTO]
     let gently: [GameLineDTO]
     let seat: Seat
     let cot: Cot

@@ -10,8 +10,16 @@ extension AppContainer {
         let getSwampNight = DefaultGetSwampNightUseCase(
             scripts: BundledSwampScriptRepository(), soundtracks: soundtrackRepository
         )
+        let getHarbourEvening = DefaultGetHarbourEveningUseCase(
+            scripts: BundledHarbourScriptRepository(), soundtracks: soundtrackRepository
+        )
         return { game in
             switch game {
+            case .harbourEvening(let player):
+                .harbourEvening(HarbourEveningViewModel(
+                    player: player, getEvening: getHarbourEvening, last: self.lastHarbourEvening,
+                    music: SagaMusicPreviewer()
+                ))
             case .swampNight(let players):
                 .swampNight(SwampNightViewModel(
                     players: players, getNight: getSwampNight, sensor: self.rockingSensor, music: SagaMusicPreviewer()

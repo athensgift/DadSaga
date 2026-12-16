@@ -112,12 +112,16 @@
           "en": "Read both manuals: the seat's and the car's. If someone near you checks fittings, go."
         },
         {
+          "el": "Κάνε πρόβα και στις ζώνες: τόσο σφιχτές, που να μην μπορείς να τσιμπήσεις ιμάντα στον ώμο. Αν το εγχειρίδιο του καθίσματος έχει δικό του έλεγχο, κάνε εκείνον. Κάποια καθίσματα έχουν δικό τους κλιπ στο στήθος: αν έχει και το δικό σου, μπαίνει στο ύψος της μασχάλης.",
+          "en": "Practise the straps too: snug enough that you can't pinch any webbing at the shoulder. If the seat's manual gives its own check, go by that. Some seats come with a chest clip: if yours did, it sits level with the armpits."
+        },
+        {
           "el": "Μεταχειρισμένο μόνο αν ξέρεις όλη του την ιστορία: δεν έχει τρακάρει, έχει τις οδηγίες του, δεν είναι παλιό. Από άγνωστο, όχι.",
           "en": "Second-hand only if you know its whole history: never in a crash, instructions included, not too old. Not from a stranger."
         },
         {
-          "el": "Το κάθισμα είναι για τη διαδρομή, όχι για ύπνο. Όταν φτάσετε, το μωρό βγαίνει και ξαπλώνει σε επίπεδη επιφάνεια.",
-          "en": "The seat is for the journey, not for sleep. When you arrive, the baby comes out and lies on a flat surface."
+          "el": "Το κάθισμα είναι για τη διαδρομή, όχι για ύπνο. Όταν φτάσετε, το μωρό βγαίνει και ξαπλώνει σε επίπεδη, σκληρή επιφάνεια.",
+          "en": "The seat is for the journey, not for sleep. When you arrive, the baby comes out and lies on a firm, flat surface."
         }
       ],
       "medical": true

@@ -26,6 +26,7 @@ struct HarbourCot: View {
 
     var body: some View {
         let inLoft = loftGifts
+        let inCot = HarbourStage.Gift.places(in: gifts.map(\.gift))
         ZStack {
             HarbourPicture {
                 room
@@ -53,7 +54,7 @@ struct HarbourCot: View {
                     .scaleEffect(isUp ? placed.gift.loftScale : Self.scale * (placed.isHeld ? 1.06 : 1))
                     // The gull has it now, under itself.
                     .opacity(isUp && placed.gift == .nest ? 0 : 1)
-                    .position(placed.place(in: inLoft))
+                    .position(placed.place(inCot: inCot, loft: inLoft))
                     .animation(isResting ? nil : .easeInOut(duration: 0.75), value: isUp)
                     .animation(isResting ? nil : .easeInOut(duration: 0.4), value: inLoft)
                     .animation(isResting ? nil : .easeOut(duration: 0.18), value: placed.isHeld)

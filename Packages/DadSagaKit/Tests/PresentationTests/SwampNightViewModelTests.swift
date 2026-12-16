@@ -40,7 +40,7 @@ struct SwampNightViewModelTests {
         let sut = await makeSUT()
         #expect(sut.line?.text == "opening 1")
         #expect(try scene(sut).mood == .crying)
-        #expect(sut.isPlaying)
+        #expect(sut.keepsScreenOn)
 
         play(sut, seconds: 120)
 
@@ -48,10 +48,10 @@ struct SwampNightViewModelTests {
         #expect(scene.picture == .inCot)
         #expect(scene.mood == .asleep)
         #expect(scene.comforts.isEmpty)
-        #expect(scene.ending == SwampNightScene.Ending(another: "Another night", goodNight: "Good night"))
+        #expect(scene.ending == GameEnding(another: "Another night", goodNight: "Good night"))
         #expect(sut.line?.text == "unfoundEndings 1")
         #expect(sut.calm == 1)
-        #expect(!sut.isPlaying)
+        #expect(!sut.keepsScreenOn)
         #expect(sensor.starts == 0)
     }
 
@@ -196,11 +196,13 @@ struct SwampNightViewModelTests {
 @MainActor
 @Suite("The Swamp's card on home")
 struct SwampInvitationTests {
-    func invitation(_ child: Child, worldID: String = SwampNight.worldID) async throws -> GameInvitation? {
+    func invitation(
+        _ child: Child, worldID: String = SwampNight.worldID, span: WorldSpan = .months(min: 0, max: nil)
+    ) async throws -> GameInvitation? {
         let text = LocalizedText(el: "x", en: "x")
         let stub = HeroStub.catalog
         let catalog = ContentCatalog(
-            worlds: [World(id: worldID, order: 1, title: text, tagline: text, span: .months(min: 0, max: nil))],
+            worlds: [World(id: worldID, order: 1, title: text, tagline: text, span: span)],
             quests: [], bosses: [], firsts: stub.firsts, heroClasses: stub.heroClasses
         )
         let profile = PlayerProfile(children: [child], heroClassID: "h-cool")
@@ -225,7 +227,7 @@ struct SwampInvitationTests {
             let child = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -months))
             let invitation = try #require(try await invitation(child))
             #expect(invitation.title == "Μια νύχτα στον Βάλτο")
-            #expect(invitation.game.swampPlayers.child.id == child.id)
+            #expect(invitation.game.swampPlayers?.child.id == child.id)
         }
     }
 
@@ -288,18 +290,14 @@ struct StubSwampNight: GetSwampNightUseCase {
 }
 
 private extension GameInvitation.Game {
-    var swampPlayers: SwampPlayers {
-        switch self {
-        case .swampNight(let players): players
-        }
+    var swampPlayers: SwampPlayers? {
+        if case .swampNight(let players) = self { players } else { nil }
     }
 }
 
 private extension SwampPlayers {
     static let stub = SwampPlayers(
-        dad: GameDadLook(
-            hero: .cool, heroSkin: .medium, heroAppearance: DadAppearanceChoice(DadAppearance()), gear: [], medals: 0
-        ),
+        dad: .stub,
         child: CompanionModel(
             id: UUID(), name: "Νίκος", spokenName: "Νίκος", stage: .baby, gender: .boy, skin: .medium,
             look: ChildLookChoice(), traits: []

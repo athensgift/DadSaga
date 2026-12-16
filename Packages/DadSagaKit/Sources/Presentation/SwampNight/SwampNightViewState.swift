@@ -13,27 +13,17 @@ public struct SwampNightScene: Equatable, Sendable {
         case inCot
     }
 
-    /// The gesture for what he is doing, and for rocking a button that does it for him.
-    public struct Help: Equatable, Sendable {
-        public let hint: String
-        public let rockOnce: String?
-    }
-
-    /// The baby sleeps: he can play another night or leave.
-    public struct Ending: Equatable, Sendable {
-        public let another: String
-        public let goodNight: String
-    }
-
     public let mood: Mood
     public let picture: Picture
     /// The picture for VoiceOver: how the baby is.
     public let spoken: String
     public let comforts: [GameChoice<SwampComfort>]
-    public let help: Help?
+    /// For rocking, with a button that does it for him.
+    public let help: GameHelp?
     /// The button that lays the baby down, once it is drowsy.
     public let layDown: String?
-    public let ending: Ending?
+    /// The baby sleeps.
+    public let ending: GameEnding?
 }
 
 /// What he can do for the baby.

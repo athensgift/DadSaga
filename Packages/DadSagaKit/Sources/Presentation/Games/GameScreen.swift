@@ -59,7 +59,10 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: game.taps) { _, _ in
             isHapticsEnabled
         }
-        .onChange(of: game.isPlaying, initial: true) { _, isPlaying in keepScreenAwake(isPlaying) }
+        .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: game.clicks) { _, _ in
+            isHapticsEnabled
+        }
+        .onChange(of: game.keepsScreenOn, initial: true) { _, isOn in keepScreenAwake(isOn) }
         .onDisappear {
             keepScreenAwake(false)
             game.close()
@@ -91,7 +94,9 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
             picture(scene, $stage)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             panel(scene)
-                .frame(maxWidth: .infinity, maxHeight: fold == nil && !isWide ? columnPanelHeight : .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Its own height, not at most that: the column would share itself out in halves and cut a taller one.
+                .frame(height: fold == nil && !isWide ? columnPanelHeight : nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
@@ -99,8 +104,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
     }
 
     /// Steady while the buttons come and go, so the picture doesn't jump; larger text gets more, and then it scrolls.
-    private var columnPanelHeight: CGFloat {
-        guard size.height > 0 else { return .infinity }
+    private var columnPanelHeight: CGFloat? {
+        guard size.height > 0 else { return nil }
         return min(size.height * 0.62, max(size.height * 0.45, panelHeight))
     }
 
@@ -117,6 +122,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         .contentTransition(.opacity)
+                        .modifier(GameLineTap(title: game.goOnTitle) { game.goOn() })
                 }
                 controls(scene)
             }
@@ -156,5 +162,22 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         #if canImport(UIKit)
         UIApplication.shared.isIdleTimerDisabled = isAwake
         #endif
+    }
+}
+
+/// The words go on at once when he taps them, in a game that lets him.
+private struct GameLineTap: ViewModifier {
+    let title: String?
+    let onTap: () -> Void
+
+    func body(content: Content) -> some View {
+        if let title {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+                .accessibilityAction(named: title, onTap)
+        } else {
+            content
+        }
     }
 }

@@ -24,7 +24,7 @@ struct HarbourPierScene: View {
                 HarbourLamp(isLit: index < lamps, flicker: 0.5 + GameMotion.wave(time / 3.1 + Double(index) * 0.3) * 0.5)
                     .position(Self.lampPlaces[index])
             }
-            if case .sea(let isHoldingClose) = picture { readyForTheNight(isHoldingClose: isHoldingClose) }
+            if case .sea = picture { readyForTheNight }
             if pulled != nil { HarbourCoil().position(x: 62, y: 218) }
             figure
             if isSinging { notes }
@@ -74,9 +74,9 @@ struct HarbourPierScene: View {
         switch picture {
         case let .crate(pulled, lid) where lid <= 0:
             HarbourDadArt.pulling(dad, hauled: pulled * Double(HarbourStage.armLengths), pose: pose)
-        case .crate, .sea(isHoldingClose: false):
+        case .crate:
             HarbourDadArt.standing(dad, pose: pose)
-        case .sea(isHoldingClose: true):
+        case .sea:
             HarbourDadArt.holding(dad, teddy: dangling, isHugging: true, pose: pose)
         default:
             HarbourDadArt.holding(dad, teddy: dangling, pose: pose)
@@ -156,19 +156,11 @@ struct HarbourPierScene: View {
 
     // MARK: The end
 
-    private func readyForTheNight(isHoldingClose: Bool) -> some View {
+    private var readyForTheNight: some View {
         ZStack {
             Ellipse().fill(.black.opacity(0.22)).frame(width: 178, height: 18).position(x: 290, y: 211)
             HarbourCotFromItsSide().position(x: 290, y: 156)
             HarbourCrate(lid: 0, hasTeddy: true).scaleEffect(0.82).position(x: 173, y: 200)
-            if !isHoldingClose {
-                // Beside him, its legs over the crate's edge.
-                let sway = isResting ? 0 : 4 * GameMotion.wave(time / 4.3)
-                ArtView(node: HarbourTeddyArt.teddy(HarbourTeddyPose(
-                    legs: .init(left: sway, right: -sway * 0.7), sit: 1
-                )))
-                .scaleEffect(0.78).frame(width: 1, height: 1).position(x: 173, y: 108)
-            }
         }
     }
 

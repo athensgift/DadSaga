@@ -22,7 +22,9 @@ struct SwampNightView: View {
 
     @ViewBuilder
     private func controls(_ scene: SwampNightScene) -> some View {
-        if let help = scene.help { gesture(help) }
+        if let help = scene.help {
+            GameHelpView(help: help) { viewModel.rockOnce() }
+        }
         if !scene.comforts.isEmpty {
             GameChoiceGrid(choices: scene.comforts) { viewModel.choose($0) }
         }
@@ -30,28 +32,7 @@ struct SwampNightView: View {
             PrimaryButton(layDown) { viewModel.layDown() }
         }
         if let ending = scene.ending {
-            PrimaryButton(ending.goodNight, action: onClose)
-            Button { viewModel.anotherNight() } label: {
-                Text(ending.another).font(DSFont.headline).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-        }
-    }
-
-    private func gesture(_ help: SwampNightScene.Help) -> some View {
-        VStack(spacing: DSSpacing.s) {
-            Text(help.hint)
-                .font(DSFont.subheadline)
-                .foregroundStyle(DSColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if let rockOnce = help.rockOnce {
-                Button(rockOnce) { viewModel.rockOnce() }
-                    .font(DSFont.headline)
-                    .buttonStyle(.bordered)
-            }
+            GameEndingButtons(ending: ending, onLeave: onClose) { viewModel.anotherNight() }
         }
     }
 }
