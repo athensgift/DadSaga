@@ -47,11 +47,10 @@ extension HarbourEveningViewModel {
             return .seat(.teddy(lean: 0), closed: 1 - min(1, progress / Self.opening), carried: nil)
         case .liftOut:
             let raised = max(0, progress - Self.opening) / (1 - Self.opening)
-            return .seat(.nobody, closed: 0, carried: .finger(hands.finger?.place ?? over(seatBy: raised)))
+            return .seat(.nobody, closed: 0, carried: .finger(hands.finger.map(lifted) ?? over(seatBy: raised)))
         default:
             // Out, and still in his hand.
-            let held = hands.finger?.place ?? hands.lastHeld ?? places.overTheSeat
-            return .seat(.nobody, closed: 0, carried: .finger(held))
+            return .seat(.nobody, closed: 0, carried: .finger(hands.finger.map(lifted) ?? hands.lastHeld ?? places.overTheSeat))
         }
     }
 
@@ -62,7 +61,7 @@ extension HarbourEveningViewModel {
     }
 
     /// Where a hand is that holds the teddy over the seat: 0 as it sits there, 1 all the way up.
-    private func over(seatBy share: Double) -> CGPoint {
+    func over(seatBy share: Double) -> CGPoint {
         let high = places.overTheSeat
         let low = places.seat.y + 10
         return CGPoint(x: high.x, y: low + (high.y - low) * share)

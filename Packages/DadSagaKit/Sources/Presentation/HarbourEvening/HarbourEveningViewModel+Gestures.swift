@@ -30,7 +30,7 @@ struct HarbourHands {
     var isSeated = false
     /// The harness is open again, and the teddy in his hand.
     var isOutOfSeat = false
-    /// Where the teddy hangs once it is out.
+    /// Where the hand is that holds the teddy once it is out.
     var lastHeld: CGPoint?
     /// Arm's lengths of the rope that are in.
     var hauled = 0
@@ -200,7 +200,16 @@ extension HarbourEveningViewModel {
             let across = now.x - lies.x, down = now.y - lies.y
             return (across * across + down * down).squareRoot() > Way.gift
         }
-        return finger.place.y < places.seat.y - Way.out && finger.start.y - finger.place.y > Way.out
+        return finger.start.y - finger.place.y > Way.out
+    }
+
+    /// Where the teddy goes as he lifts it: up from its seat by as much as his finger, wherever on the picture that began.
+    func lifted(by finger: HarbourHands.Finger) -> CGPoint {
+        let sitting = over(seatBy: 0)
+        return CGPoint(
+            x: sitting.x + finger.place.x - finger.start.x,
+            y: sitting.y + min(0, finger.place.y - finger.start.y)
+        )
     }
 
     private func lies(_ gift: HarbourGift) -> CGPoint { places.gifts[gift] ?? .zero }
@@ -218,7 +227,7 @@ extension HarbourEveningViewModel {
         switch act {
         case .take(let gift): hands.taken.insert(gift)
         case .call(let helper): hands.answered.append(helper)
-        case .liftOut: hands.lastHeld = hands.finger?.place ?? places.overTheSeat
+        case .liftOut: hands.lastHeld = hands.finger.map(lifted) ?? places.overTheSeat
         default: break
         }
         hands.owed = 0

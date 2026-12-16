@@ -14,7 +14,15 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
             ForEach(choices) { choice in
                 button(choice) {
                     if dynamicTypeSize.isAccessibilitySize {
-                        Label(choice.title, systemImage: choice.symbol).font(DSFont.headline)
+                        // Under its symbol where the two don't fit beside each other: no word is broken in half.
+                        ViewThatFits(in: .horizontal) {
+                            Label(choice.title, systemImage: choice.symbol).lineLimit(1)
+                            VStack(spacing: DSSpacing.xs) {
+                                Image(systemName: choice.symbol)
+                                Text(choice.title).lineLimit(1).minimumScaleFactor(0.5)
+                            }
+                        }
+                        .font(DSFont.headline)
                     } else {
                         // Beside its title on a phone on its side, where every row counts.
                         let parts = verticalSizeClass == .compact

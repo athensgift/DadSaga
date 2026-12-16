@@ -151,7 +151,6 @@ struct HarbourEveningViewModelTests {
             wait = sut.evening.current == nil && sut.evening.stage != .sea ? wait + 1 / 30 : 0
             longestWait = max(longestWait, wait)
         }
-        print("TIMING", seconds, longestWait, sut.line?.id ?? 0)
         #expect((35...85).contains(seconds), "\(seconds)")
         #expect(longestWait < 9.5, "\(longestWait)")
     }
@@ -210,6 +209,25 @@ struct HarbourEveningViewModelTests {
 // MARK: - His gestures
 
 extension HarbourEveningViewModelTests {
+    @Test("Given the open straps, when he lifts from low on the picture, then the teddy rises from its seat, not from there")
+    func liftsFromBelow() async {
+        let sut = await makeSUT()
+        start(.seat, sut)
+        for _ in 0..<(60 * 30) where sut.evening.current != .liftOut {
+            briskly(sut)
+            play(sut, seconds: 1 / 30)
+        }
+        sut.touchEnded()
+        sut.touch(at: CGPoint(x: 195, y: 290))
+        sut.touch(at: CGPoint(x: 195, y: 280))
+        play(sut, seconds: 1 / 30)
+        guard case .seat(.nobody, _, .finger(let hand)) = sut.picture else {
+            Issue.record("\(sut.picture)")
+            return
+        }
+        #expect(hand.y < sut.places.seat.y + 10)
+    }
+
     @Test("Given the rope, when he drags down again and again, then the boat comes in with a tap for each hand")
     func pulls() async {
         let sut = await makeSUT()
@@ -263,16 +281,17 @@ extension HarbourEveningViewModelTests {
         #expect(sut.picture == .seat(.teddy(lean: 0), closed: 1, carried: nil))
         sut.touchEnded()
 
+        let sitting = sut.over(seatBy: 0)
         sut.touch(at: CGPoint(x: 195, y: 140))
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 195, y: 140))))
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting)))
         for y in stride(from: 130.0, through: 60, by: -10) {
             sut.touch(at: CGPoint(x: 195, y: y))
             sut.tick(seconds: 1 / 30)
         }
         #expect(sut.evening.rehearsed == [.seat])
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 195, y: 60))))
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: 0, dy: -80))))
         sut.touch(at: CGPoint(x: 150, y: 50))
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 150, y: 50))))
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: -45, dy: -90))))
     }
 
     @Test("Given the gifts, when he takes another than the first, then that one comes; let go nearby, it goes back")
