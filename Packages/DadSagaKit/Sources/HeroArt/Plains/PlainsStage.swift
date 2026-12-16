@@ -35,6 +35,12 @@ public struct PlainsStage: View {
         case bench
     }
 
+    /// What fades into the next.
+    private struct Step: Hashable {
+        let number: Int
+        let child: PlainsLawn.Spot?
+    }
+
     private let cast: PlainsCast
     private let scene: PlainsMoment
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -61,7 +67,8 @@ public struct PlainsStage: View {
     public var body: some View {
         let moment = reduceMotion ? scene.settled : scene
         // The lawn and the bench fade into each other. With Reduce Motion so does each step of a picture.
-        let step = reduceMotion ? moment.step : moment.act.isAtBench ? 1 : 0
+        let step = reduceMotion
+            ? Step(number: moment.step, child: moment.child) : Step(number: moment.act.isAtBench ? 1 : 0, child: nil)
         GameCanvas(isResting: reduceMotion || isStill, light: .light) { time in
             ZStack { PlainsScene(cast: cast, moment: moment, time: time).id(step).transition(.opacity) }
                 .animation(.easeInOut(duration: reduceMotion ? 0.6 : 0.35), value: step)

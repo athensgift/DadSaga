@@ -46,6 +46,8 @@ public struct PlainsMorning: Hashable, Sendable {
 
     /// The speed of the morning, in seconds, in one place. Starting values, from the prototype the owner liked.
     enum Pace {
+        /// Only a button's: his finger checks the grass as fast as it brushes it.
+        static let grass = 1.6
         static let firstWalk = 4.0
         static let secondWalk = 2.4
         static let surprise = 1.5
@@ -89,8 +91,11 @@ public struct PlainsMorning: Hashable, Sendable {
     /// How far the child's surprise has come, from 0 to 1.
     public private(set) var surpriseProgress = 0.0
     private var isPulledAhead = false
-    /// His finger has been at the child since before this step: what it finished ended that touch.
-    private var isOldTouch = false
+    /// His finger has been at the child since before this step: what it finished ended that touch. Until he touches it
+    /// again his hand does nothing here.
+    public private(set) var isOldTouch = false
+    /// He lifted his finger while the step before was over, or the child going off: he can be back before the next begins.
+    private var hasLifted = false
     private var lastBrushed: LawnSpot?
     private var hasSat = false
     private var isSittingRead = false
@@ -134,6 +139,20 @@ public struct PlainsMorning: Hashable, Sendable {
         step == .walk(.toSecondFind) && progress >= Self.surpriseAt && surpriseProgress < 1
     }
 
+    /// Seconds his hand takes for the whole of what he does now: a button does its part of it at the same pace.
+    public var handSeconds: Double {
+        switch step {
+        case .grass: Pace.grass
+        case .walk(.toFirstFind): Pace.firstWalk
+        case .walk(.toSecondFind): Pace.secondWalk
+        case .walk(.toBench): Pace.toBench
+        case .find: Pace.find
+        case .holdingOutHand: Pace.takingHand
+        case .lift: Pace.lift
+        case .choosing, .goingOff, .bench: 0
+        }
+    }
+
     /// He says how they set off today.
     public mutating func start(_ way: PlainsWay) -> Event? {
         guard step == .choosing else { return nil }
@@ -157,18 +176,25 @@ public struct PlainsMorning: Hashable, Sendable {
     /// `seconds` pass with his hand on the lawn at `hand`; `nil` with no finger of his on the picture. Without it only what
     /// the child is already doing by itself goes on.
     public mutating func advance(seconds: Double, hand: LawnSpot? = nil) -> Event? {
-        guard seconds > 0, !isDone else { return nil }
+        guard seconds > 0 else { return nil }
+        if hand == nil { liftFinger() }
+        guard !isDone else { return nil }
         switch step {
         case .walk where isSurprising: return goOnSurprising(for: seconds, hand: hand)
-        case .walk(let walk): follow(on: walk, for: seconds, hand: hand)
+        case .walk: follow(for: seconds, hand: hand)
         case .goingOff: return goOff(for: seconds)
         case .grass: brush(hand)
-        case .find: play(for: seconds, of: Pace.find, hand: hand)
-        case .holdingOutHand: play(for: seconds, of: Pace.takingHand, hand: hand)
-        case .lift: play(for: seconds, of: Pace.lift, hand: hand)
+        case .find, .holdingOutHand, .lift: play(for: seconds, hand: hand)
         case .choosing, .bench: break
         }
         return nil
+    }
+
+    /// He lifted his finger: what he touches next is a new touch, however soon.
+    public mutating func liftFinger() {
+        isOldTouch = false
+        lastBrushed = nil
+        if isDone || step == .goingOff { hasLifted = true }
     }
 
     /// The words on screen have been read: what comes next can come. A child he has pulled away from sits down only now.
@@ -184,21 +210,14 @@ public struct PlainsMorning: Hashable, Sendable {
 }
 
 private extension PlainsMorning {
-    static func seconds(of walk: Walk) -> Double {
-        switch walk {
-        case .toFirstFind: Pace.firstWalk
-        case .toSecondFind: Pace.secondWalk
-        case .toBench: Pace.toBench
-        }
-    }
-
     mutating func enter(_ next: Step) {
         step = next
         progress = 0
         isDone = false
         isTogether = false
         isPulledAhead = false
-        isOldTouch = true
+        isOldTouch = !hasLifted
+        hasLifted = false
     }
 
     mutating func goToNext() -> Event? {
@@ -236,20 +255,20 @@ private extension PlainsMorning {
     }
 
     /// What his hand does at the child, in a touch of its own: a finger left there from the step before does nothing.
-    mutating func play(for seconds: Double, of whole: Double, hand: LawnSpot?) {
+    mutating func play(for seconds: Double, hand: LawnSpot?) {
         guard let hand, hand.distance(to: child) <= Reach.slipping else {
             isOldTouch = false
             return
         }
         guard !isOldTouch else { return }
-        bringFurther(by: seconds / whole)
+        bringFurther(by: seconds / handSeconds)
     }
 
-    mutating func follow(on walk: Walk, for seconds: Double, hand: LawnSpot?) {
+    mutating func follow(for seconds: Double, hand: LawnSpot?) {
         keepCompany(with: hand)
         guard isTogether, !isSitting || isSittingRead else { return }
         isSitting = false
-        bringFurther(by: seconds / Self.seconds(of: walk))
+        bringFurther(by: seconds / handSeconds)
     }
 
     mutating func goOnSurprising(for seconds: Double, hand: LawnSpot?) -> Event? {
