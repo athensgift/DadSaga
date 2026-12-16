@@ -152,7 +152,7 @@ struct HarbourPierScene: View {
     private func readyForTheNight(isHoldingClose: Bool) -> some View {
         ZStack {
             Ellipse().fill(.black.opacity(0.22)).frame(width: 178, height: 18).position(x: 290, y: 211)
-            GameCot(baby: nil).scaleEffect(0.9).position(x: 290, y: 112)
+            HarbourCotFromItsSide().position(x: 290, y: 156)
             HarbourCrate(lid: 0, hasTeddy: true).scaleEffect(0.82).position(x: 173, y: 200)
             if !isHoldingClose {
                 // Beside him, its legs over the crate's edge.

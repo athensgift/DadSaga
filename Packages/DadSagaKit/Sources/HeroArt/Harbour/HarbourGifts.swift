@@ -8,7 +8,7 @@ extension HarbourStage {
 
         /// Where it lies in the cot, in the stage's units.
         public var place: CGPoint {
-            switch self {
+            let place = switch self {
             case .bumper: CGPoint(x: 183, y: 152)
             case .whale: CGPoint(x: 178, y: 190)
             case .duvet: CGPoint(x: 247, y: 203)
@@ -17,24 +17,33 @@ extension HarbourStage {
             case .pillow: CGPoint(x: 92, y: 180)
             case .rabbit: CGPoint(x: 112, y: 203)
             }
+            return HarbourCot.place(place)
         }
 
-        /// Its place on the loft's shelf, among the others that are up there already: small things go on top of the
-        /// bumper, the whale on the duvet. The nest goes to the gull.
+        static let loftFloor = 140.0
+
+        /// Its place in the loft, among the others that are up there already: the bumper under them all, the whale on the
+        /// duvet, the rabbit on the pillow. The nest goes to the gull.
         func loft(with others: Set<Gift>) -> CGPoint {
-            let shelf = others.contains(.bumper) ? 52.0 : 63
+            let floor = Self.loftFloor - (others.contains(.bumper) ? 10 : 0)
             return switch self {
-            case .bumper: CGPoint(x: 174, y: 57)
-            case .whale: CGPoint(x: 254, y: others.contains(.duvet) ? 21 : 49)
-            case .duvet: CGPoint(x: 254, y: 49)
-            case .nest: CGPoint(x: 330, y: 52)
-            case .wedge: CGPoint(x: 169, y: shelf - 9)
-            case .pillow: CGPoint(x: 205, y: shelf - 11)
-            case .rabbit: CGPoint(x: 137, y: shelf - 14)
+            case .bumper: CGPoint(x: 333, y: Self.loftFloor - 4.5)
+            case .whale: CGPoint(x: 311, y: floor - (others.contains(.duvet) ? 41 : 14))
+            case .duvet: CGPoint(x: 314, y: floor - 14)
+            case .nest: CGPoint(x: 333, y: 53)
+            case .wedge: CGPoint(x: 335, y: floor - 8)
+            case .pillow: CGPoint(x: 356, y: floor - 10)
+            case .rabbit: CGPoint(x: 357, y: floor - (others.contains(.pillow) ? 33 : 14))
             }
         }
 
-        var loftScale: CGFloat { self == .whale ? 0.28 : 0.4 }
+        var loftScale: CGFloat {
+            switch self {
+            case .whale: 0.28
+            case .bumper: 0.32
+            default: 0.4
+            }
+        }
     }
 
     public enum GiftSpot: Equatable, Sendable {

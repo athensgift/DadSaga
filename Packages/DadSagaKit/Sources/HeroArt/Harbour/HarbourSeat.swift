@@ -51,16 +51,23 @@ struct HarbourSeat: View {
             // The dashboard, with the wheel on the left.
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26).fill(Color(rgb: 0x1E1B36))
                 .frame(width: 350, height: 60).position(x: 195, y: 104)
-            Circle().stroke(Color(rgb: 0x5C557F), lineWidth: 6).frame(width: 62).position(x: 88, y: 88)
+            // Ahead of the driver's seat, and wider than it, so it shows which way the taxi goes.
+            Circle().stroke(Color(rgb: 0x8A82B5), lineWidth: 7).frame(width: 100).position(x: 88, y: 88)
             ForEach([88.0, 302], id: \.self) { place in
                 frontSeat.position(x: place, y: 132)
             }
+            driversCap.position(x: 88, y: 37)
+            // Room for feet between the front seats and the bench.
+            Rectangle().fill(LinearGradient(
+                colors: [Color(rgb: 0x1B1830).opacity(0), Color(rgb: 0x1B1830)], startPoint: .top, endPoint: .bottom
+            ))
+            .frame(width: 390, height: 34).position(x: 195, y: 212)
             // The bench the car seat stands on.
             RoundedRectangle(cornerRadius: 18)
                 .fill(LinearGradient(
                     colors: [Color(rgb: 0x6B618F), Color(rgb: 0x4D4573)], startPoint: .top, endPoint: .bottom
                 ))
-                .frame(width: 380, height: 80).position(x: 195, y: 254)
+                .frame(width: 380, height: 74).position(x: 195, y: 263)
             ForEach([76.0, 314], id: \.self) { place in
                 Capsule().fill(.black.opacity(0.18)).frame(width: 3, height: 60)
                     .position(x: place - (place < 195 ? -50 : 50), y: 250)
@@ -114,12 +121,32 @@ struct HarbourSeat: View {
                 }
             }
             .frame(width: 112, height: 17).offset(y: -18)
+            // The pocket on its back, with a map in it.
+            RoundedRectangle(cornerRadius: 2).fill(Color(rgb: 0xE9DFC6)).frame(width: 25, height: 30)
+                .rotationEffect(.degrees(-7)).offset(x: -18, y: 19)
+            UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10).fill(Color(rgb: 0x3B345D))
+                .frame(width: 88, height: 34).offset(y: 41)
+            Rectangle().fill(Color(rgb: 0x6F669B)).frame(width: 88, height: 3).offset(y: 25)
+        }
+    }
+
+    /// Left on the headrest while they rehearse.
+    private var driversCap: some View {
+        ZStack {
+            Ellipse().fill(Color(rgb: 0x2B4A7A)).frame(width: 62, height: 24).offset(y: -7)
+            UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6).fill(Color(rgb: 0x1C3158))
+                .frame(width: 48, height: 13).offset(y: 3)
+            Rectangle().fill(HarbourPalette.yellow).frame(width: 48, height: 3).offset(y: 3)
         }
     }
 
     /// The top of the bench's own back, nearest to us.
     private var backrest: some View {
         ZStack {
+            ForEach([62.0, 328], id: \.self) { place in
+                RoundedRectangle(cornerRadius: 12).fill(Color(rgb: 0x7C71A3)).frame(width: 66, height: 30)
+                    .position(x: place, y: 273)
+            }
             UnevenRoundedRectangle(topLeadingRadius: 20, topTrailingRadius: 20)
                 .fill(LinearGradient(
                     colors: [Color(rgb: 0x7C71A3), Color(rgb: 0x5A5183)], startPoint: .top, endPoint: .bottom
