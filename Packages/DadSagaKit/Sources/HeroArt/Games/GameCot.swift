@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The cot, seen from its foot and from above: the baby on its back, its feet towards us. A firm, flat mattress with a
-/// fitted sheet and nothing else in it (the card `q-w1-cot-check`): all it can hold is the baby.
+/// The cot, seen from its foot and from above. A firm, flat mattress with a fitted sheet and nothing else in it (the cards
+/// `q-w0-sleep-space` and `q-w1-cot-check`): all it can hold is the baby, on its back, its feet towards us.
 struct GameCot: View {
+    /// `nil` for an empty cot.
     let baby: ArtNode?
 
     private let frame = LinearGradient(

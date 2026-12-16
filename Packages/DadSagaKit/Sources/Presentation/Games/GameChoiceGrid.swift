@@ -1,15 +1,6 @@
 import DesignSystem
 import SwiftUI
 
-/// A button for one of the things he can do in a game.
-public struct GameChoice<ID: Hashable & Sendable>: Equatable, Identifiable, Sendable {
-    public let id: ID
-    public let title: String
-    public let symbol: String
-    /// He is doing it now.
-    public let isCurrent: Bool
-}
-
 /// What he can choose, three to a row, or one under the other at the accessibility text sizes.
 struct GameChoiceGrid<ID: Hashable & Sendable>: View {
     let choices: [GameChoice<ID>]

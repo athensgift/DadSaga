@@ -3,8 +3,22 @@ import Testing
 
 @Suite("What the worlds' games share, drawn")
 struct GameArtTests {
-    /// Every hero with every hair, beard and pair of glasses, whatever he carries.
-    private static let dads = SwampArtTests.casts.map(\.dad)
+    /// Every hero with every hair, beard and pair of glasses, and every gear. Each game's own art tests start from them.
+    static let dads: [GameDad] = {
+        let looks: [HeroFeatures] = HeroFeatures.Hair.allCases.flatMap { hair in
+            HeroFeatures.Beard.allCases.map { HeroFeatures(hair: hair, hairColor: .brown, beard: $0) }
+        } + HeroFeatures.Glasses.allCases.map { HeroFeatures(hairColor: .brown, glasses: $0) }
+        return HeroAvatar.Style.allCases.flatMap { style in
+            looks.enumerated().map { index, features in
+                GameDad(
+                    style: style, skin: AvatarSkin.allCases[index % AvatarSkin.allCases.count], features: features,
+                    items: index.isMultiple(of: 2)
+                        ? [.burpCloth, .mug, .duck, .diaperBag] : [.burpClothGold, .thermos, .blocks, .megaBag],
+                    medals: 4
+                )
+            }
+        }
+    }()
 
     @Test("Given every hero and look, when his face is quietened, then each part it relies on is there")
     func parts() {

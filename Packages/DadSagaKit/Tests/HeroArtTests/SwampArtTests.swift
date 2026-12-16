@@ -5,30 +5,17 @@ import Testing
 @Suite("The Swamp's night, drawn")
 struct SwampArtTests {
     /// Every hero with every hair, beard and pair of glasses, every gear, and every look a child can have.
-    static let casts: [SwampCast] = {
-        let dads: [HeroFeatures] = HeroFeatures.Hair.allCases.flatMap { hair in
-            HeroFeatures.Beard.allCases.map { HeroFeatures(hair: hair, hairColor: .brown, beard: $0) }
-        } + HeroFeatures.Glasses.allCases.map { HeroFeatures(hairColor: .brown, glasses: $0) }
+    private static let casts: [SwampCast] = {
         let children: [ChildFeatures] = [.standard]
             + ChildFeatures.Hair.allCases.map { ChildFeatures(hair: $0) }
             + ChildFeatures.Accessory.allCases.map { ChildFeatures(accessory: $0) }
             + ChildFeatures.Glasses.allCases.map { ChildFeatures(glasses: $0) }
-        let count = max(dads.count, children.count)
-        return HeroAvatar.Style.allCases.flatMap { style in
-            (0..<count).map { index in
-                SwampCast(
-                    dad: GameDad(
-                        style: style, skin: AvatarSkin.allCases[index % AvatarSkin.allCases.count],
-                        features: dads[index % dads.count],
-                        items: index.isMultiple(of: 2)
-                            ? [.burpCloth, .mug, .duck, .diaperBag] : [.burpClothGold, .thermos, .blocks, .megaBag],
-                        medals: 4
-                    ),
-                    childGender: index.isMultiple(of: 2) ? .girl : .boy,
-                    childSkin: AvatarSkin.allCases[(index + 2) % AvatarSkin.allCases.count],
-                    childFeatures: children[index % children.count]
-                )
-            }
+        return GameArtTests.dads.enumerated().map { index, dad in
+            SwampCast(
+                dad: dad, childGender: index.isMultiple(of: 2) ? .girl : .boy,
+                childSkin: AvatarSkin.allCases[(index + 2) % AvatarSkin.allCases.count],
+                childFeatures: children[index % children.count]
+            )
         }
     }()
 

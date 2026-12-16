@@ -7,6 +7,9 @@ import UIKit
 /// The full screen of any world's game (ADR-0136 §1): its picture, and under it or beside it the line and the buttons.
 /// The game gives the picture, what goes under the line and the place behind; this gives all that isn't the game: the
 /// layout and the fold, Close, the passing of time, the soft taps, the screen that stays on, VoiceOver's announcements.
+///
+/// The three closures run in this view's body, so whatever they read of the game redraws the whole screen. A value that
+/// changes 30 times a second, such as a swing, is read inside a view of the picture's own.
 struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: View, Backdrop: View>: View {
     let game: Game
     /// The part of the scene that starts the words from their top when it changes.
