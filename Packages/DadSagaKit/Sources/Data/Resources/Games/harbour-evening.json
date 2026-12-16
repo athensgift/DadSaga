@@ -44,7 +44,7 @@
   "cot": {
     "start": [
       { "el": "Μια κούνια γεμάτη δώρα, όλα δοσμένα με αγάπη. Βγάλ' τα ένα ένα.", "en": "A cot full of presents, every one given with love. Take them out, one at a time." },
-      { "el": "Η κούνια δεν φαίνεται από τα δώρα. Πολλοί τη σκέφτηκαν. Πάμε, ένα ένα.", "en": "You can't see the cot for presents. A lot of people thought of it. One by one." }
+      { "el": "Στην κούνια, δώρα. Πολλοί τη σκέφτηκαν. Πάμε, ένα ένα.", "en": "Presents, in the cot. A lot of people thought of it. One by one." }
     ],
     "gifts": {
       "pillow": [

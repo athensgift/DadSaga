@@ -132,6 +132,21 @@ struct HarbourArtTests {
         #expect(Set(apart.map(\.settled.step)).count == apart.count)
     }
 
+    @Test("Given any three gifts, when they lie in the cot, then they reach both its sides")
+    func spread() throws {
+        let all = HarbourStage.Gift.allCases
+        for first in all {
+            for second in all where second != first {
+                for third in all where third != first && third != second {
+                    let places = HarbourStage.Gift.places(in: [first, second, third])
+                    let across = [first, second, third].filter { $0 != .bumper }.compactMap { places[$0]?.x }.sorted()
+                    let middle = HarbourCot.place(CGPoint(x: 183, y: 0)).x
+                    #expect(try #require(across.first) < middle - 15 && #require(across.last) > middle + 15)
+                }
+            }
+        }
+    }
+
     @Test("Given gifts in the cot, when they go up to the loft, then each has a place of its own")
     func loft() {
         let all = Set(HarbourStage.Gift.allCases)

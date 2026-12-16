@@ -39,6 +39,8 @@ public final class HarbourEveningViewModel: PlayableGame {
     @ObservationIgnored private let narrator: GameNarrator
     @ObservationIgnored let strings: Strings
     @ObservationIgnored let places = HarbourPlaces.drawn
+    /// Where tonight's gifts lie in the cot.
+    @ObservationIgnored private(set) var giftPlaces: [HarbourGift: CGPoint] = [:]
     /// A number from 0 up to, not including, the one given.
     @ObservationIgnored private let random: (Int) -> Int
 
@@ -106,6 +108,7 @@ public final class HarbourEveningViewModel: PlayableGame {
         guard let material else { return }
         evening = .next(after: last.evening, random: random)
         hands = HarbourHands()
+        giftPlaces = places.gifts(evening.gifts)
         isHere()
         narrator.interrupt(with: material.script.opening(isChildBorn: player.isChildBorn))
         refresh()

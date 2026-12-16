@@ -30,8 +30,8 @@ struct HarbourScriptTests {
         closing: pool("closing")
     )
 
-    private static let withNest = HarbourEvening(gifts: [.pillow, .nest, .whale, .wedge])
-    private static let withoutNest = HarbourEvening(gifts: [.duvet, .bumper, .rabbit, .wedge])
+    private static let withNest = HarbourEvening(gifts: [.pillow, .nest, .whale])
+    private static let withoutNest = HarbourEvening(gifts: [.duvet, .bumper, .rabbit])
 
     /// The names of the pools for everything that happens in an evening of `rehearsals`.
     private func said(on evening: HarbourEvening, _ rehearsals: [Rehearsal]) -> [String] {
@@ -58,7 +58,7 @@ struct HarbourScriptTests {
         #expect(said(on: Self.withNest, [.seat, .cot, .lamp]) == [
             "crate",
             "seat.start", "seat.lowered", "seat.buckled", "seat.liftedOut",
-            "cot.start", "cot.gifts.pillow", "cot.gifts.nest", "cot.gifts.whale", "cot.gifts.wedge", "cot.mattress",
+            "cot.start", "cot.gifts.pillow", "cot.gifts.nest", "cot.gifts.whale", "cot.mattress",
             "cot.turnedDown",
             "lamp.start", "lamp.food", "lamp.roughHours", "lamp.knowsBabies",
             "sea"
@@ -70,7 +70,11 @@ struct HarbourScriptTests {
 
     @Test("Given every pool, when everything can happen, then only the first lines, the last and \"gently\" aren't of an event")
     func everyPoolIsSaid() {
-        let heard = Set(said(on: Self.withNest, [.seat, .cot, .lamp]) + said(on: Self.withoutNest, [.seat, .cot, .song]))
+        let evenings = [
+            said(on: Self.withNest, [.seat, .cot, .lamp]), said(on: Self.withoutNest, [.seat, .cot, .song]),
+            said(on: HarbourEvening(gifts: [.wedge]), [.cot, .lamp, .song])
+        ]
+        let heard = Set(evenings.joined())
         let never = Set(Self.script.pools.map(\.name)).subtracting(heard)
         #expect(never == ["opening", "openingBorn", "gently", "closing"])
         #expect(Self.script.opening(isChildBorn: false) == Self.pool("opening"))

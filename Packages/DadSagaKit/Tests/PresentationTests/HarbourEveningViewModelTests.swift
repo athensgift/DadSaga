@@ -11,7 +11,7 @@ struct HarbourEveningViewModelTests {
     let music = FakeMusicPreviewer()
     let last = LastHarbourEvening()
 
-    /// Four gifts, `pillow, duvet, bumper, nest`, and lines that are each pool's first.
+    /// Three gifts, `pillow, duvet, bumper`, so the gull is in the car seat, and lines that are each pool's first.
     func makeSUT(
         isChildBorn: Bool = false, lullaby: URL? = URL(filePath: "/lullaby.m4a"), random: @escaping (Int) -> Int = { _ in 0 }
     ) async -> HarbourEveningViewModel {
@@ -92,8 +92,8 @@ struct HarbourEveningViewModelTests {
         }
         #expect(said.map { String($0.prefix { $0 != " " }) } == [
             "opening", "crate",
-            "seat.start", "lower", "buckle", "liftOut",
-            "cot.start", "pillow", "duvet", "bumper", "nest", "press", "turnDown",
+            "seat.gull", "lower", "buckle", "liftOut",
+            "cot.start", "pillow", "duvet", "bumper", "press", "turnDown",
             "lamp.start", "food", "roughHours", "knowsBabies", "sea", "closing"
         ])
         let scene = try scene(sut)
@@ -181,7 +181,7 @@ struct HarbourEveningViewModelTests {
                 #expect(age >= 1 + Double(before.text.count) / 12 - 0.05, "\(player): \(before.text), \(age)")
                 (line, age, count) = (now, 0, count + 1)
             }
-            let acts = sut.evening.rehearsed.map { [Rehearsal.seat: 4, .cot: 7, .lamp: 4, .song: 3][$0] ?? 0 }
+            let acts = sut.evening.rehearsed.map { [Rehearsal.seat: 4, .cot: 6, .lamp: 4, .song: 3][$0] ?? 0 }
             #expect(count == 2 + acts.reduce(0, +) + 2, "\(player): \(sut.evening.rehearsed)")
         }
     }
@@ -210,7 +210,7 @@ struct HarbourEveningViewModelTests {
         case .pull, .buckle, .turnDown: (from, way) = (CGPoint(x: 190, y: 120), CGVector(dx: 0, dy: 12))
         case .lower: (from, way) = (CGPoint(x: 195, y: 20), CGVector(dx: 0, dy: 12))
         case .liftOut: (from, way) = (CGPoint(x: 195, y: 130), CGVector(dx: 0, dy: -12))
-        case .take(let gift): (from, way) = ((sut.places.gifts[gift] ?? .zero), CGVector(dx: 10, dy: -8))
+        case .take(let gift): (from, way) = ((sut.giftPlaces[gift] ?? .zero), CGVector(dx: 10, dy: -8))
         case .press: (from, way) = (CGPoint(x: 150, y: 200), .zero)
         case .call, .straighten, .verse, .chorus: (from, way) = (CGPoint(x: 60, y: 150), CGVector(dx: 5, dy: 0))
         }

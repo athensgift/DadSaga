@@ -20,7 +20,7 @@ struct HarbourEveningTests {
         return events
     }
 
-    private static func evening(gifts: [HarbourGift] = [.pillow, .nest, .whale, .wedge]) -> HarbourEvening {
+    private static func evening(gifts: [HarbourGift] = [.pillow, .nest, .whale]) -> HarbourEvening {
         HarbourEvening(gifts: gifts)
     }
 
@@ -66,7 +66,7 @@ struct HarbourEveningTests {
             _ = evening.goOn()
         }
         waits()
-        #expect(moments == (1 + 2 + 6 + 4) * 3 + 3 + 1)
+        #expect(moments == (1 + 2 + 5 + 4) * 3 + 3 + 1)
     }
 
     @Test("Given any order, when he does three, then each act comes once and it ends, the fourth undone, every lamp lit")
@@ -190,22 +190,22 @@ struct HarbourEveningTests {
     @Test("Given the gifts, when he reaches for others, then each comes out once")
     func reaches() {
         var evening = evening(at: .cot)
-        evening.reach(for: .wedge)
-        #expect(evening.current == .take(.wedge))
+        evening.reach(for: .whale)
+        #expect(evening.current == .take(.whale))
         evening.reach(for: .rabbit)
-        #expect(evening.current == .take(.wedge), "it isn't in the cot tonight")
+        #expect(evening.current == .take(.whale), "it isn't in the cot tonight")
 
         var taken: [HarbourEvening.Event] = []
         while case .take = evening.current {
-            evening.reach(for: .whale)
-            taken += doAct(&evening)
             evening.reach(for: .nest)
+            taken += doAct(&evening)
+            evening.reach(for: .whale)
             #expect(taken.last == evening.current.map { .did($0) }, "that one is out already")
             _ = evening.goOn()
         }
-        #expect(taken.count == 4)
+        #expect(taken.count == 3)
         #expect(Set(taken) == Set(evening.gifts.map { .did(.take($0)) }))
-        evening.reach(for: .wedge)
+        evening.reach(for: .whale)
         #expect(evening.current == .press)
     }
 
@@ -221,7 +221,7 @@ struct HarbourEveningTests {
             var last: HarbourEvening?
             for _ in 0..<6 {
                 let evening = HarbourEvening.next(after: last, random: random)
-                #expect(Set(evening.gifts).count == 4)
+                #expect(Set(evening.gifts).count == 3)
                 if let last { #expect(!last.gifts.contains(evening.gifts[0])) }
                 last = evening
             }
@@ -230,7 +230,7 @@ struct HarbourEveningTests {
 
     @Test("Given the gull, when looking where it is, then it sits in the car seat only with no nest to move into")
     func gull() {
-        #expect(!Self.evening(gifts: [.pillow, .nest, .whale, .wedge]).hasGullInSeat)
-        #expect(Self.evening(gifts: [.pillow, .duvet, .whale, .wedge]).hasGullInSeat)
+        #expect(!Self.evening(gifts: [.pillow, .nest, .whale]).hasGullInSeat)
+        #expect(Self.evening(gifts: [.pillow, .duvet, .whale]).hasGullInSeat)
     }
 }

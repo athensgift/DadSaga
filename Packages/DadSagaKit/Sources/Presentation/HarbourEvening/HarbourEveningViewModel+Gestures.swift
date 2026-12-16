@@ -235,7 +235,7 @@ extension HarbourEveningViewModel {
         )
     }
 
-    private func cotPlace(of gift: HarbourGift) -> CGPoint { places.gifts[gift] ?? .zero }
+    private func cotPlace(of gift: HarbourGift) -> CGPoint { giftPlaces[gift] ?? .zero }
 
     private func spot(now gift: HarbourGift) -> CGPoint { hands.leftAt[gift] ?? cotPlace(of: gift) }
 

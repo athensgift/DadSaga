@@ -6,7 +6,8 @@ day, whose words and acts went on by themselves; this is the one that came of it
   button are shared, as its §2 foresaw; a game can give a firm tap too, let him tap the words, and say when the phone may
   lock.
 - **ADR-0137** §1 and §2: "every evening ends, whatever he does" is gone, and with it the half speed, the rehearsal he
-  starts by himself, the 6 seconds, the pauses and the stage `ended`. The gifts come out in his order.
+  starts by himself, the 6 seconds, the pauses and the stage `ended`. The gifts are three, not four, and come out
+  in his order.
 - **ADR-0137** §3: no line for the choice or the straightened teddy.
 
 ## Context
@@ -26,7 +27,7 @@ day, whose words and acts went on by themselves; this is the one that came of it
   read, or he taps them. VoiceOver has the same as an action on the line. The picture stays meanwhile as the act left it.
 - The last line stays until he does something. "Gently" comes when the line before it has been read, if his hand is still
   too quick. Only "enough" cuts a line: he is leaving it.
-- **About one line an act.** An evening of three rehearsals says 16 to 19. What to do next is the hint's to say, so the
+- **About one line an act.** An evening of three rehearsals says 15 to 18. What to do next is the hint's to say, so the
   choice has no line of its own; the advice, and its sources, are all there.
 - **The sea is the end.** Its line, then the evening's last one with the two buttons. The teddy stays in his arms.
 - The Swamp keeps its time for now. Its turn comes in a pull request of its own.
@@ -39,6 +40,8 @@ day, whose words and acts went on by themselves; this is the one that came of it
 - The picture is one element that says where they are. Under Reduce Motion the stage draws its few still steps.
 
 ### 3. The gestures
+- **Three of the seven gifts are in the cot.** The owner found four one too many. They lie from side to side, whichever they
+  are, so that the cot doesn't look as if one were missing.
 - **He takes whichever gift he reaches for** (`HarbourEvening.reach(for:)`).
 - The teddy sits down when he lets it go at its seat. Let go elsewhere, it hangs there.
 - What he finishes ends that touch: the next act needs a new one, so a long slide can't do two things. A stroke, the light
@@ -67,8 +70,8 @@ day, whose words and acts went on by themselves; this is the one that came of it
 - **Shorter advice lines:** they need their words, and the cards' sources.
 
 ## Consequences
-- An evening takes as long as he wants. Read to the end it is about three minutes; the cot, with its seven lines, is one
-  of them.
+- An evening takes as long as he wants. Read to the end it is a little under three minutes; the cot, with its six lines,
+  is nearly one of them.
 - An evening left open stays open, with the phone locked.
 - A new game says whether its lines are read to the end, and how his finger does each act.
 

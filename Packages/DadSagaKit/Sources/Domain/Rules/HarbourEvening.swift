@@ -70,7 +70,7 @@ public struct HarbourEvening: Hashable, Sendable {
     }
 
     static let rehearsalCount = 3
-    static let giftCount = 4
+    static let giftCount = 3
 
     /// Tonight's gifts in the cot, in the order they come out when he reaches for none.
     public let gifts: [HarbourGift]

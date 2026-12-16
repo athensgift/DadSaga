@@ -53,15 +53,15 @@ extension HarbourEveningViewModelTests {
         let sut = await makeSUT()
         start(.seat, sut)
         sut.touch(at: CGPoint(x: 60, y: 40))
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
+        #expect(sut.picture == .seat(.gull, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
         sut.touchEnded()
         play(sut, seconds: 60)
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
+        #expect(sut.picture == .seat(.gull, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
         sut.touch(at: CGPoint(x: sut.places.atTheSeat.x, y: sut.places.atTheSeat.y - 20))
         sut.tick(seconds: 1 / 30)
         sut.touchEnded()
         sut.tick(seconds: 1 / 30)
-        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .seat))
+        #expect(sut.picture == .seat(.gull, closed: 0, carried: .seat))
         let taps = sut.taps
         sut.teddySatDown()
         sut.teddySatDown()
@@ -112,9 +112,10 @@ extension HarbourEveningViewModelTests {
 
     @Test("Given the gifts, when he takes another than the first, then that one comes; let go nearby, it stays there")
     func takes() async throws {
-        let sut = await makeSUT()
+        let sut = await makeSUT { $0 / 2 }
         start(.cot, sut)
-        let nest = try #require(sut.places.gifts[.nest])
+        #expect(sut.evening.gifts.contains(.nest))
+        let nest = try #require(sut.giftPlaces[.nest])
         sut.touch(at: nest)
         #expect(sut.evening.current == .take(.nest))
         sut.touch(at: CGPoint(x: nest.x + 20, y: nest.y))
@@ -131,7 +132,7 @@ extension HarbourEveningViewModelTests {
         #expect(sut.gullHasNest)
         sut.goOn()
         sut.goOn()
-        #expect(sut.evening.current == .take(.duvet) || sut.evening.current == .take(.pillow))
+        #expect(sut.evening.current != .take(.nest))
     }
 
     func spot(_ gift: HarbourGift, _ sut: HarbourEveningViewModel) throws -> HarbourPicture.Spot {
@@ -147,7 +148,7 @@ extension HarbourEveningViewModelTests {
             sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 40))
             sut.tick(seconds: 1 / 30)
         }
-        #expect(sut.line?.text.hasPrefix("seat.start") == true)
+        #expect(sut.line?.text.hasPrefix("seat.gull") == true)
         for step in 0..<300 {
             sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 40))
             sut.tick(seconds: 1 / 30)

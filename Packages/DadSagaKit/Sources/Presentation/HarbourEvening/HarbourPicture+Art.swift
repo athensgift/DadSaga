@@ -19,7 +19,10 @@ extension HarbourPicture {
 
 extension HarbourPlaces {
     static let drawn = HarbourPlaces(
-        gifts: Dictionary(uniqueKeysWithValues: HarbourGift.allCases.map { ($0, HarbourStage.Gift($0).place) }),
+        gifts: { gifts in
+            let places = HarbourStage.Gift.places(in: gifts.map(HarbourStage.Gift.init))
+            return Dictionary(uniqueKeysWithValues: gifts.map { ($0, places[HarbourStage.Gift($0)] ?? .zero) })
+        },
         atTheSeat: HarbourStage.atTheSeat,
         overTheSeat: HarbourStage.overTheSeat,
         armLengths: HarbourStage.armLengths,
