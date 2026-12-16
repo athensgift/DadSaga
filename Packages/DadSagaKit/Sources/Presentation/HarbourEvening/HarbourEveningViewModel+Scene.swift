@@ -14,7 +14,7 @@ extension HarbourEveningViewModel {
             help: help,
             enough: evening.offersEnough ? strings.text("That's enough for tonight") : nil,
             ending: isClosing
-                ? GameEnding(another: strings.text("Another evening"), goodNight: strings.text("Good night")) : nil
+                ? GameEnding(another: strings.text("Another evening"), leave: strings.text("Good night")) : nil
         )
     }
 

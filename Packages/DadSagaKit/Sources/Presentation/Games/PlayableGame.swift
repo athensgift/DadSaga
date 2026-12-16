@@ -41,12 +41,13 @@ extension PlayableGame {
 
 /// What to do with his finger now, and a button that does it for him.
 public struct GameHelp: Equatable, Sendable {
-    public let hint: String
+    /// `nil` where the line says it already.
+    public let hint: String?
     public let action: String?
 }
 
 /// The game is over: he can play another or leave.
 public struct GameEnding: Equatable, Sendable {
     public let another: String
-    public let goodNight: String
+    public let leave: String
 }

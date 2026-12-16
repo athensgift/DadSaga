@@ -3,11 +3,13 @@ import SwiftUI
 /// The game being played, whichever world's it is (ADR-0136 §3).
 public enum OpenGame: Identifiable {
     case harbourEvening(HarbourEveningViewModel)
+    case plainsMorning(PlainsMorningViewModel)
     case swampNight(SwampNightViewModel)
 
     public var id: ObjectIdentifier {
         switch self {
         case .harbourEvening(let viewModel): ObjectIdentifier(viewModel)
+        case .plainsMorning(let viewModel): ObjectIdentifier(viewModel)
         case .swampNight(let viewModel): ObjectIdentifier(viewModel)
         }
     }
@@ -21,6 +23,7 @@ extension View {
         fullScreenCover(item: game) { shown in
             switch shown {
             case .harbourEvening(let viewModel): HarbourEveningView(viewModel: viewModel) { game.wrappedValue = nil }
+            case .plainsMorning(let viewModel): PlainsMorningView(viewModel: viewModel) { game.wrappedValue = nil }
             case .swampNight(let viewModel): SwampNightView(viewModel: viewModel) { game.wrappedValue = nil }
             }
         }

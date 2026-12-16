@@ -39,7 +39,8 @@ struct PlainsMorningTests {
                 each(morning)
             }
             let hand = morning.step == .grass ? Self.brushing(moments) : morning.child
-            let isTouching = touched == morning.step
+            // Not lifted while the child goes off: that would be the new touch its hand needs.
+            let isTouching = touched == morning.step || morning.step == .goingOff
             touched = morning.step
             events += [morning.advance(seconds: Self.frame, hand: isTouching ? hand : nil)].compactMap(\.self)
             each(morning)
@@ -176,6 +177,26 @@ struct PlainsMorningTests {
             }
             #expect(steps.count == 11)
         }
+    }
+
+    @Test("Given a step that is over, when he lifts his finger and is back before the next begins, then that is a new touch")
+    func quickTouch() {
+        var morning = self.morning(at: .walk(.toFirstFind)) { $0.isDone }
+        _ = morning.advance(seconds: Self.frame)
+        _ = morning.advance(seconds: Self.frame, hand: morning.child)
+        #expect(morning.goOn() == .found(.stick) && !morning.isOldTouch)
+        _ = morning.advance(seconds: Self.frame, hand: morning.child)
+        #expect(morning.progress > 0)
+        // It counts for that step alone.
+        while !morning.isDone { _ = morning.advance(seconds: Self.frame, hand: morning.child) }
+        _ = morning.goOn()
+        #expect(morning.isOldTouch)
+
+        var offered = self.morning(at: .goingOff)
+        _ = offered.advance(seconds: Self.frame)
+        while offered.step == .goingOff { _ = offered.advance(seconds: Self.frame, hand: offered.child) }
+        _ = offered.advance(seconds: Self.frame, hand: offered.child)
+        #expect(offered.progress > 0)
     }
 
     @Test("Given a finger far from the child, when time passes, then nothing goes on")
