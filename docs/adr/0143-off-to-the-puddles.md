@@ -98,5 +98,5 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - In tests: every day ends on the porch with a hand that pushes, a thumb that hammers and only the buttons; an hour alone
   moves nothing of his; a hundred noes cost nothing.
 - The whole screen was drawn off a device at each step, upright, on its side and as wide as an open iPhone Duo.
-- Not checked: a game played on a simulator or a phone, the fold, VoiceOver by ear, and the feel of the numbers in a hand. The drawings were checked as
-  pictures against the AAP's, the CPSC's, the CDC's and the NHS's pages.
+- Not checked: a game played on a simulator or a phone, the fold, VoiceOver by ear, and the feel of the numbers in a hand.
+- The drawings were checked as pictures against the AAP's, the CPSC's, the CDC's and the NHS's pages.
