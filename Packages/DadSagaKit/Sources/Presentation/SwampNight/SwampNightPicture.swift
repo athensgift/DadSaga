@@ -29,7 +29,7 @@ struct SwampNightPicture: View {
             DragGesture(minimumDistance: 0)
                 .updating($isTouching) { _, isTouching, _ in isTouching = true }
                 .onChanged { drag in
-                    let width = SwampStage.width(in: stage.size)
+                    let width = GameStage.width(in: stage.size)
                     guard width > 0 else { return }
                     finger = drag.location
                     viewModel.touch(x: drag.location.x / width, y: drag.location.y / width)

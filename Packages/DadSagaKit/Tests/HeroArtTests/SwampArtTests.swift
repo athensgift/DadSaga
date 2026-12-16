@@ -1,4 +1,3 @@
-import CoreGraphics
 import Testing
 @testable import HeroArt
 
@@ -101,21 +100,6 @@ struct SwampArtTests {
                     checkNodeRules(SwampBabyArt.baby(cast, mood: mood, body: body), "\(body) \(mood)")
                 }
             }
-        }
-    }
-
-    @Test("Given a stage of any size, when asked for the horizon, then it is inside it, where the drawing's water begins")
-    @MainActor
-    func horizon() {
-        let full = CGSize(
-            width: SwampStage.designSize.width, height: SwampStage.designSize.height + SwampStage.headroom
-        )
-        #expect(SwampStage.horizon(in: full) == SwampStage.headroom + 88)
-        // Narrow: the drawing stands at the bottom.
-        #expect(SwampStage.horizon(in: CGSize(width: 195, height: 600)) == 494)
-        #expect(SwampStage.horizon(in: .zero) == 0)
-        for size in [CGSize(width: 800, height: 1), CGSize(width: 1, height: 800)] {
-            #expect((0...size.height).contains(SwampStage.horizon(in: size)))
         }
     }
 }

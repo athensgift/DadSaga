@@ -13,4 +13,5 @@ enum GamePalette {
     static let mattress = Color(rgb: 0xB9C6D8)
     static let glow = Color(rgb: 0xFFC861)
     static let lampGlass = Color(rgb: 0xFFF3C8)
+    static let lampGlassUnlit = Color(rgb: 0x59618A)
 }
