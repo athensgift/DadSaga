@@ -108,9 +108,9 @@ public final class PlainsMorningViewModel: PlayableGame {
     }
 
     /// He says how they set off today.
-    public func setOff(_ way: PlainsWay) {
+    public func setOff(_ way: String) {
         isHere()
-        guard let event = morning.start(way) else { return }
+        guard let way = PlainsWay(rawValue: way), let event = morning.start(way) else { return }
         narrator.interrupt(with: lines(for: event))
         stepBegan()
         refresh()

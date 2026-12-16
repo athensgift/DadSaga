@@ -69,7 +69,7 @@ extension PlainsMorningViewModel {
         case .choosing: .grass(1)
         case .walk where morning.isSitting: .sitting(trail.sit)
         case .walk where morning.isSurprising: surprise
-        case .walk: .walking(isTogether: isTogether, moves: isTogether && !morning.isDone)
+        case .walk: .walking(isTogether: isTogether || hands.isHolding, moves: isTogether && !morning.isDone)
         case .find(let find): .playing(find, progress)
         case .goingOff: .goingOff(progress)
         case .holdingOutHand: .holdingOutHand(taken: progress)
@@ -97,7 +97,7 @@ extension PlainsMorningViewModel {
     /// Brings along what the picture keeps, after `seconds` in which the morning went on from `before`.
     func follow(since before: PlainsMorning, seconds: Double) {
         trail.seconds += seconds
-        changeSides()
+        changeSides(seconds: seconds)
         if !movesInSteps || isAtNextPlace { moveChild(seconds: seconds) }
         if morning.isSurprising, morning.surprise == .onceRound, trail.around == nil {
             trail.around = places.roundAbout(trail.child, hand)
@@ -112,6 +112,7 @@ extension PlainsMorningViewModel {
     func stepBegan() {
         hands.goal = nil
         hands.left = nil
+        hands.isHolding = false
         moveChild(seconds: 0)
         switch morning.step {
         // Behind them at the second find, and in front of them on the bench.

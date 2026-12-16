@@ -36,6 +36,47 @@ struct PlainsMorningGestureTests {
         }
     }
 
+    @Test("Given a finger held next to the child's body, on either side, when he keeps it there, then the whole morning goes on",
+          arguments: [-70.0, -50, 50, 70], [10.0, 60, 100])
+    func nextToTheChild(aside: Double, height: Double) async {
+        for random in 0..<3 {
+            var (sut, finger) = await make(at: .grass, random: random)
+            finger.aside = aside
+            finger.height = height
+            finger.play()
+            #expect(sut.morning.step == .bench && finger.seconds < 60, "\(sut.morning.step)")
+        }
+    }
+
+    @Test("Given Reduce Motion and a finger that follows late, when they walk, then the child never sits down for it",
+          arguments: [0.3, 0.6], [10.0, 45, 90, 120])
+    func lateFinger(lag: Double, height: Double) async {
+        for random in 0..<3 {
+            var (sut, finger) = await make(at: .grass, movesInSteps: true, random: random)
+            finger.height = height
+            finger.lag = lag
+            var hasSat = false
+            finger.play {
+                hasSat = hasSat || sut.morning.isSitting
+                return false
+            }
+            #expect(sut.morning.step == .bench && !hasSat, "\(random)")
+        }
+    }
+
+    @Test("Given a finger at rest on the picture, when he presses a button, then the button does its act all the same")
+    func buttonUnderAFinger() async {
+        let (sut, _) = await make(at: .walk(.toFirstFind))
+        sut.touchEnded()
+        sut.touch(at: CGPoint(x: 10, y: 290))
+        sut.act()
+        for tick in 0..<60 {
+            sut.touch(at: CGPoint(x: 10 + Double(tick % 2), y: 290))
+            sut.tick(seconds: Self.tick)
+        }
+        #expect(abs(sut.morning.progress - 1.0 / 3) < 0.01)
+    }
+
     @Test("Given a finger right on the child, when they walk, then his hand and its line stay beside the child's")
     func twoLines() async {
         var (sut, finger) = await make(at: .walk(.toFirstFind))
@@ -55,7 +96,7 @@ struct PlainsMorningGestureTests {
         let feet = sut.places.point(sut.trail.child)
         func side(_ across: Double) throws -> Double {
             sut.touch(at: CGPoint(x: feet.x + across, y: feet.y - 30))
-            sut.changeSides()
+            sut.changeSides(seconds: 1)
             sut.draw()
             return try #require(sut.picture.hand).x < sut.trail.child.x ? -1 : 1
         }
@@ -63,6 +104,29 @@ struct PlainsMorningGestureTests {
         #expect(try side(-4) == 1)
         #expect(try side(-25) == -1)
         #expect(try side(4) == -1)
+    }
+
+    @Test("Given a walk, when his finger crosses the child, then his hand goes over in a few moments, never in one",
+          arguments: [true, false])
+    func crossing(byButton: Bool) async throws {
+        var (sut, finger) = await make(at: .walk(.toFirstFind), random: 1)
+        finger.aside = 30
+        var last: Double?, biggest = 0.0, sides: Set<Double> = []
+        for _ in 0..<900 where !sut.morning.isDone {
+            if byButton {
+                if sut.hands.goal == nil { sut.act() }
+                sut.tick(seconds: Self.tick)
+            } else {
+                finger.moment()
+                if sut.morning.progress > 0.5 { finger.aside = -30 }
+            }
+            let across = try #require(sut.picture.hand).x - sut.picture.child.x
+            if let last { biggest = max(biggest, abs(across - last)) }
+            last = across
+            sides.insert(across < 0 ? -1 : 1)
+        }
+        #expect(sut.morning.isDone && biggest < 0.05, "\(biggest)")
+        #expect(sides.count == (byButton ? 1 : 2))
     }
 
     @Test("Given a walk, when he lifts his finger, then his hand stays where it was and the child waits, looking at it")
@@ -103,8 +167,8 @@ struct PlainsMorningGestureTests {
             sut.tick(seconds: Self.tick)
         }
         #expect(sut.picture.act == .playing(.stick, 0) && sut.picture.hand == nil)
+        // Back before the next tick.
         sut.touchEnded()
-        sut.tick(seconds: Self.tick)
         sut.touch(at: finger.child)
         sut.tick(seconds: Self.tick)
         #expect(sut.morning.progress > 0 && sut.picture.hand != nil)

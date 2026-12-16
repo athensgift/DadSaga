@@ -195,8 +195,8 @@ struct SwampNightViewModelTests {
 // MARK: - Home's way in
 
 @MainActor
-@Suite("The Swamp's card on home")
-struct SwampInvitationTests {
+@Suite("The games' cards on home")
+struct GameInvitationTests {
     func invitation(
         _ child: Child, worldID: String = SwampNight.worldID, span: WorldSpan = .months(min: 0, max: nil), onMap: Bool = false
     ) async throws -> GameInvitation? {
@@ -241,7 +241,7 @@ struct SwampInvitationTests {
     }
 }
 
-extension SwampInvitationTests {
+extension GameInvitationTests {
     @Test("Given the Plains, when home loads, then a child of 9 months or more has the morning; a younger one has no card")
     func plains() async throws {
         func invitation(months: Int) async throws -> GameInvitation? {

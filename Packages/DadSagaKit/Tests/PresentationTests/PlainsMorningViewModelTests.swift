@@ -36,7 +36,7 @@ struct PlainsMorningViewModelTests {
     func press(_ sut: PlainsMorningViewModel, way: PlainsWay = .blanket, until isDone: () -> Bool) throws -> [String] {
         var pressed: [String] = []
         for _ in 0..<20_000 where !isDone() {
-            if !(try scene(sut).ways.isEmpty) { sut.setOff(way) }
+            if !(try scene(sut).ways.isEmpty) { sut.setOff(way.rawValue) }
             if sut.hands.goal == nil, let action = try scene(sut).help?.action {
                 pressed.append(action)
                 sut.act()
@@ -120,7 +120,7 @@ struct PlainsMorningViewModelTests {
         #expect(try scene(sut).help == GameHelp(hint: "How do you set off today?", action: nil))
         for _ in 0..<5 { sut.goOn() }
         #expect(sut.morning.step == .choosing)
-        sut.setOff(.twoFeet)
+        sut.setOff(PlainsWay.twoFeet.rawValue)
         for _ in 0..<5 { sut.goOn() }
         #expect(sut.morning.step == .walk(.toFirstFind) && sut.morning.progress == 0)
     }

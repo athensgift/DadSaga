@@ -177,7 +177,7 @@ public struct PlainsMorning: Hashable, Sendable {
     /// the child is already doing by itself goes on.
     public mutating func advance(seconds: Double, hand: LawnSpot? = nil) -> Event? {
         guard seconds > 0 else { return nil }
-        if hand == nil, isDone || step == .goingOff { hasLifted = true }
+        if hand == nil { liftFinger() }
         guard !isDone else { return nil }
         switch step {
         case .walk where isSurprising: return goOnSurprising(for: seconds, hand: hand)
@@ -188,6 +188,13 @@ public struct PlainsMorning: Hashable, Sendable {
         case .choosing, .bench: break
         }
         return nil
+    }
+
+    /// He lifted his finger: what he touches next is a new touch, however soon.
+    public mutating func liftFinger() {
+        isOldTouch = false
+        lastBrushed = nil
+        if isDone || step == .goingOff { hasLifted = true }
     }
 
     /// The words on screen have been read: what comes next can come. A child he has pulled away from sits down only now.

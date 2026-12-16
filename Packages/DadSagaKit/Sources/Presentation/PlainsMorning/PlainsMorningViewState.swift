@@ -6,7 +6,7 @@ public struct PlainsMorningScene: Equatable, Sendable {
     /// The picture for VoiceOver: where they are.
     public let spoken: String
     /// How they can set off, while he says.
-    public let ways: [GameChoice<PlainsWay>]
+    public let ways: [GameChoice<String>]
     public let help: GameHelp?
     public let ending: GameEnding?
 }

@@ -48,11 +48,13 @@ public enum PlainsLawn {
         return Spot(x: 0.5 + (point.x - middle) / (GameStage.width * scale), y: (1 / scale - 1) / depth)
     }
 
-    /// Whether a point of the canvas is on the child that stands or sits at `spot`: far back, its head is a long way up the
-    /// lawn from where it stands.
-    public static func isOnChild(_ point: CGPoint, at spot: Spot) -> Bool {
+    /// The place beside the child at `spot` that a point of the canvas means: the point is as high as the child is, on it or
+    /// next to it, and the lawn behind is a long way off. `nil` for a point that is elsewhere.
+    public static func beside(_ spot: Spot, at point: CGPoint) -> Spot? {
         let feet = self.point(of: spot), scale = scale(at: spot.y)
-        return abs(point.x - feet.x) < 46 * scale && (feet.y - 150 * scale...feet.y + 12 * scale).contains(point.y)
+        guard abs(point.x - feet.x) < 120 * scale, (feet.y - 150 * scale...feet.y + 12 * scale).contains(point.y)
+        else { return nil }
+        return self.spot(at: CGPoint(x: point.x, y: feet.y))
     }
 
     /// What the child goes round, once it starts from `start`: a place by his hand, always as far from the child, so that it

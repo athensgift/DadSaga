@@ -1,4 +1,4 @@
-# ADR-0142: The Plains' screen: one hint for the whole way, and a finger anywhere on the child is a hand beside it
+# ADR-0142: The Plains' screen: one hint for the whole way, and a finger on the child or next to it is a hand beside it
 
 **Status:** Proposed (2026-12-16). Accepted by the owner's merge of its pull request. It builds on ADR-0140 and changes:
 - **ADR-0140** §2: a new touch may begin before its step does, and a button goes at his hand's pace.
@@ -14,9 +14,9 @@
 ## Decision
 
 ### 1. His hand
-- **A finger anywhere on the child, its head too, is a hand beside it.** It is drawn next to the child on the finger's side, and
-  goes to the other side once the finger has clearly crossed. His line in the dew always has a width of its own beside the
-  child's.
+- **A finger on the child or next to it, as high as any of it, is a hand beside it.** It is read at the child's own depth, not as
+  the grass behind, and drawn next to the child on the finger's side. Once the finger has clearly crossed, the hand goes over
+  to the other side in a quarter of a second. His line in the dew always has a width of its own beside the child's.
 - **Lifted, his hand stays where he left it** until the next step. Where a step needs a new touch and his finger is still the
   old one, no hand is drawn: the child is seen to wait.
 - **He can lift his finger and be back while he still reads.** The child has stopped by then, so a touch begun since counts as the
@@ -32,7 +32,8 @@
 
 ### 3. The buttons
 Each act has one. A walk or a find takes three presses, the rest one, at the pace of his hand (`PlainsMorning.handSeconds`). A press
-sets how far the act must come, as in ADR-0141 §4. While it plays, a hand is drawn beside the child.
+sets how far the act must come, as in ADR-0141 §4. While it plays, a hand is drawn beside the
+child, and stays there. A finger that rests on the picture as he presses does nothing more until he lifts it.
 
 ### 4. What moves by itself
 The child's surprise, its going off, and the hedgehog: once in the second find and once on the bench. The small steps, the tug

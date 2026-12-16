@@ -30,7 +30,7 @@ extension PlainsPlaces {
     static let drawn = PlainsPlaces(
         spot: { LawnSpot(PlainsLawn.spot(at: $0)) },
         point: { PlainsLawn.point(of: $0.art) },
-        isOnChild: { PlainsLawn.isOnChild($0, at: $1.art) },
+        beside: { PlainsLawn.beside($0.art, at: $1).map(LawnSpot.init) },
         roundAbout: { LawnSpot(PlainsLawn.roundAbout(from: $0.art, hand: $1?.art)) },
         onceRound: { LawnSpot(PlainsLawn.onceRound($0.art, from: $1.art, progress: $2)) }
     )

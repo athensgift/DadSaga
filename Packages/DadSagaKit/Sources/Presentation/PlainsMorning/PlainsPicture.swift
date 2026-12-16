@@ -47,8 +47,8 @@ struct PlainsPlaces: Sendable {
     /// The place on the lawn under a point.
     let spot: @Sendable (CGPoint) -> LawnSpot
     let point: @Sendable (LawnSpot) -> CGPoint
-    /// Whether a point is on the child that is at a place, its head too.
-    let isOnChild: @Sendable (CGPoint, LawnSpot) -> Bool
+    /// The place a point means that is as high as the child at a place is, on it or next to it; `nil` elsewhere.
+    let beside: @Sendable (LawnSpot, CGPoint) -> LawnSpot?
     /// What the child goes round, from where it is and where his hand is.
     let roundAbout: @Sendable (LawnSpot, LawnSpot?) -> LawnSpot
     /// Where it is so far round it: the place, where it began, from 0 to 1.

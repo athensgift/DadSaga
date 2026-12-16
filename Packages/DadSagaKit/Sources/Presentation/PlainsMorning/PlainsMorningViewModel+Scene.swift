@@ -8,8 +8,9 @@ extension PlainsMorningViewModel {
     var scene: PlainsMorningScene {
         PlainsMorningScene(
             spoken: spoken,
-            ways: morning.step == .choosing
-                ? PlainsWay.allCases.map { GameChoice(id: $0, title: title($0), symbol: $0.symbol, isCurrent: false) } : [],
+            ways: (morning.step == .choosing ? PlainsWay.allCases : []).map { way in
+                GameChoice(id: way.rawValue, title: title(way), symbol: way.symbol, isCurrent: false)
+            },
             help: help,
             ending: morning.step == .bench
                 ? GameEnding(another: strings.text("Another morning"), leave: strings.text("Have a good day")) : nil
