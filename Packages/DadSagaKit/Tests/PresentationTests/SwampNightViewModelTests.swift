@@ -71,7 +71,7 @@ struct SwampNightViewModelTests {
         #expect(scene.picture == .inCot)
         #expect(scene.mood == .asleep)
         #expect(scene.comforts.isEmpty && scene.help == nil)
-        #expect(scene.ending == GameEnding(another: "Another night", goodNight: "Good night"))
+        #expect(scene.ending == GameEnding(another: "Another night", leave: "Good night"))
         #expect(sut.line?.text == "unfoundEndings 1")
         #expect(sut.calm == 1)
         #expect(!sut.keepsScreenOn)
@@ -198,7 +198,7 @@ struct SwampNightViewModelTests {
 @Suite("The Swamp's card on home")
 struct SwampInvitationTests {
     func invitation(
-        _ child: Child, worldID: String = SwampNight.worldID, span: WorldSpan = .months(min: 0, max: nil)
+        _ child: Child, worldID: String = SwampNight.worldID, span: WorldSpan = .months(min: 0, max: nil), onMap: Bool = false
     ) async throws -> GameInvitation? {
         let text = LocalizedText(el: "x", en: "x")
         let stub = HeroStub.catalog
@@ -217,6 +217,7 @@ struct SwampInvitationTests {
             }
         )
         await home.onAppear()
+        if onMap { await home.showWorld(id: worldID) }
         guard case .loaded(let content) = home.state else { throw StubError.boom }
         if child.isBorn { #expect(content.worldTitle == "x") }
         return content.gameInvitation
@@ -235,8 +236,24 @@ struct SwampInvitationTests {
     @Test("Given another world, or a child not born yet, when home loads, then there is no card")
     func notOffered() async throws {
         let born = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -2))
-        #expect(try await invitation(born, worldID: "w2-plains") == nil)
+        #expect(try await invitation(born, worldID: "w3-why") == nil)
         #expect(try await invitation(Child(name: "Μπέμπης", birthDay: nil)) == nil)
+    }
+}
+
+extension SwampInvitationTests {
+    @Test("Given the Plains, when home loads, then a child of 9 months or more has the morning; a younger one has no card")
+    func plains() async throws {
+        func invitation(months: Int) async throws -> GameInvitation? {
+            let child = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -months))
+            return try await self.invitation(child, worldID: PlainsMorning.worldID, span: .months(min: 9, max: 23), onMap: true)
+        }
+        for months in [9, 14, 40] {
+            let invitation = try #require(try await invitation(months: months))
+            #expect(invitation.title == "Πού πάμε, αρχηγέ;")
+            guard case .plainsMorning = invitation.game else { throw StubError.boom }
+        }
+        #expect(try await invitation(months: 8) == nil)
     }
 }
 
@@ -291,13 +308,13 @@ struct StubSwampNight: GetSwampNightUseCase {
 }
 
 private extension GameInvitation.Game {
-    var swampPlayers: SwampPlayers? {
+    var swampPlayers: GamePlayers? {
         if case .swampNight(let players) = self { players } else { nil }
     }
 }
 
-private extension SwampPlayers {
-    static let stub = SwampPlayers(
+extension GamePlayers {
+    static let stub = GamePlayers(
         dad: .stub,
         child: CompanionModel(
             id: UUID(), name: "Νίκος", spokenName: "Νίκος", stage: .baby, gender: .boy, skin: .medium,
