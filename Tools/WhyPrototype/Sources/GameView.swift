@@ -1,119 +1,148 @@
+import HeroArt
 import SwiftUI
 
 struct GameView: View {
     @State private var game = Game()
-    @State private var showsSettings = false
+    @State private var isTouching = false
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                Picture(game: game)
+            let full = CGSize(width: geometry.size.width + geometry.safeAreaInsets.leading + geometry.safeAreaInsets.trailing,
+                              height: geometry.size.height + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom)
+            let tall = full.height * 0.6
+            VStack(spacing: 0) {
+                Picture(game: game, size: CGSize(width: full.width, height: tall))
+                    .frame(width: full.width, height: tall)
+                    .clipped()
                     .contentShape(Rectangle())
-                    .gesture(finger)
+                    .gesture(finger(full.width / Room.width, extra: tall / (full.width / Room.width) - Room.height))
                 words
+                    .padding(.bottom, max(12, geometry.safeAreaInsets.bottom))
+                    .frame(width: full.width, height: full.height - tall, alignment: .top)
             }
-            .onAppear { game.start(in: geometry.size) }
-            .onChange(of: geometry.size) { _, size in game.start(in: size) }
+            .ignoresSafeArea()
         }
-        .overlay(alignment: .bottom) {
-            if game.isOver { LastScreen(game: game).transition(.move(edge: .bottom).combined(with: .opacity)) }
-        }
-        .ignoresSafeArea()
-        .overlay(alignment: .topTrailing) {
-            Button("Ρυθμίσεις", systemImage: "slider.horizontal.3") { showsSettings = true }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .foregroundStyle(Color.white.opacity(0.5))
-                .frame(width: 48, height: 44)
-                .padding(.trailing, 8)
-        }
-        .animation(.spring(duration: 0.6), value: game.isOver)
-        .sheet(isPresented: $showsSettings) { SettingsView(game: game) }
-        .onChange(of: showsSettings) { _, shown in game.isPaused = shown }
+        .background(Color(red: 0.07, green: 0.08, blue: 0.16).ignoresSafeArea())
+        .onAppear { game.start() }
         .defersSystemGestures(on: .all)
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
     }
 
-    private var finger: some Gesture {
+    private func finger(_ k: Double, extra: Double) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
             .onChanged { value in
-                guard let night = game.night else { return }
-                if night.finger != nil { night.touchMoved(value.location) } else { night.touchBegan(value.location) }
+                let at = CGPoint(x: value.location.x / k, y: value.location.y / k - extra)
+                if isTouching { game.night.touchMoved(at) } else { game.night.touchBegan(at) }
+                isTouching = true
             }
-            .onEnded { _ in game.night?.touchEnded() }
+            .onEnded { _ in
+                isTouching = false
+                game.night.touchEnded()
+            }
     }
 
+    // MARK: The words, on their own dark card: nothing is ever behind them
+
     private var words: some View {
-        Text(game.line ?? "")
-            .font(.system(.title3, design: .rounded, weight: .semibold))
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Color(red: 0.95, green: 0.93, blue: 0.88))
-            .padding(.horizontal, 40)
-            .padding(.top, 68)
-            .id(game.line)
-            .transition(.opacity)
-            .animation(.easeInOut(duration: 0.35), value: game.line)
-            .allowsHitTesting(false)
+        VStack(spacing: 10) {
+            Button { game.night.wordsTapped() } label: { card }
+                .buttonStyle(.plain)
+            if game.isOver {
+                ScrollView {
+                    VStack(spacing: 12) {
+                        big("Άλλη μια νύχτα") { game.newNight() }
+                        LastScreen(game: game)
+                    }
+                }
+                .scrollIndicators(.hidden)
+            } else if game.canAsk {
+                big("Εσύ τι λες;") { game.night.ask() }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+    }
+
+    private var card: some View {
+        VStack(spacing: 6) {
+            Text(game.line ?? "")
+                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color(red: 0.98, green: 0.96, blue: 0.91))
+            if let hint = game.hint {
+                Label(hint, systemImage: "hand.point.up.left.fill")
+                    .font(.system(.callout, design: .rounded))
+                    .foregroundStyle(Color(red: 1, green: 0.86, blue: 0.56))
+            }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: game.isOver ? 56 : 92)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 20)
+        .overlay(alignment: .bottomTrailing) {
+            // A tap goes on.
+            Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.white.opacity(0.6)).padding(10)
+                .opacity(game.canGoOn ? 1 : 0)
+        }
+        .background(Color(red: 0.14, green: 0.16, blue: 0.28), in: .rect(cornerRadius: 20))
+        .contentShape(Rectangle())
+    }
+
+    private func big(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .font(.system(.headline, design: .rounded))
+            .foregroundStyle(Color(red: 0.16, green: 0.11, blue: 0.10))
+            .buttonStyle(.borderedProminent)
+            .tint(Color(red: 1, green: 0.80, blue: 0.45))
+            .controlSize(.large)
     }
 }
 
-/// The picture, drawn again every frame.
+/// The picture, drawn again every frame. The dad and the child are HeroArt's, between two drawings.
 private struct Picture: View {
     let game: Game
+    let size: CGSize
+
+    private var k: Double { size.width / Room.width }
+    private var extra: Double { size.height / k - Room.height }
 
     var body: some View {
         let frame = game.frame
-        Canvas { context, size in
-            _ = frame
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
-                Gradient(colors: [Color(red: 0.035, green: 0.05, blue: 0.13), Color(red: 0.085, green: 0.11, blue: 0.23)]),
-                startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)
-            ))
-            game.night?.draw(in: context)
+        let night = game.night
+        ZStack(alignment: .topLeading) {
+            canvas(frame) { night.drawBack($0, extra: extra) }
+            child
+                .scaleEffect(k, anchor: .topLeading)
+                .rotationEffect(.degrees(13 * night.lean.value), anchor: UnitPoint(x: 0.5, y: 0.9))
+                .offset(x: (Room.child.x - 77 + 26 * night.lean.value) * k, y: (Room.child.y - 172 + extra) * k)
+            canvas(frame) { night.drawFront($0, extra: extra) }
+            dad
+                .scaleEffect(k, anchor: .topLeading)
+                .offset(x: 330 * k, y: (277 + extra) * k)
+            canvas(frame) { night.drawOver($0, extra: extra) }
         }
+        .allowsHitTesting(false)
     }
-}
 
-// MARK: - Behind the button, and at the end
-
-private struct SettingsView: View {
-    @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Πώς έρχεται η φιγούρα") {
-                    Picker("Πώς έρχεται η φιγούρα", selection: $game.tuning.arrival) {
-                        Text("Φυτρώνει πάνω στις γραμμές σου").tag(Arrival.fitted)
-                        Text("Τα αστέρια σου γλιστράνε στο σχήμα της").tag(Arrival.slid)
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
-                Section("Και μετά") {
-                    Picker("Και μετά", selection: $game.tuning.goesToEdge) {
-                        Text("Μικραίνει και πάει στην άκρη").tag(true)
-                        Text("Μένει εκεί που τη ζωγράφισες").tag(false)
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
-                Section {
-                    Button("Νέα νύχτα τώρα") {
-                        game.newNight()
-                        dismiss()
-                    }
-                } footer: {
-                    Text("Ό,τι αλλάξεις ισχύει από την επόμενη φιγούρα. Τίποτα δεν αποθηκεύεται.")
-                }
-            }
-            .navigationTitle("Ρυθμίσεις")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Τέλος") { dismiss() } }
+    private func canvas(_ frame: Int, _ draw: @escaping @MainActor (GraphicsContext) -> Void) -> some View {
+        Canvas { context, _ in
+            _ = frame
+            var context = context
+            context.scaleBy(x: k, y: k)
+            context.translateBy(x: 0, y: extra)
+            MainActor.assumeIsolated { draw(context) }
         }
-        .presentationDetents([.large])
+        .frame(width: size.width, height: size.height)
+    }
+
+    private var child: some View {
+        ChildAvatar(stage: .preschooler, gender: .girl, skin: .medium, size: 230).frame(width: 154, height: 230)
+    }
+
+    /// Cut at the waist by the bottom of the picture.
+    private var dad: some View {
+        HeroAvatar(style: .hero, size: 170, skin: .mediumLight).frame(width: 120, height: 170)
     }
 }
 
@@ -122,48 +151,33 @@ private struct LastScreen: View {
     let game: Game
 
     var body: some View {
-        if let night = game.night {
-            // Read every frame: he may still poke them.
-            let frame = game.frame
-            VStack(spacing: 12) {
-                Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 6) {
-                    GridRow {
-                        Text("Σχέδιο").gridColumnAlignment(.leading)
-                        Text("Δευτ.")
-                        Text("Αστέρια")
-                        Text("Σκουντιές")
-                    }
-                    .foregroundStyle(.white.opacity(0.6))
-                    .font(.system(.footnote, design: .rounded))
-                    ForEach(night.drawings) { drawing in
-                        GridRow {
-                            Text("\(drawing.id + 1). \(name(drawing.kind))")
-                            Text(drawing.his > 0 ? drawing.seconds.formatted(.number.precision(.fractionLength(1))) : "–")
-                            Text(drawing.his == drawing.stars ? "\(drawing.stars)" : "\(drawing.his) + \(drawing.stars - drawing.his) μόνα")
-                            Text("\(frame < 0 ? 0 : night.figures[drawing.id].pokes)")
-                        }
-                        .monospacedDigit()
-                    }
-                }
-                .font(.system(.subheadline, design: .rounded))
-                Button("Άλλη μια νύχτα") { game.newNight() }
-                    .font(.system(.headline, design: .rounded))
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color(red: 0.30, green: 0.38, blue: 0.68))
-                    .controlSize(.large)
-            }
-            .padding(16)
-            .background(Color(red: 0.12, green: 0.15, blue: 0.29).opacity(0.96), in: .rect(cornerRadius: 24))
-            .foregroundStyle(.white)
-            .padding(.bottom, 30)
+        let report = game.night.report
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+            row("Όλη η νύχτα", "\(Int(report.seconds.rounded())) δευτ.")
+            row("Ο δρόμος", report.way.map(name).joined(separator: ", "))
+            row("Από το «γιατί» ως το άφημα", report.steps.map { $0.formatted(.number.precision(.fractionLength(1))) }.joined(separator: " · "))
+            row("Μέσα κι έξω από το φως", "\(report.inAndOut)")
+            row("Ρώτησες", report.answersBeforeAsking == 3 ? "μετά την τρίτη απάντηση" : "πιο νωρίς, μετά την \(report.answersBeforeAsking)η")
+            row("Πάτησες τις λέξεις", "\(report.wordsTapped)")
+            row("Νύχτες ως τώρα", "\(game.nights)")
+        }
+        .font(.system(.footnote, design: .rounded))
+        .foregroundStyle(.white.opacity(0.85))
+    }
+
+    private func row(_ title: String, _ value: String) -> some View {
+        GridRow(alignment: .top) {
+            Text(title)
+            Text(value).bold().monospacedDigit()
         }
     }
 
-    private func name(_ kind: Kind) -> String {
-        switch kind {
-        case .sun: "Ήλιος"
-        case .moon: "Φεγγάρι"
-        case .cloud: "Σύννεφο"
+    private func name(_ thing: Thing) -> String {
+        switch thing {
+        case .bucket: "κουβάς"
+        case .teddy: "αρκούδος"
+        case .box: "μουσική"
+        case .stick: "ξυλάκι"
         }
     }
 }
