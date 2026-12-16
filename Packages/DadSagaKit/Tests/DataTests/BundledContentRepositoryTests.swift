@@ -49,8 +49,8 @@ struct BundledContentRepositoryTests {
     @Test("Given the bundled JSON, when fetching, then tips, evergreen quests and audiences are read")
     func readsNewFields() async throws {
         let catalog = try await repository.fetchCatalog()
-        #expect(catalog.quests.compactMap(\.tip).count == 85)
-        #expect(catalog.quests.compactMap(\.tip).filter(\.isMedical).count == 34)
+        #expect(catalog.quests.compactMap(\.tip).count == 86)
+        #expect(catalog.quests.compactMap(\.tip).filter(\.isMedical).count == 35)
         #expect(catalog.quests.filter(\.isEvergreen).count == 29)
         #expect(catalog.bosses.filter { !$0.onlyFor.isEmpty }.map(\.id) == [
             "b-w0-birth-day", "b-w0-caesarean", "b-w1-fourth-trimester", "b-w3-new-sibling"
