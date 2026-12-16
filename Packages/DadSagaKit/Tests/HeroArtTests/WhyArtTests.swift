@@ -55,7 +55,7 @@ struct WhyArtTests {
     }
 
     @Test("Given a teddy that turns to the light, when drawn, then its face goes to that side, in the same order")
-    func teddyTurns() {
+    func teddyTurns() throws {
         func across(_ turned: Double) -> [Double] {
             let teddy = GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned))
             checkNodeRules(teddy, "turned \(turned)")
@@ -64,6 +64,7 @@ struct WhyArtTests {
         // The Harbour's teddy faces us, as it always has.
         #expect(across(0) == [-10.5, 0, 10.5])
         let turned = across(1)
+        try #require(turned.count == 3)
         #expect(zip(across(0), turned).allSatisfy { $0 < $1 } && turned[0] < turned[1] && turned[1] < turned[2])
     }
 
