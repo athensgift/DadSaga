@@ -34,20 +34,20 @@
       { "el": "Ο γλάρος δοκίμασε πρώτος το κάθισμα. Το εγκρίνει. Τώρα σειρά έχει το αρκουδάκι.", "en": "The gull tried the seat first. It approves. The teddy's turn now." }
     ],
     "lowered": [
-      { "el": "Μπήκε, κι έγειρε στο πλάι με αξιοπρέπεια. Το κάθισμα κοιτάζει προς τα πίσω: έτσι ταξιδεύει ένα μωρό.", "en": "It's in, and has slumped to one side with dignity. The seat faces backwards: that's how a baby rides.", "sourceCardID": "q-w0-car-seat" },
-      { "el": "Κοιτάζει προς τα πίσω, όπως ταξιδεύουν τα μωρά. Έχει γείρει και λίγο. Λέει πως είναι άποψη.", "en": "Facing backwards, the way babies ride. Leaning a little, too. It says that's a choice.", "sourceCardID": "q-w0-car-seat" }
+      { "el": "Μπήκε, κι έγειρε στο πλάι με αξιοπρέπεια. Το κάθισμα κοιτάζει προς τα πίσω: έτσι ταξιδεύει ένα μωρό.", "en": "It's in, and has leaned to one side with dignity. The seat faces backwards: that's how a baby rides.", "sourceCardID": "q-w0-car-seat" },
+      { "el": "Το κάθισμα κοιτάζει προς τα πίσω, όπως ταξιδεύουν τα μωρά. Το αρκουδάκι πάλι έγειρε στο πλάι. Λέει πως είναι άποψη.", "en": "The seat faces backwards, the way babies ride. The teddy, meanwhile, has tipped sideways. It says that's a choice.", "sourceCardID": "q-w0-car-seat" }
     ],
     "straightened": [
-      { "el": "Ένα χάδι, και ίσιωσε. Ευχαριστώ δεν είπε. Δεν το συνηθίζει.", "en": "One stroke, and it's upright. It didn't say thank you. Not the type." },
-      { "el": "Ίσιο πάλι. Κάθεται σαν να το 'κανε μόνο του.", "en": "Upright again, sitting there as if it had managed that alone." }
+      { "el": "Ένα χάδι, και ίσιωσε. Ευχαριστώ δεν είπε. Δεν το συνηθίζει.", "en": "One stroke, and it's straight. It didn't say thank you. Not the type." },
+      { "el": "Ίσιο πάλι. Κάθεται σαν να το 'κανε μόνο του.", "en": "Straight again, sitting there as if it had managed that alone." }
     ],
     "buckled": [
       { "el": "Κλικ. Κανένα παράπονο από τον επιβάτη.", "en": "Click. No complaints from the passenger." },
-      { "el": "Κλικ. Το αρκουδάκι δεν πάει πουθενά.", "en": "Click. The teddy is going nowhere." }
+      { "el": "Κλικ. Το αρκουδάκι κάνει πως το περίμενε.", "en": "Click. The teddy acts as if it saw that coming." }
     ],
     "liftedOut": [
       { "el": "Φτάσατε, άρα βγαίνει. Το κάθισμα είναι για τη διαδρομή, όχι για ύπνο.", "en": "You've arrived, so out it comes. The seat is for the journey, not for sleep.", "sourceCardID": "q-w0-car-seat" },
-      { "el": "Τέλος διαδρομής. Εδώ δεν κοιμάται κανείς: ένα μωρό βγαίνει και ξαπλώνει σε επίπεδη επιφάνεια.", "en": "End of the ride. Nobody sleeps in here: a baby comes out and lies on a flat surface.", "sourceCardID": "q-w0-car-seat" }
+      { "el": "Τέλος διαδρομής, και βγαίνει. Το ίδιο κι ένα μωρό: βγαίνει και ξαπλώνει σε επίπεδη επιφάνεια.", "en": "End of the ride, and out it comes. So does a baby: out, and down on a flat surface.", "sourceCardID": "q-w0-car-seat" }
     ]
   },
   "cot": {
@@ -123,7 +123,7 @@
     ],
     "chorus": [
       { "el": "Αυτό είναι, λοιπόν: διαλέχτηκε. Ο γλάρος το ξέρει ήδη απ' έξω, περίπου.", "en": "That's the one, then: chosen. The gull already knows it by heart, more or less." },
-      { "el": "Τελευταία νότα. Ένα τραγούδι διαλεγμένο είναι καλό να το 'χεις. Αυτό το 'χεις.", "en": "Last note. A song already picked is a good thing to have. This one, you have.", "sourceCardID": "q-w0-voice" }
+      { "el": "Τελευταία νότα. Ένα τραγούδι διαλεγμένο είναι καλό να το 'χεις. Αυτό το 'χεις.", "en": "Last note. A song already picked is a good thing to have. This one, you have." }
     ]
   },
   "sea": [
