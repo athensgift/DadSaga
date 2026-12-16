@@ -5,7 +5,7 @@ day, whose words and acts went on by themselves; this is the one that came of it
 - **ADR-0136** §1: how long the narrator keeps a line is the game's choice; the ending's buttons and the hint with its
   button are shared, as its §2 foresaw; a game can give a firm tap too, let him tap the words, and say when the phone may
   lock.
-- **ADR-0137** §1 and §2: "every evening ends, whatever he does" is gone, and with it the half speed, the rehearsal he
+- **ADR-0137** §2: "every evening ends, whatever he does" is gone, and with it the half speed, the rehearsal he
   starts by himself, the 6 seconds, the pauses and the stage `ended`. The gifts are three, not four, and come out
   in his order.
 - **ADR-0137** §3: no line for the choice or the straightened teddy.

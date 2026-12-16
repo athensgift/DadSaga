@@ -403,8 +403,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   gives the bottle. Nothing is stored or earned, and every night ends with the baby on its back in the cot.
   [ADR-0133](adr/0133-a-night-in-the-swamp.md)
 - **The Harbour's game:** "An evening in the Harbour", a rehearsal with a teddy on the pier, for any dad. Its rules are
-  Domain's `HarbourEvening`, its picture HeroArt's `HarbourStage`. Three of four rehearsals at most, and every evening ends
-  at the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
+  Domain's `HarbourEvening`, its picture HeroArt's `HarbourStage`. Three of four rehearsals at most, and its end is always
+  the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
   The last evening is kept in memory only, so the next one differs.
   [ADR-0138](adr/0138-the-harbours-screen.md), [ADR-0137](adr/0137-an-evening-in-the-harbour.md)
 

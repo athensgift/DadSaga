@@ -176,6 +176,61 @@ extension HarbourEveningViewModelTests {
         #expect(sut.picture == .lamp(.init(answered: HarbourHelper.allCases, next: nil, share: 0)))
     }
 
+    @Test("Given a quick stroke, when he lifts his finger and time passes, then the song and the mattress are as he left them")
+    func quickStroke() async {
+        for (rehearsal, act) in [(Rehearsal.song, HarbourEvening.Act.verse), (.cot, .press)] {
+            let sut = await makeSUT()
+            start(rehearsal, sut)
+            if act == .press { until(sut) { sut.evening.current == .press } }
+            sut.hands.owed = 0
+            for step in 0..<10 {
+                sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 150))
+                sut.tick(seconds: 1 / 30)
+            }
+            sut.touchEnded()
+            let left = sut.evening.progress
+            #expect(left < 1)
+            play(sut, seconds: 5)
+            #expect(sut.evening.progress == left)
+        }
+    }
+
+    @Test("Given too quick a lift out of the seat, when his hand is calm or gone, then the teddy is out, where he has it")
+    func quickLift() async {
+        for letsGo in [false, true] {
+            let sut = await makeSUT()
+            start(.seat, sut)
+            until(sut) { sut.evening.current == .liftOut }
+            sut.hands.owed = 0
+            for step in 0..<10 {
+                sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 250))
+                sut.tick(seconds: 1 / 30)
+            }
+            sut.touch(at: CGPoint(x: 20, y: 190))
+            sut.tick(seconds: 1 / 30)
+            #expect(!sut.evening.isDone)
+            if letsGo { sut.touchEnded() }
+            let picture = sut.picture
+            play(sut, seconds: 3)
+            #expect(sut.evening.isDone)
+            #expect(sut.picture == picture)
+        }
+    }
+
+    @Test("Given too quick a hand with the teddy, when he presses the button at once, then all of it is done once it is calm")
+    func buttonAfterQuickHand() async {
+        let sut = await makeSUT()
+        start(.seat, sut)
+        for step in 0..<10 {
+            sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 40))
+            sut.tick(seconds: 1 / 30)
+        }
+        sut.touchEnded()
+        sut.act()
+        play(sut, seconds: 4)
+        #expect(sut.evening.isDone)
+    }
+
     @Test("Given a finger at rest at the sea, when seconds pass, then the phone taps like a heart")
     func heart() async {
         let sut = await makeSUT()

@@ -82,7 +82,6 @@ extension HarbourEveningViewModel {
         case .buckle: evening.move(by: max(0, down) / Way.straps)
         case .turnDown: evening.move(by: max(0, down) / Way.backDown)
         case .call: evening.move(by: max(0, across) / Way.beam)
-        case .liftOut where isOut(finger): evening.move(by: 1)
         default: break
         }
         // At once under his finger, not with the next tick.
@@ -156,13 +155,16 @@ extension HarbourEveningViewModel {
         }
         switch evening.isDone ? nil : evening.current {
         case .verse, .chorus:
+            // The meter stays quick for a while after a quick hand has gone.
+            guard hands.finger != nil else { return .still }
             if handling == .gentle { sing(seconds: seconds) }
             return handling
         case .straighten: return handling
         case nil:
             if evening.stage == .sea { holdClose(seconds: seconds) }
             return .still
-        case .pull, .take, .press, .call, .lower, .buckle, .liftOut, .turnDown:
+        case .press: return hands.finger == nil ? .still : .gentle
+        case .pull, .take, .call, .lower, .buckle, .liftOut, .turnDown:
             if handling == .abrupt { return .abrupt }
             return hands.finger == nil ? .still : .gentle
         }
@@ -172,12 +174,15 @@ extension HarbourEveningViewModel {
     private func carryOn(seconds: Double) {
         if hands.owed > 0 {
             let part = min(hands.owed, seconds * Self.buttonPace)
-            hands.owed -= part
+            let before = evening.progress
             evening.move(by: part)
+            // A teddy that waits until it is calm is still owed it.
+            if evening.progress > before { hands.owed -= part }
         }
         // Also after too quick a move, when the first try counted for nothing.
         if hands.isSeated { evening.move(by: 1) }
         if evening.current == .liftOut, evening.progress >= Self.opening { openHarness() }
+        if leftOut != nil { evening.move(by: 1) }
     }
 
     private func sing(seconds: Double) {
@@ -209,13 +214,17 @@ extension HarbourEveningViewModel {
         evening.move(by: Self.opening - evening.progress)
     }
 
+    /// Where his own hand has the teddy, or left it, once it is out of the seat.
+    private var leftOut: CGPoint? {
+        guard evening.current == .liftOut, let held = hands.finger.map(lifted) ?? hands.lastHeld else { return nil }
+        return over(seatBy: 0).y - held.y > Way.out ? held : nil
+    }
+
     private func isOut(_ finger: HarbourHands.Finger) -> Bool {
-        if let gift = finger.gift {
-            let lies = cotPlace(of: gift.gift), now = finger.place + gift.grip
-            let across = now.x - lies.x, down = now.y - lies.y
-            return (across * across + down * down).squareRoot() > Way.gift
-        }
-        return over(seatBy: 0).y - lifted(by: finger).y > Way.out
+        guard let gift = finger.gift else { return false }
+        let lies = cotPlace(of: gift.gift), now = finger.place + gift.grip
+        let across = now.x - lies.x, down = now.y - lies.y
+        return (across * across + down * down).squareRoot() > Way.gift
     }
 
     /// Where the hand is that holds the teddy out of the seat: his finger's, or where he left it.
@@ -252,7 +261,7 @@ extension HarbourEveningViewModel {
         switch act {
         case .take(let gift): hands.taken.insert(gift)
         case .call(let helper): hands.answered.append(helper)
-        case .liftOut: hands.lastHeld = hands.finger.map(lifted) ?? places.overTheSeat
+        case .liftOut: hands.lastHeld = leftOut ?? places.overTheSeat
         default: break
         }
         hands.owed = 0
