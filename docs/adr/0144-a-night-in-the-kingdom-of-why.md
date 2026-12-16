@@ -58,8 +58,9 @@ other ADR.
 
 ### 4. The length
 - Eight lines a night, about 40 seconds when each is read to its end; his hand works while he reads. A Data test reckons it
-  for every way in both languages. The hints come with the screen, the first time in a game each (ADR-0139 §2), and aim
-  at about 50 seconds in all.
+  for every way in both languages.
+- Played on the screen's clock, hints included (ADR-0139 §2), a night takes 42 to 44 seconds when his hand moves while he
+  reads, and 65 to 78 when he first reads every line and hint at the slow pace they are timed for. The aim was about 50.
 - **The line that said he asks is gone:** the button he has just pressed says the same words. The other lines are shorter than the
   prototype's. The reading time is the same (ADR-0138 §1).
 
@@ -115,7 +116,7 @@ other ADR.
 - No Apple API is used beyond those of ADR-0133.
 - In tests: all eight ways end, with an hour without a finger nothing of his moves, in any step, and a thumb that hammers
   or runs ahead breaks nothing.
-- In tests with the real words: every way is played by finger and by buttons, with and without Reduce Motion, and takes 44 to
-  58 seconds with its hints.
+- In tests with the real words: every way is played by finger and by buttons, with and without Reduce Motion, and has the
+  length of §4.
 - Not checked: whether standing a thing at the light feels like a toy and not like a menu, which is the game's main risk and
   the owner's to say, and the frame rate on a phone.

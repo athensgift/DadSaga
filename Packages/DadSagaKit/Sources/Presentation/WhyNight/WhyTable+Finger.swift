@@ -263,7 +263,7 @@ extension WhyTable {
                 use(.pushHandle)
             }
             stickAt = .handle
-        } else if stickWork == .knock, bucket.place == .light, across < 32, tip.y > top, tip.y < top + 50 {
+        } else if stickWork == .knock, canBeKnocked(bucket), across < 32, tip.y > top, tip.y < top + 50 {
             if stickAt != .bucket {
                 touches.append(.firm)
                 if !isResting { items[.bucket]?.turn.speed += 130 }
@@ -280,6 +280,11 @@ extension WhyTable {
         } else if isClear(tip, across: across, top: top, table: table) {
             stickAt = .nothing
         }
+    }
+
+    /// It stands at the light, and is off the teddy's head.
+    private func canBeKnocked(_ bucket: Item) -> Bool {
+        bucket.place == .light && bucket.partner != .teddy && bucket.spot.place.distance(to: bucket.goal) < 8
     }
 
     private func isClear(_ tip: CGPoint, across: Double, top: Double, table: Double) -> Bool {

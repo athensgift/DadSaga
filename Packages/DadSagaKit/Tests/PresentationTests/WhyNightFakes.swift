@@ -10,7 +10,10 @@ final class WhyFinger {
     static let frame = 1.0 / 60
     let sut: WhyNightViewModel
     var offset = CGPoint(x: 6, y: -8)
+    /// He reads the line and then the hint, and only then moves his hand.
+    var readsFirst = false
     private(set) var seconds = 0.0
+    private var readHints: Set<String> = []
 
     init(_ sut: WhyNightViewModel) { self.sut = sut }
 
@@ -58,6 +61,16 @@ final class WhyFinger {
         sut.touchEnded()
     }
 
+    /// The seconds a line is on screen at least (ADR-0138 §1).
+    func reading(_ text: String) -> Double { max(4, 1 + Double(text.count) / 12) }
+
+    private func read() {
+        wait(1)
+        guard readsFirst, let line = sut.line, case .playing(let scene) = sut.state else { return }
+        wait(reading(line.text) - 1)
+        if let hint = scene.help?.hint, readHints.insert(hint).inserted { wait(reading(hint)) }
+    }
+
     private func strokes(over top: CGPoint, down: Double) {
         guard let table = sut.table else { return }
         // From the stick's end to the finger that holds it.
@@ -73,13 +86,13 @@ final class WhyFinger {
     func play(_ way: [WhyThing]) {
         for (index, thing) in way.enumerated() {
             wait(60) { night.step == .why(index) && night.rug.compactMap(\.self).count == 2 }
-            wait(1)
+            read()
             carry(thing)
-            wait(1)
+            read()
             work()
         }
         wait(60) { night.step == .tale(2) }
-        wait(2)
+        read()
         sut.askBack()
         wait(60) { night.step == .pillow }
     }

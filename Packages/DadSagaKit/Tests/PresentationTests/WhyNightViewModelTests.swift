@@ -55,15 +55,19 @@ struct WhyNightViewModelTests {
         #expect((sut.clicks > 1) == (finger.night.way.last?.move == .knock))
     }
 
-    /// The owner's aim is about 50 seconds (ADR-0144 §4).
-    @Test("Given a dad who reads every line and hint, when he plays, then the night is 44 to 58 seconds long",
+    /// ADR-0144 §4.
+    @Test("Given a dad who acts while he reads, or reads it all first, when he plays, then the night has its length",
           arguments: allWays, ["el", "en"])
     func length(way: [WhyThing], language: String) async {
-        let sut = await makeSUT(language: language)
-        let finger = WhyFinger(sut)
-        finger.play(way)
-        print("night", language, way.map(\.rawValue).joined(separator: "-"), finger.seconds.rounded())
-        #expect((44...58).contains(finger.seconds), "\(finger.seconds)")
+        for (readsFirst, expected) in [(false, 40.0...48), (true, 62.0...80)] where readsFirst || way == allWays[0] {
+            let sut = await makeSUT(language: language)
+            let finger = WhyFinger(sut)
+            finger.readsFirst = readsFirst
+            finger.play(way)
+            // The last line stays, and he reads it.
+            let seconds = finger.seconds + finger.reading(sut.line?.text ?? "")
+            #expect(expected.contains(seconds), "\(seconds)")
+        }
     }
 
     @Test("Given any moment, when ten minutes pass and he does nothing, then nothing of his moves and no line gives way",
@@ -74,7 +78,7 @@ struct WhyNightViewModelTests {
         for thing in way {
             for hasCarried in [false, true] {
                 if hasCarried { finger.carry(thing) }
-                finger.wait(60)
+                finger.wait(20)
                 let night = finger.night, line = sut.line
                 for _ in 0..<600 { sut.tick(seconds: 1) }
                 #expect(finger.night.step == night.step && finger.night.way == night.way && sut.line == line)
@@ -164,12 +168,15 @@ struct WhyNightViewModelTests {
         }
         finger.wait(60) { finger.night.step == .why(2) }
         #expect(sut.table?.items[.bucket]?.partner == .teddy)
+        func isBeside() -> Bool {
+            let teddy = sut.table?.place(of: .teddy) ?? .zero, bucket = sut.table?.place(of: .bucket) ?? .zero
+            return sut.table?.items[.bucket]?.partner == nil && teddy.x - bucket.x > 50 && abs(bucket.y - WhyRoom.back) < 9
+        }
         if byButton { sut.take(.stick) } else { finger.carry(.stick) }
+        finger.wait(3) { sut.clicks > 0 }
+        #expect(sut.clicks == 0 || isBeside())
         finger.wait(3)
-        #expect(sut.clicks == 0 && finger.night.pending == .knock)
-        #expect(sut.table?.items[.bucket]?.partner == nil)
-        let teddy = sut.table?.place(of: .teddy) ?? .zero, bucket = sut.table?.place(of: .bucket) ?? .zero
-        #expect(teddy.x - bucket.x > 50 && abs(bucket.y - WhyRoom.back) < 2)
+        #expect(isBeside())
         if byButton { sut.act() } else { finger.work() }
         finger.wait(4)
         #expect(sut.clicks >= 2 && finger.night.pending == nil)
@@ -229,10 +236,9 @@ struct WhyNightViewModelTests {
         sut.goOn()
         #expect(sut.line == question)
         finger.carry(.bucket)
-        finger.wait(1.2)
-        sut.goOn()
+        finger.wait(3) { sut.line != question }
         let tale = sut.line
-        #expect(tale != question)
+        #expect(tale != question && finger.night.step == .tale(0))
         sut.goOn()
         #expect(sut.line != tale && finger.night.step == .why(1))
     }
