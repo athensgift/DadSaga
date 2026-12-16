@@ -154,7 +154,7 @@ public struct SwampStage: View {
             Image(systemName: "zzz")
                 .font(.system(size: 16 - CGFloat(index) * 5, weight: .black))
                 .foregroundStyle(.white.opacity(0.8 - Double(index) * 0.15))
-                .position(x: 342 - CGFloat(index) * 16, y: 70 + CGFloat(index) * 18 + drift)
+                .position(x: 326 - CGFloat(index) * 16, y: 70 + CGFloat(index) * 18 + drift)
         }
     }
 }

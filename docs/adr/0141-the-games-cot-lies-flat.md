@@ -2,7 +2,7 @@
 
 **Status:** Proposed (2026-12-16). Accepted by the owner's merge of its pull request. It changes:
 - **ADR-0133** §4: the cot is no longer seen from its foot and from above, and the baby in it is drawn from the side.
-- **ADR-0136** §4: the one cot of the games is the one that stood at the Harbour's end.
+- **ADR-0136** §1: the one cot of the games is the one that stood at the Harbour's end.
 
 ## Context
 The owner saw the Swamp's cot as inclined. It was drawn from its foot and from above, on a deck seen from the front: the

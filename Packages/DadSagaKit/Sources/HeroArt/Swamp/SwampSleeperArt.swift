@@ -36,7 +36,7 @@ enum SwampSleeperArt {
             .shape("mouth", .ellipse, 4, 3, .solid(.ink(.ink, 0.6)), x: -17, y: 11)
         ]
         if let hair = hair(cast) { parts.append(hair) }
-        parts.append(.shape("ear", .ellipse, 8, 10, shade, x: 4, y: 4))
+        parts.append(.shape("ear", .ellipse, 6, 8, shade, x: 8, y: 3))
         return .group("head", parts, rotation: .degrees(90))
     }
 

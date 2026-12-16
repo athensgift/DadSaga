@@ -129,7 +129,7 @@ struct HarbourGiftView: View {
                 .overlay {
                     HStack(spacing: 30) { ForEach(0..<7) { _ in sailboat } }
                 }
-                .frame(width: 292, height: 30).offset(y: 96).opacity(isInCot ? 1 : 0)
+                .frame(width: 292, height: 30).offset(y: 104).opacity(isInCot ? 1 : 0)
             ForEach([-1.0, 1], id: \.self) { side in
                 RoundedRectangle(cornerRadius: 9)
                     .fill(LinearGradient(colors: [shade, light], startPoint: .top, endPoint: .bottom))

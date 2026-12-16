@@ -4,7 +4,7 @@ import SwiftUI
 /// (ADR-0141). Low inside the bars, with a fitted sheet and nothing else in it (the cards `q-w0-sleep-space` and
 /// `q-w1-cot-check`): all it can hold is the baby, on its back.
 struct GameCot: View {
-    /// Lying on the level of its own zero, its feet to the left. `nil` for an empty cot.
+    /// Lying on the level of its own zero, its feet to the left, at the foot of the cot. `nil` for an empty cot.
     let baby: ArtNode?
 
     private let wood = LinearGradient(colors: [GamePalette.woodLight, GamePalette.wood], startPoint: .top, endPoint: .bottom)
@@ -26,8 +26,8 @@ struct GameCot: View {
             Rectangle().fill(GamePalette.sheetShade).frame(width: 162, height: 11).offset(y: 29)
             Rectangle().fill(GamePalette.woodShade).frame(width: 162, height: 5).offset(y: 37)
             if let baby {
-                Ellipse().fill(.black.opacity(0.12)).frame(width: 112, height: 7).offset(x: 2, y: 18)
-                ArtView(node: baby).offset(x: 36, y: 19)
+                Ellipse().fill(.black.opacity(0.12)).frame(width: 112, height: 7).offset(x: -17, y: 18)
+                ArtView(node: baby).offset(x: 17, y: 19)
             }
             // Faint in front of a baby, so that its face is seen.
             bars(GamePalette.wood, width: 158, height: 74).offset(y: 2).opacity(baby == nil ? 1 : 0.5)
