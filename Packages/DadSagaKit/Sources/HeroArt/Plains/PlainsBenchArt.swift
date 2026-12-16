@@ -109,11 +109,12 @@ enum PlainsBenchArt {
         let degrees, height: Double
 
         init(_ moment: Moment, stands: Bool) {
+            // A child that sits on the grass is further down.
+            let down = stands ? 1 : 1.8
             let much: Double = switch moment {
             case .sitting: 0
-            case .lifting(let part): 1 - min(1, max(0, part))
-            // A child that sits on the grass is further down.
-            case .waiting: stands ? 1 : 1.8
+            case .lifting(let part): down * (1 - min(1, max(0, part)))
+            case .waiting: down
             }
             degrees = 6 * much
             height = 1 - 0.07 * much

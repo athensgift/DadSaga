@@ -48,13 +48,25 @@ public enum PlainsLawn {
         return Spot(x: 0.5 + (point.x - middle) / (GameStage.width * scale), y: (1 / scale - 1) / depth)
     }
 
-    /// Once round his hand: where the child is `progress` of the way round, from 0 to 1, when it starts from `start` with
-    /// his hand at `hand`. It ends where it started.
-    public static func onceRound(_ hand: Spot, from start: Spot, progress: Double) -> Spot {
+    /// What the child goes round, once it starts from `start`: a place by his hand, always as far from the child, so that it
+    /// neither turns on the spot nor walks into the bench. The screen asks once, as it sets off: his finger can't move it.
+    public static func roundAbout(from start: Spot, hand: Spot?) -> Spot {
+        let away = 0.15
+        let aside = Spot(x: start.x + (start.x > 0.5 ? -away : away), y: start.y)
+        guard let hand else { return aside }
+        let across = hand.x - start.x, ahead = hand.y - start.y
+        let far = (across * across + ahead * ahead).squareRoot()
+        guard far > 0.03 else { return aside }
+        let place = Spot(x: start.x + across / far * away, y: start.y + ahead / far * away)
+        return Spot(x: place.x, y: min(0.5, max(away, place.y)))
+    }
+
+    /// Where the child is `progress` of the way round `middle`, from 0 to 1. It ends at `start`, where it began.
+    public static func onceRound(_ middle: Spot, from start: Spot, progress: Double) -> Spot {
         let part = min(1, max(0, progress))
         let sine = GameMotion.wave(part), cosine = GameMotion.wave(part + 0.25)
-        let across = start.x - hand.x, away = start.y - hand.y
-        return Spot(x: hand.x + across * cosine - away * sine, y: hand.y + away * cosine + across * sine)
+        let across = start.x - middle.x, away = start.y - middle.y
+        return Spot(x: middle.x + across * cosine - away * sine, y: middle.y + away * cosine + across * sine)
     }
 }
 

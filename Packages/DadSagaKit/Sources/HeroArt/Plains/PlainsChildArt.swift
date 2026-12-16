@@ -55,7 +55,7 @@ enum PlainsChildArt {
     /// The middle of its chest when it sits, stands or is held, where his hands go to lift it.
     static func chest(_ cast: PlainsCast, _ stance: Stance) -> (centre: ArtVector, halfWidth: Double) {
         let body = Body(cast: cast, pose: Pose(stance: stance))
-        return (ArtVector(x: 0, y: body.torsoTop + 12), body.torso.width / 2)
+        return (ArtVector(x: 0, y: body.torsoTop + 9), body.torso.width / 2)
     }
 
     /// Its shoulders' height: a hand held by a grown-up stays under it.

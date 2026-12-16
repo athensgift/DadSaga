@@ -9,27 +9,6 @@ struct PlainsArtTests {
     private static let stances: [PlainsChildArt.Stance] = [
         .sitting, .allFours(stride: nil), .allFours(stride: 0.4), .standing(stride: nil), .standing(stride: 1.3), .held
     ]
-    private static let whole = stride(from: 0.0, through: 1, by: 0.05)
-    private static let child = Spot(x: 0.5, y: 0.3)
-    private static let hands: [Spot?] = [nil, Spot(x: 0.66, y: 0.3), Spot(x: 0.34, y: 0.35), Spot(x: 0.52, y: 0.2)]
-
-    private static let acts: [PlainsStage.Act] = whole.flatMap { part -> [PlainsStage.Act] in
-        [
-            .grass(part), .onceRound(part), .drum(part), .stick(part), .ant(part), .goingOff(part),
-            .holdingOutHand(taken: part), .lift(part)
-        ]
-    } + PlainsStage.Sit.allCases.map { .sitting($0) }
-        + [.walking(isTogether: true), .walking(isTogether: false), .lookingBack, .shadow, .bench]
-
-    private func play(
-        _ cast: PlainsCast, _ act: PlainsStage.Act, way: PlainsStage.Way? = .twoFeet, hand: Spot? = nil, heading: Double = 1
-    ) -> PlainsPlay {
-        PlainsPlay(cast: cast, moment: PlainsMoment(
-            act: act, way: way, start: Spot(x: 0.47, y: 0), child: Self.child, hand: hand, heading: heading, dew: PlainsDew(),
-            hedgehog: nil
-        ), time: nil)
-    }
-
     // MARK: The child
 
     @Test("Given every child's look, when the Plains take its head, then each part they rely on is there")
@@ -81,9 +60,9 @@ struct PlainsArtTests {
     @Test("Given any act, when the child reaches for something, then neither arm is stretched")
     func armsAreNotStretched() {
         for cast in PlainsCases.families.prefix(40) {
-            for act in Self.acts {
-                for (way, hand) in PlainsStage.Way.allCases.flatMap({ way in Self.hands.map { (way, $0) } }) {
-                    let play = play(cast, act, way: way, hand: hand)
+            for act in PlainsActs.acts {
+                for (way, hand) in PlainsStage.Way.allCases.flatMap({ way in PlainsActs.hands.map { (way, $0) } }) {
+                    let play = PlainsActs.play(cast, act, way: way, hand: hand)
                     let child = PlainsChildArt.child(cast, play.childPose)
                     for side in ["left", "right"] {
                         // On all fours its arms stand under it.
@@ -96,51 +75,14 @@ struct PlainsArtTests {
         }
     }
 
-    // MARK: His hand and the child's
-
-    @Test("Given his finger in its hand, or its hand held out, then that hand is under its shoulder and by his finger's tip")
-    func heldHand() throws {
-        for cast in PlainsCases.families {
-            for act in [
-                PlainsStage.Act.walking(isTogether: true), .lookingBack, .holdingOutHand(taken: 1), .holdingOutHand(taken: 0)
-            ] {
-                for hand in [Spot(x: 0.64, y: 0.3), Spot(x: 0.36, y: 0.3)] {
-                    let play = play(cast, act, hand: hand)
-                    let given = try #require(hand.x < Self.child.x ? play.childPose.left : play.childPose.right)
-                    #expect(given.y > PlainsChildArt.shoulder(cast, play.childPose.stance), "\(act)")
-                    let fist = try #require(play.things?.child("fist"))
-                    guard act != .holdingOutHand(taken: 0) else { continue }
-                    let finger = try #require(play.hands.first)
-                    #expect(finger.shape == .finger)
-                    #expect(distance(fist.offset, ArtVector(x: finger.point.x, y: finger.point.y)) < 14)
-                }
-            }
-        }
-    }
-
-    @Test("Given every hero, when his hand is drawn in any shape, then it has every finger, and its shadow has no sleeve")
-    func hisHand() {
-        for dad in GameArtTests.dads {
-            for shape in PlainsHandArt.Shape.allCases {
-                let hand = PlainsHandArt.hand(dad, shape, isLeft: true, holding: PlainsThings.bottleTop)
-                let drawn = parts(of: hand)
-                for part in ["finger.0", "finger.1", "finger.2", "finger.3", "thumb", "palm", "cuff", "sleeve", "bottleTop"] {
-                    #expect(drawn.contains(part), "\(shape): \(part)")
-                }
-                checkNodeRules(hand, "\(shape)")
-                #expect(!parts(of: PlainsHandArt.hand(dad, shape, hasArm: false)).contains("sleeve"))
-            }
-        }
-    }
-
     // MARK: What they find
 
     @Test("Given the grass check, when he brushes, then one bottle top turns up, goes between his fingers and ends in his pocket")
     func bottleTop() throws {
         let cast = try #require(PlainsCases.casts.first)
-        for part in Self.whole {
-            for hand in Self.hands {
-                let play = play(cast, .grass(part), way: nil, hand: hand)
+        for part in PlainsActs.whole {
+            for hand in PlainsActs.hands {
+                let play = PlainsActs.play(cast, .grass(part), way: nil, hand: hand)
                 let places = [
                     play.inTheGrass != nil, play.hands.contains { $0.held?.part == "bottleTop" },
                     play.pocketed?.part == "bottleTop"
@@ -151,20 +93,20 @@ struct PlainsArtTests {
                 #expect(play.sitsOnBlanket)
             }
         }
-        #expect(play(cast, .grass(1), way: nil).pocketed != nil)
+        #expect(PlainsActs.play(cast, .grass(1), way: nil).pocketed != nil)
     }
 
     @Test("Given the stick, when it changes hands, then it is far from any mouth, given twice, and ends in his pocket")
     func stick() throws {
         // Clearly longer than the child's hand.
         #expect(PlainsThings.stickLength > 9 * 3)
-        let given = Self.whole.map(PlainsPlay.stickGiven)
+        let given = PlainsActs.whole.map(PlainsPlay.stickGiven)
         #expect(given.first == 0 && given.last == 1)
         #expect(zip(given, given.dropFirst()).contains { $0 > $1 }, "it wants it back")
         for cast in PlainsCases.families {
-            for part in Self.whole {
-                for hand in Self.hands {
-                    let play = play(cast, .stick(part), hand: hand)
+            for part in PlainsActs.whole {
+                for hand in PlainsActs.hands {
+                    let play = PlainsActs.play(cast, .stick(part), hand: hand)
                     let things = play.things?.child("on.stick")
                     #expect((things != nil) != (play.pocketed?.part == "stick"), "\(part)")
                     guard let things else { continue }
@@ -184,9 +126,9 @@ struct PlainsArtTests {
     @Test("Given the ant, wherever his hand is, then its bridge is off the child's feet and it gets off before his fingers")
     func ant() throws {
         for cast in PlainsCases.families {
-            for hand in Self.hands + [Spot(x: 0.5, y: 0.5), Spot(x: 0.3, y: 0)] {
-                for part in Self.whole {
-                    let play = play(cast, .ant(part), hand: hand)
+            for hand in PlainsActs.hands + [Spot(x: 0.5, y: 0.5), Spot(x: 0.3, y: 0)] {
+                for part in PlainsActs.whole {
+                    let play = PlainsActs.play(cast, .ant(part), hand: hand)
                     let ant = try #require(play.ant)
                     #expect(ant.point.y > play.childPoint.y + 4, "on its feet")
                     #expect(abs(ant.point.x - ant.bridge.held.x) > 22, "on his fingers")
@@ -222,20 +164,6 @@ struct PlainsArtTests {
         #expect(abs(PlainsLawn.spot(at: CGPoint(x: 195, y: -300)).y - PlainsLawn.back) < 0.0001)
     }
 
-    @Test("Given once round his hand, then the child comes back to where it was, and is never far from his hand")
-    func onceRound() {
-        let start = Spot(x: 0.42, y: 0.38), hand = Spot(x: 0.56, y: 0.38)
-        for end in [0.0, 1] {
-            let spot = PlainsLawn.onceRound(hand, from: start, progress: end)
-            #expect(abs(spot.x - start.x) < 0.0001 && abs(spot.y - start.y) < 0.0001)
-        }
-        for part in Self.whole {
-            let spot = PlainsLawn.onceRound(hand, from: start, progress: part)
-            let far = distance(ArtVector(x: spot.x, y: spot.y), ArtVector(x: hand.x, y: hand.y))
-            #expect((0.13...0.16).contains(far), "\(part): \(far)")
-        }
-    }
-
     @Test("Given two places of a line in the dew, then its marks leave no gap")
     func dew() {
         let marks = PlainsDew(child: [Spot(x: 0, y: 0), Spot(x: 1, y: 0.4)]).marks
@@ -249,17 +177,26 @@ struct PlainsArtTests {
 
     @Test("Given Reduce Motion, then each act has a few steps, each with a number of its own")
     func reducedSteps() {
-        func steps(_ act: (Double) -> PlainsStage.Act) -> Int { Set(Self.whole.map { act($0).settled.step }).count }
+        func steps(_ act: (Double) -> PlainsStage.Act) -> Int { Set(PlainsActs.whole.map { act($0).settled.step }).count }
         #expect(steps { .grass($0) } == 3)
         #expect(steps { .stick($0) } == 5)
         #expect(steps { .ant($0) } == 5)
-        #expect(steps { .onceRound($0) } == 1)
+        #expect(steps { .onceRound($0, around: PlainsActs.middle) } == 1)
         #expect(steps { .drum($0) } == 1)
         #expect(steps { .goingOff($0) } == 2)
         #expect(steps { .holdingOutHand(taken: $0) } == 2)
         #expect(steps { .lift($0) } == 2)
+        for act in [PlainsStage.Act.shadow, .bench] {
+            let moments = [nil, 0.1, 0.9].map { hedgehog in
+                PlainsMoment(
+                    act: act, way: .twoFeet, start: PlainsActs.child, child: Spot(x: 0.45, y: 0.48), hand: nil, heading: 1,
+                    dew: PlainsDew(), hedgehog: hedgehog
+                ).settled
+            }
+            #expect(moments[0].step != moments[1].step && moments[1] == moments[2], "the hedgehog fades in and out")
+        }
         var seen: [Int: PlainsStage.Act] = [:]
-        for act in Self.acts.map(\.settled) {
+        for act in PlainsActs.acts.map(\.settled) {
             if case .sitting = act { continue }
             if let other = seen[act.step] { #expect(other == act) }
             seen[act.step] = act

@@ -16,10 +16,12 @@ public struct PlainsStage: View {
     public enum Act: Equatable, Sendable {
         /// He brushes the grass: a bottle top turns up and goes into his pocket. Done, it waits for how they set off.
         case grass(Double)
-        /// Alone, the child stands or sits still and looks at him.
-        case walking(isTogether: Bool)
+        /// Together only with his hand there. The child goes on while it `moves`; arrived, it stands still, still holding on.
+        /// Alone, it stands or sits still and looks at him.
+        case walking(isTogether: Bool, moves: Bool)
         case sitting(Sit)
-        case onceRound(Double)
+        /// Round a place by his hand: `PlainsLawn.roundAbout(from:hand:)`, as it was when the child set off.
+        case onceRound(Double, around: PlainsLawn.Spot)
         case drum(Double)
         case lookingBack
         case stick(Double)
@@ -41,7 +43,7 @@ public struct PlainsStage: View {
     /// - Parameters:
     ///   - way: how they set off; `nil` until he says.
     ///   - start: where the morning began. The blanket and the shoes stay there.
-    ///   - child: where the child is; once round, where it started from.
+    ///   - child: where the child is; once round, where it started from. With Reduce Motion the screen moves it in steps.
     ///   - hand: where his finger is, or was last; `nil` for no hand.
     ///   - heading: which way the child goes, from -1 (left) to 1 (right).
     ///   - dew: where the dew is gone.
@@ -59,7 +61,7 @@ public struct PlainsStage: View {
     public var body: some View {
         let moment = reduceMotion ? scene.settled : scene
         // The lawn and the bench fade into each other. With Reduce Motion so does each step of a picture.
-        let step = reduceMotion ? moment.act.step : moment.act.isAtBench ? 1 : 0
+        let step = reduceMotion ? moment.step : moment.act.isAtBench ? 1 : 0
         GameCanvas(isResting: reduceMotion || isStill, light: .light) { time in
             ZStack { PlainsScene(cast: cast, moment: moment, time: time).id(step).transition(.opacity) }
                 .animation(.easeInOut(duration: reduceMotion ? 0.6 : 0.35), value: step)
@@ -81,9 +83,14 @@ struct PlainsMoment: Equatable {
     var settled: Self {
         var moment = self
         moment.act = act.settled
-        moment.hedgehog = hedgehog == nil ? nil : 0.5
+        // Behind the child there is nothing to see of it: on the side with more room.
+        let aside = child.x > 0.5 ? 0.3 : 0.7
+        moment.hedgehog = hedgehog == nil ? nil : act.isAtBench ? 0.5 : aside
         return moment
     }
+
+    /// A number for each settled picture, with the hedgehog and without.
+    var step: Int { act.step * 2 + (hedgehog == nil ? 0 : 1) }
 }
 
 extension PlainsStage.Act {
@@ -100,7 +107,7 @@ extension PlainsStage.Act {
         return switch self {
         case .grass(let part): .grass(steps(part, 2))
         // A loop in the dew says it: the child stays.
-        case .onceRound: .onceRound(0)
+        case .onceRound(_, let middle): .onceRound(0, around: middle)
         case .drum: .drum(0.5)
         case .stick(let part): .stick(steps(part, 4))
         case .ant(let part): .ant(steps(part, 4))
@@ -115,7 +122,7 @@ extension PlainsStage.Act {
     var step: Int {
         switch self {
         case .grass(let part): Int(part * 2)
-        case .walking(let isTogether): isTogether ? 10 : 11
+        case .walking(let isTogether, let moves): isTogether ? moves ? 9 : 10 : 11
         case .sitting: 12
         case .onceRound: 13
         case .drum: 14

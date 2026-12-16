@@ -15,8 +15,8 @@ enum PlainsHandArt {
         case pinch
     }
 
-    /// Where the sleeve ends, far under the picture.
-    private static let sleeveEnd = 420.0
+    /// Where the sleeve ends: under the picture also when his hand is small, at the back of the lawn.
+    private static let sleeveEnd = 900.0
 
     /// `isLeft`: the child is on its right, so its first finger is the rightmost. `hasArm`: with his sleeve; its shadow
     /// is the hand's alone.

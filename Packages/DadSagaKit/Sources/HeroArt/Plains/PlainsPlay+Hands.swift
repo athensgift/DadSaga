@@ -20,16 +20,15 @@ extension PlainsPlay {
     var hands: [Hand] {
         switch moment.act {
         case .grass(let part): return pocketing(part: (part - 0.7) / 0.3) ?? open
-        case .walking(let isTogether):
+        case .walking:
             guard isTogether else { return open }
             return (moment.way == .twoFeet ? [finger(childPose.stance)] : open) + slidingHand
         case .sitting, .onceRound, .drum, .bench: return open
         case .lookingBack: return moment.way == .twoFeet && moment.hand != nil ? [finger(childPose.stance)] : open
         case .stick(let part):
-            if moment.hand == nil, part <= 0 || part >= 1 { return [] }
-            return part >= 1 ? open : [arm(.palm, at: palmTip, scale: handScale(at: child), isLeft: side < 0)]
+            return part >= 1 ? open : palm(part)
         case .ant(let part):
-            guard moment.hand != nil || part > 0 else { return [] }
+            guard moment.hand != nil || part > 0 && part < 1 else { return [] }
             return [arm(.pinch, at: bridge.held, scale: handScale(at: child), isLeft: side < 0)]
         case .shadow:
             guard let hand = moment.hand else { return [] }
@@ -37,7 +36,7 @@ extension PlainsPlay {
             let scale = handScale(at: hand)
             let tip = PlainsLawn.point(of: hand).moved(x: -10 * scale, y: -66 * scale)
             return [arm(.open, at: tip, scale: scale, isLeft: side < 0)]
-        case .holdingOutHand(let taken): return taken > 0 ? [finger(childPose.stance)] : open
+        case .holdingOutHand(let taken): return taken > 0 && moment.hand != nil ? [finger(childPose.stance)] : open
         case .goingOff: return open
         case .lift: return []
         }
@@ -47,6 +46,17 @@ extension PlainsPlay {
     var open: [Hand] {
         guard let hand = moment.hand else { return [] }
         return [arm(.open, at: PlainsLawn.point(of: hand).moved(y: -14), scale: handScale(at: hand), isLeft: side < 0)]
+    }
+
+    /// Its palm up where his finger is, and beside the child once the stick is on its way.
+    func palm(_ part: Double) -> [Hand] {
+        let beside = palmTip, scale = handScale(at: child)
+        guard let hand = moment.hand else {
+            return part > 0 ? [arm(.palm, at: beside, scale: scale, isLeft: side < 0)] : []
+        }
+        let way = min(1, max(0, part) / 0.12), his = PlainsLawn.point(of: hand).moved(y: -14), size = handScale(at: hand)
+        let tip = CGPoint(x: his.x + (beside.x - his.x) * way, y: his.y + (beside.y - his.y) * way)
+        return [arm(.palm, at: tip, scale: size + (scale - size) * way, isLeft: side < 0)]
     }
 
     /// Pointing up beside it, for its hand to close on.
@@ -76,8 +86,8 @@ extension PlainsPlay {
 
     // MARK: His pocket
 
-    /// Beside the small shoes, where the bottle top turns up.
-    var grassFind: CGPoint { PlainsLawn.point(of: moment.start.moved(x: 0.2, y: 0.12)) }
+    /// By the shoes on his pocket's side, where the bottle top turns up.
+    var grassFind: CGPoint { PlainsLawn.point(of: moment.start.moved(x: isPocketLeft ? -0.2 : 0.2, y: 0.12)) }
 
     var hasLap: Bool {
         switch moment.act {
@@ -101,10 +111,10 @@ extension PlainsPlay {
         let place = grassFind
         let way = part * part * (3 - 2 * part)
         let point = CGPoint(
-            x: place.x + (Self.pocket.x - place.x) * way,
-            y: place.y + (Self.pocket.y - 14 - place.y) * way - 60 * way * (1 - way)
+            x: place.x + (pocket.x - place.x) * way,
+            y: place.y + (pocket.y - 14 - place.y) * way - 60 * way * (1 - way)
         )
-        return [arm(.pinch, at: point, scale: 0.86, isLeft: false, held: PlainsThings.bottleTop)]
+        return [arm(.pinch, at: point, scale: 0.86, isLeft: isPocketLeft, held: PlainsThings.bottleTop)]
     }
 
     // MARK: Over everything
@@ -135,8 +145,8 @@ extension PlainsPlay {
         guard let given else { return nil }
         let isOpen: Bool
         switch moment.act {
-        case .walking(isTogether: true), .lookingBack: isOpen = false
-        case .holdingOutHand(let taken): isOpen = taken <= 0
+        case .walking, .lookingBack: isOpen = false
+        case .holdingOutHand(let taken): isOpen = taken <= 0 || moment.hand == nil
         case .stick(let part):
             guard Self.stickGiven(part) < 0.5, part < 1 else { return nil }
             isOpen = false

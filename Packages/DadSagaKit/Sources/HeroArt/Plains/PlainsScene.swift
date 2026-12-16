@@ -74,7 +74,8 @@ struct PlainsScene: View {
             // Over its feet, and under his hand.
             if play.hasGrassInFront {
                 PlainsGrass(dew: moment.dew, hand: play.partedAt, inFrontOf: play.child).equatable()
-                    .mask { Ellipse().frame(width: 130, height: 26).position(play.childPoint.moved(y: 14)) }
+                    .mask { Ellipse().frame(width: PlainsGrass.front.width, height: PlainsGrass.front.height)
+                        .position(play.childPoint.moved(y: 14)) }
             }
         }
     }
@@ -92,7 +93,8 @@ struct PlainsScene: View {
 
     /// His own knee in the corner, with the pocket everything sharp or chewable goes into.
     private func lap(_ play: PlainsPlay) -> some View {
-        ArtView(node: PlainsPocketArt.lap(cast.dad, holding: play.pocketed)).position(PlainsPlay.pocket)
+        ArtView(node: PlainsPocketArt.lap(cast.dad, holding: play.pocketed))
+            .scaleEffect(x: play.isPocketLeft ? -1 : 1).position(play.pocket)
     }
 
     private func shadow(_ shadow: PlainsPlay.Hand, _ play: PlainsPlay) -> some View {
@@ -137,10 +139,13 @@ struct PlainsScene: View {
         // One glance, in the middle of the bench's morning only.
         let glance = isAtBench ? max(0, 1 - abs(way - 0.5) / 0.14) * 1.6 : 0
         let scale = PlainsLawn.scale(at: spot.y) * 1.25
+        // On a wide screen the lawn goes on past where it starts: it comes out of the dew there, and goes back into it.
+        let shown = min(1, min(way, 1 - way) / 0.06)
         return ZStack {
             Ellipse().fill(PlainsPalette.shade.opacity(0.2)).frame(width: 46, height: 7).offset(y: 0.5)
             ArtView(node: PlainsThings.hedgehog(stride: way * 26, glance: glance))
         }
+        .compositingGroup().opacity(shown)
         .scaleEffect(scale).position(PlainsLawn.point(of: spot))
     }
 }

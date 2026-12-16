@@ -6,8 +6,9 @@ import Foundation
 struct PlainsPlay {
     /// The figures' units in the canvas, at the front of the lawn.
     static let unit = 1.85
-    /// The mouth of his pocket, in the corner.
-    static let pocket = CGPoint(x: 352, y: 268)
+    /// The mouth of his pocket, in the corner away from the small shoes or the big ones.
+    var pocket: CGPoint { CGPoint(x: isPocketLeft ? GameStage.width - 352 : 352, y: 268) }
+    var isPocketLeft: Bool { moment.start.x > 0.5 }
 
     struct Hand {
         let shape: PlainsHandArt.Shape
@@ -39,12 +40,16 @@ struct PlainsPlay {
     // MARK: The child
 
     var child: PlainsLawn.Spot {
-        guard case .onceRound(let part) = moment.act else { return moment.child }
-        return PlainsLawn.onceRound(roundAbout, from: moment.child, progress: part)
+        guard case .onceRound(let part, let middle) = moment.act else { return moment.child }
+        return PlainsLawn.onceRound(middle, from: moment.child, progress: part)
     }
 
-    /// What it goes round: his hand, or where that would be.
-    var roundAbout: PlainsLawn.Spot { moment.hand ?? moment.child.moved(x: moment.child.x > 0.5 ? -0.15 : 0.15) }
+    /// His hand holds it, or goes with it. With no finger there is no hand.
+    var isTogether: Bool {
+        guard case .walking(isTogether: true, _) = moment.act else { return false }
+        return moment.hand != nil
+    }
+
     var childPoint: CGPoint { PlainsLawn.point(of: child).moved(x: leaningOut * 34 * depth) }
 
     /// At the blanket's edge, its palms on the grass beside it: -1 to 1. Back in the middle before the blanket moves.
@@ -60,10 +65,11 @@ struct PlainsPlay {
     var depth: Double { PlainsLawn.scale(at: child.y) }
     var childScale: Double { Self.unit * depth }
 
-    /// On which side of the child his hand is; without one, where the lawn has more room.
+    /// On which side of the child his hand is; without one, where the lawn has more room. Once round, of where it set off:
+    /// his hand stays the same one while the child goes past it.
     var side: Double {
         guard let hand = moment.hand else { return moment.child.x > 0.5 ? -1 : 1 }
-        return hand.x < child.x ? -1 : 1
+        return hand.x < moment.child.x ? -1 : 1
     }
 
     var sitsOnBlanket: Bool {
@@ -80,8 +86,8 @@ struct PlainsPlay {
 
     /// In front of his hand and its arm, when it comes round them.
     var childIsInFront: Bool {
-        guard case .onceRound = moment.act else { return false }
-        return child.y < roundAbout.y
+        guard case .onceRound(_, let middle) = moment.act else { return false }
+        return child.y < (moment.hand ?? middle).y
     }
 
     /// Towards his hand, or up at him without one.

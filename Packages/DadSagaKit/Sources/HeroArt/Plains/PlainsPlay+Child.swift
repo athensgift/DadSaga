@@ -8,17 +8,17 @@ extension PlainsPlay {
         pose.look = lookAtHim
         switch moment.act {
         case .grass: break
-        case .walking(let isTogether):
-            pose.stance = stance(moves: isTogether)
+        case .walking(_, let moves):
+            pose.stance = stance(moves: isTogether && moves)
             guard isTogether else { break }
             pose.look = ArtVector(x: moment.heading, y: -0.2)
             pose.lean = lean
             hold(&pose)
         case .sitting(let sit): self.sit(sit, &pose)
-        case .onceRound(let part):
+        case .onceRound(let part, let middle):
             pose.stance = stance(moves: true)
-            let next = PlainsLawn.onceRound(roundAbout, from: moment.child, progress: min(1, part + 0.02))
-            let before = PlainsLawn.onceRound(roundAbout, from: moment.child, progress: max(0, part - 0.02))
+            let next = PlainsLawn.onceRound(middle, from: moment.child, progress: min(1, part + 0.02))
+            let before = PlainsLawn.onceRound(middle, from: moment.child, progress: max(0, part - 0.02))
             pose.side = next.x < before.x ? -1 : 1
             pose.look = ArtVector(x: pose.side * 0.8, y: 0)
             pose.isLaughing = true
@@ -55,7 +55,7 @@ extension PlainsPlay {
 
     /// Where a hand it holds out is, from the ground under it.
     func heldOut(_ stance: PlainsChildArt.Stance) -> ArtVector {
-        ArtVector(x: side * 33, y: PlainsChildArt.shoulder(cast, stance) + 7)
+        ArtVector(x: side * 33, y: PlainsChildArt.shoulder(cast, stance) + 10)
     }
 
     func sit(_ sit: PlainsStage.Sit, _ pose: inout PlainsChildArt.Pose) {
