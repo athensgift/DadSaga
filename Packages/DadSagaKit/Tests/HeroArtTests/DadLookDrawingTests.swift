@@ -18,7 +18,7 @@ struct DadLookDrawingTests {
     private func hairLeaves(_ body: ArtNode) -> [ArtNode] {
         (body.child("head")?.children ?? []).flatMap { part -> [ArtNode] in
             if ["hair", "hair.edge"].contains(part.part) { return part.children }
-            let behind = ["hair.back", "hair.under", "afro", "braid", "crossing", "bun", "tail"]
+            let behind = ["hair.back", "hair.under", "afro", "braid", "crossing", "bun", "tail", "swept"]
             return behind.contains { part.part.hasPrefix($0) } ? [part] : []
         }
     }
@@ -77,6 +77,29 @@ struct DadLookDrawingTests {
                         #expect(top >= edge - 0.001, "\(style) \(hair) \(color) › \(leaf.part): \(top)")
                     }
                 }
+            }
+        }
+    }
+
+    @Test("Given a hat over a bun or a ponytail, when drawn, then hair joins it to the head, from the hat and past the ear",
+          arguments: [(hair: HeroFeatures.Hair.bun, tied: "bun"), (hair: .ponytail, tied: "tail")])
+    func tiedHairIsJoinedToTheHead(hair: HeroFeatures.Hair, tied: String) throws {
+        for style in Style.allCases {
+            guard let edge = style.hatEdge else { continue }
+            for color in Features.HairColor.allCases {
+                let leaves = try hairLeaves(body(style, Features(hair: hair, hairColor: color)))
+                let swept = try #require(leaves.first { $0.part == "swept" }, "\(style) \(hair) \(color)")
+                let tail = try #require(leaves.first { $0.part == tied })
+                // No more than the width of white hair's line below the hat.
+                #expect(try #require(swept.top) <= edge + 0.801, "\(style) \(hair) \(color)")
+                // An ear ends 24 from the middle.
+                #expect(swept.outline.contains { $0.x > 24 }, "\(style) \(hair) \(color)")
+                #expect(swept.outline.contains { hypot($0.x, $0.y + 24) < 20 }, "\(style) \(hair) \(color)")
+                #expect(tail.outline.contains { point in
+                    guard case let .shape(_, size, _) = swept.content else { return false }
+                    return hypot((point.x - swept.offset.x) / (size.width / 2),
+                                 (point.y - swept.offset.y) / (size.height / 2)) < 1
+                }, "\(style) \(hair) \(color)")
             }
         }
     }
@@ -159,9 +182,11 @@ struct DadLookDrawingTests {
             #expect(hasQuiff == [.short, .curly, .long].contains(hair), "\(hair)")
         }
     }
+}
 
-    // MARK: Beard and tones
+// MARK: Beard and tones
 
+extension DadLookDrawingTests {
     @Test("Given each beard, when drawn, then the smile is outlined where the lip is bare, and in a white beard")
     func smileOutline() throws {
         for beard in Features.Beard.allCases {
@@ -182,6 +207,17 @@ struct DadLookDrawingTests {
             let beard = HeroFigureArt.beard(Features(hairColor: color, beard: .long), isCheering: false)
             let bottom = try #require(beard.children.compactMap(\.bottom).max())
             #expect(bottom <= letter.y - 5.1, "\(color): beard \(bottom), letter \(letter.y - 5.1)")
+        }
+    }
+
+    @Test("Given a goatee of each colour, when drawn, then it stays on the chin")
+    func goateeStaysOnTheChin() {
+        for color in Features.HairColor.allCases {
+            let beard = HeroFigureArt.beard(Features(hairColor: color, beard: .goatee), isCheering: false)
+            let chin = beard.children.filter { $0.part.hasPrefix("chin") }.flatMap(\.outline)
+            #expect(!chin.isEmpty)
+            // The face is 40 wide, centred at y -24.
+            #expect(chin.allSatisfy { hypot($0.x, $0.y + 24) <= 20.001 }, "\(color)")
         }
     }
 

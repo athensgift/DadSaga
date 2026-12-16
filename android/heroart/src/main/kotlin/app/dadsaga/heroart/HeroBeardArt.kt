@@ -79,8 +79,8 @@ private fun beardParts(
         }
 
         HeroFeatures.Beard.GOATEE -> {
-            edged(moustache(hair) + shape("chin", ArtShape.Ellipse, 13.0, 8.0, hair, y = -5.5), tones.edge) +
-                strands(tones.beardStrand, "beard", listOf(HairStrand(0.0, -5.0, 0.0)), length = 4.0, width = 1.1)
+            edged(moustache(hair) + shape("chin", ArtShape.Ellipse, 13.0, 7.6, hair, y = -8.6), tones.edge) +
+                strands(tones.beardStrand, "beard", listOf(HairStrand(0.0, -8.4, 0.0)), length = 4.0, width = 1.1)
         }
 
         HeroFeatures.Beard.STUBBLE -> {
