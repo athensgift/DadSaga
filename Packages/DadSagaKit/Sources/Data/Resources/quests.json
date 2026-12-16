@@ -2243,6 +2243,27 @@
     "description": {
       "el": "Γαλότσες, αδιάβροχα, και πηδήξτε σε κάθε λακκούβα. Μαζί.",
       "en": "Wellies and raincoats on, and jump in every puddle. Together."
+    },
+    "tip": {
+      "title": {
+        "el": "Λάσπη ναι, μπουμπουνητά όχι",
+        "en": "Mud yes, thunder no"
+      },
+      "steps": [
+        {
+          "el": "Όπου υπάρχει νερό, και στις λακκούβες, μένεις σε απόσταση χεριού.",
+          "en": "Wherever there's water, puddles included, you stay within arm's reach."
+        },
+        {
+          "el": "Με το πρώτο μπουμπουνητό μπαίνετε σε κτίριο, όχι κάτω από δέντρο ή υπόστεγο.",
+          "en": "At the first thunder, go indoors, not under a tree or an open shelter."
+        },
+        {
+          "el": "Μετά: πετσέτα και στεγνά ρούχα. Αν πήρατε κουβαδάκι, μένει ανάποδα, να μη μαζεύει νερό.",
+          "en": "Afterwards: a towel and dry clothes. If you took a bucket, leave it upside down, so it collects no water."
+        }
+      ],
+      "medical": true
     }
   },
   {
