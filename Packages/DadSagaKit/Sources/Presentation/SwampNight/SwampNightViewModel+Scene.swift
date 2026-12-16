@@ -12,11 +12,13 @@ extension SwampNightViewModel {
             picture: picture,
             hasNotes: isSinging,
             spoken: spoken,
-            comforts: isReading || night.isDone ? [] : Comfort.allCases.filter(night.offers).map { comfort in
+            // While he is at one the others stay, so that nothing moves under his finger.
+            comforts: isReading && night.current == nil ? [] : Comfort.allCases.filter(night.offers).map { comfort in
                 GameChoice(
                     id: .init(comfort), title: title(comfort), symbol: comfort.symbol, isCurrent: night.current == comfort
                 )
             },
+            canChoose: !isReading,
             help: help,
             layDown: night.stage == .drowsy && !isReading ? strings.text("Into the cot") : nil,
             ending: isAsleep

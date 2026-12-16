@@ -110,7 +110,7 @@ public struct SwampNight: Hashable, Sendable {
     /// Whether he can start `comfort` now.
     public func offers(_ comfort: Comfort) -> Bool {
         switch stage {
-        case .crying: true
+        case .crying: !isDone
         case .awake: comfort.lulls
         case .drowsy, .inCot: false
         }
@@ -118,7 +118,7 @@ public struct SwampNight: Hashable, Sendable {
 
     /// He starts something, dropping what he was doing. Doing it already changes nothing.
     public mutating func start(_ comfort: Comfort) {
-        guard offers(comfort), comfort != current, !isDone else { return }
+        guard offers(comfort), comfort != current else { return }
         current = comfort
         elapsed = 0
         isAbrupt = false

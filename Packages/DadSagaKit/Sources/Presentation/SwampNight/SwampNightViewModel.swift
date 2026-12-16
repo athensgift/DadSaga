@@ -17,6 +17,13 @@ public final class SwampNightViewModel: PlayableGame {
     nonisolated static let nappyWidths = 1.1
     /// Degrees the bottle is tipped by.
     static let pourDegrees = 12.0
+    /// How much of that is enough to pour.
+    static let pouring = 0.6
+    /// Degrees the phone must swing to rock the baby, and how long one such swing counts: longer than half a slow one.
+    static let leastSwing = 4.0
+    static let swingPause = 1.5
+    /// After the button, his hand finds its grip again before its tilt means anything.
+    static let settlingSeconds = 1.0
     static let noteSeconds = 0.5
     private static let songVolume = 0.4
     /// Of a comfort, each time its button is pressed: a little over a third, so three presses do all of it.
@@ -74,8 +81,11 @@ public final class SwampNightViewModel: PlayableGame {
     @ObservationIgnored var owed = 0.0
     /// His first note has been heard.
     @ObservationIgnored var hasSung = false
-    /// Where the phone rests in his hand: the deck leans by the difference.
+    /// Where the phone rests in his hand, and how far it is from there now.
     @ObservationIgnored var restingTilt: Double?
+    @ObservationIgnored var offLevel = 0.0
+    @ObservationIgnored var gripSeconds = 0.0
+    @ObservationIgnored var sinceSwing = Double.infinity
     @ObservationIgnored var swingSide = 0.0
 
     /// What of the night the scene is made from.

@@ -27,6 +27,8 @@ struct SwampNightView: View {
         }
         if !scene.comforts.isEmpty {
             GameChoiceGrid(choices: scene.comforts) { viewModel.choose($0) }
+                .disabled(!scene.canChoose)
+                .opacity(scene.canChoose ? 1 : 0.45)
         }
         if let layDown = scene.layDown {
             PrimaryButton(layDown) { viewModel.layDown() }

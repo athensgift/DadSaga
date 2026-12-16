@@ -20,6 +20,8 @@ public struct SwampNightScene: Equatable, Sendable {
     /// The picture for VoiceOver: how the baby is.
     public let spoken: String
     public let comforts: [GameChoice<SwampComfort>]
+    /// The words on screen have been read, so he can change his mind.
+    public let canChoose: Bool
     /// What to do now, and for what he has begun, the button that does it for him.
     public let help: GameHelp?
     /// The button that lays the baby down, once it is drowsy.

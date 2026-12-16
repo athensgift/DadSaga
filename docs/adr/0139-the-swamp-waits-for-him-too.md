@@ -26,7 +26,10 @@ speed without him, the cot came by itself, and a line gave way after 2.5 seconds
   baby grows drowsy whatever he holds it for, sooner with his hand at it.
 - **The cot is his.** A drowsy baby stays in his arms until he lays it down.
 - **What the baby shows waits for the words:** the end of the crying, how it took a comfort, its heavy eyelids. Until they are
-  read nothing is offered, and the hint says that a tap goes on (`SwampNight.goOn()`).
+  read nothing is offered, and the hint says that a tap goes on (`SwampNight.goOn()`). While he is at a comfort the others stay
+  on screen, dimmed until its line is read, so the picture doesn't move under his finger.
+- **A phone that only rests in his hand does nothing.** Rocking needs a swing of 4 degrees, and the bottle's level is where
+  his hand settles a second after the button, and follows it slowly. A phone put down at a slant still pours: that is the gesture.
 - A line while he only holds the baby takes no choice away. If he chooses then, the comfort begins and its words follow.
 
 ### 2. The words

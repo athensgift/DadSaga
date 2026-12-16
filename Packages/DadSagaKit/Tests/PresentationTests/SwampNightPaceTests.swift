@@ -26,6 +26,23 @@ extension SwampNightViewModelTests {
         #expect(sut.night.current == nil)
     }
 
+    @Test("Given a phone that sways a little in his hand, or a grip that settles, when time passes, then nothing goes on",
+          arguments: [SwampComfort.rock, .feed], [(1.0, 1.0), (1.5, 2), (2, 3)])
+    func restingHand(comfort: SwampComfort, sway: (degrees: Double, period: Double)) async {
+        let sut = await makeSUT()
+        sensor.reading = RockingSample(tilt: 0)
+        start(comfort, sut)
+        for frame in 0..<(60 * 30) {
+            let seconds = Double(frame) / 30
+            // From how he held it at the button to how he holds it to read.
+            let grip = 12 * min(1, seconds / 0.8)
+            sensor.reading = RockingSample(tilt: grip + sway.degrees * sin(seconds * 2 * .pi / sway.period))
+            sut.tick(seconds: 1 / 30)
+        }
+        #expect(sut.night.progress < 0.01)
+        #expect(sut.pour < 0.5)
+    }
+
     @Test("Given any hand, however fast, when it plays a night, then every line has its full time, and nothing is offered before",
           arguments: [true, false])
     func fullTime(hasFinger: Bool) async throws {
@@ -34,7 +51,7 @@ extension SwampNightViewModelTests {
         while try scene(sut).ending == nil, lines < 60 {
             let scene = try scene(sut)
             if !scene.comforts.isEmpty || scene.layDown != nil, !(sut.line?.text.hasPrefix("holding") ?? false) {
-                #expect(seconds >= 3.9, "\(sut.line?.text ?? "")")
+                #expect(seconds >= 3.9 || !scene.canChoose, "\(sut.line?.text ?? "")")
             }
             for comfort in [SwampComfort.feed, .nappy, .sing, .hug, .rock] where sut.night.current == nil { sut.choose(comfort) }
             if hasFinger {

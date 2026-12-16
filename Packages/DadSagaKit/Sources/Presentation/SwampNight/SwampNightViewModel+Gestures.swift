@@ -70,8 +70,8 @@ extension SwampNightViewModel {
         if handling != .abrupt { owed = max(0, owed - seconds) }
         if isButton { handling = .gentle }
         switch comfort {
-        case .rocking: rock(handling, sample: isButton ? nil : sample, seconds: seconds)
-        case .feed: tip(to: isButton ? 1 : handling == .abrupt ? 0 : tipped(sample), seconds: seconds)
+        case .rocking: rock(handling, isButton: isButton, seconds: seconds)
+        case .feed: tip(to: isButton ? 1 : handling == .abrupt ? 0 : tipped, seconds: seconds)
         case .song: sing(handling, seconds: seconds)
         case .hug: holdClose(handling, seconds: seconds)
         case .nappy: break
@@ -85,11 +85,16 @@ extension SwampNightViewModel {
         case .rocking, .feed:
             guard let sample else {
                 restingTilt = nil
+                offLevel = 0
                 return meter.rest(seconds: seconds)
             }
             let handling = meter.read(sample, seconds: seconds)
-            guard comfort == .feed, handling != .abrupt else { return handling }
-            return tipped(sample) > 0.6 ? .gentle : .still
+            measure(sample.tilt, seconds: seconds)
+            if handling == .abrupt { return .abrupt }
+            if comfort == .feed { return tipped > Self.pouring ? .gentle : .still }
+            // A hand that only holds the phone sways a little too.
+            sinceSwing = dragged != nil || abs(offLevel) > Self.leastSwing ? 0 : sinceSwing + seconds
+            return sinceSwing < Self.swingPause ? handling : .still
         case .song:
             guard let finger else { return meter.rest(seconds: seconds) }
             return meter.read(RockingSample(tilt: finger.travelled * Self.strokeDegrees), seconds: seconds)
@@ -136,25 +141,33 @@ extension SwampNightViewModel {
 
     // MARK: The bottle
 
-    /// Tipped a little to either side and held there: how far is his own, from where the phone was as he began.
-    private func tipped(_ sample: RockingSample?) -> Double {
-        guard let sample else { return 0 }
-        if dragged != nil { return min(1, abs(sample.tilt) / Self.pourDegrees) }
-        let resting = restingTilt ?? sample.tilt
-        restingTilt = resting
-        return min(1, abs(sample.tilt - resting) / Self.pourDegrees)
+    /// Tipped a little to either side and held there, from 0 to 1.
+    private var tipped: Double { min(1, abs(offLevel) / Self.pourDegrees) }
+
+    /// How far the phone is from where it rests in his hand. That follows him slowly, and at once while he settles his grip
+    /// after the button; not while he holds the bottle tipped. A drag is measured from where it began.
+    private func measure(_ tilt: Double, seconds: Double) {
+        guard dragged == nil else {
+            offLevel = tilt
+            return
+        }
+        gripSeconds += seconds
+        let resting = gripSeconds < Self.settlingSeconds ? tilt : restingTilt ?? tilt
+        offLevel = tilt - resting
+        let isPouring = night.current == .feed && tipped > Self.pouring
+        restingTilt = isPouring ? resting : resting + offLevel * min(1, seconds / 3)
     }
 
     private func tip(to target: Double, seconds: Double) { pour += (target - pour) * min(1, seconds * 6) }
 
     // MARK: Rocking
 
-    /// With the phone, his finger, or, where `sample` is `nil`, the button's one swing.
-    private func rock(_ handling: Handling, sample: RockingSample?, seconds: Double) {
+    /// With the phone, his finger, or the button's one swing.
+    private func rock(_ handling: Handling, isButton: Bool, seconds: Double) {
         let swing: Double = if handling != .gentle {
             0
-        } else if let sample {
-            leaning(sample.tilt, seconds: seconds)
+        } else if !isButton {
+            offLevel / (dragged == nil ? 2 : 3)
         } else {
             Self.wave(gestureSeconds / (SwampNight.seconds(of: .rocking) * Self.pressShare)) * 5
         }
@@ -166,14 +179,6 @@ extension SwampNightViewModel {
         guard sway != target else { return }
         sway += (min(Self.widestSway, max(-Self.widestSway, target)) - sway) * min(1, seconds * 8)
         if abs(sway - target) < 0.01 { sway = target }
-    }
-
-    /// How far the phone leans from where it rests in his hand, which follows him slowly.
-    private func leaning(_ tilt: Double, seconds: Double) -> Double {
-        if dragged != nil { return tilt / 3 }
-        let resting = restingTilt ?? tilt
-        restingTilt = resting + (tilt - resting) * min(1, seconds / 3)
-        return (tilt - resting) / 2
     }
 
     private func tapAtSwingEnd(_ rocking: Handling) {
@@ -193,6 +198,9 @@ extension SwampNightViewModel {
         owed = 0
         hasSung = false
         restingTilt = nil
+        offLevel = 0
+        gripSeconds = 0
+        sinceSwing = .infinity
         gestureSeconds = 0
         swingSide = 0
         if sway != 0 { sway = 0 }
