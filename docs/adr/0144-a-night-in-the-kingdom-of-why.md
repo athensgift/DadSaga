@@ -1,0 +1,83 @@
+# ADR-0144: "Why is it night?", a night in the Kingdom of Why: his hand answers with toys at the night light
+
+**Status:** Proposed (2026-12-17). The owner approved the design and its four open questions on 2026-12-16, and asked for
+the game to be built before he had played its second prototype. Accepted by his merge of its pull request. It changes no
+other ADR.
+
+## Context
+- Every world gets a game (ADR-0136). The Kingdom of Why, `w4-why-kingdom`, is the last: a child from 42 months who asks.
+- **A first prototype was played and dropped** (never merged). The "why" was words and his answer was joining stars, so the
+  two had nothing to do with each other.
+- A second one (`feature/why-prototype`) has the idea below. Its nights read in 60 to 67 seconds, and the owner hasn't played it.
+- His rules for every game hold: nothing the dad does happens by itself, and every line can be read (ADR-0138 §1, ADR-0139).
+- A dad who makes up answers must not teach a false thing as true. And the card `q-w4-why-hour`
+  says the best part is the child's own explanation.
+
+## Decision
+
+### 1. The game
+- Bedtime. The child is in bed and looks at the window: why is it night? On a low table glows a small owl, the night light.
+  On the rug lie two things out of the toy basket.
+- **What his hand does is the answer.** A thing let go anywhere above the rug stands in front of the light and does what it
+  does there; then comes his tale about it. The child looks at that: the next "why", and one more thing rolls out.
+- **Three "why"s.** From the second on he can ask "What do you think?", and after his third answer that is all that is left.
+  Then the child moves the first thing he placed, and the owl says the one true thing of the night.
+- **Two things at a time, each with an answer written for that very question.** Nothing in sight is refused, and a thing
+  used once is part of the picture. He can still slide it along the table, and its shadow goes with it.
+- **The bucket stands in front of the light and nothing is ever on or over it,** by anybody. A child may copy a bucket on a
+  real lamp. In front of one it is a shadow play.
+- For a born child from 42 months, and any older one from the map. A younger one has no card: it would show a future.
+
+### 2. The rules: `WhyNight`, pure, in Domain
+- A value with its step, his answers so far and what lies on the rug. The screen tells it what he let go at the light
+  (`stand`), what his hand did after that (`doWork`), that he asked (`askBack`), the seconds, and `goOn()` when the words have
+  been read. Where a thing stands, how big its shadow is and how dark the room gets belong to the picture.
+- **Without his hand nothing of his goes on.** The "why" waits for a thing, the handle for its turn, the bucket for its
+  knocks, and the child to be asked, for as long as it takes.
+- **His hand may run ahead.** A thing let go while he still reads counts as the next answer, and the words catch up, one
+  at a time and none skipped. The alternative, a thing on the rug that does nothing yet, is the thing that tired him.
+- What isn't his goes on by itself: the thing that rolls out, the child's explanation, its leaning back. The owl waits until
+  the child has finished.
+- **One full turn, two knocks or four pushes** are the answer. After that he plays for as long as he likes.
+
+### 3. The words
+- `Games/why-night.json`. **A story is a tree of words:** a question, the two things with their movement and their tale, and
+  what follows each. Eight ways, 25 lines a story. The game takes another story with no change in code, never the same one
+  twice running; with one it starts again.
+- **A story that can't be played to its end doesn't load** (`WhyStoryValidator`): every thing on the rug has its answer, a
+  thing is used once, every way has three answers, every first thing has its ending, and a movement is one that is drawn
+  and can be done there.
+- **What marks a line:** a tale starts with "You say:", the child's explanation with "Their explanation:", the truth with
+  "The owl:". A tale is impossible on its face, never a believable mistake, and never about health, food or danger. No
+  night ends without the owl.
+- **The owl's fact has its primary source beside it** in the file (`factSource`), not on the line: no card says it.
+- **A "why" is a look, never speech.** The line names what the child is looking at, and the question stands by itself. No
+  line says that the child speaks, praises it or compares it. A test reads every line for these.
+- The game starts with one story. The other two are written when the owner has played it.
+
+### 4. The length
+- Eight lines a night, about 40 seconds when each is read to its end; his hand works while he reads. A Data test reckons it
+  for every way in both languages. The hints come with the screen, the first time in a game each (ADR-0139 §2), and aim
+  at about 50 seconds in all.
+- **The line that said he asks is gone:** the button he has just pressed says the same words. The other lines are shorter than the
+  prototype's. The reading time is the same (ADR-0138 §1).
+
+## Rejected
+- **Joining stars:** his gesture said nothing about the question.
+- **A dad who acts after some seconds,** as the design first had it: what he should do would be done while he read.
+- **All four things on the rug from the start:** 40 answers and 17 questions a story, most of them forced.
+- **A line by the owl after every answer:** three more lines, and a second place to look.
+- **The tree in Swift:** a new story would need a release of code, and its words would be in it.
+
+## Consequences
+- The drawings, the screen and the way in from home come in their own pull requests. Until then nothing shows.
+- A new movement is a case in Domain and a drawing. A new story with the same movements is only words.
+- A night left alone stays where it is.
+- Nothing is stored, so there is no schema, sync, privacy or `contract/` change.
+
+## Verification status
+- No Apple API is used beyond those of ADR-0133.
+- In tests: all eight ways end, with an hour without a finger nothing of his moves, in any step, and a thumb that hammers
+  or runs ahead breaks nothing.
+- Not checked, since there is no screen yet: whether standing a thing at the light feels like a toy and not like a menu,
+  which is the game's main risk, and the safety of what will be drawn.
