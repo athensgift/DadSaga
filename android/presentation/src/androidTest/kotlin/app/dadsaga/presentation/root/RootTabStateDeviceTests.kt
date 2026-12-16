@@ -20,6 +20,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,6 +31,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dadsaga.designsystem.DadSagaTheme
 import app.dadsaga.localization.Strings
@@ -149,30 +153,46 @@ class RootTabStateDeviceTests {
         assertOpenAndScrolled(RootTab.SETTINGS)
     }
 
-    /** The bar's scaffold takes every inset; beside the rail the tab has the whole height, and keeps its own. */
+    /** A tab that fills its place, and its safe area inside it. */
+    @Composable
+    private fun TabWithSafeArea() {
+        Box(Modifier.testTag(PAGE).fillMaxSize()) {
+            Box(Modifier.safeDrawingPadding()) { Box(Modifier.testTag(SAFE).fillMaxSize()) }
+        }
+    }
+
     @Test
-    fun givenTheBarThenTheRail_whenShown_thenTheTabHasItsPlaceAndItsInsets() {
-        var size by mutableStateOf(PHONE)
+    fun givenTheBar_whenShown_thenItsScaffoldTakesTheSystemBarsForTheTab() {
+        rule.setContent { Root(PHONE) { TabWithSafeArea() } }
+
+        val window = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val tab = bounds(PAGE)
+        assertTrue("below the status bar: $tab", tab.top > 0f)
+        assertTrue("above the bar: $tab in $window", tab.bottom < window.bottom)
+        assertEquals(tab, bounds(SAFE))
+    }
+
+    /** The rail takes the start inset, a cutout's too, and leaves the tab the others with the whole height. */
+    @Test
+    fun givenTheRailInAWindowWithInsets_whenShown_thenTheTabTakesEachButTheStartOnes() {
+        val insets =
+            WindowInsetsCompat
+                .Builder()
+                .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, TOP, END, BOTTOM))
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(START, 0, 0, 0))
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, KEYBOARD))
+                .build()
         rule.setContent {
-            Root(size) {
-                Box(Modifier.testTag(PAGE).fillMaxSize()) {
-                    Box(Modifier.safeDrawingPadding()) { Box(Modifier.testTag(SAFE).fillMaxSize()) }
-                }
+            DeviceConfigurationOverride(DeviceConfigurationOverride.WindowInsets(insets)) {
+                Box(Modifier.testTag(WINDOW).fillMaxSize()) { Root(TABLET) { TabWithSafeArea() } }
             }
         }
-        val window = rule.onRoot().fetchSemanticsNode().boundsInRoot
-        val besideBar = bounds(PAGE)
-        assertTrue("below the status bar: $besideBar", besideBar.top > 0f)
-        assertTrue("above the bar: $besideBar in $window", besideBar.bottom < window.bottom)
-        assertEquals(besideBar, bounds(SAFE))
 
-        size = TABLET
-        val besideRail = bounds(PAGE)
-        assertTrue("after the rail: $besideRail", besideRail.left > 0f)
-        assertEquals(window.copy(left = besideRail.left), besideRail)
-        val safe = bounds(SAFE)
-        assertTrue("its own insets: $safe in $besideRail", safe.top > besideRail.top && safe.bottom < besideRail.bottom)
-        assertEquals(besideRail.left, safe.left)
+        val window = bounds(WINDOW)
+        val tab = bounds(PAGE)
+        assertTrue("after the inset and the rail: $tab", tab.left > START)
+        assertEquals(window.copy(left = tab.left), tab)
+        assertEquals(Rect(tab.left, TOP.toFloat(), tab.right - END, tab.bottom - KEYBOARD), bounds(SAFE))
     }
 
     private fun bounds(tag: String): Rect = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
@@ -181,7 +201,13 @@ class RootTabStateDeviceTests {
         const val PAGE = "page"
         const val ROW = "row"
         const val SAFE = "safe"
+        const val WINDOW = "window"
         const val SCROLL = 200f
+        const val START = 100
+        const val TOP = 50
+        const val END = 70
+        const val BOTTOM = 40
+        const val KEYBOARD = 600
         val PHONE = DpSize(411.dp, 891.dp)
         val TABLET = DpSize(1280.dp, 800.dp)
     }
