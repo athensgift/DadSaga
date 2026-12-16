@@ -33,7 +33,8 @@ words and the cuts that keep it short. Accepted by the owner's merge of its pull
   none comes over words he hasn't read (`advance(seconds:isRead:)`).
 - **In the yard a tap goes into the nearest puddle that has water,** about once a second at most: one tap waits and the others
   are dropped, so the picture can't flash. A long press throws three times the water. About one tap in four, never the first,
-  the child prefers another puddle. The water that has gone is the only measure: no clock and no count.
+  the child prefers another puddle; a button points at none, so after it the child never does. The water that has gone is the
+  only measure: no clock and no count.
 - **No day is like the last:** other boots, another coat, another set of noes, another way to choose, another yard. The last
   one is remembered only while the app holds it.
 - **Every day the same:** the wrong feet, the bucket, the goat with the woolly hat, and the goat's puddle.
@@ -49,8 +50,8 @@ words and the cuts that keep it short. Accepted by the owner's merge of its pull
 - The lines about safety name cards of this world: the towel, the bucket kept upside down, ten slow breaths on a bad day.
 
 ### 4. The length
-With every line and hint read to its end, the first puddle comes within 40 seconds, also when he first pushes a piece
-onto the child, as in every dress-up game. The closing words have been read by about 80. A tap on the words' card makes it
+With every line and the porch's hint read to its end, the first puddle comes within 40 seconds, also when he first pushes a
+piece onto the child, as in every dress-up game. The yard's hint holds nothing back: he can stamp while he reads it. The closing words have been read by about 80. A tap on the words' card makes it
 shorter. A Data test reckons it for many days in both languages, and fails when a longer line breaks it.
 
 ### 5. Safety, in the rules

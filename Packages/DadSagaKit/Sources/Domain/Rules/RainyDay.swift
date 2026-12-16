@@ -46,6 +46,15 @@ public struct RainyDay: Hashable, Sendable {
         case over
     }
 
+    /// How he sends them into a puddle.
+    public enum Way: Hashable, Sendable {
+        /// He points at it, and the child may like another one better.
+        case finger
+        case button
+        /// They were walking through: it waits for nothing.
+        case walking
+    }
+
     /// The speed of the day, in seconds, in one place. Starting values, to be tuned when the owner plays.
     enum Pace {
         /// It looks at one, at the other, at him.
@@ -100,6 +109,8 @@ public struct RainyDay: Hashable, Sendable {
     private var looked = 0.0
     /// The piece has been at the child since the last "no".
     private var isPushing = false
+    /// The child hung the piece on his arm in this very push: his finger has it again only once he lets go.
+    private var hasLostIt = false
     private var noes = 0
     private var taps = 0
     /// One tap waits while they are in a puddle. The others are dropped.
@@ -111,7 +122,7 @@ public struct RainyDay: Hashable, Sendable {
     private struct Wish: Hashable, Sendable {
         let place: LawnSpot
         let strength: Int
-        let isShown: Bool
+        let way: Way
     }
 
     init(
@@ -192,7 +203,7 @@ extension RainyDay {
 
     /// His finger has `piece`, and it is so near the child: 0 far from it, 1 on it.
     public mutating func carry(_ piece: RainPiece, near: Double) {
-        guard canCarry(piece) else { return }
+        guard canCarry(piece), !hasLostIt else { return }
         offered = offered.filter { $0.value != piece }
         if onHisArm == piece { onHisArm = nil }
         looked = 0
@@ -204,7 +215,10 @@ extension RainyDay {
         if refusing >= 1, !isPushing {
             isPushing = true
             if told.count(where: \.isRefusal) < Self.mostRefusalLines { owe(.refused(refusal)) }
-            if refusal == .coatStand { onHisArm = piece }
+            if refusal == .coatStand {
+                onHisArm = piece
+                hasLostIt = true
+            }
         } else if refusing < 0.4 {
             melt()
         }
@@ -214,6 +228,7 @@ extension RainyDay {
     /// does with `nil`.
     public mutating func letGo(_ piece: RainPiece, at hand: RainHand?) {
         refusing = 0
+        hasLostIt = false
         melt()
         guard toOffer.contains(piece), !isDeciding, onHisArm != piece, let hand else { return }
         offered = offered.filter { $0.value != piece }
@@ -244,7 +259,7 @@ extension RainyDay {
             }
         case .puttingOn: putOnBoot()
         case .bucket: carry(.bucket, near: 1)
-        case .yard: if let place = fullest?.place { splash(at: place) }
+        case .yard: if let place = fullest?.place { splash(at: place, by: .button) }
         case .goingOut, .goatsPuddle, .porch: break
         }
     }
@@ -268,12 +283,11 @@ extension RainyDay {
     /// The fullest, for a dad with a button.
     private var fullest: Puddle? { puddles.filter { $0.water > 0 }.max { $0.water < $1.water } }
 
-    /// Into the puddle nearest to `place`. `strength`: 1 for a tap, 3 for a long press. `isShown`: he pointed at it, so the
-    /// child may like another one better; not when they were walking through.
-    public mutating func splash(at place: LawnSpot, strength: Int = 1, isShown: Bool = true) {
+    /// Into the puddle nearest to `place`. `strength`: 1 for a tap, 3 for a long press.
+    public mutating func splash(at place: LawnSpot, strength: Int = 1, by way: Way = .finger) {
         guard step == .yard, !areAllEmpty else { return }
-        let wish = Wish(place: place, strength: min(3, max(1, strength)), isShown: isShown)
-        if splashing >= 1 { goIn(wish) } else if self.wish == nil, isShown { self.wish = wish }
+        let wish = Wish(place: place, strength: min(3, max(1, strength)), way: way)
+        if splashing >= 1 { goIn(wish) } else if self.wish == nil, way != .walking { self.wish = wish }
     }
 
     private mutating func goIn(_ wish: Wish) {
@@ -281,7 +295,7 @@ extension RainyDay {
             .sorted { puddles[$0].place.distance(to: wish.place) < puddles[$1].place.distance(to: wish.place) }
         guard let shown = full.first else { return }
         var puddle = shown
-        if wish.isShown {
+        if wish.way == .finger {
             taps += 1
             if taps > 1, wish.strength == 1, taps % Self.tapsToStray == strayAt, let other = full.dropFirst().first {
                 puddle = other
@@ -324,7 +338,7 @@ extension RainyDay {
     }
 
     private mutating func dress(for seconds: Double) -> Event? {
-        let hasLooked = isAnswering && looked >= Pace.looking
+        let hasLooked = isAnswering && looked >= Pace.looking && refusing == 0
         return switch step {
         case .boots where hasLooked: goOn(for: seconds, of: Pace.choosingBoots, to: .puttingOn, with: .chose(answer))
         case .puttingOn where bootsOn == 2: enter(.hats, with: .bootsOn)
@@ -355,6 +369,7 @@ extension RainyDay {
         offered = [:]
         refusing = 0
         onHisArm = nil
+        hasLostIt = false
         return event
     }
 

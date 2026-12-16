@@ -149,8 +149,11 @@ struct RainyDayTests {
     func coatStand() throws {
         var day = try #require(Self.days.first { $0.refusals[0] == .coatStand })
         let piece = day.toOffer[0]
-        day.carry(piece, near: 1)
-        #expect(day.onHisArm == piece)
+        // The same push goes on for as long as his finger is down.
+        for near in [1, 1, 0.5, 0.1, 1] {
+            day.carry(piece, near: near)
+            #expect(day.onHisArm == piece && day.refusing == 1)
+        }
         day.letGo(piece, at: .left)
         #expect(day.onHisArm == piece && day.offered.isEmpty)
         day.carry(piece, near: 0.1)
@@ -271,6 +274,18 @@ struct RainyDayTests {
             }
         }
         #expect((0.12...0.3).contains(Double(strayed) / Double(all)))
+    }
+
+    @Test("Given a dad who only presses the button, when they go in, then nobody tells him that he pointed elsewhere")
+    func buttonPointsAtNone() {
+        for start in Self.days {
+            var day = Self.day(at: .yard, from: start)
+            for _ in 0..<600 where day.step == .yard {
+                day.act()
+                #expect(day.advance(seconds: 0.2, isRead: true) != .preferredAnother)
+            }
+            #expect(day.step != .yard)
+        }
     }
 
     @Test("Given a long press on a full puddle, when he lets go, then it throws three times the water")
