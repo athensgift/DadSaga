@@ -40,8 +40,9 @@ It changes **ADR-0133**:
   is only what the screen around the picture reads and tells: the state, the line, the taps, time, leaving and coming back.
 - **What can't be shaped without guessing at the Harbour stays in the Swamp** until the Harbour's own pull request needs
   it: the ending's buttons, the hint with its button, the finger's gestures, the stage's measures, the choice of song.
-- **A piece is shared when a second game uses it, its approved design names it, or another shared piece needs it,** as the
-  cot and the lantern need `GamePalette` and `GameMotion`. Never for a game that has no design yet.
+- **A piece is shared when a second game uses it, its approved design names it, or another shared piece needs it:**
+  the cot and the lantern are painted from `GamePalette`, and the lantern's flicker is a wave of `GameMotion` that the
+  stage placing it gives. Never for a game that has no design yet.
 
 ### 3. Home: one way in
 - `GameInvitation` carries the title, the line, the symbol and the game with whoever is in it. `GameInvitation.Game` has a
