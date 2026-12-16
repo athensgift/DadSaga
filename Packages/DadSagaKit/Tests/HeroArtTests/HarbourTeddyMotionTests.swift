@@ -4,7 +4,7 @@ import Testing
 
 @Suite("The teddy in his hand")
 struct HarbourTeddyMotionTests {
-    private static let ground = HarbourTeddyMotion.Support.ground(y: 250, sides: 40...350)
+    private static let seat = HarbourTeddyMotion.Support.seat(HarbourStage.seat)
     private let start = CGPoint(x: 100, y: 120)
 
     /// Carried from side to side, the finger as a function of time.
@@ -67,47 +67,6 @@ struct HarbourTeddyMotionTests {
         #expect(abs(slow.pose.body - fast.pose.body) < 4)
     }
 
-    @Test("Given it is let go, when it drops, then it lands sitting on the ground, between its sides, and stays there")
-    func lands() {
-        var motion = HarbourTeddyMotion(sittingAt: start)
-        carry(&motion, seconds: 0.3, flick)
-        #expect(!motion.isDown)
-        carry(&motion, seconds: 4) { _ in Self.ground }
-        #expect(motion.isDown)
-        #expect(abs(motion.place.y + HarbourTeddyMotion.sittingHeight - 250) < 0.5)
-        #expect((39.5...350.5).contains(motion.place.x))
-        #expect(motion.pose.sit > 0.99 && abs(motion.pose.body) < 1)
-        let there = motion.place
-        carry(&motion, seconds: 1) { _ in Self.ground }
-        #expect(abs(motion.place.x - there.x) < 0.5)
-    }
-
-    @Test("Given it is let go lower than it can sit, when it settles, then it comes up to its seat without a jump")
-    func letGoLow() {
-        var motion = HarbourTeddyMotion(sittingAt: start)
-        carry(&motion, seconds: 3) { _ in .finger(CGPoint(x: 180, y: 240)) }
-        var last = motion.place.y
-        carry(&motion, seconds: 3, each: { now in
-            #expect(abs(now.place.y - last) < 18, "a jump of \(now.place.y - last)")
-            last = now.place.y
-        }, { _ in Self.ground })
-        #expect(motion.isDown && abs(motion.place.y + HarbourTeddyMotion.sittingHeight - 250) < 0.5)
-    }
-
-    @Test("Given it is let go past a side, when it falls, then it drifts back in without a jump")
-    func letGoPastASide() {
-        for finger in [5.0, 385] {
-            var motion = HarbourTeddyMotion(sittingAt: start)
-            carry(&motion, seconds: 3) { _ in .finger(CGPoint(x: finger, y: 60)) }
-            var last = motion.place.x
-            carry(&motion, seconds: 4, each: { now in
-                #expect(abs(now.place.x - last) < 8, "a jump of \(now.place.x - last)")
-                last = now.place.x
-            }, { _ in Self.ground })
-            #expect((39.5...350.5).contains(motion.place.x) && motion.isDown)
-        }
-    }
-
     @Test("Given the taxi's seat, when it is put there, then it is down only once it sits in it")
     func seat() {
         var motion = HarbourTeddyMotion(hangingFrom: HarbourStage.overTheSeat)
@@ -123,18 +82,18 @@ struct HarbourTeddyMotionTests {
         var motion = HarbourTeddyMotion(sittingAt: start)
         motion.advance(seconds: 1.0 / 60, .finger(CGPoint(x: 300, y: 80)), isResting: true)
         #expect(motion.place.x == 300 && motion.pose == .hanging && !motion.isDown)
-        motion.advance(seconds: 1.0 / 60, Self.ground, isResting: true)
-        #expect(motion.place == CGPoint(x: 300, y: 250 - HarbourTeddyMotion.sittingHeight))
+        motion.advance(seconds: 1.0 / 60, Self.seat, isResting: true)
+        #expect(motion.place == HarbourStage.seat)
         #expect(motion.pose == .sitting && motion.isDown)
     }
 
     @Test("Given the app was away, when the time comes back in one piece, then it goes on from where it was")
     func longPause() {
         var motion = HarbourTeddyMotion(sittingAt: start)
-        motion.advance(seconds: 3600, Self.ground)
+        motion.advance(seconds: 3600, Self.seat)
         #expect(motion.place.y.isFinite && motion.place.y <= 250)
         let before = motion
-        motion.advance(seconds: -5, Self.ground)
+        motion.advance(seconds: -5, Self.seat)
         #expect(motion == before)
     }
 }

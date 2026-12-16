@@ -100,7 +100,7 @@ public struct HarbourEvening: Hashable, Sendable {
         }
     }
 
-    /// Tonight's gifts in the cot, in the order they come out.
+    /// Tonight's gifts in the cot, in the order they come out when he reaches for none.
     public let gifts: [HarbourGift]
     /// Which rehearsal he starts when nobody chooses.
     let ownOrder: [Rehearsal]

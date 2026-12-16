@@ -34,8 +34,6 @@ enum HarbourTeddyArt {
     static let neck = 42.0
     private static let shoulder = ArtVector(x: 16, y: 9)
     private static let hip = ArtVector(x: 10.5, y: 41)
-    /// From the top of its head to the seat it sits on.
-    static let sittingHeight = neck + 50
     /// From the top of its head to its soles.
     static let hangingHeight = neck + 76
 

@@ -269,6 +269,29 @@ struct HarbourEveningTests {
         evening.move(by: 1)
         #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.did(.take(.pillow))])
     }
+
+    @Test("Given the gifts, when he reaches for others, then each comes out once, and changing his mind takes no longer")
+    func reaches() {
+        var evening = Self.evening()
+        play(&evening) { $0 == .choosing }
+        _ = evening.start(.cot)
+        evening.reach(for: .wedge)
+        #expect(evening.current == .take(.wedge))
+        evening.reach(for: .rabbit)
+        #expect(evening.current == .take(.wedge), "it isn't in the cot tonight")
+
+        var taken: [HarbourEvening.Event] = []
+        var seconds = 0.0
+        while seconds < 60, taken.count < 4 {
+            evening.reach(for: evening.current == .take(.whale) ? .nest : .whale)
+            taken += evening.advance(seconds: Self.frame)
+            seconds += Self.frame
+        }
+        #expect(Set(taken) == Set(evening.gifts.map { .did(.take($0)) }))
+        #expect(abs(seconds - 24) < 0.5, "\(seconds)")
+        evening.reach(for: .wedge)
+        #expect(evening.current == .press)
+    }
 }
 
 // MARK: - Never the same evening
