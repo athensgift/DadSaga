@@ -23,7 +23,7 @@ It changes **ADR-0133**:
 | --- | --- | --- |
 | Domain | `GameLine`: a line's words and its source card | scripts and their pools' names |
 | Data | `GameLineDTO` with its mapping, and `GameScriptValidator`: no empty pool, no line blank in a language | which pools a game has |
-| Presentation | `GameNarrator`: one line of a pool at a time, never the same twice running, each long enough to read | when a game speaks |
+| Presentation | `GameNarrator`: one line of a pool at a time, never the same twice running while there is another, each long enough to read | when a game speaks |
 | Presentation | `GameScreen` over the `PlayableGame` protocol: loading, failure, layout and fold, Close, the ticks, haptics, the screen staying on, VoiceOver's announcement | the picture, the buttons, the rules |
 | Presentation | `GameChoiceGrid`, `GameNoteTrail`, `GameDadLook` | what is chosen, sung or held |
 | HeroArt | `GameDad` and `GameDadArt` (his figure with a quiet face), a part found by its path, `GameCot`, `GameLantern`, `GameMotion`, `GamePalette` | where he stands and what is in his arms |
