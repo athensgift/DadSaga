@@ -161,6 +161,16 @@ class ProfileUseCaseTests {
             assertEquals(FamilyOverview(stored, childs), sut.execute())
         }
 
+    @Test
+    fun `Given a stored family and unreadable content, when reading it, then it fails, not a family with no looks`() =
+        runTest {
+            val repository = SpyProfileRepository()
+            repository.seed(profile(listOf(Child(name = "Νίκος", birthDay = null))))
+            val sut = DefaultGetFamilyUseCase(StubContentRepository(Result.failure(StubError())), repository)
+
+            assertThrows<StubError> { sut.execute() }
+        }
+
     /** Kotlin only: the profile is read before the empty edit returns, as the Swift core's `guard` comes first. */
     @Test
     fun `Given no profile, when an empty family edit saves, then it throws noProfile`() =
