@@ -46,7 +46,7 @@ public final class SwampNightViewModel: PlayableGame {
     public internal(set) var notes = 0
     /// Goes up for each soft tap on the phone: the end of a swing, a note, a heartbeat.
     public internal(set) var taps = 0
-    public let players: SwampPlayers
+    public let players: GamePlayers
     public private(set) var keepsScreenOn = false
     public let closeTitle: String
     public let goOnTitle: String
@@ -100,7 +100,7 @@ public final class SwampNightViewModel: PlayableGame {
     }
 
     public init(
-        players: SwampPlayers,
+        players: GamePlayers,
         getNight: any GetSwampNightUseCase,
         sensor: any RockingSensing,
         music: any SagaMusicPreviewing,

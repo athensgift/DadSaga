@@ -9,7 +9,7 @@ struct PlainsScene: View {
     let time: TimeInterval?
 
     private var play: PlainsPlay { PlainsPlay(cast: cast, moment: moment, time: time) }
-    private var pose: HeroPose { time.map { HeroPose(time: $0) } ?? .rest }
+    private var idle: HeroPose { time.map { HeroPose(time: $0) } ?? .rest }
 
     var body: some View {
         let play = play
@@ -64,31 +64,38 @@ struct PlainsScene: View {
         PlainsBlanket().scaleEffect(PlainsLawn.scale(at: spot.y)).position(PlainsLawn.point(of: spot).moved(y: 2))
     }
 
+    /// One way of sitting, standing or holding a hand melts into the next, rather than change in one frame.
+    private static let change = Animation.easeInOut(duration: 0.2)
+
     private func child(_ play: PlainsPlay) -> some View {
-        ZStack {
+        let pose = play.childPose, stance = pose.stance.number
+        return ZStack {
             Ellipse().fill(PlainsPalette.shade.opacity(play.sitsOnBlanket ? 0.12 : 0.2))
                 .frame(width: 66 * play.childScale, height: 15 * play.childScale)
                 .position(play.childPoint.moved(x: 6 * play.childScale, y: 1))
-            ArtView(node: PlainsChildArt.child(cast, play.childPose, idle: pose)).scaleEffect(play.childScale)
-                .position(play.childPoint)
+            ArtView(node: PlainsChildArt.child(cast, pose, idle: idle)).scaleEffect(play.childScale)
+                .position(play.childPoint).id(stance).transition(.opacity)
             // Over its feet, and under his hand.
             if play.hasGrassInFront {
                 PlainsGrass(dew: moment.dew, hand: play.partedAt, inFrontOf: play.child).equatable()
-                    .mask { Ellipse().frame(width: PlainsGrass.front.width, height: PlainsGrass.front.height)
+                    .mask { Ellipse().frame(width: PlainsGrass.front.width * play.depth, height: PlainsGrass.front.height)
                         .position(play.childPoint.moved(y: 14)) }
             }
         }
+        .animation(Self.change, value: stance)
     }
 
     private func hands(_ play: PlainsPlay) -> some View {
-        ZStack {
-            ForEach(Array(play.hands.enumerated()), id: \.offset) { _, hand in
+        let hands = play.hands
+        return ZStack {
+            ForEach(Array(hands.enumerated()), id: \.offset) { _, hand in
                 ArtView(node: PlainsHandArt.hand(
                     cast.dad, hand.shape, isLeft: hand.isLeft, degrees: hand.degrees, holding: hand.held
                 ))
-                .scaleEffect(hand.scale).position(hand.point)
+                .scaleEffect(hand.scale).position(hand.point).id(hand.shape).transition(.opacity)
             }
         }
+        .animation(Self.change, value: hands.map(\.shape))
     }
 
     /// His own knee in the corner, with the pocket everything sharp or chewable goes into.
@@ -123,7 +130,7 @@ struct PlainsScene: View {
             // Where the morning began: still there.
             whatTheyLeave
             if moment.way == .blanket { blanket(at: PlainsLawn.bench.moved(x: 0.02, y: -0.06)) }
-            ArtView(node: PlainsBenchArt.bench(cast, play.atBench, stands: moment.way == .twoFeet, pose: pose))
+            ArtView(node: PlainsBenchArt.bench(cast, play.atBench, stands: moment.way == .twoFeet, pose: idle))
                 .scaleEffect(PlainsPlay.unit * PlainsLawn.scale(at: PlainsLawn.bench.y))
                 .position(x: middle.x - 24, y: middle.y - 70)
         }

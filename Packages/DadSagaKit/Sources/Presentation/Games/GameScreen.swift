@@ -14,6 +14,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
     let game: Game
     /// The part of the scene that starts the words from their top when it changes.
     let page: KeyPath<Game.Scene, Page>
+    /// The hour of the game's place, for what stands on it before the game is there.
+    var light = ColorScheme.dark
     let onClose: () -> Void
     /// Reports where its drawing stands on the screen, for the backdrop to meet it.
     @ViewBuilder let picture: (Game.Scene, Binding<CGRect>) -> Picture
@@ -36,7 +38,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
             case .loading:
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .environment(\.colorScheme, .dark)
+                    .environment(\.colorScheme, light)
             case .failed(let failure):
                 LoadFailureView(failure: failure) { await game.onAppear() }
                     .background(DSColor.background, ignoresSafeAreaEdges: .all)

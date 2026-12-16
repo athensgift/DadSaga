@@ -48,6 +48,15 @@ public enum PlainsLawn {
         return Spot(x: 0.5 + (point.x - middle) / (GameStage.width * scale), y: (1 / scale - 1) / depth)
     }
 
+    /// The place beside the child at `spot` that a point of the canvas means: the point is as high as the child is, on it or
+    /// next to it, and the lawn behind is a long way off. `nil` for a point that is elsewhere.
+    public static func beside(_ spot: Spot, at point: CGPoint) -> Spot? {
+        let feet = self.point(of: spot), scale = scale(at: spot.y)
+        guard abs(point.x - feet.x) < 120 * scale, (feet.y - 150 * scale...feet.y + 12 * scale).contains(point.y)
+        else { return nil }
+        return self.spot(at: CGPoint(x: point.x, y: feet.y))
+    }
+
     /// What the child goes round, once it starts from `start`: a place by his hand, always as far from the child, so that it
     /// neither turns on the spot nor walks into the bench. The screen asks once, as it sets off: his finger can't move it.
     public static func roundAbout(from start: Spot, hand: Spot?) -> Spot {
@@ -75,10 +84,10 @@ public enum PlainsLawn {
 public struct PlainsDew: Equatable, Sendable {
     public var child: [PlainsLawn.Spot]
     public var hand: [PlainsLawn.Spot]
-    /// What he brushed while he looked for anything sharp.
-    public var brushed: [PlainsLawn.Spot]
+    /// What he brushed while he looked for anything sharp, a line for each touch.
+    public var brushed: [[PlainsLawn.Spot]]
 
-    public init(child: [PlainsLawn.Spot] = [], hand: [PlainsLawn.Spot] = [], brushed: [PlainsLawn.Spot] = []) {
+    public init(child: [PlainsLawn.Spot] = [], hand: [PlainsLawn.Spot] = [], brushed: [[PlainsLawn.Spot]] = []) {
         self.child = child
         self.hand = hand
         self.brushed = brushed
@@ -86,7 +95,7 @@ public struct PlainsDew: Equatable, Sendable {
 
     /// Every mark, close enough to each other to read as a line, with how wide it is in lawn widths.
     var marks: [(spot: PlainsLawn.Spot, radius: Double)] {
-        [(child, 0.042), (hand, 0.022), (brushed, 0.05)].flatMap { line, radius in
+        ([(child, 0.042), (hand, 0.022)] + brushed.map { ($0, 0.05) }).flatMap { line, radius in
             Self.joined(line, every: radius * 0.6).map { ($0, radius) }
         }
     }
