@@ -120,6 +120,34 @@ class DadLookDrawingTests {
         }
     }
 
+    @Test
+    fun `given a hat over a bun or a ponytail, when drawn, then hair joins it to the head`() {
+        for (style in HeroStyle.entries) {
+            val edge = style.hatEdge ?: continue
+            for ((hair, tied) in listOf(Hair.BUN to "bun", Hair.PONYTAIL to "tail")) {
+                for (color in HairColor.entries) {
+                    val look = "$style $hair $color"
+                    val leaves = hairLeaves(body(style, HeroFeatures(hair, color)))
+                    val swept = checkNotNull(leaves.firstOrNull { it.part == "swept" }) { look }
+                    val tail = checkNotNull(leaves.firstOrNull { it.part == tied }) { look }
+                    // No more than the width of white hair's line below the hat.
+                    assertTrue(checkNotNull(swept.top) <= edge + 0.8 + TOLERANCE, look)
+                    // An ear ends 24 from the middle.
+                    assertTrue(swept.outline.any { it.x > 24 }, look)
+                    assertTrue(swept.outline.any { hypot(it.x, it.y + 24) < 20 }, look)
+                    val halfWidth = swept.outline.maxOf { it.x } - swept.offset.x
+                    val halfHeight = swept.outline.maxOf { it.y } - swept.offset.y
+                    assertTrue(
+                        tail.outline.any {
+                            hypot((it.x - swept.offset.x) / halfWidth, (it.y - swept.offset.y) / halfHeight) < 1
+                        },
+                        look,
+                    )
+                }
+            }
+        }
+    }
+
     /** Curly hair is left out: its drawing is 1.0's, frozen, and the eyes are drawn over its lowest curls. */
     @Test
     fun `given each hair but curly, when drawn on each hero, then none of it lies over the eyes`() {
@@ -223,6 +251,16 @@ class DadLookDrawingTests {
     }
 
     @Test
+    fun `given a goatee of each colour, when drawn, then it stays on the chin`() {
+        for (color in HairColor.entries) {
+            val chin = beard(Beard.GOATEE, color).children.filter { it.part.startsWith("chin") }.flatMap { it.outline }
+            assertTrue(chin.isNotEmpty())
+            // The face is 40 wide, centred at y -24.
+            assertTrue(chin.all { hypot(it.x, it.y + 24) <= 20 + TOLERANCE }, "$color")
+        }
+    }
+
+    @Test
     fun `given stubble, when drawn, then its dots are on the face and clear of the mouth`() {
         for (isCheering in listOf(false, true)) {
             val beard = beard(Beard.STUBBLE, isCheering = isCheering)
@@ -314,7 +352,7 @@ class DadLookDrawingTests {
     private companion object {
         const val TOLERANCE = 0.001
 
-        val BEHIND = listOf("hair.back", "hair.under", "afro", "braid", "crossing", "bun", "tail")
+        val BEHIND = listOf("hair.back", "hair.under", "afro", "braid", "crossing", "bun", "tail", "swept")
 
         /** One tone, a mix of two, and one with an edge. */
         val KINDS_OF_COLOR = listOf(HairColor.BROWN, HairColor.SALT_AND_PEPPER, HairColor.WHITE)

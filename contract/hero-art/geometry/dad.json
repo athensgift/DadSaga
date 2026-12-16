@@ -10524,7 +10524,7 @@
                       },
                       {
                         "fill" : "hair.black",
-                        "offset" : "0.0 -8.2",
+                        "offset" : "0.0 -8.6",
                         "part" : "chin",
                         "shape" : "ellipse",
                         "size" : "13.0 7.6"
@@ -14297,14 +14297,14 @@
                       },
                       {
                         "fill" : "hair.grey",
-                        "offset" : "0.0 -8.2",
+                        "offset" : "0.0 -8.6",
                         "part" : "chin",
                         "shape" : "ellipse",
                         "size" : "13.0 7.6"
                       },
                       {
                         "fill" : "hair.black",
-                        "offset" : "0.0 -8.0",
+                        "offset" : "0.0 -8.4",
                         "part" : "beard.strand.0",
                         "shape" : "capsule",
                         "size" : "1.1 4.0"
@@ -15448,7 +15448,7 @@
                       },
                       {
                         "fill" : "hair.grey",
-                        "offset" : "0.0 -8.2",
+                        "offset" : "0.0 -8.6",
                         "part" : "chin.edge",
                         "shape" : "ellipse",
                         "size" : "14.6 9.2"
@@ -15471,7 +15471,7 @@
                       },
                       {
                         "fill" : "hair.white",
-                        "offset" : "0.0 -8.2",
+                        "offset" : "0.0 -8.6",
                         "part" : "chin",
                         "shape" : "ellipse",
                         "size" : "13.0 7.6"
@@ -18297,7 +18297,7 @@
                       },
                       {
                         "fill" : "hair.red",
-                        "offset" : "0.0 -8.2",
+                        "offset" : "0.0 -8.6",
                         "part" : "chin",
                         "shape" : "ellipse",
                         "size" : "13.0 7.6"
