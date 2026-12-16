@@ -12,28 +12,15 @@ struct BundledSwampScriptRepositoryTests {
         let script = try await BundledSwampScriptRepository().fetchScript()
 
         #expect(script.pools.count == 22)
-        for (name, lines) in script.pools {
-            #expect(!lines.isEmpty, "\(name)")
-            for line in lines {
-                let limit = line.sourceCardID == nil ? 80 : 140
-                #expect(line.text.el.count <= limit, "\(name): \(line.text.el)")
-                #expect(line.text.en.count <= limit, "\(name): \(line.text.en)")
-            }
-        }
+        checkLinesFit(script.pools)
     }
 
     @Test("Given the bundled script, when reading its sources, then each is a card of the Swamp, and both endings have one")
     func sources() async throws {
         let script = try await BundledSwampScriptRepository().fetchScript()
         let catalog = try await BundledContentRepository().fetchCatalog()
-        let cards = Set(
-            catalog.quests.filter { $0.worldID == SwampNight.worldID }.map(\.id)
-                + catalog.bosses.filter { $0.worldID == SwampNight.worldID }.map(\.id)
-        )
 
-        for (name, lines) in script.pools {
-            for source in lines.compactMap(\.sourceCardID) { #expect(cards.contains(source), "\(name): \(source)") }
-        }
+        checkSources(script.pools, worldID: SwampNight.worldID, in: catalog)
         #expect(script.foundEndings.contains { $0.sourceCardID == "q-w1-cot-check" })
         #expect(script.unfoundEndings.contains { $0.sourceCardID == "q-w1-cot-check" })
         #expect(script.unfoundEndings.contains { $0.sourceCardID == "b-w1-endless-cry" })
@@ -47,25 +34,6 @@ struct BundledSwampScriptRepositoryTests {
         )
         let lullaby = try #require(try await useCase.execute().lullaby)
         #expect(FileManager.default.fileExists(atPath: lullaby.path))
-    }
-
-    @Test("Given a script with an empty pool or a blank language, when validating, then the pool is named")
-    func invalid() {
-        let line = SwampLine(text: LocalizedText(el: "Ν", en: "N"))
-        func script(drowsy: [SwampLine]) -> SwampScript {
-            let reactions = SwampScript.Reactions(during: [line], tried: [line], answer: [line])
-            return SwampScript(
-                opening: [line], comforts: Dictionary(uniqueKeysWithValues: Comfort.allCases.map { ($0, reactions) }),
-                holding: [line], gently: [line], awake: [line], drowsy: drowsy, foundEndings: [line],
-                unfoundEndings: [line]
-            )
-        }
-        #expect(throws: Never.self) { try BundledSwampScriptRepository.validate(script(drowsy: [line])) }
-        for drowsy in [[], [SwampLine(text: LocalizedText(el: "Ν", en: " "))]] {
-            #expect(throws: ContentDataError.emptyText(itemID: "drowsy")) {
-                try BundledSwampScriptRepository.validate(script(drowsy: drowsy))
-            }
-        }
     }
 
     @Test("Given a bundle without the script, when fetching, then it throws")

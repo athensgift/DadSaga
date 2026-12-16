@@ -11,12 +11,12 @@ extension HomeView {
         if opened { onLinkHandled(pendingLink) }
     }
 
-    /// The sheets this view owns: the film, the photo viewer and the Swamp's night. Home's own close as the link opens.
+    /// The sheets this view owns: the film, the photo viewer and a world's game. Home's own close as the link opens.
     private func closeOwnSheets() async {
-        let hadSheet = sagaFilm != nil || photoViewer != nil || swampNight != nil
+        let hadSheet = sagaFilm != nil || photoViewer != nil || openGame != nil
         sagaFilm = nil
         photoViewer = nil
-        swampNight = nil
+        openGame = nil
         // A new sheet cannot appear while the old one is still sliding away.
         if hadSheet { try? await Task.sleep(for: .milliseconds(450)) }
     }

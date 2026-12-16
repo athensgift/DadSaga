@@ -196,7 +196,7 @@ struct SwampNightViewModelTests {
 @MainActor
 @Suite("The Swamp's card on home")
 struct SwampInvitationTests {
-    func invitation(_ child: Child, worldID: String = SwampNight.worldID) async throws -> SwampInvitation? {
+    func invitation(_ child: Child, worldID: String = SwampNight.worldID) async throws -> GameInvitation? {
         let text = LocalizedText(el: "x", en: "x")
         let stub = HeroStub.catalog
         let catalog = ContentCatalog(
@@ -216,7 +216,7 @@ struct SwampInvitationTests {
         await home.onAppear()
         guard case .loaded(let content) = home.state else { throw StubError.boom }
         if child.isBorn { #expect(content.worldTitle == "x") }
-        return content.swampInvitation
+        return content.gameInvitation
     }
 
     @Test("Given a born child of any age and the Swamp, when home loads, then it offers the night with that child")
@@ -225,7 +225,7 @@ struct SwampInvitationTests {
             let child = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -months))
             let invitation = try #require(try await invitation(child))
             #expect(invitation.title == "Μια νύχτα στον Βάλτο")
-            #expect(invitation.players.child.id == child.id)
+            #expect(invitation.game.swampPlayers.child.id == child.id)
         }
     }
 
@@ -269,8 +269,8 @@ struct StubSwampNight: GetSwampNightUseCase {
 
     func execute() async throws -> SwampNightMaterial {
         if await gate.isFailing { throw StubError.boom }
-        func pool(_ name: String) -> [SwampLine] {
-            (1...2).map { SwampLine(text: LocalizedText(el: "\(name) \($0)", en: "\(name) \($0)")) }
+        func pool(_ name: String) -> [GameLine] {
+            (1...2).map { GameLine(text: LocalizedText(el: "\(name) \($0)", en: "\(name) \($0)")) }
         }
         let comforts = Comfort.allCases.map { comfort in
             (comfort, SwampScript.Reactions(
@@ -287,9 +287,19 @@ struct StubSwampNight: GetSwampNightUseCase {
     }
 }
 
+private extension GameInvitation.Game {
+    var swampPlayers: SwampPlayers {
+        switch self {
+        case .swampNight(let players): players
+        }
+    }
+}
+
 private extension SwampPlayers {
     static let stub = SwampPlayers(
-        hero: .cool, heroSkin: .medium, heroAppearance: DadAppearanceChoice(DadAppearance()), gear: [], medals: 0,
+        dad: GameDadLook(
+            hero: .cool, heroSkin: .medium, heroAppearance: DadAppearanceChoice(DadAppearance()), gear: [], medals: 0
+        ),
         child: CompanionModel(
             id: UUID(), name: "Νίκος", spokenName: "Νίκος", stage: .baby, gender: .boy, skin: .medium,
             look: ChildLookChoice(), traits: []

@@ -1,16 +1,16 @@
 import DesignSystem
 import SwiftUI
 
-/// The way into the Swamp's night, under the world's header (ADR-0133 §7). An invitation, not a card to complete: it
+/// The way into the shown world's game, under the world's header (ADR-0136 §3). An invitation, not a card to complete: it
 /// never says whether he has played.
-struct SwampInvitationCard: View {
-    let invitation: SwampInvitation
+struct GameInvitationCard: View {
+    let invitation: GameInvitation
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: DSSpacing.m) {
-                Image(systemName: "moon.stars.fill")
+                Image(systemName: invitation.symbol)
                     .font(DSFont.symbol)
                     .foregroundStyle(DSColor.accent)
                     .accessibilityHidden(true)

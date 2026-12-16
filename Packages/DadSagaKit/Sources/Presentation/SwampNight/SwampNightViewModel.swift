@@ -9,7 +9,7 @@ import Observation
 /// times a second, so there is no clock here.
 @MainActor
 @Observable
-public final class SwampNightViewModel: Identifiable {
+public final class SwampNightViewModel: PlayableGame {
     /// Degrees a finger counts for, across the whole picture: as it rocks or tips the bottle, and as it strokes.
     static let degreesAcross = 60.0
     static let strokeDegrees = 40.0
@@ -21,15 +21,11 @@ public final class SwampNightViewModel: Identifiable {
     /// As long as the song lasts with no gesture of his.
     private static let songSeconds = 20.0
     private static let songVolume = 0.4
-    /// A line about what the baby made of something stays this long before the next event's.
-    private static let readingSeconds = 2.5
-    /// With nothing happening, a new line about this often.
-    private static let quietSeconds = 9.0
     static let swingSeconds = 2.4
     static let widestSway = 7.0
 
-    public private(set) var state = SwampNightState.loading
-    public private(set) var line: SwampNightLine?
+    public private(set) var state = GameState<SwampNightScene>.loading
+    public var line: NarratedLine? { narrator.line }
     /// 0 while the baby cries hard, 1 asleep.
     public private(set) var calm = 0.0
     /// Degrees the deck leans to the right as he rocks.
@@ -50,7 +46,7 @@ public final class SwampNightViewModel: Identifiable {
     @ObservationIgnored private let getNight: any GetSwampNightUseCase
     @ObservationIgnored let sensor: any RockingSensing
     @ObservationIgnored private let music: any SagaMusicPreviewing
-    @ObservationIgnored private let locale: Locale
+    @ObservationIgnored private let narrator: GameNarrator
     @ObservationIgnored let strings: Strings
     /// A number from 0 up to, not including, the one given.
     @ObservationIgnored private let random: (Int) -> Int
@@ -87,11 +83,6 @@ public final class SwampNightViewModel: Identifiable {
         }
     }
 
-    @ObservationIgnored private var lineAge = 0.0
-    @ObservationIgnored private var holdsLine = false
-    @ObservationIgnored private var isSayingGently = false
-    @ObservationIgnored private var waitingPool: [SwampLine]?
-
     public init(
         players: SwampPlayers,
         getNight: any GetSwampNightUseCase,
@@ -104,8 +95,8 @@ public final class SwampNightViewModel: Identifiable {
         self.getNight = getNight
         self.sensor = sensor
         self.music = music
-        self.locale = locale
         self.random = random
+        narrator = GameNarrator(locale: locale, random: random)
         strings = Strings(locale: locale)
         closeTitle = strings.text("Close")
     }
@@ -137,10 +128,9 @@ public final class SwampNightViewModel: Identifiable {
         let need = needs[random(needs.count)]
         lastNeed = need
         night = SwampNight(need: need)
-        waitingPool = nil
         calm = 0
         restHands()
-        say(material.script.opening)
+        narrator.interrupt(with: material.script.opening)
         refresh()
     }
 
@@ -150,8 +140,7 @@ public final class SwampNightViewModel: Identifiable {
         stopSong()
         restHands()
         night.start(comfort)
-        waitingPool = nil
-        say(material.script.comforts[comfort]?.during ?? [])
+        narrator.interrupt(with: material.script.comforts[comfort]?.during ?? [])
         if comfort == .song { playSong() }
         refresh()
     }
@@ -167,9 +156,9 @@ public final class SwampNightViewModel: Identifiable {
         guard material != nil, !isAway, night.stage != .inCot else { return }
         let handling = handling(seconds: seconds)
         let events = night.advance(seconds: seconds, handling: handling)
-        lineAge += seconds
+        narrator.pass(seconds: seconds)
         handle(events)
-        if events.isEmpty { speakUp(handling: handling) }
+        if events.isEmpty { speakUp(isAbrupt: handling == .abrupt) }
         refresh()
     }
 
@@ -218,61 +207,31 @@ extension SwampNightViewModel {
         for event in events {
             switch event {
             case .tried(let comfort):
-                say(script.comforts[comfort]?.tried ?? [], holds: true)
+                narrator.say(script.comforts[comfort]?.tried ?? [], holds: true)
             case .settled(let found):
-                follow(with: found.flatMap { script.comforts[$0]?.answer } ?? script.awake)
+                narrator.follow(with: found.flatMap { script.comforts[$0]?.answer } ?? script.awake)
             case .gently:
-                say(script.gently)
-                isSayingGently = true
+                narrator.sayGently(script.gently)
             case .drowsy:
-                follow(with: script.drowsy)
+                narrator.follow(with: script.drowsy)
             case .asleep:
                 // The last line stays on screen: it waits for nothing.
-                waitingPool = nil
-                say(night.isFound ? script.foundEndings : script.unfoundEndings)
+                narrator.interrupt(with: night.isFound ? script.foundEndings : script.unfoundEndings)
             }
         }
     }
 
-    /// Says it now, or as soon as the line on screen has been there long enough to read.
-    private func follow(with pool: [SwampLine]) {
-        if holdsLine, lineAge < Self.readingSeconds {
-            waitingPool = pool
-        } else {
-            say(pool, holds: true)
-        }
-    }
-
-    /// The line that was waiting, or a new one after a quiet while.
-    private func speakUp(handling: Handling) {
+    /// Nothing happened: more of what he is doing, or of how the baby is.
+    private func speakUp(isAbrupt: Bool) {
         guard let script = material?.script else { return }
-        if let pool = waitingPool {
-            guard lineAge >= Self.readingSeconds else { return }
-            waitingPool = nil
-            say(pool, holds: true)
-        } else if isSayingGently {
-            // Calm again: back to what he is doing.
-            guard lineAge >= Self.readingSeconds, handling != .abrupt else { return }
-            say(night.current.flatMap { script.comforts[$0]?.during } ?? script.holding)
-        } else if night.current == nil, lineAge >= Self.quietSeconds {
-            switch night.stage {
-            case .crying: say(script.holding)
-            case .awake: say(script.awake)
-            case .drowsy, .inCot: break
-            }
+        let quiet: [GameLine]? = switch night.stage {
+        case .crying where night.current == nil: script.holding
+        case .awake where night.current == nil: script.awake
+        default: nil
         }
-    }
-
-    /// One of the pool's lines, never the one on screen while there is another.
-    private func say(_ pool: [SwampLine], holds: Bool = false) {
-        let texts = pool.map { $0.text.resolved(for: locale) }
-        let others = texts.filter { $0 != line?.text }
-        let choices = others.isEmpty ? texts : others
-        guard !choices.isEmpty else { return }
-        line = SwampNightLine(id: (line?.id ?? 0) + 1, text: choices[random(choices.count)])
-        lineAge = 0
-        holdsLine = holds
-        isSayingGently = false
+        narrator.speakUp(
+            isAbrupt: isAbrupt, now: night.current.flatMap { script.comforts[$0]?.during } ?? script.holding, quiet: quiet
+        )
     }
 }
 

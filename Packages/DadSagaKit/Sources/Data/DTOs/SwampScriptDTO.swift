@@ -1,15 +1,9 @@
 /// Wire format of `Games/swamp-night.json` (ADR-0133 §3).
 struct SwampScriptDTO: Decodable, Sendable {
-    struct Line: Decodable, Sendable {
-        let el: String
-        let en: String
-        var sourceCardID: String?
-    }
-
     struct Reactions: Decodable, Sendable {
-        let during: [Line]
-        let tried: [Line]
-        let answer: [Line]
+        let during: [GameLineDTO]
+        let tried: [GameLineDTO]
+        let answer: [GameLineDTO]
     }
 
     struct Comforts: Decodable, Sendable {
@@ -20,12 +14,12 @@ struct SwampScriptDTO: Decodable, Sendable {
         let hug: Reactions
     }
 
-    let opening: [Line]
+    let opening: [GameLineDTO]
     let comforts: Comforts
-    let holding: [Line]
-    let gently: [Line]
-    let awake: [Line]
-    let drowsy: [Line]
-    let foundEndings: [Line]
-    let unfoundEndings: [Line]
+    let holding: [GameLineDTO]
+    let gently: [GameLineDTO]
+    let awake: [GameLineDTO]
+    let drowsy: [GameLineDTO]
+    let foundEndings: [GameLineDTO]
+    let unfoundEndings: [GameLineDTO]
 }

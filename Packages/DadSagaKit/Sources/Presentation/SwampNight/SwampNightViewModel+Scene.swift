@@ -12,7 +12,7 @@ extension SwampNightViewModel {
             picture: picture,
             spoken: spoken,
             comforts: Comfort.allCases.filter(night.offers).map { comfort in
-                SwampComfortChoice(
+                GameChoice(
                     id: .init(comfort), title: title(comfort), symbol: comfort.symbol, isCurrent: night.current == comfort
                 )
             },

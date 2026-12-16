@@ -21,12 +21,6 @@ extension SwampScriptDTO {
     }
 }
 
-private extension SwampScriptDTO.Line {
-    func toDomain() -> SwampLine {
-        SwampLine(text: LocalizedText(el: el, en: en), sourceCardID: sourceCardID)
-    }
-}
-
 private extension SwampScriptDTO.Reactions {
     func toDomain() -> SwampScript.Reactions {
         SwampScript.Reactions(

@@ -1,9 +1,3 @@
-public enum SwampNightState: Equatable, Sendable {
-    case loading
-    case failed(LoadFailure)
-    case playing(SwampNightScene)
-}
-
 /// The night as the screen shows it now. How calm the baby is and his gestures change many times a second, so the view
 /// model has them apart.
 public struct SwampNightScene: Equatable, Sendable {
@@ -35,7 +29,7 @@ public struct SwampNightScene: Equatable, Sendable {
     public let picture: Picture
     /// The picture for VoiceOver: how the baby is.
     public let spoken: String
-    public let comforts: [SwampComfortChoice]
+    public let comforts: [GameChoice<SwampComfort>]
     public let help: Help?
     /// The button that lays the baby down, once it is drowsy.
     public let layDown: String?
@@ -44,18 +38,3 @@ public struct SwampNightScene: Equatable, Sendable {
 
 /// What he can do for the baby.
 public enum SwampComfort: Hashable, Sendable { case feed, nappy, rock, sing, hug }
-
-/// A button for one of them.
-public struct SwampComfortChoice: Equatable, Identifiable, Sendable {
-    public let id: SwampComfort
-    public let title: String
-    public let symbol: String
-    /// He is doing it now.
-    public let isCurrent: Bool
-}
-
-/// What the night says now. Its id changes with every line, so the same words twice are still news.
-public struct SwampNightLine: Equatable, Identifiable, Sendable {
-    public let id: Int
-    public let text: String
-}
