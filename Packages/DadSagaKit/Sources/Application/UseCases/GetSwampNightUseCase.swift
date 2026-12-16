@@ -18,9 +18,6 @@ public protocol GetSwampNightUseCase: Sendable {
 }
 
 public struct DefaultGetSwampNightUseCase: GetSwampNightUseCase {
-    /// One of the film's tracks (ADR-0133 §6).
-    static let lullabyID = "music-box-lullaby"
-
     private let scripts: any SwampScriptRepository
     private let soundtracks: any SoundtrackRepository
 
@@ -29,10 +26,7 @@ public struct DefaultGetSwampNightUseCase: GetSwampNightUseCase {
         self.soundtracks = soundtracks
     }
 
-    /// Music that can't be read never stops the night.
     public func execute() async throws -> SwampNightMaterial {
-        let script = try await scripts.fetchScript()
-        let tracks = try? await soundtracks.fetchSoundtracks()
-        return SwampNightMaterial(script: script, lullaby: tracks?.first { $0.id == Self.lullabyID }?.audioURL)
+        try await SwampNightMaterial(script: scripts.fetchScript(), lullaby: soundtracks.lullaby())
     }
 }
