@@ -26,27 +26,26 @@ struct HarbourHands {
     /// Seconds of what the picture shows on its own: the crate's lid, the teddy that looks into the cot.
     var pictureSeconds = 0.0
 
-    /// He let go of the teddy over the seat.
+    /// He let go of the teddy over the seat, and it sits down.
     var hasLetGo = false
     /// It sits in the seat.
     var isSeated = false
     /// The harness is open again, and the teddy in his hand.
     var isOutOfSeat = false
-    /// Where the hand is that holds the teddy once it is out.
+    /// Where he left the teddy hanging as he took his finger away.
     var lastHeld: CGPoint?
     /// Arm's lengths of the rope that are in.
     var hauled = 0
+    /// Where he left a gift half way out of the cot.
+    var leftAt: [HarbourGift: CGPoint] = [:]
     var taken: Set<HarbourGift> = []
     var answered: [HarbourHelper] = []
-
-    /// He is doing something: time doesn't wait for the words.
-    var isBusy: Bool { finger != nil || owed > 0 || hasLetGo }
 }
 
 // MARK: - His gestures
 
 /// One finger, on the picture (ADR-0137 §2): it pulls, carries, strokes, slides or rests. None is needed: every act also has
-/// a button, and goes on by itself.
+/// a button. Where he lets go, things stay (ADR-0138 §1).
 extension HarbourEveningViewModel {
     /// Lengths of the finger's way for a whole act, in the stage's units.
     private enum Way {
@@ -58,6 +57,8 @@ extension HarbourEveningViewModel {
         static let gift = 48.0
         /// How far up the teddy is out of the seat.
         static let out = 45.0
+        /// How near its seat, over it or to a side, the teddy let go finds it.
+        static let seat = CGSize(width: 90, height: 50)
     }
 
     /// Degrees a stroke counts for, across the whole picture.
@@ -68,6 +69,7 @@ extension HarbourEveningViewModel {
 
     /// The finger is here on the picture, in the stage's units.
     public func touch(at place: CGPoint) {
+        isHere()
         guard !hands.isSpent else { return }
         guard var finger = hands.finger else { return touchBegan(at: place) }
         let across = place.x - finger.place.x, down = place.y - finger.place.y
@@ -92,13 +94,14 @@ extension HarbourEveningViewModel {
         hands.gestureSeconds = 0
         hands.hasLetGo = false
         hands.owed = 0
+        let act = evening.isDone ? nil : evening.current
         var finger = HarbourHands.Finger(start: place, place: place)
-        if case .take = evening.current, let gift = nearestGift(to: place) {
+        if case .take = act, let gift = nearestGift(to: place) {
             evening.reach(for: gift)
-            let lies = lies(gift)
+            let lies = spot(now: gift)
             finger.gift = (gift, CGVector(dx: lies.x - place.x, dy: lies.y - place.y))
         }
-        if evening.current == .liftOut { openHarness() }
+        if act == .liftOut { openHarness() }
         finger.held = holding
         hands.finger = finger
         draw()
@@ -109,19 +112,26 @@ extension HarbourEveningViewModel {
         guard let finger = hands.finger else { return }
         hands.finger = nil
         hands.meter.lift()
-        // Out and still in his hand: it stays where he left it.
-        if hands.lastHeld != nil { hands.lastHeld = lifted(by: finger) }
+        // What he holds stays where he left it.
         switch evening.current {
-        // Wherever he lets go, it finds its seat.
-        case .lower: hands.hasLetGo = true
+        case .lower where evening.isDone: break
+        case .lower where isAtTheSeat(finger.place): hands.hasLetGo = true
+        case .lower: hands.lastHeld = finger.place
+        case .liftOut: hands.lastHeld = lifted(by: finger)
         case .take where isOut(finger): evening.move(by: 1)
+        case .take: if let gift = finger.gift { hands.leftAt[gift.gift] = finger.place + gift.grip }
         default: break
         }
     }
 
+    private func isAtTheSeat(_ place: CGPoint) -> Bool {
+        abs(place.x - places.atTheSeat.x) < Way.seat.width && place.y > places.atTheSeat.y - Way.seat.height
+    }
+
     /// The button does what his finger would.
     public func act() {
-        hands.owed = switch evening.current {
+        isHere()
+        hands.owed = switch evening.isDone ? nil : evening.current {
         case .pull, .verse, .chorus: min(1, hands.owed + 1 / 3)
         case nil: 0
         default: 1
@@ -130,7 +140,7 @@ extension HarbourEveningViewModel {
 
     /// The teddy he let go has sat down. Reduce Motion may say it twice.
     public func teddySatDown() {
-        guard evening.current == .lower, !hands.isSeated else { return }
+        guard evening.current == .lower, !evening.isDone, !hands.isSeated else { return }
         hands.isSeated = true
         taps += 1
     }
@@ -138,19 +148,19 @@ extension HarbourEveningViewModel {
     /// What his hands do in these `seconds` for what he is doing now.
     func handle(seconds: Double) -> Handling {
         hands.pictureSeconds += seconds
-        moveByItself(seconds: seconds)
+        carryOn(seconds: seconds)
         let handling: Handling = if let finger = hands.finger {
             hands.meter.read(RockingSample(tilt: finger.travelled / places.width * Self.strokeDegrees), seconds: seconds)
         } else {
             hands.meter.rest(seconds: seconds)
         }
-        switch evening.current {
+        switch evening.isDone ? nil : evening.current {
         case .verse, .chorus:
             if handling == .gentle { sing(seconds: seconds) }
             return handling
         case .straighten: return handling
         case nil:
-            if evening.stage == .sea || evening.stage == .ended { holdClose(seconds: seconds) }
+            if evening.stage == .sea { holdClose(seconds: seconds) }
             return .still
         case .pull, .take, .press, .call, .lower, .buckle, .liftOut, .turnDown:
             if handling == .abrupt { return .abrupt }
@@ -158,8 +168,8 @@ extension HarbourEveningViewModel {
         }
     }
 
-    /// What a button, or the teddy itself, brings further.
-    private func moveByItself(seconds: Double) {
+    /// What a button of his, or the teddy he let go, brings further.
+    private func carryOn(seconds: Double) {
         if hands.owed > 0 {
             let part = min(hands.owed, seconds * Self.buttonPace)
             hands.owed -= part
@@ -201,18 +211,20 @@ extension HarbourEveningViewModel {
 
     private func isOut(_ finger: HarbourHands.Finger) -> Bool {
         if let gift = finger.gift {
-            let lies = lies(gift.gift), now = finger.place + gift.grip
+            let lies = cotPlace(of: gift.gift), now = finger.place + gift.grip
             let across = now.x - lies.x, down = now.y - lies.y
             return (across * across + down * down).squareRoot() > Way.gift
         }
-        return finger.start.y - finger.place.y > Way.out
+        return over(seatBy: 0).y - lifted(by: finger).y > Way.out
     }
 
-    /// Where the hand is that holds the teddy out of the seat: his finger's, or the one that lifts it by itself.
+    /// Where the hand is that holds the teddy out of the seat: his finger's, or where he left it.
     var holding: CGPoint {
         if let finger = hands.finger { return lifted(by: finger) }
-        guard evening.current == .liftOut else { return hands.lastHeld ?? places.overTheSeat }
-        return over(seatBy: max(0, evening.progress - Self.opening) / (1 - Self.opening))
+        if evening.isDone { return hands.lastHeld ?? places.overTheSeat }
+        // The button goes on from where he left it.
+        let share = max(0, evening.progress - Self.opening) / (1 - Self.opening)
+        return way(from: hands.lastHeld ?? over(seatBy: 0), to: places.overTheSeat, share: share)
     }
 
     /// It goes as far as his finger, wherever on the picture that began, and never lower than the seat.
@@ -223,18 +235,20 @@ extension HarbourEveningViewModel {
         )
     }
 
-    private func lies(_ gift: HarbourGift) -> CGPoint { places.gifts[gift] ?? .zero }
+    private func cotPlace(of gift: HarbourGift) -> CGPoint { places.gifts[gift] ?? .zero }
+
+    private func spot(now gift: HarbourGift) -> CGPoint { hands.leftAt[gift] ?? cotPlace(of: gift) }
 
     private func nearestGift(to place: CGPoint) -> HarbourGift? {
         func way(_ gift: HarbourGift) -> Double {
-            let lies = lies(gift)
+            let lies = spot(now: gift)
             return (lies.x - place.x) * (lies.x - place.x) + (lies.y - place.y) * (lies.y - place.y)
         }
         return evening.gifts.filter { !hands.taken.contains($0) }.min { way($0) < way($1) }
     }
 
-    /// Something ended, or began: what `act` left in the picture stays, and his hands are free.
-    func restHands(after act: HarbourEvening.Act?) {
+    /// `act` came to its end: what it left in the picture stays until the words about it have been read.
+    func finish(_ act: HarbourEvening.Act) {
         switch act {
         case .take(let gift): hands.taken.insert(gift)
         case .call(let helper): hands.answered.append(helper)
@@ -243,24 +257,36 @@ extension HarbourEveningViewModel {
         }
         hands.owed = 0
         hands.pictureSeconds = 0
+        hands.meter.reset()
+        // The teddy stays in his hand, and a stroke or a turn of the lamp goes on into what follows.
+        switch act {
+        case .liftOut, .call, .verse: break
+        default: dropFinger()
+        }
+    }
+
+    /// The next act, the choice or the sea is here.
+    func takeUp() {
+        hands.owed = 0
+        hands.pictureSeconds = 0
         hands.hasLetGo = false
         hands.isSeated = false
         hands.isOutOfSeat = false
-        // A stroke, a turn of the lamp and the teddy in his hand go on into what follows.
-        switch (act, evening.current) {
-        case (.call, .call), (.verse, .chorus), (.liftOut, nil): return
-        default: break
-        }
-        if evening.current != nil || act == nil { hands.lastHeld = nil }
-        if hands.finger != nil {
-            hands.finger = nil
-            hands.isSpent = true
+        hands.lastHeld = nil
+        if evening.current == nil { hands.leftAt = [:] }
+        switch evening.current {
+        case .call, .chorus: break
+        default: dropFinger()
         }
         hands.meter.reset()
     }
 
-    /// As he goes to the sea: whatever was in his hands is put down.
-    func rest() { restHands(after: nil) }
+    /// What comes next is begun with a new touch.
+    private func dropFinger() {
+        guard hands.finger != nil else { return }
+        hands.finger = nil
+        hands.isSpent = true
+    }
 }
 
 func + (place: CGPoint, way: CGVector) -> CGPoint { CGPoint(x: place.x + way.dx, y: place.y + way.dy) }

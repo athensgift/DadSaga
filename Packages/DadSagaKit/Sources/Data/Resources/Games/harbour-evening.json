@@ -14,11 +14,6 @@
     { "el": "Ένα αρκουδάκι, στον ρόλο του μωρού. Πείρα δεν έχει, και φαίνεται.", "en": "A teddy, cast as the baby. It has no experience, and it shows." },
     { "el": "Ένα αρκουδάκι. Απόψε κάνει το μωρό. Κακός ηθοποιός, καλή παρέα.", "en": "A teddy. Tonight it's the baby. A poor actor, and good company." }
   ],
-  "choosing": [
-    { "el": "Ό,τι σου κάνει κέφι. Σειρά δεν υπάρχει.", "en": "Whatever you fancy. There's no right order." },
-    { "el": "Το αρκουδάκι δεν έχει προτίμηση. Διάλεξε εσύ, ή άσ' το στην τύχη.", "en": "The teddy has no preference. You choose, or leave it to chance." },
-    { "el": "Τι λες; Ο γλάρος έχει άποψη, αλλά δεν τον ρώτησε κανείς.", "en": "What'll it be? The gull has an opinion, but nobody asked." }
-  ],
   "gently": [
     { "el": "Πιο σιγά. Απόψε είναι μωρό. Αρκουδάκι ξαναγίνεται αύριο.", "en": "Slower. Tonight it's a baby. It can go back to being a teddy tomorrow." },
     { "el": "Απαλά. Δεν παραπονέθηκε, αλλά αυτό δεν παραπονιέται ποτέ.", "en": "Gently. It didn't complain, but then it never does." },
@@ -36,10 +31,6 @@
     "lowered": [
       { "el": "Μπήκε, κι έγειρε στο πλάι με αξιοπρέπεια. Το κάθισμα κοιτάζει προς τα πίσω: έτσι ταξιδεύει ένα μωρό.", "en": "It's in, and has leaned to one side with dignity. The seat faces backwards: that's how a baby rides.", "sourceCardID": "q-w0-car-seat" },
       { "el": "Το κάθισμα κοιτάζει προς τα πίσω, όπως ταξιδεύουν τα μωρά. Το αρκουδάκι πάλι έγειρε στο πλάι. Λέει πως είναι άποψη.", "en": "The seat faces backwards, the way babies ride. The teddy, meanwhile, has tipped sideways. It says that's a choice.", "sourceCardID": "q-w0-car-seat" }
-    ],
-    "straightened": [
-      { "el": "Ένα χάδι, και ίσιωσε. Ευχαριστώ δεν είπε. Δεν το συνηθίζει.", "en": "One stroke, and it's straight. It didn't say thank you. Not the type." },
-      { "el": "Ίσιο πάλι. Κάθεται σαν να το 'κανε μόνο του.", "en": "Straight again, sitting there as if it had managed that alone." }
     ],
     "buckled": [
       { "el": "Κλικ. Κανένα παράπονο από τον επιβάτη.", "en": "Click. No complaints from the passenger." },

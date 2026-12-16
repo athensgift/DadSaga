@@ -101,8 +101,8 @@ public final class SwampNightViewModel: PlayableGame {
         closeTitle = strings.text("Close")
     }
 
-    /// Whether a night is being played: the screen stays on.
-    public var isPlaying: Bool {
+    /// For as long as a night is being played.
+    public var keepsScreenOn: Bool {
         if case .playing(let scene) = state { scene.ending == nil } else { false }
     }
 

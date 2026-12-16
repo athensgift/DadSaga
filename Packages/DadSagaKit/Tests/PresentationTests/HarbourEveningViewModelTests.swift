@@ -42,7 +42,7 @@ struct HarbourEveningViewModelTests {
     }
 
     func toChoice(_ sut: HarbourEveningViewModel) {
-        play(sut, seconds: 60) { (try? scene(sut).rehearsals.isEmpty) == false }
+        until(sut) { sut.evening.stage == .choosing }
     }
 
     func start(_ rehearsal: Rehearsal, _ sut: HarbourEveningViewModel) {
@@ -50,55 +50,73 @@ struct HarbourEveningViewModelTests {
         sut.choose(rehearsal.rawValue)
     }
 
+    /// Plays with the buttons alone, and reads every line.
+    func until(_ sut: HarbourEveningViewModel, isDone: () -> Bool) {
+        play(sut, seconds: 600) {
+            sut.act()
+            return isDone()
+        }
+    }
+
     // MARK: The evening
 
-    @Test("Given nobody touches it, when the evening passes, then it ends at the sea, and every line came in its order")
-    func untouched() async throws {
+    @Test("Given any act or choice, when ten minutes pass and he does nothing, then everything is as he left it")
+    func timeAlone() async {
         let sut = await makeSUT()
+        var rehearsals: [Rehearsal] = [.seat, .cot, .song]
+        while sut.evening.stage != .sea {
+            let left = sut.evening
+            play(sut, seconds: 600)
+            #expect(sut.evening == left)
+            let line = sut.line, picture = sut.picture
+            play(sut, seconds: 600)
+            #expect(sut.line == line && sut.picture == picture)
+            if sut.evening.stage == .choosing {
+                sut.choose(rehearsals.removeFirst().rawValue)
+            } else {
+                until(sut) { sut.evening.isDone }
+                play(sut, seconds: 60) { !sut.evening.isDone }
+            }
+        }
+    }
+
+    @Test("Given an evening, when he plays it, then every line comes in its order, and the last ones are the sea's")
+    func lines() async throws {
+        let sut = await makeSUT()
+        var rehearsals: [Rehearsal] = [.seat, .cot, .lamp]
         var said: [String] = []
-        let seconds = play(sut, seconds: 400) {
+        until(sut) {
             if let line = sut.line?.text, said.last != line { said.append(line) }
-            return !sut.isPlaying && said.last?.hasPrefix("closing") == true
+            if sut.evening.stage == .choosing { sut.choose(rehearsals.removeFirst().rawValue) }
+            return said.last?.hasPrefix("closing") == true
         }
         #expect(said.map { String($0.prefix { $0 != " " }) } == [
-            "opening", "crate", "choosing",
-            "seat.start", "lower", "straighten", "buckle", "liftOut", "choosing",
-            "cot.start", "pillow", "duvet", "bumper", "nest", "press", "turnDown", "choosing",
+            "opening", "crate",
+            "seat.start", "lower", "buckle", "liftOut",
+            "cot.start", "pillow", "duvet", "bumper", "nest", "press", "turnDown",
             "lamp.start", "food", "roughHours", "knowsBabies", "sea", "closing"
         ])
-        #expect((150...210).contains(seconds), "\(seconds)")
         let scene = try scene(sut)
         #expect(scene.ending == GameEnding(another: "Another evening", goodNight: "Good night"))
         #expect(scene.help == nil && scene.enough == nil && scene.rehearsals.isEmpty)
-        #expect(sut.picture == .sea(isHoldingClose: false))
+        #expect(sut.picture == .sea)
         #expect(sut.lamps == 4 && sut.clearing == 1)
+        let last = sut.line
+        play(sut, seconds: 600)
+        #expect(sut.line == last)
     }
 
-    /// Hands that never do what the picture asks.
-    enum OddHand: CaseIterable { case scribbling, resting, interrupted, heardButtons }
-
-    @Test("Given any odd hand, when the teddy's landing is never told, then the evening still ends", arguments: OddHand.allCases)
-    func alwaysEnds(hand: OddHand) async {
+    @Test("Given two minutes without his hand, when they pass, then the phone may lock, until he does something again")
+    func screenStaysOn() async {
         let sut = await makeSUT()
-        sut.isHeard = hand == .heardButtons
-        sut.takesTime = hand == .heardButtons
-        var ticks = 0
-        while sut.isPlaying, ticks < 30 * 900 {
-            switch hand {
-            case .scribbling: sut.touch(at: CGPoint(x: ticks.isMultiple(of: 2) ? 20 : 370, y: 150))
-            case .resting: sut.touch(at: CGPoint(x: 195, y: 150))
-            case .interrupted:
-                sut.touch(at: CGPoint(x: 195, y: 100 + Double(ticks % 40)))
-                if ticks % 40 == 20 {
-                    sut.appIsActive(false)
-                    sut.appIsActive(true)
-                }
-            case .heardButtons: sut.act()
-            }
-            sut.tick(seconds: 1 / 30)
-            ticks += 1
-        }
-        #expect(!sut.isPlaying, "\(hand): \(sut.evening.stage)")
+        #expect(sut.keepsScreenOn)
+        play(sut, seconds: 119)
+        #expect(sut.keepsScreenOn)
+        play(sut, seconds: 2)
+        #expect(!sut.keepsScreenOn)
+        sut.touch(at: CGPoint(x: 100, y: 100))
+        play(sut, seconds: 1)
+        #expect(sut.keepsScreenOn)
     }
 
     @Test("Given a born child, when the evening opens, then its first line is the other one")
@@ -116,10 +134,13 @@ struct HarbourEveningViewModelTests {
         sut.touch(at: CGPoint(x: 100, y: 200))
         sut.enough()
         #expect(sut.line?.text.hasPrefix("sea") == true)
-        #expect(sut.picture == .sea(isHoldingClose: true))
+        #expect(sut.picture == .sea)
         #expect(sut.lamps == 4)
-        play(sut, seconds: 11)
-        #expect(!sut.isPlaying)
+        #expect(try scene(sut).ending == nil)
+        play(sut, seconds: 9)
+        #expect(sut.line?.text.hasPrefix("closing") == true)
+        #expect(try scene(sut).ending != nil)
+        #expect(!sut.keepsScreenOn)
     }
 
     @Test("Given an evening that ended, when he plays another, or opens the game again, then it isn't the same")
@@ -139,52 +160,52 @@ struct HarbourEveningViewModelTests {
     // MARK: The words
 
     /// How somebody plays.
-    enum Player: CaseIterable { case hand, buttons, nobody }
+    enum Player: CaseIterable { case hand, buttons }
 
-    @Test("Given any hand, when lines follow each other, then each stays until it can be read, and only a button cuts one",
+    @Test("Given any hand, however fast, when it plays an evening, then every line has its full time and none is skipped",
           arguments: Player.allCases)
-    func everyLineCanBeRead(player: Player) async throws {
-        for rehearsal in Rehearsal.allCases {
+    func everyLineCanBeRead(player: Player) async {
+        for first in Rehearsal.allCases {
             let sut = await makeSUT()
-            start(rehearsal, sut)
-            var line = sut.line, age = 0.0
-            for _ in 0..<(60 * 30) where sut.evening.stage == .rehearsing(rehearsal) {
+            var rehearsals = [first] + Rehearsal.allCases.filter { $0 != first }
+            var line = sut.line, age = 0.0, count = 1
+            while !sut.isClosing, age < 60 {
+                if sut.evening.stage == .choosing { sut.choose(rehearsals.removeFirst().rawValue) }
                 switch player {
                 case .hand: briskly(sut)
                 case .buttons: sut.act()
-                case .nobody: break
                 }
                 play(sut, seconds: 1 / 30)
                 age += 1 / 30
                 guard let now = sut.line, let before = line, now.id != before.id else { continue }
-                #expect(age >= Double(before.text.count) / 17 - 0.05, "\(player): \(before.text), \(age)")
-                (line, age) = (now, 0)
+                #expect(age >= 1 + Double(before.text.count) / 12 - 0.05, "\(player): \(before.text), \(age)")
+                (line, age, count) = (now, 0, count + 1)
             }
-            #expect(sut.evening.rehearsed == [rehearsal])
+            let acts = sut.evening.rehearsed.map { [Rehearsal.seat: 4, .cot: 7, .lamp: 4, .song: 3][$0] ?? 0 }
+            #expect(count == 2 + acts.reduce(0, +) + 2, "\(player): \(sut.evening.rehearsed)")
         }
     }
 
-    @Test("Given a quick hand, when he does three and looks at the sea, then no word of it held him up for long")
-    func brisk() async {
+    @Test("Given an act that is done, when the words about it are still new, then nothing comes until he taps or has read them")
+    func tapsToGoOn() async throws {
         let sut = await makeSUT()
-        var rehearsals: [Rehearsal] = [.seat, .cot, .lamp]
-        var longestWait = 0.0, wait = 0.0, seconds = 0.0
-        while sut.isPlaying, seconds < 300 {
-            if sut.evening.stage == .choosing, !rehearsals.isEmpty { sut.choose(rehearsals.removeFirst().rawValue) }
-            briskly(sut)
-            play(sut, seconds: 1 / 30)
-            seconds += 1 / 30
-            wait = sut.evening.current == nil && sut.evening.stage != .sea ? wait + 1 / 30 : 0
-            longestWait = max(longestWait, wait)
-        }
-        #expect((35...85).contains(seconds), "\(seconds)")
-        #expect(longestWait < 9.5, "\(longestWait)")
+        start(.cot, sut)
+        sut.goOn()
+        until(sut) { sut.evening.isDone }
+        #expect(sut.line?.text.hasPrefix("pillow") == true)
+        #expect(try scene(sut).help == GameHelp(hint: "Tap the words to go on.", action: nil))
+        play(sut, seconds: 5)
+        #expect(sut.evening.current == .take(.pillow))
+        sut.goOn()
+        #expect(sut.evening.current == .take(.duvet) && !sut.evening.isDone)
+        #expect(try scene(sut).help?.action == "Take the next one out")
+        #expect(sut.line?.text.hasPrefix("pillow") == true, "it stays until there is another")
     }
 
     /// One frame of a finger that knows what to do: 12 units a frame, which nobody calls abrupt.
     func briskly(_ sut: HarbourEveningViewModel) {
         let from: CGPoint, way: CGVector
-        switch sut.evening.current {
+        switch sut.evening.isDone ? nil : sut.evening.current {
         case nil: return sut.touchEnded()
         case .pull, .buckle, .turnDown: (from, way) = (CGPoint(x: 190, y: 120), CGVector(dx: 0, dy: 12))
         case .lower: (from, way) = (CGPoint(x: 195, y: 20), CGVector(dx: 0, dy: 12))
@@ -193,40 +214,36 @@ struct HarbourEveningViewModelTests {
         case .press: (from, way) = (CGPoint(x: 150, y: 200), .zero)
         case .call, .straighten, .verse, .chorus: (from, way) = (CGPoint(x: 60, y: 150), CGVector(dx: 5, dy: 0))
         }
+        if sut.hands.hasLetGo { return }
         guard let finger = sut.hands.finger, !sut.hands.isSpent else {
             sut.touchEnded()
             return sut.touch(at: from)
         }
         let isFar = abs(finger.place.x - finger.start.x) + abs(finger.place.y - finger.start.y) > 100
-        if isFar { sut.touchEnded() } else { sut.touch(at: finger.place + way) }
-    }
-
-    @Test("Given the choice, when he listens to the buttons, then he has time for all of them before one is started")
-    func listening() async {
-        for takesTime in [false, true] {
-            let sut = await makeSUT()
-            sut.takesTime = takesTime
-            toChoice(sut)
-            let seconds = play(sut, seconds: 120) { sut.evening.stage != .choosing }
-            #expect(takesTime ? (44...46).contains(seconds) : (8.9...9.1).contains(seconds), "\(seconds)")
-        }
+        let isAtTheSeat = sut.evening.current == .lower && finger.place.y > sut.places.atTheSeat.y - 12
+        if sut.evening.current == .lower ? isAtTheSeat : isFar { sut.touchEnded() } else { sut.touch(at: finger.place + way) }
     }
 
     // MARK: The song
 
-    @Test("Given the song, when it starts, he leaves and comes back, and it ends, then the music keeps to it")
+    @Test("Given the song, when he begins it, he leaves and comes back, and it ends, then the music keeps to it")
     func song() async {
         let sut = await makeSUT()
         var started = music.started.makeAsyncIterator()
         var returned = music.returned.makeAsyncIterator()
         start(.song, sut)
+        play(sut, seconds: 5)
+        #expect(sut.picture == .waiting && music.sounding == nil, "not a note without him")
+        sut.act()
+        play(sut, seconds: 1)
+        #expect(sut.picture == .singing(gullJoins: false))
         _ = await started.next()
         sut.appIsActive(false)
         _ = await returned.next()
         sut.appIsActive(true)
         _ = await started.next()
         #expect(music.sounding != nil)
-        play(sut, seconds: 60) { sut.evening.current == nil }
+        until(sut) { sut.evening.current == .chorus && sut.evening.isDone }
         _ = await returned.next()
         #expect(music.sounding == nil)
     }

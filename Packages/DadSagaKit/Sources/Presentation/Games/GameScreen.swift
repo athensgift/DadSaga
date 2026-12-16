@@ -62,7 +62,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: game.clicks) { _, _ in
             isHapticsEnabled
         }
-        .onChange(of: game.isPlaying, initial: true) { _, isPlaying in keepScreenAwake(isPlaying) }
+        .onChange(of: game.keepsScreenOn, initial: true) { _, isOn in keepScreenAwake(isOn) }
         .onDisappear {
             keepScreenAwake(false)
             game.close()
@@ -122,6 +122,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         .contentTransition(.opacity)
+                        .modifier(GameLineTap(title: game.goOnTitle) { game.goOn() })
                 }
                 controls(scene)
             }
@@ -161,5 +162,22 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         #if canImport(UIKit)
         UIApplication.shared.isIdleTimerDisabled = isAwake
         #endif
+    }
+}
+
+/// The words go on at once when he taps them, in a game that lets him.
+private struct GameLineTap: ViewModifier {
+    let title: String?
+    let onTap: () -> Void
+
+    func body(content: Content) -> some View {
+        if let title {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+                .accessibilityAction(named: title, onTap)
+        } else {
+            content
+        }
     }
 }

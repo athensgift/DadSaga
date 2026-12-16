@@ -42,7 +42,7 @@ enum HarbourPicture: Equatable {
     case cot([Gift], press: Double?, peek: Double)
     case lamp(Light)
     case singing(gullJoins: Bool)
-    case sea(isHoldingClose: Bool)
+    case sea
 }
 
 /// Where things are in the drawing, for his finger to find them, in the stage's units.

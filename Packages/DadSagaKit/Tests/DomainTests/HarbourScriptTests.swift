@@ -10,11 +10,10 @@ struct HarbourScriptTests {
         opening: pool("opening"),
         openingBorn: pool("openingBorn"),
         crate: pool("crate"),
-        choosing: pool("choosing"),
         gently: pool("gently"),
         seat: HarbourScript.Seat(
             start: pool("seat.start"), gull: pool("seat.gull"), lowered: pool("seat.lowered"),
-            straightened: pool("seat.straightened"), buckled: pool("seat.buckled"), liftedOut: pool("seat.liftedOut")
+            buckled: pool("seat.buckled"), liftedOut: pool("seat.liftedOut")
         ),
         cot: HarbourScript.Cot(
             start: pool("cot.start"),
@@ -31,54 +30,49 @@ struct HarbourScriptTests {
         closing: pool("closing")
     )
 
-    private static let withNest = HarbourEvening(gifts: [.pillow, .nest, .whale, .wedge], ownOrder: Rehearsal.allCases)
-    private static let withoutNest = HarbourEvening(gifts: [.duvet, .bumper, .rabbit, .wedge], ownOrder: Rehearsal.allCases)
+    private static let withNest = HarbourEvening(gifts: [.pillow, .nest, .whale, .wedge])
+    private static let withoutNest = HarbourEvening(gifts: [.duvet, .bumper, .rabbit, .wedge])
 
-    /// The names of the pools for everything that happens as the evening passes by itself.
-    private func said(on evening: HarbourEvening) -> [String] {
-        var evening = evening
-        var names: [String] = []
-        for _ in 0..<(300 * 10) {
-            for event in evening.advance(seconds: 0.1) {
-                names += Self.script.lines(for: event, on: evening).map(\.text.en)
-            }
+    /// The names of the pools for everything that happens in an evening of `rehearsals`.
+    private func said(on evening: HarbourEvening, _ rehearsals: [Rehearsal]) -> [String] {
+        var evening = evening, rehearsals = rehearsals
+        var events: [HarbourEvening.Event] = []
+        while evening.stage != .sea {
+            if evening.stage == .choosing { events += evening.start(rehearsals.removeFirst()) }
+            evening.move(by: 1)
+            events += evening.advance(seconds: 0.1)
+            events += evening.goOn()
         }
-        return names
+        return events.flatMap { Self.script.lines(for: $0, on: evening) }.map(\.text.en)
     }
 
     @Test("Given every pool, when reading their names, then each is there once and names its own lines")
     func pools() {
-        #expect(Self.script.pools.count == 30)
-        #expect(Set(Self.script.pools.map(\.name)).count == 30)
+        #expect(Self.script.pools.count == 28)
+        #expect(Set(Self.script.pools.map(\.name)).count == 28)
         for (name, lines) in Self.script.pools { #expect(lines == Self.pool(name)) }
     }
 
     @Test("Given an evening, when things happen, then each has its own words, and the gull's only when it is in the seat")
     func linesForEvents() {
-        #expect(said(on: Self.withNest) == [
-            "crate", "choosing",
-            "seat.start", "seat.lowered", "seat.straightened", "seat.buckled", "seat.liftedOut", "choosing",
+        #expect(said(on: Self.withNest, [.seat, .cot, .lamp]) == [
+            "crate",
+            "seat.start", "seat.lowered", "seat.buckled", "seat.liftedOut",
             "cot.start", "cot.gifts.pillow", "cot.gifts.nest", "cot.gifts.whale", "cot.gifts.wedge", "cot.mattress",
-            "cot.turnedDown", "choosing",
+            "cot.turnedDown",
             "lamp.start", "lamp.food", "lamp.roughHours", "lamp.knowsBabies",
-            "sea", "closing"
+            "sea"
         ])
-        #expect(said(on: Self.withoutNest).contains("seat.gull"))
-        #expect(!said(on: Self.withoutNest).contains("seat.start"))
-        let song = [HarbourEvening.Event.began(.song), .did(.verse), .did(.chorus), .gently]
-        #expect(song.flatMap { Self.script.lines(for: $0, on: Self.withNest) }.map(\.text.en)
-            == ["song.start", "song.verse", "song.chorus", "gently"])
+        let withGull = said(on: Self.withoutNest, [.seat, .cot, .song])
+        #expect(withGull.contains("seat.gull") && !withGull.contains("seat.start"))
+        #expect(Self.script.lines(for: .gently, on: Self.withNest).map(\.text.en) == ["gently"])
     }
 
-    @Test("Given every pool, when everything can happen, then only the openings and \"gently\" need more than time")
+    @Test("Given every pool, when everything can happen, then only the first lines, the last and \"gently\" aren't of an event")
     func everyPoolIsSaid() {
-        let orders = Rehearsal.allCases.map { first in [first] + Rehearsal.allCases.filter { $0 != first } }
-        let gifts: [[HarbourGift]] = [[.pillow, .nest, .whale, .wedge], [.duvet, .bumper, .rabbit, .wedge]]
-        let heard = Set(orders.flatMap { order in
-            gifts.flatMap { said(on: HarbourEvening(gifts: $0, ownOrder: order)) }
-        })
+        let heard = Set(said(on: Self.withNest, [.seat, .cot, .lamp]) + said(on: Self.withoutNest, [.seat, .cot, .song]))
         let never = Set(Self.script.pools.map(\.name)).subtracting(heard)
-        #expect(never == ["opening", "openingBorn", "gently"])
+        #expect(never == ["opening", "openingBorn", "gently", "closing"])
         #expect(Self.script.opening(isChildBorn: false) == Self.pool("opening"))
         #expect(Self.script.opening(isChildBorn: true) == Self.pool("openingBorn"))
     }

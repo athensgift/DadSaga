@@ -6,8 +6,6 @@ import SwiftUI
 struct HarbourEveningView: View {
     @State var viewModel: HarbourEveningViewModel
     let onClose: () -> Void
-    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
-    @Environment(\.accessibilitySwitchControlEnabled) private var isSwitchControlOn
 
     var body: some View {
         // Nothing here reads `picture`, which changes 30 times a second: only the picture's own view does.
@@ -22,8 +20,6 @@ struct HarbourEveningView: View {
             HarbourBackdrop(clearing: viewModel.clearing, horizon: stage.minY + GameStage.horizon(in: stage.size))
                 .animation(.easeInOut(duration: 1.6), value: viewModel.clearing)
         }
-        .onChange(of: isVoiceOverOn, initial: true) { _, isOn in viewModel.isHeard = isOn }
-        .onChange(of: isVoiceOverOn || isSwitchControlOn, initial: true) { _, isOn in viewModel.takesTime = isOn }
     }
 
     @ViewBuilder

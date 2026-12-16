@@ -40,7 +40,7 @@ struct SwampNightViewModelTests {
         let sut = await makeSUT()
         #expect(sut.line?.text == "opening 1")
         #expect(try scene(sut).mood == .crying)
-        #expect(sut.isPlaying)
+        #expect(sut.keepsScreenOn)
 
         play(sut, seconds: 120)
 
@@ -51,7 +51,7 @@ struct SwampNightViewModelTests {
         #expect(scene.ending == GameEnding(another: "Another night", goodNight: "Good night"))
         #expect(sut.line?.text == "unfoundEndings 1")
         #expect(sut.calm == 1)
-        #expect(!sut.isPlaying)
+        #expect(!sut.keepsScreenOn)
         #expect(sensor.starts == 0)
     }
 

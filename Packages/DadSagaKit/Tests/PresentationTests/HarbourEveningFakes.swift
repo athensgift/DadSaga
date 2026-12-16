@@ -16,11 +16,11 @@ struct StubHarbourEvening: GetHarbourEveningUseCase {
         }
         return HarbourEveningMaterial(
             script: HarbourScript(
-                opening: pool("opening"), openingBorn: pool("openingBorn"), crate: pool("crate"), choosing: pool("choosing"),
+                opening: pool("opening"), openingBorn: pool("openingBorn"), crate: pool("crate"),
                 gently: pool("gently"),
                 seat: .init(
                     start: pool("seat.start"), gull: pool("seat.gull"), lowered: pool("lower"),
-                    straightened: pool("straighten"), buckled: pool("buckle"), liftedOut: pool("liftOut")
+                    buckled: pool("buckle"), liftedOut: pool("liftOut")
                 ),
                 cot: .init(
                     start: pool("cot.start"),

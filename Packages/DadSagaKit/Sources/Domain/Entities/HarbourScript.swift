@@ -7,7 +7,6 @@ public struct HarbourScript: Hashable, Sendable {
         /// Instead of `start`, when the gull got there first.
         public let gull: [GameLine]
         public let lowered: [GameLine]
-        public let straightened: [GameLine]
         public let buckled: [GameLine]
         public let liftedOut: [GameLine]
 
@@ -15,14 +14,12 @@ public struct HarbourScript: Hashable, Sendable {
             start: [GameLine],
             gull: [GameLine],
             lowered: [GameLine],
-            straightened: [GameLine],
             buckled: [GameLine],
             liftedOut: [GameLine]
         ) {
             self.start = start
             self.gull = gull
             self.lowered = lowered
-            self.straightened = straightened
             self.buckled = buckled
             self.liftedOut = liftedOut
         }
@@ -76,8 +73,6 @@ public struct HarbourScript: Hashable, Sendable {
     public let openingBorn: [GameLine]
     /// The lid lifts: the teddy.
     public let crate: [GameLine]
-    /// Before the first rehearsal as before the last.
-    public let choosing: [GameLine]
     /// After too quick a move with the teddy.
     public let gently: [GameLine]
     public let seat: Seat
@@ -92,7 +87,6 @@ public struct HarbourScript: Hashable, Sendable {
         opening: [GameLine],
         openingBorn: [GameLine],
         crate: [GameLine],
-        choosing: [GameLine],
         gently: [GameLine],
         seat: Seat,
         cot: Cot,
@@ -104,7 +98,6 @@ public struct HarbourScript: Hashable, Sendable {
         self.opening = opening
         self.openingBorn = openingBorn
         self.crate = crate
-        self.choosing = choosing
         self.gently = gently
         self.seat = seat
         self.cot = cot
@@ -119,7 +112,6 @@ public struct HarbourScript: Hashable, Sendable {
     /// What can be said about `event` on this `evening`.
     public func lines(for event: HarbourEvening.Event, on evening: HarbourEvening) -> [GameLine] {
         switch event {
-        case .choosing: choosing
         case .began(.seat): evening.hasGullInSeat ? seat.gull : seat.start
         case .began(.cot): cot.start
         case .began(.lamp): lamp.start
@@ -127,17 +119,17 @@ public struct HarbourScript: Hashable, Sendable {
         case .did(let act): lines(after: act)
         case .gently: gently
         case .sea: sea
-        case .ended: closing
         }
     }
 
-    // One pool for each act, and nothing else.
+    // One pool for an act, and nothing else.
     // swiftlint:disable:next cyclomatic_complexity
     private func lines(after act: HarbourEvening.Act) -> [GameLine] {
         switch act {
         case .pull: crate
         case .lower: seat.lowered
-        case .straighten: seat.straightened
+        // It sits straight: that says it.
+        case .straighten: []
         case .buckle: seat.buckled
         case .liftOut: seat.liftedOut
         case .take(let gift): cot.gifts[gift] ?? []
@@ -152,9 +144,9 @@ public struct HarbourScript: Hashable, Sendable {
     /// Every pool of lines, with a name for an error or a test to point at.
     public var pools: [(name: String, lines: [GameLine])] {
         [
-            ("opening", opening), ("openingBorn", openingBorn), ("crate", crate), ("choosing", choosing), ("gently", gently),
+            ("opening", opening), ("openingBorn", openingBorn), ("crate", crate), ("gently", gently),
             ("seat.start", seat.start), ("seat.gull", seat.gull), ("seat.lowered", seat.lowered),
-            ("seat.straightened", seat.straightened), ("seat.buckled", seat.buckled), ("seat.liftedOut", seat.liftedOut),
+            ("seat.buckled", seat.buckled), ("seat.liftedOut", seat.liftedOut),
             ("cot.start", cot.start), ("cot.mattress", cot.mattress), ("cot.turnedDown", cot.turnedDown),
             ("lamp.start", lamp.start), ("song.start", song.start), ("song.verse", song.verse), ("song.chorus", song.chorus),
             ("sea", sea), ("closing", closing)

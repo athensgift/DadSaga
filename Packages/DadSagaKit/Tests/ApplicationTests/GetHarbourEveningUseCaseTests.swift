@@ -30,8 +30,8 @@ struct GetHarbourEveningUseCaseTests {
 
     private static let script = HarbourScript(
         opening: [GameLine(text: LocalizedText(el: "Σούρουπο", en: "Dusk"))],
-        openingBorn: [], crate: [], choosing: [], gently: [],
-        seat: HarbourScript.Seat(start: [], gull: [], lowered: [], straightened: [], buckled: [], liftedOut: []),
+        openingBorn: [], crate: [], gently: [],
+        seat: HarbourScript.Seat(start: [], gull: [], lowered: [], buckled: [], liftedOut: []),
         cot: HarbourScript.Cot(start: [], gifts: [:], mattress: [], turnedDown: []),
         lamp: HarbourScript.Lamp(start: [], helpers: [:]),
         song: HarbourScript.Song(start: [], verse: [], chorus: []),

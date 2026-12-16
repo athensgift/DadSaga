@@ -13,16 +13,21 @@ extension HarbourEveningViewModel {
             },
             help: help,
             enough: evening.offersEnough ? strings.text("That's enough for tonight") : nil,
-            ending: evening.stage == .ended
+            ending: isClosing
                 ? GameEnding(another: strings.text("Another evening"), goodNight: strings.text("Good night")) : nil
         )
     }
 
     private var help: GameHelp? {
         guard let act = evening.current else {
-            return evening.stage == .sea
-                ? GameHelp(hint: strings.text("Rest your finger on the picture, or just be there."), action: nil) : nil
+            switch evening.stage {
+            case .choosing: return GameHelp(hint: strings.text("What will you rehearse?"), action: nil)
+            case .sea where !isClosing:
+                return GameHelp(hint: strings.text("Rest your finger on the picture, or just be there."), action: nil)
+            default: return nil
+            }
         }
+        if evening.isDone { return GameHelp(hint: strings.text("Tap the words to go on."), action: nil) }
         return GameHelp(hint: hint(act), action: action(act))
     }
 
@@ -66,7 +71,7 @@ extension HarbourEveningViewModel {
         case .rehearsing(.cot): strings.text("The cot, cleared: only its mattress. The presents are in the loft beside it.")
         case .rehearsing(.lamp): strings.text("The harbour lamp turns its light across the mist.")
         case .rehearsing(.song): strings.text("You are singing to the teddy, on the pier.")
-        case .sea, .ended: strings.text("You and the teddy, by the sea. Every lamp on the pier is lit.")
+        case .sea: strings.text("You and the teddy, by the sea. Every lamp on the pier is lit.")
         }
     }
 

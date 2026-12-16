@@ -19,8 +19,8 @@ public struct HarbourStage: View {
         case lamp(beam: Double, answered: Set<HarbourBoat>)
         /// He sings, and from the chorus on the gull too. The teddy doesn't.
         case singing(gullJoins: Bool)
-        /// The end: the cot behind them, empty and ready. `isHoldingClose`: the teddy in his arms, or on its crate beside him.
-        case sea(isHoldingClose: Bool)
+        /// The end: the teddy in his arms, and the cot behind them, empty and ready.
+        case sea
     }
 
     /// Who is in the taxi's car seat.
@@ -147,7 +147,7 @@ extension HarbourStage.Picture {
             (closed > 0 ? 35 : 30) + (passenger == .nobody ? 0 : passenger == .gull ? 1 : passenger == .teddy(lean: 0) ? 2 : 3)
         case let .cot(_, _, peek): peek > 0 ? 13 : 12
         case .singing(let gullJoins): gullJoins ? 14 : 11
-        case .sea(let isHoldingClose): isHoldingClose ? 16 : 15
+        case .sea: 15
         case .lamp(let beam, _): 20 + (HarbourBoat.allCases.firstIndex { $0.beam == beam } ?? 0)
         }
     }

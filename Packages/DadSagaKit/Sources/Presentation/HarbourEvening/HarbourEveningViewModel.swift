@@ -10,11 +10,9 @@ import Observation
 @MainActor
 @Observable
 public final class HarbourEveningViewModel: PlayableGame {
-    /// As long as the song lasts with no gesture of his.
-    private static let songSeconds = 28.0
     private static let songVolume = 0.4
-    /// How much slower the wait for his choice goes when he has to listen to the buttons, or reach them one by one.
-    private static let listeningPace = 0.2
+    /// Left alone for so many seconds, the phone may lock as usual.
+    private static let untouchedSeconds = 120.0
 
     public private(set) var state = GameState<HarbourEveningScene>.loading
     public var line: NarratedLine? { narrator.line }
@@ -31,14 +29,9 @@ public final class HarbourEveningViewModel: PlayableGame {
     /// Goes up as the buckle shuts.
     public private(set) var clicks = 0
     public let player: HarbourPlayer
+    public private(set) var keepsScreenOn = false
     public let closeTitle: String
-    /// He uses VoiceOver or Switch Control: each button takes him longer to find.
-    @ObservationIgnored public var takesTime = false
-    /// VoiceOver reads the lines to him.
-    @ObservationIgnored public var isHeard: Bool {
-        get { narrator.isHeard }
-        set { narrator.isHeard = newValue }
-    }
+    public let goOnTitle: String?
 
     @ObservationIgnored private let getEvening: any GetHarbourEveningUseCase
     @ObservationIgnored private let last: LastHarbourEvening
@@ -54,8 +47,10 @@ public final class HarbourEveningViewModel: PlayableGame {
     @ObservationIgnored private var song: Task<Void, Never>?
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var shown: Shown?
-    /// He can choose, and nobody has asked him yet what it will be.
-    @ObservationIgnored private var owesQuestion = false
+    /// The teddy was moved too quickly, and nobody has said so yet.
+    @ObservationIgnored private var owesGently = false
+    /// Since his finger or a button.
+    @ObservationIgnored private var untouched = 0.0
 
     /// His finger and what it holds.
     @ObservationIgnored var hands = HarbourHands()
@@ -64,7 +59,8 @@ public final class HarbourEveningViewModel: PlayableGame {
     private struct Shown: Equatable {
         let stage: HarbourEvening.Stage
         let current: HarbourEvening.Act?
-        let rehearsed: Int
+        let isDone: Bool
+        let isClosing: Bool
     }
 
     public init(
@@ -83,11 +79,7 @@ public final class HarbourEveningViewModel: PlayableGame {
         narrator = GameNarrator(locale: locale, readsToTheEnd: true, random: random)
         strings = Strings(locale: locale)
         closeTitle = strings.text("Close")
-    }
-
-    /// Whether an evening is being played: the screen stays on.
-    public var isPlaying: Bool {
-        if case .playing(let scene) = state { scene.ending == nil } else { false }
+        goOnTitle = strings.text("Go on")
     }
 
     // MARK: The evening
@@ -112,50 +104,53 @@ public final class HarbourEveningViewModel: PlayableGame {
 
     private func startEvening() {
         guard let material else { return }
-        stopSong()
         evening = .next(after: last.evening, random: random)
         hands = HarbourHands()
-        owesQuestion = false
-        interrupt(with: material.script.opening(isChildBorn: player.isChildBorn))
+        isHere()
+        narrator.interrupt(with: material.script.opening(isChildBorn: player.isChildBorn))
         refresh()
     }
 
     public func choose(_ rehearsal: String) {
         guard let rehearsal = Rehearsal(rawValue: rehearsal) else { return }
-        // His own choice: the words answer it now, whatever they were at.
-        for event in evening.start(rehearsal) { began(event, cutting: true) }
+        isHere()
+        for event in evening.start(rehearsal) { narrator.interrupt(with: lines(for: event)) }
+        takeUp()
         refresh()
     }
 
     public func enough() {
-        for event in evening.enough() { interrupt(with: lines(for: event)) }
-        rest()
+        isHere()
+        for event in evening.enough() { close(with: event) }
+        takeUp()
         refresh()
     }
 
-    /// `seconds` passed on screen.
+    /// `seconds` passed on screen. Nothing of his comes of that alone: only what his hand is at goes on, and once the words
+    /// about what he finished have been read, the next thing to do comes.
     public func tick(seconds: Double) {
         guard material != nil, !isAway else { return }
+        untouched += seconds
         let before = evening
         let handling = handle(seconds: seconds)
-        var events: [HarbourEvening.Event] = []
-        if goesOn {
-            let isSlow = takesTime && evening.stage == .choosing
-            events = evening.advance(seconds: seconds * (isSlow ? Self.listeningPace : 1), handling: handling)
-        }
+        let events = evening.advance(seconds: seconds, handling: handling)
         narrator.pass(seconds: seconds)
         for event in events { tell(event) }
         feel(events, since: before)
-        if evening.current != before.current || evening.stage != before.stage { restHands(after: before.current) }
-        if events.isEmpty { speakUp(isAbrupt: handling == .abrupt) }
+        speakUp(isAbrupt: handling == .abrupt)
         refresh()
     }
 
-    /// What goes on by itself waits for the words, so each can be read. His own hand waits for nothing.
-    private var goesOn: Bool {
-        guard narrator.isWaiting else { return true }
-        return evening.current != nil && (hands.isBusy || evening.progress >= 1)
+    /// He tapped the words: he has read them.
+    public func goOn() {
+        isHere()
+        narrator.hasRead()
+        speakUp(isAbrupt: false)
+        refresh()
     }
+
+    /// He did something.
+    func isHere() { untouched = 0 }
 
     // MARK: Leaving and coming back
 
@@ -165,7 +160,8 @@ public final class HarbourEveningViewModel: PlayableGame {
         isAway = !isActive
         // The system may have taken the finger's drag without saying it ended.
         touchEnded()
-        if isAway { stopSong() } else if isSinging { playSong() }
+        isHere()
+        if material != nil { refresh() }
     }
 
     public func close() {
@@ -174,12 +170,19 @@ public final class HarbourEveningViewModel: PlayableGame {
         stopSong()
     }
 
-    private var isSinging: Bool { evening.stage == .rehearsing(.song) && evening.current != nil }
+    /// From his first note to his last.
+    var isSinging: Bool {
+        switch evening.current {
+        case .verse: evening.progress > 0
+        case .chorus: !evening.isDone
+        default: false
+        }
+    }
 
     private func playSong() {
         guard song == nil, let lullaby = material?.lullaby else { return }
         song = Task { [music] in
-            await music.play(lullaby, seconds: Self.songSeconds, volume: Self.songVolume)
+            await music.play(lullaby, seconds: .infinity, volume: Self.songVolume)
         }
     }
 
@@ -196,40 +199,39 @@ extension HarbourEveningViewModel {
         material?.script.lines(for: event, on: evening) ?? []
     }
 
-    private func interrupt(with pool: [GameLine]) {
-        owesQuestion = false
-        narrator.interrupt(with: pool)
-    }
-
-    private func follow(with pool: [GameLine]) {
-        narrator.follow(with: pool)
-    }
-
-    private func began(_ event: HarbourEvening.Event, cutting isCutting: Bool) {
-        owesQuestion = false
-        if isCutting { interrupt(with: lines(for: event)) } else { follow(with: lines(for: event)) }
-        restHands(after: nil)
-        if isSinging { playSong() }
-    }
-
     private func tell(_ event: HarbourEvening.Event) {
         switch event {
-        case .began: began(event, cutting: false)
-        case .choosing: owesQuestion = true
-        case .gently: narrator.sayGently(lines(for: event))
-        case .did, .sea, .ended: follow(with: lines(for: event))
+        case .did(let act):
+            finish(act)
+            let pool = lines(for: event)
+            if !pool.isEmpty { narrator.follow(with: pool) }
+        case .gently: owesGently = true
+        case .began, .sea: break
         }
     }
 
-    /// Nothing happened: the line that waits, the one "gently" cut short, or the question the buttons already ask.
+    /// The line that waits; a word about too quick a hand, while it is; or else what comes next, once all has been read.
     private func speakUp(isAbrupt: Bool) {
-        if owesQuestion, narrator.isRead, !narrator.isWaiting {
-            owesQuestion = false
-            follow(with: lines(for: .choosing))
-            return
+        narrator.speakUp(isAbrupt: false, now: [], quiet: nil)
+        owesGently = owesGently && isAbrupt
+        guard narrator.isSettled else { return }
+        if owesGently {
+            owesGently = false
+            narrator.say(lines(for: .gently))
+        } else if evening.isDone {
+            for event in evening.goOn() { close(with: event) }
+            takeUp()
         }
-        narrator.speakUp(isAbrupt: isAbrupt, now: [], quiet: nil)
     }
+
+    /// At the sea: its words, and then the evening's last ones.
+    private func close(with event: HarbourEvening.Event) {
+        narrator.interrupt(with: lines(for: event))
+        narrator.follow(with: material?.script.closing ?? [])
+    }
+
+    /// The evening's last words are there, and they stay.
+    var isClosing: Bool { evening.stage == .sea && !narrator.isWaiting }
 
     private func feel(_ events: [HarbourEvening.Event], since before: HarbourEvening) {
         for event in events {
@@ -239,10 +241,9 @@ extension HarbourEveningViewModel {
             default: break
             }
         }
-        guard before.current == .pull else { return }
+        guard before.current == .pull, !before.isDone else { return }
         // One for each hand on the rope. His finger moves it between the ticks too.
-        let share = evening.current == .pull ? evening.progress : 1
-        let hauled = Int(share * Double(places.armLengths))
+        let hauled = Int(evening.progress * Double(places.armLengths))
         if hauled > hands.hauled { taps += 1 }
         hands.hauled = hauled
     }
@@ -254,21 +255,22 @@ extension HarbourEveningViewModel {
     /// A part of it each: the lamps on the pier, then the boats that answered.
     private var mistOpen: Double {
         switch evening.stage {
-        case .sea, .ended: 1
+        case .sea: 1
         default: min(1, 0.15 * Double(evening.rehearsed.count) + Double(hands.answered.count) / 6)
         }
     }
 
     func refresh() {
-        // The song ends with the step.
-        if !isSinging { stopSong() }
+        if isSinging, !isAway { playSong() } else { stopSong() }
         draw()
         if clearing != mistOpen { clearing = mistOpen }
         if lamps != evening.lampsLit { lamps = evening.lampsLit }
         let hasNest = hands.taken.contains(.nest)
         if gullHasNest != hasNest { gullHasNest = hasNest }
+        let isOn = untouched < Self.untouchedSeconds && !isClosing
+        if keepsScreenOn != isOn { keepsScreenOn = isOn }
         // The words of the scene are looked up only when something in it changed.
-        let now = Shown(stage: evening.stage, current: evening.current, rehearsed: evening.rehearsed.count)
+        let now = Shown(stage: evening.stage, current: evening.current, isDone: evening.isDone, isClosing: isClosing)
         guard shown != now || state == .loading else { return }
         shown = now
         state = .playing(scene)

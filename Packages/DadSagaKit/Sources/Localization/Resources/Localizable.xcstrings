@@ -631,6 +631,23 @@
         }
       }
     },
+    "Go on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνέχισε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go on"
+          }
+        }
+      }
+    },
     "Good night" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2033,6 +2050,23 @@
         }
       }
     },
+    "Tap the words to go on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άγγιξε τα λόγια για να συνεχίσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the words to go on."
+          }
+        }
+      }
+    },
     "That's enough for tonight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2437,6 +2471,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn the light"
+          }
+        }
+      }
+    },
+    "What will you rehearse?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τι θα προβάρεις;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What will you rehearse?"
           }
         }
       }

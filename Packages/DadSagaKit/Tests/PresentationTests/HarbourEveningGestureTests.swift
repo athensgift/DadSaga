@@ -12,11 +12,7 @@ extension HarbourEveningViewModelTests {
     func liftsFromBelow() async {
         let sut = await makeSUT()
         start(.seat, sut)
-        for _ in 0..<(60 * 30) where sut.evening.current != .liftOut {
-            briskly(sut)
-            play(sut, seconds: 1 / 30)
-        }
-        sut.touchEnded()
+        until(sut) { sut.evening.current == .liftOut }
         sut.touch(at: CGPoint(x: 195, y: 290))
         sut.touch(at: CGPoint(x: 195, y: 280))
         play(sut, seconds: 1 / 30)
@@ -25,30 +21,43 @@ extension HarbourEveningViewModelTests {
             return
         }
         #expect(hand.y < sut.places.atTheSeat.y)
+        // He lets go half way: it hangs there, and his next touch or the button goes on from there.
+        sut.touchEnded()
+        play(sut, seconds: 60)
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(hand)))
+        #expect(!sut.evening.isDone)
+        sut.act()
+        play(sut, seconds: 1)
+        #expect(sut.evening.isDone)
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sut.places.overTheSeat)))
     }
 
     @Test("Given the rope, when he drags down again and again, then the boat comes in with a tap for each hand")
     func pulls() async {
         let sut = await makeSUT()
-        for _ in 0..<8 where sut.evening.current == .pull {
+        for _ in 0..<8 where !sut.evening.isDone {
             for step in 0..<10 {
                 sut.touch(at: CGPoint(x: 200, y: 100 + Double(step) * 10))
                 sut.tick(seconds: 1 / 30)
             }
             sut.touchEnded()
         }
-        #expect(sut.evening.current == nil)
+        #expect(sut.evening.isDone)
         #expect(sut.taps == sut.places.armLengths)
         play(sut, seconds: 1)
         #expect(sut.picture == .crate(pulled: 1, lid: 1))
     }
 
-    @Test("Given the teddy in his hand, when he lets go, then it sits down, once, and leans")
+    @Test("Given the teddy in his hand, when he lets go, then it hangs where it was; at its seat it sits down, once, and leans")
     func lowers() async {
         let sut = await makeSUT()
         start(.seat, sut)
         sut.touch(at: CGPoint(x: 60, y: 40))
         #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
+        sut.touchEnded()
+        play(sut, seconds: 60)
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(CGPoint(x: 60, y: 40))))
+        sut.touch(at: CGPoint(x: sut.places.atTheSeat.x, y: sut.places.atTheSeat.y - 20))
         sut.tick(seconds: 1 / 30)
         sut.touchEnded()
         sut.tick(seconds: 1 / 30)
@@ -60,7 +69,9 @@ extension HarbourEveningViewModelTests {
         sut.tick(seconds: 1 / 30)
         #expect(sut.picture == .seat(.teddy(lean: 14), closed: 0, carried: nil))
         sut.teddySatDown()
-        sut.tick(seconds: 1 / 30)
+        #expect(sut.taps == taps + 1)
+        sut.goOn()
+        sut.goOn()
         #expect(sut.evening.current == .straighten)
     }
 
@@ -68,9 +79,10 @@ extension HarbourEveningViewModelTests {
     func bucklesAndLifts() async {
         let sut = await makeSUT()
         start(.seat, sut)
-        play(sut, seconds: 60) { sut.evening.current == .buckle }
+        until(sut) { sut.evening.current == .buckle }
+        sut.hands.owed = 0
         var y = 150.0
-        while sut.evening.current == .buckle {
+        while !sut.evening.isDone {
             sut.touch(at: CGPoint(x: 195, y: y))
             sut.tick(seconds: 1 / 30)
             y += 8
@@ -79,6 +91,7 @@ extension HarbourEveningViewModelTests {
         sut.touch(at: CGPoint(x: 195, y: 20))
         #expect(sut.picture == .seat(.teddy(lean: 0), closed: 1, carried: nil))
         sut.touchEnded()
+        sut.goOn()
 
         let sitting = sut.over(seatBy: 0)
         sut.touch(at: CGPoint(x: 195, y: 140))
@@ -97,7 +110,7 @@ extension HarbourEveningViewModelTests {
         #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: -45, dy: -90))))
     }
 
-    @Test("Given the gifts, when he takes another than the first, then that one comes; let go nearby, it goes back")
+    @Test("Given the gifts, when he takes another than the first, then that one comes; let go nearby, it stays there")
     func takes() async throws {
         let sut = await makeSUT()
         start(.cot, sut)
@@ -108,14 +121,16 @@ extension HarbourEveningViewModelTests {
         #expect(try spot(.nest, sut) == .finger(CGPoint(x: nest.x + 20, y: nest.y)))
         sut.touchEnded()
         sut.tick(seconds: 1 / 30)
-        #expect(try spot(.nest, sut) == .cot)
+        #expect(try spot(.nest, sut) == .finger(CGPoint(x: nest.x + 20, y: nest.y)))
 
-        sut.touch(at: nest)
+        sut.touch(at: CGPoint(x: nest.x + 20, y: nest.y))
         sut.touch(at: CGPoint(x: nest.x + 150, y: nest.y - 60))
         sut.touchEnded()
         sut.tick(seconds: 1 / 30)
         #expect(try spot(.nest, sut) == .loft)
         #expect(sut.gullHasNest)
+        sut.goOn()
+        sut.goOn()
         #expect(sut.evening.current == .take(.duvet) || sut.evening.current == .take(.pillow))
     }
 
@@ -124,7 +139,7 @@ extension HarbourEveningViewModelTests {
         return try #require(gifts.first { $0.gift == gift }).spot
     }
 
-    @Test("Given too quick a hand with the teddy, when it calms, then it said gently, and the line it cut comes back")
+    @Test("Given too quick a hand with the teddy, when it calms, then gently came once the line before it was read")
     func gently() async {
         let sut = await makeSUT()
         start(.seat, sut)
@@ -132,10 +147,13 @@ extension HarbourEveningViewModelTests {
             sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 40))
             sut.tick(seconds: 1 / 30)
         }
-        #expect(sut.line?.text.hasPrefix("gently") == true)
-        sut.touch(at: CGPoint(x: 195, y: 40))
-        play(sut, seconds: 8) { sut.line?.text.hasPrefix("seat.start") == true }
         #expect(sut.line?.text.hasPrefix("seat.start") == true)
+        for step in 0..<300 {
+            sut.touch(at: CGPoint(x: step.isMultiple(of: 2) ? 20 : 370, y: 40))
+            sut.tick(seconds: 1 / 30)
+        }
+        #expect(sut.line?.text.hasPrefix("gently") == true)
+        #expect(sut.evening.progress == 0)
     }
 
     @Test("Given the lamp, when he drags to the right, then the light goes from boat to boat and never back")
@@ -143,10 +161,15 @@ extension HarbourEveningViewModelTests {
         let sut = await makeSUT()
         start(.lamp, sut)
         var beams: [Double] = []
-        for x in stride(from: 10.0, through: 385, by: 4) where sut.evening.current != nil {
-            sut.touch(at: CGPoint(x: x, y: 100))
-            sut.tick(seconds: 1 / 30)
-            if case .lamp(let light) = sut.picture { beams.append(Double(light.answered.count) + light.share) }
+        for _ in HarbourHelper.allCases {
+            for x in stride(from: 10.0, through: 385, by: 4) where !sut.evening.isDone {
+                sut.touch(at: CGPoint(x: x, y: 100))
+                sut.tick(seconds: 1 / 30)
+                if case .lamp(let light) = sut.picture { beams.append(Double(light.answered.count) + light.share) }
+            }
+            #expect(sut.evening.isDone)
+            sut.touchEnded()
+            if sut.evening.rehearsed.isEmpty { play(sut, seconds: 30) { !sut.evening.isDone } }
         }
         #expect(beams == beams.sorted())
         #expect(sut.picture == .lamp(.init(answered: HarbourHelper.allCases, next: nil, share: 0)))

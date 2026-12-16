@@ -5,55 +5,31 @@ import Testing
 struct HarbourEveningTests {
     private static let frame = 1.0 / 30
 
-    /// How somebody plays.
-    private enum Hand: CaseIterable {
-        /// No gesture at all.
-        case none
-        /// His gesture, with the finger moving what it holds as fast as the pace expects.
-        case gentle
-        /// A finger that rests on the picture and goes nowhere.
-        case resting
-        /// Scribbling on the screen, without a stop.
-        case abrupt
-
-        var handling: Handling {
-            switch self {
-            case .none: .still
-            case .gentle, .resting: .gentle
-            case .abrupt: .abrupt
-            }
-        }
-    }
-
-    private struct Played {
-        var events: [HarbourEvening.Event] = []
-        var seconds = 0.0
-    }
-
-    private static func evening(
-        gifts: [HarbourGift] = [.pillow, .nest, .whale, .wedge], ownOrder: [Rehearsal] = Rehearsal.allCases
-    ) -> HarbourEvening {
-        HarbourEvening(gifts: gifts, ownOrder: ownOrder)
-    }
-
-    /// Plays until something happens that `stop` accepts, or `limit` seconds pass.
+    /// Does the act his hands are at, as fast as it goes. Gives what happened.
     @discardableResult
-    private func play(
-        _ evening: inout HarbourEvening, _ hand: Hand = .none, atMost limit: Double = 600,
-        until stop: (HarbourEvening.Event) -> Bool = { $0 == .ended }
-    ) -> Played {
-        var played = Played()
-        while played.seconds < limit {
-            if hand == .gentle, let act = evening.current, act.followsFinger {
-                // The finger does all but what time does.
-                evening.move(by: Self.frame * (1 - HarbourEvening.Pace.inHand) / HarbourEvening.Pace.length(of: act))
-            }
-            let new = evening.advance(seconds: Self.frame, handling: hand.handling)
-            played.seconds += Self.frame
-            played.events += new
-            if new.contains(where: stop) { break }
-        }
-        return played
+    private func doAct(_ evening: inout HarbourEvening) -> [HarbourEvening.Event] {
+        evening.move(by: 1)
+        return evening.advance(seconds: Self.frame)
+    }
+
+    /// Does what is left until he chooses or looks at the sea. Gives what happened.
+    @discardableResult
+    private func play(_ evening: inout HarbourEvening) -> [HarbourEvening.Event] {
+        var events: [HarbourEvening.Event] = []
+        while evening.current != nil { events += doAct(&evening) + evening.goOn() }
+        return events
+    }
+
+    private static func evening(gifts: [HarbourGift] = [.pillow, .nest, .whale, .wedge]) -> HarbourEvening {
+        HarbourEvening(gifts: gifts)
+    }
+
+    /// At the first act of `rehearsal`.
+    private func evening(at rehearsal: Rehearsal) -> HarbourEvening {
+        var evening = Self.evening()
+        play(&evening)
+        _ = evening.start(rehearsal)
+        return evening
     }
 
     /// Every order in which three of the four can be picked.
@@ -63,88 +39,89 @@ struct HarbourEveningTests {
         }
     }
 
-    // MARK: Every evening ends
+    // MARK: Nothing happens without him
 
-    @Test("Given nobody touches it, when the evening passes, then it ends at the sea in about two and a half minutes")
-    func untouched() {
+    @Test("Given any moment of an evening, when time passes and he does nothing, then nothing of it changes")
+    func timeAlone() {
         var evening = Self.evening()
-        let played = play(&evening)
-
-        #expect(evening.stage == .ended)
-        #expect((140...165).contains(played.seconds), "\(played.seconds)")
-        #expect(played.events == [
-            .did(.pull), .choosing,
-            .began(.seat), .did(.lower), .did(.straighten), .did(.buckle), .did(.liftOut), .choosing,
-            .began(.cot), .did(.take(.pillow)), .did(.take(.nest)), .did(.take(.whale)), .did(.take(.wedge)),
-            .did(.press), .did(.turnDown), .choosing,
-            .began(.lamp), .did(.call(.food)), .did(.call(.roughHours)), .did(.call(.knowsBabies)),
-            .sea, .ended
-        ])
+        var rehearsals: [Rehearsal] = [.song, .cot, .seat]
+        var moments = 0
+        func waits() {
+            var waited = evening
+            for _ in 0..<600 { #expect(waited.advance(seconds: 1).isEmpty) }
+            #expect(waited == evening, "\(evening.stage), \(String(describing: evening.current))")
+            moments += 1
+        }
+        while evening.stage != .sea {
+            if evening.stage == .choosing {
+                waits()
+                _ = evening.start(rehearsals.removeFirst())
+            }
+            waits()
+            // Let go half way, it stays there.
+            evening.move(by: 0.5)
+            waits()
+            doAct(&evening)
+            waits()
+            _ = evening.goOn()
+        }
+        waits()
+        #expect(moments == (1 + 2 + 6 + 4) * 3 + 3 + 1)
     }
 
-    @Test("Given any order and any hand, when he does three, then it ends, the fourth undone and every lamp lit")
+    @Test("Given any order, when he does three, then each act comes once and it ends, the fourth undone, every lamp lit")
     func everyOrder() {
         for order in Self.orders {
-            for hand in Hand.allCases {
-                var evening = Self.evening()
-                var seconds = 0.0
-                for rehearsal in order {
-                    seconds += play(&evening, hand) { $0 == .choosing }.seconds
-                    #expect(evening.start(rehearsal) == [.began(rehearsal)])
-                }
-                let end = play(&evening, hand)
-                seconds += end.seconds
-
-                #expect(end.events.last == .ended, "\(order), \(hand)")
-                #expect(!end.events.contains(.choosing), "the third is the last")
-                #expect(evening.rehearsed == order)
-                #expect(evening.lampsLit == HarbourEvening.lampCount)
-                if hand == .gentle { #expect((60...85).contains(seconds), "\(order): \(seconds)") }
+            var evening = Self.evening()
+            #expect(play(&evening) == [.did(.pull)])
+            for rehearsal in order {
+                #expect(evening.stage == .choosing)
+                #expect(evening.start(rehearsal) == [.began(rehearsal)])
+                let events = play(&evening)
+                #expect(Set(events).count == events.count)
+                #expect(events.contains(.sea) == (rehearsal == order.last), "the third is the last")
             }
+            #expect(evening.stage == .sea)
+            #expect(evening.rehearsed == order)
+            #expect(evening.lampsLit == HarbourEvening.lampCount)
         }
     }
 
-    @Test("Given any moment from the first rehearsal on, when he says enough, then it goes to the sea and ends the same")
-    func enough() {
-        for hand in Hand.allCases {
-            for order in Self.orders {
-                var evening = Self.evening(ownOrder: order + Rehearsal.allCases.filter { !order.contains($0) })
-                var hasBegun = false
-                while evening.stage != .ended {
-                    var stopped = evening
-                    let offered = stopped.offersEnough
-                    let events = stopped.enough()
-                    let isBeforeSea = evening.stage != .sea
-                    #expect(offered == (hasBegun && isBeforeSea))
-                    #expect(events == (offered ? [.sea] : []))
-                    if offered {
-                        #expect(stopped.stage == .sea)
-                        #expect(stopped.current == nil)
-                        #expect(stopped.rehearsed.count < Rehearsal.allCases.count)
-                        #expect(stopped.lampsLit == HarbourEvening.lampCount)
-                        #expect(play(&stopped, hand).events == [.ended])
-                    }
-                    let new = play(&evening, hand, atMost: 1) { _ in true }.events
-                    hasBegun = hasBegun || new.contains { if case .began = $0 { true } else { false } }
-                }
-            }
-        }
-    }
-
-    @Test("Given an evening that ended, when anything more happens, then nothing does")
-    func ended() {
-        var evening = Self.evening()
-        play(&evening)
-        let rehearsed = evening.rehearsed
-        #expect(evening.advance(seconds: 60, handling: .gentle).isEmpty)
+    @Test("Given an act that is done, when he goes on with it, then it waits for what comes next to be let in")
+    func waitsToGoOn() {
+        var evening = evening(at: .seat)
+        #expect(evening.goOn().isEmpty)
+        #expect(doAct(&evening) == [.did(.lower)])
+        #expect(evening.isDone && evening.current == .lower && evening.progress == 1)
         evening.move(by: 1)
-        #expect(Rehearsal.allCases.allSatisfy { evening.start($0).isEmpty })
-        #expect(evening.enough().isEmpty)
-        #expect(evening.stage == .ended)
-        #expect(evening.rehearsed == rehearsed)
+        #expect(evening.advance(seconds: 1, handling: .gentle).isEmpty)
+        #expect(evening.goOn().isEmpty)
+        #expect(!evening.isDone && evening.current == .straighten && evening.progress == 0)
     }
 
-    // MARK: His choice
+    @Test("Given any moment from the first rehearsal on, when he says enough, then it goes to the sea")
+    func enough() {
+        var evening = Self.evening()
+        #expect(!evening.offersEnough && evening.enough().isEmpty)
+        play(&evening)
+        #expect(!evening.offersEnough && evening.enough().isEmpty)
+        _ = evening.start(.cot)
+        while evening.stage != .choosing {
+            for isDone in [false, true] {
+                if isDone { doAct(&evening) }
+                var stopped = evening
+                #expect(stopped.enough() == [.sea])
+                #expect(stopped.stage == .sea && stopped.current == nil)
+                #expect(stopped.lampsLit == HarbourEvening.lampCount)
+            }
+            _ = evening.goOn()
+        }
+        #expect(evening.offersEnough)
+        #expect(evening.enough() == [.sea])
+        #expect(Rehearsal.allCases.allSatisfy { evening.start($0).isEmpty })
+        #expect(evening.enough().isEmpty && evening.goOn().isEmpty)
+        #expect(evening.rehearsed == [.cot])
+    }
 
     @Test("Given the crate, when it has come in, then he chooses; one rehearsal at a time, and none of them twice")
     func choosing() {
@@ -153,151 +130,88 @@ struct HarbourEveningTests {
         #expect(evening.start(.song).isEmpty)
         #expect(evening.lampsLit == 0)
 
-        play(&evening) { $0 == .choosing }
+        play(&evening)
         #expect(Rehearsal.allCases.allSatisfy(evening.offers))
         _ = evening.start(.song)
         #expect(evening.start(.cot).isEmpty)
         #expect(evening.stage == .rehearsing(.song))
 
-        play(&evening) { $0 == .choosing }
+        play(&evening)
         #expect(Rehearsal.allCases.filter(evening.offers) == [.seat, .cot, .lamp])
         #expect(evening.lampsLit == 1)
     }
 
-    @Test("Given no choice for a while, when it passes, then he starts the first of his own that isn't done")
-    func ownChoice() {
-        var evening = Self.evening(ownOrder: [.lamp, .song, .cot, .seat])
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.lamp)
-        play(&evening) { $0 == .choosing }
-        let waiting = play(&evening) { $0 == .began(.song) }
-        #expect(waiting.events == [.began(.song)])
-        #expect((8.9...9.1).contains(waiting.seconds))
-    }
-
     // MARK: His hands
 
-    @Test("Given any act, when he makes no gesture, then it goes on by itself in twice the time")
-    func byItself() {
-        for rehearsal in Rehearsal.allCases {
-            var evening = Self.evening()
-            play(&evening) { $0 == .choosing }
-            _ = evening.start(rehearsal)
-            while let act = evening.current {
-                var withGesture = evening
-                let slow = play(&evening) { $0 == .did(act) }.seconds
-                let quick = play(&withGesture, .gentle) { $0 == .did(act) }.seconds
-                #expect(abs(slow - quick * 2) < 0.2, "\(act)")
-            }
+    @Test("Given a stroke or a hand that rests, when it goes on, then it takes its seconds; what a finger moves doesn't")
+    func strokes() {
+        for (rehearsal, seconds) in [(Rehearsal.song, 7.0), (.lamp, nil)] as [(Rehearsal, Double?)] {
+            var evening = evening(at: rehearsal)
+            var passed = 0.0
+            while passed < 20, evening.advance(seconds: Self.frame, handling: .gentle).isEmpty { passed += Self.frame }
+            if let seconds { #expect(abs(passed - seconds) < 0.1) } else { #expect(evening.progress == 0) }
         }
-    }
-
-    @Test("Given the teddy on his finger, when he only dangles it, then it waits for him far longer, and not forever")
-    func dangling() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.seat)
-        var held = evening
-        let alone = play(&evening) { $0 == .did(.lower) }.seconds
-        let dangled = play(&held, .resting) { $0 == .did(.lower) }.seconds
-        #expect(dangled > alone * 2)
-        #expect(dangled < 30)
     }
 
     @Test("Given what he holds, when his finger moves it, then it goes with the finger and never back")
     func moved() {
         var evening = Self.evening()
-        #expect(evening.progress == 0)
         evening.move(by: 0.6)
         evening.move(by: -0.4)
         #expect(abs(evening.progress - 0.6) < 0.001)
         evening.move(by: 0.5)
         #expect(evening.progress == 1)
         #expect(evening.advance(seconds: Self.frame) == [.did(.pull)])
-        #expect(evening.current == nil)
-        #expect(evening.progress == 0)
-        evening.move(by: 1)
-        #expect(evening.advance(seconds: Self.frame).isEmpty, "the picture pauses first")
     }
 
-    @Test("Given too quick a move with the teddy, when it goes on, then it says gently once and the teddy waits")
+    @Test("Given too quick a move with the teddy, when it goes on, then it says gently once and waits until it is calm")
     func abrupt() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.seat)
-        #expect(play(&evening, .abrupt, atMost: 5).events == [.gently])
-        evening.move(by: 1)
-        #expect(evening.progress == 0)
-
-        _ = evening.advance(seconds: Self.frame)
-        evening.move(by: 1)
-        #expect(evening.advance(seconds: Self.frame) == [.did(.lower)])
-    }
-
-    @Test("Given the teddy already in place, when that same moment is too quick, then it still waits")
-    func abruptAtTheEnd() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.seat)
+        var evening = evening(at: .seat)
+        // Also when it was in place in that same moment.
         evening.move(by: 1)
         #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.gently])
+        for _ in 0..<600 { #expect(evening.advance(seconds: 1, handling: .abrupt).isEmpty) }
         #expect(evening.advance(seconds: Self.frame) == [.did(.lower)])
-    }
 
-    @Test("Given quick moves that stop and start again, when they go on, then the teddy's wait still has an end")
-    func abruptInBursts() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.seat)
-        var seconds = 0.0
-        while evening.current == .lower, seconds < 120 {
-            // Almost as long as it may wait, then one calm moment.
-            let isCalm = Int(seconds / Self.frame) % 170 == 169
-            _ = evening.advance(seconds: Self.frame, handling: isCalm ? .still : .abrupt)
-            seconds += Self.frame
-        }
-        #expect(evening.current == .straighten)
-        #expect(seconds < 20)
+        _ = evening.goOn()
+        #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.gently])
+        evening.move(by: 1)
+        #expect(evening.progress == 0)
     }
 
     @Test("Given a gift, when he flings it, then nobody minds")
     func flung() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.cot)
+        var evening = evening(at: .cot)
         _ = evening.advance(seconds: Self.frame, handling: .abrupt)
         evening.move(by: 1)
         #expect(evening.advance(seconds: Self.frame, handling: .abrupt) == [.did(.take(.pillow))])
     }
 
-    @Test("Given the gifts, when he reaches for others, then each comes out once, and changing his mind takes no longer")
+    @Test("Given the gifts, when he reaches for others, then each comes out once")
     func reaches() {
-        var evening = Self.evening()
-        play(&evening) { $0 == .choosing }
-        _ = evening.start(.cot)
+        var evening = evening(at: .cot)
         evening.reach(for: .wedge)
         #expect(evening.current == .take(.wedge))
         evening.reach(for: .rabbit)
         #expect(evening.current == .take(.wedge), "it isn't in the cot tonight")
 
         var taken: [HarbourEvening.Event] = []
-        var seconds = 0.0
-        while seconds < 60, taken.count < 4 {
-            evening.reach(for: evening.current == .take(.whale) ? .nest : .whale)
-            taken += evening.advance(seconds: Self.frame)
-            seconds += Self.frame
+        while case .take = evening.current {
+            evening.reach(for: .whale)
+            taken += doAct(&evening)
+            evening.reach(for: .nest)
+            #expect(taken.last == evening.current.map { .did($0) }, "that one is out already")
+            _ = evening.goOn()
         }
+        #expect(taken.count == 4)
         #expect(Set(taken) == Set(evening.gifts.map { .did(.take($0)) }))
-        #expect(abs(seconds - 24) < 0.5, "\(seconds)")
         evening.reach(for: .wedge)
         #expect(evening.current == .press)
     }
-}
 
-// MARK: - Never the same evening
+    // MARK: Never the same evening
 
-extension HarbourEveningTests {
-    @Test("Given any chance, when one evening follows another, then they never match, and it starts with what was left")
+    @Test("Given any chance, when one evening follows another, then the gifts never match")
     func neverTheSame() {
         let chances: [(Int) -> Int] = [{ _ in 0 }, { $0 - 1 }, { $0 / 2 }] + (1...50).map { seed in
             // The same draws every run, so a failure can be seen again.
@@ -306,17 +220,9 @@ extension HarbourEveningTests {
         for random in chances {
             var last: HarbourEvening?
             for _ in 0..<6 {
-                var evening = HarbourEvening.next(after: last, random: random)
+                let evening = HarbourEvening.next(after: last, random: random)
                 #expect(Set(evening.gifts).count == 4)
-                #expect(Set(evening.ownOrder) == Set(Rehearsal.allCases))
-                #expect(evening.ownOrder.count == Rehearsal.allCases.count)
-                if let last {
-                    #expect(Set(evening.gifts) != Set(last.gifts))
-                    #expect(!last.gifts.contains(evening.gifts[0]))
-                    #expect(!last.rehearsed.contains(evening.ownOrder[0]))
-                }
-                play(&evening)
-                if let last { #expect(Set(evening.rehearsed) != Set(last.rehearsed)) }
+                if let last { #expect(!last.gifts.contains(evening.gifts[0])) }
                 last = evening
             }
         }

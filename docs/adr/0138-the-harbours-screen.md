@@ -1,40 +1,46 @@
-# ADR-0138: The Harbour's screen: what goes by itself waits for the words, his own hand for nothing
+# ADR-0138: The Harbour's screen: nothing of his happens without him, and every line can be read
 
-**Status:** Proposed (2026-12-16). Accepted by the owner's merge of its pull request, after he has played it. It changes:
+**Status:** Proposed (2026-12-16). Accepted by the owner's merge of its pull request. He played a first version the same
+day, whose words and acts went on by themselves; this is the one that came of it. It changes:
 - **ADR-0136** §1: how long the narrator keeps a line is the game's choice; the ending's buttons and the hint with its
-  button are shared, as its §2 foresaw; a game can give a firm tap too.
-- **ADR-0137** §2: the gifts come out in his order, not the evening's; time waits for the words; the wait for a choice is
-  longer for a dad who listens to the buttons.
+  button are shared, as its §2 foresaw; a game can give a firm tap too, let him tap the words, and say when the phone may
+  lock.
+- **ADR-0137** §1 and §2: "every evening ends, whatever he does" is gone, and with it the half speed, the rehearsal he
+  starts by himself, the 6 seconds, the pauses and the stage `ended`. The gifts come out in his order.
+- **ADR-0137** §3: no line for the choice or the straightened teddy.
 
 ## Context
-- The Harbour's rules, words and drawings were built apart. Put together, a quick hand finished an act before its line
-  could be read, and the next line replaced it. A line here is up to about 120 characters, where the narrator kept one for
-  2.5 seconds.
-- The rules start a rehearsal after 9 seconds without a choice. VoiceOver needs about that long for the line alone, before
-  he has reached the first of four buttons.
+- The Harbour's rules, words and drawings were built apart. Put together, a line of up to about 120 characters gave way
+  after a few seconds, and what he didn't do went on by itself.
+- **The owner, after playing:** the words change too fast to be read, and an act that does itself doesn't help: by the
+  time you have read, it has happened. In every game, nothing the dad does is to happen by itself.
 
 ## Decision
 
 ### 1. The words and the hand
-- **Every line that is said can be read:** it stays as long as its length asks, 17 characters a second (a film's
-  subtitles), 12 when VoiceOver reads it, and never under 2.5 seconds.
-- **His hand never waits.** Acts follow his finger as fast as it goes. Of the lines that pass meanwhile only the latest
-  waits to be said; the others are left for another evening.
-- **What goes on by itself does wait:** an act with no hand on it, and the pause after a rehearsal, stand still while a line
-  waits. So each rehearsal's last line, the one with the advice, is always said, and an untouched evening says them all.
-- **Only a button of his cuts a line:** his choice, "enough" and another evening are answered at once. "Gently" also comes
-  at once, and the line it cut comes back.
-- The Swamp keeps its 2.5 seconds: its lines are shorter and repeat what he is doing.
+- **Nothing he does happens without him.** No time starts, continues or finishes an act, or makes a choice. What he lets go
+  half way stays as he left it: the straps, the teddy in the air, a gift over the cot's edge. Only strokes and a hand that
+  rests take seconds, and those count while his finger is at it. Too quick a hand with the teddy waits until it is calm.
+- **Every line has its full time:** a second, and one more for every 12 characters, never under 4. None is skipped.
+- **An act goes as fast as his finger; the next act, choice or line waits** until the words about the last one have been
+  read, or he taps them. VoiceOver has the same as an action on the line. The picture stays meanwhile as the act left it.
+- The last line stays until he does something. "Gently" comes when the line before it has been read, if his hand is still
+  too quick. Only "enough" cuts a line: he is leaving it.
+- **About one line an act.** An evening of three rehearsals says 16 to 19. What to do next is the hint's to say, so the
+  choice has no line of its own; the advice, and its sources, are all there.
+- **The sea is the end.** Its line, then the evening's last one with the two buttons. The teddy stays in his arms.
+- The Swamp keeps its time for now. Its turn comes in a pull request of its own.
 
 ### 2. Without gestures, without sight
-- Each act has a button that does what his finger would, in under a second, and each goes on by itself.
-- With VoiceOver or Switch Control the wait for a choice goes five times slower, 45 seconds. It still ends: no evening
-  stays open (ADR-0137 §2).
+- Each act has a button that does what his finger would, in under a second, or a third of it at each press. It is his own
+  act.
+- The choice waits as long as it takes, so nothing is different with VoiceOver or Switch Control.
+- The phone stays awake while he plays. Two minutes without a touch, or at the evening's last words, it may lock as usual.
 - The picture is one element that says where they are. Under Reduce Motion the stage draws its few still steps.
 
 ### 3. The gestures
-- **He takes whichever gift he reaches for** (`HarbourEvening.reach(for:)`); the evening's own order is for time alone. What
-  time has done of the act stays, so changing his mind can't hold the evening open.
+- **He takes whichever gift he reaches for** (`HarbourEvening.reach(for:)`).
+- The teddy sits down when he lets it go at its seat. Let go elsewhere, it hangs there.
 - What he finishes ends that touch: the next act needs a new one, so a long slide can't do two things. A stroke, the light
   and the teddy already in his hand go on.
 - The view model describes the picture in its own words (`HarbourPicture`, ADR-0037 §1); one file says it to HeroArt.
@@ -52,17 +58,21 @@
   the symbol stands beside its title.
 
 ## Rejected
-- **All the lines one after another, however late:** the words would tell of a pillow while he straps in the teddy.
+- **An evening that goes on by itself when nobody touches it,** at any speed, also only while no line waits. It was built,
+  and played: what he should have done was done while he read.
+- **A longer wait instead of none,** for the choice, the acts or VoiceOver: whoever is slower than it loses his turn.
+- **Only the latest of the lines that pass a quick hand:** he would miss half of them without knowing.
 - **An act that waits for its line also under his hand:** the picture would feel stuck.
-- **No limit on the choice with VoiceOver:** the evening could stay open for good, the screen on.
-- **Shorter lines:** the advice in them needs its words, and the cards' sources.
+- **A quicker reading, 17 characters a second:** a film's pace, for somebody who only watches.
+- **Shorter advice lines:** they need their words, and the cards' sources.
 
 ## Consequences
-- A quick dad reads about half of an evening's lines, and other ones the next time.
+- An evening takes as long as he wants. Read to the end it is about three minutes; the cot, with its seven lines, is one
+  of them.
+- An evening left open stays open, with the phone locked.
 - A new game says whether its lines are read to the end, and how his finger does each act.
 
 ## Verification status
-- `accessibilityVoiceOverEnabled` and `accessibilitySwitchControlEnabled` are SwiftUI environment values of iOS 15; the
-  rest are APIs the Swamp already uses. Measured in a test: a brisk evening is about a minute, an untouched one about two
-  and a half to three.
+- The APIs are ones the Swamp already uses. In tests: no time alone changes an act, the choice or the stage; every line has
+  its full time under a quick finger and under the buttons; a tap goes on.
 - Not checked: the feel on a phone, the haptics, and VoiceOver by somebody who uses it.

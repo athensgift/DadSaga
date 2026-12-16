@@ -127,7 +127,7 @@ struct HarbourArtTests {
             .singing(gullJoins: false),
             .singing(gullJoins: true), .seat(.gull, closed: 0), .seat(.teddy(lean: 14), closed: 0),
             .seat(.teddy(lean: 0), closed: 0), .seat(.teddy(lean: 0), closed: 1),
-            .sea(isHoldingClose: false), .sea(isHoldingClose: true)
+            .sea
         ]
         #expect(Set(apart.map(\.settled.step)).count == apart.count)
     }

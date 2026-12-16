@@ -6,7 +6,7 @@ import Domain
 extension HarbourEveningViewModel {
     /// The part of lifting the teddy out in which the harness opens.
     static let opening = 0.25
-    /// The part of lowering it in after which it is let go by itself.
+    /// The part of lowering it in, by the button, after which it is let go.
     private static let lettingGo = 0.8
     /// Degrees the teddy leans once it sits.
     private static let lean = 14.0
@@ -18,17 +18,16 @@ extension HarbourEveningViewModel {
 
     private var drawn: HarbourPicture {
         switch evening.stage {
-        case .crate where evening.current == nil: .crate(pulled: 1, lid: min(1, hands.pictureSeconds / 0.7))
+        case .crate where evening.isDone: .crate(pulled: 1, lid: min(1, hands.pictureSeconds / 0.7))
         case .crate: .crate(pulled: evening.progress, lid: 0)
         case .choosing: .waiting
         case .rehearsing(.seat): seat
         case .rehearsing(.cot): cot
         case .rehearsing(.lamp): lamp
-        // In the pause after it, the last note is still in the air.
-        case .rehearsing(.song): .singing(gullJoins: evening.current != .verse)
-        // His eyes are shut while the lines have the teddy in his arms; the closing ones ask him something.
-        case .sea: .sea(isHoldingClose: true)
-        case .ended: .sea(isHoldingClose: false)
+        // No note before his first.
+        case .rehearsing(.song) where evening.current == .verse && evening.progress == 0: .waiting
+        case .rehearsing(.song): .singing(gullJoins: evening.current != .verse || evening.isDone)
+        case .sea: .sea
         }
     }
 
@@ -37,6 +36,8 @@ extension HarbourEveningViewModel {
     private var seat: HarbourPicture {
         let progress = evening.progress
         switch evening.current {
+        case .lower where evening.isDone:
+            return .seat(.teddy(lean: Self.lean), closed: 0, carried: nil)
         case .lower:
             return .seat(evening.hasGullInSeat ? .gull : .nobody, closed: 0, carried: lowering)
         case .straighten:
@@ -54,14 +55,15 @@ extension HarbourEveningViewModel {
     private var lowering: HarbourPicture.Hold {
         let progress = evening.progress
         if hands.hasLetGo || progress >= Self.lettingGo { return .seat }
-        return .finger(hands.finger?.place ?? over(seatBy: 1 - progress / Self.lettingGo))
+        return .finger(hands.finger?.place
+            ?? way(from: hands.lastHeld ?? places.overTheSeat, to: places.atTheSeat, share: progress / Self.lettingGo))
     }
 
     /// Where a hand is that holds the teddy over the seat: 0 as it sits there, 1 all the way up.
-    func over(seatBy share: Double) -> CGPoint {
-        let high = places.overTheSeat
-        let low = places.atTheSeat.y
-        return CGPoint(x: high.x, y: low + (high.y - low) * share)
+    func over(seatBy share: Double) -> CGPoint { way(from: places.atTheSeat, to: places.overTheSeat, share: share) }
+
+    func way(from start: CGPoint, to end: CGPoint, share: Double) -> CGPoint {
+        CGPoint(x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share)
     }
 
     // MARK: The cot
@@ -80,7 +82,7 @@ extension HarbourEveningViewModel {
     private func spot(of gift: HarbourGift) -> HarbourPicture.Spot {
         if hands.taken.contains(gift) { return .loft }
         if let finger = hands.finger, let held = finger.gift, held.gift == gift { return .finger(finger.place + held.grip) }
-        return .cot
+        return hands.leftAt[gift].map { .finger($0) } ?? .cot
     }
 
     /// It comes up by itself, looks in for a while, and goes down as it is turned down.
@@ -89,7 +91,7 @@ extension HarbourEveningViewModel {
     }
 
     private var lamp: HarbourPicture {
-        let next: HarbourHelper? = if case .call(let helper) = evening.current { helper } else { nil }
-        return .lamp(HarbourPicture.Light(answered: hands.answered, next: next, share: evening.progress))
+        let next: HarbourHelper? = if case .call(let helper) = evening.current, !evening.isDone { helper } else { nil }
+        return .lamp(HarbourPicture.Light(answered: hands.answered, next: next, share: next == nil ? 0 : evening.progress))
     }
 }

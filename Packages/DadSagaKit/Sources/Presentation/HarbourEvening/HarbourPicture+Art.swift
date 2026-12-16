@@ -12,7 +12,7 @@ extension HarbourPicture {
         case let .cot(gifts, press, peek): .cot(gifts.map(\.art), press: press, peek: peek)
         case .lamp(let light): .lamp(beam: light.beam, answered: Set(light.answered.map { HarbourBoat($0) }))
         case .singing(let gullJoins): .singing(gullJoins: gullJoins)
-        case .sea(let isHoldingClose): .sea(isHoldingClose: isHoldingClose)
+        case .sea: .sea
         }
     }
 }
