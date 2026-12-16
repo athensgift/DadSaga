@@ -5,12 +5,14 @@ public enum OpenGame: Identifiable {
     case harbourEvening(HarbourEveningViewModel)
     case plainsMorning(PlainsMorningViewModel)
     case swampNight(SwampNightViewModel)
+    case whyNight(WhyNightViewModel)
 
     public var id: ObjectIdentifier {
         switch self {
         case .harbourEvening(let viewModel): ObjectIdentifier(viewModel)
         case .plainsMorning(let viewModel): ObjectIdentifier(viewModel)
         case .swampNight(let viewModel): ObjectIdentifier(viewModel)
+        case .whyNight(let viewModel): ObjectIdentifier(viewModel)
         }
     }
 }
@@ -25,6 +27,7 @@ extension View {
             case .harbourEvening(let viewModel): HarbourEveningView(viewModel: viewModel) { game.wrappedValue = nil }
             case .plainsMorning(let viewModel): PlainsMorningView(viewModel: viewModel) { game.wrappedValue = nil }
             case .swampNight(let viewModel): SwampNightView(viewModel: viewModel) { game.wrappedValue = nil }
+            case .whyNight(let viewModel): WhyNightView(viewModel: viewModel) { game.wrappedValue = nil }
             }
         }
         #else

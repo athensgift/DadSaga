@@ -70,7 +70,8 @@ other ADR.
 - **A shadow is the thing's own drawing again,** dark, on the wall: on the line from the owl through the thing, bigger the
   nearer it stands to the owl. Nobody draws a shadow by hand, so a new movement has one at once.
 - **The light is a toy:** an owl that glows, with no bulb, shade, flame, plug or cord. Nothing stands near enough to touch
-  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`). The dark is a wash over the wall and the bed that never gets black.
+  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`).
+  The dark is a wash over the wall and the bed that never gets black.
 - **The child** has its own head, hair and glasses on the preschooler's body in pyjamas, at any age. What it wears in its hair is
   off for the night.
 - **The window is one fixed pane in the sloping roof,** past the beam where the wall ends, with no blind and no cord. The
@@ -82,6 +83,22 @@ other ADR.
   has one new movement: its face turns to the light. `HarbourTeddyMotion` stays in the Harbour, its only user.
 - The dad is cut at his waist by the picture's bottom edge, and has nothing in his hands (`GameDadArt.withFreeHands`).
 
+### 6. The screen and the hand
+- The shared game screen (ADR-0136 §3) with the picture above and the words and buttons below. `WhyNightViewModel` picks the
+  words; `WhyTable`, a plain value, moves the toys, with every frame of the screen and not 30 times a second, so what he
+  carries stays under his finger. Only the picture's own view reads it.
+- **Carrying is the toy, not a slot to fill.** From the moment a thing is lifted into the light its shadow is on the wall, large
+  near the owl and small near the bed, and the bucket takes the dark and the stars with it as it goes. The light has no
+  outline, no arrow and no snap. A thing let go over the rug goes back there, and it was no answer.
+- **The handle follows his finger round** and the music box plays only while it turns. A knock is a real down and up of the
+  stick, with a tap in the phone. Both can be done as often as he likes.
+- **Each of these has a button,** and the button does with the same code what a finger would, slowly, so a dad who uses it
+  sees the same toys move. VoiceOver reads the picture as one sentence of what stands where.
+- **Reduce Motion:** things fade to their places, the handle turns by quarters, and nothing goes to and fro.
+- "What do you think?" is a quiet button from the second "why" on, and the main one once he has answered three times.
+- The way in is the game's card on home. As the other games', it shows in debug builds only.
+- There is no sound: the child next to him may be asleep. The music box shows its notes.
+
 ## Rejected
 - **Joining stars:** his gesture said nothing about the question.
 - **A dad who acts after some seconds,** as the design first had it: what he should do would be done while he read.
@@ -90,7 +107,6 @@ other ADR.
 - **The tree in Swift:** a new story would need a release of code, and its words would be in it.
 
 ## Consequences
-- The screen and the way in from home come in a pull request of their own. Until then nothing shows.
 - A new movement is a case in Domain and a drawing. A new story with the same movements is only words.
 - A night left alone stays where it is.
 - Nothing is stored, so there is no schema, sync, privacy or `contract/` change.
@@ -99,5 +115,7 @@ other ADR.
 - No Apple API is used beyond those of ADR-0133.
 - In tests: all eight ways end, with an hour without a finger nothing of his moves, in any step, and a thumb that hammers
   or runs ahead breaks nothing.
-- Not checked, since there is no screen yet: whether standing a thing at the light feels like a toy and not like a menu,
-  which is the game's main risk, and the safety of what will be drawn.
+- In tests with the real words: every way is played by finger and by buttons, with and without Reduce Motion, and takes 44 to
+  58 seconds with its hints.
+- Not checked: whether standing a thing at the light feels like a toy and not like a menu, which is the game's main risk and
+  the owner's to say, and the frame rate on a phone.

@@ -255,6 +255,20 @@ extension GameInvitationTests {
         }
         #expect(try await invitation(months: 8) == nil)
     }
+
+    @Test("Given the Kingdom of Why, when home loads, then a child of 42 months or more has the night; a younger one has no card")
+    func why() async throws {
+        func invitation(months: Int) async throws -> GameInvitation? {
+            let child = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -months))
+            return try await self.invitation(child, worldID: WhyNight.worldID, span: .months(min: 42, max: 59), onMap: true)
+        }
+        for months in [42, 50, 80] {
+            let invitation = try #require(try await invitation(months: months))
+            #expect(invitation.title == "Γιατί έχει νύχτα;")
+            guard case .whyNight = invitation.game else { throw StubError.boom }
+        }
+        #expect(try await invitation(months: 41) == nil)
+    }
 }
 
 // MARK: - Fakes

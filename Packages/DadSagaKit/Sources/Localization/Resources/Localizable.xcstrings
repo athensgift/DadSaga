@@ -291,6 +291,23 @@
         }
       }
     },
+    "A minute for you, once the child is in bed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα λεπτό για σένα, αφού ξαπλώσει το παιδί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A minute for you, once the child is in bed."
+          }
+        }
+      }
+    },
     "A minute or two, just the two of you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -546,6 +563,23 @@
         }
       }
     },
+    "Bucket" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κουβάς"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bucket"
+          }
+        }
+      }
+    },
     "By the bench, the child is holding both arms up to you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -576,6 +610,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Car seat"
+          }
+        }
+      }
+    },
+    "Carry one of the toys to the light." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φέρε ένα παιχνίδι μπροστά στο φως."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carry one of the toys to the light."
           }
         }
       }
@@ -835,6 +886,23 @@
         }
       }
     },
+    "In the light: %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο φως: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the light: %@."
+          }
+        }
+      }
+    },
     "Into the cot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -882,6 +950,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kindly, no"
+          }
+        }
+      }
+    },
+    "Knock on the bucket with the stick." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χτύπα τον κουβά με το ξυλάκι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knock on the bucket with the stick."
+          }
+        }
+      }
+    },
+    "Knock, knock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τοκ, τοκ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knock, knock"
           }
         }
       }
@@ -1005,6 +1107,23 @@
         }
       }
     },
+    "Music box" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μουσικό κουτί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music box"
+          }
+        }
+      }
+    },
     "Nappy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1052,6 +1171,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the blanket"
+          }
+        }
+      }
+    },
+    "On the rug: %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στο χαλί: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the rug: %@."
           }
         }
       }
@@ -1141,6 +1277,40 @@
         }
       }
     },
+    "Push the handle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σπρώξε το χερούλι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push the handle"
+          }
+        }
+      }
+    },
+    "Push the handle with the end of the stick." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σπρώξε το χερούλι με την άκρη του ξυλακιού."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push the handle with the end of the stick."
+          }
+        }
+      }
+    },
     "Rest your finger on the mattress." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1209,6 +1379,23 @@
         }
       }
     },
+    "Stick" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξυλάκι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stick"
+          }
+        }
+      }
+    },
     "Stroke the grass with your finger." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1239,6 +1426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take the hand"
+          }
+        }
+      }
+    },
+    "Teddy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αρκούδος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teddy"
           }
         }
       }
@@ -1311,6 +1515,74 @@
         }
       }
     },
+    "The child leans back on the pillow." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί γέρνει πίσω στο μαξιλάρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child leans back on the pillow."
+          }
+        }
+      }
+    },
+    "The child looks at the owl." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί κοιτάζει την κουκουβάγια."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child looks at the owl."
+          }
+        }
+      }
+    },
+    "The child reaches over to the table." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί απλώνει το χέρι στο τραπέζι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child reaches over to the table."
+          }
+        }
+      }
+    },
+    "The child's room at night. An owl night light glows on the table by the bed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδικό δωμάτιο, νύχτα. Στο τραπέζι δίπλα στο κρεβάτι φέγγει μια κουκουβάγια."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child's room at night. An owl night light glows on the table by the bed."
+          }
+        }
+      }
+    },
     "The grass is checked. The child is looking at you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1324,6 +1596,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The grass is checked. The child is looking at you."
+          }
+        }
+      }
+    },
+    "The Kingdom of Why failed to load." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Βασίλειο των Γιατί δεν φόρτωσε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Kingdom of Why failed to load."
           }
         }
       }
@@ -3019,6 +3308,40 @@
         }
       }
     },
+    "Turn the handle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γύρνα το χερούλι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the handle"
+          }
+        }
+      }
+    },
+    "Turn the handle round and round with your finger." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γύρισε το χερούλι γύρω γύρω με το δάχτυλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the handle round and round with your finger."
+          }
+        }
+      }
+    },
     "Turn the light" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3032,6 +3355,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn the light"
+          }
+        }
+      }
+    },
+    "What do you think?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εσύ τι λες;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you think?"
           }
         }
       }
@@ -3117,6 +3457,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where to, chief?"
+          }
+        }
+      }
+    },
+    "Why is it night?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γιατί έχει νύχτα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why is it night?"
           }
         }
       }
