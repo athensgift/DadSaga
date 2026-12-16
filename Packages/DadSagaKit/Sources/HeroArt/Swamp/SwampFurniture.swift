@@ -10,12 +10,12 @@ struct SwampDadBed: View {
                 topLeadingRadius: 22, bottomLeadingRadius: 4, bottomTrailingRadius: 4, topTrailingRadius: 22
             )
             .fill(LinearGradient(
-                colors: [SwampPalette.woodShade, SwampPalette.woodDeep], startPoint: .top, endPoint: .bottom
+                colors: [GamePalette.woodShade, SwampPalette.woodDeep], startPoint: .top, endPoint: .bottom
             ))
             .frame(width: 178, height: 112)
             .offset(y: -24)
-            pillow(SwampPalette.sheet).rotationEffect(.degrees(-5)).offset(x: -38, y: -16)
-            pillow(SwampPalette.sheetShade).rotationEffect(.degrees(7)).offset(x: 40, y: -14)
+            pillow(GamePalette.sheet).rotationEffect(.degrees(-5)).offset(x: -38, y: -16)
+            pillow(GamePalette.sheetShade).rotationEffect(.degrees(7)).offset(x: 40, y: -14)
             UnevenRoundedRectangle(
                 topLeadingRadius: 26, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: 14
             )
@@ -24,87 +24,12 @@ struct SwampDadBed: View {
             ))
             .frame(width: 186, height: 56)
             .offset(y: 24)
-            Capsule().fill(SwampPalette.sheet).frame(width: 178, height: 10).rotationEffect(.degrees(-2))
+            Capsule().fill(GamePalette.sheet).frame(width: 178, height: 10).rotationEffect(.degrees(-2))
         }
     }
 
     private func pillow(_ color: Color) -> some View {
         RoundedRectangle(cornerRadius: 16).fill(color).frame(width: 70, height: 36)
-    }
-}
-
-/// The cot, seen from its foot and from above: the baby on its back, its feet towards us. A firm, flat mattress with a
-/// fitted sheet and nothing else in it (the card `q-w1-cot-check`): all it can hold is the baby.
-struct SwampCot: View {
-    let baby: ArtNode?
-
-    private let frame = LinearGradient(
-        colors: [SwampPalette.woodLight, SwampPalette.wood], startPoint: .top, endPoint: .bottom
-    )
-
-    var body: some View {
-        ZStack {
-            headEnd
-            SwampTrapezoid(inset: 20)
-                .fill(LinearGradient(
-                    colors: [SwampPalette.sheetShade, SwampPalette.sheet], startPoint: .top, endPoint: .bottom
-                ))
-                .frame(width: 166, height: 128)
-                .offset(y: -4)
-            Rectangle().fill(SwampPalette.mattress).frame(width: 166, height: 8).offset(y: 63)
-            side(-1)
-            side(1)
-            if let baby { ArtView(node: baby).scaleEffect(1.18).offset(y: -34) }
-            footEnd
-        }
-    }
-
-    private var headEnd: some View {
-        ZStack {
-            ForEach(0..<7) { index in
-                Capsule().fill(SwampPalette.woodShade).frame(width: 4, height: 40).offset(x: CGFloat(index) * 18 - 54, y: -84)
-            }
-            Capsule().fill(SwampPalette.wood).frame(width: 128, height: 8).offset(y: -104)
-        }
-    }
-
-    private func side(_ side: CGFloat) -> some View {
-        ZStack {
-            ForEach(0..<6) { index in
-                let place = CGFloat(index)
-                Capsule().fill(SwampPalette.woodShade).frame(width: 4, height: 30 + place * 2)
-                    .offset(x: side * (65 + place * 3.6), y: place * 22 - 72)
-            }
-            Capsule().fill(SwampPalette.wood).frame(width: 8, height: 146)
-                .rotationEffect(.degrees(side * -9)).offset(x: side * 76, y: -24)
-        }
-    }
-
-    private var footEnd: some View {
-        ZStack {
-            ForEach(0..<9) { index in
-                Capsule().fill(SwampPalette.wood).frame(width: 5, height: 28).offset(x: CGFloat(index) * 19 - 76, y: 83)
-            }
-            Capsule().fill(frame).frame(width: 178, height: 9).offset(y: 69)
-            Capsule().fill(frame).frame(width: 178, height: 9).offset(y: 98)
-            Capsule().fill(frame).frame(width: 11, height: 78).offset(x: -88, y: 72)
-            Capsule().fill(frame).frame(width: 11, height: 78).offset(x: 88, y: 72)
-        }
-    }
-}
-
-/// Narrower at the far end.
-private struct SwampTrapezoid: Shape {
-    let inset: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-            path.closeSubpath()
-        }
     }
 }
 
@@ -143,46 +68,24 @@ struct SwampFrog: View {
     }
 }
 
-/// The deck itself, with its rug and lantern.
+/// The deck itself, with its rug.
 struct SwampDeck: View {
     var body: some View {
         ZStack {
             Ellipse().fill(.black.opacity(0.3)).frame(width: 384, height: 84).position(x: 195, y: 220)
             RoundedRectangle(cornerRadius: 26)
                 .fill(LinearGradient(
-                    colors: [SwampPalette.woodShade, SwampPalette.woodDeep], startPoint: .top, endPoint: .bottom
+                    colors: [GamePalette.woodShade, SwampPalette.woodDeep], startPoint: .top, endPoint: .bottom
                 ))
                 .frame(width: 372, height: 78)
                 .position(x: 195, y: 202)
             ForEach(0..<4) { index in
-                Capsule().fill(SwampPalette.plankLine.opacity(0.6)).frame(width: 356, height: 2)
+                Capsule().fill(GamePalette.plankLine.opacity(0.6)).frame(width: 356, height: 2)
                     .position(x: 195, y: 178 + CGFloat(index) * 15)
             }
             Ellipse().fill(SwampPalette.rug.opacity(0.45)).frame(width: 190, height: 34).position(x: 112, y: 196)
             Ellipse().stroke(SwampPalette.rugLine.opacity(0.7), lineWidth: 2).frame(width: 172, height: 27)
                 .position(x: 112, y: 196)
-        }
-    }
-}
-
-struct SwampLantern: View {
-    /// 0 to 1.
-    let flicker: Double
-
-    var body: some View {
-        ZStack {
-            Rectangle().fill(SwampPalette.plankLine).frame(width: 4, height: 150).position(x: 199, y: 113)
-            Circle()
-                .fill(RadialGradient(
-                    colors: [SwampPalette.glow.opacity(0.42 + flicker * 0.12), .clear], center: .center, startRadius: 4,
-                    endRadius: 95
-                ))
-                .frame(width: 190)
-                .position(x: 199, y: 40)
-            RoundedRectangle(cornerRadius: 7).fill(SwampPalette.moon)
-                .overlay { RoundedRectangle(cornerRadius: 7).stroke(SwampPalette.plankLine, lineWidth: 3) }
-                .frame(width: 20, height: 28)
-                .position(x: 199, y: 40)
         }
     }
 }

@@ -5,7 +5,7 @@ import Testing
 @Suite("The Swamp's night, drawn")
 struct SwampArtTests {
     /// Every hero with every hair, beard and pair of glasses, every gear, and every look a child can have.
-    private static let casts: [SwampCast] = {
+    static let casts: [SwampCast] = {
         let dads: [HeroFeatures] = HeroFeatures.Hair.allCases.flatMap { hair in
             HeroFeatures.Beard.allCases.map { HeroFeatures(hair: hair, hairColor: .brown, beard: $0) }
         } + HeroFeatures.Glasses.allCases.map { HeroFeatures(hairColor: .brown, glasses: $0) }
@@ -17,11 +17,14 @@ struct SwampArtTests {
         return HeroAvatar.Style.allCases.flatMap { style in
             (0..<count).map { index in
                 SwampCast(
-                    style: style, skin: AvatarSkin.allCases[index % AvatarSkin.allCases.count],
-                    features: dads[index % dads.count],
-                    items: index.isMultiple(of: 2)
-                        ? [.burpCloth, .mug, .duck, .diaperBag] : [.burpClothGold, .thermos, .blocks, .megaBag],
-                    medals: 4, childGender: index.isMultiple(of: 2) ? .girl : .boy,
+                    dad: GameDad(
+                        style: style, skin: AvatarSkin.allCases[index % AvatarSkin.allCases.count],
+                        features: dads[index % dads.count],
+                        items: index.isMultiple(of: 2)
+                            ? [.burpCloth, .mug, .duck, .diaperBag] : [.burpClothGold, .thermos, .blocks, .megaBag],
+                        medals: 4
+                    ),
+                    childGender: index.isMultiple(of: 2) ? .girl : .boy,
                     childSkin: AvatarSkin.allCases[(index + 2) % AvatarSkin.allCases.count],
                     childFeatures: children[index % children.count]
                 )
@@ -35,11 +38,12 @@ struct SwampArtTests {
     func dadsParts() {
         for cast in Self.casts {
             let figure = HeroFigureArt.figure(
-                style: cast.style, skin: cast.skin, features: cast.features, equipment: cast.equipment, pose: .rest,
+                style: cast.dad.style, skin: cast.dad.skin, features: cast.dad.features, equipment: cast.dad.equipment,
+                pose: .rest,
                 isCheering: false
             )
             for path in SwampDadArt.reliedOn {
-                #expect(figure.node(at: path) != nil, "\(cast.style), \(cast.features): \(path)")
+                #expect(figure.node(at: path) != nil, "\(cast.dad.style), \(cast.dad.features): \(path)")
             }
         }
     }
@@ -73,7 +77,7 @@ struct SwampArtTests {
         for cast in Self.casts {
             let dad = SwampDadArt.dad(cast, baby: nil)
             #expect(!parts(of: dad).contains("baby"))
-            checkNodeRules(dad, "\(cast.style) beside the cot")
+            checkNodeRules(dad, "\(cast.dad.style) beside the cot")
         }
     }
 
@@ -104,8 +108,8 @@ struct SwampArtTests {
     func everyNodeFollowsTheRules() {
         for cast in Self.casts {
             for mood in SwampBabyMood.allCases {
-                checkNodeRules(SwampDadArt.dad(cast, baby: mood, isHugging: mood == .sobbing), "\(cast.style) \(mood)")
-                checkNodeRules(SwampDadArt.dad(cast, baby: mood, bottle: 0.5), "\(cast.style) bottle")
+                checkNodeRules(SwampDadArt.dad(cast, baby: mood, isHugging: mood == .sobbing), "\(cast.dad.style) \(mood)")
+                checkNodeRules(SwampDadArt.dad(cast, baby: mood, bottle: 0.5), "\(cast.dad.style) bottle")
                 for body in SwampBabyArt.Body.allCases {
                     checkNodeRules(SwampBabyArt.baby(cast, mood: mood, body: body), "\(body) \(mood)")
                 }

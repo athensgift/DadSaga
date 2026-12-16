@@ -79,7 +79,7 @@ public struct SwampStage: View {
         let pose = time.map { HeroPose(time: $0) } ?? .rest
         if case .onMat(let progress, let way) = picture {
             SwampMat(
-                baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast, progress: progress,
+                baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast.dad, progress: progress,
                 way: Self.designSize.width * way, isResting: isResting
             )
         } else {
@@ -89,15 +89,15 @@ public struct SwampStage: View {
 
     private func deck(time: TimeInterval, pose: HeroPose) -> some View {
         // On the water it is never quite still, except under a sleeping baby.
-        let bob = isResting || picture == .inCot ? 0 : SwampMotion.wave(time / 5) * 0.5
+        let bob = isResting || picture == .inCot ? 0 : GameMotion.wave(time / 5) * 0.5
         let isFrogSinging = comforting == .singing || comforting == .rocking
         return ZStack {
             ZStack {
                 SwampReeds().position(x: 366, y: 88)
                 SwampDeck()
                 SwampDadBed().position(x: 104, y: 128)
-                SwampLantern(flicker: 0.5 + SwampMotion.wave(time / 3.1) * 0.5)
-                SwampCot(baby: picture == .inCot ? SwampBabyArt.baby(cast, mood: mood, body: .onBack) : nil)
+                GameLantern(flicker: 0.5 + GameMotion.wave(time / 3.1) * 0.5).position(x: 199, y: 40)
+                GameCot(baby: picture == .inCot ? SwampBabyArt.baby(cast, mood: mood, body: .onBack) : nil)
                     .scaleEffect(0.9)
                     .position(x: 291, y: 108)
                 figure(pose: pose)
@@ -111,10 +111,10 @@ public struct SwampStage: View {
             .rotationEffect(.degrees(isResting || picture == .inCot ? 0 : sway + bob), anchor: UnitPoint(x: 0.5, y: 0.72))
             SwampFrog(
                 activity: picture == .inCot ? .asleep : isFrogSinging ? .singing : .watching,
-                beat: SwampMotion.wave(time / 1.6)
+                beat: GameMotion.wave(time / 1.6)
             )
-            .position(x: 318, y: 276 + SwampMotion.wave(time / 4) * 1.5)
-            lily.position(x: 64, y: 286 + SwampMotion.wave(time / 4.6) * 1.5)
+            .position(x: 318, y: 276 + GameMotion.wave(time / 4) * 1.5)
+            lily.position(x: 64, y: 286 + GameMotion.wave(time / 4.6) * 1.5)
         }
     }
 
@@ -155,7 +155,7 @@ public struct SwampStage: View {
         default: 0
         }
         ForEach(0..<arcs, id: \.self) { index in
-            let pulse = isResting ? 1 : 0.75 + 0.25 * SwampMotion.wave(time / 0.9 - Double(index) * 0.2)
+            let pulse = isResting ? 1 : 0.75 + 0.25 * GameMotion.wave(time / 0.9 - Double(index) * 0.2)
             Circle()
                 .trim(from: 0.44, to: 0.56)
                 .stroke(SwampPalette.cry.opacity((0.9 - Double(index) * 0.22) * pulse),
@@ -167,7 +167,7 @@ public struct SwampStage: View {
 
     private func notes(time: TimeInterval) -> some View {
         ForEach(0..<3) { index in
-            let rise = isResting ? Double(index + 1) / 4 : SwampMotion.cycle(time / 3.6 + Double(index) / 3)
+            let rise = isResting ? Double(index + 1) / 4 : GameMotion.cycle(time / 3.6 + Double(index) / 3)
             Image(systemName: index == 1 ? "music.quarternote.3" : "music.note")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(SwampPalette.firefly)
@@ -178,7 +178,7 @@ public struct SwampStage: View {
 
     private func sleep(time: TimeInterval) -> some View {
         ForEach(0..<2) { index in
-            let drift = isResting ? 0 : SwampMotion.wave(time / 4 + Double(index) / 3) * 2
+            let drift = isResting ? 0 : GameMotion.wave(time / 4 + Double(index) / 3) * 2
             Image(systemName: "zzz")
                 .font(.system(size: 16 - CGFloat(index) * 5, weight: .black))
                 .foregroundStyle(.white.opacity(0.8 - Double(index) * 0.15))
@@ -190,7 +190,7 @@ public struct SwampStage: View {
 /// Changing the nappy, from above, on the dad's bed: his hand stays on the baby all along.
 private struct SwampMat: View {
     let baby: ArtNode
-    let hand: SwampCast
+    let hand: GameDad
     let progress: Double
     let way: Double
     /// The nappies change places without sliding.
@@ -225,7 +225,7 @@ private struct SwampMat: View {
 
     private func nappy(isClean: Bool) -> some View {
         UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 34, bottomTrailingRadius: 34, topTrailingRadius: 12)
-            .fill(isClean ? SwampPalette.sheet : SwampPalette.sheetShade)
+            .fill(isClean ? GamePalette.sheet : GamePalette.sheetShade)
             .overlay(alignment: .top) {
                 HStack {
                     Capsule().fill(SwampPalette.matEdge).frame(width: 16, height: 8)

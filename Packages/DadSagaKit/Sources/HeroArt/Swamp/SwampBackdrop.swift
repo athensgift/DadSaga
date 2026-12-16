@@ -116,7 +116,7 @@ private struct SwampLandscape {
                 path.move(to: CGPoint(x: 0, y: horizon + 2))
                 for step in 0...60 {
                     let across = Double(step) / 60
-                    let rise = height + SwampMotion.wave(across * turns) * 12 + SwampMotion.wave(across * turns * 2.7 + 0.2) * 6
+                    let rise = height + GameMotion.wave(across * turns) * 12 + GameMotion.wave(across * turns * 2.7 + 0.2) * 6
                     path.addLine(to: CGPoint(x: across * size.width, y: horizon - rise * unit))
                 }
                 path.addLine(to: CGPoint(x: size.width, y: horizon + 2))
@@ -179,7 +179,7 @@ private struct SwampLandscape {
     func drawMist(in context: inout GraphicsContext, time: TimeInterval) {
         let strength = 0.6 * (1 - calm) + 0.04
         for index in 0..<6 {
-            let drift = SwampMotion.wave(time / 23 + Double(index) * 0.37) * 26
+            let drift = GameMotion.wave(time / 23 + Double(index) * 0.37) * 26
             let radius = 190 * unit
             let centre = CGPoint(
                 x: (CGFloat((index * 130) % 420) / 420) * size.width + drift, y: horizon + CGFloat(index * 48 - 90) * unit
@@ -208,10 +208,10 @@ private struct SwampLandscape {
             let above = horizon * (0.72 + CGFloat((index * 47) % 130) / 520)
             let below = horizon + (size.height - horizon) * (0.35 + CGFloat((index * 31) % 60) / 100)
             let spot = CGPoint(
-                x: CGFloat((index * 83) % 337 + 26) / 390 * size.width + SwampMotion.wave(time / 9 + phase) * 14,
-                y: (isOverWater ? below : above) + SwampMotion.wave(time / 7 + phase * 2) * 10
+                x: CGFloat((index * 83) % 337 + 26) / 390 * size.width + GameMotion.wave(time / 9 + phase) * 14,
+                y: (isOverWater ? below : above) + GameMotion.wave(time / 7 + phase * 2) * 10
             )
-            let glow = lit * (0.7 + 0.3 * SwampMotion.wave(time / 2.6 + phase))
+            let glow = lit * (0.7 + 0.3 * GameMotion.wave(time / 2.6 + phase))
             context.fill(
                 circle(spot, 11 * unit),
                 with: .radialGradient(

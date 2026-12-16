@@ -1,0 +1,37 @@
+import Application
+import Domain
+
+// MARK: The worlds' games
+
+extension HomeViewModel {
+    /// The game of the world home shows. Each says for which child it is (ADR-0136 §3).
+    func gameInvitation(_ overview: HomeOverview) -> GameInvitation? {
+        switch overview.shownWorld?.id {
+        case SwampNight.worldID: swampNight(overview)
+        default: nil
+        }
+    }
+
+    /// Only for a born child, since it draws a baby (ADR-0133 §7).
+    private func swampNight(_ overview: HomeOverview) -> GameInvitation? {
+        guard overview.child.isBorn, let child = companions(overview).first(where: { $0.id == overview.child.id })
+        else { return nil }
+        return GameInvitation(
+            title: strings.text("A night in the Swamp"),
+            detail: strings.text("A minute or two, just the two of you."),
+            symbol: "moon.stars.fill",
+            game: .swampNight(SwampPlayers(dad: dadLook(overview), child: child))
+        )
+    }
+
+    private func dadLook(_ overview: HomeOverview) -> GameDadLook {
+        let profile = overview.profile
+        return GameDadLook(
+            hero: HeroLook(look: overview.catalog.hero(for: profile)?.look),
+            heroSkin: SkinToneChoice(profile.dadSkinTone),
+            heroAppearance: DadAppearanceChoice(profile.dadAppearance),
+            gear: overview.equippedGear.compactMap { HeroGearLook(look: $0.look) },
+            medals: overview.progress.allDefeatedBossIDs.count
+        )
+    }
+}

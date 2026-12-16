@@ -1,0 +1,28 @@
+import SwiftUI
+
+/// The game being played, whichever world's it is (ADR-0136 §3).
+public enum OpenGame: Identifiable {
+    case swampNight(SwampNightViewModel)
+
+    public var id: ObjectIdentifier {
+        switch self {
+        case .swampNight(let viewModel): ObjectIdentifier(viewModel)
+        }
+    }
+}
+
+extension View {
+    /// Plays `game` full screen while it is set: a tilt or a drag can't pull it down as it would a sheet
+    /// (ADR-0133 §7). Closing sets it back to `nil`, as does whatever closes it from outside (a link).
+    func openGame(_ game: Binding<OpenGame?>) -> some View {
+        #if os(iOS)
+        fullScreenCover(item: game) { shown in
+            switch shown {
+            case .swampNight(let viewModel): SwampNightView(viewModel: viewModel) { game.wrappedValue = nil }
+            }
+        }
+        #else
+        self
+        #endif
+    }
+}

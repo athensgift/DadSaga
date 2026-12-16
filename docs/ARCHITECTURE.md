@@ -62,7 +62,7 @@ only; Android is Kotlin and Compose with Material 3, minSdk 33, targetSdk 36, co
 | `Data` | `Application`, `Domain` | Repositories, DTOs, mappers, the content JSON, SwiftData, Vision. No SwiftUI. |
 | `Presentation` | `Application`, `Domain`, `DesignSystem`, `HeroArt`, `Localization`, `FilmKit` | View models and SwiftUI views; draws the film. No `Data`, SwiftData or CloudKit. |
 | `DesignSystem` | nothing | Tokens (`DSColor`, `DSSpacing`, `DSFont`) and reusable components. No game knowledge beyond the names of its looks (`boss`, `xp`, `legendary`, the hero's ink). |
-| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer, and the mini-game's place in plain SwiftUI. |
+| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer, and the worlds' games' places in plain SwiftUI, with what they share (`Games/`). |
 | `WidgetPresentation` | `Application`, `Domain`, `Localization` | What the widget shows. No SwiftUI, no WidgetKit. |
 | `Localization` | `Domain` | The UI String Catalog, shared by the app's and the widget's presenters. No SwiftUI. |
 | `SagaMusic` | nothing | The film's tracks and `soundtracks.json`; linked by the app only. |
@@ -291,11 +291,11 @@ in `contract/content/valid/`.
   hair styles; onboarding doesn't ask.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
-- **The mini-game's script (iOS):** `Games/swamp-night.json` is outside the catalog, with its own repository and checks,
-  so a broken script closes only the game. A line about health or safety names its source card. Android packages only the
-  files at the top of the folder, and `contract/` doesn't record it.
+- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`), outside the catalog, with a repository of
+  its own and one check for all (`GameScriptValidator`), so a broken script closes only its game. A line about health or
+  safety names its source card. Android packages only the files at the top of the folder, and `contract/` records none.
 
-Decided by: [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
+Decided by: [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1, [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
 [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
 [ADR-0082](adr/0082-new-sibling-waits-and-quests-never-weekly.md),
@@ -390,7 +390,11 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   [ADR-0023](adr/0023-home-screen-widget.md)
 - **Unsaved changes:** every editor keeps them, a link waits for them, and the question never records.
   [ADR-0113](adr/0113-android-links.md), [ADR-0050](adr/0050-unsaved-changes-on-every-editor.md)
-- **Mini-game (iOS, debug builds only until its release):** "A night in the Swamp" opens full screen from home while the
+- **The worlds' games (iOS, debug builds only until their release):** home has one way in for whichever game the shown
+  world has (`GameInvitation`, `OpenGame`). `GameScreen` is the screen around any game's picture and `GameNarrator` says
+  its lines; the rules, script, gestures and place are each game's own. There is no engine.
+  [ADR-0136](adr/0136-what-the-worlds-games-share.md)
+- **The Swamp's game:** "A night in the Swamp" opens full screen from home while the
   Swamp is shown for a born child. The rules are Domain's `SwampNight` and `RockingMeter`, the picture HeroArt's
   `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks or
   gives the bottle. Nothing is stored or earned, and every night ends with the baby on its back in the cot.

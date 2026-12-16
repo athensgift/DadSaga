@@ -29,7 +29,7 @@ struct GetSwampNightUseCaseTests {
     )
 
     private static let script = SwampScript(
-        opening: [SwampLine(text: LocalizedText(el: "Νύχτα", en: "Night"))],
+        opening: [GameLine(text: LocalizedText(el: "Νύχτα", en: "Night"))],
         comforts: [:], holding: [], gently: [], awake: [], drowsy: [], foundEndings: [], unfoundEndings: []
     )
 

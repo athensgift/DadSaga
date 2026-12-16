@@ -16,18 +16,8 @@ public actor BundledSwampScriptRepository: SwampScriptRepository {
         if let cached { return cached }
         // By its name alone: the bundle's resources are flattened.
         let script = try dataSource.decode(SwampScriptDTO.self, resource: "swamp-night").toDomain()
-        try Self.validate(script)
+        try GameScriptValidator.validate(script.pools)
         cached = script
         return script
-    }
-
-    /// The game says one line of a pool at each moment, so none may be empty, nor any line blank in a language.
-    static func validate(_ script: SwampScript) throws {
-        for (name, lines) in script.pools {
-            let texts = lines.flatMap { [$0.text.el, $0.text.en] }
-            guard !texts.isEmpty, texts.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
-                throw ContentDataError.emptyText(itemID: name)
-            }
-        }
     }
 }

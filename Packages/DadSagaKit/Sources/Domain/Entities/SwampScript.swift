@@ -1,56 +1,44 @@
-/// One line of the Swamp's night, shown over the picture and read by VoiceOver (ADR-0133 §3).
-public struct SwampLine: Hashable, Sendable {
-    public let text: LocalizedText
-    /// The card a line about health or safety comes from; `nil` for a line that states nothing of the kind.
-    public let sourceCardID: String?
-
-    public init(text: LocalizedText, sourceCardID: String? = nil) {
-        self.text = text
-        self.sourceCardID = sourceCardID
-    }
-}
-
 /// The words of the Swamp's night (ADR-0133 §3). Every pool has at least one line, and every comfort its reactions:
 /// the Data layer checks it when it loads the script.
 public struct SwampScript: Hashable, Sendable {
     /// What one comfort says: as it starts, and how the baby took it.
     public struct Reactions: Hashable, Sendable {
         /// Also said when the baby is calm and awake, so it never mentions crying.
-        public let during: [SwampLine]
+        public let during: [GameLine]
         /// It wasn't tonight's answer. Kind and funny, never "wrong".
-        public let tried: [SwampLine]
+        public let tried: [GameLine]
         /// It was: the crying stops.
-        public let answer: [SwampLine]
+        public let answer: [GameLine]
 
-        public init(during: [SwampLine], tried: [SwampLine], answer: [SwampLine]) {
+        public init(during: [GameLine], tried: [GameLine], answer: [GameLine]) {
             self.during = during
             self.tried = tried
             self.answer = answer
         }
     }
 
-    public let opening: [SwampLine]
+    public let opening: [GameLine]
     public let comforts: [Comfort: Reactions]
     /// While he only holds the baby.
-    public let holding: [SwampLine]
+    public let holding: [GameLine]
     /// After an abrupt move of the phone.
-    public let gently: [SwampLine]
-    public let awake: [SwampLine]
-    public let drowsy: [SwampLine]
+    public let gently: [GameLine]
+    public let awake: [GameLine]
+    public let drowsy: [GameLine]
     /// He found what the baby wanted.
-    public let foundEndings: [SwampLine]
+    public let foundEndings: [GameLine]
     /// It passed, and nobody knows what it was.
-    public let unfoundEndings: [SwampLine]
+    public let unfoundEndings: [GameLine]
 
     public init(
-        opening: [SwampLine],
+        opening: [GameLine],
         comforts: [Comfort: Reactions],
-        holding: [SwampLine],
-        gently: [SwampLine],
-        awake: [SwampLine],
-        drowsy: [SwampLine],
-        foundEndings: [SwampLine],
-        unfoundEndings: [SwampLine]
+        holding: [GameLine],
+        gently: [GameLine],
+        awake: [GameLine],
+        drowsy: [GameLine],
+        foundEndings: [GameLine],
+        unfoundEndings: [GameLine]
     ) {
         self.opening = opening
         self.comforts = comforts
@@ -63,8 +51,8 @@ public struct SwampScript: Hashable, Sendable {
     }
 
     /// Every pool of lines, with a name for an error or a test to point at.
-    public var pools: [(name: String, lines: [SwampLine])] {
-        let reactions = Comfort.allCases.flatMap { comfort -> [(name: String, lines: [SwampLine])] in
+    public var pools: [(name: String, lines: [GameLine])] {
+        let reactions = Comfort.allCases.flatMap { comfort -> [(name: String, lines: [GameLine])] in
             let pool = comforts[comfort]
             return [
                 ("\(comfort.rawValue).during", pool?.during ?? []),
