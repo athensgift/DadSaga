@@ -47,7 +47,7 @@ struct SwampNightPicture: View {
 // MARK: - The picture's own words
 
 extension SwampCast {
-    init(_ players: SwampPlayers) {
+    init(_ players: GamePlayers) {
         self.init(
             dad: GameDad(players.dad),
             childGender: players.child.gender.avatarGender,

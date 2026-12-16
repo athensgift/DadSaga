@@ -65,11 +65,17 @@ struct PlainsPlay {
     var depth: Double { PlainsLawn.scale(at: child.y) }
     var childScale: Double { Self.unit * depth }
 
-    /// On which side of the child his hand is; without one, where the lawn has more room. Once round, of where it set off:
-    /// his hand stays the same one while the child goes past it.
+    /// How near the middle of the child his hand is while it goes over to the other side, in lawn widths.
+    private static let crossing = 0.1
+
+    /// On which side of the child his hand is: -1 or 1, and between them only while it goes over to the other. Without one,
+    /// where the lawn has more room. Once round, of where it set off: his hand stays the same one while the child goes past it.
     var side: Double {
         guard let hand = moment.hand else { return moment.child.x > 0.5 ? -1 : 1 }
-        return hand.x < moment.child.x ? -1 : 1
+        let across = (hand.x - moment.child.x) / Self.crossing
+        // Only as they walk, with nothing in their hands: the stick never passes in front of its face.
+        guard case .walking = moment.act else { return across < 0 ? -1 : 1 }
+        return min(1, max(-1, across))
     }
 
     var sitsOnBlanket: Bool {
