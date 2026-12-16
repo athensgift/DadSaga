@@ -308,6 +308,23 @@
         }
       }
     },
+    "A morning on the grass. The child leads." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα πρωί στο γρασίδι. Μπροστά πάει το παιδί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A morning on the grass. The child leads."
+          }
+        }
+      }
+    },
     "A night in the Swamp" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -393,6 +410,23 @@
         }
       }
     },
+    "An ant with a crumb, in the grass in front of the child." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα μυρμήγκι με ένα ψίχουλο, στο γρασίδι μπροστά στο παιδί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An ant with a crumb, in the grass in front of the child."
+          }
+        }
+      }
+    },
     "An evening in the Harbour" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -423,6 +457,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another evening"
+          }
+        }
+      }
+    },
+    "Another morning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλο ένα πρωί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another morning"
           }
         }
       }
@@ -495,6 +546,23 @@
         }
       }
     },
+    "By the bench, the child is holding both arms up to you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δίπλα στο παγκάκι, το παιδί σηκώνει τα χέρια του σ' εσένα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By the bench, the child is holding both arms up to you."
+          }
+        }
+      }
+    },
     "Car seat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -525,6 +593,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carry the teddy to the seat with your finger, and let go there."
+          }
+        }
+      }
+    },
+    "Check the grass" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ψάξε το γρασίδι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the grass"
           }
         }
       }
@@ -631,6 +716,40 @@
         }
       }
     },
+    "Early morning, wet grass. The child sits on a blanket, between two pairs of shoes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νωρίς το πρωί, βρεγμένο γρασίδι. Το παιδί κάθεται σε μια κουβέρτα, ανάμεσα σε δύο ζευγάρια παπούτσια."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early morning, wet grass. The child sits on a blanket, between two pairs of shoes."
+          }
+        }
+      }
+    },
+    "Go along" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πήγαινε δίπλα του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go along"
+          }
+        }
+      }
+    },
     "Go on" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -682,6 +801,40 @@
         }
       }
     },
+    "Have a good day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καλή μέρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a good day"
+          }
+        }
+      }
+    },
+    "How do you set off today?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πώς ξεκινάτε σήμερα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do you set off today?"
+          }
+        }
+      }
+    },
     "Into the cot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -695,6 +848,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Into the cot"
+          }
+        }
+      }
+    },
+    "Keep your finger beside them. At each stop, touch again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το δάχτυλό σου δίπλα του. Σε κάθε στάση, άγγιξε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your finger beside them. At each stop, touch again."
           }
         }
       }
@@ -750,6 +920,23 @@
         }
       }
     },
+    "Lift the child up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σήκωσε το παιδί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift the child up"
+          }
+        }
+      }
+    },
     "Lift the teddy up and out of the seat." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -784,6 +971,40 @@
         }
       }
     },
+    "Make a bridge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάνε γέφυρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a bridge"
+          }
+        }
+      }
+    },
+    "Move your hand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κούνα το χέρι σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move your hand"
+          }
+        }
+      }
+    },
     "Nappy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -797,6 +1018,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nappy"
+          }
+        }
+      }
+    },
+    "On all fours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μπουσουλώντας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On all fours"
+          }
+        }
+      }
+    },
+    "On the blanket" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στην κουβέρτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the blanket"
+          }
+        }
+      }
+    },
+    "On two feet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στα πόδια του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On two feet"
+          }
+        }
+      }
+    },
+    "Open your palm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιξε την παλάμη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your palm"
           }
         }
       }
@@ -916,6 +1205,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rock"
+          }
+        }
+      }
+    },
+    "Stroke the grass with your finger." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χάιδεψε το γρασίδι με το δάχτυλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stroke the grass with your finger."
+          }
+        }
+      }
+    },
+    "Take the hand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πιάσε το χέρι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the hand"
+          }
+        }
+      }
+    },
+    "The child has let go of your finger." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί άφησε το δάχτυλό σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child has let go of your finger."
+          }
+        }
+      }
+    },
+    "The child has sat down and is looking at you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί κάθισε και σε κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child has sat down and is looking at you."
+          }
+        }
+      }
+    },
+    "The child has turned round and is holding out a hand to you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί γύρισε και σου απλώνει το χέρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child has turned round and is holding out a hand to you."
+          }
+        }
+      }
+    },
+    "The child is holding a stick out to you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί σού δίνει ένα ξυλάκι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child is holding a stick out to you."
+          }
+        }
+      }
+    },
+    "The grass is checked. The child is looking at you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το γρασίδι το έψαξες. Το παιδί σε κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The grass is checked. The child is looking at you."
+          }
+        }
+      }
+    },
+    "The Plains failed to load." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Πεδιάδα δεν φόρτωσε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Plains failed to load."
+          }
+        }
+      }
+    },
+    "The sun is low, and your hand has a long shadow. The child is after it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο ήλιος είναι χαμηλά και το χέρι σου έχει μεγάλη σκιά. Το παιδί την κυνηγάει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sun is low, and your hand has a long shadow. The child is after it."
+          }
+        }
+      }
+    },
+    "The two of you are out on the grass. The child leads." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είστε οι δυο σας στο γρασίδι. Μπροστά πάει το παιδί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two of you are out on the grass. The child leads."
+          }
+        }
+      }
+    },
+    "The two of you on the bench. In the dew, the way you came." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι δυο σας στο παγκάκι. Στη δροσιά φαίνεται από πού ήρθατε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two of you on the bench. In the dew, the way you came."
           }
         }
       }
@@ -2624,6 +3100,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When they arrive, untick “Not born yet” in My family."
+          }
+        }
+      }
+    },
+    "Where to, chief?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πού πάμε, αρχηγέ;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where to, chief?"
           }
         }
       }
