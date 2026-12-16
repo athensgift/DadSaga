@@ -292,12 +292,13 @@ in `contract/content/valid/`.
   hair styles; onboarding doesn't ask.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
-- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`), outside the
-  catalog, with a repository of its own and one check for all (`GameScriptValidator`), so a broken script closes only
-  its game. A line about health or safety names its source card. Android packages only the files at the top of the
-  folder, and `contract/` records none.
+- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`,
+  `plains-morning.json`), outside the catalog, with a repository of its own and one check for all
+  (`GameScriptValidator`), so a broken script closes only its game. A line about health or safety names its source card.
+  Android packages only the files at the top of the folder, and `contract/` records none.
 
-Decided by: [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3, [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
+Decided by: [ADR-0140](adr/0140-a-morning-in-the-plains.md) §3, [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3,
+[ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
 [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
 [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
@@ -408,6 +409,9 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
   The last evening is kept in memory only, so the next one differs.
   [ADR-0138](adr/0138-the-harbours-screen.md), [ADR-0137](adr/0137-an-evening-in-the-harbour.md)
+- **The Plains' game:** "Where to, chief?", a child who leads and a finger that is the hand it holds. Only its rules and
+  words are here so far: Domain's `PlainsMorning` and `plains-morning.json`, with no drawing, no screen and no way in.
+  [ADR-0140](adr/0140-a-morning-in-the-plains.md)
 
 ## 11. Android and the contract
 
