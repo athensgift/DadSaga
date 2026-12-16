@@ -37,7 +37,8 @@ child, and stays there. A finger that rests on the picture as he presses does no
 
 ### 4. What moves by itself
 The child's surprise, its going off, and the hedgehog: once in the second find and once on the bench. The small steps, the tug
-before a turn and what is put in his hand are soft taps, with the app's setting for them.
+before a turn and what is put in his hand are soft taps, with the app's setting for them. Where the
+child sits down or gets up, or his hand changes its hold, the one picture melts into the other in a fifth of a second.
 
 ### 5. Reduce Motion
 The child is drawn from one place to the next, 0.16 of the lawn at most apart, and each fades into the other. His finger counts from
