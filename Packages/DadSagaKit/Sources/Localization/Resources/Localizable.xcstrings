@@ -920,6 +920,91 @@
         }
       }
     },
+    "Tip the bottle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γείρε το μπιμπερό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip the bottle"
+          }
+        }
+      }
+    },
+    "Change the nappy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλαξε την πάνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the nappy"
+          }
+        }
+      }
+    },
+    "Sing a little" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τραγούδα λίγο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sing a little"
+          }
+        }
+      }
+    },
+    "Hold them close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτα το κοντά σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold them close"
+          }
+        }
+      }
+    },
+    "Try something, or just hold the baby." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δοκίμασε κάτι, ή απλώς κράτα το αγκαλιά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try something, or just hold the baby."
+          }
+        }
+      }
+    },
     "Rock once" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1914,19 +1999,19 @@
         }
       }
     },
-    "Slide the old nappy to the right, then bring in the clean one the same way." : {
+    "Slide right twice: the old nappy goes, the clean one comes." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σύρε την παλιά πάνα προς τα δεξιά, κι ύστερα φέρε την καθαρή με τον ίδιο τρόπο."
+            "value" : "Σύρε δύο φορές προς τα δεξιά: φεύγει η παλιά πάνα, έρχεται η καθαρή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slide the old nappy to the right, then bring in the clean one the same way."
+            "value" : "Slide right twice: the old nappy goes, the clean one comes."
           }
         }
       }

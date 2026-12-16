@@ -57,8 +57,11 @@ records it with its rules and its words. Accepted by the owner's merge of its pu
 
 ### 4. The length
 With his finger beside the child and every line read to its end, they sit on the bench after about 43 seconds, and the last
-line has been read by about 48, some 3 seconds either side with the shortest and the longest lines. A tap on the words makes it
-shorter. A Data test reckons it for every pair, surprise and way in both languages, and fails when a longer line breaks it.
+line has been read by about 48, some 3 seconds either side with the shortest and the longest lines. A tap on the words' card makes
+it shorter. A Data test reckons it for every pair, surprise and way in both languages, and fails when a longer line breaks it.
+
+The hints aren't in this. They come with the screen, and each has its own reading time the first time in a game (ADR-0139 §2),
+so the screen has to keep them few and short for the morning to stay near this length.
 
 ## Rejected
 - **The dad follows by himself** when the finger rests, so that a morning always ends: what he should have done would be done

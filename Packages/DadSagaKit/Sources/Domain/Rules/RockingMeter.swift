@@ -2,7 +2,7 @@ import Foundation
 
 /// What the dad's hands do for the baby, at one moment.
 public enum Handling: Hashable, Sendable {
-    /// No gesture. The hero goes on by himself.
+    /// No gesture: what he is doing stays where it is.
     case still
     /// The gesture of what he is doing: rocking, stroking, holding close, tipping the bottle.
     case gentle
