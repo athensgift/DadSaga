@@ -28,6 +28,10 @@ struct RainyDayTests {
                 day.carry(piece, near: turn % 19 < 9 ? 1 : 0)
             } else if turn == 190 {
                 day.letGo(piece, at: .right)
+            } else if turn == 195, day.onHisArm == piece {
+                // The child had hung it on him: he takes it off, and holds it out.
+                day.carry(piece, near: 0)
+                day.letGo(piece, at: .right)
             }
         case .hammers:
             day.act()
