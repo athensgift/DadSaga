@@ -77,7 +77,7 @@ struct LookMenuRows: View {
 }
 
 /// One part of the look: its name and the menu of its options, side by side while both fit on one line, otherwise the
-/// name above the value, as `SkinToneRow`: «Με χωρίστρα στο πλάι» doesn't fit beside «Μαλλιά» at the larger text sizes.
+/// name above the value, as `SkinToneRow`: «Χωρίστρα στο πλάι» doesn't fit beside «Μαλλιά» at the larger text sizes.
 private struct LookMenuRow: View {
     let row: AppearanceRow
     let onSelect: (String) -> Void
