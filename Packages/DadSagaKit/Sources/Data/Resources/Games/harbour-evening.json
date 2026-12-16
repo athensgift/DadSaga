@@ -101,7 +101,7 @@
     ],
     "food": [
       { "el": "Μια βάρκα ανάβει: φέρνει φαγητό. Δεν ζήτησες «ό,τι να 'ναι, όποτε να 'ναι». Ζήτησες φακές, την Τρίτη.", "en": "A boat lights up: it's bringing food. You didn't ask for “anything, any time”. You asked for lentil soup, Tuesday.", "sourceCardID": "q-w0-your-team" },
-      { "el": "Ένα φως απαντάει. Είναι το φαγητό: ένα ταψί παστίτσιο, την Πέμπτη, όπως το ζήτησες. Η βοήθεια θέλει οδηγίες.", "en": "A light answers. That's the food: a tray of pastitsio, Thursday, as you asked. Help needs instructions.", "sourceCardID": "q-w0-your-team" }
+      { "el": "Ένα φως απαντάει. Είναι το φαγητό: μια κατσαρόλα κοκκινιστό, την Πέμπτη, όπως το ζήτησες. Η βοήθεια θέλει οδηγίες.", "en": "A light answers. That's the food: a pot of stew, Thursday, as you asked. Help needs instructions.", "sourceCardID": "q-w0-your-team" }
     ],
     "roughHours": [
       { "el": "Μια βάρκα φέγγει μέσα στην ομίχλη: ο άνθρωπος για τις δύσκολες ώρες. Το ξέρει, του το 'χεις πει.", "en": "A boat glows in the mist. That's who you call in the rough hours. They know: you've told them.", "sourceCardID": "q-w0-your-team" },
@@ -128,7 +128,7 @@
   },
   "sea": [
     { "el": "Το αρκουδάκι στην αγκαλιά σου, η θάλασσα μπροστά. Δεν χρειάζεται να πεις τίποτα.", "en": "The teddy in your arms, the sea in front of you. You don't have to say anything." },
-    { "el": "Οι φανοί άναψαν όλοι. Κρατάς το αρκουδάκι και κοιτάτε τη θάλασσα.", "en": "All the lamps are lit. You hold the teddy, and you both watch the sea." },
+    { "el": "Οι φανοί άναψαν όλοι. Κρατάς το αρκουδάκι κι ακούτε τη θάλασσα.", "en": "All the lamps are lit. You hold the teddy, and you both listen to the sea." },
     { "el": "Ησυχία. Εσύ, ένα αρκουδάκι, η θάλασσα. Κι ο γλάρος, για μια φορά αμίλητος.", "en": "Quiet. You, a teddy, the sea. And the gull, silent for once." }
   ],
   "closing": [
