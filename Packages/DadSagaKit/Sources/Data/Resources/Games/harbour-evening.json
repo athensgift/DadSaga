@@ -47,7 +47,7 @@
     ],
     "liftedOut": [
       { "el": "Φτάσατε, άρα βγαίνει. Το κάθισμα είναι για τη διαδρομή, όχι για ύπνο.", "en": "You've arrived, so out it comes. The seat is for the journey, not for sleep.", "sourceCardID": "q-w0-car-seat" },
-      { "el": "Τέλος διαδρομής, και βγαίνει. Το ίδιο κι ένα μωρό: βγαίνει και ξαπλώνει σε επίπεδη επιφάνεια.", "en": "End of the ride, and out it comes. So does a baby: out, and down on a flat surface.", "sourceCardID": "q-w0-car-seat" }
+      { "el": "Τέλος διαδρομής, και βγαίνει. Το ίδιο κι ένα μωρό: βγαίνει και ξαπλώνει σε επίπεδη, σκληρή επιφάνεια.", "en": "End of the ride, and out it comes. So does a baby: out, and down on a firm, flat surface.", "sourceCardID": "q-w0-car-seat" }
     ]
   },
   "cot": {

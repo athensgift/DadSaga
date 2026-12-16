@@ -512,19 +512,19 @@
         }
       }
     },
-    "Carry the teddy with your finger, and let go over the seat." : {
+    "Carry the teddy to the seat with your finger, and let go there." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κράτα το αρκουδάκι με το δάχτυλο κι άφησέ το πάνω από το κάθισμα."
+            "value" : "Φέρε το αρκουδάκι με το δάχτυλο ως το κάθισμα κι άφησέ το εκεί."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carry the teddy with your finger, and let go over the seat."
+            "value" : "Carry the teddy to the seat with your finger, and let go there."
           }
         }
       }
@@ -2169,19 +2169,19 @@
         }
       }
     },
-    "The cot, empty. The presents are in the loft beside it." : {
+    "The cot, cleared: only its mattress. The presents are in the loft beside it." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η κούνια, άδεια. Τα δώρα είναι στο πατάρι, δίπλα της."
+            "value" : "Η κούνια, μόνο με το στρώμα της. Τα δώρα είναι στο πατάρι, δίπλα της."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The cot, empty. The presents are in the loft beside it."
+            "value" : "The cot, cleared: only its mattress. The presents are in the loft beside it."
           }
         }
       }

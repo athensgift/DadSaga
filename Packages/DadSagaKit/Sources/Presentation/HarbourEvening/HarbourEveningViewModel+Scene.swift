@@ -29,7 +29,7 @@ extension HarbourEveningViewModel {
     private func hint(_ act: HarbourEvening.Act) -> String {
         switch act {
         case .pull: strings.text("Drag down the picture, again and again: the rope comes with you.")
-        case .lower: strings.text("Carry the teddy with your finger, and let go over the seat.")
+        case .lower: strings.text("Carry the teddy to the seat with your finger, and let go there.")
         case .straighten: strings.text("Stroke the teddy until it sits straight.")
         case .buckle: strings.text("Slide the straps down until they click.")
         case .liftOut: strings.text("Lift the teddy up and out of the seat.")
@@ -63,7 +63,7 @@ extension HarbourEveningViewModel {
         case .rehearsing(.seat): strings.text("The car seat in the harbour taxi. It faces backwards.")
         case .rehearsing(.cot) where hands.taken.count < evening.gifts.count:
             strings.text("A cot with presents in it, and a loft beside it.")
-        case .rehearsing(.cot): strings.text("The cot, empty. The presents are in the loft beside it.")
+        case .rehearsing(.cot): strings.text("The cot, cleared: only its mattress. The presents are in the loft beside it.")
         case .rehearsing(.lamp): strings.text("The harbour lamp turns its light across the mist.")
         case .rehearsing(.song): strings.text("You are singing to the teddy, on the pier.")
         case .sea, .ended: strings.text("You and the teddy, by the sea. Every lamp on the pier is lit.")
