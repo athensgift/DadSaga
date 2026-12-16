@@ -9,8 +9,8 @@ It changes **ADR-0133**:
 - Rejected, "A framework for other worlds' games": still rejected, but its reason, "there is one game", is gone.
 
 ## Context
-- **The owner's decisions (2026-12-16):** every world gets a game, starting with the Harbour; the games ship in 1.2, the
-  looks in 1.1. The five are one day across five worlds, each with its own hour, animal and gesture, and none can be lost.
+- **The owner's decisions (2026-12-16):** every world gets a game, starting with the Harbour; the games ship in 1.1
+  with the looks. The five are one day across five worlds, each with its own hour, animal and gesture, and none can be lost.
 - The Swamp's game holds, under its own name, things that have nothing to do with a swamp or a crying baby: how long a
   line stays, the layout at the fold, the dad's standing figure. A second game would copy them, and five games would
   hold five copies.
