@@ -276,6 +276,20 @@ struct RainyDayTests {
         #expect((0.12...0.3).contains(Double(strayed) / Double(all)))
     }
 
+    @Test("Given a long press on a full puddle, when he lets go, then it throws three times the water")
+    func together() throws {
+        var day = Self.day(at: .yard), events: [RainyDay.Event] = []
+        let big = try #require(day.puddles.first { $0.size == .big })
+        day.splash(at: big.place, strength: 3)
+        #expect(day.strength == 3 && day.puddles.first { $0.size == .big }?.water == 1)
+        for _ in 0..<60 { if let event = day.advance(seconds: Self.frame, isRead: true) { events.append(event) } }
+        #expect(events == [.firstSplash, .together])
+    }
+}
+
+// MARK: - With the button
+
+extension RainyDayTests {
     @Test("Given a dad who only presses the button, when they go in, then nobody tells him that he pointed elsewhere")
     func buttonPointsAtNone() {
         for start in Self.days {
@@ -286,15 +300,5 @@ struct RainyDayTests {
             }
             #expect(day.step != .yard)
         }
-    }
-
-    @Test("Given a long press on a full puddle, when he lets go, then it throws three times the water")
-    func together() throws {
-        var day = Self.day(at: .yard), events: [RainyDay.Event] = []
-        let big = try #require(day.puddles.first { $0.size == .big })
-        day.splash(at: big.place, strength: 3)
-        #expect(day.strength == 3 && day.puddles.first { $0.size == .big }?.water == 1)
-        for _ in 0..<60 { if let event = day.advance(seconds: Self.frame, isRead: true) { events.append(event) } }
-        #expect(events == [.firstSplash, .together])
     }
 }
