@@ -142,7 +142,7 @@ public final class HarbourEveningViewModel: PlayableGame {
         refresh()
     }
 
-    /// He tapped the words: he has read them.
+    /// He tapped the card: he has read them.
     public func goOn() {
         isHere()
         narrator.hasRead()

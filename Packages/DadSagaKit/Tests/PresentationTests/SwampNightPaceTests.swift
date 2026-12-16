@@ -74,7 +74,7 @@ extension SwampNightViewModelTests {
         #expect(lines < 20)
     }
 
-    @Test("Given words he has read, when he taps them, then what waits for them comes at once, and only that")
+    @Test("Given words he has read, when he taps their card, then what waits for them comes at once, and only that")
     func goesOn() async throws {
         let sut = await makeSUT()
         #expect(sut.goOnTitle == "Go on")

@@ -111,6 +111,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
 
     // MARK: Words and buttons
 
+    private var card: some Shape { RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous) }
+
     private func panel(_ scene: Game.Scene) -> some View {
         ScrollView {
             VStack(spacing: DSSpacing.m) {
@@ -122,15 +124,15 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         .contentTransition(.opacity)
-                        // The words go on at once when he taps them.
-                        .contentShape(Rectangle())
-                        .onTapGesture { game.goOn() }
                         .accessibilityAction(named: game.goOnTitle) { game.goOn() }
                 }
                 controls(scene)
             }
             .padding(DSSpacing.m)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
+            .background(DSColor.surface, in: card)
+            // The words go on at once when he taps anywhere on their card; a button on it keeps its own tap.
+            .contentShape(card)
+            .onTapGesture { game.goOn() }
             .padding(DSSpacing.m)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)

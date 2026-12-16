@@ -186,7 +186,7 @@ struct HarbourEveningViewModelTests {
         }
     }
 
-    @Test("Given an act that is done, when the words about it are still new, then nothing comes until he taps or has read them")
+    @Test("Given an act that is done, when its words are still new, then nothing comes until he taps the card or has read them")
     func tapsToGoOn() async throws {
         let sut = await makeSUT()
         start(.cot, sut)

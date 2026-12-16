@@ -8,7 +8,7 @@
 - **ADR-0133** §5: "with no gesture it goes on by itself" is gone; each comfort has a button.
 - **ADR-0133** §6: the song starts with his first note, not with "Sing", and lasts until the step ends.
 - **ADR-0133** §7: left alone for two minutes, the phone may lock.
-- **ADR-0138** §1: "the Swamp keeps its time for now" is over. The reading time, the tap on the words and its VoiceOver action
+- **ADR-0138** §1: "the Swamp keeps its time for now" is over. The reading time, the tap that goes on and its VoiceOver action
   are every game's, and no longer a game's choice.
 
 ## Context
@@ -33,6 +33,7 @@ speed without him, the cot came by itself, and a line gave way after 2.5 seconds
 - A line while he only holds the baby takes no choice away. If he chooses then, the comfort begins and its words follow.
 
 ### 2. The words
+- In both games a tap anywhere on the words' card goes on, also on a button still dimmed; one he can press does only its own act.
 - One narrator, one reading time. The Swamp's own, and everything that served it, is deleted.
 - **What a night says:** the opening, one line as a comfort begins, one for how the baby took it, one for the eyelids, one for
   the cot. The first is read while his hand is at it, so it adds no waiting. Lines that came only because time had passed,

@@ -28,6 +28,8 @@ struct SwampNightView: View {
         if !scene.comforts.isEmpty {
             GameChoiceGrid(choices: scene.comforts) { viewModel.choose($0) }
                 .disabled(!scene.canChoose)
+                // Until then a tap on them is one on the card, and goes on.
+                .allowsHitTesting(scene.canChoose)
                 .opacity(scene.canChoose ? 1 : 0.45)
         }
         if let layDown = scene.layDown {
