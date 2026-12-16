@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -204,8 +206,9 @@ fun RootScreen(
 /**
  * The four tabs in a bar or a rail, with the theme's roles and no colour of their own (ADR-0092 §3). Labels always
  * show, on one line; no badge, count or dot (ADR-0006). Each tab keeps its saved state, a scroll for instance, across
- * a switch and a recreation. Back from another tab returns to Adventure; on Adventure it leaves the app. While the
- * tabs are held (a copy at work, ADR-0109 §9) each item is disabled; nothing is hidden.
+ * a switch, a recreation and a change between the bar and the rail. Back from another tab returns to Adventure; on
+ * Adventure it leaves the app. While the tabs are held (a copy at work, ADR-0109 §9) each item is disabled; nothing is
+ * hidden.
  */
 @Suppress("LongParameterList") // RootScreen's, less what the calm screen takes.
 @Composable
@@ -220,16 +223,36 @@ private fun HomeTabs(
     val holder = rememberSaveableStateHolder()
     BackHandler(enabled = state.selectedTab != RootTab.ADVENTURE, onBack = onBackToAdventure)
     val selected = state.tabs.first { it.tab == state.selectedTab }
-    val content: @Composable (Modifier) -> Unit = { contentModifier ->
-        Box(contentModifier.fillMaxSize()) {
-            holder.SaveableStateProvider(selected.tab) { tabContent(selected) }
+    val isRail =
+        RootNavigationLayout.of(windowSize.width.value, windowSize.height.value) == RootNavigationLayout.RAIL
+    // The tab is drawn from one place in both layouts: what it saves is kept under its place in the composition, so a
+    // place for each layout would lose it when the window passes from one to the other.
+    Row(modifier.fillMaxSize()) {
+        if (isRail) {
+            NavigationRail {
+                state.tabs.forEach { item ->
+                    val isSelected = item.tab == state.selectedTab
+                    NavigationRailItem(
+                        selected = isSelected,
+                        onClick = { onSelect(item.tab) },
+                        icon = { TabIcon(item.tab.icon(isSelected)) },
+                        enabled = !state.tabsHeld,
+                        label = { TabLabel(item) },
+                    )
+                }
+            }
         }
-    }
-    when (RootNavigationLayout.of(windowSize.width.value, windowSize.height.value)) {
-        RootNavigationLayout.BAR -> {
-            Scaffold(
-                modifier,
-                bottomBar = {
+        Scaffold(
+            // The rail took the start inset; the content's safe area mustn't add it again.
+            if (isRail) {
+                Modifier
+                    .weight(1f)
+                    .consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start))
+            } else {
+                Modifier.weight(1f)
+            },
+            bottomBar = {
+                if (!isRail) {
                     NavigationBar {
                         state.tabs.forEach { item ->
                             val isSelected = item.tab == state.selectedTab
@@ -242,30 +265,13 @@ private fun HomeTabs(
                             )
                         }
                     }
-                },
-            ) { padding -> content(Modifier.padding(padding).consumeWindowInsets(padding)) }
-        }
-
-        RootNavigationLayout.RAIL -> {
-            Row(modifier.fillMaxSize()) {
-                NavigationRail {
-                    state.tabs.forEach { item ->
-                        val isSelected = item.tab == state.selectedTab
-                        NavigationRailItem(
-                            selected = isSelected,
-                            onClick = { onSelect(item.tab) },
-                            icon = { TabIcon(item.tab.icon(isSelected)) },
-                            enabled = !state.tabsHeld,
-                            label = { TabLabel(item) },
-                        )
-                    }
                 }
-                // The rail took the start inset; the content's safe area mustn't add it again.
-                content(
-                    Modifier
-                        .weight(1f)
-                        .consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)),
-                )
+            },
+            // Beside the rail the tab has the whole height and takes the other insets itself.
+            contentWindowInsets = if (isRail) WindowInsets() else ScaffoldDefaults.contentWindowInsets,
+        ) { padding ->
+            Box(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
+                holder.SaveableStateProvider(selected.tab) { tabContent(selected) }
             }
         }
     }
