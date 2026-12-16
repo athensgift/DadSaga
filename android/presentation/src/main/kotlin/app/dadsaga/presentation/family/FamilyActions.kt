@@ -8,6 +8,16 @@ interface FamilyActions : ChildEditorActions {
     /** None past four. */
     fun addChild()
 
+    /**
+     * [part] is a part of the child's look and [option] one its menu offers; anything else is ignored. Unsaved, as
+     * every change here, until [save].
+     */
+    fun selectLookOption(
+        id: UUID,
+        part: String,
+        option: String,
+    )
+
     fun setHasPartner(hasPartner: Boolean)
 
     /** Saves what changed since the page opened or last saved, then closes, unless the dad edited meanwhile. */

@@ -9,6 +9,7 @@ import app.dadsaga.domain.LocalizedText
 import app.dadsaga.domain.SkinTone
 import app.dadsaga.heroart.HeroFeatures
 import app.dadsaga.presentation.onboarding.childScope
+import app.dadsaga.presentation.shared.LookRow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent

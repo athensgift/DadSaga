@@ -116,7 +116,7 @@ counterpart on the other (Android's `LoadPhotosUseCase` also does iOS's `GetPhot
 case with more than one member (steps of one operation) is a plain `interface`; ports are interfaces of `suspend`
 functions; `:application` names no dispatcher and returns no `Flow`, and a write that has started finishes in
 `NonCancellable`. Each screen reads what it shows through a query use case of its own (`GetHomeOverviewUseCase` for home
-and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, on iOS `GetFamilyUseCase`,
+and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoiceUseCase`, `GetFamilyUseCase`,
 `GetSagaFilmUseCase`, `GetWeeklyHighlightsUseCase` for the widget). Progress is recorded one way: through
 `ProgressRecorder`, and a note or photos through `EventRecorder`, on both apps. Two pieces of lasting platform storage
 sit outside the data layer on purpose: Android's film is saved to the gallery by `:presentation`, and `:widget` keeps
@@ -286,9 +286,9 @@ in `contract/content/valid/`.
   child's four (`childHair`, `childHairColor`, `childAccessory`, `childGlasses`) once, in the order the menus show them:
   exactly the options the Domain lists (`LookPart.optionIDs`). An option's id is its stored value, but for the dad's
   glasses, where the menu's `none` and `round` are not 1.0's stored `none` and `round`, and a child's glasses' `none`,
-  which is stored as no value. "Your hero" offers "The hero's own" glasses only on Smart and Cool Dad. On iOS a born
+  which is stored as no value. "Your hero" offers "The hero's own" glasses only on Smart and Cool Dad. A born
   child's card on "My family" offers theirs, "Automatic" (not chosen) first in all but the glasses, and a baby three
-  hair styles; onboarding doesn't ask. No screen on Android offers the child's options yet.
+  hair styles; onboarding doesn't ask.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 - **The mini-game's script (iOS):** `Games/swamp-night.json` is outside the catalog, with its own repository and checks,

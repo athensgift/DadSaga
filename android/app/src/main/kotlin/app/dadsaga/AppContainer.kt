@@ -32,6 +32,7 @@ import app.dadsaga.application.DefaultDefeatBossUseCase
 import app.dadsaga.application.DefaultDeleteChildForGoodUseCase
 import app.dadsaga.application.DefaultDeleteEventUseCase
 import app.dadsaga.application.DefaultFindPhotoSubjectUseCase
+import app.dadsaga.application.DefaultGetFamilyUseCase
 import app.dadsaga.application.DefaultGetHeroChoiceUseCase
 import app.dadsaga.application.DefaultGetHomeOverviewUseCase
 import app.dadsaga.application.DefaultGetPhotoUseCase
@@ -636,7 +637,7 @@ internal class AppContainer(
                 },
                 makeFamily = { scope, onClose ->
                     FamilyViewModel(
-                        DefaultGetProfileUseCase(store.profiles),
+                        DefaultGetFamilyUseCase(content, store.profiles),
                         updateFamily,
                         DefaultBringBackChildUseCase(store.profiles),
                         DefaultDeleteChildForGoodUseCase(

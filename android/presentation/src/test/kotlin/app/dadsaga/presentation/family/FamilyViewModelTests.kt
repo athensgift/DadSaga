@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.family
 
-import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.ChildField
 import app.dadsaga.domain.ChildLook
@@ -28,7 +27,7 @@ import java.time.ZoneOffset
 @OptIn(ExperimentalCoroutinesApi::class)
 class FamilyViewModelTests {
     private val update = SpyUpdateFamily()
-    private val family = GetProfileUseCase { HomeStub.family }
+    private val family = StubGetFamily(HomeStub.family)
 
     @Test
     fun `given a stored family, when the page opens, then the children are loaded`() =
@@ -95,7 +94,7 @@ class FamilyViewModelTests {
                 )
             val styled = HomeStub.eleni.copy(look = look)
             val family = HomeStub.family.copy(children = listOf(HomeStub.niko, styled))
-            val sut = myFamily({ family }, update)
+            val sut = myFamily(StubGetFamily(family), update)
 
             sut.setName(styled.id, "Λένα")
             sut.save()
@@ -283,7 +282,7 @@ class FamilyViewModelTests {
     @Test
     fun `given no profile, when the page opens, then it has failed and says so`() =
         runTest {
-            val sut = myFamily(getProfile = { null }, update = update)
+            val sut = myFamily(getFamily = StubGetFamily(null), update = update)
 
             assertEquals(FamilyViewState.Failed(Strings.noProfileFound), sut.state.value)
         }

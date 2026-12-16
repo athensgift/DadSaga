@@ -2,7 +2,8 @@ package app.dadsaga.presentation.family
 
 import app.dadsaga.application.BringBackChildUseCase
 import app.dadsaga.application.DeleteChildForGoodUseCase
-import app.dadsaga.application.GetProfileUseCase
+import app.dadsaga.application.FamilyOverview
+import app.dadsaga.application.GetFamilyUseCase
 import app.dadsaga.application.ProfileEditError
 import app.dadsaga.application.ProfileEditException
 import app.dadsaga.application.StubError
@@ -10,7 +11,10 @@ import app.dadsaga.application.UpdateFamilyUseCase
 import app.dadsaga.application.testDad
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.FamilyEdit
+import app.dadsaga.domain.LookOption
+import app.dadsaga.domain.LookPart
 import app.dadsaga.domain.PlayerProfile
+import app.dadsaga.presentation.hero.HeroSettingsViewModelTests
 import app.dadsaga.presentation.home.HomeStub
 import app.dadsaga.presentation.onboarding.TestClock
 import app.dadsaga.presentation.onboarding.childScope
@@ -26,7 +30,7 @@ import java.util.UUID
 /** My family in a [childScope], its first read done; the zone is read on every use, so a test can move the phone. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun TestScope.myFamily(
-    getProfile: GetProfileUseCase = GetProfileUseCase { HomeStub.profile },
+    getFamily: GetFamilyUseCase = StubGetFamily(),
     update: UpdateFamilyUseCase = SpyUpdateFamily(),
     bringBack: BringBackChildUseCase = BringBackChildUseCase { error("This test brings no one back.") },
     deleteForGood: DeleteChildForGoodUseCase = DeleteChildForGoodUseCase { _, _ -> error("This test deletes no one.") },
@@ -35,7 +39,7 @@ fun TestScope.myFamily(
     onClose: () -> Unit = {},
 ): FamilyViewModel =
     FamilyViewModel(
-        getProfile = getProfile,
+        getFamily = getFamily,
         updateFamily = update,
         bringBack = bringBack,
         deleteForGood = deleteForGood,
@@ -51,6 +55,17 @@ val FamilyViewModel.form: FamilyForm
 
 /** The children's names on screen. */
 val FamilyViewModel.names: List<String> get() = form.children.map { it.name }
+
+/** iOS's `StubGetFamily`: [profile] with every option of a child's look, named after its part and id. */
+class StubGetFamily(
+    private val profile: PlayerProfile? = HomeStub.profile,
+) : GetFamilyUseCase {
+    override suspend fun execute(): FamilyOverview? = profile?.let { FamilyOverview(it, lookOptions) }
+
+    companion object {
+        val lookOptions: List<LookOption> = HeroSettingsViewModelTests.options.filter { it.part is LookPart.Child }
+    }
+}
 
 /** iOS's `SpyUpdateFamily`: the last edit and its date; fails the next save when told, holds it when asked. */
 class SpyUpdateFamily : UpdateFamilyUseCase {
@@ -87,7 +102,7 @@ class SpyUpdateFamily : UpdateFamilyUseCase {
  */
 class FakeFamily(
     children: List<Pair<Child, Boolean>>,
-) : GetProfileUseCase,
+) : GetFamilyUseCase,
     UpdateFamilyUseCase {
     private var children = children.toMutableList()
     var fails = false
@@ -100,14 +115,16 @@ class FakeFamily(
 
     fun holdNext(): CompletableDeferred<Unit> = CompletableDeferred<Unit>().also { gate = it }
 
-    override suspend fun execute(): PlayerProfile {
+    override suspend fun execute(): FamilyOverview {
         if (failsReading) throw StubError()
-        return PlayerProfile(
-            id = testDad,
-            children = children.filter { !it.second }.map { it.first },
-            heroClassID = "h-cool",
-            removedChildren = children.filter { it.second }.map { it.first },
-        )
+        val profile =
+            PlayerProfile(
+                id = testDad,
+                children = children.filter { !it.second }.map { it.first },
+                heroClassID = "h-cool",
+                removedChildren = children.filter { it.second }.map { it.first },
+            )
+        return FamilyOverview(profile, StubGetFamily.lookOptions)
     }
 
     override suspend fun execute(

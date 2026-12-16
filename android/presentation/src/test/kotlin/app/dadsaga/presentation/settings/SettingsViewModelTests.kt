@@ -1,6 +1,5 @@
 package app.dadsaga.presentation.settings
 
-import app.dadsaga.application.GetProfileUseCase
 import app.dadsaga.application.HeroChoice
 import app.dadsaga.domain.GearItem
 import app.dadsaga.domain.LocalizedText
@@ -11,6 +10,7 @@ import app.dadsaga.presentation.datatransfer.ScriptedMakeCopy
 import app.dadsaga.presentation.datatransfer.ScriptedRestore
 import app.dadsaga.presentation.family.FamilyViewModel
 import app.dadsaga.presentation.family.SpyUpdateFamily
+import app.dadsaga.presentation.family.StubGetFamily
 import app.dadsaga.presentation.hero.HeroSettingsViewModel
 import app.dadsaga.presentation.hero.SpyUpdateHero
 import app.dadsaga.presentation.home.HomeStub
@@ -66,7 +66,7 @@ class SettingsViewModelTests {
             makeFamily = { scope, onClose ->
                 count(SettingsRow.FAMILY)
                 FamilyViewModel(
-                    getProfile = GetProfileUseCase { HomeStub.profile },
+                    getFamily = StubGetFamily(),
                     updateFamily = SpyUpdateFamily(),
                     bringBack = { },
                     deleteForGood = { _, _ -> },

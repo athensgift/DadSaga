@@ -2,8 +2,11 @@ package app.dadsaga.presentation.family
 
 import app.dadsaga.domain.Child
 import app.dadsaga.domain.ChildField
+import app.dadsaga.domain.ChildLook
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
+import app.dadsaga.presentation.home.HomeStub
+import app.dadsaga.presentation.shared.childFeatures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -37,7 +40,7 @@ class FamilyRemovedChildrenTests {
         savesToFamily: Boolean = false,
     ): FamilyViewModel =
         myFamily(
-            getProfile = family,
+            getFamily = family,
             update = if (savesToFamily) family else update,
             bringBack = family.bringBack,
             deleteForGood = family.deleteForGood,
@@ -265,5 +268,36 @@ class FamilyRemovedChildrenTests {
 
             assertEquals(listOf("Ίρις", "Νίκος"), sut.form.removed.map { it.name })
             assertTrue(sut.form.hasUnsavedChanges)
+        }
+
+    @Test
+    fun `given a removed child with a look, when brought back, then they have it, and another's unsaved look stays`() =
+        runTest {
+            val look =
+                ChildLook(
+                    ChildLook.Hair.PIGTAILS,
+                    ChildLook.HairColor.DARK_BLOND,
+                    ChildLook.Accessory.OFF,
+                    ChildLook.Glasses.SQUARE,
+                )
+            val birthDay = HomeStub.todayDay.addingMonths(-40)
+            val mara = Child(name = "Μάρα", birthDay = birthDay, look = look)
+            val petros = Child(name = "Πέτρος", birthDay = birthDay)
+            val sut = sut(FakeFamily(listOf(mara to true, petros to false)))
+            sut.selectLookOption(petros.id, "childHair", "afro")
+
+            sut.bringBack(mara.id)
+            runCurrent()
+
+            assertEquals(
+                listOf(look.childFeatures, ChildLook(hair = ChildLook.Hair.AFRO).childFeatures),
+                sut.form.children.map { it.features },
+            )
+            assertTrue(sut.form.hasUnsavedChanges)
+            sut.save()
+            runCurrent()
+            val changed = update.saved!!.changed
+            assertEquals(listOf(petros.id), changed.map { it.child.id })
+            assertEquals(listOf(setOf(ChildField.HAIR)), changed.map { it.fields })
         }
 }

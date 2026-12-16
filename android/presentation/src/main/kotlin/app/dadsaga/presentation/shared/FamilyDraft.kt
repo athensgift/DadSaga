@@ -17,7 +17,7 @@ import java.util.UUID
  * @property birthDay the day the dad picked (ADR-0048 §2), or the day the date dialog starts at: today for a child not
  *   born yet. A day, so a time zone change while the screen is open moves nothing.
  * @property isDayChosen the day is one the dad gave, rather than the one the dialog starts at.
- * @property look held while the family is edited, so saving another change never clears it.
+ * @property look chosen on "My family" only (ADR-0131 §8).
  */
 data class ChildDraft(
     val id: UUID,

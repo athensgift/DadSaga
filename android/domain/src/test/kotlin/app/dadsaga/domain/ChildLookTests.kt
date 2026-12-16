@@ -50,6 +50,40 @@ class ChildLookTests {
     }
 
     @Test
+    fun `given each part, when choosing each option, then only that part is it, and unchosen, it is null again`() {
+        val all =
+            ChildLook(ChildLook.Hair.CURLY, ChildLook.HairColor.RED, ChildLook.Accessory.BOW, ChildLook.Glasses.ROUND)
+        for (part in ChildLook.Part.entries) {
+            for (id in ChildLook.optionIDs(part)) {
+                val look = checkNotNull(all.choosing(id, part))
+                assertEquals(id, look.optionID(part))
+                for (other in ChildLook.Part.entries - part) {
+                    assertEquals(all.optionID(other), look.optionID(other), "$part $id")
+                }
+            }
+            assertNull(all.choosing("mohawk", part))
+        }
+        assertEquals(all.copy(hair = null), all.choosing(null, ChildLook.Part.HAIR))
+        assertEquals(all.copy(hairColor = null), all.choosing(null, ChildLook.Part.HAIR_COLOR))
+        assertEquals(all.copy(accessory = null), all.choosing(null, ChildLook.Part.ACCESSORY))
+    }
+
+    /** The accessory's "none" is a choice; the glasses' is the lack of one (ADR-0131 §2, §3). */
+    @Test
+    fun `given no accessory and no glasses chosen, when read, then the accessory has none and the glasses 'none'`() {
+        assertNull(ChildLook().optionID(ChildLook.Part.ACCESSORY))
+        assertEquals(
+            ChildLook(accessory = ChildLook.Accessory.OFF),
+            ChildLook().choosing("none", ChildLook.Part.ACCESSORY),
+        )
+        assertEquals("none", ChildLook().optionID(ChildLook.Part.GLASSES))
+        assertEquals(
+            ChildLook(),
+            ChildLook(glasses = ChildLook.Glasses.ROUND).choosing("none", ChildLook.Part.GLASSES),
+        )
+    }
+
+    @Test
     fun `given the eight parts, when read by the content's names, then a child's are apart from the dad's`() {
         val names =
             listOf(

@@ -64,7 +64,36 @@ data class ChildLook(
         GLASSES("childGlasses"),
     }
 
+    /** The option chosen for [part]; `null` when it isn't chosen, but for the glasses, whose "none" that is. */
+    fun optionID(part: Part): String? =
+        when (part) {
+            Part.HAIR -> hair?.rawValue
+            Part.HAIR_COLOR -> hairColor?.rawValue
+            Part.ACCESSORY -> accessory?.rawValue
+            Part.GLASSES -> glasses?.rawValue ?: NO_GLASSES
+        }
+
+    /**
+     * This look with option [id] for [part], or with the part not chosen when [id] is `null`. The result is `null` when
+     * [part] has no such option.
+     */
+    fun choosing(
+        id: String?,
+        part: Part,
+    ): ChildLook? {
+        if (id != null && id !in optionIDs(part)) return null
+        return when (part) {
+            Part.HAIR -> copy(hair = Hair.entries.firstOrNull { it.rawValue == id })
+            Part.HAIR_COLOR -> copy(hairColor = HairColor.entries.firstOrNull { it.rawValue == id })
+            Part.ACCESSORY -> copy(accessory = Accessory.entries.firstOrNull { it.rawValue == id })
+            Part.GLASSES -> copy(glasses = Glasses.entries.firstOrNull { it.rawValue == id })
+        }
+    }
+
     companion object {
+        /** The glasses' "none", stored as no value. */
+        private const val NO_GLASSES = "none"
+
         /**
          * Every option of [part], for a child of any age. The content must list exactly these, in an order of its own.
          * "Not chosen" is the app's word and no option, but for the glasses, whose "none" it is.
@@ -74,7 +103,7 @@ data class ChildLook(
                 Part.HAIR -> Hair.entries.map { it.rawValue }
                 Part.HAIR_COLOR -> HairColor.entries.map { it.rawValue }
                 Part.ACCESSORY -> Accessory.entries.map { it.rawValue }
-                Part.GLASSES -> listOf("none") + Glasses.entries.map { it.rawValue }
+                Part.GLASSES -> listOf(NO_GLASSES) + Glasses.entries.map { it.rawValue }
             }
     }
 }
