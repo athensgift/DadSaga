@@ -28,76 +28,79 @@ struct SwampNightViewModelTests {
         return scene
     }
 
-    /// Plays `seconds` at 30 frames a second, or until `isDone`.
-    func play(_ sut: SwampNightViewModel, seconds: Double, until isDone: () -> Bool = { false }) {
-        for _ in 0..<Int(seconds * 30) where !isDone() { sut.tick(seconds: 1 / 30) }
+    /// Plays `seconds` at 30 frames a second, or until `isDone`. Gives how long it took.
+    @discardableResult
+    func play(_ sut: SwampNightViewModel, seconds: Double, until isDone: () -> Bool = { false }) -> Double {
+        var ticks = 0
+        while ticks < Int(seconds * 30), !isDone() {
+            sut.tick(seconds: 1 / 30)
+            ticks += 1
+        }
+        return Double(ticks) / 30
+    }
+
+    /// Reads the opening, and starts `comfort`.
+    func start(_ comfort: SwampComfort, _ sut: SwampNightViewModel) {
+        sut.goOn()
+        sut.choose(comfort)
+    }
+
+    /// Does all of what he is at with its button, and reads the words, so the baby shows how it took it.
+    func finish(_ sut: SwampNightViewModel) {
+        for _ in 0..<3 { sut.act() }
+        play(sut, seconds: 15) { sut.night.current == nil }
     }
 
     // MARK: The night
 
-    @Test("Given a dad who only holds the baby, when the night passes, then it ends asleep in the cot with a closing line")
-    func untouched() async throws {
+    @Test("Given a dad who only holds the baby, when the night passes, then it settles in his arms, and the cot waits for him")
+    func onlyHeld() async throws {
         let sut = await makeSUT()
-        #expect(sut.line?.text == "opening 1")
+        var lines = [sut.line?.text]
         #expect(try scene(sut).mood == .crying)
-        #expect(sut.keepsScreenOn)
+        play(sut, seconds: 200) {
+            if sut.line?.text != lines.last { lines.append(sut.line?.text) }
+            return false
+        }
+        #expect(lines == ["opening 1", "holding 1", "holding 2", "awake 1", "drowsy 1"])
+        #expect(try scene(sut).layDown == "Into the cot")
+        #expect(try scene(sut).picture == .holding)
 
-        play(sut, seconds: 120)
-
+        sut.layDown()
         let scene = try scene(sut)
         #expect(scene.picture == .inCot)
         #expect(scene.mood == .asleep)
-        #expect(scene.comforts.isEmpty)
+        #expect(scene.comforts.isEmpty && scene.help == nil)
         #expect(scene.ending == GameEnding(another: "Another night", goodNight: "Good night"))
         #expect(sut.line?.text == "unfoundEndings 1")
         #expect(sut.calm == 1)
         #expect(!sut.keepsScreenOn)
         #expect(sensor.starts == 0)
+        sut.goOn()
+        play(sut, seconds: 60)
+        #expect(sut.line?.text == "unfoundEndings 1", "the last line stays")
     }
 
     @Test("Given tonight's answer, when he rocks, then the crying stops, and the cot brings the line for a night he solved")
     func found() async throws {
         let sut = await makeSUT()
-        sut.choose(.rock)
+        start(.rock, sut)
         #expect(sut.line?.text == "rocking.during 1")
+        #expect(try scene(sut).help?.action == "Rock once")
+        play(sut, seconds: 4.1)
         #expect(try scene(sut).comforts.map(\.isCurrent) == [false, false, true, false, false])
-        for _ in 0..<5 {
-            sut.rockOnce()
-            play(sut, seconds: 2)
-        }
+        finish(sut)
         #expect(sut.line?.text == "rocking.answer 1")
         #expect(try scene(sut).mood == .awake)
+        sut.goOn()
         #expect(try scene(sut).comforts.map(\.id) == [.rock, .sing, .hug])
+        #expect(try scene(sut).help == GameHelp(hint: "Try something, or just hold the baby.", action: nil))
 
         play(sut, seconds: 40) { (try? scene(sut).layDown) != nil }
         #expect(sut.line?.text == "drowsy 1")
-        #expect(try scene(sut).layDown == "Into the cot")
         sut.layDown()
         #expect(try scene(sut).picture == .inCot)
         #expect(sut.line?.text == "foundEndings 1")
-    }
-
-    @Test("Given a comfort that ends as the crying stops by itself, when both have a line, then each stays long enough to read")
-    func linesWait() async throws {
-        let sut = await makeSUT()
-        play(sut, seconds: 55.5)
-        sut.choose(.nappy)
-        play(sut, seconds: 27) { sut.line?.text == "nappy.tried 1" }
-        play(sut, seconds: 1)
-        #expect(sut.line?.text == "nappy.tried 1")
-        #expect(try scene(sut).mood == .awake)
-        play(sut, seconds: 2)
-        #expect(sut.line?.text == "awake 1")
-    }
-
-    @Test("Given a nappy, when he changes it, then the picture goes from the old one to the clean one")
-    func nappyProgress() async throws {
-        let sut = await makeSUT()
-        sut.choose(.nappy)
-        #expect(try scene(sut).picture == .changing)
-        #expect(sut.nappy == 0)
-        play(sut, seconds: 2)
-        #expect(abs(sut.nappy - 0.08) < 0.02)
     }
 
     @Test("Given a night that ended, when he plays another, then the baby wants something else and everything starts over")
@@ -108,7 +111,8 @@ struct SwampNightViewModelTests {
             return 0
         }
         #expect(asked.first == 5)
-        play(sut, seconds: 120)
+        play(sut, seconds: 150)
+        sut.layDown()
         asked = []
         sut.anotherNight()
         #expect(asked.first == 4, "last night's need isn't offered again")
@@ -133,12 +137,16 @@ struct SwampNightViewModelTests {
 
     // MARK: The song
 
-    @Test("Given the app left in the middle of the song, when he is back, then it plays again")
+    @Test("Given the song, when he leaves and comes back, then it plays from his first note, and again when he is back")
     func songComesBack() async {
         let sut = await makeSUT()
         var started = music.started.makeAsyncIterator()
         var returned = music.returned.makeAsyncIterator()
-        sut.choose(.sing)
+        start(.sing, sut)
+        play(sut, seconds: 1)
+        #expect(music.played.isEmpty, "nothing sounds before his first note")
+        sut.act()
+        play(sut, seconds: 1)
         _ = await started.next()
         sut.appIsActive(false)
         _ = await returned.next()
@@ -150,16 +158,22 @@ struct SwampNightViewModelTests {
         _ = await returned.next()
     }
 
-    @Test("Given the lullaby, when he sings and then does something else, or leaves, then it stops")
+    @Test("Given the lullaby, when he does something else, finishes or leaves, then it stops")
     func songStops() async {
-        let sut = await makeSUT()
         var started = music.started.makeAsyncIterator()
         var returned = music.returned.makeAsyncIterator()
         let leaving: [@MainActor (SwampNightViewModel) -> Void] = [
-            { $0.choose(.hug) }, { $0.close() }
+            {
+                $0.goOn()
+                $0.choose(.hug)
+            },
+            { self.finish($0) }, { $0.close() }
         ]
         for leave in leaving {
-            sut.choose(.sing)
+            let sut = await makeSUT()
+            start(.sing, sut)
+            sut.act()
+            play(sut, seconds: 1)
             _ = await started.next()
             #expect(music.sounding != nil)
             leave(sut)
@@ -168,24 +182,11 @@ struct SwampNightViewModelTests {
         }
     }
 
-    @Test("Given the lullaby, when the step ends or the crying stops, then the song ends with it")
-    func songEndsWithTheStep() async {
-        let sut = await makeSUT()
-        var started = music.started.makeAsyncIterator()
-        var returned = music.returned.makeAsyncIterator()
-        sut.choose(.sing)
-        _ = await started.next()
-        play(sut, seconds: 25) { sut.line?.text == "song.tried 1" }
-        #expect(sut.line?.text == "song.tried 1")
-        _ = await returned.next()
-        #expect(music.sounding == nil)
-    }
-
     @Test("Given no lullaby, when he sings, then the step works the same")
     func noLullaby() async {
         let sut = await makeSUT(lullaby: nil)
-        sut.choose(.sing)
-        play(sut, seconds: 20.5)
+        start(.sing, sut)
+        finish(sut)
         #expect(sut.line?.text == "song.tried 1")
         #expect(music.played.isEmpty)
     }

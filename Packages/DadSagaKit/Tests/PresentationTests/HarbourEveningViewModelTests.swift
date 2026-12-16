@@ -138,6 +138,8 @@ struct HarbourEveningViewModelTests {
         #expect(sut.lamps == 4)
         #expect(try scene(sut).ending == nil)
         play(sut, seconds: 9)
+        #expect(sut.line?.text.hasPrefix("sea") == true, "its hint is new")
+        play(sut, seconds: 6)
         #expect(sut.line?.text.hasPrefix("closing") == true)
         #expect(try scene(sut).ending != nil)
         #expect(!sut.keepsScreenOn)
@@ -186,7 +188,34 @@ struct HarbourEveningViewModelTests {
         }
     }
 
-    @Test("Given an act that is done, when the words about it are still new, then nothing comes until he taps or has read them")
+    @Test("Given the rope pulled in under a second, when its hint is still new, then it stays its time, or until he taps")
+    func hintIsRead() async throws {
+        for taps in [false, true] {
+            let sut = await makeSUT()
+            let opening = sut.line, hint = try #require(try scene(sut).help?.hint)
+            sut.act()
+            sut.act()
+            sut.act()
+            play(sut, seconds: 0.9) {
+                sut.act()
+                return sut.evening.isDone
+            }
+            #expect(sut.evening.isDone)
+            #expect(try scene(sut).help == GameHelp(hint: hint, action: nil))
+            if taps {
+                sut.goOn()
+            } else {
+                play(sut, seconds: 1 + Double(opening?.text.count ?? 0) / 12 + max(4, 1 + Double(hint.count) / 12) - 1.2)
+                #expect(sut.line == opening)
+                #expect(try scene(sut).help?.hint == hint)
+                play(sut, seconds: 1.5)
+            }
+            #expect(sut.line != opening)
+            #expect(try scene(sut).help?.hint == "Tap the words to go on.")
+        }
+    }
+
+    @Test("Given an act that is done, when its words are still new, then nothing comes until he taps the card or has read them")
     func tapsToGoOn() async throws {
         let sut = await makeSUT()
         start(.cot, sut)

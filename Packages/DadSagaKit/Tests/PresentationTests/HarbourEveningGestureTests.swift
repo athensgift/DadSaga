@@ -91,6 +91,8 @@ extension HarbourEveningViewModelTests {
         sut.touch(at: CGPoint(x: 195, y: 20))
         #expect(sut.picture == .seat(.teddy(lean: 0), closed: 1, carried: nil))
         sut.touchEnded()
+        // The buckle's hint, and then the line that waited for it.
+        sut.goOn()
         sut.goOn()
 
         let sitting = sut.over(seatBy: 0)

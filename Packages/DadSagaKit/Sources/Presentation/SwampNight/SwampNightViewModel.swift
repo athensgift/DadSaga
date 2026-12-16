@@ -4,7 +4,7 @@ import Foundation
 import Localization
 import Observation
 
-/// Plays one night in the Swamp after another (ADR-0133). The rules are Domain's `SwampNight` and `RockingMeter`; this
+/// Plays one night in the Swamp after another (ADR-0133, ADR-0139). The rules are Domain's `SwampNight` and `RockingMeter`; this
 /// picks the words, reads his gestures, and starts and stops the sensor and the song. The view calls `tick` about 30
 /// times a second, so there is no clock here.
 @MainActor
@@ -17,11 +17,17 @@ public final class SwampNightViewModel: PlayableGame {
     nonisolated static let nappyWidths = 1.1
     /// Degrees the bottle is tipped by.
     static let pourDegrees = 12.0
+    /// How much of that is enough to pour.
+    static let pouring = 0.6
+    /// Degrees the phone must swing to rock the baby, and how long one such swing counts: longer than half a slow one.
+    static let leastSwing = 4.0
+    static let swingPause = 1.5
+    /// After the button, his hand finds its grip again before its tilt means anything.
+    static let settlingSeconds = 0.5
     static let noteSeconds = 0.5
-    /// As long as the song lasts with no gesture of his.
-    private static let songSeconds = 20.0
     private static let songVolume = 0.4
-    static let swingSeconds = 2.4
+    /// Of a comfort, each time its button is pressed: a little over a third, so three presses do all of it.
+    static let pressShare = 0.34
     static let widestSway = 7.0
 
     public private(set) var state = GameState<SwampNightScene>.loading
@@ -41,7 +47,9 @@ public final class SwampNightViewModel: PlayableGame {
     /// Goes up for each soft tap on the phone: the end of a swing, a note, a heartbeat.
     public internal(set) var taps = 0
     public let players: SwampPlayers
+    public private(set) var keepsScreenOn = false
     public let closeTitle: String
+    public let goOnTitle: String
 
     @ObservationIgnored private let getNight: any GetSwampNightUseCase
     @ObservationIgnored let sensor: any RockingSensing
@@ -58,16 +66,26 @@ public final class SwampNightViewModel: PlayableGame {
     @ObservationIgnored private var song: Task<Void, Never>?
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var shown: Shown?
+    /// The phone moved too quickly, and nobody has said so yet.
+    @ObservationIgnored private var owesGently = false
+    /// The line on screen came while he only held the baby: it takes no choice away.
+    @ObservationIgnored private var isAside = false
+    /// Since his finger, a button, or a tilt of the phone.
+    @ObservationIgnored private var untouched = 0.0
 
     /// The finger on the picture; `nil` while it is up.
     @ObservationIgnored var finger: Finger?
     /// Seconds of the gesture he is making, for the notes and the heartbeat.
     @ObservationIgnored var gestureSeconds = 0.0
-    /// Seconds left of the swing "Rock once" gave.
-    @ObservationIgnored var swingLeft = 0.0
-    /// Where the phone rests in his hand: the deck leans by the difference.
+    /// Seconds of the gesture that its button asked for and haven't passed yet.
+    @ObservationIgnored var owed = 0.0
+    /// His first note has been heard.
+    @ObservationIgnored var hasSung = false
+    /// Where the phone rests in his hand, and how far it is from there now.
     @ObservationIgnored var restingTilt: Double?
-    @ObservationIgnored var rockingSeconds = 0.0
+    @ObservationIgnored var offLevel = 0.0
+    @ObservationIgnored var gripSeconds = 0.0
+    @ObservationIgnored var sinceSwing = Double.infinity
     @ObservationIgnored var swingSide = 0.0
 
     /// What of the night the scene is made from.
@@ -75,12 +93,10 @@ public final class SwampNightViewModel: PlayableGame {
         let stage: SwampNight.Stage
         let mood: SwampNight.Mood
         let current: Comfort?
-
-        init(_ night: SwampNight) {
-            stage = night.stage
-            mood = night.mood
-            current = night.current
-        }
+        let isDone: Bool
+        let isSinging: Bool
+        let isReading: Bool
+        let isHintRead: Bool
     }
 
     public init(
@@ -99,11 +115,7 @@ public final class SwampNightViewModel: PlayableGame {
         narrator = GameNarrator(locale: locale, random: random)
         strings = Strings(locale: locale)
         closeTitle = strings.text("Close")
-    }
-
-    /// For as long as a night is being played.
-    public var keepsScreenOn: Bool {
-        if case .playing(let scene) = state { scene.ending == nil } else { false }
+        goOnTitle = strings.text("Go on")
     }
 
     // MARK: The night
@@ -123,44 +135,63 @@ public final class SwampNightViewModel: PlayableGame {
 
     public func anotherNight() {
         guard let material else { return }
-        stopSong()
+        isHere()
         let needs = SwampNight.needs(after: lastNeed)
         let need = needs[random(needs.count)]
         lastNeed = need
         night = SwampNight(need: need)
         calm = 0
         restHands()
-        narrator.interrupt(with: material.script.opening)
+        isAside = false
+        narrator.begin(with: material.script.opening)
         refresh()
     }
 
     public func choose(_ id: SwampComfort) {
         let comfort = id.comfort
-        guard let material, night.offers(comfort), night.current != comfort else { return }
-        stopSong()
+        guard let material, !isReading, night.offers(comfort), night.current != comfort else { return }
+        isHere()
         restHands()
         night.start(comfort)
-        narrator.interrupt(with: material.script.comforts[comfort]?.during ?? [])
-        if comfort == .song { playSong() }
+        isAside = false
+        // His own choice takes away the hint to choose.
+        narrator.show(hint: nil)
+        narrator.follow(with: material.script.comforts[comfort]?.during ?? [])
         refresh()
     }
 
     public func layDown() {
-        stopSong()
-        handle(night.layDown())
+        guard !isReading, let asleep = night.layDown() else { return }
+        isHere()
+        tell(asleep)
         refresh()
     }
 
-    /// `seconds` passed on screen.
+    /// `seconds` passed on screen. Nothing of his comes of that alone: the baby calms in his arms, and what that or his own
+    /// hand has brought shows once the words on screen have been read.
     public func tick(seconds: Double) {
         guard material != nil, !isAway, night.stage != .inCot else { return }
+        untouched += seconds
         let handling = handling(seconds: seconds)
-        let events = night.advance(seconds: seconds, handling: handling)
+        if handling != .still { isHere() }
+        let event = night.advance(seconds: seconds, handling: handling)
         narrator.pass(seconds: seconds)
-        handle(events)
-        if events.isEmpty { speakUp(isAbrupt: handling == .abrupt) }
+        if event == .gently { owesGently = true }
+        speakUp(isAbrupt: handling == .abrupt, hasEased: event == .eased)
         refresh()
     }
+
+    /// He tapped the card: he has read them.
+    public func goOn() {
+        isHere()
+        guard night.stage != .inCot else { return }
+        narrator.hasRead()
+        speakUp(isAbrupt: false, hasEased: false)
+        refresh()
+    }
+
+    /// He did something.
+    func isHere() { untouched = 0 }
 
     // MARK: Leaving and coming back
 
@@ -171,8 +202,8 @@ public final class SwampNightViewModel: PlayableGame {
         // The system may have taken the finger's drag without saying it ended.
         finger = nil
         meter.lift()
-        if isAway { stopSong() } else if night.current == .song { playSong() }
-        followSensor()
+        isHere()
+        if material != nil { refresh() }
     }
 
     public func close() {
@@ -181,10 +212,13 @@ public final class SwampNightViewModel: PlayableGame {
         sensor.stop()
     }
 
+    /// From his first note until he does something else, or the baby shows how it took it.
+    var isSinging: Bool { night.current == .song && hasSung && !night.isDone }
+
     private func playSong() {
-        guard let lullaby = material?.lullaby else { return }
+        guard song == nil, let lullaby = material?.lullaby else { return }
         song = Task { [music] in
-            await music.play(lullaby, seconds: Self.songSeconds, volume: Self.songVolume)
+            await music.play(lullaby, seconds: .infinity, volume: Self.songVolume)
         }
     }
 
@@ -195,43 +229,47 @@ public final class SwampNightViewModel: PlayableGame {
 
     /// The sensor runs only while he rocks or gives the bottle.
     private func followSensor() {
-        if night.current == .rocking || night.current == .feed, !isAway { sensor.start() } else { sensor.stop() }
+        if night.current == .rocking || night.current == .feed, !night.isDone, !isAway { sensor.start() } else { sensor.stop() }
     }
 }
 
 // MARK: - Words
 
 extension SwampNightViewModel {
-    private func handle(_ events: [SwampNight.Event]) {
-        guard let script = material?.script else { return }
-        for event in events {
-            switch event {
-            case .tried(let comfort):
-                narrator.say(script.comforts[comfort]?.tried ?? [], holds: true)
-            case .settled(let found):
-                narrator.follow(with: found.flatMap { script.comforts[$0]?.answer } ?? script.awake)
-            case .gently:
-                narrator.sayGently(script.gently)
-            case .drowsy:
-                narrator.follow(with: script.drowsy)
-            case .asleep:
-                // The last line stays on screen: it waits for nothing.
-                narrator.interrupt(with: night.isFound ? script.foundEndings : script.unfoundEndings)
-            }
+    /// The words on screen say what just happened, or what to do, and wait to be read: until then nothing is offered.
+    var isReading: Bool { !isAside && (night.current == nil ? !narrator.isLineSettled : !narrator.isSettled) }
+    var isHintRead: Bool { narrator.isHintRead }
+
+    /// The line that waits; or what comes next, once all has been read; or a word about too quick a hand, while it is, or
+    /// about a baby that is calmer only for being held.
+    private func speakUp(isAbrupt: Bool, hasEased: Bool) {
+        narrator.speakUp()
+        owesGently = owesGently && isAbrupt
+        guard narrator.isLineSettled else { return }
+        if narrator.isSettled, let event = night.goOn() {
+            tell(event)
+        } else if owesGently {
+            owesGently = false
+            tell(.gently)
+        } else if hasEased {
+            tell(.eased)
+            isAside = true
         }
     }
 
-    /// Nothing happened: more of what he is doing, or of how the baby is.
-    private func speakUp(isAbrupt: Bool) {
+    private func tell(_ event: SwampNight.Event) {
         guard let script = material?.script else { return }
-        let quiet: [GameLine]? = switch night.stage {
-        case .crying where night.current == nil: script.holding
-        case .awake where night.current == nil: script.awake
-        default: nil
+        isAside = false
+        let pool = switch event {
+        case .tried(let comfort): script.comforts[comfort]?.tried ?? []
+        case .settled(let found): found.flatMap { script.comforts[$0]?.answer } ?? script.awake
+        case .drowsy: script.drowsy
+        // The last line stays on screen: it waits for nothing.
+        case .asleep: night.isFound ? script.foundEndings : script.unfoundEndings
+        case .gently: script.gently
+        case .eased: script.holding
         }
-        narrator.speakUp(
-            isAbrupt: isAbrupt, now: night.current.flatMap { script.comforts[$0]?.during } ?? script.holding, quiet: quiet
-        )
+        narrator.interrupt(with: pool)
     }
 }
 
@@ -240,18 +278,26 @@ extension SwampNightViewModel {
 extension SwampNightViewModel {
     private func refresh() {
         if night.current == nil { restHands() }
-        // The song ends with the step.
-        if night.current != .song { stopSong() }
+        if isSinging, !isAway { playSong() } else { stopSong() }
         followSensor()
+        let isOn = untouched < Self.untouchedSeconds && night.stage != .inCot
+        if keepsScreenOn != isOn { keepsScreenOn = isOn }
         // In hundredths: the Swamp glides between them, and isn't asked to change 30 times a second.
         let rounded = (night.calm * 100).rounded() / 100
         if calm != rounded { calm = rounded }
         let change = night.current == .nappy ? night.progress : 0
         if nappy != change { nappy = change }
-        // The words of the scene are looked up only when something in it changed.
-        let now = Shown(night)
-        guard shown != now else { return }
-        shown = now
+        // The words of the scene, its hint too, are looked up only when something in it changed.
+        guard shown != whatShows else { return }
+        narrator.show(hint: hint)
+        shown = whatShows
         state = .playing(scene)
+    }
+
+    private var whatShows: Shown {
+        Shown(
+            stage: night.stage, mood: night.mood, current: night.current, isDone: night.isDone, isSinging: isSinging,
+            isReading: isReading, isHintRead: isHintRead
+        )
     }
 }

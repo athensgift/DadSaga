@@ -16,7 +16,7 @@ struct SwampNightPicture: View {
     var body: some View {
         SwampStage(
             cast: cast, picture: scene.picture.stage(nappy: viewModel.nappy), mood: scene.mood.art,
-            comforting: scene.picture.comforting(pour: viewModel.pour), sway: viewModel.sway
+            comforting: scene.picture.comforting(pour: viewModel.pour, hasNotes: scene.hasNotes), sway: viewModel.sway
         )
         // Closer to the two of them while he holds the baby.
         .scaleEffect(viewModel.isHeldClose ? 1.08 : 1, anchor: UnitPoint(x: 0.29, y: 0.6))
@@ -66,13 +66,13 @@ private extension SwampNightScene.Picture {
         }
     }
 
-    func comforting(pour: Double) -> SwampStage.Comforting {
+    func comforting(pour: Double, hasNotes: Bool) -> SwampStage.Comforting {
         switch self {
         case .rocking: .rocking
-        case .singing: .singing
+        case .singing where hasNotes: .singing
         case .hugging: .hugging
         case .feeding: .feeding(pour: pour)
-        case .holding, .changing, .inCot: .holding
+        case .holding, .singing, .changing, .inCot: .holding
         }
     }
 }
