@@ -102,6 +102,16 @@ struct WhyStoryValidatorTests {
         try WhyStoryValidator.validate(JSONDecoder().decode(WhyScriptDTO.self, from: data).toDomain().stories)
     }
 
+    /// The two answers that follow the bucket.
+    private static func changeSecondAnswers(of story: inout [String: Any], _ change: (inout [[String: Any]]) -> Void) {
+        changeFirstAnswer(of: &story) { first in
+            guard var next = first["next"] as? [String: Any], var answers = next["answers"] as? [[String: Any]] else { return }
+            change(&answers)
+            next["answers"] = answers
+            first["next"] = next
+        }
+    }
+
     private static func changeFirstAnswer(of story: inout [String: Any], _ change: (inout [String: Any]) -> Void) {
         guard var start = story["start"] as? [String: Any], var answers = start["answers"] as? [[String: Any]] else { return }
         change(&answers[0])
@@ -120,7 +130,7 @@ struct WhyStoryValidatorTests {
         }
     }
 
-    @Test("Given a way that stops early, a movement that can't be there, or a thing twice, then it doesn't load")
+    @Test("Given a way that stops early, a movement that can't be there, or one thing on the rug, then it doesn't load")
     func broken() {
         #expect(throws: WhyStoryError(storyID: "night", reason: "start.bucket: three answers")) {
             try Self.validate { Self.changeFirstAnswer(of: &$0) { $0["next"] = nil } }
@@ -130,6 +140,24 @@ struct WhyStoryValidatorTests {
         }
         #expect(throws: WhyStoryError(storyID: "night", reason: "start: two things on the rug")) {
             try Self.validate { Self.changeFirstAnswer(of: &$0) { $0["thing"] = "teddy" } }
+        }
+    }
+
+    @Test("Given a thing that is at the light already, or one on the rug with no answer, then the story doesn't load")
+    func rug() {
+        #expect(throws: WhyStoryError(storyID: "night", reason: "bucket: a thing is used once")) {
+            try Self.validate { Self.changeSecondAnswers(of: &$0) { $0[0]["thing"] = "bucket" } }
+        }
+        #expect(throws: WhyStoryError(storyID: "night", reason: "bucket: no answer with the teddy")) {
+            try Self.validate { Self.changeSecondAnswers(of: &$0) { $0[0]["thing"] = "stick" } }
+        }
+    }
+
+    @Test("Given two stories with one id, then neither loads")
+    func twins() async throws {
+        let story = try #require(try await BundledWhyScriptRepository().fetchScript().stories.first)
+        #expect(throws: WhyStoryError(storyID: "night", reason: "an id used twice")) {
+            try WhyStoryValidator.validate([story, story])
         }
     }
 

@@ -88,10 +88,23 @@ struct WhyNightTests {
         _ = Self.read(&night)
         #expect(night.stand(.musicBox) == .windUp)
         night.doWork(times: 3)
-        #expect(Self.read(&night).isEmpty && night.pending == .turnHandle && night.step == .why(1))
+        for _ in 0..<90 { #expect(Self.read(&night).isEmpty) }
+        #expect(night.pending == .turnHandle && night.step == .why(1))
         night.doWork()
         #expect(night.pending == nil)
         #expect(Self.read(&night).first == .told(night.way[1]))
+    }
+
+    @Test("Given the second or the third why, when an hour passes and nothing is at the light, then it still waits",
+          arguments: [1, 2])
+    func laterWhysWait(index: Int) {
+        var night = Self.night()
+        for thing in [WhyThing.bucket, .teddy].prefix(index) {
+            _ = night.stand(thing)
+            _ = Self.read(&night)
+        }
+        for _ in 0..<90 { #expect(Self.read(&night).isEmpty) }
+        #expect(night.step == .why(index) && night.way.count == index)
     }
 
     @Test("Given no more ideas, when an hour passes, then the child waits to be asked")
@@ -150,11 +163,44 @@ struct WhyNightTests {
         var night = Self.night()
         _ = night.stand(.bucket)
         #expect(night.stand(.teddy) == .lieDown)
-        let events = Self.read(&night)
-        #expect(events.count == 4 && night.step == .why(2))
-        #expect(events.first == .told(night.way[0]) && events.dropFirst(2).first == .told(night.way[1]))
+        let second = night.way[0].next, third = night.way[1].next
+        #expect(Self.read(&night) == [
+            .told(night.way[0]), second.map { .asked($0) }, .told(night.way[1]), third.map { .asked($0) }
+        ].compactMap(\.self))
         // What was left of the second why stays, with the stick beside it.
-        #expect(Set(night.rug) == [.stick, nil] || Set(night.rug) == [.musicBox, .stick])
+        #expect(night.step == .why(2) && Set(night.rug) == [.musicBox, .stick])
+    }
+
+    @Test("Given a hand at its third answer before the second tale, when he reads, then no word is skipped and nothing rolls out")
+    func handRunsToTheEnd() {
+        var night = Self.night()
+        _ = night.stand(.bucket)
+        _ = Self.read(&night)
+        _ = night.stand(.teddy)
+        #expect(night.stand(.musicBox) == .play)
+        night.doWork(times: 4)
+        #expect(Self.read(&night) == [
+            .told(night.way[1]), night.way[1].next.map { .asked($0) }, .told(night.way[2])
+        ].compactMap(\.self))
+        #expect(night.step == .tale(2) && night.rug == [nil, nil])
+    }
+
+    @Test("Given an answer whose tale he hasn't read, when he would ask the child, then the tale comes first",
+          arguments: [1, 2])
+    func asksAfterTheTale(index: Int) {
+        var night = Self.night()
+        for thing in [WhyThing.bucket, .teddy].prefix(index) {
+            _ = night.stand(thing)
+            _ = Self.read(&night)
+        }
+        #expect(night.step == .why(index) && night.canAskBack)
+        _ = night.stand(index == 1 ? .teddy : .stick)
+        #expect(!night.canAskBack && night.askBack() == nil)
+        night.doWork(times: 4)
+        #expect(!night.canAskBack)
+        night.advance(seconds: 2)
+        #expect(night.goOn() == .told(night.way[index]))
+        #expect(night.canAskBack && night.told == index + 1)
     }
 
     @Test("Given a thing that rolls out, when he looks at the rug, then the one he left hasn't moved")

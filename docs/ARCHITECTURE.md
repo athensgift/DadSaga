@@ -294,7 +294,7 @@ in `contract/content/valid/`.
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 - **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`,
   `plains-morning.json`, `why-night.json`), outside the catalog, with a repository of its own and one check for all
-  (`GameScriptValidator`), so a broken script closes only its game. A line about health or safety names its source card.
+  (`GameScriptValidator`; the Why stories' trees have `WhyStoryValidator` too), so a broken script closes only its game. A line about health or safety names its source card.
   Android packages only the files at the top of the folder, and `contract/` records none.
 
 Decided by: [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md) §3,

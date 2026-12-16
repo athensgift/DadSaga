@@ -20,7 +20,8 @@ other ADR.
   On the rug lie two things out of the toy basket.
 - **What his hand does is the answer.** A thing let go anywhere above the rug stands in front of the light and does what it
   does there; then comes his tale about it. The child looks at that: the next "why", and one more thing rolls out.
-- **Three "why"s.** From the second on he can ask "What do you think?", and after his third answer that is all that is left.
+- **Three "why"s.** From the second on he can ask "What do you think?", once his
+  last tale has been told, and after his third answer that is all that is left.
   Then the child moves the first thing he placed, and the owl says the one true thing of the night.
 - **Two things at a time, each with an answer written for that very question.** Nothing in sight is refused, and a thing
   used once is part of the picture. He can still slide it along the table, and its shadow goes with it.

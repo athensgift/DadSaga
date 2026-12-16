@@ -76,10 +76,10 @@ public struct WhyNight: Hashable, Sendable {
     /// What the last thing at the light still asks of his hand.
     public var pending: WhyMove.Work? { isHisTurn && work < 1 ? way.last?.move.work : nil }
 
-    /// "What do you think?" can be asked: from the second "why" on.
+    /// "What do you think?" can be asked: from the second "why" on, when all he has answered has been told.
     public var canAskBack: Bool {
         switch step {
-        case .why(let index), .tale(let index): index > 0
+        case .why(let index), .tale(let index): index > 0 && way.count == told
         case .explaining, .owl, .pillow: false
         }
     }
