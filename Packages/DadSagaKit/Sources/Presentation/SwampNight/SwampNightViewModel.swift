@@ -23,7 +23,7 @@ public final class SwampNightViewModel: PlayableGame {
     static let leastSwing = 4.0
     static let swingPause = 1.5
     /// After the button, his hand finds its grip again before its tilt means anything.
-    static let settlingSeconds = 1.0
+    static let settlingSeconds = 0.5
     static let noteSeconds = 0.5
     private static let songVolume = 0.4
     /// Of a comfort, each time its button is pressed: a little over a third, so three presses do all of it.

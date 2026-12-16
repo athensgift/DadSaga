@@ -149,6 +149,8 @@ extension SwampNightViewModel {
     private func measure(_ tilt: Double, seconds: Double) {
         guard dragged == nil else {
             offLevel = tilt
+            // The phone may have moved meanwhile: its rest is measured anew.
+            restingTilt = nil
             return
         }
         gripSeconds += seconds

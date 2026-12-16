@@ -35,7 +35,7 @@ extension SwampNightViewModelTests {
         for frame in 0..<(60 * 30) {
             let seconds = Double(frame) / 30
             // From how he held it at the button to how he holds it to read.
-            let grip = 12 * min(1, seconds / 0.8)
+            let grip = 12 * min(1, seconds / 0.4)
             sensor.reading = RockingSample(tilt: grip + sway.degrees * sin(seconds * 2 * .pi / sway.period))
             sut.tick(seconds: 1 / 30)
         }
