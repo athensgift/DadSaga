@@ -1,0 +1,13 @@
+# A throwaway: the app's shape rules would only split the one file that draws a figure. Never merged.
+parent_config: ../../.swiftlint.yml
+disabled_rules:
+  - identifier_name
+  - cyclomatic_complexity
+  - function_body_length
+  - function_parameter_count
+  - type_body_length
+  - file_length
+  - line_length
+  - large_tuple
+  - implicit_return
+  - force_unwrapping

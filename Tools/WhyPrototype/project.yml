@@ -1,0 +1,52 @@
+# The Kingdom of Why mini-game's throwaway prototype. Its own app, so it can't touch DadSaga's saga: no entitlements, no
+# widget, no link scheme, nothing linked. Lives on `feature/why-prototype`, which is never merged.
+name: WhyPrototype
+
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: el
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 23ZJ9LTFML
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  WhyPrototype:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Why proto
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        # The thread keeps up with the finger where the screen can do 120.
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.dadsaga.proto.why
+        PRODUCT_NAME: WhyPrototype
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  WhyPrototype:
+    build:
+      targets:
+        WhyPrototype: all
+    run:
+      config: Release
