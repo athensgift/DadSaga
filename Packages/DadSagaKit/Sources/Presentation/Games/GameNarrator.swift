@@ -36,6 +36,8 @@ final class GameNarrator {
     @ObservationIgnored private var lineAge = 0.0
     @ObservationIgnored private var holdsLine = false
     @ObservationIgnored private var isSayingGently = false
+    /// The line "gently" took the place of, where words are read to the end: it comes back.
+    @ObservationIgnored private var cutText: String?
     @ObservationIgnored private var waitingPool: [GameLine]?
 
     init(locale: Locale, readsToTheEnd: Bool = false, random: @escaping (Int) -> Int) {
@@ -63,10 +65,15 @@ final class GameNarrator {
         let others = texts.filter { $0 != line?.text }
         let choices = others.isEmpty ? texts : others
         guard !choices.isEmpty else { return }
-        line = NarratedLine(id: (line?.id ?? 0) + 1, text: choices[random(choices.count)])
+        show(choices[random(choices.count)], holds: holds)
+    }
+
+    private func show(_ text: String, holds: Bool) {
+        line = NarratedLine(id: (line?.id ?? 0) + 1, text: text)
         lineAge = 0
         holdsLine = holds
         isSayingGently = false
+        cutText = nil
     }
 
     /// Says it now, and whatever waited to be said no longer matters.
@@ -87,14 +94,20 @@ final class GameNarrator {
 
     /// After an abrupt move: it gives way once he is calm again.
     func sayGently(_ pool: [GameLine]) {
+        let cut = isSayingGently ? cutText : readsToTheEnd && !isRead ? line?.text : nil
         say(pool)
         isSayingGently = true
+        cutText = cut
     }
 
-    /// With nothing new happening: the line that was waiting; or, calm again after "gently", one of `now`, what he is
-    /// doing; or, after a quiet while, one of `quiet`, where `nil` adds nothing.
+    /// With nothing new happening: the line "gently" cut; or the one that was waiting; or, calm again after "gently",
+    /// one of `now`, what he is doing; or, after a quiet while, one of `quiet`, where `nil` adds nothing.
     func speakUp(isAbrupt: Bool, now: [GameLine], quiet: [GameLine]?) {
-        if let pool = waitingPool {
+        if let cutText {
+            // What waits behind it can't wait for a hand that never calms.
+            guard isRead, !isAbrupt || isWaiting else { return }
+            show(cutText, holds: true)
+        } else if let pool = waitingPool {
             guard isRead else { return }
             waitingPool = nil
             say(pool, holds: true)

@@ -55,8 +55,6 @@ public final class HarbourEveningViewModel: PlayableGame {
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var shown: Shown?
     /// The pool of the line "gently" cut short, to come back to.
-    @ObservationIgnored private var cutShort: [GameLine] = []
-    @ObservationIgnored private var saidLast: [GameLine] = []
     /// He can choose, and nobody has asked him yet what it will be.
     @ObservationIgnored private var owesQuestion = false
 
@@ -173,7 +171,7 @@ public final class HarbourEveningViewModel: PlayableGame {
 
     public func close() {
         isAway = true
-        last.evening = evening
+        if material != nil { last.evening = evening }
         stopSong()
     }
 
@@ -200,13 +198,11 @@ extension HarbourEveningViewModel {
     }
 
     private func interrupt(with pool: [GameLine]) {
-        saidLast = pool
         owesQuestion = false
         narrator.interrupt(with: pool)
     }
 
     private func follow(with pool: [GameLine]) {
-        saidLast = pool
         narrator.follow(with: pool)
     }
 
@@ -221,9 +217,7 @@ extension HarbourEveningViewModel {
         switch event {
         case .began: began(event, cutting: false)
         case .choosing: owesQuestion = true
-        case .gently:
-            cutShort = narrator.isRead ? [] : saidLast
-            narrator.sayGently(lines(for: event))
+        case .gently: narrator.sayGently(lines(for: event))
         case .did, .sea, .ended: follow(with: lines(for: event))
         }
     }
@@ -235,7 +229,7 @@ extension HarbourEveningViewModel {
             follow(with: lines(for: .choosing))
             return
         }
-        narrator.speakUp(isAbrupt: isAbrupt, now: cutShort, quiet: nil)
+        narrator.speakUp(isAbrupt: isAbrupt, now: [], quiet: nil)
     }
 
     private func feel(_ events: [HarbourEvening.Event], since before: HarbourEvening) {
