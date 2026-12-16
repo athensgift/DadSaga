@@ -95,8 +95,8 @@ public final class RainyDayViewModel: PlayableGame {
 
     private func startDay() {
         guard let script else { return }
+        endTouch()
         day = .next(after: last.day, random: random)
-        hands = RainFinger()
         trail = RainTrail()
         isHere()
         narrator.begin(with: script.opening)
