@@ -26,8 +26,6 @@ extension HarbourEveningViewModel {
         return GameHelp(hint: hint(act), action: action(act))
     }
 
-    // One for each act, and nothing else.
-    // swiftlint:disable:next cyclomatic_complexity
     private func hint(_ act: HarbourEvening.Act) -> String {
         switch act {
         case .pull: strings.text("Drag down the picture, again and again: the rope comes with you.")
@@ -43,7 +41,6 @@ extension HarbourEveningViewModel {
         }
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     private func action(_ act: HarbourEvening.Act) -> String {
         switch act {
         case .pull: strings.text("Pull")
@@ -64,10 +61,9 @@ extension HarbourEveningViewModel {
         case .crate: strings.text("A little boat with a crate, on the end of your rope.")
         case .choosing: strings.text("You are on the pier at dusk, with the teddy in your arms.")
         case .rehearsing(.seat): strings.text("The car seat in the harbour taxi. It faces backwards.")
-        case .rehearsing(.cot):
-            hands.taken.count < evening.gifts.count
-                ? strings.text("A cot with presents in it, and a loft beside it.")
-                : strings.text("The cot, empty. The presents are in the loft beside it.")
+        case .rehearsing(.cot) where hands.taken.count < evening.gifts.count:
+            strings.text("A cot with presents in it, and a loft beside it.")
+        case .rehearsing(.cot): strings.text("The cot, empty. The presents are in the loft beside it.")
         case .rehearsing(.lamp): strings.text("The harbour lamp turns its light across the mist.")
         case .rehearsing(.song): strings.text("You are singing to the teddy, on the pier.")
         case .sea, .ended: strings.text("You and the teddy, by the sea. Every lamp on the pier is lit.")

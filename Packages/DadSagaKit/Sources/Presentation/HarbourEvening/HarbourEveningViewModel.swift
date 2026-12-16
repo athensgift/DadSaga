@@ -1,8 +1,6 @@
 import Application
-import CoreGraphics
 import Domain
 import Foundation
-import HeroArt
 import Localization
 import Observation
 
@@ -21,7 +19,7 @@ public final class HarbourEveningViewModel: PlayableGame {
     public private(set) var state = GameState<HarbourEveningScene>.loading
     public var line: NarratedLine? { narrator.line }
     /// What is drawn now. It changes with every tick and every move of his finger.
-    public internal(set) var picture = HarbourStage.Picture.crate(pulled: 0, lid: 0)
+    var picture = HarbourPicture.crate(pulled: 0, lid: 0)
     /// 0 in thick mist, 1 with the mist open.
     public private(set) var clearing = 0.0
     public private(set) var lamps = 0
@@ -47,6 +45,7 @@ public final class HarbourEveningViewModel: PlayableGame {
     @ObservationIgnored private let music: any SagaMusicPreviewing
     @ObservationIgnored private let narrator: GameNarrator
     @ObservationIgnored let strings: Strings
+    @ObservationIgnored let places = HarbourPlaces.drawn
     /// A number from 0 up to, not including, the one given.
     @ObservationIgnored private let random: (Int) -> Int
 
@@ -248,10 +247,11 @@ extension HarbourEveningViewModel {
             }
         }
         guard before.current == .pull else { return }
-        // One for each hand on the rope.
-        let hands = Double(HarbourStage.armLengths)
-        let now = evening.current == .pull ? evening.progress : 1
-        if (now * hands).rounded(.down) > (before.progress * hands).rounded(.down) { taps += 1 }
+        // One for each hand on the rope. His finger moves it between the ticks too.
+        let share = evening.current == .pull ? evening.progress : 1
+        let hauled = Int(share * Double(places.armLengths))
+        if hauled > hands.hauled { taps += 1 }
+        hands.hauled = hauled
     }
 }
 

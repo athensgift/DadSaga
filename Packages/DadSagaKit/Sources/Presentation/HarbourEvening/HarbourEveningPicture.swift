@@ -13,7 +13,7 @@ struct HarbourEveningPicture: View {
     @State private var finger = CGPoint.zero
 
     var body: some View {
-        HarbourStage(dad: dad, picture: viewModel.picture, lamps: viewModel.lamps, gullHasNest: viewModel.gullHasNest) {
+        HarbourStage(dad: dad, picture: viewModel.picture.art, lamps: viewModel.lamps, gullHasNest: viewModel.gullHasNest) {
             viewModel.teddySatDown()
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { stage = $0 }

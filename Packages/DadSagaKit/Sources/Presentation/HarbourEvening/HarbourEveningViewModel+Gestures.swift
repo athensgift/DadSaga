@@ -1,6 +1,5 @@
 import CoreGraphics
 import Domain
-import HeroArt
 
 /// His finger on the picture, and what came of it. Places and lengths are in the stage's units.
 struct HarbourHands {
@@ -33,6 +32,8 @@ struct HarbourHands {
     var isOutOfSeat = false
     /// Where the teddy hangs once it is out.
     var lastHeld: CGPoint?
+    /// Arm's lengths of the rope that are in.
+    var hauled = 0
     var taken: Set<HarbourGift> = []
     var answered: [HarbourHelper] = []
 
@@ -92,7 +93,7 @@ extension HarbourEveningViewModel {
         var finger = HarbourHands.Finger(start: place, place: place)
         if case .take = evening.current, let gift = nearestGift(to: place) {
             evening.reach(for: gift)
-            let lies = HarbourStage.Gift(gift).place
+            let lies = lies(gift)
             finger.gift = (gift, CGVector(dx: lies.x - place.x, dy: lies.y - place.y))
         }
         if evening.current == .liftOut { openHarness() }
@@ -132,17 +133,9 @@ extension HarbourEveningViewModel {
     /// What his hands do in these `seconds` for what he is doing now.
     func handle(seconds: Double) -> Handling {
         hands.pictureSeconds += seconds
-        if hands.owed > 0 {
-            let part = min(hands.owed, seconds * Self.buttonPace)
-            hands.owed -= part
-            evening.move(by: part)
-        }
-        // Also after too quick a move, when the first try counted for nothing.
-        if hands.isSeated { evening.move(by: 1) }
-        if evening.current == .liftOut, evening.progress >= Self.opening { openHarness() }
-
+        moveByItself(seconds: seconds)
         let handling: Handling = if let finger = hands.finger {
-            hands.meter.read(RockingSample(tilt: finger.travelled / Self.width * Self.strokeDegrees), seconds: seconds)
+            hands.meter.read(RockingSample(tilt: finger.travelled / places.width * Self.strokeDegrees), seconds: seconds)
         } else {
             hands.meter.rest(seconds: seconds)
         }
@@ -160,7 +153,17 @@ extension HarbourEveningViewModel {
         }
     }
 
-    private static var width: Double { 390 }
+    /// What a button, or the teddy itself, brings further.
+    private func moveByItself(seconds: Double) {
+        if hands.owed > 0 {
+            let part = min(hands.owed, seconds * Self.buttonPace)
+            hands.owed -= part
+            evening.move(by: part)
+        }
+        // Also after too quick a move, when the first try counted for nothing.
+        if hands.isSeated { evening.move(by: 1) }
+        if evening.current == .liftOut, evening.progress >= Self.opening { openHarness() }
+    }
 
     private func sing(seconds: Double) {
         if passes(every: Self.noteSeconds, at: 0, seconds: seconds) {
@@ -193,16 +196,18 @@ extension HarbourEveningViewModel {
 
     private func isOut(_ finger: HarbourHands.Finger) -> Bool {
         if let gift = finger.gift {
-            let lies = HarbourStage.Gift(gift.gift).place, now = finger.place + gift.grip
+            let lies = lies(gift.gift), now = finger.place + gift.grip
             let across = now.x - lies.x, down = now.y - lies.y
             return (across * across + down * down).squareRoot() > Way.gift
         }
-        return finger.place.y < HarbourStage.seat.y - Way.out && finger.start.y - finger.place.y > Way.out
+        return finger.place.y < places.seat.y - Way.out && finger.start.y - finger.place.y > Way.out
     }
+
+    private func lies(_ gift: HarbourGift) -> CGPoint { places.gifts[gift] ?? .zero }
 
     private func nearestGift(to place: CGPoint) -> HarbourGift? {
         func way(_ gift: HarbourGift) -> Double {
-            let lies = HarbourStage.Gift(gift).place
+            let lies = lies(gift)
             return (lies.x - place.x) * (lies.x - place.x) + (lies.y - place.y) * (lies.y - place.y)
         }
         return evening.gifts.filter { !hands.taken.contains($0) }.min { way($0) < way($1) }
@@ -213,7 +218,7 @@ extension HarbourEveningViewModel {
         switch act {
         case .take(let gift): hands.taken.insert(gift)
         case .call(let helper): hands.answered.append(helper)
-        case .liftOut: hands.lastHeld = hands.finger?.place ?? HarbourStage.overTheSeat
+        case .liftOut: hands.lastHeld = hands.finger?.place ?? places.overTheSeat
         default: break
         }
         hands.owed = 0

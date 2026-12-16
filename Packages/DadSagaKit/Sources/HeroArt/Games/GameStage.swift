@@ -4,6 +4,8 @@ import SwiftUI
 /// edge of the room it is given (ADR-0136 §2).
 public enum GameStage {
     static let designSize = CGSize(width: 390, height: 300)
+    /// How wide the canvas is, in its own units.
+    public static var width: Double { designSize.width }
     /// Room above the drawing for the tallest hat, a bulb over a turban. Only the place behind shows there.
     static let headroom: CGFloat = 52
     /// Where the water begins, from the top of the canvas.
