@@ -293,11 +293,12 @@ in `contract/content/valid/`.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 - **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`,
-  `plains-morning.json`), outside the catalog, with a repository of its own and one check for all
+  `plains-morning.json`, `rainy-day.json`), outside the catalog, with a repository of its own and one check for all
   (`GameScriptValidator`), so a broken script closes only its game. A line about health or safety names its source card.
   Android packages only the files at the top of the folder, and `contract/` records none.
 
-Decided by: [ADR-0140](adr/0140-a-morning-in-the-plains.md) §3, [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3,
+Decided by: [ADR-0143](adr/0143-off-to-the-puddles.md) §3, [ADR-0140](adr/0140-a-morning-in-the-plains.md) §3,
+[ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3,
 [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
 [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
 [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
@@ -412,6 +413,9 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
 - **The Plains' game:** "Where to, chief?", a child who leads and a finger that is the hand it holds. Only its rules and
   words are here so far: Domain's `PlainsMorning` and `plains-morning.json`, with no drawing, no screen and no way in.
   [ADR-0140](adr/0140-a-morning-in-the-plains.md)
+- **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle. Only
+  its rules and words are here so far: Domain's `RainyDay` and `rainy-day.json`, with no drawing, no screen and no way in.
+  [ADR-0143](adr/0143-off-to-the-puddles.md)
 
 ## 11. Android and the contract
 

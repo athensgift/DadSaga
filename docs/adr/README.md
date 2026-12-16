@@ -155,3 +155,4 @@ that picture, in the same pull request.
 | [0139](0139-the-swamp-waits-for-him-too.md) | The Swamp at the Harbour's pace (iOS): his hand moves every comfort, only he lays the baby down, every line can be read | game, UI, content, accessibility, audio | |
 | [0140](0140-a-morning-in-the-plains.md) | "Where to, chief?", the Plains' mini-game (iOS): the child leads and his finger is the hand it holds; seven lines, about 43 seconds to the bench, always the bench, never a goal | game, worlds, content, family, product rules | |
 | [0141](0141-the-games-cot-lies-flat.md) | The games' cot is seen from its side, so that it looks flat; the baby in it lies in profile, on its back (iOS) | game, content, product rules | |
+| [0143](0143-off-to-the-puddles.md) | "Off to the puddles", the Land of No's mini-game (iOS): he holds out two and the child answers; a "no" in five costumes, never a word; the first puddle within 40 seconds | game, worlds, content, family, product rules | |
