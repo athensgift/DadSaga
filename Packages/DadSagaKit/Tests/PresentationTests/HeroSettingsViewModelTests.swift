@@ -8,7 +8,7 @@ import Testing
 @Suite("HeroSettingsViewModel")
 struct HeroSettingsViewModelTests {
     let update = SpyUpdateHero()
-    static let options: [LookOption] = LookPart.allCases.flatMap { part in
+    nonisolated static let options: [LookOption] = LookPart.allCases.flatMap { part in
         part.optionIDs.map { id in
             LookOption(part: part, id: id, title: LocalizedText(el: "el-\(part.rawValue)-\(id)", en: id))
         }

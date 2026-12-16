@@ -50,7 +50,34 @@ public struct ChildLook: Hashable, Sendable {
         case .hair: Hair.allCases.map(\.rawValue)
         case .hairColor: HairColor.allCases.map(\.rawValue)
         case .accessory: Accessory.allCases.map(\.rawValue)
-        case .glasses: ["none"] + Glasses.allCases.map(\.rawValue)
+        case .glasses: [noGlasses] + Glasses.allCases.map(\.rawValue)
         }
     }
+
+    /// The option chosen for `part`; `nil` when it isn't chosen, but for the glasses, whose "none" that is.
+    public func optionID(for part: Part) -> String? {
+        switch part {
+        case .hair: hair?.rawValue
+        case .hairColor: hairColor?.rawValue
+        case .accessory: accessory?.rawValue
+        case .glasses: glasses?.rawValue ?? Self.noGlasses
+        }
+    }
+
+    /// This look with option `id` for `part`, or with the part not chosen when `id` is `nil`. The result is `nil` when
+    /// `part` has no such option.
+    public func choosing(_ id: String?, for part: Part) -> ChildLook? {
+        if let id, !Self.optionIDs(for: part).contains(id) { return nil }
+        var look = self
+        switch part {
+        case .hair: look.hair = id.flatMap(Hair.init)
+        case .hairColor: look.hairColor = id.flatMap(HairColor.init)
+        case .accessory: look.accessory = id.flatMap(Accessory.init)
+        case .glasses: look.glasses = id.flatMap(Glasses.init)
+        }
+        return look
+    }
+
+    /// The glasses' "none", stored as no value.
+    private static let noGlasses = "none"
 }

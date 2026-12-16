@@ -3,7 +3,7 @@ import HeroArt
 import SwiftUI
 
 /// One child's details: name, whether they are born yet, birth date, gender and skin tone. Used by onboarding and the
-/// family screen. While "Not born yet" is on, only the name is asked (ADR-0053 §1).
+/// family screen, where it has the look too. While "Not born yet" is on, only the name is asked (ADR-0053 §1).
 struct ChildEditorCard: View {
     @Binding var child: ChildDraft
     let number: Int
@@ -13,13 +13,17 @@ struct ChildEditorCard: View {
     let timeZone: TimeZone
     /// `nil` hides the remove button (the last remaining child).
     let onRemove: (() -> Void)?
+    /// `nil` in onboarding, which doesn't ask for it, and for a child not born yet (ADR-0131 §8).
+    var look: ChildLookSection?
+    /// A part's id and the option chosen for it.
+    var onSelectLookOption: (String, String) -> Void = { _, _ in }
     var onSubmit: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: DSSpacing.s) {
                 CompanionFigure(
-                    stage: child.stage(at: latestBirthDate, timeZone: timeZone),
+                    stage: stage,
                     gender: child.gender,
                     skin: child.skinTone,
                     look: child.look,
@@ -65,12 +69,19 @@ struct ChildEditorCard: View {
                 row {
                     SkinToneRow(label: labels.skinToneLabel, selection: $child.skinTone, names: labels.skinToneNames)
                 }
+                if let look {
+                    row {
+                        ChildLookEditor(section: look, child: child, stage: stage, onSelectOption: onSelectLookOption)
+                    }
+                }
             }
         }
         .font(DSFont.body)
         .foregroundStyle(DSColor.textPrimary)
         .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
     }
+
+    private var stage: CompanionStage { child.stage(at: latestBirthDate, timeZone: timeZone) }
 
     /// "Not born yet" is the child not being born.
     private var notBornYet: Binding<Bool> {

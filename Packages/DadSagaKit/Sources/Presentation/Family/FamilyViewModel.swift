@@ -4,8 +4,8 @@ import Foundation
 import Localization
 import Observation
 
-/// Presenter for "My family": add, edit or remove children after onboarding, mark a child born, and the partner
-/// answer. The dad's look is on "Your hero".
+/// Presenter for "My family": add, edit or remove children after onboarding, mark a child born, choose how a child
+/// looks, and the partner answer. The dad's look is on "Your hero".
 /// Children keep their ids, so progress with them stays linked. Removing a child keeps them, with every entry, to bring
 /// back; removing and bringing back change no one's standing (ADR-0006, ADR-0065 §4). Deleting a removed child for good
 /// is the one way a child and their entries go, asked first in calm words that show no counts.
@@ -37,6 +37,8 @@ public final class FamilyViewModel {
 
     /// The family as last loaded or saved: leaving with anything else would lose the dad's changes.
     private var stored: FamilyDraft?
+    /// The names of a child's look options, from the content.
+    private var lookOptions: [LookOption] = []
 
     /// Something changed and isn't saved yet, so leaving asks first (`UnsavedChangesGuard`).
     public var hasUnsavedChanges: Bool {
@@ -44,7 +46,7 @@ public final class FamilyViewModel {
         return family != stored
     }
 
-    private let getProfile: any GetProfileUseCase
+    private let getFamily: any GetFamilyUseCase
     private let updateFamily: any UpdateFamilyUseCase
     private let bringBackChild: any BringBackChildUseCase
     private let deleteChildForGood: any DeleteChildForGoodUseCase
@@ -55,7 +57,7 @@ public final class FamilyViewModel {
     private let onSaved: @MainActor () -> Void
 
     public init(
-        getProfile: any GetProfileUseCase,
+        getFamily: any GetFamilyUseCase,
         updateFamily: any UpdateFamilyUseCase,
         bringBack: any BringBackChildUseCase,
         deleteForGood: any DeleteChildForGoodUseCase,
@@ -64,7 +66,7 @@ public final class FamilyViewModel {
         timeZone: TimeZone = .autoupdatingCurrent,
         onSaved: @escaping @MainActor () -> Void
     ) {
-        self.getProfile = getProfile
+        self.getFamily = getFamily
         self.updateFamily = updateFamily
         bringBackChild = bringBack
         deleteChildForGood = deleteForGood
@@ -78,13 +80,14 @@ public final class FamilyViewModel {
     public func onAppear() async {
         guard state == .loading else { return }
         do {
-            guard let profile = try await getProfile.execute() else {
+            guard let overview = try await getFamily.execute() else {
                 state = .failed(message: strings.text("No profile found."))
                 return
             }
-            family = FamilyDraft(profile, today: today)
+            lookOptions = overview.childLookOptions
+            family = FamilyDraft(overview.profile, today: today)
             stored = family
-            removedChildren = rows(profile.removedChildren)
+            removedChildren = rows(overview.profile.removedChildren)
             state = .loaded(makeContent())
         } catch {
             state = .failed(message: strings.text("Your family failed to load."))
@@ -105,6 +108,23 @@ public final class FamilyViewModel {
         family.removeChild(id: id)
     }
 
+    /// "Look" on `child`'s card; `nil` for a child not born yet, who has no look to choose (ADR-0131 §2).
+    public func lookSection(for child: ChildDraft) -> ChildLookSection? {
+        ChildLookSection.make(
+            options: lookOptions, look: child.look.domain, stage: child.stage(at: latestBirthDate, timeZone: timeZone),
+            locale: locale
+        )
+    }
+
+    /// `rowID` is a part of the child's look and `optionID` one its menu offers; anything else is ignored. Unsaved, as
+    /// every change here, until Save.
+    public func selectLookOption(childID: UUID, rowID: String, optionID: String) {
+        guard let index = family.children.firstIndex(where: { $0.id == childID }) else { return }
+        let child = family.children[index]
+        guard let look = lookSection(for: child)?.choosing(optionID, in: rowID, of: child.look.domain) else { return }
+        family.children[index].look = ChildLookChoice(look)
+    }
+
     /// Saves what changed since the family was loaded or last saved, never the whole family, so a child or field the
     /// dad didn't touch keeps what is stored (ADR-0065 §4). An edit made while it saves stays unsaved, and the screen
     /// stays open to show it. The last error goes as the save starts, so the same error again is read out again.
@@ -123,7 +143,7 @@ public final class FamilyViewModel {
             stored = saving
             if family == saving {
                 onSaved()
-            } else if !edit.removedIDs.isEmpty, let profile = try? await getProfile.execute() {
+            } else if !edit.removedIDs.isEmpty, let profile = try? await getFamily.execute()?.profile {
                 // The page stays open: a child just removed joins the removed ones.
                 removedChildren = rows(profile.removedChildren)
             }
@@ -188,7 +208,7 @@ public final class FamilyViewModel {
             return
         }
         do {
-            guard let profile = try await getProfile.execute() else { return }
+            guard let profile = try await getFamily.execute()?.profile else { return }
             rebase(on: profile)
         } catch {
             removedChildren.removeAll { $0.id == id }

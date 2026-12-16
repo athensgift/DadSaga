@@ -48,6 +48,38 @@ struct ProfileUseCaseTests {
         }
         #expect(try await repository.fetchProfile() == nil)
     }
+
+    @Test("Given a stored family, when reading it, then it has the profile and the names of a child's look, not the dad's")
+    func familyOverview() async throws {
+        let dads = LookOption(part: .dad(.hair), id: "short", title: Stub.text)
+        let childs = [
+            LookOption(part: .child(.glasses), id: "round", title: Stub.text),
+            LookOption(part: .child(.hair), id: "curly", title: Stub.text)
+        ]
+        let content = StubContentRepository(result: .success(
+            ContentCatalog(worlds: [], quests: [], bosses: [], firsts: [], lookOptions: [dads] + childs)
+        ))
+        let repository = SpyProfileRepository()
+        let sut = DefaultGetFamilyUseCase(contentRepository: content, profileRepository: repository)
+        #expect(try await sut.execute() == nil)
+        let profile = PlayerProfile(children: [Child(name: "Νίκος", birthDay: nil)], heroClassID: "h1")
+        await repository.seed(profile)
+
+        let family = try #require(try await sut.execute())
+
+        #expect(family.profile == profile)
+        #expect(family.childLookOptions == childs)
+    }
+
+    @Test("Given a stored family and content that can't be read, when reading it, then it fails, not a family with no looks")
+    func familyOverviewWithoutContent() async throws {
+        let repository = SpyProfileRepository()
+        await repository.seed(PlayerProfile(children: [Child(name: "Νίκος", birthDay: nil)], heroClassID: "h1"))
+        let content = StubContentRepository(result: .failure(StubError.boom))
+        let sut = DefaultGetFamilyUseCase(contentRepository: content, profileRepository: repository)
+
+        await #expect(throws: StubError.self) { _ = try await sut.execute() }
+    }
 }
 
 actor SpyProfileRepository: ProfileRepository {

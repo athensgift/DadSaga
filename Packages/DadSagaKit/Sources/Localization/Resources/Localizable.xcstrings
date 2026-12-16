@@ -954,6 +954,23 @@
         }
       }
     },
+    "Hair accessory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αξεσουάρ μαλλιών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hair accessory"
+          }
+        }
+      }
+    },
     "Hair colour" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1247,6 +1264,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listen to the music"
+          }
+        }
+      }
+    },
+    "Look" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στυλ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look"
           }
         }
       }

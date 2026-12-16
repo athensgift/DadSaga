@@ -73,7 +73,7 @@ private extension DadAppearance {
 
 /// One part of the look: its name, its options and the one chosen.
 public struct AppearanceRow: Equatable, Identifiable, Sendable {
-    /// The part, as the content names it: "hair", "hairColor", "beard" or "glasses".
+    /// The part, as the content names it: "hair" is the dad's, "childHair" a child's (`LookPart`).
     public let id: String
     public let title: String
     public let options: [AppearanceOptionModel]

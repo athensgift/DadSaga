@@ -26,7 +26,7 @@ public struct ChildDraft: Identifiable, Equatable, Sendable {
     private var isDayChosen: Bool
     public var gender: GenderChoice
     public var skinTone: SkinToneChoice
-    /// Held while the family is edited, so saving another change never clears it.
+    /// Chosen on "My family" only (ADR-0131 §8).
     public var look: ChildLookChoice
 
     public var hasName: Bool {

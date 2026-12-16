@@ -53,14 +53,25 @@ struct HeroPicker: View {
                 .font(DSFont.headline)
                 .foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(looks.rows) { row in
-                    if row.id != looks.rows.first?.id { Divider() }
-                    LookMenuRow(row: row) { onSelectOption(row.id, $0) }
-                }
+            LookMenuRows(rows: looks.rows, onSelectOption: onSelectOption)
+                .padding(.horizontal, DSSpacing.m)
+                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
+        }
+    }
+}
+
+/// The parts of a look, one menu under the other: the dad's on "Your hero", a child's on "My family".
+struct LookMenuRows: View {
+    let rows: [AppearanceRow]
+    /// A row's id and the option chosen in it.
+    let onSelectOption: (String, String) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(rows) { row in
+                if row.id != rows.first?.id { Divider() }
+                LookMenuRow(row: row) { onSelectOption(row.id, $0) }
             }
-            .padding(.horizontal, DSSpacing.m)
-            .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous))
         }
     }
 }
@@ -116,6 +127,8 @@ private struct LookMenuRow: View {
             }
             .lineLimit(wrapping ? nil : 1)
             .fixedSize(horizontal: !wrapping, vertical: true)
+            // A child's card colours all its text, and the value would look like one that can't be changed.
+            .foregroundStyle(.tint)
         }
         // The menu's own label is only the value: VoiceOver reads the row's name with it.
         .accessibilityLabel(row.title)

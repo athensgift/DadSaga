@@ -355,7 +355,7 @@ struct BeforeBirthPresentationTests {
     func familyBirth() async throws {
         let update = SpyUpdateFamily()
         let sut = FamilyViewModel(
-            getProfile: StubGetProfile(profile: profile([HarbourStub.unborn])),
+            getFamily: StubGetFamily(profile: profile([HarbourStub.unborn])),
             updateFamily: update,
             bringBack: NoFamilyActs(),
             deleteForGood: NoFamilyActs(),

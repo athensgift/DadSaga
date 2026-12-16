@@ -267,7 +267,7 @@ extension SagaFixture {
             makeWardrobe: { wardrobe() },
             makeFamily: { onSaved in
                 FamilyViewModel(
-                    getProfile: DefaultGetProfileUseCase(repository: store.profiles),
+                    getFamily: DefaultGetFamilyUseCase(contentRepository: content, profileRepository: store.profiles),
                     updateFamily: DefaultUpdateFamilyUseCase(
                         profileRepository: store.profiles, renewReminders: NoSchedule(), timeZone: Self.calendar.timeZone
                     ),

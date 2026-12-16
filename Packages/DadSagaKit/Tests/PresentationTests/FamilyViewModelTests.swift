@@ -11,7 +11,7 @@ struct FamilyViewModelTests {
 
     func makeSUT(profile: PlayerProfile? = HeroStub.profile, onSaved: @escaping @MainActor () -> Void = {}) -> FamilyViewModel {
         FamilyViewModel(
-            getProfile: StubGetProfile(profile: profile),
+            getFamily: StubGetFamily(profile: profile),
             updateFamily: update,
             bringBack: NoFamilyActs(),
             deleteForGood: NoFamilyActs(),
@@ -151,7 +151,7 @@ struct FamilyViewModelTests {
     func todayMovesOn() async throws {
         let clock = FilmClock()
         let sut = FamilyViewModel(
-            getProfile: StubGetProfile(profile: HeroStub.profile),
+            getFamily: StubGetFamily(profile: HeroStub.profile),
             updateFamily: update,
             bringBack: NoFamilyActs(),
             deleteForGood: NoFamilyActs(),
@@ -253,6 +253,19 @@ struct FamilyViewModelTests {
         let sut = makeSUT(profile: nil)
         await sut.onAppear()
         #expect(sut.state == .failed(message: "Δεν βρέθηκε προφίλ."))
+    }
+}
+
+struct StubGetFamily: GetFamilyUseCase {
+    let profile: PlayerProfile?
+
+    func execute() async throws -> FamilyOverview? {
+        profile.map { FamilyOverview(profile: $0, childLookOptions: Self.lookOptions) }
+    }
+
+    /// Every option of a child's look, named after its part and id.
+    static let lookOptions = HeroSettingsViewModelTests.options.filter {
+        if case .child = $0.part { true } else { false }
     }
 }
 
