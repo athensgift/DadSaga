@@ -415,6 +415,9 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   `PlainsBackdrop`, always in daylight. Every morning ends on the bench, some 48 seconds later. One hint serves the whole way.
   The last morning is kept in memory only, so the next one differs.
   [ADR-0142](adr/0142-the-plains-screen.md), [ADR-0140](adr/0140-a-morning-in-the-plains.md)
+- **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle. Only
+  its rules, words and drawings are here so far: Domain's `RainyDay`, `rainy-day.json` and HeroArt's `NoLandStage`, with no
+  screen and no way in.
 - **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle, for a
   child that has reached the world or is past it. Its rules are Domain's `RainyDay`, its picture HeroArt's `NoLandStage` on
   `NoLandBackdrop`. The first puddle comes within 40 seconds, with every word read.
