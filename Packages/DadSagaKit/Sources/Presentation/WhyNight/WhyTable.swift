@@ -56,6 +56,9 @@ struct WhyTable {
     var lastAngle: Double?
     /// This touch began where there is nothing to take.
     var hasMissed = false
+    /// Where this touch began, and whether it has gone anywhere since: a tap is not an answer.
+    var began: CGPoint?
+    var hasTravelled = false
     var errand: WhyErrand?
     var stickAt = StickAt.nothing
     var lastTip = CGPoint.zero

@@ -24,20 +24,37 @@ extension WhyTable {
 
     var isTouched: Bool { holding != nil || lastAngle != nil }
 
-    mutating func hold(at place: CGPoint) {
+    mutating func hold(at place: CGPoint, by grip: WhyErrand.Grip? = nil) {
+        if let began { hasTravelled = hasTravelled || place.distance(to: began) > 14 } else { began = place }
         if lastAngle != nil { return turnHandle(to: place) }
         if holding != nil { return carry(to: place) }
         guard !hasMissed else { return }
         guard isHisTurn else { return wobble(at: place) }
-        if isAtLight(.musicBox), !isBoxCovered, place.distance(to: axle) < (night.pending == .turnHandle ? 56 : 34) {
-            lastAngle = angle(place)
-            return
+        switch grip ?? self.grip(at: place) {
+        case .handle: lastAngle = angle(place)
+        case .thing(let near):
+            holding = near
+            stickAt = .nothing
+            if near == .stick || !isAtLight(near) { items[near]?.place = .held }
+            carry(to: place)
+        case nil: hasMissed = true
         }
-        guard let near = thing(at: place) else { return hasMissed = true }
-        holding = near
-        stickAt = .nothing
-        if near == .stick || !isAtLight(near) { items[near]?.place = .held }
-        carry(to: place)
+    }
+
+    /// What a finger at `place` takes: the handle, if the stick isn't nearer or the one he needs now.
+    private func grip(at place: CGPoint) -> WhyErrand.Grip? {
+        let near = thing(at: place), fromAxle = place.distance(to: axle)
+        let isStick = near == .stick && (night.pending == .pushHandle || middle(.stick).distance(to: place) < fromAxle)
+        let canTurn = isAtLight(.musicBox) && !isBoxCovered && fromAxle < (night.pending == .turnHandle ? 56 : 34)
+        return canTurn && !isStick ? .handle : near.map(WhyErrand.Grip.thing)
+    }
+
+    /// He has left the app with something in his hand: it goes back where it was, and is no answer. What a button began goes
+    /// on when he is back.
+    mutating func putBack() {
+        guard errand == nil else { return }
+        hasTravelled = false
+        letGo()
     }
 
     mutating func letGo() {
@@ -45,11 +62,13 @@ extension WhyTable {
             holding = nil
             lastAngle = nil
             hasMissed = false
+            began = nil
+            hasTravelled = false
         }
         guard let thing = holding, items[thing]?.place == .held else { return }
         items[thing]?.turnGoal = 0
         if hasUsed(thing) { return putStickDown() }
-        if isHisTurn, (items[thing]?.goal.y).map({ $0 < WhyRoom.floor - 4 }) == true, let move = night.stand(thing) {
+        if isHisTurn, hasTravelled, let goal = items[thing]?.goal, goal.y < WhyRoom.floor - 4, let move = night.stand(thing) {
             return stand(thing, move)
         }
         guard let place = night.rug.firstIndex(of: thing) else {
@@ -115,14 +134,25 @@ extension WhyTable {
     /// How near the bed a thing can stand with what leans on it.
     private func nearEnd(for thing: WhyThing) -> Double {
         switch thing {
+        // Off the teddy's head it stands beside it, never in front of it.
+        case .bucket where isHatOff: 226
         case .bucket: 258
         case .musicBox: items[.teddy]?.partner == .musicBox ? 292 : 262
+        case .teddy where isHatOff: goal(of: .bucket) + Self.besideHat
         case .teddy, .stick: Self.along.near
         }
     }
 
+    private func goal(of thing: WhyThing) -> Double { (items[thing]?.goal.x).map(Double.init) ?? WhyRoom.nearestCloth }
+
     /// How near the owl.
-    private func farEnd(for thing: WhyThing) -> Double { thing == .teddy ? WhyRoom.nearestCloth : Self.along.far }
+    private func farEnd(for thing: WhyThing) -> Double {
+        switch thing {
+        case .teddy: WhyRoom.nearestCloth
+        case .bucket where isHatOff: goal(of: .teddy) - Self.besideHat
+        case .bucket, .musicBox, .stick: Self.along.far
+        }
+    }
 
     // MARK: At the light
 
@@ -237,20 +267,30 @@ extension WhyTable {
     /// Nothing is ever knocked on while somebody wears it (ADR-0144 §5). As the stick comes into the light the bucket is off the
     /// teddy's head and stands beside it, and it goes back on if he puts the stick down again.
     mutating func liftTheHat() {
-        guard hasDone(.hat), night.step != .explaining else { return }
+        guard hasDone(.hat), isHisTurn else { return }
         let isOff = hasUsed(.stick) || (holding == .stick && items[.stick]?.isLit == true)
         guard isOff == (items[.bucket]?.partner == .teddy), !hasUsed(.musicBox) else { return }
         if isOff {
-            items[.bucket]?.partner = nil
-            send(.bucket, to: besideTheTeddy, pace: 1.8)
+            standTheHatAside(pace: 1.8)
         } else {
             items[.bucket]?.partner = .teddy
             items[.bucket]?.pace = 3
+            items[.bucket]?.fade = isResting ? 0 : 1
         }
         touches.append(.soft)
     }
 
-    var besideTheTeddy: CGPoint { CGPoint(x: max(place(of: .teddy).x - 62, 226), y: WhyRoom.back) }
+    private static let besideHat = 62.0
+    private var isHatOff: Bool { hasDone(.hat) && items[.bucket]?.partner == nil }
+
+    /// Beside the teddy, which makes room for it where the table ends.
+    mutating func standTheHatAside(pace: Double) {
+        items[.bucket]?.partner = nil
+        let teddy = max(goal(of: .teddy), 226 + Self.besideHat)
+        items[.teddy]?.goal.x = teddy
+        items[.teddy]?.pace = pace
+        send(.bucket, to: CGPoint(x: teddy - Self.besideHat, y: WhyRoom.back), pace: pace)
+    }
 
     mutating func useStick(_ seconds: Double) {
         guard holding == .stick, items[.stick]?.place == .held, let bucket = items[.bucket] else { return }

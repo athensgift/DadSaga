@@ -106,15 +106,13 @@ extension WhyTable {
 
     /// Right up to the owl, in front of it.
     private mutating func pushTheBucket() -> CGPoint {
-        if explained > 1.1 {
-            items[.bucket]?.goal.x = WhyRoom.nearest
-            items[.bucket]?.pace = 0.7
+        if explained > 1.1, let bucket = items[.bucket], bucket.goal.x != WhyRoom.nearest {
+            send(.bucket, to: CGPoint(x: WhyRoom.nearest, y: bucket.goal.y), pace: 0.7)
             if items[.teddy]?.partner == .bucket {
                 // Flat on its side it is longer, and it is cloth: a little back from the light.
                 let there = place(of: .teddy)
-                items[.teddy]?.goal = CGPoint(x: min(there.x, WhyRoom.nearestCloth - 24), y: there.y)
                 items[.teddy]?.partner = nil
-                items[.teddy]?.pace = 2
+                send(.teddy, to: CGPoint(x: min(there.x, WhyRoom.nearestCloth - 24), y: there.y), pace: 2)
             }
         }
         return place(of: .bucket).moved(-24, -24)
@@ -130,9 +128,8 @@ extension WhyTable {
             return face
         }
         if wearsHat, explained > 1.1 {
-            items[.bucket]?.partner = nil
             items[.bucket]?.flipGoal = 0
-            send(.bucket, to: besideTheTeddy, pace: 1.2)
+            standTheHatAside(pace: 1.2)
         }
         return middle(.bucket).moved(-20, 0)
     }

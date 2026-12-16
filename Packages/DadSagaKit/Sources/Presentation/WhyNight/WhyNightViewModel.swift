@@ -47,8 +47,6 @@ public final class WhyNightViewModel: PlayableGame {
         let way: [WhyAnswer]
         let rug: [WhyThing?]
         let pending: WhyMove.Work?
-        let isClosing: Bool
-        let isHintRead: Bool
     }
 
     public init(
@@ -180,6 +178,7 @@ public final class WhyNightViewModel: PlayableGame {
         guard isAway == isActive else { return }
         isAway = !isActive
         // The system may have taken the finger's drag without saying it ended.
+        table?.putBack()
         touchEnded()
     }
 
@@ -190,8 +189,6 @@ public final class WhyNightViewModel: PlayableGame {
 
     // MARK: What the screen shows
 
-    var isHintRead: Bool { narrator.isHintRead }
-
     /// The night's last words are there, and they stay.
     var isClosing: Bool { table?.night.step == .pillow }
 
@@ -201,10 +198,7 @@ public final class WhyNightViewModel: PlayableGame {
         if keepsScreenOn != isOn { keepsScreenOn = isOn }
         narrator.show(hint: hint(night))
         // The words of the scene are looked up only when something in it changed.
-        let shows = Shown(
-            step: night.step, way: night.way, rug: night.rug, pending: night.pending, isClosing: isClosing,
-            isHintRead: isHintRead
-        )
+        let shows = Shown(step: night.step, way: night.way, rug: night.rug, pending: night.pending)
         guard shown != shows || state == .loading else { return }
         shown = shows
         state = .playing(scene(night))

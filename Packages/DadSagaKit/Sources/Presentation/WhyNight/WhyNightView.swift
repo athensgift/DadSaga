@@ -31,11 +31,14 @@ struct WhyNightView: View {
                 PrimaryButton(askBack.title) { viewModel.askBack() }
             } else {
                 // Always there and never pressing: quieter than his own answer.
-                Button(askBack.title) { viewModel.askBack() }
-                    .font(DSFont.subheadline)
-                    .foregroundStyle(DSColor.accent)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: 44)
+                Button { viewModel.askBack() } label: {
+                    Text(askBack.title)
+                        .font(DSFont.subheadline)
+                        .foregroundStyle(DSColor.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         if let ending = scene.ending {

@@ -91,7 +91,8 @@ other ADR.
 - **Carrying is the toy, not a slot to fill.** From the moment a thing is lifted into the light its shadow is on the wall, large
   near the owl and small near the bed, and the bucket takes the dark and the stars with it as it goes. The light has no
   outline, no arrow and no snap. A thing let go over the rug goes back there, and it was no answer.
-- **The handle follows his finger round** and the music box plays only while it turns. A knock is a real down and up of the
+- **The handle follows his finger round** and the music box plays only while it turns; covered by the
+  bucket it goes on by itself, very quietly. A knock is a real down and up of the
   stick, with a tap in the phone. Both can be done as often as he likes.
 - **Each of these has a button,** and the button does with the same code what a finger would, slowly, so a dad who uses it
   sees the same toys move. VoiceOver reads the picture as one sentence of what stands where.
