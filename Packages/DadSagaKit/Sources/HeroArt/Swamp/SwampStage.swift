@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The deck in the Swamp with the dad, the baby, his bed and the cot, fitted into the room it is given (ADR-0133 §4).
-/// It stands on `SwampBackdrop`, whose water meets it at `horizon(in:)`.
+/// It stands on `SwampBackdrop`, whose water meets it at `GameStage.horizon(in:)`.
 public struct SwampStage: View {
     public enum Picture: Equatable, Sendable {
         /// The baby in his arms.
@@ -20,10 +20,6 @@ public struct SwampStage: View {
         /// With a bottle, tipped by `pour`, from 0 to 1.
         case feeding(pour: Double)
     }
-
-    static let designSize = CGSize(width: 390, height: 300)
-    /// Room above the drawing for the tallest hat, a bulb over a turban. Only the Swamp shows there.
-    static let headroom: CGFloat = 52
 
     private let cast: SwampCast
     private let picture: Picture
@@ -44,34 +40,10 @@ public struct SwampStage: View {
         self.sway = sway
     }
 
-    /// How far down a stage of `size` the water begins, for `SwampBackdrop`.
-    public static func horizon(in size: CGSize) -> CGFloat {
-        let scale = scale(in: size)
-        return size.height - (designSize.height - 88) * scale
-    }
-
-    /// How wide the drawing is in a stage of `size`.
-    public static func width(in size: CGSize) -> CGFloat { designSize.width * scale(in: size) }
-
-    private static func scale(in size: CGSize) -> CGFloat {
-        min(size.width / designSize.width, size.height / (designSize.height + headroom))
-    }
-
     private var isResting: Bool { reduceMotion || isStill }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let scale = Self.scale(in: proxy.size)
-            TimelineView(.animation(paused: isResting)) { context in
-                scene(time: isResting ? nil : context.date.timeIntervalSinceReferenceDate)
-            }
-            .frame(width: Self.designSize.width, height: Self.designSize.height)
-            .scaleEffect(scale, anchor: .bottom)
-            // Centred, on the bottom edge.
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
-        }
-        // The figures' colours, like the place, are the night's.
-        .environment(\.colorScheme, .dark)
+        GameCanvas(isResting: isResting) { scene(time: $0) }
     }
 
     @ViewBuilder
@@ -80,7 +52,7 @@ public struct SwampStage: View {
         if case .onMat(let progress, let way) = picture {
             SwampMat(
                 baby: SwampBabyArt.baby(cast, mood: mood, body: .onMat, pose: pose), hand: cast.dad, progress: progress,
-                way: Self.designSize.width * way, isResting: isResting
+                way: GameStage.designSize.width * way, isResting: isResting
             )
         } else {
             deck(time: time ?? 0, pose: pose)

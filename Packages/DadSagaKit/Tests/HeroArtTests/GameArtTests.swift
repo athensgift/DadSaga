@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import HeroArt
 
@@ -48,6 +49,20 @@ struct GameArtTests {
                 #expect(!faces.dropFirst(index + 1).contains(face), "\(dad.style), \(dad.features): \(index)")
                 checkNodeRules(face, "\(dad.style) \(index)")
             }
+        }
+    }
+
+    @Test("Given a stage of any size, when asked for the horizon, then it is inside it, where the drawing's water begins")
+    func horizon() {
+        let full = CGSize(
+            width: GameStage.designSize.width, height: GameStage.designSize.height + GameStage.headroom
+        )
+        #expect(GameStage.horizon(in: full) == GameStage.headroom + GameStage.waterline)
+        // Narrow: the drawing stands at the bottom.
+        #expect(GameStage.horizon(in: CGSize(width: 195, height: 600)) == 494)
+        #expect(GameStage.horizon(in: .zero) == 0)
+        for size in [CGSize(width: 800, height: 1), CGSize(width: 1, height: 800)] {
+            #expect((0...size.height).contains(GameStage.horizon(in: size)))
         }
     }
 }

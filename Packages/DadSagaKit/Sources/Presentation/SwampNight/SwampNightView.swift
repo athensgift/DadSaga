@@ -15,7 +15,7 @@ struct SwampNightView: View {
             controls(scene)
         } backdrop: { stage in
             // The water meets the deck.
-            SwampBackdrop(calm: viewModel.calm, horizon: stage.minY + SwampStage.horizon(in: stage.size))
+            SwampBackdrop(calm: viewModel.calm, horizon: stage.minY + GameStage.horizon(in: stage.size))
                 .motion(.easeInOut(duration: 0.8), value: viewModel.calm)
         }
     }
