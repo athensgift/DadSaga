@@ -4,19 +4,31 @@ import SwiftUI
 /// symbol.
 struct WhyScene {
     let picture: WhyPicture
+    /// How large one of the room's units is on the screen.
+    let scale: Double
     let teddy: GraphicsContext.ResolvedSymbol?
 
     // MARK: Behind the child
 
     func back(_ context: GraphicsContext) {
         context.halo(WhyRoom.owl, radius: 330, WhyPalette.lamplight, 0.55)
-        // High in the wall: one fixed pane, with nothing under it.
-        let window = WhyRoom.window
-        context.box(CGRect(x: window.x - 47, y: window.y - 41, width: 94, height: 82), radius: 8, WhyPalette.frame)
-        context.box(CGRect(x: window.x - 40, y: window.y - 34, width: 80, height: 68), radius: 4, WhyPalette.pane)
+        window(context)
         context.box(CGRect(x: 8, y: 168, width: 206, height: 130), radius: 22, WhyPalette.headboard)
         context.box(CGRect(x: 38, y: 188, width: 150, height: 86), radius: 32, WhyPalette.pillow)
         for item in picture.items where item.light > 0.01 { shadow(item, context) }
+    }
+
+    /// One fixed pane in the sloping roof: no blind, no cord, and nobody reaches it from the bed.
+    private func window(_ context: GraphicsContext) {
+        func pane(_ half: Double, _ height: Double) -> [CGPoint] {
+            let middle = WhyRoom.window
+            return [
+                CGPoint(x: middle.x - half + 9, y: middle.y - height), CGPoint(x: middle.x + half - 1, y: middle.y - height),
+                CGPoint(x: middle.x + half, y: middle.y + height), CGPoint(x: middle.x - half, y: middle.y + height)
+            ]
+        }
+        context.polygon(pane(49, 35), WhyPalette.frame)
+        context.polygon(pane(42, 28), WhyPalette.pane)
     }
 
     /// The thing itself again, dark, on the wall: on the line from the owl through it, and bigger the nearer it is to the owl.
@@ -25,7 +37,7 @@ struct WhyScene {
         let size = 1.15 + 1.55 * near
         var layer = context
         layer.opacity = 0.5 * item.light * item.opacity
-        layer.addFilter(.blur(radius: (2 + 2.5 * near) * WhyRoom.scale))
+        layer.addFilter(.blur(radius: (2 + 2.5 * near) * scale))
         layer.addFilter(.colorMultiply(.black))
         // It stands behind the bed, and slides away from the light as it grows.
         layer.translateBy(x: item.root.x - 66 - near * 74, y: 248 + (item.root.y - WhyRoom.back) * 1.25)
@@ -90,8 +102,8 @@ struct WhyScene {
         context.box(CGRect(x: 4, y: 300, width: 214, height: 22), radius: 8, WhyPalette.bedFoot)
     }
 
-    /// Everything on the bucket's far side from the light, and the floor a little. It fades out before any edge of the
-    /// picture, however wide that is.
+    /// Everything on the bucket's far side from the light, and the floor a little. It fades out towards the
+    /// light, and goes on past the picture's left edge.
     private func dark(_ context: GraphicsContext) {
         let dark = picture.dark, edge = picture.darkEdge
         guard dark > 0.005 else { return }

@@ -16,78 +16,32 @@ public struct WhyStage: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || isStill)) { context in
-                let time = reduceMotion || isStill ? nil : context.date.timeIntervalSinceReferenceDate
-                scene(in: proxy.size, idle: time.map { HeroPose(time: $0) } ?? .rest)
+            let size = proxy.size
+            ZStack {
+                WhyLayer(layer: .back, picture: picture, size: size).equatable()
+                living { child(in: size, idle: $0) }
+                WhyLayer(layer: .front, picture: picture, size: size).equatable()
+                arm(in: size)
+                WhyLayer(layer: .rug, picture: picture, size: size).equatable()
+                living { dad(in: size, idle: $0) }
+                WhyLayer(layer: .over, picture: picture, size: size).equatable()
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .frame(width: size.width, height: size.height)
             // The light and the dark go on past its sides and its top, and end at its bottom edge.
             .mask(alignment: .bottom) {
-                Rectangle().frame(width: proxy.size.width + 2 * Self.beyond, height: proxy.size.height + Self.beyond)
+                let beyond = WhyLayer.reach(in: size)
+                Rectangle().frame(width: size.width + 2 * beyond, height: size.height + beyond)
             }
         }
         .environment(\.colorScheme, .dark)
     }
 
-    /// How far the canvases reach past the picture's own room.
-    private static let beyond = 220.0
-
-    private func scene(in size: CGSize, idle: HeroPose) -> some View {
-        ZStack {
-            canvas(size) { $0.back($1) }
-            child(in: size, idle: idle)
-            canvas(size) { $0.front($1) }
-            arm(in: size)
-            canvas(size) { $0.rug($1) }
-            dad(in: size, idle: idle)
-            canvas(size) { $0.over($1) }
+    /// The two of them breathe and blink by themselves. Nothing else of the picture is drawn again for that.
+    private func living(@ViewBuilder _ figure: @escaping (HeroPose) -> some View) -> some View {
+        let isResting = reduceMotion || isStill
+        return TimelineView(.animation(minimumInterval: 1 / 30, paused: isResting)) { context in
+            figure(isResting ? .rest : HeroPose(time: context.date.timeIntervalSinceReferenceDate))
         }
-    }
-
-    private func canvas(_ size: CGSize, _ draw: @escaping (WhyScene, GraphicsContext) -> Void) -> some View {
-        let scale = WhyRoom.scale(in: size)
-        return Canvas { context, whole in
-            // The room stands on the bottom edge of the picture, in the middle of its width.
-            context.translateBy(x: whole.width / 2, y: whole.height - Self.beyond)
-            context.scaleBy(x: scale, y: scale)
-            context.translateBy(x: -WhyRoom.width / 2, y: -WhyRoom.height)
-            draw(WhyScene(picture: picture, teddy: context.resolveSymbol(id: "teddy")), context)
-        } symbols: {
-            teddy.tag("teddy")
-        }
-        .frame(width: size.width + 2 * Self.beyond, height: size.height + 2 * Self.beyond)
-        .frame(width: size.width, height: size.height)
-        .allowsHitTesting(false)
-    }
-
-    // MARK: The teddy
-
-    /// Its foot is in the middle of the symbol, however it holds itself.
-    private var teddy: some View {
-        let state = picture.teddy
-        let sit = 1 - min(1, max(0, state.hang))
-        let pose = GameTeddyPose(
-            arms: .init(left: state.legs * 0.6, right: state.holdsHandle ? -58 : state.legs * 0.6),
-            legs: .init(left: state.legs, right: state.legs * 0.8), ears: state.ears, sit: sit, turned: state.turned
-        )
-        let foot = GameTeddyArt.hangingHeight - 24 * sit
-        return ArtView(node: GameTeddyArt.teddy(pose))
-            .overlay { if state.turned > 0.01 { backInTheDark(state.turned) } }
-            .scaleEffect(WhyScene.teddySize)
-            .offset(y: -foot * WhyScene.teddySize)
-            .frame(width: 240, height: 240)
-    }
-
-    /// Turned to the light its nose has day and its back has night.
-    private func backInTheDark(_ turned: Double) -> some View {
-        ArtView(node: GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned)))
-            .compositingGroup()
-            .colorMultiply(.black)
-            .mask(alignment: .center) {
-                LinearGradient(colors: [.black, .clear], startPoint: .init(x: 0.3, y: 0), endPoint: .init(x: 0.62, y: 0))
-                    .frame(width: 90, height: 260)
-            }
-            .opacity(0.6 * turned)
     }
 
     // MARK: The child and the dad
@@ -108,16 +62,19 @@ public struct WhyStage: View {
         let gaze = picture.gaze ?? CGPoint(x: 330, y: 330)
         let look = ArtVector(x: limited((gaze.x - head.x) / 110), y: limited((gaze.y - head.y) / 90))
         return figure(
-            WhyChildArt.child(cast, look: look, isReaching: picture.hand != nil, idle: idle), at: seat,
+            WhyChildArt.child(cast, look: look, isReaching: isReaching, idle: idle), at: seat,
             scale: Self.childScale, turn: Self.reach.turn * picture.lean, in: size
         )
     }
 
     private func limited(_ value: Double) -> Double { min(1, max(-1, value)) }
 
+    /// It has one right arm: the one in its lap, or the one that is out.
+    private var isReaching: Bool { picture.hand != nil && picture.lean > 0.12 }
+
     @ViewBuilder
     private func arm(in size: CGSize) -> some View {
-        if let hand = picture.hand {
+        if isReaching, let hand = picture.hand {
             let scale = Self.childScale
             // As its body turns about its seat, its shoulder goes to the table and a little down.
             let shoulder = CGPoint(
@@ -127,7 +84,6 @@ public struct WhyStage: View {
             let reach = ArtVector(x: (hand.x - shoulder.x) / scale, y: (hand.y - shoulder.y) / scale)
             let arm = figure(WhyChildArt.reaching(cast, to: reach), at: shoulder, scale: scale, turn: 0, in: size)
             arm.overlay { shade(in: size).mask { arm } }
-                .opacity(min(1, picture.lean * 5))
         }
     }
 
@@ -167,7 +123,88 @@ public struct WhyStage: View {
     }
 }
 
-/// The room's wall and floor, filling the screen behind the picture.
+/// One of the picture's canvases. It is drawn again only when the picture changes, and not as the figures breathe.
+private struct WhyLayer: View, Equatable {
+    enum Layer { case back, front, rug, over }
+
+    let layer: Layer
+    let picture: WhyPicture
+    let size: CGSize
+
+    /// How far the light and the dark reach past the picture's own room. The lamplight ends there by itself.
+    static func reach(in size: CGSize) -> CGFloat { max(220, 296 * WhyRoom.scale(in: size)) }
+
+    private var beyond: CGFloat {
+        switch layer {
+        case .back, .front: Self.reach(in: size)
+        case .rug, .over: 0
+        }
+    }
+
+    var body: some View {
+        let scale = WhyRoom.scale(in: size)
+        return Canvas { context, whole in
+            // The room stands on the bottom edge of the picture, in the middle of its width.
+            context.translateBy(x: whole.width / 2, y: whole.height - beyond)
+            context.scaleBy(x: scale, y: scale)
+            context.translateBy(x: -WhyRoom.width / 2, y: -WhyRoom.height)
+            let scene = WhyScene(picture: picture, scale: scale, teddy: context.resolveSymbol(id: "teddy"))
+            switch layer {
+            case .back: scene.back(context)
+            case .front: scene.front(context)
+            case .rug: scene.rug(context)
+            case .over: scene.over(context)
+            }
+        } symbols: {
+            if hasTeddy { teddy.tag("teddy") }
+        }
+        .frame(width: size.width + 2 * beyond, height: size.height + 2 * beyond)
+        .frame(width: size.width, height: size.height)
+        .allowsHitTesting(false)
+    }
+
+    private var hasTeddy: Bool {
+        picture.items.contains { item in
+            guard item.thing == .teddy else { return false }
+            return switch layer {
+            case .back: item.light > 0.01
+            case .front: item.place == .table
+            case .rug: item.place == .rug
+            case .over: item.place == .hand
+            }
+        }
+    }
+
+    /// Its foot is in the middle of the symbol, however it holds itself.
+    private var teddy: some View {
+        let state = picture.teddy
+        let sit = 1 - min(1, max(0, state.hang))
+        let node = GameTeddyArt.teddy(GameTeddyPose(
+            arms: .init(left: state.legs * 0.6, right: state.holdsHandle ? -58 : state.legs * 0.6),
+            legs: .init(left: state.legs, right: state.legs * 0.8), ears: state.ears, sit: sit, turned: state.turned
+        ))
+        let foot = GameTeddyArt.hangingHeight - 24 * sit
+        return ArtView(node: node)
+            .overlay { if state.turned > 0.01 { backInTheDark(node, state.turned) } }
+            .scaleEffect(WhyScene.teddySize)
+            .offset(y: -foot * WhyScene.teddySize)
+            .frame(width: 240, height: 240)
+    }
+
+    /// Turned to the light its nose has day and its back has night.
+    private func backInTheDark(_ node: ArtNode, _ turned: Double) -> some View {
+        ArtView(node: node)
+            .compositingGroup()
+            .colorMultiply(.black)
+            .mask(alignment: .center) {
+                LinearGradient(colors: [.black, .clear], startPoint: .init(x: 0.3, y: 0), endPoint: .init(x: 0.62, y: 0))
+                    .frame(width: 90, height: 260)
+            }
+            .opacity(0.6 * turned)
+    }
+}
+
+/// The room's wall, roof and floor, filling the screen behind the picture.
 public struct WhyBackdrop: View {
     private let stage: CGRect
 
@@ -176,14 +213,18 @@ public struct WhyBackdrop: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let top = proxy.frame(in: .global).minY
-            let floor = stage.minY - top + WhyRoom.floor(in: stage.size), bottom = stage.maxY - top
+            let top = stage.minY - proxy.frame(in: .global).minY
+            let roof = max(0, top + WhyRoom.height(WhyRoom.roof, in: stage.size))
             ZStack(alignment: .top) {
                 WhyPalette.below
                 if stage.height > 0 {
-                    WhyPalette.floor.frame(height: max(0, bottom))
+                    WhyPalette.floor.frame(height: max(0, top + stage.height))
                     LinearGradient(colors: [WhyPalette.wallTop, WhyPalette.wall], startPoint: .top, endPoint: .bottom)
-                        .frame(height: max(0, floor))
+                        .frame(height: max(0, top + WhyRoom.height(WhyRoom.floor, in: stage.size)))
+                    // It slopes over the bed.
+                    LinearGradient(colors: [WhyPalette.roofTop, WhyPalette.roof], startPoint: .top, endPoint: .bottom)
+                        .frame(height: roof)
+                        .overlay(alignment: .bottom) { WhyPalette.beam.frame(height: 5 * WhyRoom.scale(in: stage.size)) }
                 }
             }
         }

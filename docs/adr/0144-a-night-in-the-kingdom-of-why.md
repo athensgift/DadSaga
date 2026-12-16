@@ -70,9 +70,14 @@ other ADR.
 - **A shadow is the thing's own drawing again,** dark, on the wall: on the line from the owl through the thing, bigger the
   nearer it stands to the owl. Nobody draws a shadow by hand, so a new movement has one at once.
 - **The light is a toy:** an owl that glows, with no bulb, shade, flame, plug or cord. Nothing stands near enough to touch
-  it (`WhyRoom.nearest`, held by a test). The dark is a wash over the wall and the bed that never gets black.
+  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`). The dark is a wash over the wall and the bed that never gets black.
 - **The child** has its own head, hair and glasses on the preschooler's body in pyjamas, at any age. What it wears in its hair is
-  off for the night. The bed is low and the window high, with nothing to climb under it.
+  off for the night.
+- **The window is one fixed pane in the sloping roof,** past the beam where the wall ends, with no blind and no cord. The
+  bed and the table take the whole width, so a window in the wall would be over a bed a child can climb on. The basket
+  has no lid: we look down into it.
+- **Nothing is knocked on while somebody wears it.** The bucket is the teddy's hat for a joke, and stands beside it before the
+  stick comes: a child copies what it sees.
 - **The teddy is every game's now** (ADR-0136 §2): `GameTeddyArt`, moved from the Harbour, where nothing about it changes. It
   has one new movement: its face turns to the light. `HarbourTeddyMotion` stays in the Harbour, its only user.
 - The dad is cut at his waist by the picture's bottom edge, and has nothing in his hands (`GameDadArt.withFreeHands`).

@@ -54,19 +54,24 @@ struct WhyArtTests {
         #expect(reaching.count { $0.hasPrefix("hand") } == 1)
     }
 
-    @Test("Given a teddy that turns to the light, when drawn, then its face goes round with it and stays the same face")
+    @Test("Given a teddy that turns to the light, when drawn, then its face goes to that side, in the same order")
     func teddyTurns() {
-        for turned in [0, 0.5, 1] {
-            checkNodeRules(GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned)), "turned \(turned)")
+        func across(_ turned: Double) -> [Double] {
+            let teddy = GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned))
+            checkNodeRules(teddy, "turned \(turned)")
+            return ["eye.left", "nose", "eye.right"].compactMap { teddy.node(at: ["hung", "head", $0])?.offset.x }
         }
-        let front = parts(of: GameTeddyArt.teddy(GameTeddyPose(sit: 1)))
-        #expect(parts(of: GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: 1))) == front)
+        // The Harbour's teddy faces us, as it always has.
+        #expect(across(0) == [-10.5, 0, 10.5])
+        let turned = across(1)
+        #expect(zip(across(0), turned).allSatisfy { $0 < $1 } && turned[0] < turned[1] && turned[1] < turned[2])
     }
 
     /// ADR-0144 §1: a child may copy what it sees.
-    @Test("Given the nearest anything stands to the owl, when the bucket is there, then it doesn't touch the light")
+    @Test("Given the nearest anything stands to the owl, when it is the widest thing, then it doesn't touch the light")
     func nothingOnTheLight() {
-        #expect(WhyRoom.nearest + WhyThings.bucketReach < WhyRoom.owl.x - WhyThings.owlReach)
+        let widest = WhyThings.bucketReach * WhyThings.coverSize
+        #expect(WhyRoom.nearest + widest < WhyRoom.owl.x - WhyThings.owlReach)
     }
 
     @Test("Given a stage of any shape, when a finger is on a place of the room, then that place is found again")

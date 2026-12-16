@@ -6,6 +6,9 @@ import SwiftUI
 enum WhyPalette {
     static let wallTop = Color(rgb: 0x1F2A55)
     static let wall = Color(rgb: 0x3D4578)
+    static let roof = Color(rgb: 0x2E3766)
+    static let roofTop = Color(rgb: 0x1A2348)
+    static let beam = Color(rgb: 0x55598A)
     static let floor = Color(rgb: 0x47384D)
     static let below = Color(rgb: 0x12152B)
     static let rugEdge = Color(rgb: 0x784D5C)
