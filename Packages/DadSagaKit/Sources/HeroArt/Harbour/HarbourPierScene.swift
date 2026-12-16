@@ -13,8 +13,11 @@ struct HarbourPierScene: View {
 
     var body: some View {
         ZStack {
-            HarbourLighthouse(glow: GameMotion.wave(time / 6)).position(HarbourStage.lamp)
-            if case let .lamp(beam, answers) = picture { signals(beam: beam, answers: answers) }
+            HarbourLighthouse(glow: 0.5 + GameMotion.wave(time / 6) * 0.5).position(HarbourStage.lamp)
+            ZStack {
+                if case let .lamp(beam, answered) = picture { signals(beam: beam, answered: answered).transition(.opacity) }
+            }
+            .animation(.easeInOut(duration: 0.8), value: isSignalling)
             if let pulled { boat(pulled: pulled) }
             HarbourPier()
             ForEach(0..<HarbourStage.lampCount, id: \.self) { index in
@@ -24,9 +27,9 @@ struct HarbourPierScene: View {
             if case .sea(let isHoldingClose) = picture { readyForTheNight(isHoldingClose: isHoldingClose) }
             if pulled != nil { HarbourCoil().position(x: 62, y: 218) }
             figure
-            if picture == .singing { notes }
+            if isSinging { notes }
             HarbourPost().position(x: 348, y: 254)
-            HarbourGull(activity: gull, hasNest: gullHasNest, beat: GameMotion.wave(time / (picture == .singing ? 1.6 : 4)))
+            HarbourGull(activity: gull, hasNest: gullHasNest, beat: GameMotion.wave(time / (gull == .singing ? 1.6 : 4)))
                 .frame(width: 1, height: 1).position(x: 348, y: 254)
             if gull == .asleep { sleep }
         }
@@ -38,11 +41,14 @@ struct HarbourPierScene: View {
 
     private var gull: HarbourGull.Activity {
         switch picture {
-        case .singing: .singing
+        case .singing(gullJoins: true): .singing
         case .sea: .asleep
         default: .watching
         }
     }
+
+    private var isSinging: Bool { if case .singing = picture { true } else { false } }
+    private var isSignalling: Bool { if case .lamp = picture { true } else { false } }
 
     /// How near the boat is; `nil` when this picture has none.
     private var pulled: Double? {
@@ -131,15 +137,16 @@ struct HarbourPierScene: View {
 
     // MARK: The lamp
 
-    private func signals(beam: Double, answers: [HarbourBoat: Double]) -> some View {
+    private func signals(beam: Double, answered: Set<HarbourBoat>) -> some View {
         let turn = HarbourStage.beamSweep.from + (HarbourStage.beamSweep.to - HarbourStage.beamSweep.from) * min(1, max(0, beam))
         return ZStack {
             HarbourBeam().frame(width: 1, height: 1).rotationEffect(.degrees(turn)).position(HarbourStage.lamp)
             ForEach(HarbourBoat.allCases, id: \.self) { boat in
                 HarbourAnsweringBoat(
-                    boat: boat, glow: min(1, max(0, answers[boat] ?? 0)),
+                    boat: boat, glow: answered.contains(boat) ? 1 : 0,
                     drift: isResting ? 0 : GameMotion.wave(time / 3.7 + boat.beam)
                 )
+                .animation(.easeInOut(duration: 1.4), value: answered.contains(boat))
                 .frame(width: 1, height: 1)
                 .scaleEffect(boat.size)
                 .position(x: boat.place.x, y: boat.place.y + GameMotion.wave(time / 4.4 + boat.beam) * 1.2)

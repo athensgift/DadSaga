@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A lamp on its pole. Its place is the lamp's centre: the pole stands under it.
+@Animatable
 struct GameLantern: View {
     /// 0 to 1.
-    let flicker: Double
+    @AnimatableIgnored var flicker: Double
     /// 0 unlit, 1 lit: it comes on slowly, between the two.
     var light = 1.0
 

@@ -32,12 +32,13 @@ public enum HarbourBoat: CaseIterable, Hashable, Sendable {
 }
 
 /// A boat that answers. Its place is the middle of its waterline.
+@Animatable
 struct HarbourAnsweringBoat: View {
-    let boat: HarbourBoat
+    @AnimatableIgnored var boat: HarbourBoat
     /// 0 a shape in the mist, 1 in its own light. It comes up slowly and stays.
-    let glow: Double
+    var glow: Double
     /// -1 to 1: the steam and the small clothes.
-    var drift = 0.0
+    @AnimatableIgnored var drift = 0.0
 
     var body: some View {
         ZStack {

@@ -14,7 +14,9 @@ struct HarbourSeat: View {
     /// 0 with the harness open, 1 buckled.
     let closed: Double
     /// In his hand, over the seat.
-    let carried: HarbourTeddyMotion?
+    let carried: HarbourStage.Hold?
+    let onSeated: () -> Void
+    let isResting: Bool
     /// -1 to 1, for the gull.
     let beat: Double
 
@@ -38,8 +40,25 @@ struct HarbourSeat: View {
                 }
                 backrest
             }
-            if let carried { HarbourHeldTeddy(motion: carried) }
+            if let carried {
+                HarbourCarriedTeddy(
+                    start: Self.start(carried), support: Self.support(carried), isResting: isResting, onDown: onSeated
+                )
+            }
         }
+    }
+
+    private static func support(_ hold: HarbourStage.Hold) -> HarbourTeddyMotion.Support {
+        switch hold {
+        case .finger(let finger): .finger(finger)
+        case .seat: .seat(teddy)
+        }
+    }
+
+    /// Picked up out of the seat when the finger is on it there, and already in his hand when it is above it.
+    private static func start(_ hold: HarbourStage.Hold) -> HarbourTeddyMotion {
+        if case .finger(let finger) = hold, finger.y < teddy.y { return HarbourTeddyMotion(hangingFrom: finger) }
+        return HarbourTeddyMotion(sittingAt: teddy)
     }
 
     // MARK: The taxi
@@ -255,11 +274,35 @@ struct HarbourSeat: View {
     private var isShut: Bool { closed >= 1 }
 }
 
-/// The teddy under his finger, over everything.
-struct HarbourHeldTeddy: View {
-    let motion: HarbourTeddyMotion
+/// The teddy under his finger, over everything. It keeps its own motion and moves it with every frame of the screen: the
+/// game's ticks are too few for it, and no rule reads a swing.
+struct HarbourCarriedTeddy: View {
+    let support: HarbourTeddyMotion.Support
+    let isResting: Bool
+    let onDown: () -> Void
+    @State private var motion: HarbourTeddyMotion
+
+    init(
+        start: HarbourTeddyMotion, support: HarbourTeddyMotion.Support, isResting: Bool, onDown: @escaping () -> Void
+    ) {
+        self.support = support
+        self.isResting = isResting
+        self.onDown = onDown
+        _motion = State(initialValue: start)
+    }
 
     var body: some View {
+        TimelineView(.animation) { timeline in
+            drawing.onChange(of: timeline.date) { last, now in
+                motion.advance(seconds: now.timeIntervalSince(last), support, isResting: isResting)
+            }
+        }
+        .onChange(of: motion.isDown) { _, isDown in
+            if isDown { onDown() }
+        }
+    }
+
+    private var drawing: some View {
         ArtView(node: HarbourTeddyArt.teddy(motion.pose))
             .compositingGroup()
             .shadow(color: .black.opacity(0.28), radius: 7, y: 9)

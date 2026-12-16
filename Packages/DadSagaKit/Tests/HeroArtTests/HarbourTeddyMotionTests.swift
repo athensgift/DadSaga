@@ -61,10 +61,10 @@ struct HarbourTeddyMotionTests {
     @Test("Given screens of 60 and 120 frames a second, when it is carried the same way, then it moves the same")
     func sameOnEveryScreen() {
         var slow = HarbourTeddyMotion(sittingAt: start), fast = slow
-        carry(&slow, seconds: 1, frames: 60) { _ in .finger(CGPoint(x: 200, y: 80)) }
-        carry(&fast, seconds: 1, frames: 120) { _ in .finger(CGPoint(x: 200, y: 80)) }
-        #expect(abs(slow.place.x - fast.place.x) < 1)
-        #expect(abs(slow.pose.body - fast.pose.body) < 2)
+        carry(&slow, seconds: 1, frames: 60, flick)
+        carry(&fast, seconds: 1, frames: 120, flick)
+        #expect(abs(slow.place.x - fast.place.x) < 2)
+        #expect(abs(slow.pose.body - fast.pose.body) < 4)
     }
 
     @Test("Given it is let go, when it drops, then it lands sitting on the ground, between its sides, and stays there")
@@ -82,9 +82,23 @@ struct HarbourTeddyMotionTests {
         #expect(abs(motion.place.x - there.x) < 0.5)
     }
 
-    @Test("Given the taxi's seat, when it is put there, then it sits in it")
-    func seat() {
+    @Test("Given it is let go lower than it can sit, when it settles, then it comes up to its seat without a jump")
+    func letGoLow() {
         var motion = HarbourTeddyMotion(sittingAt: start)
+        carry(&motion, seconds: 3) { _ in .finger(CGPoint(x: 180, y: 240)) }
+        var last = motion.place.y
+        carry(&motion, seconds: 3, each: { now in
+            #expect(abs(now.place.y - last) < 18, "a jump of \(now.place.y - last)")
+            last = now.place.y
+        }, { _ in Self.ground })
+        #expect(motion.isDown && abs(motion.place.y + HarbourTeddyMotion.sittingHeight - 250) < 0.5)
+    }
+
+    @Test("Given the taxi's seat, when it is put there, then it is down only once it sits in it")
+    func seat() {
+        var motion = HarbourTeddyMotion(hangingFrom: HarbourStage.overTheSeat)
+        motion.advance(seconds: 1.0 / 60, .seat(HarbourStage.seat))
+        #expect(!motion.isDown)
         carry(&motion, seconds: 3) { _ in .seat(HarbourStage.seat) }
         #expect(motion.isDown)
         #expect(abs(motion.place.x - HarbourStage.seat.x) < 0.5 && abs(motion.place.y - HarbourStage.seat.y) < 0.5)

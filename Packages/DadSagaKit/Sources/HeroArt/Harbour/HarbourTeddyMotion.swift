@@ -5,9 +5,9 @@ import CoreGraphics
 ///
 /// Only the picture knows it: no rule of the game reads a swing. It moves in fixed steps, so it feels the same on a screen of
 /// 60 or 120 frames a second, and with + − × ÷ alone, as everything in HeroArt.
-public struct HarbourTeddyMotion: Equatable, Sendable {
+struct HarbourTeddyMotion: Equatable, Sendable {
     /// What holds it up.
-    public enum Support: Equatable, Sendable {
+    enum Support: Equatable, Sendable {
         /// It hangs from his finger, a little under it so that its face shows.
         case finger(CGPoint)
         /// Nothing: it drops, lands sitting at this height, and slides no further than the sides.
@@ -22,7 +22,7 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
     static let sittingHeight = HarbourTeddyArt.sittingHeight * size
 
     /// Where the top of its head is.
-    public var place: CGPoint { CGPoint(x: across.value, y: down.value) }
+    var place: CGPoint { CGPoint(x: across.value, y: down.value) }
     private(set) var pose: HarbourTeddyPose
 
     private var across: Spring
@@ -40,12 +40,12 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
     /// Seconds in his hand: it is taken gently, so it doesn't jump to the finger.
     private var held = 0.0
     /// Sitting on something: turns true as it lands.
-    public private(set) var isDown: Bool
+    private(set) var isDown: Bool
     /// What is left of the last call, shorter than a step.
     private var rest = 0.0
 
     /// Sitting, with the top of its head at `place`.
-    public init(sittingAt place: CGPoint) {
+    init(sittingAt place: CGPoint) {
         across = Spring(value: place.x)
         down = Spring(value: place.y)
         sit = Spring(value: 1)
@@ -54,7 +54,7 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
     }
 
     /// `isResting`, under Reduce Motion: it is where it is held, or down on its seat, at once and with nothing swinging.
-    public mutating func advance(seconds: Double, _ support: Support, isResting: Bool = false) {
+    mutating func advance(seconds: Double, _ support: Support, isResting: Bool = false) {
         guard !isResting else { return settle(support) }
         rest += min(max(0, seconds), Feel.longest)
         while rest >= Feel.step {
@@ -78,6 +78,12 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
         sit = Spring()
         isDown = false
         show()
+    }
+
+    /// Hanging at rest from `finger`.
+    init(hangingFrom finger: CGPoint) {
+        self.init(sittingAt: finger)
+        settle(.finger(finger))
     }
 
     // MARK: One step
@@ -107,6 +113,8 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
 
     private mutating func drop(to ground: Double, sides: ClosedRange<Double>) {
         held = 0
+        // Let go lower than it can sit: it is put down, and comes up to its seat on the spring below.
+        if !isDown, down.value > ground { isDown = true }
         if !isDown {
             down.speed += Feel.gravity * Feel.step
             down.value += down.speed * Feel.step
@@ -134,9 +142,11 @@ public struct HarbourTeddyMotion: Equatable, Sendable {
 
     private mutating func sitDown(at seat: CGPoint) {
         held = 0
-        isDown = true
         across.step(to: seat.x, pace: 11, damping: 0.85)
         down.step(to: seat.y, pace: 11, damping: 0.72)
+        // It stays down once it is there, though it still gives a little.
+        let isThere = abs(across.value - seat.x) < 1 && abs(down.value - seat.y) < 1
+        isDown = isDown || (isThere && abs(across.speed) < 20 && abs(down.speed) < 20)
         sit.step(to: 1, pace: 12, damping: 0.75)
     }
 

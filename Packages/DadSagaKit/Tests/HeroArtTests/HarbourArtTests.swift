@@ -76,6 +76,11 @@ struct HarbourArtTests {
 
     @Test("Given any pose, when the teddy is drawn, then its face is the same: it has no opinion")
     func sameFace() {
+        // Nothing above its face squashes it either.
+        for pose in Self.teddyPoses {
+            let teddy = HarbourTeddyArt.teddy(pose)
+            for path in [[], ["hung"], ["hung", "head"]] { #expect(teddy.node(at: path).map { $0.scale == nil } == true) }
+        }
         let face = ["muzzle", "eye.left", "eye.right", "glint.left", "glint.right", "nose", "stitch", "mouth"]
         for part in face {
             let first = HarbourTeddyArt.teddy().node(at: ["hung", "head", part])
@@ -111,11 +116,17 @@ struct HarbourArtTests {
         func steps(_ picture: (Double) -> HarbourStage.Picture) -> Int { Set(sweep.map { picture($0).settled.step }).count }
         #expect(steps { .crate(pulled: $0, lid: 0) } == 4)
         #expect(steps { .crate(pulled: 1, lid: $0) } == 2)
-        #expect(steps { .lamp(beam: $0, answers: [:]) } == 3)
+        #expect(steps { .lamp(beam: $0, answered: []) } == 3)
+        #expect(steps { .seat(.teddy(lean: 14 * $0), closed: 0) } == 2)
+        #expect(steps { .seat(.teddy(lean: 0), closed: $0) } == 2)
         #expect(steps { .cot([], press: nil, peek: $0) } == 2)
         let apart: [HarbourStage.Picture] = [
-            .crate(pulled: 1, lid: 0), .crate(pulled: 1, lid: 1), .waiting, .seat(.nobody, closed: 0),
-            .cot([], press: nil, peek: 0), .cot([], press: nil, peek: 1), .lamp(beam: 0, answers: [:]), .singing,
+            .crate(pulled: 1, lid: 0), .crate(pulled: 1, lid: 1), .waiting,
+            .seat(.nobody, closed: 0),
+            .cot([], press: nil, peek: 0), .cot([], press: nil, peek: 1), .lamp(beam: 0, answered: []),
+            .singing(gullJoins: false),
+            .singing(gullJoins: true), .seat(.gull, closed: 0), .seat(.teddy(lean: 14), closed: 0),
+            .seat(.teddy(lean: 0), closed: 0), .seat(.teddy(lean: 0), closed: 1),
             .sea(isHoldingClose: false), .sea(isHoldingClose: true)
         ]
         #expect(Set(apart.map(\.settled.step)).count == apart.count)

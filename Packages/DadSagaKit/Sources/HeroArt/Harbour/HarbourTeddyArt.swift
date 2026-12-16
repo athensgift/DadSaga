@@ -43,7 +43,6 @@ enum HarbourTeddyArt {
     private static let furShade = ArtPaint.solid(.hair(.darkBlond))
     private static let plush = ArtPaint.solid(.skin(.light, .base))
     private static let plushShade = ArtPaint.solid(.skin(.light, .shade))
-    private static let thread = ArtColor.ink(.leather)
 
     static func teddy(_ pose: HarbourTeddyPose = .hanging, _ layer: Layer = .whole) -> ArtNode {
         let body: [ArtNode] = switch layer {
@@ -55,10 +54,12 @@ enum HarbourTeddyArt {
         return .group("teddy", [
             .group("hung", [
                 // The head hangs over the body, so a swing never opens a gap at the neck.
-                .group("body", body, y: neck, rotation: .degrees(pose.body - pose.head)),
+                // Its body gives as it lands, its face doesn't.
+                .group("body", body, y: neck, rotation: .degrees(pose.body - pose.head),
+                       scale: ArtScale(x: 1 - pose.stretch * 0.6, y: 1 + pose.stretch)),
                 .group("head", head)
             ], rotation: .degrees(pose.head))
-        ], scale: ArtScale(x: 1 - pose.stretch * 0.6, y: 1 + pose.stretch))
+        ])
     }
 
     // MARK: Head
