@@ -38,6 +38,8 @@ public enum GameStage {
 struct GameCanvas<Scene: View>: View {
     /// Nothing moves: Reduce Motion, or a picture that must come out the same every time.
     let isResting: Bool
+    /// The hour of the game's place, for the figures' colours: the same whatever the phone's appearance.
+    var light = ColorScheme.dark
     /// The scene at a time, or at rest for `nil`.
     @ViewBuilder let scene: (TimeInterval?) -> Scene
 
@@ -51,7 +53,6 @@ struct GameCanvas<Scene: View>: View {
             // Centred, on the bottom edge.
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
         }
-        // The figures' colours are the night's, like the place.
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, light)
     }
 }
