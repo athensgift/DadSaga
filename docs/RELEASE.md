@@ -187,7 +187,7 @@ after it names what was done when only part was, and what is left.
    - a Release build on a device: onboarding, a quest, a first with photos, the film, the widget, start over
 4. **Privacy.** If anything the app touches changed since the last release: the manifests, both privacy pages
    and the App Store label agree (ADR-0051 §1, ADR-0115).
-5. **Archive** in Xcode: scheme `DadSaga`, destination "Any iOS Device", Product → Archive, then Distribute App →
+5. **Archive**, for 1.1 only after the first three steps of "Once, at iOS 1.1", in Xcode: scheme `DadSaga`, destination "Any iOS Device", Product → Archive, then Distribute App →
    App Store Connect.
 6. **TestFlight.** Install it, and repeat the device checks on the build Apple processed. Before the first App Store
    release, install it on a phone without a `develop` build, so it starts from onboarding as a dad's would.
