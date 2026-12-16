@@ -5,12 +5,13 @@ import SwiftUI
 enum WhyThings {
     /// How far the widest thing and the owl go to each side of their middle.
     static let bucketReach = 30.0, owlReach = 28.0
+    /// How much larger the bucket looks over the music box, where it comes nearer to us.
+    static let coverSize = 1.2
 
     /// `flip`: 0 on its foot, 1 upside down. Light plastic, for the beach; its handle hangs free.
     static func bucket(_ context: GraphicsContext, flip: Double, isWide: Bool) {
         var context = context
-        // Over the music box it comes nearer to us, so it looks larger.
-        if isWide { context.scaleBy(x: 1.2, y: 1.06) }
+        if isWide { context.scaleBy(x: coverSize, y: 1.06) }
         context.translateBy(x: 0, y: -22)
         context.rotate(by: .degrees(180 * flip))
         context.polygon([
@@ -89,19 +90,19 @@ enum WhyThings {
         )
     }
 
-    /// Open, without a lid.
+    /// Open, without a lid: we look down into it.
     static func basket(_ context: GraphicsContext, tip: Double) {
         let spot = WhyRoom.basket
         context.placed(at: CGPoint(x: spot.x + 26, y: spot.y), turn: tip * 26) { context in
             context.translateBy(x: -26, y: 0)
-            context.oval(0, -42, 66, 16, WhyPalette.basketInside)
             context.polygon([
                 CGPoint(x: -33, y: -41), CGPoint(x: 33, y: -41), CGPoint(x: 26, y: 2), CGPoint(x: -26, y: 2)
             ], WhyPalette.basket)
             for (height, half) in [(-29.0, 30.0), (-17, 28), (-5, 26)] {
                 context.line([CGPoint(x: -half, y: height), CGPoint(x: half, y: height)], width: 2.5, WhyPalette.basketWeave)
             }
-            context.line([CGPoint(x: -33, y: -42), CGPoint(x: 33, y: -42)], width: 6, WhyPalette.basketRim)
+            context.oval(0, -41, 74, 22, WhyPalette.basketRim)
+            context.oval(0, -41, 62, 13, WhyPalette.basketInside)
         }
     }
 }
