@@ -143,7 +143,7 @@ struct SagaCopyV2Tests {
 
     /// Writes `Fixtures/SagaCopyV2/copy.dadsaga` with the app's writer:
     /// `DADSAGA_RECORD_SAGA_COPY_V2=1 xcrun swift test --build-system swiftbuild --filter SagaCopyV2Tests/record`.
-    /// Until 1.1 ships, delete the file first to record it again; never after.
+    /// Until a 1.1 build is on TestFlight, delete the file first to record it again; never after.
     @Test("Recording the format-2 copy", .enabled(if: FixtureRecorder.isOn("DADSAGA_RECORD_SAGA_COPY_V2")))
     func record() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }

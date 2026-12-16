@@ -19,7 +19,8 @@ Each app releases on its own, from the one trunk, `develop`
 The rest of this file is the checklist for iOS: a TestFlight build and an App Store release. Signing, versioning and
 the privacy manifests are in [ADR-0051](adr/0051-signing-versioning-and-privacy-manifest.md). What counts as shipped is
 in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and ADR-0083 §4: only a store release, and
-"Once, at the first store release of either app" below says which release freezes what.
+"Once, at the first store release of either app" below says which release freezes what. The store and the copy of 1.1
+freeze earlier, with its first TestFlight build ("Once, at iOS 1.1").
 
 ## Once, before the first upload
 - [x] The app record in App Store Connect, with bundle id `app.dadsaga` (and the widget's
@@ -62,8 +63,9 @@ in [ADR-0060](adr/0060-nothing-ships-before-the-first-app-store-release.md) and 
 - [x] The website, in both languages (ADR-0031): the App Store badge instead of "coming to the App Store", and the
       Smart App Banner (`apple-itunes-app`). Put up before launch, with Google Play's badge beside it (the owner,
       2026-12-11): each link shows its store's "not available" page until that app is released.
-- [ ] Before the first update goes to TestFlight: decide whether a schema version or an id that has only been in
-      TestFlight builds since the release may still change (ADR-0060, Deferred).
+- [x] Whether a schema version that has only been in TestFlight builds since the release may still change (ADR-0060,
+      Deferred): no. 1.1's freezes with its first TestFlight build (the owner, 2026-12-16; "Once, at iOS 1.1").
+- [ ] Before the first update goes to TestFlight: decide the same for a content id (ADR-0060, Deferred).
 
 ## Once, at the first store release of either app
 Content ids, XP, titles and skill curves freeze with the first store release of either app: the App Store's or Play's
@@ -107,14 +109,14 @@ schema and its own copy format freeze with its first Play production release (`d
 - [x] `.claude/rules/domain-and-data.md`: drop the "until the first App Store release" rule.
 
 ## Once, at iOS 1.1
-What it freezes: `SchemaV2` and format 2 of the iOS copy (ADR-0131 §4, §5), on `release/ios/1.1.0`, with the build
-submitted for review.
+What it freezes: `SchemaV2` and format 2 of the iOS copy (ADR-0131 §4, §5), on `release/ios/1.1.0`, with the first 1.1
+build sent to TestFlight: it migrates a saga 1.0 recorded, with no way back. After that build, a change to the store is
+`SchemaV3` and to the copy format 3. The first three steps are done before that build is uploaded.
 - [ ] `Tests/DataTests/Fixtures/StoreV2`, written by that build as `StoreV1` was, with looks on the dad and the children,
       and its tests: the app and the widget find everything, and version 2 opens it read-only as `SchemaV2`
       (`versionOneIsFrozen`'s twin).
 - [ ] `Tests/DataTests/Fixtures/SagaCopyV2`: recorded again with that build, then never again.
-- [ ] The comments that say "until 1.1 ships" (`SchemaV2`, `SagaCopyV2DTO`, the fixture's, `docs/ARCHITECTURE.md`) say
-      it is frozen.
+- [ ] Every comment and line `git grep -n "1.1 build is on TestFlight"` lists says it is frozen.
 - [ ] On an iPhone: 1.0 from the App Store with a family, entries, photos and a widget, then updated to this build. The
       widget before the app is opened and after; everything there after; a copy made by 1.0 imported. Before that
       update, or on a phone kept on 1.0: a copy made by 1.1 with no new look opens in 1.0, and one with a new look is
@@ -185,8 +187,8 @@ after it names what was done when only part was, and what is left.
    - a Release build on a device: onboarding, a quest, a first with photos, the film, the widget, start over
 4. **Privacy.** If anything the app touches changed since the last release: the manifests, both privacy pages
    and the App Store label agree (ADR-0051 §1, ADR-0115).
-5. **Archive** in Xcode: scheme `DadSaga`, destination "Any iOS Device", Product → Archive, then Distribute App →
-   App Store Connect.
+5. **Archive** in Xcode (for 1.1, only after the first three steps of "Once, at iOS 1.1"): scheme `DadSaga`, destination
+   "Any iOS Device", Product → Archive, then Distribute App → App Store Connect.
 6. **TestFlight.** Install it, and repeat the device checks on the build Apple processed. Before the first App Store
    release, install it on a phone without a `develop` build, so it starts from onboarding as a dad's would.
 7. **Submit** for review with release notes in Greek and English.
