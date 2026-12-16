@@ -1999,19 +1999,19 @@
         }
       }
     },
-    "Slide the old nappy to the right, then bring in the clean one the same way." : {
+    "Slide right twice: the old nappy goes, the clean one comes." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σύρε την παλιά πάνα προς τα δεξιά, κι ύστερα φέρε την καθαρή με τον ίδιο τρόπο."
+            "value" : "Σύρε δύο φορές προς τα δεξιά: φεύγει η παλιά πάνα, έρχεται η καθαρή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slide the old nappy to the right, then bring in the clean one the same way."
+            "value" : "Slide right twice: the old nappy goes, the clean one comes."
           }
         }
       }

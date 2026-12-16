@@ -56,6 +56,7 @@ extension SwampNightViewModelTests {
             dragged.tick(seconds: 1 / 30)
         }
         dragged.touchEnded()
+        dragged.goOn()
         #expect(try scene(dragged).mood == .awake)
 
         let tapped = await makeSUT()

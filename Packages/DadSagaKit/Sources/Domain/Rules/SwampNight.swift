@@ -42,7 +42,7 @@ public struct SwampNight: Hashable, Sendable {
         static let settled = 0.6
         static let sleepy = 0.9
         /// Seconds each stage takes when he only holds the baby.
-        static let crying = 60.0
+        static let crying = 70.0
         static let awake = 25.0
         static let drowsy = 10.0
         /// Seconds from awake to heavy eyelids when he also rocks, sings or cuddles.

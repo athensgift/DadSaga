@@ -31,7 +31,7 @@ struct SwampNightTests {
         var night = SwampNight(need: need)
         let (events, seconds) = play(&night) { $0 == .drowsy }
         #expect(events == [.eased, .eased, .settled(found: nil), .drowsy])
-        #expect((80...90).contains(seconds))
+        #expect((90...100).contains(seconds))
 
         #expect(play(&night, atMost: 600).events.isEmpty, "the cot is his to do")
         #expect(night.stage == .drowsy)
@@ -82,6 +82,25 @@ struct SwampNightTests {
                 #expect(night.current == nil)
             }
         }
+    }
+
+    @Test("Given a dad who reads every word, when two comforts weren't the answer, then the baby still cries for a third try")
+    func leavesAThirdTry() {
+        var night = SwampNight(need: .hug)
+        /// The script's average, in Greek, with a moment to choose.
+        func reads(seconds: Double) {
+            for _ in 0..<Int(seconds * 30) { _ = night.advance(seconds: Self.frame, handling: .gentle) }
+        }
+        reads(seconds: 11)
+        for comfort in [Comfort.nappy, .song] {
+            night.start(comfort)
+            // Its line and then its hint, new to him.
+            reads(seconds: 12)
+            #expect(night.goOn() == .tried(comfort))
+            reads(seconds: 8)
+            #expect(night.goOn() == nil)
+        }
+        #expect(night.stage == .crying)
     }
 
     @Test("Given any comfort half way, when he lets go and time passes, then it stays there, and goes on with his hand",

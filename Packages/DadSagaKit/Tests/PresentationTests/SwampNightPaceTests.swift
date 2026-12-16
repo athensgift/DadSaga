@@ -92,7 +92,7 @@ extension SwampNightViewModelTests {
         sut.tick(seconds: 1 / 30)
         #expect(sut.nappy == 1)
         #expect(try scene(sut).picture == .changing)
-        #expect(try scene(sut).help?.hint == "Tap the words to go on.")
+        #expect(try scene(sut).help?.action == nil)
         sut.goOn()
         #expect(sut.line?.text == "nappy.tried 1")
         #expect(try scene(sut).picture == .holding)
@@ -101,7 +101,48 @@ extension SwampNightViewModelTests {
         #expect(try scene(sut).comforts.count == 5)
     }
 
-    @Test("Given a line about only holding the baby, when he chooses at once, then he can, and its words wait for that line")
+    @Test("Given a nappy changed in under a second, when its hint is still new, then it stays its time; the next time it needn't")
+    func hintIsRead() async throws {
+        let sut = await makeSUT()
+        start(.nappy, sut)
+        let hint = try #require(try scene(sut).help?.hint)
+        slideTheNappy(sut)
+        #expect(sut.nappy == 1)
+        #expect(try scene(sut).help == GameHelp(hint: hint, action: nil))
+        // Its line first, then the hint.
+        let time = 4 + max(4, 1 + Double(hint.count) / 12)
+        play(sut, seconds: time - 0.5)
+        #expect(sut.line?.text == "nappy.during 1")
+        #expect(try scene(sut).help?.hint == hint)
+        play(sut, seconds: 1)
+        #expect(sut.line?.text == "nappy.tried 1")
+
+        sut.goOn()
+        sut.choose(.nappy)
+        slideTheNappy(sut)
+        #expect(try scene(sut).help?.hint == "Tap the words to go on.", "he has read it tonight")
+        play(sut, seconds: 4.5)
+        #expect(sut.line?.text.hasPrefix("nappy.tried") == true)
+    }
+
+    @Test("Given a nappy changed in under a second, when he taps the card, then he goes on from its line and its hint")
+    func hintGoesOn() async throws {
+        let sut = await makeSUT()
+        start(.nappy, sut)
+        slideTheNappy(sut)
+        sut.goOn()
+        #expect(sut.line?.text == "nappy.tried 1")
+        #expect(try scene(sut).help?.hint == "Tap the words to go on.")
+    }
+
+    private func slideTheNappy(_ sut: SwampNightViewModel) {
+        sut.touch(x: 0.1, y: 0.5)
+        sut.touch(x: 1.3, y: 0.5)
+        sut.touchEnded()
+        play(sut, seconds: 0.2)
+    }
+
+    @Test("Given a line about only holding the baby, when he chooses at once, then he can, and its words wait for what he reads")
     func asideTakesNothing() async throws {
         let sut = await makeSUT()
         play(sut, seconds: 30) { sut.line?.text == "holding 1" }
@@ -109,9 +150,10 @@ extension SwampNightViewModelTests {
         sut.choose(.hug)
         #expect(try scene(sut).picture == .hugging)
         #expect(sut.line?.text == "holding 1")
-        play(sut, seconds: 3.9)
+        let hint = try #require(try scene(sut).help?.hint)
+        play(sut, seconds: 4 + max(4, 1 + Double(hint.count) / 12) - 0.2)
         #expect(sut.line?.text == "holding 1")
-        play(sut, seconds: 0.3)
+        play(sut, seconds: 0.4)
         #expect(sut.line?.text == "hug.during 1")
     }
 

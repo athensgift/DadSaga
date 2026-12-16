@@ -96,6 +96,7 @@ public final class SwampNightViewModel: PlayableGame {
         let isDone: Bool
         let isSinging: Bool
         let isReading: Bool
+        let isHintRead: Bool
     }
 
     public init(
@@ -142,7 +143,7 @@ public final class SwampNightViewModel: PlayableGame {
         calm = 0
         restHands()
         isAside = false
-        narrator.interrupt(with: material.script.opening)
+        narrator.begin(with: material.script.opening)
         refresh()
     }
 
@@ -153,6 +154,8 @@ public final class SwampNightViewModel: PlayableGame {
         restHands()
         night.start(comfort)
         isAside = false
+        // His own choice takes away the hint to choose.
+        narrator.show(hint: nil)
         narrator.follow(with: material.script.comforts[comfort]?.during ?? [])
         refresh()
     }
@@ -233,16 +236,17 @@ public final class SwampNightViewModel: PlayableGame {
 // MARK: - Words
 
 extension SwampNightViewModel {
-    /// The words on screen say what just happened, and wait to be read: until then nothing is offered.
-    var isReading: Bool { !narrator.isSettled && !isAside }
+    /// The words on screen say what just happened, or what to do, and wait to be read: until then nothing is offered.
+    var isReading: Bool { !isAside && (night.current == nil ? !narrator.isLineSettled : !narrator.isSettled) }
+    var isHintRead: Bool { narrator.isHintRead }
 
     /// The line that waits; or what comes next, once all has been read; or a word about too quick a hand, while it is, or
     /// about a baby that is calmer only for being held.
     private func speakUp(isAbrupt: Bool, hasEased: Bool) {
         narrator.speakUp()
         owesGently = owesGently && isAbrupt
-        guard narrator.isSettled else { return }
-        if let event = night.goOn() {
+        guard narrator.isLineSettled else { return }
+        if narrator.isSettled, let event = night.goOn() {
             tell(event)
         } else if owesGently {
             owesGently = false
@@ -283,13 +287,17 @@ extension SwampNightViewModel {
         if calm != rounded { calm = rounded }
         let change = night.current == .nappy ? night.progress : 0
         if nappy != change { nappy = change }
-        // The words of the scene are looked up only when something in it changed.
-        let now = Shown(
-            stage: night.stage, mood: night.mood, current: night.current, isDone: night.isDone, isSinging: isSinging,
-            isReading: isReading
-        )
-        guard shown != now else { return }
-        shown = now
+        // The words of the scene, its hint too, are looked up only when something in it changed.
+        guard shown != whatShows else { return }
+        narrator.show(hint: hint)
+        shown = whatShows
         state = .playing(scene)
+    }
+
+    private var whatShows: Shown {
+        Shown(
+            stage: night.stage, mood: night.mood, current: night.current, isDone: night.isDone, isSinging: isSinging,
+            isReading: isReading, isHintRead: isHintRead
+        )
     }
 }

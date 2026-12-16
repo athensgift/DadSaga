@@ -18,17 +18,20 @@ extension HarbourEveningViewModel {
         )
     }
 
-    private var help: GameHelp? {
-        guard let act = evening.current else {
-            switch evening.stage {
-            case .choosing: return GameHelp(hint: strings.text("What will you rehearse?"), action: nil)
-            case .sea where !isClosing:
-                return GameHelp(hint: strings.text("Rest your finger on the picture, or just be there."), action: nil)
-            default: return nil
-            }
+    /// What he can do now. It stays also when he has done it, until he has had the time to read it.
+    var hint: String? {
+        if let act = evening.current { return hint(act) }
+        return switch evening.stage {
+        case .choosing: strings.text("What will you rehearse?")
+        case .sea where !isClosing: strings.text("Rest your finger on the picture, or just be there.")
+        default: nil
         }
-        if evening.isDone { return GameHelp(hint: strings.text("Tap the words to go on."), action: nil) }
-        return GameHelp(hint: hint(act), action: action(act))
+    }
+
+    private var help: GameHelp? {
+        guard let hint else { return nil }
+        if evening.isDone, isHintRead { return GameHelp(hint: strings.text("Tap the words to go on."), action: nil) }
+        return GameHelp(hint: hint, action: evening.isDone ? nil : evening.current.map(action))
     }
 
     private func hint(_ act: HarbourEvening.Act) -> String {

@@ -272,7 +272,7 @@
   {"name": "swamp_hint_choose", "catalog": "localization", "key": "Try something, or just hold the baby."},
   {"name": "swamp_hint_cuddle", "catalog": "localization", "key": "Rest your finger on the picture and hold the baby close."},
   {"name": "swamp_hint_drag", "catalog": "localization", "key": "Drag slowly across the picture, from side to side."},
-  {"name": "swamp_hint_nappy", "catalog": "localization", "key": "Slide the old nappy to the right, then bring in the clean one the same way."},
+  {"name": "swamp_hint_nappy", "catalog": "localization", "key": "Slide right twice: the old nappy goes, the clean one comes."},
   {"name": "swamp_hint_sing", "catalog": "localization", "key": "Stroke the picture slowly: the notes follow your finger."},
   {"name": "swamp_hint_tilt", "catalog": "localization", "key": "Tilt the phone gently from side to side, or drag slowly across the picture."},
   {"name": "swamp_hold_close", "catalog": "localization", "key": "Hold them close"},

@@ -39,14 +39,21 @@ extension SwampNightViewModel {
         }
     }
 
-    private var help: GameHelp? {
-        if night.stage == .inCot { return nil }
-        if let comfort = night.current, !night.isDone {
-            return GameHelp(hint: hint(comfort), action: action(comfort))
+    /// What he can do now. It stays also when he has done it, until he has had the time to read it.
+    var hint: String? {
+        if let comfort = night.current { return hint(comfort) }
+        return switch night.stage {
+        case .crying, .awake: isReading ? nil : strings.text("Try something, or just hold the baby.")
+        case .drowsy, .inCot: nil
         }
-        if isReading { return GameHelp(hint: strings.text("Tap the words to go on."), action: nil) }
-        if night.stage == .drowsy { return nil }
-        return GameHelp(hint: strings.text("Try something, or just hold the baby."), action: nil)
+    }
+
+    private var help: GameHelp? {
+        if let hint, !night.isDone || !isHintRead {
+            return GameHelp(hint: hint, action: night.isDone ? nil : night.current.map(action))
+        }
+        guard isReading, night.stage != .inCot else { return nil }
+        return GameHelp(hint: strings.text("Tap the words to go on."), action: nil)
     }
 
     /// The gesture, as he can make it on this device.
@@ -57,7 +64,7 @@ extension SwampNightViewModel {
         case .rocking: strings.text("Drag slowly across the picture, from side to side.")
         case .feed where sensor.isAvailable: strings.text("Tilt the phone a little to one side and hold it there.")
         case .feed: strings.text("Drag a little to one side of the picture and hold it there.")
-        case .nappy: strings.text("Slide the old nappy to the right, then bring in the clean one the same way.")
+        case .nappy: strings.text("Slide right twice: the old nappy goes, the clean one comes.")
         case .song: strings.text("Stroke the picture slowly: the notes follow your finger.")
         case .hug: strings.text("Rest your finger on the picture and hold the baby close.")
         }
