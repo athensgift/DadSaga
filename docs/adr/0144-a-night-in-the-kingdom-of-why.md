@@ -70,7 +70,8 @@ other ADR.
 - **A shadow is the thing's own drawing again,** dark, on the wall: on the line from the owl through the thing, bigger the
   nearer it stands to the owl. Nobody draws a shadow by hand, so a new movement has one at once.
 - **The light is a toy:** an owl that glows, with no bulb, shade, flame, plug or cord. Nothing stands near enough to touch
-  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`). The dark is a wash over the wall and the bed that never gets black.
+  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`).
+  The dark is a wash over the wall and the bed that never gets black.
 - **The child** has its own head, hair and glasses on the preschooler's body in pyjamas, at any age. What it wears in its hair is
   off for the night.
 - **The window is one fixed pane in the sloping roof,** past the beam where the wall ends, with no blind and no cord. The
