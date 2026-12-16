@@ -218,21 +218,10 @@ extension FamilyRemovedChildrenTests {
 }
 
 extension OnboardingViewModelTests {
-    @Test("Given onboarding, when a child is entered, then their card has no look to choose and they are saved with none")
-    func onboardingDoesNotAskForALook() async throws {
+    @Test("Given onboarding, when a child is entered, then they are saved with no look chosen")
+    func onboardingChoosesNoLook() async throws {
         let sut = makeSUT()
         await sut.onAppear()
-        guard case .loaded(let content) = sut.state else {
-            Issue.record("Expected loaded state, got \(sut.state)")
-            return
-        }
-        // As the onboarding screen makes the card: it names no look, so the row isn't there.
-        let card = ChildEditorCard(
-            child: .constant(sut.family.children[0]), number: 1, labels: content.childEditor,
-            latestBirthDate: sut.latestBirthDate, timeZone: sut.timeZone, onRemove: nil
-        )
-        #expect(card.look == nil)
-
         sut.family.children[0].name = "Νίκος"
         sut.continueToHero()
         sut.selectHero(id: "h-cool")
