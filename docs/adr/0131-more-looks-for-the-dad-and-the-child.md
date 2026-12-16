@@ -113,6 +113,9 @@ it and the brows follow the hair colour, as §7 says.
   | child `pigtails`, `braids` | Κοτσιδάκια · Πλεξούδες | Pigtails · Braids |
   | child accessory `none`, `bow`, `clip`, `headband` | Κανένα · Φιόγκος · Κλιπ · Στέκα | None · Bow · Clip · Headband |
 
+  Two Greek names changed before 1.1 shipped (owner, 2026-12-16): `ponytail` is «Αλογοουρά», for dad and child, and
+  `sidePart` is «Χωρίστρα στο πλάι».
+
   Never "dreadlocks", "balding" or a joke: a name says what is seen. No name is tied to a faith, a people or a gender.
 
 ### 4. One new schema version per platform

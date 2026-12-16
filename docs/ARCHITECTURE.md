@@ -292,11 +292,13 @@ in `contract/content/valid/`.
   hair styles; onboarding doesn't ask.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
-- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`), outside the catalog, with a repository of
-  its own and one check for all (`GameScriptValidator`), so a broken script closes only its game. A line about health or
-  safety names its source card. Android packages only the files at the top of the folder, and `contract/` records none.
+- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`), outside the
+  catalog, with a repository of its own and one check for all (`GameScriptValidator`), so a broken script closes only
+  its game. A line about health or safety names its source card. Android packages only the files at the top of the
+  folder, and `contract/` records none.
 
-Decided by: [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1, [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
+Decided by: [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3, [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
+[ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
 [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
 [ADR-0082](adr/0082-new-sibling-waits-and-quests-never-weekly.md),
@@ -400,6 +402,10 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks or
   gives the bottle. Nothing is stored or earned, and every night ends with the baby on its back in the cot.
   [ADR-0133](adr/0133-a-night-in-the-swamp.md)
+- **The Harbour's game:** "An evening in the Harbour", a rehearsal with a teddy on the pier, for any dad. Only its rules
+  (Domain's `HarbourEvening`) and its words are there yet: no picture, no screen, no way in from home. Three of four
+  rehearsals at most, and every evening ends at the sea, with no ship and no baby.
+  [ADR-0137](adr/0137-an-evening-in-the-harbour.md)
 
 ## 11. Android and the contract
 

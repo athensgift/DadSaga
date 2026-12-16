@@ -29,8 +29,8 @@ extension HeroFigureArt {
         case .moustache:
             parts = edged(moustache(hair), tones.edge)
         case .goatee:
-            parts = edged(moustache(hair) + [.shape("chin", .ellipse, 13, 8, hair, y: -5.5)], tones.edge)
-                + strands(tones.beardStrand, "beard", [HairStrand(0, -5, 0)], length: 4, width: 1.1)
+            parts = edged(moustache(hair) + [.shape("chin", .ellipse, 13, 7.6, hair, y: -8.6)], tones.edge)
+                + strands(tones.beardStrand, "beard", [HairStrand(0, -8.4, 0)], length: 4, width: 1.1)
         case .stubble:
             // Dots over the faintest shadow: skin shows between them, so it isn't a short beard.
             parts = [

@@ -50,12 +50,7 @@ extension HeroFigureArt {
                 strands(tones.hairStrand, "hair.back", [HairStrand(-22, -22, 4), HairStrand(22, -22, -4)], length: 13)
         case .afro: return afro(tones, hatEdge: hatEdge)
         case .braids: return braids(tones, hatEdge: hatEdge)
-        case .bun:
-            // On top, or at the nape when a hat is in the way.
-            let place = hatEdge == nil ? ArtVector(x: 0, y: -50) : ArtVector(x: 21, y: -13)
-            return edged([
-                .shape("bun", .circle, 12, 12, .solid(.hair(tones.hair)), x: place.x, y: place.y)
-            ], tones.edge) + strands(tones.hairStrand, "bun", [HairStrand(place.x + 2, place.y - 2, 50)], length: 6)
+        case .bun: return bun(tones, hatEdge: hatEdge)
         case .ponytail: return ponytail(tones, hatEdge: hatEdge)
         case .short, .sidePart, .curly, .shaved, .thinning, .turban: return []
         }
@@ -182,13 +177,24 @@ extension HeroFigureArt {
         }
     }
 
+    /// On top, or tied at the nape when a hat is in the way.
+    private static func bun(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
+        let place = hatEdge == nil ? ArtVector(x: 0, y: -50) : ArtVector(x: 22.5, y: -12.5)
+        let sweep = hatEdge.map { [sweptBack(tones, hatEdge: $0)] } ?? []
+        return edged(sweep + [
+            .shape("bun", .circle, 12, 12, .solid(.hair(tones.hair)), x: place.x, y: place.y)
+        ], tones.edge) + strands(tones.hairStrand, "bun", [HairStrand(place.x + 2, place.y - 2, 50)], length: 6)
+    }
+
     /// Tied at the back and falling to one side, since the dad is only seen from the front: from the crown down to the
     /// shoulder, or from the nape when a hat is in the way.
     private static func ponytail(_ tones: HairTones, hatEdge: Double?) -> [ArtNode] {
         let hair = ArtPaint.solid(.hair(tones.hair))
-        guard hatEdge == nil else {
-            return edged([.shape("tail", .ellipse, 10, 21, hair, x: 22.5, y: -14, rotation: .degrees(-24))], tones.edge)
-                + strands(tones.hairStrand, "tail", [HairStrand(24, -13, -24)], length: 11)
+        if let hatEdge {
+            return edged([
+                sweptBack(tones, hatEdge: hatEdge),
+                .shape("tail", .ellipse, 10, 21, hair, x: 23.5, y: -13, rotation: .degrees(-20))
+            ], tones.edge) + strands(tones.hairStrand, "tail", [HairStrand(25, -12, -20)], length: 11)
         }
         return edged([
             .shape("tail.top", .ellipse, 19, 13, hair, x: 16.5, y: -44, rotation: .degrees(38)),
@@ -196,6 +202,12 @@ extension HeroFigureArt {
         ], tones.edge) + strands(
             tones.hairStrand, "tail", [HairStrand(25, -30, -7), HairStrand(27, -19, -7)], length: 11
         )
+    }
+
+    /// From under the hat, around the ear, to where the hair is tied: what joins the bun or the tail to the head.
+    private static func sweptBack(_ tones: HairTones, hatEdge: Double) -> ArtNode {
+        let height = -11 - hatEdge
+        return .shape("swept", .ellipse, 16, height, .solid(.hair(tones.hair)), x: 18.5, y: hatEdge + height / 2)
     }
 
     /// Flat on the head, for the bun or the ponytail behind it.

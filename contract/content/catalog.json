@@ -471,7 +471,7 @@
       "id" : "sidePart",
       "part" : "hair",
       "title" : {
-        "el" : "Με χωρίστρα στο πλάι",
+        "el" : "Χωρίστρα στο πλάι",
         "en" : "Side parting"
       }
     },
@@ -503,7 +503,7 @@
       "id" : "ponytail",
       "part" : "hair",
       "title" : {
-        "el" : "Κοτσίδα",
+        "el" : "Αλογοουρά",
         "en" : "Ponytail"
       }
     },
@@ -727,7 +727,7 @@
       "id" : "ponytail",
       "part" : "childHair",
       "title" : {
-        "el" : "Κοτσίδα",
+        "el" : "Αλογοουρά",
         "en" : "Ponytail"
       }
     },

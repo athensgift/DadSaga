@@ -311,14 +311,17 @@ private fun braids(
     }
 }
 
-/** On top, or at the nape when a hat is in the way. */
+/** On top, or tied at the nape when a hat is in the way. */
 private fun bun(
     tones: HairTones,
     hatEdge: Double?,
 ): List<ArtNode> {
-    val place = if (hatEdge == null) ArtVector(0.0, -50.0) else ArtVector(21.0, -13.0)
+    val place = if (hatEdge == null) ArtVector(0.0, -50.0) else ArtVector(22.5, -12.5)
     return edged(
-        listOf(shape("bun", ArtShape.Circle, 12.0, 12.0, solid(hair(tones.hair)), x = place.x, y = place.y)),
+        listOfNotNull(
+            hatEdge?.let { sweptBack(tones, it) },
+            shape("bun", ArtShape.Circle, 12.0, 12.0, solid(hair(tones.hair)), x = place.x, y = place.y),
+        ),
         tones.edge,
     ) + strands(tones.hairStrand, "bun", listOf(HairStrand(place.x + 2, place.y - 2, 50.0)), length = 6.0)
 }
@@ -333,9 +336,9 @@ private fun ponytail(
 ): List<ArtNode> {
     val hair = solid(hair(tones.hair))
     if (hatEdge != null) {
-        val tail = shape("tail", ArtShape.Ellipse, 10.0, 21.0, hair, x = 22.5, y = -14.0, rotation = degrees(-24.0))
-        return edged(listOf(tail), tones.edge) +
-            strands(tones.hairStrand, "tail", listOf(HairStrand(24.0, -13.0, -24.0)), length = 11.0)
+        val tail = shape("tail", ArtShape.Ellipse, 10.0, 21.0, hair, x = 23.5, y = -13.0, rotation = degrees(-20.0))
+        return edged(listOf(sweptBack(tones, hatEdge), tail), tones.edge) +
+            strands(tones.hairStrand, "tail", listOf(HairStrand(25.0, -12.0, -20.0)), length = 11.0)
     }
     return edged(
         listOf(
@@ -350,6 +353,15 @@ private fun ponytail(
             listOf(HairStrand(25.0, -30.0, -7.0), HairStrand(27.0, -19.0, -7.0)),
             length = 11.0,
         )
+}
+
+/** From under the hat, around the ear, to where the hair is tied: what joins the bun or the tail to the head. */
+private fun sweptBack(
+    tones: HairTones,
+    hatEdge: Double,
+): ArtNode {
+    val height = -11 - hatEdge
+    return shape("swept", ArtShape.Ellipse, 16.0, height, solid(hair(tones.hair)), x = 18.5, y = hatEdge + height / 2)
 }
 
 /** Flat on the head, for the bun or the ponytail behind it. */
