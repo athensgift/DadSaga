@@ -12,6 +12,16 @@ enum PlainsChildArt {
         case standing(stride: Double?)
         /// In his hands, its legs hanging.
         case held
+
+        /// One for each, whatever its stride.
+        var number: Int {
+            switch self {
+            case .sitting: 0
+            case .allFours: 1
+            case .standing: 2
+            case .held: 3
+            }
+        }
     }
 
     struct Pose: Equatable {
