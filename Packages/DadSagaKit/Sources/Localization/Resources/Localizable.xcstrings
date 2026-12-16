@@ -257,6 +257,40 @@
         }
       }
     },
+    "A cot with presents in it, and a loft beside it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια κούνια με δώρα μέσα, και δίπλα της ένα πατάρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cot with presents in it, and a loft beside it."
+          }
+        }
+      }
+    },
+    "A little boat with a crate, on the end of your rope." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια βαρκούλα με ένα κιβώτιο, στην άκρη του σκοινιού σου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little boat with a crate, on the end of your rope."
+          }
+        }
+      }
+    },
     "A minute or two, just the two of you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -287,6 +321,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A night in the Swamp"
+          }
+        }
+      }
+    },
+    "A rehearsal with a teddy. Nothing to get right." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια πρόβα με ένα αρκουδάκι. Χωρίς σωστό και λάθος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rehearsal with a teddy. Nothing to get right."
           }
         }
       }
@@ -338,6 +389,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add photos"
+          }
+        }
+      }
+    },
+    "An evening in the Harbour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα βράδυ στο Λιμάνι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An evening in the Harbour"
+          }
+        }
+      }
+    },
+    "Another evening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλο ένα βράδυ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another evening"
           }
         }
       }
@@ -410,6 +495,57 @@
         }
       }
     },
+    "Car seat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθισμα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Car seat"
+          }
+        }
+      }
+    },
+    "Carry the teddy with your finger, and let go over the seat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτα το αρκουδάκι με το δάχτυλο κι άφησέ το πάνω από το κάθισμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carry the teddy with your finger, and let go over the seat."
+          }
+        }
+      }
+    },
+    "Cot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κούνια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cot"
+          }
+        }
+      }
+    },
     "Cuddle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -444,6 +580,23 @@
         }
       }
     },
+    "Drag down the picture, again and again: the rope comes with you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε το δάχτυλο προς τα κάτω, ξανά και ξανά: το σκοινί έρχεται μαζί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag down the picture, again and again: the rope comes with you."
+          }
+        }
+      }
+    },
     "Drag slowly across the picture, from side to side." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -457,6 +610,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drag slowly across the picture, from side to side."
+          }
+        }
+      }
+    },
+    "Drag slowly to the right: the light follows." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε αργά προς τα δεξιά: το φως ακολουθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag slowly to the right: the light follows."
           }
         }
       }
@@ -478,6 +648,23 @@
         }
       }
     },
+    "Guide the teddy back down, gently." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε το αρκουδάκι πάλι προς τα κάτω, απαλά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide the teddy back down, gently."
+          }
+        }
+      }
+    },
     "Into the cot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -491,6 +678,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Into the cot"
+          }
+        }
+      }
+    },
+    "Kindly, no" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ευγενικά, όχι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kindly, no"
+          }
+        }
+      }
+    },
+    "Lamp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φανός"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lamp"
+          }
+        }
+      }
+    },
+    "Lift it out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βγάλ' το"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift it out"
+          }
+        }
+      }
+    },
+    "Lift the teddy up and out of the seat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σήκωσε το αρκουδάκι και βγάλ' το από το κάθισμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift the teddy up and out of the seat."
+          }
+        }
+      }
+    },
+    "Lower it in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάλ' το μέσα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower it in"
           }
         }
       }
@@ -512,6 +784,74 @@
         }
       }
     },
+    "Press the mattress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πίεσε το στρώμα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press the mattress"
+          }
+        }
+      }
+    },
+    "Pull" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τράβα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull"
+          }
+        }
+      }
+    },
+    "Pull a present out of the cot and let go." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τράβα ένα δώρο έξω από την κούνια κι άφησέ το."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull a present out of the cot and let go."
+          }
+        }
+      }
+    },
+    "Rest your finger on the mattress." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άφησε το δάχτυλό σου πάνω στο στρώμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest your finger on the mattress."
+          }
+        }
+      }
+    },
     "Rest your finger on the picture and hold the baby close." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -525,6 +865,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rest your finger on the picture and hold the baby close."
+          }
+        }
+      }
+    },
+    "Rest your finger on the picture, or just be there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άφησε το δάχτυλό σου πάνω στην εικόνα, ή απλώς μείνε εκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest your finger on the picture, or just be there."
           }
         }
       }
@@ -1557,6 +1914,23 @@
         }
       }
     },
+    "Slide the straps down until they click." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύρε τις ζώνες προς τα κάτω, ώσπου να κουμπώσουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide the straps down until they click."
+          }
+        }
+      }
+    },
     "Stop the music" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1574,6 +1948,40 @@
         }
       }
     },
+    "Straighten it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ίσιωσέ το"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straighten it"
+          }
+        }
+      }
+    },
+    "Strap it in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δέσ' το"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap it in"
+          }
+        }
+      }
+    },
     "Stroke the picture slowly: the notes follow your finger." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1587,6 +1995,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stroke the picture slowly: the notes follow your finger."
+          }
+        }
+      }
+    },
+    "Stroke the teddy until it sits straight." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χάιδεψε το αρκουδάκι, ώσπου να ισιώσει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stroke the teddy until it sits straight."
+          }
+        }
+      }
+    },
+    "Take the next one out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βγάλε το επόμενο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the next one out"
+          }
+        }
+      }
+    },
+    "That's enough for tonight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φτάνει για απόψε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's enough for tonight"
           }
         }
       }
@@ -1693,6 +2152,40 @@
         }
       }
     },
+    "The car seat in the harbour taxi. It faces backwards." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το κάθισμα στο ταξί του Λιμανιού. Κοιτάζει προς τα πίσω."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The car seat in the harbour taxi. It faces backwards."
+          }
+        }
+      }
+    },
+    "The cot, empty. The presents are in the loft beside it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η κούνια, άδεια. Τα δώρα είναι στο πατάρι, δίπλα της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cot, empty. The presents are in the loft beside it."
+          }
+        }
+      }
+    },
     "The day you found out, the first picture… Capture them here." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1740,6 +2233,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file couldn't be opened. If it's in iCloud Drive or another cloud service, check your connection and try again."
+          }
+        }
+      }
+    },
+    "The Harbour failed to load." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Λιμάνι δεν φόρτωσε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Harbour failed to load."
+          }
+        }
+      }
+    },
+    "The harbour lamp turns its light across the mist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο φανός του Λιμανιού γυρίζει το φως του μέσα στην ομίχλη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The harbour lamp turns its light across the mist."
           }
         }
       }
@@ -1897,6 +2424,23 @@
         }
       }
     },
+    "Turn the light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Γύρνα το φως"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the light"
+          }
+        }
+      }
+    },
     "What your hero earns will be here." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1944,6 +2488,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When they arrive, untick “Not born yet” in My family."
+          }
+        }
+      }
+    },
+    "You and the teddy, by the sea. Every lamp on the pier is lit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εσύ και το αρκουδάκι, δίπλα στη θάλασσα. Όλοι οι φανοί του μόλου είναι αναμμένοι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You and the teddy, by the sea. Every lamp on the pier is lit."
+          }
+        }
+      }
+    },
+    "You are on the pier at dusk, with the teddy in your arms." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είσαι στον μόλο, σούρουπο, με το αρκουδάκι αγκαλιά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are on the pier at dusk, with the teddy in your arms."
+          }
+        }
+      }
+    },
+    "You are singing to the teddy, on the pier." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τραγουδάς στο αρκουδάκι, πάνω στον μόλο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are singing to the teddy, on the pier."
           }
         }
       }

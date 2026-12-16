@@ -17,12 +17,20 @@ public struct NarratedLine: Equatable, Identifiable, Sendable {
 final class GameNarrator {
     /// A line about what just happened stays this long before the next one's.
     private static let readingSeconds = 2.5
+    /// Longer than that for a long one, where words are read to the end: the pace of a film's subtitles.
+    private static let readPerSecond = 17.0
+    /// A voice is slower than an eye.
+    private static let heardPerSecond = 12.0
     /// With nothing happening, a new line about this often.
     private static let quietSeconds = 9.0
 
     private(set) var line: NarratedLine?
+    /// VoiceOver reads the lines to him.
+    @ObservationIgnored var isHeard = false
 
     @ObservationIgnored private let locale: Locale
+    /// Every line stays until it can be read, however long it is, and not only one that `holds`.
+    @ObservationIgnored private let readsToTheEnd: Bool
     /// A number from 0 up to, not including, the one given.
     @ObservationIgnored private let random: (Int) -> Int
     @ObservationIgnored private var lineAge = 0.0
@@ -30,9 +38,20 @@ final class GameNarrator {
     @ObservationIgnored private var isSayingGently = false
     @ObservationIgnored private var waitingPool: [GameLine]?
 
-    init(locale: Locale, random: @escaping (Int) -> Int) {
+    init(locale: Locale, readsToTheEnd: Bool = false, random: @escaping (Int) -> Int) {
         self.locale = locale
+        self.readsToTheEnd = readsToTheEnd
         self.random = random
+    }
+
+    /// A line waits for the one on screen to be read.
+    var isWaiting: Bool { waitingPool != nil }
+
+    /// The line on screen has been there long enough to read.
+    var isRead: Bool {
+        guard readsToTheEnd, let line else { return lineAge >= Self.readingSeconds }
+        let perSecond = isHeard ? Self.heardPerSecond : Self.readPerSecond
+        return lineAge >= max(Self.readingSeconds, Double(line.text.count) / perSecond)
     }
 
     /// `seconds` passed with the line on screen.
@@ -56,9 +75,10 @@ final class GameNarrator {
         say(pool)
     }
 
-    /// Says it now, or as soon as a held line has been there long enough to read.
+    /// Says it now, or as soon as a held line has been there long enough to read. Of several that wait, only the last is
+    /// said: the words keep up with his hands.
     func follow(with pool: [GameLine]) {
-        if holdsLine, lineAge < Self.readingSeconds {
+        if holdsLine || readsToTheEnd, !isRead {
             waitingPool = pool
         } else {
             say(pool, holds: true)
@@ -75,11 +95,11 @@ final class GameNarrator {
     /// doing; or, after a quiet while, one of `quiet`, where `nil` adds nothing.
     func speakUp(isAbrupt: Bool, now: [GameLine], quiet: [GameLine]?) {
         if let pool = waitingPool {
-            guard lineAge >= Self.readingSeconds else { return }
+            guard isRead else { return }
             waitingPool = nil
             say(pool, holds: true)
         } else if isSayingGently {
-            guard lineAge >= Self.readingSeconds, !isAbrupt else { return }
+            guard isRead, !isAbrupt else { return }
             say(now)
         } else if let quiet, lineAge >= Self.quietSeconds {
             say(quiet)

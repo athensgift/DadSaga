@@ -59,6 +59,9 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: game.taps) { _, _ in
             isHapticsEnabled
         }
+        .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: game.clicks) { _, _ in
+            isHapticsEnabled
+        }
         .onChange(of: game.isPlaying, initial: true) { _, isPlaying in keepScreenAwake(isPlaying) }
         .onDisappear {
             keepScreenAwake(false)

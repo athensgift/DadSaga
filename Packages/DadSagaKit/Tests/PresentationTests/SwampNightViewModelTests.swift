@@ -48,7 +48,7 @@ struct SwampNightViewModelTests {
         #expect(scene.picture == .inCot)
         #expect(scene.mood == .asleep)
         #expect(scene.comforts.isEmpty)
-        #expect(scene.ending == SwampNightScene.Ending(another: "Another night", goodNight: "Good night"))
+        #expect(scene.ending == GameEnding(another: "Another night", goodNight: "Good night"))
         #expect(sut.line?.text == "unfoundEndings 1")
         #expect(sut.calm == 1)
         #expect(!sut.isPlaying)

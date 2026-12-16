@@ -19,7 +19,7 @@ extension SwampNightViewModel {
             help: night.current.map(help),
             layDown: night.stage == .drowsy ? strings.text("Into the cot") : nil,
             ending: isAsleep
-                ? SwampNightScene.Ending(another: strings.text("Another night"), goodNight: strings.text("Good night"))
+                ? GameEnding(another: strings.text("Another night"), goodNight: strings.text("Good night"))
                 : nil
         )
     }
@@ -37,7 +37,7 @@ extension SwampNightViewModel {
     }
 
     /// The gesture, as he can make it on this device.
-    private func help(_ comfort: Comfort) -> SwampNightScene.Help {
+    private func help(_ comfort: Comfort) -> GameHelp {
         let hint = switch comfort {
         case .rocking where sensor.isAvailable:
             strings.text("Tilt the phone gently from side to side, or drag slowly across the picture.")
@@ -48,7 +48,7 @@ extension SwampNightViewModel {
         case .song: strings.text("Stroke the picture slowly: the notes follow your finger.")
         case .hug: strings.text("Rest your finger on the picture and hold the baby close.")
         }
-        return SwampNightScene.Help(hint: hint, rockOnce: comfort == .rocking ? strings.text("Rock once") : nil)
+        return GameHelp(hint: hint, action: comfort == .rocking ? strings.text("Rock once") : nil)
     }
 
     private var spoken: String {

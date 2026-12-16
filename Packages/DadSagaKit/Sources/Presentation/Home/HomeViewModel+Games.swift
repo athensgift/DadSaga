@@ -7,9 +7,20 @@ extension HomeViewModel {
     /// The game of the world home shows. Each says for which child it is (ADR-0136 §3).
     func gameInvitation(_ overview: HomeOverview) -> GameInvitation? {
         switch overview.shownWorld?.id {
+        case HarbourEvening.worldID: harbourEvening(overview)
         case SwampNight.worldID: swampNight(overview)
         default: nil
         }
+    }
+
+    /// For any dad whose Harbour is shown, with a child born or not: it draws none (ADR-0137 §1).
+    private func harbourEvening(_ overview: HomeOverview) -> GameInvitation {
+        GameInvitation(
+            title: strings.text("An evening in the Harbour"),
+            detail: strings.text("A rehearsal with a teddy. Nothing to get right."),
+            symbol: "sunset.fill",
+            game: .harbourEvening(HarbourPlayer(dad: dadLook(overview), isChildBorn: overview.child.isBorn))
+        )
     }
 
     /// Only for a born child, since it draws a baby (ADR-0133 §7).

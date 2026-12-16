@@ -193,6 +193,14 @@ public struct HarbourEvening: Hashable, Sendable {
         elapsed += part * Pace.length(of: current)
     }
 
+    /// His hand goes to another of the gifts still in the cot: that one comes out now. What time has done so far stays, so
+    /// changing his mind can't hold the evening open.
+    public mutating func reach(for gift: HarbourGift) {
+        guard case .take = current, let next = current, let index = nextActs.firstIndex(of: .take(gift)) else { return }
+        nextActs[index] = next
+        current = .take(gift)
+    }
+
     /// `seconds` pass. `handling` is his gesture for what he is doing, and counts only while he does something.
     public mutating func advance(seconds: Double, handling: Handling = .still) -> [Event] {
         guard seconds > 0 else { return [] }

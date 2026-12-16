@@ -15,6 +15,8 @@ protocol PlayableGame: AnyObject {
     var line: NarratedLine? { get }
     /// Goes up for each soft tap on the phone.
     var taps: Int { get }
+    /// Goes up for each firm one, such as a buckle that shuts.
+    var clicks: Int { get }
     /// Whether it hasn't ended yet: the screen stays on.
     var isPlaying: Bool { get }
     var closeTitle: String { get }
@@ -25,4 +27,20 @@ protocol PlayableGame: AnyObject {
     /// The app left the screen, or is back.
     func appIsActive(_ isActive: Bool)
     func close()
+}
+
+extension PlayableGame {
+    var clicks: Int { 0 }
+}
+
+/// What to do with his finger now, and a button that does it for him.
+public struct GameHelp: Equatable, Sendable {
+    public let hint: String
+    public let action: String?
+}
+
+/// The game is over: he can play another or leave.
+public struct GameEnding: Equatable, Sendable {
+    public let another: String
+    public let goodNight: String
 }

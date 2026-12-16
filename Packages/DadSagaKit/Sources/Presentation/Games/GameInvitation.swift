@@ -2,6 +2,7 @@
 public struct GameInvitation: Equatable, Sendable {
     /// Which game, with whoever is in it.
     public enum Game: Equatable, Sendable {
+        case harbourEvening(HarbourPlayer)
         case swampNight(SwampPlayers)
     }
 

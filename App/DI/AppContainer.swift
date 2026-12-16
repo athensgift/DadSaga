@@ -29,6 +29,7 @@ final class AppContainer {
     private(set) lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
     /// The phone's tilt, for the Swamp's night: Core Motion wants one manager for the whole app.
     private(set) lazy var rockingSensor = MotionRockingSensor()
+    let lastHarbourEvening = LastHarbourEvening()
     /// Draws and writes the films, each into a temporary folder of its own. One for the whole app: each sheet deletes
     /// its film, and launch what a crash left (ADR-0130).
     private lazy var sagaFilmRenderer = SagaFilmRenderer(
