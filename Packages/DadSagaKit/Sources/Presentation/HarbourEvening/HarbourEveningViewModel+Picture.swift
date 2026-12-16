@@ -45,12 +45,9 @@ extension HarbourEveningViewModel {
             return .seat(.teddy(lean: 0), closed: progress, carried: nil)
         case .liftOut where !hands.isOutOfSeat:
             return .seat(.teddy(lean: 0), closed: 1 - min(1, progress / Self.opening), carried: nil)
-        case .liftOut:
-            let raised = max(0, progress - Self.opening) / (1 - Self.opening)
-            return .seat(.nobody, closed: 0, carried: .finger(hands.finger.map(lifted) ?? over(seatBy: raised)))
         default:
-            // Out, and still in his hand.
-            return .seat(.nobody, closed: 0, carried: .finger(hands.finger.map(lifted) ?? hands.lastHeld ?? places.overTheSeat))
+            // Out, or out already and still in his hand.
+            return .seat(.nobody, closed: 0, carried: .finger(holding))
         }
     }
 

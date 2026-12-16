@@ -54,7 +54,6 @@ public final class HarbourEveningViewModel: PlayableGame {
     @ObservationIgnored private var song: Task<Void, Never>?
     @ObservationIgnored private var isAway = false
     @ObservationIgnored private var shown: Shown?
-    /// The pool of the line "gently" cut short, to come back to.
     /// He can choose, and nobody has asked him yet what it will be.
     @ObservationIgnored private var owesQuestion = false
 

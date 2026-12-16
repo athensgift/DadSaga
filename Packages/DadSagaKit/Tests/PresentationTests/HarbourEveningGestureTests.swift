@@ -91,6 +91,10 @@ extension HarbourEveningViewModelTests {
         #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: 0, dy: -80))))
         sut.touch(at: CGPoint(x: 150, y: 50))
         #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: -45, dy: -90))))
+        // He lets go and takes hold again, lower: it stays in the air, and goes on from there.
+        sut.touchEnded()
+        sut.touch(at: CGPoint(x: 195, y: 290))
+        #expect(sut.picture == .seat(.nobody, closed: 0, carried: .finger(sitting + CGVector(dx: -45, dy: -90))))
     }
 
     @Test("Given the gifts, when he takes another than the first, then that one comes; let go nearby, it goes back")

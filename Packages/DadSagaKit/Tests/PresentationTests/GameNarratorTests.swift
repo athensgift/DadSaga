@@ -105,6 +105,20 @@ struct GameNarratorTests {
         #expect(sut.line?.text == "waits")
     }
 
+    @Test("Given gently that was read, when a line follows before the cut one came back, then the cut one still comes first")
+    func cutLineBeforeTheNext() {
+        let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }
+        sut.interrupt(with: pool("cut"))
+        sut.sayGently(pool("gently"))
+        sut.pass(seconds: 2.6)
+        sut.follow(with: pool("next"))
+        for expected in ["cut", "next"] {
+            sut.speakUp(isAbrupt: true, now: [], quiet: nil)
+            #expect(sut.line?.text == expected)
+            sut.pass(seconds: 2.6)
+        }
+    }
+
     @Test("Given words read to the end, when a voice reads them, then a line has longer than it has for the eye")
     func heard() {
         let sut = GameNarrator(locale: Locale(identifier: "en_US"), readsToTheEnd: true) { _ in 0 }

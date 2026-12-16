@@ -85,7 +85,7 @@ final class GameNarrator {
     /// Says it now, or as soon as a held line has been there long enough to read. Of several that wait, only the last is
     /// said: the words keep up with his hands.
     func follow(with pool: [GameLine]) {
-        if holdsLine || readsToTheEnd, !isRead {
+        if cutText != nil || ((holdsLine || readsToTheEnd) && !isRead) {
             waitingPool = pool
         } else {
             say(pool, holds: true)

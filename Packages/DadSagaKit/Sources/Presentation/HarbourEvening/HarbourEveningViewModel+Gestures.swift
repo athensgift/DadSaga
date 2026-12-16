@@ -10,6 +10,8 @@ struct HarbourHands {
         var travelled = 0.0
         /// The gift it took hold of, and from the finger to the gift's middle.
         var gift: (gift: HarbourGift, grip: CGVector)?
+        /// Where the hand with the teddy was as this touch began: it goes on from there.
+        var held = CGPoint.zero
     }
 
     /// `nil` while it is up.
@@ -97,6 +99,7 @@ extension HarbourEveningViewModel {
             finger.gift = (gift, CGVector(dx: lies.x - place.x, dy: lies.y - place.y))
         }
         if evening.current == .liftOut { openHarness() }
+        finger.held = holding
         hands.finger = finger
         draw()
     }
@@ -106,6 +109,8 @@ extension HarbourEveningViewModel {
         guard let finger = hands.finger else { return }
         hands.finger = nil
         hands.meter.lift()
+        // Out and still in his hand: it stays where he left it.
+        if hands.lastHeld != nil { hands.lastHeld = lifted(by: finger) }
         switch evening.current {
         // Wherever he lets go, it finds its seat.
         case .lower: hands.hasLetGo = true
@@ -203,12 +208,18 @@ extension HarbourEveningViewModel {
         return finger.start.y - finger.place.y > Way.out
     }
 
-    /// Where the teddy goes as he lifts it: up from its seat by as much as his finger, wherever on the picture that began.
-    func lifted(by finger: HarbourHands.Finger) -> CGPoint {
-        let sitting = over(seatBy: 0)
-        return CGPoint(
-            x: sitting.x + finger.place.x - finger.start.x,
-            y: sitting.y + min(0, finger.place.y - finger.start.y)
+    /// Where the hand is that holds the teddy out of the seat: his finger's, or the one that lifts it by itself.
+    var holding: CGPoint {
+        if let finger = hands.finger { return lifted(by: finger) }
+        guard evening.current == .liftOut else { return hands.lastHeld ?? places.overTheSeat }
+        return over(seatBy: max(0, evening.progress - Self.opening) / (1 - Self.opening))
+    }
+
+    /// It goes as far as his finger, wherever on the picture that began, and never lower than the seat.
+    private func lifted(by finger: HarbourHands.Finger) -> CGPoint {
+        CGPoint(
+            x: finger.held.x + finger.place.x - finger.start.x,
+            y: min(over(seatBy: 0).y, finger.held.y + finger.place.y - finger.start.y)
         )
     }
 
