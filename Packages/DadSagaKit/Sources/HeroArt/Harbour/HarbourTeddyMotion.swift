@@ -145,6 +145,9 @@ struct HarbourTeddyMotion: Equatable, Sendable {
     }
 
     private static func hung(from finger: CGPoint) -> CGPoint { CGPoint(x: finger.x, y: finger.y + Feel.reach) }
+
+    /// Where a finger is that holds it with the top of its head at `head`.
+    nonisolated static func finger(over head: CGPoint) -> CGPoint { CGPoint(x: head.x, y: head.y - Feel.reach) }
 }
 
 // MARK: - The feel of it

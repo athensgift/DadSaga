@@ -20,7 +20,7 @@ extension HarbourPicture {
 extension HarbourPlaces {
     static let drawn = HarbourPlaces(
         gifts: Dictionary(uniqueKeysWithValues: HarbourGift.allCases.map { ($0, HarbourStage.Gift($0).place) }),
-        seat: HarbourStage.seat,
+        atTheSeat: HarbourStage.atTheSeat,
         overTheSeat: HarbourStage.overTheSeat,
         armLengths: HarbourStage.armLengths,
         width: GameStage.width

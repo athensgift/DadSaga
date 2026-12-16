@@ -77,6 +77,11 @@ struct HarbourTeddyMotionTests {
         #expect(abs(motion.place.x - HarbourStage.seat.x) < 0.5 && abs(motion.place.y - HarbourStage.seat.y) < 0.5)
     }
 
+    @Test("Given it sits in the taxi, when his hand picks it up, then it doesn't sink first")
+    func pickedUp() {
+        #expect(HarbourTeddyMotion(hangingFrom: HarbourStage.atTheSeat).place == HarbourStage.seat)
+    }
+
     @Test("Given Reduce Motion, when it is carried and let go, then it is there at once and nothing swings")
     func reduceMotion() {
         var motion = HarbourTeddyMotion(sittingAt: start)

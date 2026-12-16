@@ -49,8 +49,8 @@ enum HarbourPicture: Equatable {
 struct HarbourPlaces {
     /// Where each gift lies in the cot.
     let gifts: [HarbourGift: CGPoint]
-    /// The teddy's head as it sits in the car seat.
-    let seat: CGPoint
+    /// A hand that holds the teddy as it sits in the car seat.
+    let atTheSeat: CGPoint
     /// A hand that holds the teddy over the seat.
     let overTheSeat: CGPoint
     /// The pulls that bring the boat in.

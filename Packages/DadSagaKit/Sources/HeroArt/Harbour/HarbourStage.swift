@@ -44,6 +44,8 @@ public struct HarbourStage: View {
     nonisolated public static let lampCount = 4
     /// Where the teddy's head is when it sits in the taxi, in the stage's units.
     nonisolated public static var seat: CGPoint { HarbourSeat.teddy }
+    /// Where his hand is as it picks it up from there.
+    nonisolated public static var atTheSeat: CGPoint { HarbourTeddyMotion.finger(over: seat) }
     /// Where his hand starts with it over the seat, for whoever lowers it without a finger.
     nonisolated public static var overTheSeat: CGPoint { CGPoint(x: seat.x, y: seat.y - 100) }
 

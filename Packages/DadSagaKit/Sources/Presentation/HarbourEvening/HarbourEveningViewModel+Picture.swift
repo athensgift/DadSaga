@@ -60,7 +60,7 @@ extension HarbourEveningViewModel {
     /// Where a hand is that holds the teddy over the seat: 0 as it sits there, 1 all the way up.
     func over(seatBy share: Double) -> CGPoint {
         let high = places.overTheSeat
-        let low = places.seat.y + 10
+        let low = places.atTheSeat.y
         return CGPoint(x: high.x, y: low + (high.y - low) * share)
     }
 

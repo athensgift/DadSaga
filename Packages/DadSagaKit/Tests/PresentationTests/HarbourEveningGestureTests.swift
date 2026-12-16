@@ -24,7 +24,7 @@ extension HarbourEveningViewModelTests {
             Issue.record("\(sut.picture)")
             return
         }
-        #expect(hand.y < sut.places.seat.y + 10)
+        #expect(hand.y < sut.places.atTheSeat.y)
     }
 
     @Test("Given the rope, when he drags down again and again, then the boat comes in with a tap for each hand")
