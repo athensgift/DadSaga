@@ -45,8 +45,8 @@ extension RainyDayViewModel {
         static let print = 0.075
         static let step = 0.05
         static let mostPrints = 36
-        /// With Reduce Motion, how far apart two pictures of them are.
-        static let stride = 0.14
+        /// With Reduce Motion, how far apart two pictures of them are: one has faded in before the next.
+        static let stride = 0.24
         /// The part of the goat's turn when it lands.
         static let goatLands = 0.4
     }
@@ -122,7 +122,7 @@ extension RainyDayViewModel {
 
     private var child: RainPorch.Child {
         if trail.refusing > 0, let refusal = trail.refusal { return .refusing(refusal, trail.refusing, from: trail.refusedAt) }
-        if trail.keepsFeet > 0 { return .keepingFeet }
+        if trail.keepsFeet > 0, !day.isDeciding { return .keepingFeet }
         switch day.step {
         case .boots where day.isDeciding:
             let hand = RainHand.allCases.first { day.offered[$0] == .boots(day.favourite) } ?? .left

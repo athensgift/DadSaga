@@ -39,7 +39,7 @@ public final class RainyDayViewModel: PlayableGame {
     @ObservationIgnored var day: RainyDay
     @ObservationIgnored var hands = RainFinger()
     @ObservationIgnored var trail = RainTrail()
-    @ObservationIgnored private var isAway = false
+    @ObservationIgnored private(set) var isAway = false
     @ObservationIgnored private var shown: Shown?
     /// Since his finger or a button.
     @ObservationIgnored private var untouched = 0.0
@@ -109,7 +109,9 @@ public final class RainyDayViewModel: PlayableGame {
         guard let script, !isAway else { return }
         untouched += seconds
         hold(for: seconds)
+        let step = day.step
         let event = day.advance(seconds: seconds, isRead: narrator.isSettled)
+        if day.step != step { endTouch() }
         narrator.pass(seconds: seconds)
         if let event { narrator.say(script.lines(for: event)) }
         follow(for: seconds)
@@ -135,7 +137,7 @@ public final class RainyDayViewModel: PlayableGame {
     public func appIsActive(_ isActive: Bool) {
         guard isAway == isActive else { return }
         isAway = !isActive
-        touchLost()
+        endTouch()
         isHere()
         if script != nil { refresh() }
     }
@@ -149,13 +151,14 @@ public final class RainyDayViewModel: PlayableGame {
 
     /// He has done his part, and only the words on screen are left.
     var waitsForWords: Bool {
-        guard !narrator.isSettled else { return false }
+        guard narrator.isHintRead, !narrator.isLineSettled else { return false }
         return switch day.step {
         case .puttingOn: day.bootsOn == 2
         case .bucket: day.hasBucket
         case .yard: day.areAllEmpty
-        case .goatsPuddle: true
-        case .boots, .hats, .goingOut, .porch: false
+        case .boots, .hats: day.isAnswering
+        case .goingOut, .goatsPuddle: true
+        case .porch: false
         }
     }
 

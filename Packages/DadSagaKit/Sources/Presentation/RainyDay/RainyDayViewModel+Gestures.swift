@@ -8,6 +8,8 @@ struct RainFinger {
     var start = CGPoint.zero
     /// Which side of the child it is on: -1 left, 1 right.
     var side = 1.0
+    /// It is still down, but a button, the next step or the system ended what it was at: only a new touch counts.
+    var isSpent = false
     /// It went somewhere: it isn't a tap.
     var hasMoved = false
     /// What it carries on the porch.
@@ -27,8 +29,10 @@ extension RainyDayViewModel {
     enum Touch {
         /// How near a thing his finger takes it.
         static let grasp = 46.0
-        /// How far it goes before it is no tap.
+        /// How far it goes before it is no tap: on the porch, in the yard, and once it counts there.
         static let tap = 9.0
+        static let yardTap = 16.0
+        static let press = 34.0
         /// How long each count of "one, two, three" is.
         static let count = 0.55
         /// How far past the child's middle it must be to be on the other side.
@@ -36,14 +40,21 @@ extension RainyDayViewModel {
     }
 
     public func touch(at point: CGPoint) {
+        guard !isAway, !hands.isSpent else { return }
         isHere()
         if hands.point == nil { touchBegan(at: point) }
         // It has changed sides once it is clearly across.
         if (point.x - places.child.x) * hands.side < -Touch.crossing { hands.side = -hands.side }
         hands.point = point
-        if distance(hands.start, point) > Touch.tap { hands.hasMoved = true }
+        if distance(hands.start, point) > slack { hands.hasMoved = true }
         if hands.hasMoved { carry(to: point) }
         draw()
+    }
+
+    /// How far his finger may roll and still be a tap or a press.
+    private var slack: Double {
+        guard day.step == .yard else { return Touch.tap }
+        return hands.held < Touch.count ? Touch.yardTap : Touch.press
     }
 
     private func touchBegan(at point: CGPoint) {
@@ -58,13 +69,7 @@ extension RainyDayViewModel {
     private func take(at point: CGPoint) {
         let near = pieces.filter { day.canCarry($0) }
             .map { (piece: $0, distance: distance(place(of: $0), point)) }.min { $0.distance < $1.distance }
-        if let near, near.distance < Touch.grasp {
-            hands.piece = near.piece
-        } else if distance(point, places.feet) < Touch.grasp, day.bootsOn == 2 {
-            day.touchBoots()
-            trail.keepsFeet = RainTrail.keepingFeet
-            tap()
-        }
+        if let near, near.distance < Touch.grasp { hands.piece = near.piece }
     }
 
     private func carry(to point: CGPoint) {
@@ -89,7 +94,10 @@ extension RainyDayViewModel {
 
     /// He lifted his finger.
     public func touchEnded() {
-        guard let point = hands.point else { return }
+        guard let point = hands.point else {
+            hands.isSpent = false
+            return
+        }
         let finger = hands
         hands = RainFinger()
         isHere()
@@ -100,15 +108,24 @@ extension RainyDayViewModel {
             if !finger.hasMoved, finger.hasBoot || distance(point, places.child) < places.noticed { putOnBoot() }
         } else if let piece = finger.piece {
             if finger.hasMoved { letGo(piece, at: point) } else { tapped(piece) }
+        } else if !finger.hasMoved, distance(point, places.feet) < Touch.grasp, day.touchBoots() {
+            trail.keepsFeet = RainTrail.keepingFeet
+            tap()
         }
         draw()
     }
 
     /// The system took the touch away: what he held goes back, and nothing comes of it.
     public func touchLost() {
-        guard hands.point != nil || hands.counting != nil else { return }
+        if hands.point != nil { endTouch() }
+        hands.isSpent = false
+    }
+
+    /// What his finger is at ends here, though it may still be down: what he held goes back.
+    func endTouch() {
+        let isDown = hands.point != nil || hands.isSpent
         if let piece = hands.piece { day.letGo(piece, at: nil) }
-        hands = RainFinger()
+        hands = RainFinger(isSpent: isDown)
         draw()
     }
 
@@ -139,7 +156,7 @@ extension RainyDayViewModel {
     public func act() {
         isHere()
         guard canAct else { return }
-        hands = RainFinger()
+        endTouch()
         day.act()
         if day.step != .yard { tap() }
         draw()
@@ -149,7 +166,8 @@ extension RainyDayViewModel {
     public func bigSplash() {
         isHere()
         guard canAct, day.step == .yard, hands.counting == nil else { return }
-        hands = RainFinger(counting: 0)
+        endTouch()
+        hands.counting = 0
     }
 
     // MARK: In the yard

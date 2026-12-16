@@ -1419,7 +1419,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάτα μια λακκούβα, ή κράτα πατημένο."
+            "value" : "Πάτα λακκούβα, ή κράτα για μεγάλο πλατς."
           }
         },
         "en" : {
@@ -1528,6 +1528,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The child wears the beach bucket, tipped back off the face, and is holding a hand out to you."
+          }
+        }
+      }
+    },
+    "The child wears the boots, on the wrong feet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί φοράει τις γαλότσες ανάποδα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child wears the boots, on the wrong feet."
           }
         }
       }
@@ -3542,6 +3559,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You got: %@."
+          }
+        }
+      }
+    },
+    "You're holding out both hats. The child is looking at them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατάς και τα δύο καπέλα. Το παιδί τα κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're holding out both hats. The child is looking at them."
+          }
+        }
+      }
+    },
+    "You're holding out both pairs of boots. The child is looking at them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατάς και τα δύο ζευγάρια. Το παιδί τα κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're holding out both pairs of boots. The child is looking at them."
           }
         }
       }

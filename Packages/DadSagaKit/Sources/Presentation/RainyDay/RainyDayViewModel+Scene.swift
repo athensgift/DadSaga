@@ -46,9 +46,12 @@ extension RainyDayViewModel {
 
     private var spoken: String {
         switch day.step {
+        case .boots where day.isAnswering: strings.text("You're holding out both pairs of boots. The child is looking at them.")
         case .boots:
             strings.text("The porch, in the rain. The child sits on the step in a raincoat. Two pairs of boots wait on the rack.")
+        case .puttingOn where day.bootsOn == 2: strings.text("The child wears the boots, on the wrong feet.")
         case .puttingOn: strings.text("The child is holding out a foot for the next boot.")
+        case .hats where day.isAnswering: strings.text("You're holding out both hats. The child is looking at them.")
         case .hats: strings.text("The child wears the boots, on the wrong feet. A woolly hat and a rain hat hang on the posts.")
         case .bucket where day.hasBucket, .goingOut:
             strings.text("The child wears the beach bucket, tipped back off the face, and is holding a hand out to you.")

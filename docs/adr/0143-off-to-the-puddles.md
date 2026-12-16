@@ -51,8 +51,10 @@ words and the cuts that keep it short. Accepted by the owner's merge of its pull
 
 ### 4. The length
 With every line and the porch's hint read to its end, the first puddle comes within 40 seconds, also when he first pushes a
-piece onto the child, as in every dress-up game. The yard's hint holds nothing back: he can stamp while he reads it. The closing words have been read by about 80. A tap on the words' card makes it
-shorter. On the screen, with a hand's pace, it is 37 to 38 seconds, and 60 to 63 to the porch. A Data test reckons it for many days in both languages, and fails when a longer line breaks it.
+piece onto the child, as in every dress-up game. The yard's hint holds nothing back: he can stamp while he reads it. At a
+hand's pace on the screen it is 37 to 38 seconds, the towel comes after 60 to 63, and the closing words have been read by
+about 70. A tap on the words' card makes it shorter. A Data test reckons it for many days in both languages, and a
+Presentation test plays the screen: both fail when a longer line breaks it.
 
 ### 5. Safety, in the rules
 Puddles only, on the house side of the fence, none above the ankle. They go in side by side, each time. The goat never
@@ -71,7 +73,7 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
   puts it in his hand too. In the yard a drag leads them, and each puddle on the way gets one splash.
 - **Two hints in all,** one for the porch and one for the yard, each read once. Boots and bucket have none: the line says it.
 - **A held finger never splashes by itself:** it counts to three, and they go in when he lifts it. If the system takes the
-  touch, nothing comes of it.
+  touch, nothing comes of it, and a finger still down from the step or the button before counts only once it is lifted.
 - **Water, thud and drops come as they land,** not with the tap. The thud is a firm tap on the phone, with the app's setting.
 - **Every act has a button,** the long press too. None of them points at a puddle: they go to the fullest one.
 - **With Reduce Motion** they are drawn from one place to the next, and each picture fades into the other.
@@ -95,5 +97,5 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - No Apple API is used beyond those of ADR-0133.
 - In tests: every day ends on the porch with a hand that pushes, a thumb that hammers and only the buttons; an hour alone
   moves nothing of his; a hundred noes cost nothing.
-- Not checked, since there is no screen yet: the feel of the numbers in the hand, and the look of it on a phone. The drawings
-  were checked as pictures against the AAP's, the CPSC's, the CDC's and the NHS's pages.
+- Not checked: the feel of the numbers in a real hand. The drawings were checked as
+  pictures against the AAP's, the CPSC's, the CDC's and the NHS's pages.
