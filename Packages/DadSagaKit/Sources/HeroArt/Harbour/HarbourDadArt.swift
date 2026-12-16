@@ -13,15 +13,9 @@ enum HarbourDadArt {
         12 + pose.bob + (dad.style == .hero ? pose.bob - 6 : 0)
     }
 
-    /// With his arms at his sides and nothing in his hands: whatever he carries every day would be in the teddy's way.
+    /// With his arms at his sides and nothing in his hands.
     static func standing(_ dad: GameDad, pose: HeroPose = .rest) -> ArtNode {
-        ["arm.left", "arm.right"].reduce(GameDadArt.quiet(dad, pose: prepared(pose, look: 1.4))) { figure, arm in
-            figure.replacing(["body", arm, "hand"]) { hand in
-                var hand = hand
-                hand.content = .group(hand.children.filter { $0.part != "held" })
-                return hand
-            }
-        }
+        GameDadArt.withFreeHands(dad, pose: prepared(pose, look: 1.4))
     }
 
     // MARK: The rope
@@ -90,11 +84,11 @@ enum HarbourDadArt {
 
     /// With the teddy in his arms, hanging over them as `teddy` says. `isHugging`: close, with his eyes shut.
     static func holding(
-        _ dad: GameDad, teddy: HarbourTeddyPose = .hanging, isHugging: Bool = false, pose: HeroPose = .rest
+        _ dad: GameDad, teddy: GameTeddyPose = .hanging, isHugging: Bool = false, pose: HeroPose = .rest
     ) -> ArtNode {
         let quiet = GameDadArt.quiet(dad, hasClosedEyes: isHugging, pose: prepared(pose, look: isHugging ? 0 : 1.2))
         return quiet.replacing(["body"]) { body in
-            var held = HarbourTeddyArt.teddy(teddy)
+            var held = GameTeddyArt.teddy(teddy)
             held.scale = ArtScale(x: 0.46, y: 0.46)
             held.offset = ArtVector(x: isHugging ? -9 : -12, y: isHugging ? -3 : 1)
             held.rotation = .degrees(isHugging ? 13 : 4)

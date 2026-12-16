@@ -43,6 +43,17 @@ enum GameDadArt {
             }
         }
     }
+
+    /// The same, with nothing in his hands: whatever he carries every day would be in the way.
+    static func withFreeHands(_ dad: GameDad, pose: HeroPose) -> ArtNode {
+        ["arm.left", "arm.right"].reduce(quiet(dad, pose: pose)) { figure, arm in
+            figure.replacing(["body", arm, "hand"]) { hand in
+                var hand = hand
+                hand.content = .group(hand.children.filter { $0.part != "held" })
+                return hand
+            }
+        }
+    }
 }
 
 private extension ArtNode {

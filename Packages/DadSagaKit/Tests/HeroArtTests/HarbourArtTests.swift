@@ -6,10 +6,10 @@ import Testing
 struct HarbourArtTests {
     private func parts(of node: ArtNode) -> [String] { [node.part] + node.children.flatMap(parts) }
 
-    private static let teddyPoses: [HarbourTeddyPose] = [
+    private static let teddyPoses: [GameTeddyPose] = [
         .hanging, .sitting,
-        HarbourTeddyPose(head: 30, body: 60, arms: .init(left: -40, right: 50), legs: .init(left: 70, right: -20), ears: 20),
-        HarbourTeddyPose(lift: 1, stretch: 0.2), HarbourTeddyPose(lift: -0.12, sit: 0.5, stretch: -0.2)
+        GameTeddyPose(head: 30, body: 60, arms: .init(left: -40, right: 50), legs: .init(left: 70, right: -20), ears: 20),
+        GameTeddyPose(lift: 1, stretch: 0.2), GameTeddyPose(lift: -0.12, sit: 0.5, stretch: -0.2)
     ]
 
     // MARK: The dad
@@ -78,15 +78,15 @@ struct HarbourArtTests {
     func sameFace() {
         // Nothing above its face squashes it either.
         for pose in Self.teddyPoses {
-            let teddy = HarbourTeddyArt.teddy(pose)
+            let teddy = GameTeddyArt.teddy(pose)
             for path in [[], ["hung"], ["hung", "head"]] { #expect(teddy.node(at: path).map { $0.scale == nil } == true) }
         }
         let face = ["muzzle", "eye.left", "eye.right", "glint.left", "glint.right", "nose", "stitch", "mouth"]
         for part in face {
-            let first = HarbourTeddyArt.teddy().node(at: ["hung", "head", part])
+            let first = GameTeddyArt.teddy().node(at: ["hung", "head", part])
             #expect(first != nil, "\(part)")
             for pose in Self.teddyPoses {
-                #expect(HarbourTeddyArt.teddy(pose).node(at: ["hung", "head", part]) == first, "\(part)")
+                #expect(GameTeddyArt.teddy(pose).node(at: ["hung", "head", part]) == first, "\(part)")
             }
         }
     }
@@ -94,8 +94,8 @@ struct HarbourArtTests {
     @Test("Given any pose, when described, then the nodes follow ArtView's rules, in the harness's two layers too")
     func teddyFollowsTheRules() {
         for pose in Self.teddyPoses {
-            checkNodeRules(HarbourTeddyArt.teddy(pose), "\(pose)")
-            let under = parts(of: HarbourTeddyArt.teddy(pose, .withoutArms)), over = parts(of: HarbourTeddyArt.teddy(pose, .arms))
+            checkNodeRules(GameTeddyArt.teddy(pose), "\(pose)")
+            let under = parts(of: GameTeddyArt.teddy(pose, .withoutArms)), over = parts(of: GameTeddyArt.teddy(pose, .arms))
             #expect(!under.contains("arm.left") && over.contains("arm.left"))
             #expect(under.contains("leg.left") && !over.contains("leg.left"))
         }
