@@ -131,21 +131,23 @@ struct HarbourCot: View {
     /// Behind the far rail, with its paws on it.
     private var teddy: some View {
         ArtView(node: HarbourTeddyArt.teddy(.hanging)).scaleEffect(0.92, anchor: .top).frame(width: 1, height: 1)
-            .position(x: 236, y: 122 - 45 * peek)
+            .position(x: 236, y: 112 - 45 * peek)
             .opacity(peek > 0 ? 1 : 0)
     }
 
     /// All of it but the bars nearest to us.
     private var inside: some View {
         ZStack {
-            rail(width: 252, bars: 12, height: 32, wood: GamePalette.woodShade).position(x: 183, y: 131)
+            rail(width: 252, bars: 12, height: 42, wood: GamePalette.woodShade).position(x: 183, y: 126)
             side(-1)
             side(1)
-            // The sheet, tight to the frame all round. It is level: its near edge is as deep under the rail as its far one.
-            HeroTrapezoid(topRatio: 0.85)
-                .fill(LinearGradient(colors: [GamePalette.sheetShade, GamePalette.sheet], startPoint: .top, endPoint: .bottom))
-                .frame(width: 304, height: 118).position(x: 183, y: 204)
-            Rectangle().fill(GamePalette.mattress).frame(width: 304, height: 9).position(x: 183, y: 267)
+            // The sheet, tight to the frame all round. It is level: its near edge is as deep under the rail as its far one, and
+            // it is of one colour, since light on one end only lifts that end.
+            HeroTrapezoid(topRatio: 0.85).fill(GamePalette.sheet)
+                .overlay { HeroTrapezoid(topRatio: 0.85).stroke(GamePalette.sheetShade, lineWidth: 12) }
+                .clipShape(HeroTrapezoid(topRatio: 0.85))
+                .frame(width: 304, height: 126).position(x: 183, y: 209)
+            Rectangle().fill(GamePalette.mattress).frame(width: 304, height: 8).position(x: 183, y: 276)
             if peek > 0 { paws }
         }
     }
@@ -177,14 +179,14 @@ struct HarbourCot: View {
 
     /// A side: its rail from the far corner to the near post, and its bars down to the mattress.
     private func side(_ side: CGFloat) -> some View {
-        let far = CGPoint(x: 183 + side * 127, y: 115), near = CGPoint(x: 183 + side * 154, y: 225)
+        let far = CGPoint(x: 183 + side * 127, y: 105), near = CGPoint(x: 183 + side * 154, y: 225)
         return ZStack {
             Path { path in
                 for step in 1..<8 {
                     let way = CGFloat(step) / 8
                     let top = CGPoint(x: far.x + (near.x - far.x) * way, y: far.y + (near.y - far.y) * way)
                     path.move(to: top)
-                    path.addLine(to: CGPoint(x: top.x - side * 2, y: top.y + 32 + 6 * way))
+                    path.addLine(to: CGPoint(x: top.x - side * 2, y: top.y + 42 + 6 * way))
                 }
             }
             .stroke(GamePalette.woodShade, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
@@ -200,7 +202,7 @@ struct HarbourCot: View {
         ForEach([-21.0, 21], id: \.self) { place in
             Ellipse().fill(HairTone.darkBlond.color).frame(width: 17, height: 14)
                 .overlay { Ellipse().fill(HairTone.blond.color).padding(1) }
-                .position(x: 236 + place, y: 122 - 8 * peek)
+                .position(x: 236 + place, y: 112 - 8 * peek)
         }
         .opacity(min(1, peek * 1.6))
     }

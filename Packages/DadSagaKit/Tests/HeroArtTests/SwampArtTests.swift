@@ -67,15 +67,28 @@ struct SwampArtTests {
         }
     }
 
-    @Test("Given any child, when the baby lies in the cot, then it faces up, unturned, with nothing on its head or in its mouth")
-    func safeInTheCot() {
+    @Test("Given any child, when the baby lies in the cot, then it is level on its back, its face up, with nothing on its head")
+    func safeInTheCot() throws {
         let notInTheCot = ["dummy", "partyHat", "teddy", "bow", "clip", "headband", "glasses"]
         for cast in Self.casts {
-            let baby = SwampBabyArt.baby(cast, mood: .asleep, body: .onBack)
-            #expect(baby.rotation == nil)
+            let baby = SwampSleeperArt.baby(cast)
+            #expect(baby.rotation == nil, "no slope")
             let drawn = parts(of: baby)
             for part in notInTheCot { #expect(!drawn.contains(part), "\(part)") }
-            #expect(drawn.contains("eye.left") && drawn.contains("eye.right"), "both eyes show: it lies on its back")
+            #expect(drawn.contains("hair"), "its own")
+            // Drawn looking to the left, then a quarter turn clockwise: what was left is up.
+            let head = try #require(baby.node(at: ["head"])), nose = try #require(head.node(at: ["nose"]))
+            #expect(head.rotation == .degrees(90) && nose.offset.x < -20)
+            checkNodeRules(baby, "asleep in the cot")
+        }
+    }
+
+    @Test("Given the baby in the cot, when it lies there, then its head, its back and its feet are on one level")
+    func level() throws {
+        let baby = SwampSleeperArt.baby(try #require(Self.casts.first))
+        for (part, half) in [("head", ChildFigureArt.Proportions(.baby).headRadius), ("body", 15.5), ("foot", 7)] {
+            let bottom = try #require(baby.node(at: [part])).offset.y + half
+            #expect(abs(bottom - SwampSleeperArt.ground) <= 1, "\(part): \(bottom)")
         }
     }
 
