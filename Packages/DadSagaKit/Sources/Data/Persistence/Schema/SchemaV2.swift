@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// What 1.1 stores (ADR-0131 §4): version 1 with a child's look. Only `ChildRecord` is new; the other three models are
-/// version 1's own types. Changed in place until 1.1 ships, and never after.
+/// version 1's own types. Changed in place until a 1.1 build is on TestFlight, and never after.
 enum SchemaV2: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 

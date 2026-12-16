@@ -157,7 +157,8 @@ can't be read.
   own `UserDefaults`, outside the saga.
 - **A schema change:** a released schema is never edited. A change to a stored property is a new version with a stage in
   `DadSagaMigrationPlan`, and a test that opens a store from the previous version read-write (the app) and read-only
-  (the widget). Store fixtures are never regenerated. `SchemaV2` changes in place until 1.1 ships.
+  (the widget). Store fixtures are never regenerated. `SchemaV2` changes in place until
+  a 1.1 build is on TestFlight.
 
 ### Android
 
