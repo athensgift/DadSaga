@@ -53,9 +53,9 @@ struct PlainsMorningViewModelTests {
     func timeAlone(way: PlainsWay) async throws {
         let sut = await makeSUT()
         while sut.morning.step != .bench {
-            wait(sut, 600)
+            wait(sut, 60)
             let left = sut.morning, line = sut.line, scene = try scene(sut)
-            wait(sut, 600)
+            for _ in 0..<1200 { sut.tick(seconds: 0.5) }
             #expect(sut.morning == left && sut.line == line)
             #expect(try self.scene(sut) == scene)
             // Every way on is there to press.
@@ -63,7 +63,7 @@ struct PlainsMorningViewModelTests {
             try press(sut, way: way) { sut.morning.isDone || sut.morning.step != left.step }
         }
         let line = sut.line
-        wait(sut, 600)
+        for _ in 0..<1200 { sut.tick(seconds: 0.5) }
         #expect(sut.line == line && sut.picture.hedgehog == nil)
     }
 

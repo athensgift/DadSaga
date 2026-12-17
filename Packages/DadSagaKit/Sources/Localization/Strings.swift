@@ -7,24 +7,31 @@ public struct Strings: Sendable {
     public let locale: Locale
     /// "el" or "en", by the same rule as content.
     private let lookup: Locale
+    /// That language's own table. Asked through the whole bundle, a language that isn't the app's is read from its file
+    /// again for every text.
+    private let table: Bundle
+
+    private static let tables = Dictionary(uniqueKeysWithValues: Bundle.module.localizations.compactMap { language in
+        Bundle.module.url(forResource: language, withExtension: "lproj").flatMap(Bundle.init(url:)).map { (language, $0) }
+    })
 
     public init(locale: Locale = .current) {
         self.locale = locale
-        lookup = Locale(identifier: LocalizedText.languageCode(for: locale))
+        let language = LocalizedText.languageCode(for: locale)
+        lookup = Locale(identifier: language)
+        table = Self.tables[language] ?? .module
     }
 
     /// The catalog entry for `key`: its English text, with `\(…)` values filled in.
     public func text(_ key: String.LocalizationValue) -> String {
-        var resource = LocalizedStringResource(key, table: nil, locale: lookup, bundle: .atURL(Bundle.module.bundleURL))
-        resource.locale = lookup
         #if DEBUG
-        let sentinel = "\u{1}missing"
+        let sentinel = "\u{1}missing", name = LocalizedStringResource(key).key
         assert(
-            Bundle.module.localizedString(forKey: resource.key, value: sentinel, table: nil) != sentinel,
-            "Missing from Localizable.xcstrings: \(resource.key)"
+            table.localizedString(forKey: name, value: sentinel, table: nil) != sentinel,
+            "Missing from Localizable.xcstrings: \(name)"
         )
         #endif
-        return String(localized: resource)
+        return String(localized: key, bundle: table, locale: lookup)
     }
 
     /// The skill's name, e.g. "Φροντίδα" or "Care".

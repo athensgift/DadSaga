@@ -46,7 +46,7 @@ struct RainyDayViewModelTests {
             let step = sut.day.step
             hand.wait(60)
             let left = sut.day, line = sut.line, scene = try scene(sut), picture = sut.picture
-            hand.wait(600)
+            for _ in 0..<1200 { sut.tick(seconds: 0.5) }
             #expect(sut.day.step == left.step && sut.line == line && sut.picture == picture, "\(step)")
             #expect(try self.scene(sut) == scene)
             if left.step == .porch { break }

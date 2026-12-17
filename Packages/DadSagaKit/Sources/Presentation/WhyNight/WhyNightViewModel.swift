@@ -196,10 +196,10 @@ public final class WhyNightViewModel: PlayableGame {
         guard let night = table?.night else { return }
         let isOn = untouched < Self.untouchedSeconds && !isClosing
         if keepsScreenOn != isOn { keepsScreenOn = isOn }
-        narrator.show(hint: hint(night))
-        // The words of the scene are looked up only when something in it changed.
+        // The words of the scene, its hint too, are looked up only when something in it changed.
         let shows = Shown(step: night.step, way: night.way, rug: night.rug, pending: night.pending)
         guard shown != shows || state == .loading else { return }
+        narrator.show(hint: hint(night))
         shown = shows
         state = .playing(scene(night))
     }
