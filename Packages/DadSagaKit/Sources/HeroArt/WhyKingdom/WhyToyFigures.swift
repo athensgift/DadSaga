@@ -13,8 +13,8 @@ public struct WhyToyChild: View {
         public var left = CGPoint(x: -12, y: -5), right = CGPoint(x: 12, y: -5)
         /// Degrees.
         public var tilt = 0.0
-        /// Seconds, for its breath and its blink.
-        public var time = 0.0
+        /// Seconds, for its blink, and for what hangs from its head: that stands still with Reduce Motion.
+        public var time = 0.0, airTime = 0.0
 
         public init() {}
     }

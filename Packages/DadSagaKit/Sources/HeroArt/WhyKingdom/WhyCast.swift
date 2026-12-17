@@ -10,9 +10,6 @@ public struct WhyCast: Equatable, Sendable {
     public init(childGender: ChildAvatar.Gender, childSkin: AvatarSkin, childFeatures: ChildFeatures = .standard) {
         self.childGender = childGender
         self.childSkin = childSkin
-        // Glasses stay on, to see with. What is in its hair is off for the night.
-        var features = childFeatures
-        features.accessory = .off
-        self.childFeatures = features
+        self.childFeatures = childFeatures
     }
 }

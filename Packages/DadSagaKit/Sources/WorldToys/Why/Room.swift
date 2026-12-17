@@ -1,6 +1,11 @@
 import CoreGraphics
 
-enum Prop: Int, CaseIterable { case bucket, teddy, stick, box, ball }
+enum Prop: Int, CaseIterable {
+    case bucket, teddy, stick, box, ball
+
+    /// Who can carry another comes before whom it carries.
+    static let carriersFirst: [Self] = [.ball, .stick, .bucket, .box, .teddy]
+}
 
 /// The measures of the child's room: 678 high from the foot of the picture, as wide as the screen is for that height. A
 /// taller screen has more wall above 0.
@@ -73,6 +78,12 @@ struct Room: Equatable {
         let low = mix(farthest(prop), half + 4, free)
         let high = mix(nearest(prop), width - half - 4, ease(y, Self.rug + 4, Self.rug + 32))
         return low...max(low, high)
+    }
+
+    /// How far to the light's side a thing can be with its foot drawn this high, so that it never passes in front of it.
+    func under(_ prop: Prop, _ foot: Double) -> Double {
+        let clear = foot - Self.tall(prop) - (owl.y + 33)
+        return mix(nearest(prop), width, ease(clear, 0, 10))
     }
 
     /// How near to the light something stands, 0 to 1.

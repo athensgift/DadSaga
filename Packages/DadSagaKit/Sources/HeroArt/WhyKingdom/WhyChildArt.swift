@@ -4,9 +4,6 @@ import DesignSystem
 /// The child of the Kingdom of Why's night (ADR-0144 §5): its own head, hair and glasses, on a body in its pyjama top, sitting
 /// against its pillow. The middle of its seat is at zero, in the units of the preschooler's own drawing.
 enum WhyChildArt {
-    /// What is taken from the child's own drawing. `hairBehind` is there only for the hair that has it.
-    static let reliedOnHead = ["head", "hair", "face"]
-
     private static let stage = ChildAvatar.Stage.preschooler
     private static let size = ChildFigureArt.Proportions(stage)
     static let head = ArtVector(x: 0, y: -size.torso.height - size.headRadius + 5)
@@ -16,23 +13,41 @@ enum WhyChildArt {
 
     /// Watching the wall: both arms go wherever its hands are.
     static func watching(_ cast: WhyCast, pose: WhyToyChild.Pose) -> ArtNode {
-        let idle = HeroPose(time: pose.time)
-        let head = headParts(cast, look: ArtVector(x: pose.look.x, y: pose.look.y), idle: idle).map { part in
-            part.part == "hair" ? part.replacing([]) { $0.withFringe(.hair(cast.childSkin.naturalHair.tones.hair), radius: size.headRadius) }
-                : part.part == "face" ? part.replacing(["mouth"]) { mouth in
-                var mouth = mouth
-                mouth.content = .shape(
-                    .mouth(openness: 0.2 + 0.7 * pose.joy), size: ArtSize(width: 8.5 + 2.5 * pose.joy, height: 5 + 3 * pose.joy),
-                    paint: .solid(.ink(.ink, 0.85))
-                )
-                return mouth
-            } : part
-        }
-        return .group("child", [.group("leaning",
+        let head = headParts(cast, pose)
+        return .group("child", [.group(
+            "leaning",
             head.filter { $0.part == "hairBehind" } + [torso] + head.filter { $0.part != "hairBehind" }
                 + bent("left", side: -1, to: pose.left, cast) + bent("right", side: 1, to: pose.right, cast),
             rotation: .degrees(pose.tilt)
         )])
+    }
+
+    /// Its own head as it is everywhere, with a fringe, and a mouth that can open.
+    private static func headParts(_ cast: WhyCast, _ pose: WhyToyChild.Pose) -> [ArtNode] {
+        var idle = HeroPose(time: pose.time)
+        idle.sway = HeroPose(time: pose.airTime).sway
+        let parts = GameChildHead.parts(
+            stage: stage, gender: cast.childGender, skin: cast.childSkin, features: cast.childFeatures,
+            look: ArtVector(x: pose.look.x, y: pose.look.y), isLaughing: false, idle: idle
+        )
+        return parts.map { part in
+            var part = part
+            part.offset = ArtVector(x: head.x + part.offset.x, y: head.y + part.offset.y)
+            return switch part.part {
+            case "hair": part.withFringe(radius: size.headRadius)
+            case "face": part.replacing(["mouth"]) { laughing($0, pose.joy) }
+            default: part
+            }
+        }
+    }
+
+    private static func laughing(_ mouth: ArtNode, _ joy: Double) -> ArtNode {
+        var mouth = mouth
+        mouth.content = .shape(
+            .mouth(openness: 0.2 + 0.7 * joy), size: ArtSize(width: 8.5 + 2.5 * joy, height: 5 + 3 * joy),
+            paint: .solid(.ink(.ink, 0.85))
+        )
+        return mouth
     }
 
     /// An arm of one length, that bends at the elbow as its hand comes near.
@@ -62,41 +77,37 @@ enum WhyChildArt {
             .shape("button.bottom", .circle, 2.8, 2.8, .solid(.ink(.highlight, 0.85)), y: 5)
         ], y: -size.torso.height / 2)
     }
-
-    /// `look` goes from -1 to 1, across and down.
-    private static func headParts(_ cast: WhyCast, look: ArtVector, idle: HeroPose) -> [ArtNode] {
-        let figure = ChildFigureArt.figure(
-            stage: stage, gender: cast.childGender, skin: cast.childSkin, traits: .smile, features: cast.childFeatures,
-            pose: idle, isCheering: false
-        )
-        let child = figure.children.first { $0.part == "child" }?.children ?? []
-        return child.filter { $0.part == "hairBehind" || reliedOnHead.contains($0.part) }.map { part in
-            var part = part.placed(part.part, x: head.x, y: head.y)
-            guard part.part == "face" else { return part }
-            // A little narrower as it turns, so that it stays on the round head.
-            let across = min(1, max(-1, look.x)), down = min(1, max(-1, look.y))
-            part.scale = ArtScale(x: 1 - 0.16 * abs(across), y: 1)
-            part.offset = ArtVector(x: head.x + 5 * across, y: head.y + 3.5 * down)
-            return part
-        }
-    }
 }
 
 private extension ArtNode {
-    /// Whole hair to the temples, with a fringe of soft locks: no straight edge over the eyes.
-    func withFringe(_ color: ArtColor, radius: Double) -> ArtNode {
+    /// A fringe of soft locks in place of the cap's straight edge over the eyes. All else of its hair stays: tails, braids
+    /// and their parting, an afro, and what it wears in it. Curls, and a head with hardly any hair, have no such edge.
+    func withFringe(radius: Double) -> ArtNode {
+        guard case .group(let parts) = content, !parts.contains(where: { $0.part.hasPrefix("curl") }) else { return self }
         var node = self
-        let side = radius * 2 + 3
-        // Where each lock hangs, how wide and long it is, and how it leans.
-        let locks: [(x: Double, y: Double, width: Double, height: Double, turn: Double)] = [
-            (-18.2, -9, 6.5, 14, 14), (-13.2, -12, 11, 12, 24), (-5.8, -12.8, 12, 11.5, 14), (2, -13.2, 12, 11, 4),
-            (9.2, -12.8, 11.5, 11, -14), (14.8, -11.4, 9.5, 12, -26), (18.2, -9, 6.5, 14, -14)
-        ]
-        node.content = .group([
-            .shape("cap", .circle, side, side, .solid(color), clip: .rect(x: 0, y: 0, width: side, height: radius * 0.5))
-        ] + locks.enumerated().map { index, lock in
-            .shape("lock.\(index)", .ellipse, lock.width, lock.height, .solid(color), x: lock.x, y: lock.y, rotation: .degrees(lock.turn))
+        node.content = .group(parts.filter { $0.part != "fringe" }.map { part in
+            guard part.part == "cap", case .shape(_, _, let paint) = part.content else { return part }
+            return .group("cap", Self.fringe(paint, radius: radius))
         })
         return node
+    }
+
+    private static func fringe(_ paint: ArtPaint, radius: Double) -> [ArtNode] {
+        let side = radius * 2 + 3
+        func lock(_ index: Int, _ place: ArtVector, _ size: ArtSize, leaning: Double) -> ArtNode {
+            .shape(
+                "lock.\(index)", .ellipse, size.width, size.height, paint, x: place.x, y: place.y, rotation: .degrees(leaning)
+            )
+        }
+        return [
+            .shape("crown", .circle, side, side, paint, clip: .rect(x: 0, y: 0, width: side, height: radius * 0.5)),
+            lock(0, ArtVector(x: -18.2, y: -9), ArtSize(width: 6.5, height: 14), leaning: 14),
+            lock(1, ArtVector(x: -13.2, y: -12), ArtSize(width: 11, height: 12), leaning: 24),
+            lock(2, ArtVector(x: -5.8, y: -12.8), ArtSize(width: 12, height: 11.5), leaning: 14),
+            lock(3, ArtVector(x: 2, y: -13.2), ArtSize(width: 12, height: 11), leaning: 4),
+            lock(4, ArtVector(x: 9.2, y: -12.8), ArtSize(width: 11.5, height: 11), leaning: -14),
+            lock(5, ArtVector(x: 14.8, y: -11.4), ArtSize(width: 9.5, height: 12), leaning: -26),
+            lock(6, ArtVector(x: 18.2, y: -9), ArtSize(width: 6.5, height: 14), leaning: -14)
+        ]
     }
 }
