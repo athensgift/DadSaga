@@ -87,6 +87,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
 
     // MARK: Layout
 
+    /// The outer screen of a folding phone, or a small one: what the buttons take, the picture loses.
+    private var isShort: Bool { size.height > 0 && size.height < 700 }
     private var isWide: Bool { fold == nil && size.width > size.height }
 
     private func playing(_ scene: Game.Scene) -> some View {
@@ -105,10 +107,11 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         .onHorizontalFoldChange(minimumAbove: foldPaneMinimum, minimumBelow: foldActingPaneMinimum) { fold = $0 }
     }
 
-    /// Steady while the buttons come and go, so the picture doesn't jump; larger text gets more, and then it scrolls.
+    /// Steady while the buttons come and go, so the picture doesn't jump, and no more than a line and a button need: the rest
+    /// is the picture's. Larger text gets more, and then it scrolls.
     private var columnPanelHeight: CGFloat? {
         guard size.height > 0 else { return nil }
-        return min(size.height * 0.62, max(size.height * 0.45, panelHeight))
+        return min(size.height * 0.62, max(size.height * 0.36, panelHeight))
     }
 
     // MARK: Words and buttons
@@ -129,6 +132,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
                         .accessibilityAction(named: game.goOnTitle) { game.goOn() }
                 }
                 controls(scene)
+                    .environment(\.isGameScreenShort, isShort)
             }
             .padding(DSSpacing.m)
             .background(DSColor.surface, in: card)

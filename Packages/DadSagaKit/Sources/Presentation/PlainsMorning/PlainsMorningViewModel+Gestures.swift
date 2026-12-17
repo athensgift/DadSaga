@@ -56,7 +56,7 @@ extension PlainsMorningViewModel {
         morning.liftFinger()
     }
 
-    /// The button does what his finger would, at its pace: a walk or a find a third at each press, the rest at once.
+    /// The button does what his finger would, at its pace: a walk a third at each press, the rest at once.
     public func act() {
         isHere()
         guard canAct else { return }
@@ -65,7 +65,7 @@ extension PlainsMorningViewModel {
         // Where it lay, or where there is more room.
         if hands.left == nil { take(side: trail.child.x > 0.5 ? -1 : 1) }
         hands.goal = switch morning.step {
-        case .walk, .find: min(1, max(hands.goal ?? 0, morning.progress) + 1 / 3)
+        case .walk: min(1, max(hands.goal ?? 0, morning.progress) + 1 / 3)
         default: 1
         }
     }

@@ -85,14 +85,14 @@ struct PlainsMorningViewModelTests {
         #expect(!sut.keepsScreenOn)
     }
 
-    @Test("Given only the buttons, when he presses them, then each does its own act, and a walk or a find takes three",
+    @Test("Given only the buttons, when he presses them, then each does its own act, and only a walk takes three",
           arguments: PlainsWay.allCases)
     func buttons(way: PlainsWay) async throws {
         let sut = await makeSUT()
         let pressed = try press(sut, way: way) { sut.morning.step == .bench }
         func three(_ title: String) -> [String] { [title, title, title] }
-        #expect(pressed == ["Check the grass"] + three("Go along") + three("Open your palm") + three("Go along")
-            + three("Make a bridge") + ["Take the hand"] + three("Go along") + ["Lift the child up"])
+        #expect(pressed == ["Check the grass"] + three("Go along") + ["Open your palm"] + three("Go along")
+            + ["Make a bridge"] + ["Take the hand"] + three("Go along") + ["Lift the child up"])
     }
 
     @Test("Given two mornings, when the second starts, then it isn't the first again, also after closing")

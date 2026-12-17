@@ -11,6 +11,8 @@ enum WhyChildArt {
     static let head = ArtVector(x: 0, y: -size.torso.height - size.headRadius + 5)
     static let shoulder = ArtVector(x: size.torso.width / 2 - 1, y: -size.torso.height + 7)
     private static let sleeve = ArtPaint.solid(.clothes(stage, .shade))
+    /// How far the cuff's end is from the middle of the hand, which is 5 to its edge.
+    static let wrist = 5.0
     private static let clothes = ArtPaint.gradient(.clothes(stage, .base), .clothes(stage, .shade))
 
     /// `look` goes from -1 to 1, across and down. `isReaching`: its right arm is drawn apart, over the table.
@@ -23,15 +25,22 @@ enum WhyChildArt {
         )
     }
 
-    /// The arm that reaches the table, from the shoulder at zero to `hand`, bent a little.
+    /// The arm that reaches the table, from the shoulder at zero to `hand`: bent at the elbow, thinner to the wrist, and its
+    /// cuff on the hand however far that is.
     static func reaching(_ cast: WhyCast, to hand: ArtVector) -> ArtNode {
-        let elbow = ArtVector(x: hand.x * 0.48, y: hand.y * 0.48 + 5)
-        let wrist = ArtVector(x: elbow.x + (hand.x - elbow.x) * 0.72, y: elbow.y + (hand.y - elbow.y) * 0.72)
+        let far = max(1, (hand.x * hand.x + hand.y * hand.y).squareRoot())
+        let elbow = ArtVector(x: hand.x * 0.48, y: hand.y * 0.48 + 4 + far * 0.12)
+        let fore = ArtVector(x: hand.x - elbow.x, y: hand.y - elbow.y)
+        let long = max(1, (fore.x * fore.x + fore.y * fore.y).squareRoot())
+        func before(_ distance: Double) -> ArtVector {
+            let part = max(0, 1 - distance / long)
+            return ArtVector(x: elbow.x + fore.x * part, y: elbow.y + fore.y * part)
+        }
         let skin = ArtPaint.solid(.skin(cast.childSkin, .base))
         return .group("arm", [
-            .limb("sleeve.upper", from: .zero, to: elbow, width: 10, clothes),
-            .limb("sleeve.lower", from: elbow, to: wrist, width: 9, clothes),
-            .limb("cuff", from: ArtVector(x: wrist.x - 1, y: wrist.y), to: wrist, width: 9.6, sleeve),
+            .limb("sleeve.upper", from: .zero, to: elbow, width: 9.5, sleeve),
+            .limb("sleeve.lower", from: elbow, to: before(wrist), width: 7.5, sleeve),
+            .limb("cuff", from: before(wrist + 1.5), to: before(wrist), width: 8.6, clothes),
             .shape("hand", .circle, 10, 10, skin, x: hand.x, y: hand.y),
             .shape("thumb", .capsule, 3.6, 7, skin, x: hand.x - 1, y: hand.y - 4.5, rotation: .degrees(28))
         ])

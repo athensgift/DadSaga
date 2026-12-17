@@ -54,6 +54,16 @@ struct WhyArtTests {
         #expect(reaching.count { $0.hasPrefix("hand") } == 1)
     }
 
+    @Test("Given a hand near or far on the table, when the child reaches it, then its cuff touches the hand")
+    func cuffOnTheHand() throws {
+        for hand in [ArtVector(x: 20, y: 4), ArtVector(x: 60, y: -20), ArtVector(x: 110, y: -35)] {
+            let arm = WhyChildArt.reaching(Self.casts[0], to: hand)
+            let cuff = try #require(arm.child("cuff")).offset
+            let gap = ((cuff.x - hand.x) * (cuff.x - hand.x) + (cuff.y - hand.y) * (cuff.y - hand.y)).squareRoot()
+            #expect(gap < 8, "\(hand)")
+        }
+    }
+
     @Test("Given a teddy that turns to the light, when drawn, then its face goes to that side, in the same order")
     func teddyTurns() throws {
         func across(_ turned: Double) -> [Double] {
