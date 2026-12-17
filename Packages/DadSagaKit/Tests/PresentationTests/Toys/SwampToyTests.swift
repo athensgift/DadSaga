@@ -104,6 +104,24 @@ struct SwampToyTests {
         #expect(night.scene.isInCot && night.scene.carried > 0.998)
     }
 
+    @Test("Given a sleeping baby, when his finger follows the quiet sign at its pace, then the baby is laid in the cot")
+    func followTheSign() throws {
+        putToSleep()
+        var path: [CGPoint] = []
+        for _ in 0..<Int(10 / Self.frame) where path.count < Int(2.2 / Self.frame) {
+            night.tick(Self.frame)
+            if (0.5...2.7).contains(night.calling), let sign = night.scene.call?.point { path.append(sign) }
+        }
+        try #require(path.count > 100 && !night.scene.isInCot)
+        for point in path {
+            night.touch(at: point)
+            night.tick(Self.frame)
+        }
+        night.lift()
+        pass(3)
+        #expect(night.scene.isInCot)
+    }
+
     @Test("Given a baby that is awake, when he pulls down all the way, then it stays in his arms")
     func awake() {
         pull(from: Self.chest, by: 200, frames: 60)

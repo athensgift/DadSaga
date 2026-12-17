@@ -33,7 +33,8 @@ extension Night {
                 ? CGPoint(x: 275 - 70 * part, y: 352 - 112 * part)
                 : CGPoint(x: 232 + 16 * sin(time * 2.2), y: 512 + 5 * cos(time * 2.2))
         }
-        if scene.sleep > 0.9 { return CGPoint(x: dadX + 20 + 130 * part, y: 340 + 52 * part * part) }
+        // Down from his chest towards the cot, steeply enough to be the pull that lays it down (`Night+Bedtime.swift`).
+        if scene.sleep > 0.9 { return CGPoint(x: dadX + 10 + 30 * part, y: 330 + 90 * part) }
         let across = sin((time - 0.3) * 2.0)
         return CGPoint(x: dadX + 74 * across, y: 388 - 20 * across * across)
     }
