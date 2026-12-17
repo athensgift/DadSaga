@@ -63,6 +63,8 @@ public struct SwampLullaby: Equatable, Sendable {
     public static let moon = CGPoint(x: 292, y: 92)
 
     public var time = 0.0
+    /// The time of what moves by itself, such as the water: it stands still with Reduce Motion.
+    public var drift = 0.0
 
     // The dad
     /// -1 left, 1 right: his weight, and the baby's a little after it.
