@@ -243,10 +243,12 @@ extension RainyDay {
         bootsOn += 1
     }
 
-    /// He touched the boots it wears.
-    public mutating func touchBoots() {
-        guard step == .hats || step == .bucket, !isDeciding, !hasBucket else { return }
+    /// He touched the boots it wears. `false` while it is at something else.
+    @discardableResult
+    public mutating func touchBoots() -> Bool {
+        guard step == .hats || step == .bucket, !isDeciding, !hasBucket else { return false }
         owe(.keptFeet)
+        return true
     }
 
     /// The button: it holds out what he hasn't yet, gives a boot or the bucket, in one press.

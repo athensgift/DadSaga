@@ -9,6 +9,7 @@ extension HomeViewModel {
         switch overview.shownWorld?.id {
         case HarbourEvening.worldID: harbourEvening(overview)
         case PlainsMorning.worldID: plainsMorning(overview)
+        case RainyDay.worldID: rainyDay(overview)
         case SwampNight.worldID: swampNight(overview)
         default: nil
         }
@@ -44,6 +45,17 @@ extension HomeViewModel {
             detail: strings.text("A morning on the grass. The child leads."),
             symbol: "sunrise.fill",
             game: .plainsMorning(players)
+        )
+    }
+
+    /// For a child that has reached the Land of No, or is past it: a younger one isn't drawn on its feet (ADR-0143 §1).
+    private func rainyDay(_ overview: HomeOverview) -> GameInvitation? {
+        guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
+        return GameInvitation(
+            title: strings.text("Off to the puddles"),
+            detail: strings.text("A minute or two. It's raining, and nobody is in a hurry."),
+            symbol: "cloud.rain.fill",
+            game: .rainyDay(players)
         )
     }
 

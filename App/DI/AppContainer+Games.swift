@@ -7,6 +7,7 @@ import Presentation
 struct LastGames {
     let harbourEvening = LastHarbourEvening()
     let plainsMorning = LastPlainsMorning()
+    let rainyDay = LastRainyDay()
 }
 
 extension AppContainer {
@@ -21,6 +22,7 @@ extension AppContainer {
             scripts: BundledHarbourScriptRepository(), soundtracks: soundtrackRepository
         )
         let getPlainsMorning = DefaultGetPlainsMorningUseCase(scripts: BundledPlainsScriptRepository())
+        let getRainyDay = DefaultGetRainyDayUseCase(scripts: BundledRainScriptRepository())
         return { game in
             switch game {
             case .harbourEvening(let player):
@@ -32,6 +34,8 @@ extension AppContainer {
                 .plainsMorning(PlainsMorningViewModel(
                     players: players, getMorning: getPlainsMorning, last: self.lastGames.plainsMorning
                 ))
+            case .rainyDay(let players):
+                .rainyDay(RainyDayViewModel(players: players, getDay: getRainyDay, last: self.lastGames.rainyDay))
             case .swampNight(let players):
                 .swampNight(SwampNightViewModel(
                     players: players, getNight: getSwampNight, sensor: self.rockingSensor, music: SagaMusicPreviewer()
