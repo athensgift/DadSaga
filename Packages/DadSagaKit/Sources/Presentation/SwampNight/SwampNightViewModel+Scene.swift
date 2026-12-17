@@ -22,7 +22,7 @@ extension SwampNightViewModel {
             help: help,
             layDown: night.stage == .drowsy && !isReading ? strings.text("Into the cot") : nil,
             ending: isAsleep
-                ? GameEnding(another: strings.text("Another night"), goodNight: strings.text("Good night"))
+                ? GameEnding(another: strings.text("Another night"), leave: strings.text("Good night"))
                 : nil
         )
     }

@@ -410,9 +410,11 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
   The last evening is kept in memory only, so the next one differs.
   [ADR-0138](adr/0138-the-harbours-screen.md), [ADR-0137](adr/0137-an-evening-in-the-harbour.md)
-- **The Plains' game:** "Where to, chief?", a child who leads and a finger that is the hand it holds. Only its rules and
-  words are here so far: Domain's `PlainsMorning` and `plains-morning.json`, with no drawing, no screen and no way in.
-  [ADR-0140](adr/0140-a-morning-in-the-plains.md)
+- **The Plains' game:** "Where to, chief?", a child who leads and a finger that is the hand it holds, for a child that has
+  reached the Plains or is past them. Its rules are Domain's `PlainsMorning`, its picture HeroArt's `PlainsStage` on
+  `PlainsBackdrop`, always in daylight. Every morning ends on the bench, some 48 seconds later. One hint serves the whole way.
+  The last morning is kept in memory only, so the next one differs.
+  [ADR-0142](adr/0142-the-plains-screen.md), [ADR-0140](adr/0140-a-morning-in-the-plains.md)
 - **The Kingdom of Why's game:** "Why is it night?", three answers he gives a child's "why" by standing toys at the night
   light, and then the child's own. Its rules are Domain's `WhyNight`, its words `why-night.json`, whose stories are trees
   that the game takes with no change in code, its picture HeroArt's `WhyStage`. There is no screen and no way in yet.

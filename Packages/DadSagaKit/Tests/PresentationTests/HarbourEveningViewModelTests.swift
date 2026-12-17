@@ -97,7 +97,7 @@ struct HarbourEveningViewModelTests {
             "lamp.start", "food", "roughHours", "knowsBabies", "sea", "closing"
         ])
         let scene = try scene(sut)
-        #expect(scene.ending == GameEnding(another: "Another evening", goodNight: "Good night"))
+        #expect(scene.ending == GameEnding(another: "Another evening", leave: "Good night"))
         #expect(scene.help == nil && scene.enough == nil && scene.rehearsals.isEmpty)
         #expect(sut.picture == .sea)
         #expect(sut.lamps == 4 && sut.clearing == 1)

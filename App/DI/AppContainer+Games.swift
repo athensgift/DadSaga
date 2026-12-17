@@ -2,6 +2,13 @@ import Application
 import Data
 import Presentation
 
+/// The last time each was played, while the app stays open, so that the next is another.
+@MainActor
+struct LastGames {
+    let harbourEvening = LastHarbourEvening()
+    let plainsMorning = LastPlainsMorning()
+}
+
 extension AppContainer {
     /// The worlds' games, in debug builds only until a release carries them (ADR-0133 §11): with `nil`, home has no way
     /// in.
@@ -13,12 +20,17 @@ extension AppContainer {
         let getHarbourEvening = DefaultGetHarbourEveningUseCase(
             scripts: BundledHarbourScriptRepository(), soundtracks: soundtrackRepository
         )
+        let getPlainsMorning = DefaultGetPlainsMorningUseCase(scripts: BundledPlainsScriptRepository())
         return { game in
             switch game {
             case .harbourEvening(let player):
                 .harbourEvening(HarbourEveningViewModel(
-                    player: player, getEvening: getHarbourEvening, last: self.lastHarbourEvening,
+                    player: player, getEvening: getHarbourEvening, last: self.lastGames.harbourEvening,
                     music: SagaMusicPreviewer()
+                ))
+            case .plainsMorning(let players):
+                .plainsMorning(PlainsMorningViewModel(
+                    players: players, getMorning: getPlainsMorning, last: self.lastGames.plainsMorning
                 ))
             case .swampNight(let players):
                 .swampNight(SwampNightViewModel(

@@ -3,7 +3,8 @@ public struct GameInvitation: Equatable, Sendable {
     /// Which game, with whoever is in it.
     public enum Game: Equatable, Sendable {
         case harbourEvening(HarbourPlayer)
-        case swampNight(SwampPlayers)
+        case plainsMorning(GamePlayers)
+        case swampNight(GamePlayers)
     }
 
     public let title: String
