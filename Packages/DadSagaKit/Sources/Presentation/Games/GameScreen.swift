@@ -107,11 +107,10 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
         .onHorizontalFoldChange(minimumAbove: foldPaneMinimum, minimumBelow: foldActingPaneMinimum) { fold = $0 }
     }
 
-    /// Steady while the buttons come and go, so the picture doesn't jump, and no more than a line and a button need: the rest
-    /// is the picture's. Larger text gets more, and then it scrolls.
+    /// Steady while the buttons come and go, so the picture doesn't jump; larger text gets more, and then it scrolls.
     private var columnPanelHeight: CGFloat? {
         guard size.height > 0 else { return nil }
-        return min(size.height * 0.62, max(size.height * 0.36, panelHeight))
+        return min(size.height * 0.62, max(size.height * 0.45, panelHeight))
     }
 
     // MARK: Words and buttons

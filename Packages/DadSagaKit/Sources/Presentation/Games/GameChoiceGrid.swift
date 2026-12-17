@@ -8,7 +8,6 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
     let onChoose: (ID) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Environment(\.isGameScreenShort) private var isScreenShort
 
     var body: some View {
         GameChoiceRows(mostInRow: dynamicTypeSize.isAccessibilitySize ? 1 : 3, spacing: DSSpacing.s) {
@@ -25,8 +24,8 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
                         }
                         .font(DSFont.headline)
                     } else {
-                        // Beside its title on a phone on its side or a short screen, where every row counts.
-                        let parts = verticalSizeClass == .compact || isScreenShort
+                        // Beside its title on a phone on its side, where every row counts.
+                        let parts = verticalSizeClass == .compact
                             ? AnyLayout(HStackLayout(spacing: DSSpacing.xs)) : AnyLayout(VStackLayout(spacing: DSSpacing.xs))
                         parts {
                             Image(systemName: choice.symbol).font(DSFont.symbol).frame(height: 26)
@@ -53,12 +52,13 @@ extension EnvironmentValues {
 /// The fill, the outline and the words are one drawing: they change, press and move together as the panel makes room.
 private struct GameChoiceStyle: ButtonStyle {
     let isCurrent: Bool
+    @Environment(\.isGameScreenShort) private var isScreenShort
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
         configuration.label
             .foregroundStyle(DSColor.accent)
-            .padding(.vertical, DSSpacing.m)
+            .padding(.vertical, isScreenShort ? DSSpacing.s : DSSpacing.m)
             .padding(.horizontal, DSSpacing.s)
             .frame(maxWidth: .infinity)
             .background(DSColor.textSecondary.opacity(0.15), in: shape)
