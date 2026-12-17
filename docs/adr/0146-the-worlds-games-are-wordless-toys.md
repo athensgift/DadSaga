@@ -112,5 +112,6 @@ classes, not this one), the five required-reason categories, `CADisableMinimumFr
 `preferredFrameRateRange`, `MTLDevice.makeLibrary(source:options:)`, `accessibilityDirectTouch(_:options:)` (iOS 17).
 That page shows only the throwing form of `makeLibrary`; the `async` one is used by the trial, which ran on the owner's iPhone.
 
-Not checked, since no code is in the app yet: the family's other looks in each toy, the toys in a debug build with optimisation,
+Checked on 2026-12-18, as built: the package's tests build each toy's drawing for every look of the dad and the child, and
+the sea and the grass compile on this Mac's Metal device. Not checked: the toys in a debug build with optimisation,
 VoiceOver's direct touch on a phone, whether CI's Mac has a Metal device.
