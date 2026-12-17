@@ -308,6 +308,23 @@
         }
       }
     },
+    "A minute or two. It's raining, and nobody is in a hurry." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα δυο λεπτά. Βρέχει, και κανείς δεν βιάζεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A minute or two. It's raining, and nobody is in a hurry."
+          }
+        }
+      }
+    },
     "A morning on the grass. The child leads." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -495,6 +512,23 @@
         }
       }
     },
+    "Another rainy day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλη μια βροχερή μέρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another rainy day"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -508,6 +542,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Back on the porch. The child is wrapped in a towel, and the wet things hang by the door." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάλι στη βεράντα. Το παιδί είναι τυλιγμένο σε πετσέτα, και τα βρεγμένα κρέμονται δίπλα στην πόρτα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back on the porch. The child is wrapped in a towel, and the wet things hang by the door."
           }
         }
       }
@@ -733,6 +784,23 @@
         }
       }
     },
+    "Give them the bucket" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δώσε του το κουβαδάκι"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give them the bucket"
+          }
+        }
+      }
+    },
     "Go along" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -818,6 +886,40 @@
         }
       }
     },
+    "Hold out both" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτα και τα δύο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold out both"
+          }
+        }
+      }
+    },
+    "Hold out two, one in each hand." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κράτα του δύο, ένα σε κάθε χέρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold out two, one in each hand."
+          }
+        }
+      }
+    },
     "How do you set off today?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -831,6 +933,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How do you set off today?"
+          }
+        }
+      }
+    },
+    "Into a puddle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε μια λακκούβα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into a puddle"
           }
         }
       }
@@ -1022,6 +1141,23 @@
         }
       }
     },
+    "Off to the puddles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάμε για λακκούβες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off to the puddles"
+          }
+        }
+      }
+    },
     "On all fours" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1069,6 +1205,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On two feet"
+          }
+        }
+      }
+    },
+    "One, two, three" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα, δύο, τρία"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One, two, three"
           }
         }
       }
@@ -1137,6 +1290,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull a present out of the cot and let go."
+          }
+        }
+      }
+    },
+    "Put on a boot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Φόρεσέ του μια γαλότσα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on a boot"
           }
         }
       }
@@ -1243,6 +1413,23 @@
         }
       }
     },
+    "Tap a puddle, or hold for a big splash." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάτα λακκούβα, ή κράτα για μεγάλο πλατς."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a puddle, or hold for a big splash."
+          }
+        }
+      }
+    },
     "The child has let go of your finger." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1311,6 +1498,108 @@
         }
       }
     },
+    "The child is holding out a foot for the next boot." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί απλώνει το πόδι για την επόμενη γαλότσα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child is holding out a foot for the next boot."
+          }
+        }
+      }
+    },
+    "The child wears the beach bucket, tipped back off the face, and is holding a hand out to you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί φοράει το κουβαδάκι, γερμένο πίσω, μακριά από το πρόσωπο, και σου απλώνει το χέρι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child wears the beach bucket, tipped back off the face, and is holding a hand out to you."
+          }
+        }
+      }
+    },
+    "The child wears the boots, on the wrong feet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί φοράει τις γαλότσες ανάποδα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child wears the boots, on the wrong feet."
+          }
+        }
+      }
+    },
+    "The child wears the boots, on the wrong feet. A woolly hat and a rain hat hang on the posts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το παιδί φοράει τις γαλότσες ανάποδα. Ένας σκούφος κι ένα καπέλο για τη βροχή κρέμονται στις κολόνες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child wears the boots, on the wrong feet. A woolly hat and a rain hat hang on the posts."
+          }
+        }
+      }
+    },
+    "The goat has the woolly hat. The child is looking at the beach bucket." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τον σκούφο τον έχει η κατσίκα. Το παιδί κοιτάζει το κουβαδάκι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goat has the woolly hat. The child is looking at the beach bucket."
+          }
+        }
+      }
+    },
+    "The goat is at the one puddle on its own side." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η κατσίκα είναι στη μία λακκούβα της δικής της πλευράς."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goat is at the one puddle on its own side."
+          }
+        }
+      }
+    },
     "The grass is checked. The child is looking at you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1328,6 +1617,23 @@
         }
       }
     },
+    "The Land of No failed to load." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Χώρα του Όχι δεν φόρτωσε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Land of No failed to load."
+          }
+        }
+      }
+    },
     "The Plains failed to load." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1341,6 +1647,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Plains failed to load."
+          }
+        }
+      }
+    },
+    "The porch, in the rain. The child sits on the step in a raincoat. Two pairs of boots wait on the rack." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στη βεράντα, με βροχή. Το παιδί κάθεται στο σκαλί με αδιάβροχο. Δύο ζευγάρια γαλότσες περιμένουν στο ράφι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The porch, in the rain. The child sits on the step in a raincoat. Two pairs of boots wait on the rack."
+          }
+        }
+      }
+    },
+    "The puddles are only mud now." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λακκούβες είναι πια μόνο λάσπη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The puddles are only mud now."
           }
         }
       }
@@ -1392,6 +1732,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The two of you on the bench. In the dew, the way you came."
+          }
+        }
+      }
+    },
+    "The yard, full of puddles. The two of you are side by side. The goat watches from behind its fence." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αυλή, γεμάτη λακκούβες. Οι δυο σας, δίπλα δίπλα. Η κατσίκα κοιτάζει πίσω από τον φράχτη της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The yard, full of puddles. The two of you are side by side. The goat watches from behind its fence."
           }
         }
       }
@@ -3202,6 +3559,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You got: %@."
+          }
+        }
+      }
+    },
+    "You're holding out both hats. The child is looking at them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατάς και τα δύο καπέλα. Το παιδί τα κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're holding out both hats. The child is looking at them."
+          }
+        }
+      }
+    },
+    "You're holding out both pairs of boots. The child is looking at them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατάς και τα δύο ζευγάρια. Το παιδί τα κοιτάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're holding out both pairs of boots. The child is looking at them."
           }
         }
       }

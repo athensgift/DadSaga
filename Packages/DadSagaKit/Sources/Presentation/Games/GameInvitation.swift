@@ -4,6 +4,7 @@ public struct GameInvitation: Equatable, Sendable {
     public enum Game: Equatable, Sendable {
         case harbourEvening(HarbourPlayer)
         case plainsMorning(GamePlayers)
+        case rainyDay(GamePlayers)
         case swampNight(GamePlayers)
     }
 
