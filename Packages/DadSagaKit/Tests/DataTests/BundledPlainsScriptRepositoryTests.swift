@@ -26,19 +26,8 @@ struct BundledPlainsScriptRepositoryTests {
     @Test("Given a script whose every line says where it stands in the file, when mapping it, then no two pools are swapped")
     func mapping() throws {
         let url = try JSONResourceDataSource().url(of: "plains-morning.json")
-        let file = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
-        let named = try JSONSerialization.data(withJSONObject: Self.sayingWhere(file))
-        let script = try JSONDecoder().decode(PlainsScriptDTO.self, from: named).toDomain()
+        let script = try JSONDecoder().decode(PlainsScriptDTO.self, from: linesSayingWhere(in: Data(contentsOf: url))).toDomain()
         for (name, lines) in script.pools { #expect(Set(lines.map(\.text.el)) == [name]) }
-    }
-
-    /// The same file, with the path of its pool as the words of each line.
-    private static func sayingWhere(_ value: Any, path: [String] = []) -> Any {
-        if let object = value as? [String: Any] {
-            return Dictionary(uniqueKeysWithValues: object.map { ($0, sayingWhere($1, path: path + [$0])) }) as [String: Any]
-        }
-        let name = path.joined(separator: ".")
-        return [["el": name, "en": name]]
     }
 
     // MARK: What the words never say (ADR-0140 §3)
@@ -76,11 +65,6 @@ struct BundledPlainsScriptRepositoryTests {
     }
 
     // MARK: How long a morning is (ADR-0140 §4)
-
-    /// As the narrator counts a line's time (ADR-0138 §1).
-    private static func readingSeconds(_ line: GameLine, _ language: KeyPath<LocalizedText, String>) -> Double {
-        max(4, 1 + Double(line.text[keyPath: language].count) / 12)
-    }
 
     private struct Length {
         var bench = 0.0, end = 0.0, lines = 1
