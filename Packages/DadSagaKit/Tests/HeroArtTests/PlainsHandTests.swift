@@ -62,6 +62,19 @@ struct PlainsHandTests {
         #expect(abs(under.point.x - given.palmTip.x) < 1 && abs(under.point.y - given.palmTip.y) < 1)
     }
 
+    /// The lawn goes on under the picture, behind the words: there it must not end.
+    @Test("Given his hand anywhere on the lawn, when his arm is drawn, then its end is far below the picture and the words")
+    func armLeavesTheScreen() {
+        for place in [Spot(x: 0.1, y: 0), Spot(x: 0.5, y: 0.5), Spot(x: 0.9, y: 1)] {
+            let play = PlainsActs.play(PlainsCases.families[0], .walking(isTogether: false, moves: true), hand: place)
+            for hand in play.hands {
+                let down = PlainsHandArt.sleeveEnd * hand.scale * cos(hand.degrees * .pi / 180)
+                #expect(hand.point.y + down > 300 * 4, "\(place)")
+            }
+            #expect(!play.hands.isEmpty)
+        }
+    }
+
     @Test("Given every hero, when his hand is drawn in any shape, then it has every finger, and its shadow has no sleeve")
     func hisHand() {
         for dad in GameArtTests.dads {

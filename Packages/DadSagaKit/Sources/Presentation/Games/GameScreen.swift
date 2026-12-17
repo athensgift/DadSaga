@@ -87,6 +87,8 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
 
     // MARK: Layout
 
+    /// The outer screen of a folding phone, or a small one: what the buttons take, the picture loses.
+    private var isShort: Bool { !isWide && size.height > 0 && size.height < 700 }
     private var isWide: Bool { fold == nil && size.width > size.height }
 
     private func playing(_ scene: Game.Scene) -> some View {
@@ -129,6 +131,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
                         .accessibilityAction(named: game.goOnTitle) { game.goOn() }
                 }
                 controls(scene)
+                    .environment(\.isGameScreenShort, isShort)
             }
             .padding(DSSpacing.m)
             .background(DSColor.surface, in: card)

@@ -44,17 +44,23 @@ struct GameChoiceGrid<ID: Hashable & Sendable>: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The game's screen has little height for its picture and its buttons.
+    @Entry var isGameScreenShort = false
+}
+
 /// The fill, the outline and the words are one drawing: they change, press and move together as the panel makes room.
 private struct GameChoiceStyle: ButtonStyle {
     let isCurrent: Bool
+    @Environment(\.isGameScreenShort) private var isScreenShort
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: DSRadius.card, style: .continuous)
         configuration.label
             .foregroundStyle(DSColor.accent)
-            .padding(.vertical, DSSpacing.m)
+            .padding(.vertical, isScreenShort ? DSSpacing.s : DSSpacing.m)
             .padding(.horizontal, DSSpacing.s)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(DSColor.textSecondary.opacity(0.15), in: shape)
             // Always there, so it never arrives apart from its button.
             .overlay { shape.strokeBorder(DSColor.accent, lineWidth: 2).opacity(isCurrent ? 1 : 0) }

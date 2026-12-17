@@ -83,9 +83,14 @@ enum PlainsThings {
             .shape("eye.\(index)", .circle, 2.5, 2.5, ink, x: 16.5 + x, y: -11)
         }
         let leaf = ArtNode.group("leaf", [
-            .shape("blade", .ellipse, 15, 8, .gradient(.ink(.gold), .ink(.orange))),
-            .shape("vein", .capsule, 13, 1, .solid(.ink(.leather, 0.6)))
-        ], x: 27 - turn * 6, y: -3, rotation: .degrees(18))
+            // By its stalk, with a point and veins, clear of the snout: close to it and round it was a duck's bill.
+            .shape("stalk", .capsule, 9, 1.4, .solid(.ink(.leather)), x: 3.5),
+            .shape("point", .trapezoid(topRatio: 0), 8, 8, .solid(.ink(.wood)), x: 22, rotation: .degrees(90)),
+            .shape("blade", .ellipse, 16, 11, .gradient(.ink(.gold), .ink(.wood)), x: 14),
+            .shape("vein", .capsule, 17, 1, .solid(.ink(.leather, 0.7)), x: 14.5),
+            .shape("vein.up", .capsule, 5, 0.8, .solid(.ink(.leather, 0.6)), x: 14.5, y: -2, rotation: .degrees(-45)),
+            .shape("vein.down", .capsule, 5, 0.8, .solid(.ink(.leather, 0.6)), x: 14.5, y: 2, rotation: .degrees(45))
+        ], x: 25 - turn * 6, y: -4.6, rotation: .degrees(6))
         return .group("hedgehog", legs + spines + [
             .shape("back", .ellipseArc(start: 0.5, end: 1), 38, 38, .gradient(.ink(.leather), .ink(.beard)), x: -2, y: -5),
             .shape("belly", .capsule, 34, 7, fur, x: 0, y: -5.5)
