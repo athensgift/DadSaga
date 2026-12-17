@@ -103,7 +103,8 @@ static float2 breeze(float2 p, float s, constant Look &k) {
     for (int i = 0; i < 8; i++) {
         float4 w = waves[i];
         float wander = 1.4 * sin(dot(q, float2(0.7, -0.4)) + i * 1.7 + t * 0.1);
-        g += w.xy * cos(dot(w.xy, q) * w.z + t * w.w + i * 2.1 + wander) * (1.15 / w.z + 0.04) * (i < 6 ? 1.0 : smoothstep(0.1, 0.5, s));
+        g += w.xy * cos(dot(w.xy, q) * w.z + t * w.w + i * 2.1 + wander) * (1.15 / w.z + 0.04)
+            * (i < 6 ? 1.0 : smoothstep(0.1, 0.5, s));
     }
     return g * mix(0.26, 1.0, smoothstep(0.0, 0.5, s));
 }
@@ -175,7 +176,8 @@ fragment float4 harbour(Dot in [[stage_in]], constant Look &k [[buffer(0)]], con
         float spark = exp(-dot(in1 - spot, in1 - spot) * 85) * smoothstep(0.1, 1.0, sin(k.time * 2.1 + chance(one + 8.3) * 60))
             * step(0.45, chance(one + 29.0));
         c *= 1 - min(1.0, trail) * float3(0.0, 0.16, 0.42);
-        c += hex(0xF5823A) * trail * 0.36 + hex(0xFFB648) * trail * trail * 0.26 + hex(0xFFF0C4) * spark * smoothstep(0.02, 0.4, trail) * 0.8;
+        c += hex(0xF5823A) * trail * 0.36 + hex(0xFFB648) * trail * trail * 0.26
+            + hex(0xFFF0C4) * spark * smoothstep(0.02, 0.4, trail) * 0.8;
 
         // The beam goes over the water.
         float2 from = float2(p.x - k.beam.x, down * 2.1 + 6);

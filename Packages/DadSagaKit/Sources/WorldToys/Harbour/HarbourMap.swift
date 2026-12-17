@@ -56,13 +56,13 @@ struct HarbourMap {
     }
 
     /// Where a lantern's arm ends, and the top of its pole.
-    func hook(_ lantern: Harbour.Lantern) -> CGPoint {
+    func hook(_ lantern: HarbourLantern) -> CGPoint {
         CGPoint(x: lantern.foot.x + 21 * lantern.size * unit, y: lantern.foot.y - 141 * lantern.size * unit)
     }
-    func poleTop(_ lantern: Harbour.Lantern) -> CGPoint {
+    func poleTop(_ lantern: HarbourLantern) -> CGPoint {
         CGPoint(x: lantern.foot.x, y: lantern.foot.y - 151 * lantern.size * unit)
     }
-    func lampPlace(_ lantern: Harbour.Lantern) -> CGPoint {
+    func lampPlace(_ lantern: HarbourLantern) -> CGPoint {
         let hook = hook(lantern), long = 25 * lantern.size * unit
         return CGPoint(x: hook.x - sin(lantern.swing) * long, y: hook.y + cos(lantern.swing) * long)
     }
@@ -78,7 +78,8 @@ struct HarbourMap {
 
     var homes: [CGPoint] {
         (isWide ? [(0.70, 0.56), (0.49, 0.19), (0.90, 0.34), (0.63, 0.11), (0.09, 0.40)]
-            : [(0.63, 0.50), (0.46, 0.20), (0.83, 0.30), (0.67, 0.13)]).map { CGPoint(x: size.width * $0.0, y: horizon + deep * $0.1) }
+            : [(0.63, 0.50), (0.46, 0.20), (0.83, 0.30), (0.67, 0.13)])
+            .map { CGPoint(x: size.width * $0.0, y: horizon + deep * $0.1) }
     }
     var lamp: CGPoint { CGPoint(x: size.width * (isWide ? 0.76 : 0.80), y: horizon - 84 * unit) }
     /// Where the houses stand along the shore.
@@ -106,7 +107,7 @@ struct HarbourMap {
     // MARK: On a boat
 
     /// A place in a boat's own drawing, on the screen.
-    func point(on boat: Harbour.Boat, _ point: CGPoint) -> CGPoint {
+    func point(on boat: HarbourBoat, _ point: CGPoint) -> CGPoint {
         let size = depth(boat.place.y) * unit
         let x = point.x * size * boat.facing.value, y = point.y * size
         let turn = boat.roll.value
@@ -116,7 +117,7 @@ struct HarbourMap {
         )
     }
 
-    func lampPlace(_ boat: Harbour.Boat, isTeddys: Bool = false) -> CGPoint {
+    func lampPlace(_ boat: HarbourBoat, isTeddys: Bool = false) -> CGPoint {
         if isTeddys { return point(on: boat, CGPoint(x: -39, y: -56)) }
         return switch boat.kind {
         case .rowing, .skiff: point(on: boat, CGPoint(x: -25, y: -33))
