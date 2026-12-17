@@ -395,8 +395,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   full screen over home, and a link closes it. `WorldToys` holds the shared screen (`ToyScreen`: the finger, the frames,
   haptics, Close) and an engine for each, stepped with every frame; the family's figures are `HeroArt`'s, in their own looks
   and with no golden. The Harbour's sea and the Plains' grass are Metal source compiled on the phone, with a drawn picture
-  where it can't be. The Swamp also reads the phone's tilt. What is safe to show is each engine's own limit, and tested.
-  Nothing is stored or earned. [ADR-0146](adr/0146-the-worlds-games-are-wordless-toys.md),
+  where it can't be. The Swamp also reads the phone's tilt. With Reduce Motion each toy stills what moves by itself. What is
+  safe to show is each engine's own limit, and tested. Nothing is stored or earned. [ADR-0146](adr/0146-the-worlds-games-are-wordless-toys.md),
   [ADR-0136](adr/0136-what-the-worlds-games-share.md) §3, [ADR-0133](adr/0133-a-night-in-the-swamp.md) §9, §11
 
 ## 11. Android and the contract
