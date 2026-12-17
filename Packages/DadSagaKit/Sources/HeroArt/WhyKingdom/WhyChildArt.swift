@@ -12,7 +12,7 @@ enum WhyChildArt {
     static let shoulder = ArtVector(x: size.torso.width / 2 - 1, y: -size.torso.height + 7)
     private static let sleeve = ArtPaint.solid(.clothes(stage, .shade))
     /// How far the cuff's end is from the middle of the hand, which is 5 to its edge.
-    static let wrist = 5.0
+    private static let wrist = 5.0
     private static let clothes = ArtPaint.gradient(.clothes(stage, .base), .clothes(stage, .shade))
 
     /// `look` goes from -1 to 1, across and down. `isReaching`: its right arm is drawn apart, over the table.

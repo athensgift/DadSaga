@@ -161,14 +161,18 @@ struct RainyDayViewModelTests {
 
     @Test("Given the bucket it looks at, when he holds it out beside the child, then the child takes it")
     func bucketHeldOut() async {
-        for hand in RainHand.allCases {
+        for place in [RainPlaces.drawn.hand(.left), RainPlaces.drawn.hand(.right), CGPoint(x: 20, y: 20)] {
             let sut = await makeSUT()
             var finger = RainHandAtWork(sut)
             finger.play { sut.day.step == .bucket }
             let home = finger.place(of: .bucket)
             finger.drag(from: home, to: CGPoint(x: home.x - 15, y: home.y))
             #expect(!sut.day.hasBucket)
-            finger.drag(from: home, to: sut.places.hand(hand))
+            sut.touch(at: home)
+            sut.touch(at: place)
+            sut.touchLost()
+            #expect(!sut.day.hasBucket)
+            finger.drag(from: home, to: place)
             #expect(sut.day.hasBucket)
         }
     }

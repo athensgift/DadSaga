@@ -88,7 +88,7 @@ struct GameScreen<Game: PlayableGame, Page: Equatable, Picture: View, Controls: 
     // MARK: Layout
 
     /// The outer screen of a folding phone, or a small one: what the buttons take, the picture loses.
-    private var isShort: Bool { size.height > 0 && size.height < 700 }
+    private var isShort: Bool { !isWide && size.height > 0 && size.height < 700 }
     private var isWide: Bool { fold == nil && size.width > size.height }
 
     private func playing(_ scene: Game.Scene) -> some View {

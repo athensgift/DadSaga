@@ -60,7 +60,7 @@ private struct GameChoiceStyle: ButtonStyle {
             .foregroundStyle(DSColor.accent)
             .padding(.vertical, isScreenShort ? DSSpacing.s : DSSpacing.m)
             .padding(.horizontal, DSSpacing.s)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(DSColor.textSecondary.opacity(0.15), in: shape)
             // Always there, so it never arrives apart from its button.
             .overlay { shape.strokeBorder(DSColor.accent, lineWidth: 2).opacity(isCurrent ? 1 : 0) }

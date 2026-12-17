@@ -132,7 +132,6 @@ extension RainyDayViewModel {
     /// Anywhere but at its own place it is held out, in the nearer hand. The child wants the bucket, and takes it.
     private func letGo(_ piece: RainPiece, at point: CGPoint) {
         let isBack = distance(point, places.home(piece, order(of: piece))) < Touch.grasp
-        if day.step == .bucket, !isBack { day.carry(piece, near: 1) }
         day.letGo(piece, at: isBack ? nil : point.x < places.child.x ? .left : .right)
         if day.offered.values.contains(piece) || day.hasBucket { tap() }
     }
@@ -140,7 +139,7 @@ extension RainyDayViewModel {
     /// The same without a drag.
     private func tapped(_ piece: RainPiece) {
         guard !day.offered.values.contains(piece) else { return }
-        day.carry(piece, near: day.step == .bucket ? 1 : 0)
+        day.carry(piece, near: 0)
         day.letGo(piece, at: .left)
         tap()
     }

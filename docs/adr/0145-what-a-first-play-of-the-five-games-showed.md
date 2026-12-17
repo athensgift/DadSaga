@@ -1,6 +1,7 @@
 # ADR-0145: What a first play of the five games showed: a find is one press, the bucket is taken wherever it is held out, the choices are lower on a short screen
 
 **Status:** Proposed (2026-12-17). Accepted by the owner's merge of its pull request. It changes:
+- **ADR-0140** §2: a button does a part of a walk, and the whole of any other step.
 - **ADR-0142** §3: a find's button takes one press, not three.
 - **ADR-0143** §1: the bucket is taken when it is held out, not only when it is pushed onto the child.
 - **ADR-0138** §5: the choices on a short screen.
@@ -16,7 +17,8 @@ in the code but in what had been decided:
 1. **A find is one act, so one press.** It still plays at the pace of his hand. A walk keeps its three: there he goes along with the child.
 2. **The bucket let go anywhere but at its own place is given.** Pushed onto the child it is taken at once, as before. Hats and boots
    keep their rule: beside the child an offer, onto it a "no".
-3. **On a screen shorter than 700 points the choices' buttons are 16 points lower,** by their padding alone.
+3. **With the words under the picture, on a screen shorter than 700 points, the choices' buttons are 16 points lower,** by their
+   padding alone, and never under 44.
 
 ## Rejected
 - **A hint that says "three times":** words to read for a thing that needn't be so.

@@ -225,11 +225,12 @@ extension RainyDay {
     }
 
     /// He let `piece` go at `hand`. If that is full it goes to the other one, and if both are, back to its place, as it
-    /// does with `nil`.
+    /// does with `nil`. The bucket is what the child wants: held out, in either hand, it is taken (ADR-0145 §2).
     public mutating func letGo(_ piece: RainPiece, at hand: RainHand?) {
         refusing = 0
         hasLostIt = false
         melt()
+        if step == .bucket, hand != nil, canCarry(piece) { hasBucket = true }
         guard toOffer.contains(piece), !isDeciding, onHisArm != piece, let hand else { return }
         offered = offered.filter { $0.value != piece }
         guard let free = ([hand] + RainHand.allCases).first(where: { offered[$0] == nil }) else { return }
