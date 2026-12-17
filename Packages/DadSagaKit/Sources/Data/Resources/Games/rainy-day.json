@@ -1,0 +1,95 @@
+{
+  "opening": [
+    { "el": "Βρέχει. Οι λακκούβες περιμένουν.", "en": "It's raining. The puddles are waiting." },
+    { "el": "Βροχή. Οι λακκούβες άνοιξαν.", "en": "Rain. The puddles are open." },
+    { "el": "Βρέχει. Η αυλή σερβίρει λακκούβες.", "en": "Rain. The yard is serving puddles." }
+  ],
+  "refusals": {
+    "palm": [
+      { "el": "Όχι. Παλάμη μπροστά, σαν τροχονόμος.", "en": "No. Palm out, like a traffic cop." },
+      { "el": "Όχι. Μια παλάμη. Ο δρόμος έκλεισε.", "en": "No. One flat palm. The road is closed." }
+    ],
+    "head": [
+      { "el": "Όχι. Τα μαλλιά το μαθαίνουν τελευταία.", "en": "No. The hair is the last to know." },
+      { "el": "Όχι. Μάτια κλειστά. Το μαγαζί επίσης.", "en": "No. Eyes shut. So is the shop." }
+    ],
+    "noodle": [
+      { "el": "Όχι. Έγινε μακαρόνι. Παραβρασμένο.", "en": "No. They've gone spaghetti. Overcooked." },
+      { "el": "Όχι. Τα κόκαλα βγήκαν διάλειμμα.", "en": "No. The bones are on a break." }
+    ],
+    "elsewhere": [
+      { "el": "Όχι. Χέρια σταυρωμένα. Μελετάει ουρανό.", "en": "No. Arms folded. The sky needs studying." },
+      { "el": "Όχι. Ο ουρανός απέκτησε ενδιαφέρον.", "en": "No. Suddenly the sky is fascinating." }
+    ],
+    "coatStand": [
+      { "el": "Όχι. Τώρα είσαι ο καλόγερος.", "en": "No. You're the coat stand now." },
+      { "el": "Όχι. Κρεμάστρα έψαχνε. Σε βρήκε.", "en": "No. They needed a peg. They found you." }
+    ]
+  },
+  "keptFeet": [
+    { "el": "Πόδια πίσω. Οι γαλότσες μένουν ως έχουν.", "en": "Feet pulled back. The boots stay as they are." },
+    { "el": "Τα πόδια αποσύρθηκαν. Οι γαλότσες μένουν.", "en": "The feet retreat. The boots stay put." }
+  ],
+  "chose": {
+    "reach": [
+      { "el": "Απλώνει το χέρι: αυτές. Βάλ' τες μία μία.", "en": "They reach: that pair. Put them on, one by one." },
+      { "el": "Αυτές. Γιατί; Μυστήριο. Βάλ' τες μία μία.", "en": "That pair. Don't ask. Put them on, one by one." }
+    ],
+    "onHand": [
+      { "el": "Πρώτα στο χέρι. Τώρα στα πόδια, μία μία.", "en": "Hand first. Now the feet, one boot at a time." },
+      { "el": "Η γαλότσα έγινε γάντι. Τώρα στα πόδια, μία μία.", "en": "A boot for a glove. Now the feet, one by one." }
+    ],
+    "swap": [
+      { "el": "Αυτές. Όχι, οι άλλες. Βάλ' τες μία μία.", "en": "Those. No, the others. Put them on, one by one." },
+      { "el": "Αλλαγή, χωρίς απόδειξη. Βάλ' τες μία μία.", "en": "Exchanged, no receipt. Put them on, one by one." }
+    ],
+    "oneOfEach": [
+      { "el": "Μία από κάθε ζευγάρι. Βάλ' τες μία μία.", "en": "One from each pair. Put them on, one by one." },
+      { "el": "Δύο μισά κάνουν ζευγάρι. Βάλ' τες μία μία.", "en": "Two halves make a pair. Put them on, one by one." }
+    ]
+  },
+  "bootsOn": [
+    { "el": "Μπήκαν ανάποδα. Είσαι σχολιαστής, όχι προπονητής.", "en": "Wrong feet. You're the commentator, not the coach.", "sourceCardID": "q-w3-special-time" },
+    { "el": "Αριστερή δεξιά, δεξιά αριστερά. Χωρίς διορθώσεις.", "en": "Left on right, right on left. No corrections.", "sourceCardID": "q-w3-special-time" },
+    { "el": "Ανάποδα. Μύτες ανατολή και δύση. Εσύ περιγράφεις.", "en": "Wrong feet. Toes east and west. You just describe.", "sourceCardID": "q-w3-special-time" }
+  ],
+  "refusedHats": [
+    { "el": "Δύο καπέλα, δύο όχι. Ούτε χωρίς. Κοιτάζει το κουβαδάκι.", "en": "Two hats, two noes. No hat? Also no. Eyes on the bucket." },
+    { "el": "Κανένα καπέλο. Ούτε το «κανένα». Κοιτάζει το κουβαδάκι.", "en": "Not this hat, not that, not none. They eye the bucket." },
+    { "el": "Όχι, όχι, και όχι στο «χωρίς». Το βλέμμα στο κουβαδάκι.", "en": "No, no, and no to no hat. They're looking at the bucket." }
+  ],
+  "bucketOn": [
+    { "el": "Το κουβαδάκι. Φυσικά. Γερμένο πίσω.", "en": "The bucket. Of course. Tipped back." },
+    { "el": "Κουβαδάκι, γερμένο πίσω. Υψηλή ραπτική.", "en": "A bucket, tipped back. High fashion." },
+    { "el": "Φόρεσε κουβαδάκι, γερμένο πίσω. Προφανώς.", "en": "Bucket on, tilted back. Obviously." }
+  ],
+  "firstSplash": [
+    { "el": "Πλατς. Αυτό ήταν το σχέδιο από την αρχή.", "en": "Splash. This was the plan all along." },
+    { "el": "Πλατς. Η λακκούβα ήρθε πάνω σου.", "en": "Splash. The puddle has come to you." },
+    { "el": "Πλατς. Κάποτε ήσουν στεγνός.", "en": "Splash. You were dry once." }
+  ],
+  "goatWet": [
+    { "el": "Η κατσίκα βράχηκε. Μασάει τον σκούφο και το σκέφτεται.", "en": "The goat got wet. It chews the woolly hat and thinks." },
+    { "el": "Βράχηκε η κατσίκα. Και ο σκούφος που μασάει.", "en": "Now the goat is wet. So is the woolly hat it's chewing." },
+    { "el": "Μούσκεμα η κατσίκα. Το μάσημα του σκούφου συνεχίζεται.", "en": "One wet goat. The chewing of the woolly hat goes on." }
+  ],
+  "together": [
+    { "el": "Ένα, δύο, τρία, πλατς. Η λακκούβα μετακόμισε στα ρούχα σας.", "en": "One, two, three, splash. The puddle lives in your clothes now." },
+    { "el": "Ένα, δύο, τρία, πλατς. Η λακκούβα τώρα φοριέται.", "en": "One, two, three, splash. You're both wearing the puddle." }
+  ],
+  "preferredAnother": [
+    { "el": "Εσύ έδειξες εκεί. Το πλατς έγινε αλλού.", "en": "You pointed there. The splash was elsewhere." },
+    { "el": "Ωραία λακκούβα έδειξες. Προτίμησε άλλη.", "en": "Nice puddle you picked. They went with another." }
+  ],
+  "goatsTurn": [
+    { "el": "Έμεινε μία, στην πλευρά της κατσίκας. Τη φύλαγε.", "en": "One left, on the goat's side. It's been saving it." },
+    { "el": "Μία ακόμα, πίσω από τον φράχτη. Κράτηση: κατσίκα.", "en": "One more, behind the fence. Reserved: goat." }
+  ],
+  "closing": [
+    { "el": "Πετσέτα και στεγνά ρούχα. Και για σένα: οι λακκούβες δεν έκαναν διακρίσεις.", "en": "A towel and dry clothes. For you too: the puddles made no exceptions.", "sourceCardID": "q-w3-puddles" },
+    { "el": "Το κουβαδάκι μένει ανάποδα δίπλα στην πόρτα, να μη μαζεύει νερό. Ως καπέλο, σχόλασε.", "en": "The bucket is kept upside down by the door, so it collects no water. Its shift as a hat is over.", "sourceCardID": "q-w3-puddles" },
+    { "el": "Κάποιες μέρες το όχι δεν έχει πλάκα. Τότε, δέκα αργές ανάσες, και μετά απαντάς.", "en": "Some days the no isn't funny. Then it's ten slow breaths, and after that you answer.", "sourceCardID": "b-w3-red-mist" },
+    { "el": "Οι λακκούβες άδειασαν. Οι κάλτσες γέμισαν.", "en": "The puddles are empty. The socks are full." },
+    { "el": "Δύο μουσκεμένοι και μια κατσίκα. Καλή παρέα για τέτοιο καιρό.", "en": "Two of you, soaked, and a goat. Good company for this weather." }
+  ]
+}

@@ -293,11 +293,12 @@ in `contract/content/valid/`.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
 - **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`,
-  `plains-morning.json`, `why-night.json`), outside the catalog, with a repository of its own and one check for all
-  (`GameScriptValidator`; the Why stories' trees have `WhyStoryValidator` too), so a broken script closes only its game. A line about health or safety names its source card.
+  `plains-morning.json`, `rainy-day.json`, `why-night.json`), outside the catalog, with a repository of its own and one
+  check for all (`GameScriptValidator`; the Why stories' trees have `WhyStoryValidator` too), so a broken script closes
+  only its game. A line about health or safety names its source card.
   Android packages only the files at the top of the folder, and `contract/` records none.
 
-Decided by: [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md) §3,
+Decided by: [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md) §3, [ADR-0143](adr/0143-off-to-the-puddles.md) §3,
 [ADR-0140](adr/0140-a-morning-in-the-plains.md) §3, [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3,
 [ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
 [ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
@@ -415,6 +416,10 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   `PlainsBackdrop`, always in daylight. Every morning ends on the bench, some 48 seconds later. One hint serves the whole way.
   The last morning is kept in memory only, so the next one differs.
   [ADR-0142](adr/0142-the-plains-screen.md), [ADR-0140](adr/0140-a-morning-in-the-plains.md)
+- **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle, for a
+  child that has reached the world or is past it. Its rules are Domain's `RainyDay`, its picture HeroArt's `NoLandStage` on
+  `NoLandBackdrop`. The first puddle comes within 40 seconds, with every word read.
+  [ADR-0143](adr/0143-off-to-the-puddles.md)
 - **The Kingdom of Why's game:** "Why is it night?", three answers he gives a child's "why" by standing toys at the night
   light, and then the child's own. Its rules are Domain's `WhyNight`, its words `why-night.json`, whose stories are trees
   that the game takes with no change in code, its picture HeroArt's `WhyStage`. There is no screen and no way in yet.
