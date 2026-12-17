@@ -73,13 +73,16 @@ struct PlainsCritterArt {
         for side in [-1.0, 1] {
             for leg in 0..<3 {
                 let step = sin(critter.phase * 2 * .pi + Double(leg) * 2.1 + side) * 1.1 * (1 - open)
-                context.line([CGPoint(x: side * 4, y: Double(leg) * 3.4 - 3), CGPoint(x: side * 7.6, y: Double(leg) * 3.9 - 4 + step)], 1, Self.ink)
+                let hip = CGPoint(x: side * 4, y: Double(leg) * 3.4 - 3)
+                context.line([hip, CGPoint(x: side * 7.6, y: Double(leg) * 3.9 - 4 + step)], 1, Self.ink)
             }
         }
         if open > 0.02 {
             let beat = 0.75 + 0.25 * sin(critter.phase * 2 * .pi)
             for side in [-1.0, 1] {
-                context.oval(side * 7.5 * open, 4, 8 * open * beat + 1, 15, Color(white: 0.96).opacity(0.75), turn: -side * 0.75 * open)
+                context.oval(
+                    side * 7.5 * open, 4, 8 * open * beat + 1, 15, Color(white: 0.96).opacity(0.75), turn: -side * 0.75 * open
+                )
             }
             context.oval(0, 1.5, 7, 12, Self.ink)
         }
@@ -94,7 +97,9 @@ struct PlainsCritterArt {
             half.rotate(by: .radians(-side * 1.05 * open))
             var shell = Path()
             shell.move(to: .zero)
-            shell.addCurve(to: CGPoint(x: 0, y: 12.6), control1: CGPoint(x: side * 8.6, y: 0), control2: CGPoint(x: side * 8, y: 12))
+            shell.addCurve(
+                to: CGPoint(x: 0, y: 12.6), control1: CGPoint(x: side * 8.6, y: 0), control2: CGPoint(x: side * 8, y: 12)
+            )
             shell.closeSubpath()
             half.fill(shell, with: .linearGradient(
                 Gradient(colors: [Color(red: 0.95, green: 0.31, blue: 0.22), Color(red: 0.80, green: 0.15, blue: 0.14)]),
@@ -128,8 +133,10 @@ struct PlainsCritterArt {
         context.line([CGPoint(x: 5 * out, y: -4), CGPoint(x: 12 * out + 2, y: -3), head], 6.6, flesh)
         context.oval(head.x, head.y, 8.4 * (0.5 + out * 0.5), 7.4 * (0.5 + out * 0.5), flesh)
         if out > 0.5 {
-            context.line([CGPoint(x: head.x + 1, y: head.y + 1.4), CGPoint(x: head.x + 2.5, y: head.y + 2.3), CGPoint(x: head.x + 3.6, y: head.y + 1)],
-                         0.9, Self.ink.opacity(out * 2 - 1))
+            context.line([
+                CGPoint(x: head.x + 1, y: head.y + 1.4), CGPoint(x: head.x + 2.5, y: head.y + 2.3),
+                CGPoint(x: head.x + 3.6, y: head.y + 1)
+            ], 0.9, Self.ink.opacity(out * 2 - 1))
         }
         // The shell, a sun-warmed swirl.
         let shell = CGRect(x: -14, y: -24, width: 24, height: 23)
@@ -143,7 +150,10 @@ struct PlainsCritterArt {
             let point = CGPoint(x: -2 + cos(around) * far, y: -12.5 + sin(around) * far * 0.96)
             if step == 0 { swirl.move(to: point) } else { swirl.addLine(to: point) }
         }
-        context.stroke(swirl, with: .color(Color(red: 0.55, green: 0.26, blue: 0.18).opacity(0.75)), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
+        context.stroke(
+            swirl, with: .color(Color(red: 0.55, green: 0.26, blue: 0.18).opacity(0.75)),
+            style: StrokeStyle(lineWidth: 1.7, lineCap: .round)
+        )
         context.oval(-7, -19, 6, 3, .white.opacity(0.45), turn: -0.6)
     }
 
@@ -181,7 +191,8 @@ struct PlainsCritterArt {
         context.scaleBy(x: critter.side * 1.2, y: 1.2)
         context.rotate(by: .radians(critter.tilt))
         let open = critter.open
-        let light = Color(red: 0.80, green: 0.87, blue: 0.30), green = Color(red: 0.50, green: 0.68, blue: 0.16), dark = Color(red: 0.31, green: 0.48, blue: 0.13)
+        let light = Color(red: 0.80, green: 0.87, blue: 0.30), green = Color(red: 0.50, green: 0.68, blue: 0.16)
+        let dark = Color(red: 0.31, green: 0.48, blue: 0.13)
         // Folded, its long legs stand over its back; stretched, they trail behind it.
         func hind(_ color: Color, _ shift: Double) {
             let hip = CGPoint(x: -3 + shift, y: -7), knee = CGPoint(x: -11 - 6 * open + shift, y: -20 + 15 * open)
@@ -197,7 +208,9 @@ struct PlainsCritterArt {
         context.oval(13.4, -13, 3.8, 4.4, Self.ink)
         context.oval(14, -14, 1.4, 1.4, .white)
         context.line([CGPoint(x: 13, y: -9.4), CGPoint(x: 14.6, y: -8.2), CGPoint(x: 16, y: -9.2)], 0.8, Self.ink.opacity(0.7))
-        context.line([CGPoint(x: 13.5, y: -16), CGPoint(x: 17 - 8 * open, y: -23), CGPoint(x: 23 - 22 * open, y: -24 + 4 * open)], 0.9, dark)
+        context.line([
+            CGPoint(x: 13.5, y: -16), CGPoint(x: 17 - 8 * open, y: -23), CGPoint(x: 23 - 22 * open, y: -24 + 4 * open)
+        ], 0.9, dark)
         hind(light, 0)
     }
 }

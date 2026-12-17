@@ -136,7 +136,14 @@ enum PlainsTurfShader {
         return float4(color, 1);
     }
 
-    struct OvalOut { float4 position [[position]]; float2 at; float2 halfSize [[flat]]; float4 color [[flat]]; float water [[flat]]; float2 up [[flat]]; };
+    struct OvalOut {
+        float4 position [[position]];
+        float2 at;
+        float2 halfSize [[flat]];
+        float4 color [[flat]];
+        float water [[flat]];
+        float2 up [[flat]];
+    };
 
     vertex OvalOut ovalVertex(uint id [[vertex_id]], uint which [[instance_id]],
                               const device Oval *ovals [[buffer(0)]], constant Light &light [[buffer(1)]]) {

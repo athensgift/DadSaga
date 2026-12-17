@@ -6,7 +6,7 @@ public struct PlainsCrawler {
     /// Where its knees or its bottom are on the meadow.
     public var place = CGPoint.zero
     /// 0 on all fours, 1 on its bottom.
-    public var up = 1.0
+    public var sitting = 1.0
     /// Which way it faces: -1 left, 0 towards us, 1 right.
     public var turn = 0.4
     /// Turns of its gait, and how much it is under way, 0 to 1.
@@ -31,7 +31,7 @@ public struct PlainsCrawler {
 
     /// The middle of its head from where it is, in its own units, before it bobs.
     var head: CGPoint {
-        CGPoint(x: 22 * turn + (2 * turn + look.dx * 2 - 22 * turn) * up, y: -49 - 5 * up)
+        CGPoint(x: 22 * turn + (2 * turn + look.dx * 2 - 22 * turn) * sitting, y: -49 - 5 * sitting)
     }
 
     /// Its face on the meadow, drawn `scale` large.
@@ -39,10 +39,12 @@ public struct PlainsCrawler {
         CGPoint(x: place.x + (head.x + look.dx * 5) * scale, y: place.y + (head.y + 8) * scale)
     }
 
-    /// The middle of its tummy and how far round it a touch is on the child, in its own units.
+    /// How large it is drawn, where the grass is drawn at its own size.
     public static let size = 1.5
     /// How far its hand reaches from its middle.
     public static let reach = 43.0
+    /// How far it is drawn from its middle to either side, at most: crawling, or with a hand out.
+    public static let widest = 64.0
 }
 
 struct PlainsCrawlerArt {
@@ -55,55 +57,73 @@ struct PlainsCrawlerArt {
     private var skin: Color { ArtColor.skin(cast.childSkin, .base).color }
     private var skinShade: Color { ArtColor.skin(cast.childSkin, .shade).color }
 
-    private func mix(_ crawling: Double, _ sitting: Double) -> Double { crawling + (sitting - crawling) * pose.up }
+    private func mix(_ crawling: Double, _ sitting: Double) -> Double { crawling + (sitting - crawling) * pose.sitting }
     private func mix(_ crawling: CGPoint, _ sitting: CGPoint) -> CGPoint {
         CGPoint(x: mix(crawling.x, sitting.x), y: mix(crawling.y, sitting.y))
     }
 
     func draw(in context: GraphicsContext) {
         var context = context
-        let turn = pose.turn, wide = 1 - abs(turn), up = pose.up
         context.translateBy(x: pose.place.x, y: pose.place.y)
         context.scaleBy(x: scale, y: scale)
         // The shade it sits in.
         context.oval(5, 1, mix(66, 60), 17, Color(red: 0.06, green: 0.22, blue: 0.12).opacity(0.38))
-        context.rotate(by: .degrees(pose.lean * up))
-
-        let gait = pose.stride * 2 * .pi, going = pose.going * (1 - up)
-        let bob = abs(sin(gait)) * 1.8 * going + pose.bounce * 1.8 * pose.laugh
-        let hip = CGPoint(x: mix(-14 * turn, -turn), y: mix(-25, -14) - bob * 0.5)
-        let chest = CGPoint(x: mix(11 * turn, 1.5 * turn), y: mix(-30, -26) - bob)
-        let head = CGPoint(x: pose.head.x, y: pose.head.y - bob * 1.2)
-
-        // Sitting, both legs lie in front of it.
-        if up < 0.5 { for side in order(near: false) { leg(side, hip, gait, going, wide, in: context) } }
-        let hands = [-1.0, 1].map { hand($0, chest, head, gait, going, wide) }
-        func arm(_ side: Double, overFace: Bool) {
-            let hand = hands[side < 0 ? 0 : 1]
-            guard (hand.tip.y < head.y + 21 && up > 0.5) == overFace else { return }
-            self.arm(side, hand, in: context)
-        }
-        // The far arm goes behind the body only while it crawls.
-        if up < 0.5 { for side in order(near: false) { arm(side, overFace: false) } }
-        let parts = headParts
-        for part in parts where part.part == "hairBehind" { paintHead(part, head, in: context) }
-        body(from: hip, to: chest, in: context)
-        for side in up < 0.5 ? order(near: true) : [-1, 1] { leg(side, hip, gait, going, wide, in: context) }
-        if up < 0.5 {
-            for side in order(near: true) { arm(side, overFace: false) }
+        context.rotate(by: .degrees(pose.lean * pose.sitting))
+        let body = body, parts = headParts
+        if pose.sitting < 0.5 {
+            drawCrawling(body, parts, in: context)
         } else {
-            for side in [-1.0, 1] { arm(side, overFace: false) }
+            drawSitting(body, parts, in: context)
         }
-        for part in parts where part.part != "hairBehind" { paintHead(part, head, in: context) }
-        for side in [-1.0, 1] { arm(side, overFace: true) }
+    }
+
+    /// The far arm and leg go behind its body.
+    private func drawCrawling(_ body: Body, _ head: [ArtNode], in context: GraphicsContext) {
+        let far = isFar(-1) ? -1.0 : 1
+        leg(far, body, in: context)
+        arm(far, body, in: context)
+        paintHead(head, isBehind: true, body.head, in: context)
+        torso(body, in: context)
+        leg(-far, body, in: context)
+        arm(-far, body, in: context)
+        paintHead(head, isBehind: false, body.head, in: context)
+    }
+
+    /// Both legs lie in front of it, and a hand up at its face is over it.
+    private func drawSitting(_ body: Body, _ head: [ArtNode], in context: GraphicsContext) {
+        let sides = [-1.0, 1], raised = sides.filter { limb($0, body).tip.y < body.head.y + 21 }
+        paintHead(head, isBehind: true, body.head, in: context)
+        torso(body, in: context)
+        for side in sides { leg(side, body, in: context) }
+        for side in sides where !raised.contains(side) { arm(side, body, in: context) }
+        paintHead(head, isBehind: false, body.head, in: context)
+        for side in raised { arm(side, body, in: context) }
+    }
+
+    /// Where its joints are in this pose, and how it goes.
+    private struct Body {
+        let hip, chest, head: CGPoint
+        /// The gait in radians, and how much of it there is.
+        let gait, going: Double
+        /// How much it faces us, 0 to 1: its two sides are that far apart.
+        let wide: Double
+    }
+
+    private var body: Body {
+        let turn = pose.turn, gait = pose.stride * 2 * .pi, going = pose.going * (1 - pose.sitting)
+        let bob = abs(sin(gait)) * 1.8 * going + pose.bounce * 1.8 * pose.laugh
+        return Body(
+            hip: CGPoint(x: mix(-14 * turn, -turn), y: mix(-25, -14) - bob * 0.5),
+            chest: CGPoint(x: mix(11 * turn, 1.5 * turn), y: mix(-30, -26) - bob),
+            head: CGPoint(x: pose.head.x, y: pose.head.y - bob * 1.2), gait: gait, going: going, wide: 1 - abs(turn)
+        )
     }
 
     /// Facing right, its own right side is towards us: the one drawn on the left when it sits.
-    private func order(near: Bool) -> [Double] { [(pose.turn >= 0) == near ? -1 : 1] }
     private func isFar(_ side: Double) -> Bool { side * pose.turn > 0 }
 
-    private func body(from hip: CGPoint, to chest: CGPoint, in context: GraphicsContext) {
-        let width = mix(25, 31)
+    private func torso(_ body: Body, in context: GraphicsContext) {
+        let hip = body.hip, chest = body.chest, width = mix(25, 31)
         let shading = GraphicsContext.Shading.linearGradient(
             Gradient(colors: [clothes, shade]), startPoint: CGPoint(x: 0, y: chest.y - 16), endPoint: CGPoint(x: 0, y: hip.y + 20)
         )
@@ -113,7 +133,8 @@ struct PlainsCrawlerArt {
         context.stroke(path, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .round))
         // The nappy makes it round behind.
         let round = mix(27, 33)
-        context.fill(Path(ellipseIn: CGRect(x: hip.x - round / 2, y: hip.y - round / 2 + 1, width: round, height: round * 0.94)), with: shading)
+        let nappy = CGRect(x: hip.x - round / 2, y: hip.y - round / 2 + 1, width: round, height: round * 0.94)
+        context.fill(Path(ellipseIn: nappy), with: shading)
         // The star on its front, seen when it sits up.
         var star = Path()
         for index in 0..<10 {
@@ -122,10 +143,11 @@ struct PlainsCrawlerArt {
             if index == 0 { star.move(to: point) } else { star.addLine(to: point) }
         }
         star.closeSubpath()
-        context.fill(star, with: .color(.white.opacity(0.9 * max(0, pose.up * 1.6 - 0.6))))
+        context.fill(star, with: .color(.white.opacity(0.9 * max(0, pose.sitting * 1.6 - 0.6))))
     }
 
-    private func leg(_ side: Double, _ hip: CGPoint, _ gait: Double, _ going: Double, _ wide: Double, in context: GraphicsContext) {
+    private func leg(_ side: Double, _ body: Body, in context: GraphicsContext) {
+        let hip = body.hip, gait = body.gait, going = body.going, wide = body.wide
         let turn = pose.turn, far = isFar(side) ? 1.0 : 0
         let step = sin(gait + (side < 0 ? 0 : .pi)) * going, lift = max(0, cos(gait + (side < 0 ? 0 : .pi))) * 3 * going
         let from = CGPoint(x: hip.x + mix(side * 6 * wide + far * 3 * turn, side * 8), y: hip.y + mix(4, 4))
@@ -138,7 +160,7 @@ struct PlainsCrawlerArt {
             CGPoint(x: (-31 + step * 6 + far * 4) * turn + side * 12 * wide, y: -5 - far * 1.5 - lift * 0.6),
             CGPoint(x: side * 30, y: -7)
         )
-        let isBack = far > 0 && pose.up < 0.5
+        let isBack = far > 0 && pose.sitting < 0.5
         let color = isBack ? shade : clothes, edge = shade.opacity(isBack ? 0 : 0.9)
         let cuff = CGPoint(x: knee.x + (foot.x - knee.x) * 0.72, y: knee.y + (foot.y - knee.y) * 0.72)
         // A darker edge keeps the leg apart from the tummy, also where both are yellow.
@@ -150,11 +172,15 @@ struct PlainsCrawlerArt {
         context.oval(knee.x, knee.y, 13.5, 13.5, color)
         context.oval(knee.x - 1, knee.y - 2.4, 7, 5, .white.opacity(isBack ? 0.1 : 0.28))
         context.line([cuff, CGPoint(x: cuff.x + (foot.x - knee.x) * 0.04, y: cuff.y + (foot.y - knee.y) * 0.04)], 10.6, shade)
-        // A whole foot: behind it on its toes, in front of it sole to us.
-        let toes = max(0, pose.up * 2 - 1), behind = 1 - pose.up
+        self.foot(side, at: CGPoint(x: foot.x + (foot.x - knee.x) * 0.1, y: foot.y - 1), in: context)
+    }
+
+    /// Whole: behind it on its toes, in front of it sole to us.
+    private func foot(_ side: Double, at place: CGPoint, in context: GraphicsContext) {
+        let toes = max(0, pose.sitting * 2 - 1), behind = 1 - pose.sitting
         var context = context
-        context.translateBy(x: foot.x + (foot.x - knee.x) * 0.1, y: foot.y - 1)
-        context.rotate(by: .radians(side * 0.3 * pose.up - turn * 0.5 * behind))
+        context.translateBy(x: place.x, y: place.y)
+        context.rotate(by: .radians(side * 0.3 * pose.sitting - pose.turn * 0.5 * behind))
         for toe in -2...2 {
             let out = Double(toe)
             context.oval(out * 2.7, -7.6 + abs(out) * 0.9, 3.6, 4, skin.opacity(toes))
@@ -165,14 +191,20 @@ struct PlainsCrawlerArt {
         context.oval(0, -3.6, 7.6, 3.4, skinShade.opacity(0.35 * toes))
     }
 
-    private struct Arm { let shoulder, bend, tip: CGPoint, isReaching: Double }
+    struct Limb { let shoulder, bend, tip: CGPoint, isReaching: Double }
 
-    private func hand(_ side: Double, _ chest: CGPoint, _ head: CGPoint, _ gait: Double, _ going: Double, _ wide: Double) -> Arm {
+    /// Its left (-1) or right (1) arm, as it is now.
+    func limb(_ side: Double) -> Limb { limb(side, body) }
+
+    private func limb(_ side: Double, _ body: Body) -> Limb {
+        let chest = body.chest, head = body.head, going = body.going, wide = body.wide
         let turn = pose.turn, index = side < 0 ? 0 : 1
         // A hand goes with the knee of the other side.
-        let phase = gait + (side < 0 ? .pi : 0)
+        let phase = body.gait + (side < 0 ? .pi : 0)
         let step = sin(phase) * going, lift = max(0, cos(phase)) * 5 * going
-        let shoulder = CGPoint(x: chest.x + mix(side * 11 * wide + (isFar(side) ? 3 * turn : -turn), side * 13), y: chest.y + mix(1, -3))
+        let shoulder = CGPoint(
+            x: chest.x + mix(side * 11 * wide + (isFar(side) ? 3 * turn : -turn), side * 13), y: chest.y + mix(1, -3)
+        )
         let rest = mix(
             CGPoint(x: (17 + step * 8) * turn + side * 11 * wide, y: -3 - lift - (isFar(side) ? 1.5 : 0)),
             CGPoint(x: side * 15, y: -10 + chest.y + 26)
@@ -181,7 +213,9 @@ struct PlainsCrawlerArt {
         var wish = CGPoint(x: (pose.hands[index].x - pose.place.x) / scale, y: (pose.hands[index].y - pose.place.y) / scale)
         let away = hypot(wish.x - shoulder.x, wish.y - shoulder.y), longest = 30.0
         if away > longest {
-            wish = CGPoint(x: shoulder.x + (wish.x - shoulder.x) / away * longest, y: shoulder.y + (wish.y - shoulder.y) / away * longest)
+            wish = CGPoint(
+                x: shoulder.x + (wish.x - shoulder.x) / away * longest, y: shoulder.y + (wish.y - shoulder.y) / away * longest
+            )
         }
         var tip = CGPoint(x: rest.x + (wish.x - rest.x) * reach, y: rest.y + (wish.y - rest.y) * reach)
         // Beside its head, never at its face: nothing goes near the mouth.
@@ -189,16 +223,17 @@ struct PlainsCrawlerArt {
         if side * (tip.x - clear) < 0 { tip.x = clear }
         let length = hypot(tip.x - shoulder.x, tip.y - shoulder.y), slack = max(0, 26 - length) * 0.55
         let bend = CGPoint(x: (shoulder.x + tip.x) / 2 + side * slack, y: (shoulder.y + tip.y) / 2 + slack * 0.35)
-        return Arm(shoulder: shoulder, bend: bend, tip: tip, isReaching: reach)
+        return Limb(shoulder: shoulder, bend: bend, tip: tip, isReaching: reach)
     }
 
-    private func arm(_ side: Double, _ arm: Arm, in context: GraphicsContext) {
-        let tip = arm.tip, from = arm.bend
+    private func arm(_ side: Double, _ body: Body, in context: GraphicsContext) {
+        let arm = limb(side, body), tip = arm.tip, from = arm.bend
         let length = max(0.1, hypot(tip.x - from.x, tip.y - from.y))
         let way = CGVector(dx: (tip.x - from.x) / length, dy: (tip.y - from.y) / length)
         let open = arm.isReaching * (1 - pose.grip)
         for finger in -1...1 {
-            let spread = Double(finger) * 0.55, x = way.dx * cos(spread) - way.dy * sin(spread), y = way.dx * sin(spread) + way.dy * cos(spread)
+            let spread = Double(finger) * 0.55, cosine = cos(spread), sine = sin(spread)
+            let x = way.dx * cosine - way.dy * sine, y = way.dx * sine + way.dy * cosine
             context.line([tip, CGPoint(x: tip.x + x * (2.5 + 5 * open), y: tip.y + y * (2.5 + 5 * open))], 3.1, skin)
         }
         context.oval(tip.x, tip.y, 9.6, 9.6, skin)
@@ -215,7 +250,7 @@ struct PlainsCrawlerArt {
 
     // MARK: Its head, as it is drawn everywhere
 
-    private var headParts: [ArtNode] {
+    var headParts: [ArtNode] {
         var idle = HeroPose()
         idle.eyeScale = max(0.12, pose.eyes * (1 - 0.45 * pose.laugh))
         idle.look = pose.look.dx * 1.2
@@ -229,17 +264,19 @@ struct PlainsCrawlerArt {
             guard part.part == "face" else { return part }
             return part.replacing(["mouth"]) { mouth in
                 var mouth = mouth
-                mouth.content = .shape(.mouth(openness: 0.12 + 0.83 * laugh), size: ArtSize(width: 9 + 2.5 * laugh, height: 6 + 1.5 * laugh),
-                                       paint: .solid(.ink(.ink, 0.85)))
+                mouth.content = .shape(
+                    .mouth(openness: 0.12 + 0.83 * laugh), size: ArtSize(width: 9 + 2.5 * laugh, height: 6 + 1.5 * laugh),
+                    paint: .solid(.ink(.ink, 0.85))
+                )
                 return mouth
             }
         }
     }
 
-    private func paintHead(_ part: ArtNode, _ place: CGPoint, in context: GraphicsContext) {
+    private func paintHead(_ parts: [ArtNode], isBehind: Bool, _ place: CGPoint, in context: GraphicsContext) {
         var context = context
         context.translateBy(x: place.x, y: place.y)
         context.rotate(by: .degrees(pose.look.dx * 6 + pose.bounce * 2.5 * pose.laugh))
-        context.paint(part)
+        for part in parts where (part.part == "hairBehind") == isBehind { context.paint(part) }
     }
 }
