@@ -10,37 +10,42 @@ final class Sea {
     private(set) var top = 0.0
     private(set) var size = CGSize.zero
 
-    private var h: [Float] = [], v: [Float] = [], push: [Float] = [], glow: [Float] = []
+    /// How a point of the water stands, and how it slopes there.
+    struct Surface { var height = 0.0, across = 0.0, down = 0.0 }
+
+    private var high: [Float] = [], speed: [Float] = [], push: [Float] = [], glow: [Float] = []
     /// 0 where the pier stands: the waves come back from it.
     private var open: [Float] = []
     private var calm: [Float] = []
     private var speedX: [Float] = [], speedY: [Float] = []
 
     /// Points a second, close by.
-    private static let speed = 250.0
+    private static let pace = 250.0
+    /// No wave is higher, or deeper.
+    static let most: Float = 16
     /// How much flatter a ring is than it is wide.
     static let flat = 0.56
 
     func fill(_ size: CGSize, from top: Double, isPier: (CGPoint) -> Bool) {
         self.size = size
         self.top = top
-        let high = max(1, size.height - top)
-        cell = max(4.5, (size.width * high / 9500).squareRoot())
+        let deep = max(1, size.height - top)
+        cell = max(4.5, (size.width * deep / 9500).squareRoot())
         columns = Int(size.width / cell) + 2
-        rows = Int(high / cell) + 2
+        rows = Int(deep / cell) + 2
         let count = columns * rows
-        h = .init(repeating: 0, count: count)
-        v = h
-        push = h
-        glow = h
-        open = h
-        calm = h
+        high = .init(repeating: 0, count: count)
+        speed = high
+        push = high
+        glow = high
+        open = high
+        calm = high
         speedX = .init(repeating: 0, count: rows)
         speedY = speedX
         for row in 0..<rows {
             let near = nearness(at: top + Double(row) * cell)
-            speedX[row] = Float(pow(Self.speed * near / cell, 2))
-            speedY[row] = Float(pow(Self.speed * near * (0.3 + 0.3 * near) / cell, 2))
+            speedX[row] = Float(pow(Self.pace * near / cell, 2))
+            speedY[row] = Float(pow(Self.pace * near * (0.3 + 0.3 * near) / cell, 2))
             for column in 0..<columns {
                 let index = row * columns + column
                 open[index] = isPier(CGPoint(x: Double(column) * cell, y: top + Double(row) * cell)) ? 0 : 1
@@ -63,8 +68,8 @@ final class Sea {
         each(round: point, radius: radius) { index, far in
             // Up in the middle and down round it: no water is made.
             let part = Float(exp(-far * 2) * (1 - far))
-            h[index] += Float(lift) * part
-            v[index] += Float(kick) * part
+            high[index] += Float(lift) * part
+            speed[index] += Float(kick) * part
         }
     }
 
@@ -80,13 +85,13 @@ final class Sea {
         let near = nearness(at: point.y)
         for row in 1..<max(2, rows - 1) {
             for column in 1..<max(2, columns - 1) {
-                let dx = Double(column) * cell - point.x, dy = (top + Double(row) * cell - point.y) / Self.flat
-                let on = dx * way.dx + dy * way.dy, across = dy * way.dx - dx * way.dy
-                guard abs(on) < wide * 3, abs(across) < length * 2 else { continue }
-                let rise = height * exp(-on * on / (wide * wide) - across * across / (length * length))
+                let farX = Double(column) * cell - point.x, farY = (top + Double(row) * cell - point.y) / Self.flat
+                let along = farX * way.dx + farY * way.dy, across = farY * way.dx - farX * way.dy
+                guard abs(along) < wide * 3, abs(across) < length * 2 else { continue }
+                let rise = height * exp(-along * along / (wide * wide) - across * across / (length * length))
                 let index = row * columns + column
-                h[index] += Float(rise)
-                v[index] += Float(2 * on / (wide * wide) * rise * Self.speed * near)
+                high[index] += Float(rise)
+                speed[index] += Float(2 * along / (wide * wide) * rise * Self.pace * near)
             }
         }
     }
@@ -97,12 +102,12 @@ final class Sea {
         let x = point.x / cell, y = (point.y - top) / cell
         let spanX = wide / cell, spanY = high / cell
         let left = max(1, Int(x - spanX * 1.9)), right = min(columns - 2, Int(x + spanX * 1.9) + 1)
-        let up = max(1, Int(y - spanY * 1.9)), down = min(rows - 2, Int(y + spanY * 1.9) + 1)
-        guard left <= right, up <= down else { return }
-        for row in up...down {
+        let first = max(1, Int(y - spanY * 1.9)), last = min(rows - 2, Int(y + spanY * 1.9) + 1)
+        guard left <= right, first <= last else { return }
+        for row in first...last {
             for column in left...right {
-                let dx = (Double(column) - x) / spanX, dy = (Double(row) - y) / spanY
-                act(row * columns + column, dx * dx + dy * dy)
+                let farX = (Double(column) - x) / spanX, farY = (Double(row) - y) / spanY
+                act(row * columns + column, farX * farX + farY * farY)
             }
         }
     }
@@ -124,43 +129,52 @@ final class Sea {
         }
     }
 
-    private func step(_ dt: Float) {
-        let columns = columns, rows = rows
+    private func step(_ seconds: Float) {
+        pushEachOther()
         // What is as small as the columns themselves dies out first, so it stays smooth.
-        let smooth: Float = 0.0014
-        h.withUnsafeMutableBufferPointer { h in
-            v.withUnsafeMutableBufferPointer { v in
-                push.withUnsafeMutableBufferPointer { push in
-                    open.withUnsafeBufferPointer { open in
-                        calm.withUnsafeBufferPointer { calm in
-                            for row in 1..<rows - 1 {
-                                let x = speedX[row], y = speedY[row]
-                                for i in row * columns + 1..<(row + 1) * columns - 1 {
-                                    let here = h[i]
-                                    let side = (h[i - 1] - here) * open[i - 1] + (h[i + 1] - here) * open[i + 1]
-                                    let deep = (h[i - columns] - here) * open[i - columns] + (h[i + columns] - here) * open[i + columns]
-                                    push[i] = (x * side + y * deep) * open[i]
-                                }
-                            }
-                            for row in 1..<rows - 1 {
-                                for i in row * columns + 1..<(row + 1) * columns - 1 {
-                                    let next = (v[i] + push[i] * dt) * (1 - calm[i] * dt)
-                                    v[i] = next
-                                    let high = h[i] + next * dt + push[i] * smooth * dt
-                                    h[i] = max(-16, min(16, high * (1 - 0.35 * dt)))
-                                }
+        let smooth: Float = 0.0014, columns = columns, rows = rows
+        high.withUnsafeMutableBufferPointer { high in
+            speed.withUnsafeMutableBufferPointer { speed in
+                push.withUnsafeBufferPointer { push in
+                    calm.withUnsafeBufferPointer { calm in
+                        for row in 1..<rows - 1 {
+                            for index in row * columns + 1..<(row + 1) * columns - 1 {
+                                let next = (speed[index] + push[index] * seconds) * (1 - calm[index] * seconds)
+                                speed[index] = next
+                                let rise = high[index] + next * seconds + push[index] * smooth * seconds
+                                high[index] = max(-Self.most, min(Self.most, rise * (1 - 0.35 * seconds)))
                             }
                         }
                     }
                 }
-                // The edges go with what is beside them.
-                for row in 0..<rows {
-                    h[row * columns] = h[row * columns + 1]
-                    h[(row + 1) * columns - 1] = h[(row + 1) * columns - 2]
-                }
-                for column in 0..<columns {
-                    h[column] = h[column + columns]
-                    h[(rows - 1) * columns + column] = h[(rows - 2) * columns + column]
+            }
+            // The edges go with what is beside them.
+            for row in 0..<rows {
+                high[row * columns] = high[row * columns + 1]
+                high[(row + 1) * columns - 1] = high[(row + 1) * columns - 2]
+            }
+            for column in 0..<columns {
+                high[column] = high[column + columns]
+                high[(rows - 1) * columns + column] = high[(rows - 2) * columns + column]
+            }
+        }
+    }
+
+    /// How hard the four beside it push each column, but for those under the pier.
+    private func pushEachOther() {
+        let columns = columns, rows = rows
+        high.withUnsafeBufferPointer { high in
+            push.withUnsafeMutableBufferPointer { push in
+                open.withUnsafeBufferPointer { open in
+                    for row in 1..<rows - 1 {
+                        let x = speedX[row], y = speedY[row]
+                        for index in row * columns + 1..<(row + 1) * columns - 1 {
+                            let here = high[index], above = index - columns, below = index + columns
+                            let side = (high[index - 1] - here) * open[index - 1] + (high[index + 1] - here) * open[index + 1]
+                            let deep = (high[above] - here) * open[above] + (high[below] - here) * open[below]
+                            push[index] = (x * side + y * deep) * open[index]
+                        }
+                    }
                 }
             }
         }
@@ -168,31 +182,32 @@ final class Sea {
 
     // MARK: What floats on it
 
-    /// How high the water is there, and how it slopes.
-    func surface(at point: CGPoint) -> (height: Double, across: Double, down: Double) {
-        guard rows > 3 else { return (0, 0, 0) }
+    func surface(at point: CGPoint) -> Surface {
+        guard rows > 3 else { return Surface() }
         let x = min(Double(columns) - 3, max(1, point.x / cell)), y = min(Double(rows) - 3, max(1, (point.y - top) / cell))
-        let i = Int(y) * columns + Int(x)
+        let index = Int(y) * columns + Int(x), below = index + columns
         let partX = Float(x - x.rounded(.down)), partY = Float(y - y.rounded(.down))
-        let one = h[i] + (h[i + 1] - h[i]) * partX
-        let two = h[i + columns] + (h[i + columns + 1] - h[i + columns]) * partX
-        let across = (h[i + 2] - h[i - 1]) / Float(3 * cell), down = (h[i + 2 * columns] - h[i - columns]) / Float(3 * cell)
-        return (Double(one + (two - one) * partY), Double(across), Double(down))
+        let one = high[index] + (high[index + 1] - high[index]) * partX
+        let two = high[below] + (high[below + 1] - high[below]) * partX
+        let across = (high[index + 2] - high[index - 1]) / Float(3 * cell)
+        let down = (high[index + 2 * columns] - high[index - columns]) / Float(3 * cell)
+        return Surface(height: Double(one + (two - one) * partY), across: Double(across), down: Double(down))
     }
 
     /// Height, light and the two slopes, for the picture.
     func write(to texels: UnsafeMutablePointer<SIMD4<Float16>>) {
         let columns = columns, rows = rows, half = Float(0.5 / cell)
-        h.withUnsafeBufferPointer { h in
+        high.withUnsafeBufferPointer { high in
             glow.withUnsafeBufferPointer { glow in
                 for row in 0..<rows {
-                    let up = row > 0 ? columns : 0, down = row < rows - 1 ? columns : 0
+                    let above = row > 0 ? columns : 0, below = row < rows - 1 ? columns : 0
                     for column in 0..<columns {
-                        let i = row * columns + column
+                        let index = row * columns + column
                         let left = column > 0 ? 1 : 0, right = column < columns - 1 ? 1 : 0
-                        texels[i] = SIMD4(
-                            Float16(h[i]), Float16(glow[i]), Float16((h[i + right] - h[i - left]) * half),
-                            Float16((h[i + down] - h[i - up]) * half)
+                        texels[index] = SIMD4(
+                            Float16(high[index]), Float16(glow[index]),
+                            Float16((high[index + right] - high[index - left]) * half),
+                            Float16((high[index + below] - high[index - above]) * half)
                         )
                     }
                 }

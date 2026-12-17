@@ -31,6 +31,11 @@ final class SeaPainter {
     private var surfaces: [any MTLTexture] = []
     private var turn = 0
     private var texels: [SIMD4<Float16>] = []
+    private static let fadeSeconds = 0.3
+    private var firstDrawn: CFTimeInterval?
+
+    /// It has faded in over all of the picture: nothing under it is seen any more.
+    var coversAll: Bool { firstDrawn.map { CACurrentMediaTime() - $0 > Self.fadeSeconds + 0.1 } ?? false }
 
     init() {
         layer.device = shader.device
@@ -86,9 +91,10 @@ final class SeaPainter {
         buffer.present(drawable)
         buffer.commit()
         // It comes up softly, once there is something to see.
-        guard layer.opacity == 0 else { return }
+        guard firstDrawn == nil else { return }
+        firstDrawn = CACurrentMediaTime()
         CATransaction.begin()
-        CATransaction.setAnimationDuration(0.3)
+        CATransaction.setAnimationDuration(Self.fadeSeconds)
         layer.opacity = 1
         CATransaction.commit()
     }
@@ -109,7 +115,6 @@ struct SeaView: UIViewRepresentable {
         init(_ sea: CALayer) {
             self.sea = sea
             super.init(frame: .zero)
-            backgroundColor = UIColor(red: 0.2, green: 0.17, blue: 0.36, alpha: 1)
             isUserInteractionEnabled = false
             layer.addSublayer(sea)
         }
