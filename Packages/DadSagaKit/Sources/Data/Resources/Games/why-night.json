@@ -1,0 +1,130 @@
+{
+  "stories": [
+    {
+      "id": "night",
+      "start": {
+        "why": { "el": "Φωτάκι ναι, ύπνος όχι. Κοιτάζει έξω. Γιατί έχει νύχτα;", "en": "Wide awake in bed. A look outside. Why is it night?" },
+        "answers": [
+          {
+            "thing": "bucket",
+            "move": "stand",
+            "tale": { "el": "Λες: κάποιος έβαλε έναν κουβά μπροστά στον ήλιο.", "en": "You say: somebody left a bucket in front of the sun." },
+            "next": {
+              "why": { "el": "Κοιτάζει τον κουβά. Και ποιος τον έβαλε εκεί;", "en": "A look at the bucket. And who put it there?" },
+              "answers": [
+                {
+                  "thing": "teddy",
+                  "move": "lieDown",
+                  "tale": { "el": "Λες: αυτός. Νύσταζε, κι ο ήλιος δεν έσβηνε.", "en": "You say: him. He was tired, and the sun stayed on." },
+                  "next": {
+                    "why": { "el": "Κοιτάζει τα ορθάνοιχτα μάτια του. Γιατί δεν κοιμάται;", "en": "A look at his wide-open eyes. Why isn't he asleep?" },
+                    "answers": [
+                      {
+                        "thing": "musicBox",
+                        "move": "play",
+                        "tale": { "el": "Λες: οι από πάνω έχουν πάρτι. Τα αστέρια.", "en": "You say: noisy neighbours upstairs. The stars." }
+                      },
+                      {
+                        "thing": "stick",
+                        "move": "knock",
+                        "tale": { "el": "Λες: ο ήλιος χτυπάει τον κουβά. Θέλει να περάσει.", "en": "You say: the sun is knocking. It wants to get past." }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "thing": "musicBox",
+                  "move": "windUp",
+                  "tale": { "el": "Λες: αυτός που κουρδίζει τη νύχτα. Έτσι.", "en": "You say: the one who winds the night up. Like this." },
+                  "next": {
+                    "why": { "el": "Κοιτάζει το χερούλι. Ναι, αλλά ποιος;", "en": "A look at the handle. Yes, but who?" },
+                    "answers": [
+                      {
+                        "thing": "teddy",
+                        "move": "holdHandle",
+                        "tale": { "el": "Λες: αυτός. Δουλεύει νύχτα. Δες το βλέμμα του.", "en": "You say: him. He works nights. Just look at his face." }
+                      },
+                      {
+                        "thing": "stick",
+                        "move": "turnFromAfar",
+                        "tale": { "el": "Λες: εγώ. Από εδώ, για να μη σηκώνομαι.", "en": "You say: me. From here, so I don't have to get up." }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "thing": "teddy",
+            "move": "stand",
+            "tale": { "el": "Λες: ένας αρκούδος κρύβει τον ήλιο.", "en": "You say: a bear is blocking the sun." },
+            "next": {
+              "why": { "el": "Κοιτάζει τον αρκούδο. Και γιατί στάθηκε εκεί;", "en": "A look at the bear. And why stand there?" },
+              "answers": [
+                {
+                  "thing": "bucket",
+                  "move": "hat",
+                  "tale": { "el": "Λες: δεν έβλεπε πού πήγαινε. Φοράει κουβά.", "en": "You say: he can't see. He's wearing a bucket." },
+                  "next": {
+                    "why": { "el": "Κοιτάζει το κεφάλι του. Γιατί φοράει κουβά;", "en": "A look at his head. And why the bucket?" },
+                    "answers": [
+                      {
+                        "thing": "musicBox",
+                        "move": "play",
+                        "tale": { "el": "Λες: είναι τα ακουστικά του. Ακούει μουσική.", "en": "You say: those are headphones. This is his song." }
+                      },
+                      {
+                        "thing": "stick",
+                        "move": "knock",
+                        "tale": { "el": "Λες: μένει εκεί μέσα. Τοκ, τοκ. Είναι κανείς;", "en": "You say: he lives in there. Knock, knock. Hello?" }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "thing": "musicBox",
+                  "move": "dance",
+                  "tale": { "el": "Λες: χορεύει. Ο ήλιος τού κάνει τον προβολέα.", "en": "You say: he's dancing. The sun is his spotlight." },
+                  "next": {
+                    "why": { "el": "Τον κοιτάζει να χορεύει. Και γιατί τέτοια ώρα;", "en": "A look at the dancing. And why at this hour?" },
+                    "answers": [
+                      {
+                        "thing": "bucket",
+                        "move": "cover",
+                        "tale": { "el": "Λες: μας ξέφυγε η μουσική. Τώρα την έπιασα.", "en": "You say: the music got out. There, caught it." }
+                      },
+                      {
+                        "thing": "stick",
+                        "move": "turnFromAfar",
+                        "tale": { "el": "Λες: το χερούλι γυρίζει μόνο του. Εγώ είμαι εδώ.", "en": "You say: that handle turns itself. I'm over here." }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "endings": {
+        "bucket": {
+          "explanation": { "el": "Η δική του εξήγηση: έχει νύχτα για να φαίνονται τα αστέρια.", "en": "Their explanation: it's night so we can see the stars.", "sourceCardID": "q-w4-why-hour" },
+          "fact": { "el": "Η κουκουβάγια: «Έχει νύχτα γιατί είμαστε στη σκιά της Γης.»", "en": "The owl: “It's night because we're in the Earth's shadow.”" },
+          "factSource": "https://nightsky.jpl.nasa.gov/docs/EarthShadow3.pdf"
+        },
+        "teddy": {
+          "explanation": { "el": "Η δική του εξήγηση: η πλάτη του αρκούδου έχει νύχτα, η μύτη μέρα.", "en": "Their explanation: his back has night and his nose has day.", "sourceCardID": "q-w4-why-hour" },
+          "fact": { "el": "Η κουκουβάγια: «Κι η Γη: μέρα προς τον ήλιο, νύχτα πίσω. Και γυρίζει.»", "en": "The owl: “The Earth too: day facing the sun, night behind. And it turns.”" },
+          "factSource": "https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question31.html"
+        }
+      }
+    }
+  ],
+  "pillow": [
+    { "el": "Γέρνει πίσω στο μαξιλάρι. Ένα τελευταίο βλέμμα στο φωτάκι. Αύριο τα υπόλοιπα.", "en": "Leaning back on the pillow. One last look at the night light. More tomorrow." },
+    { "el": "Ένα φωτάκι κι ένα καλάθι παιχνίδια. Απόψε αυτά εξήγησαν τη νύχτα.", "en": "A night light and a basket of toys. Tonight they explained the night." },
+    { "el": "Κάποια βράδια τα «γιατί» κρατάνε τον ύπνο μακριά. Το ξέρεις. Το ξέρει κι εκείνο.", "en": "Some nights the whys are there to keep sleep away. You know it. So do they." },
+    { "el": "Η κουκουβάγια μένει αναμμένη. Το κινητό όχι: ο κανόνας ισχύει και για σένα.", "en": "The owl stays on. The phone doesn't: that rule is for you too.", "sourceCardID": "q-w4-screen-rules" }
+  ]
+}
