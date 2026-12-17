@@ -8,11 +8,13 @@ struct GameHelpView: View {
 
     var body: some View {
         VStack(spacing: DSSpacing.s) {
-            Text(help.hint)
-                .font(DSFont.subheadline)
-                .foregroundStyle(DSColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if let hint = help.hint {
+                Text(hint)
+                    .font(DSFont.subheadline)
+                    .foregroundStyle(DSColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let action = help.action {
                 Button(action, action: onAct)
                     .font(DSFont.headline)
@@ -29,7 +31,7 @@ struct GameEndingButtons: View {
     let onPlayAnother: () -> Void
 
     var body: some View {
-        PrimaryButton(ending.goodNight, action: onLeave)
+        PrimaryButton(ending.leave, action: onLeave)
         Button(action: onPlayAnother) {
             Text(ending.another).font(DSFont.headline).frame(maxWidth: .infinity)
         }

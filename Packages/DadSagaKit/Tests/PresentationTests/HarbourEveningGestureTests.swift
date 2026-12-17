@@ -278,7 +278,7 @@ struct HarbourInvitationTests {
     func offered() async throws {
         let born = Child(name: "Νίκος", birthDay: CalendarDay(HeroStub.today, in: .gmt).adding(months: -2))
         for child in [born, Child(name: "Μπέμπης", birthDay: nil)] {
-            let invitation = try #require(try await SwampInvitationTests().invitation(
+            let invitation = try #require(try await GameInvitationTests().invitation(
                 child, worldID: HarbourEvening.worldID, span: child.isBorn ? .months(min: 0, max: nil) : .beforeBirth
             ))
             #expect(invitation.title == "Ένα βράδυ στο Λιμάνι")

@@ -8,6 +8,7 @@ extension HomeViewModel {
     func gameInvitation(_ overview: HomeOverview) -> GameInvitation? {
         switch overview.shownWorld?.id {
         case HarbourEvening.worldID: harbourEvening(overview)
+        case PlainsMorning.worldID: plainsMorning(overview)
         case SwampNight.worldID: swampNight(overview)
         default: nil
         }
@@ -25,14 +26,32 @@ extension HomeViewModel {
 
     /// Only for a born child, since it draws a baby (ADR-0133 §7).
     private func swampNight(_ overview: HomeOverview) -> GameInvitation? {
-        guard overview.child.isBorn, let child = companions(overview).first(where: { $0.id == overview.child.id })
-        else { return nil }
+        guard let players = players(overview) else { return nil }
         return GameInvitation(
             title: strings.text("A night in the Swamp"),
             detail: strings.text("A minute or two, just the two of you."),
             symbol: "moon.stars.fill",
-            game: .swampNight(SwampPlayers(dad: dadLook(overview), child: child))
+            game: .swampNight(players)
         )
+    }
+
+    /// For a child that has reached the Plains, or is past them. A younger one's dad can see the world ahead, but the game
+    /// would promise him something about its body (ADR-0140 §1).
+    private func plainsMorning(_ overview: HomeOverview) -> GameInvitation? {
+        guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
+        return GameInvitation(
+            title: strings.text("Where to, chief?"),
+            detail: strings.text("A morning on the grass. The child leads."),
+            symbol: "sunrise.fill",
+            game: .plainsMorning(players)
+        )
+    }
+
+    /// `nil` while the child is on the way.
+    private func players(_ overview: HomeOverview) -> GamePlayers? {
+        guard overview.child.isBorn, let child = companions(overview).first(where: { $0.id == overview.child.id })
+        else { return nil }
+        return GamePlayers(dad: dadLook(overview), child: child)
     }
 
     private func dadLook(_ overview: HomeOverview) -> GameDadLook {
