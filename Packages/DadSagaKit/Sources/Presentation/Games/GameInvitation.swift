@@ -6,6 +6,7 @@ public struct GameInvitation: Equatable, Sendable {
         case plainsMorning(GamePlayers)
         case rainyDay(GamePlayers)
         case swampNight(GamePlayers)
+        case whyNight(GamePlayers)
     }
 
     public let title: String

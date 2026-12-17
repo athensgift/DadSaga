@@ -16,7 +16,7 @@ extension SwampNightViewModelTests {
         #expect((progress > 0) == isHalfWay)
         #expect(try scene(sut).hasNotes == (isHalfWay && comfort == .sing))
 
-        play(sut, seconds: 600)
+        for _ in 0..<1200 { sut.tick(seconds: 0.5) }
         #expect(try shown(sut) == before)
         #expect(sut.night.progress == progress)
         #expect(abs(sut.sway) < 0.01 && sut.pour < 0.01 && !sut.isHeldClose)

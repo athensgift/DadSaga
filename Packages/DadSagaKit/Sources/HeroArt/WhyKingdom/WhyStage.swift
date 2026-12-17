@@ -137,7 +137,9 @@ private struct WhyLayer: View, Equatable {
     private var beyond: CGFloat {
         switch layer {
         case .back, .front: Self.reach(in: size)
-        case .rug, .over: 0
+        case .rug: 0
+        // For the ring round the window, near its top edge.
+        case .over: 60
         }
     }
 

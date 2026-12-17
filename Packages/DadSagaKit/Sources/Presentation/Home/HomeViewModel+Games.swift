@@ -11,6 +11,7 @@ extension HomeViewModel {
         case PlainsMorning.worldID: plainsMorning(overview)
         case RainyDay.worldID: rainyDay(overview)
         case SwampNight.worldID: swampNight(overview)
+        case WhyNight.worldID: whyNight(overview)
         default: nil
         }
     }
@@ -56,6 +57,18 @@ extension HomeViewModel {
             detail: strings.text("A minute or two. It's raining, and nobody is in a hurry."),
             symbol: "cloud.rain.fill",
             game: .rainyDay(players)
+        )
+    }
+
+    /// For a child that has reached the Kingdom, or is past it, as the Plains': a younger one's would show him a future
+    /// (ADR-0144 §1).
+    private func whyNight(_ overview: HomeOverview) -> GameInvitation? {
+        guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
+        return GameInvitation(
+            title: strings.text("Why is it night?"),
+            detail: strings.text("A minute for you, once the child is in bed."),
+            symbol: "questionmark.bubble.fill",
+            game: .whyNight(players)
         )
     }
 

@@ -58,8 +58,9 @@ other ADR.
 
 ### 4. The length
 - Eight lines a night, about 40 seconds when each is read to its end; his hand works while he reads. A Data test reckons it
-  for every way in both languages. The hints come with the screen, the first time in a game each (ADR-0139 §2), and aim
-  at about 50 seconds in all.
+  for every way in both languages.
+- Played on the screen's clock, hints included (ADR-0139 §2), a night takes 42 to 44 seconds when his hand moves while he
+  reads, and 65 to 78 when he first reads every line and hint at the slow pace they are timed for. The aim was about 50.
 - **The line that said he asks is gone:** the button he has just pressed says the same words. The other lines are shorter than the
   prototype's. The reading time is the same (ADR-0138 §1).
 
@@ -83,6 +84,23 @@ other ADR.
   has one new movement: its face turns to the light. `HarbourTeddyMotion` stays in the Harbour, its only user.
 - The dad is cut at his waist by the picture's bottom edge, and has nothing in his hands (`GameDadArt.withFreeHands`).
 
+### 6. The screen and the hand
+- The shared game screen (ADR-0136 §3) with the picture above and the words and buttons below. `WhyNightViewModel` picks the
+  words; `WhyTable`, a plain value, moves the toys, with every frame of the screen and not 30 times a second, so what he
+  carries stays under his finger. Only the picture's own view reads it.
+- **Carrying is the toy, not a slot to fill.** From the moment a thing is lifted into the light its shadow is on the wall, large
+  near the owl and small near the bed, and the bucket takes the dark and the stars with it as it goes. The light has no
+  outline, no arrow and no snap. A thing let go over the rug goes back there, and it was no answer.
+- **The handle follows his finger round** and the music box plays only while it turns; covered by the
+  bucket it goes on by itself, very quietly. A knock is a real down and up of the
+  stick, with a tap in the phone. Both can be done as often as he likes.
+- **Each of these has a button,** and the button does with the same code what a finger would, slowly, so a dad who uses it
+  sees the same toys move. VoiceOver reads the picture as one sentence of what stands where.
+- **Reduce Motion:** things fade to their places, the handle turns by quarters, and nothing goes to and fro.
+- "What do you think?" is a quiet button from the second "why" on, and the main one once he has answered three times.
+- The way in is the game's card on home. As the other games', it shows in debug builds only.
+- There is no sound: the child next to him may be asleep. The music box shows its notes.
+
 ## Rejected
 - **Joining stars:** his gesture said nothing about the question.
 - **A dad who acts after some seconds,** as the design first had it: what he should do would be done while he read.
@@ -91,7 +109,6 @@ other ADR.
 - **The tree in Swift:** a new story would need a release of code, and its words would be in it.
 
 ## Consequences
-- The screen and the way in from home come in a pull request of their own. Until then nothing shows.
 - A new movement is a case in Domain and a drawing. A new story with the same movements is only words.
 - A night left alone stays where it is.
 - Nothing is stored, so there is no schema, sync, privacy or `contract/` change.
@@ -100,5 +117,7 @@ other ADR.
 - No Apple API is used beyond those of ADR-0133.
 - In tests: all eight ways end, with an hour without a finger nothing of his moves, in any step, and a thumb that hammers
   or runs ahead breaks nothing.
-- Not checked, since there is no screen yet: whether standing a thing at the light feels like a toy and not like a menu,
-  which is the game's main risk, and the safety of what will be drawn.
+- In tests with the real words: every way is played by finger and by buttons, with and without Reduce Motion, and has the
+  length of §4.
+- Not checked: whether standing a thing at the light feels like a toy and not like a menu, which is the game's main risk and
+  the owner's to say, and the frame rate on a phone.

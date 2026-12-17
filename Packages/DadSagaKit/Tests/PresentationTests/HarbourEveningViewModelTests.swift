@@ -66,10 +66,11 @@ struct HarbourEveningViewModelTests {
         var rehearsals: [Rehearsal] = [.seat, .cot, .song]
         while sut.evening.stage != .sea {
             let left = sut.evening
-            play(sut, seconds: 600)
+            play(sut, seconds: 60)
             #expect(sut.evening == left)
             let line = sut.line, picture = sut.picture
-            play(sut, seconds: 600)
+            for _ in 0..<1200 { sut.tick(seconds: 0.5) }
+            #expect(sut.evening == left)
             #expect(sut.line == line && sut.picture == picture)
             if sut.evening.stage == .choosing {
                 sut.choose(rehearsals.removeFirst().rawValue)

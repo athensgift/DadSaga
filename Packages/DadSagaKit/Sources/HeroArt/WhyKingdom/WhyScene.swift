@@ -116,8 +116,11 @@ struct WhyScene {
             Path(CGRect(x: -600, y: -900, width: edge + 750, height: 900 + WhyRoom.floor)),
             with: .linearGradient(wall, startPoint: CGPoint(x: edge - 120, y: 0), endPoint: CGPoint(x: edge + 130, y: 0))
         )
+        // Gone before the canvas ends, which beside the words is in plain sight.
+        let floor = Gradient(colors: [night.opacity(dark * 0.4), night.opacity(0)])
         context.fill(
-            Path(CGRect(x: -600, y: WhyRoom.floor, width: 1700, height: 90)), with: .color(night.opacity(dark * 0.4))
+            Path(CGRect(x: -600, y: WhyRoom.floor, width: 1300, height: 90)),
+            with: .linearGradient(floor, startPoint: CGPoint(x: edge - 120, y: 0), endPoint: CGPoint(x: 690, y: 0))
         )
     }
 
