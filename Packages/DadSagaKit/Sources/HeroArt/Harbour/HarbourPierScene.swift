@@ -84,9 +84,9 @@ struct HarbourPierScene: View {
     }
 
     /// Its legs over his arm, swinging a little after him.
-    private var dangling: HarbourTeddyPose {
+    private var dangling: GameTeddyPose {
         let sway = isResting ? 0 : 5 * GameMotion.wave(time / 3.9 - 0.12)
-        return HarbourTeddyPose(arms: .init(left: sway, right: sway * 0.8), legs: .init(left: sway * 1.5, right: sway * 1.2))
+        return GameTeddyPose(arms: .init(left: sway, right: sway * 0.8), legs: .init(left: sway * 1.5, right: sway * 1.2))
     }
 
     // MARK: The boat and its rope

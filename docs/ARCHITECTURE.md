@@ -421,8 +421,8 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   `NoLandBackdrop`. The first puddle comes within 40 seconds, with every word read.
   [ADR-0143](adr/0143-off-to-the-puddles.md)
 - **The Kingdom of Why's game:** "Why is it night?", three answers he gives a child's "why" by standing toys at the night
-  light, and then the child's own. Only its rules and words are here so far: Domain's `WhyNight` and `why-night.json`, whose
-  stories are trees of words that the game takes with no change in code.
+  light, and then the child's own. Its rules are Domain's `WhyNight`, its words `why-night.json`, whose stories are trees
+  that the game takes with no change in code, its picture HeroArt's `WhyStage`. There is no screen and no way in yet.
   [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md)
 
 ## 11. Android and the contract

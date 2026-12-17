@@ -211,7 +211,7 @@ struct HarbourSeat: View {
     }
 
     private func seated(lean: Double) -> some View {
-        var pose = HarbourTeddyPose.sitting
+        var pose = GameTeddyPose.sitting
         pose.body = lean * 0.6
         pose.head = lean
         // Out of the straps' way.
@@ -225,8 +225,8 @@ struct HarbourSeat: View {
         }
     }
 
-    private func teddy(_ pose: HarbourTeddyPose, _ layer: HarbourTeddyArt.Layer) -> some View {
-        ArtView(node: HarbourTeddyArt.teddy(pose, layer)).scaleEffect(Self.scale).frame(width: 1, height: 1)
+    private func teddy(_ pose: GameTeddyPose, _ layer: GameTeddyArt.Layer) -> some View {
+        ArtView(node: GameTeddyArt.teddy(pose, layer)).scaleEffect(Self.scale).frame(width: 1, height: 1)
             // It leans about its seat, not about its head.
             .position(x: Self.teddy.x + pose.head * 1.1, y: Self.teddy.y + abs(pose.head) * 0.12)
     }
@@ -307,7 +307,7 @@ struct HarbourCarriedTeddy: View {
     }
 
     private var drawing: some View {
-        ArtView(node: HarbourTeddyArt.teddy(motion.pose))
+        ArtView(node: GameTeddyArt.teddy(motion.pose))
             .compositingGroup()
             .shadow(color: .black.opacity(0.28), radius: 7, y: 9)
             .scaleEffect(HarbourSeat.scale)

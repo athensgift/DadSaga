@@ -221,7 +221,7 @@ struct HarbourCrate: View {
                 Rectangle().fill(HarbourPalette.crateInside).frame(width: Self.width - 6, height: 10).offset(y: -22)
                 if hasTeddy {
                     // Its ears, then its eyes over the edge, and no further by itself.
-                    ArtView(node: HarbourTeddyArt.teddy(.sitting))
+                    ArtView(node: GameTeddyArt.teddy(.sitting))
                         .frame(width: 1, height: 1)
                         .scaleEffect(0.86)
                         .offset(y: -6 - 40 * lid)

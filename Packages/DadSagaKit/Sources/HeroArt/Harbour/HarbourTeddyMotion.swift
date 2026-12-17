@@ -19,7 +19,7 @@ struct HarbourTeddyMotion: Equatable, Sendable {
 
     /// Where the top of its head is.
     var place: CGPoint { CGPoint(x: across.value, y: down.value) }
-    private(set) var pose: HarbourTeddyPose
+    private(set) var pose: GameTeddyPose
 
     private var across: Spring
     private var down: Spring
@@ -135,7 +135,7 @@ struct HarbourTeddyMotion: Equatable, Sendable {
     }
 
     private mutating func show() {
-        pose = HarbourTeddyPose(
+        pose = GameTeddyPose(
             head: nod.value, body: swing.value,
             arms: .init(left: leftArm.value, right: rightArm.value),
             legs: .init(left: leftLeg.value, right: rightLeg.value),

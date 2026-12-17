@@ -63,6 +63,26 @@ other ADR.
 - **The line that said he asks is gone:** the button he has just pressed says the same words. The other lines are shorter than the
   prototype's. The reading time is the same (ADR-0138 §1).
 
+### 5. The drawings
+- `WhyStage` and its `WhyBackdrop` in HeroArt's `WhyKingdom/`, drawn from a `WhyPicture` that says where everything is. The
+  room has units of its own (`WhyRoom`). Its things are drawn on a `Canvas`, because they move and cast shadows with every
+  frame; the child, the dad and the teddy are the app's own figures.
+- **A shadow is the thing's own drawing again,** dark, on the wall: on the line from the owl through the thing, bigger the
+  nearer it stands to the owl. Nobody draws a shadow by hand, so a new movement has one at once.
+- **The light is a toy:** an owl that glows, with no bulb, shade, flame, plug or cord. Nothing stands near enough to touch
+  it (`WhyRoom.nearest`, held by a test), and the teddy, which is cloth, stays farther off (`nearestCloth`).
+  The dark is a wash over the wall and the bed that never gets black.
+- **The child** has its own head, hair and glasses on the preschooler's body in pyjamas, at any age. What it wears in its hair is
+  off for the night.
+- **The window is one fixed pane in the sloping roof,** past the beam where the wall ends, with no blind and no cord. The
+  bed and the table take the whole width, so a window in the wall would be over a bed a child can climb on. The basket
+  has no lid: we look down into it.
+- **Nothing is knocked on while somebody wears it.** The bucket is the teddy's hat for a joke, and stands beside it before the
+  stick comes: a child copies what it sees.
+- **The teddy is every game's now** (ADR-0136 §2): `GameTeddyArt`, moved from the Harbour, where nothing about it changes. It
+  has one new movement: its face turns to the light. `HarbourTeddyMotion` stays in the Harbour, its only user.
+- The dad is cut at his waist by the picture's bottom edge, and has nothing in his hands (`GameDadArt.withFreeHands`).
+
 ## Rejected
 - **Joining stars:** his gesture said nothing about the question.
 - **A dad who acts after some seconds,** as the design first had it: what he should do would be done while he read.
@@ -71,7 +91,7 @@ other ADR.
 - **The tree in Swift:** a new story would need a release of code, and its words would be in it.
 
 ## Consequences
-- The drawings, the screen and the way in from home come in their own pull requests. Until then nothing shows.
+- The screen and the way in from home come in a pull request of their own. Until then nothing shows.
 - A new movement is a case in Domain and a drawing. A new story with the same movements is only words.
 - A night left alone stays where it is.
 - Nothing is stored, so there is no schema, sync, privacy or `contract/` change.

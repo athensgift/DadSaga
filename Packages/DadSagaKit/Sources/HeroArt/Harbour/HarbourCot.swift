@@ -130,7 +130,7 @@ struct HarbourCot: View {
 
     /// Behind the far rail, with its paws on it.
     private var teddy: some View {
-        ArtView(node: HarbourTeddyArt.teddy(.hanging)).scaleEffect(0.92, anchor: .top).frame(width: 1, height: 1)
+        ArtView(node: GameTeddyArt.teddy(.hanging)).scaleEffect(0.92, anchor: .top).frame(width: 1, height: 1)
             .position(x: 236, y: 112 - 45 * peek)
             .opacity(peek > 0 ? 1 : 0)
     }
