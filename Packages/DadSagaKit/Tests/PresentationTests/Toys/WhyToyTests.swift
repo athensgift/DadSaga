@@ -190,11 +190,13 @@ struct WhyToyTests {
     }
 
     @Test("Given an hour of touches, some of them lost, then a touch still answers")
-    func anHour() {
+    func anHour() async {
         let sut = theatre(Self.rooms[0]), dice = Dice(seed: 5)
         for _ in 0..<60 * 60 * 20 {
             play(sut, dice)
             sut.tick(1.0 / 20)
+            // The main actor is given up between frames, so that the package's other tests on it keep their time limits.
+            await Task.yield()
         }
         sut.lose()
         pass(8, sut)

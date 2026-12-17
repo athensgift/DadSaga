@@ -6,6 +6,7 @@ import Testing
 @testable import WorldToys
 
 /// The sea at dusk (ADR-0146): its limits, what it answers, and what is never in it.
+/// A long run of frames gives the main actor up between them, so that the package's other tests on it keep their time limits.
 @MainActor
 @Suite("The Harbour's toy")
 struct HarbourToyTests {
@@ -28,24 +29,26 @@ struct HarbourToyTests {
     @Test(
         "Given a frantic finger for a minute, then nothing of the harbour goes past its limits", arguments: shapes.prefix(3)
     )
-    func frantic(_ size: CGSize) {
+    func frantic(_ size: CGSize) async {
         sut.fit(size)
         var finger = RandomFinger(seed: 11, isFrantic: true)
         for tick in 0..<3600 {
             finger.play(sut)
             sut.tick(1 / 60)
+            await Task.yield()
             if tick.isMultiple(of: 6) { checkLimits() }
         }
     }
 
     @Test("Given an hour of touches, some of them taken away, when he touches it again, then it answers")
-    func hour() {
+    func hour() async {
         // Small, so that its water has few columns.
         sut.fit(CGSize(width: 100, height: 170))
         var finger = RandomFinger(seed: 5, isFrantic: false)
         for tick in 0..<72_000 {
             finger.play(sut)
             sut.tick(1 / 20)
+            await Task.yield()
             if tick.isMultiple(of: 100) { checkLimits() }
         }
         sut.lose()
@@ -119,8 +122,8 @@ struct HarbourToyTests {
     // MARK: The dad and the teddy
 
     @Test("Given the teddy in the air, when he touches it, then it comes down and goes back")
-    func touchInTheAir() throws {
-        moorTeddy()
+    func touchInTheAir() async throws {
+        await moorTeddy()
         touchDadsTeddy()
         guard case .leaping = sut.voyage.teddy else {
             Issue.record("It doesn't leap: \(sut.voyage.teddy)")
@@ -137,9 +140,10 @@ struct HarbourToyTests {
     }
 
     @Test("Given nobody touches it, when minutes pass, then the dad does nothing by himself and no teddy comes")
-    func leftAlone() {
+    func leftAlone() async {
         for _ in 0..<1200 {
             pass(0.1)
+            await Task.yield()
             #expect(sut.dad.wave == 0 && sut.dad.hold == 0 && sut.dad.hug == 0 && !sut.dad.hasTeddy)
         }
         #expect(sut.voyage.teddy == .away)
@@ -173,8 +177,8 @@ struct HarbourToyTests {
     }
 
     @Test("Given an evening half lit, when the screen changes its shape, then it goes on", arguments: shapes.dropFirst())
-    func newShape(_ size: CGSize) {
-        moorTeddy()
+    func newShape(_ size: CGSize) async {
+        await moorTeddy()
         let lit = sut.evening, stars = sut.stars.map(\.ember.level)
         sut.fit(size)
         #expect(sut.voyage.teddy == .moored && sut.evening.night == lit.night && sut.evening.isFestive)
@@ -187,7 +191,7 @@ struct HarbourToyTests {
     // MARK: Reduce Motion
 
     @Test("Given Reduce Motion, when he touches nothing, then nothing moves but his eyes")
-    func calm() {
+    func calm() async {
         sut.isCalm = true
         pass(1)
         let boats = sut.boats.map(\.place), rolls = sut.boats.map(\.roll.value), gull = sut.gull.place
@@ -195,6 +199,7 @@ struct HarbourToyTests {
         var hints: [CGPoint] = []
         for _ in 0..<600 {
             pass(0.1)
+            await Task.yield()
             if sut.hint.power > 0, hints.last != sut.hint.place { hints.append(sut.hint.place) }
             #expect(sut.sea.surface(at: sut.hint.place).height == 0)
         }
@@ -255,11 +260,12 @@ struct HarbourToyTests {
     }
 
     /// Lights all of it, until the teddy's boat is at the pier.
-    private func moorTeddy() {
+    private func moorTeddy() async {
         for tick in 0..<4000 {
             let things = sut.lanterns.map { sut.map.lampPlace($0) } + sut.boats.map(\.place) + sut.windows.map(\.place)
             sut.touch(at: things[tick / 4 % things.count])
             sut.tick(1 / 20)
+            await Task.yield()
             guard sut.voyage.teddy != .moored else { break }
         }
         sut.lift()

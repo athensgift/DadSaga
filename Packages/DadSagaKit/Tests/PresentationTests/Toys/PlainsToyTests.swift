@@ -19,10 +19,12 @@ struct PlainsToyTests {
         return meadow
     }
 
-    private func pass(_ meadow: Meadow, _ seconds: Double, _ each: () -> Void = {}) {
+    /// Gives the main actor up after every frame, so that the package's other tests on it keep their time limits.
+    private func pass(_ meadow: Meadow, _ seconds: Double, _ each: () -> Void = {}) async {
         for _ in 0..<Int((seconds * 60).rounded()) {
             meadow.tick(1.0 / 60)
             each()
+            await Task.yield()
         }
     }
 
@@ -50,11 +52,11 @@ struct PlainsToyTests {
 
     @Test("Given a frantic finger for a minute, then there are only so many drops and animals, none near the child",
           arguments: screens)
-    func frantic(screen: CGSize) {
+    func frantic(screen: CGSize) async {
         let sut = meadow(screen, isFull: screen == Self.upright)
         var finger = RandomFinger(seed: 5, isFrantic: true), taps = 0
         sut.tap = { _ in taps += 1 }
-        pass(sut, 60) {
+        await pass(sut, 60) {
             finger.play(sut)
             expectSafe(sut)
             #expect(sut.turf.flying <= 170)
@@ -63,22 +65,23 @@ struct PlainsToyTests {
     }
 
     @Test("Given an hour of touches and losses, then everybody was safe all the time, and a touch still answers")
-    func anHour() {
+    func anHour() async {
         let sut = meadow()
         var finger = RandomFinger(seed: 11, isFrantic: false)
         for _ in 0..<3600 * 20 {
             finger.play(sut)
             sut.tick(1.0 / 20)
             expectSafe(sut)
+            await Task.yield()
         }
         sut.lose()
-        pass(sut, 5)
-        expectAnswer(sut, at: CGPoint(x: 60, y: 700))
+        await pass(sut, 5)
+        await expectAnswer(sut, at: CGPoint(x: 60, y: 700))
     }
 
     // MARK: Every touch answers
 
-    private func expectAnswer(_ sut: Meadow, at point: CGPoint) {
+    private func expectAnswer(_ sut: Meadow, at point: CGPoint) async {
         var taps = 0
         sut.tap = { _ in taps += 1 }
         sut.touch(at: point)
@@ -87,42 +90,42 @@ struct PlainsToyTests {
         #expect(sut.scene.hand == point)
         #expect(sut.scene.handShown > 0)
         let before = sut.kid.pose.place
-        pass(sut, 2)
+        await pass(sut, 2)
         sut.lift()
-        pass(sut, 2)
+        await pass(sut, 2)
         #expect(sut.kid.pose.place != before, "the child comes to his hand")
     }
 
     @Test("Given the child on its way and an animal in the grass, when he touches, then the touch is taken")
-    func touchDuringAnAct() {
+    func touchDuringAnAct() async {
         let sut = meadow()
         stroke(sut, until: { !sut.scene.critters.isEmpty })
         sut.lift()
-        pass(sut, 0.5)
+        await pass(sut, 0.5)
         #expect(sut.kid.doing == .crawling)
-        expectAnswer(sut, at: CGPoint(x: 330, y: 300))
+        await expectAnswer(sut, at: CGPoint(x: 330, y: 300))
     }
 
     @Test("Given a finger down, moved and up with no frame between, then the child comes to where it let go")
-    func quickPull() {
+    func quickPull() async {
         let sut = meadow()
         sut.touch(at: CGPoint(x: 350, y: 250))
         let end = CGPoint(x: 70, y: 720)
         sut.touch(at: end)
         sut.lift()
         let before = meadowGap(sut.kid.pose.place, end)
-        pass(sut, 5)
+        await pass(sut, 5)
         #expect(meadowGap(sut.kid.pose.place, end) < min(before, 120))
     }
 
     @Test("Given a touch the system takes away, then nothing comes of it")
-    func lost() {
+    func lost() async {
         let sut = meadow(), other = meadow()
         sut.touch(at: CGPoint(x: 60, y: 700))
         sut.lose()
         // Before the patch of sun comes to the one he didn't touch.
-        pass(sut, 0.6)
-        pass(other, 0.6)
+        await pass(sut, 0.6)
+        await pass(other, 0.6)
         #expect(sut.kid.pose.place == other.kid.pose.place)
         #expect(sut.scene.handShown == 0)
         #expect(zip(sut.turf.bends, other.turf.bends).allSatisfy { $0.x == $1.x && $0.dew == $1.dew })
@@ -133,33 +136,33 @@ struct PlainsToyTests {
     }
 
     @Test("Given a still hand beside it, then the child pats it and holds on, until the hand runs away")
-    func holding() {
+    func holding() async {
         let sut = meadow()
-        pass(sut, 0.5)
+        await pass(sut, 0.5)
         let place = sut.kid.pose.place
         sut.touch(at: CGPoint(x: place.x - 62, y: place.y + 4))
-        pass(sut, 4)
+        await pass(sut, 4)
         #expect(sut.kid.isHolding)
         sut.touch(at: CGPoint(x: 40, y: 250))
-        pass(sut, 0.5)
+        await pass(sut, 0.5)
         #expect(!sut.kid.isHolding)
     }
 
     // MARK: A new size
 
     @Test("Given animals and a child on its way, when the phone turns or folds, then all go on, still apart", arguments: screens)
-    func newSize(screen: CGSize) {
+    func newSize(screen: CGSize) async {
         for seed in 1...12 {
             let sut = meadow()
             var finger = RandomFinger(seed: UInt64(seed), isFrantic: false)
-            pass(sut, Double(seed) * 5) { finger.play(sut) }
+            await pass(sut, Double(seed) * 5) { finger.play(sut) }
             let before = sut.scene
             sut.lay(screen)
             #expect(sut.scene.critters.map(\.id) == before.critters.map(\.id))
             #expect(sut.scene.child.sitting == before.child.sitting)
             let share = sut.scene.child.place.x / sut.turf.size.width
             #expect(abs(share - before.child.place.x / 390) < 0.1)
-            pass(sut, 20) {
+            await pass(sut, 20) {
                 finger.play(sut)
                 expectSafe(sut)
             }
@@ -167,7 +170,7 @@ struct PlainsToyTests {
     }
 
     @Test("Given the child crawling after his hand to each edge, then it stops with all of it in the picture", arguments: screens)
-    func edges(screen: CGSize) {
+    func edges(screen: CGSize) async {
         let sut = meadow(screen)
         let area = sut.turf.size, top = PlainsTurf.top(in: area)
         let corners = [
@@ -176,22 +179,22 @@ struct PlainsToyTests {
         ]
         for corner in corners {
             sut.touch(at: corner)
-            pass(sut, 12) { expectSafe(sut) }
+            await pass(sut, 12) { expectSafe(sut) }
             sut.lift()
-            pass(sut, 3) { expectSafe(sut) }
+            await pass(sut, 3) { expectSafe(sut) }
         }
     }
 
     // MARK: Reduce Motion
 
     @Test("Given Reduce Motion and nobody touching, then only the child's face moves")
-    func calm() {
+    func calm() async {
         let sut = meadow()
         sut.isCalm = true
-        pass(sut, 5)
+        await pass(sut, 5)
         let before = sut.scene
         var looks = Set<Double>()
-        pass(sut, 60) {
+        await pass(sut, 60) {
             looks.insert(sut.scene.child.look.dx)
             #expect(sut.scene.child.place == before.child.place)
             #expect(sut.scene.child.reach == [0, 0])
@@ -201,16 +204,16 @@ struct PlainsToyTests {
             #expect(sut.scene.critters.isEmpty)
         }
         #expect(looks.count > 1)
-        expectAnswer(sut, at: CGPoint(x: 60, y: 700))
+        await expectAnswer(sut, at: CGPoint(x: 60, y: 700))
     }
 
     @Test("Given nobody touching, then a patch of sun strokes the grass, and goes as he touches")
-    func patch() {
+    func patch() async {
         let sut = meadow()
-        pass(sut, 4)
+        await pass(sut, 4)
         #expect(sut.scene.patchShown > 0.5)
         sut.touch(at: CGPoint(x: 100, y: 600))
-        pass(sut, 0.3)
+        await pass(sut, 0.3)
         #expect(sut.scene.patchShown == 0)
     }
 
