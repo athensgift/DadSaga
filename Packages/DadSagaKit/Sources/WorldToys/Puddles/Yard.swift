@@ -30,9 +30,8 @@ final class Yard: Toy {
     @ObservationIgnored var tap: (Tap) -> Void = { _ in }
     @ObservationIgnored var isCalm = false
 
-    private struct Hop { let from, to: Spot, seconds: Double, strength: Int; var time = 0.0 }
+    private struct Hop { let start, end: Spot, seconds: Double, strength: Int; var time = 0.0 }
     private struct Finger { let start: CGPoint; var point: CGPoint; var held = 0.0; var hasMoved = false; var counted = 0 }
-    private enum Goat { case calm, shaking(Double), going(Double), back(Double) }
 
     @ObservationIgnored private var place = Spot(x: 0.36, y: 0.2)
     @ObservationIgnored private var speed = CGVector.zero
@@ -49,10 +48,12 @@ final class Yard: Toy {
     @ObservationIgnored private var side = 1.0
     @ObservationIgnored private var sinceWalkSplash = 9.0
     @ObservationIgnored private var idle = 1.5
-    @ObservationIgnored private var goat = Goat.calm
-    @ObservationIgnored private var goatWetness = 0
-    @ObservationIgnored private var goatDries = 0.0
+    @ObservationIgnored private var goat = YardGoat()
     @ObservationIgnored private var lastID = 0
+    /// How much water is on its way to the screen: at most one splash a second lands on it (ADR-0143 §5), and one that comes
+    /// sooner waits for its turn.
+    @ObservationIgnored private var toThrow = 0
+    @ObservationIgnored private var sinceThrown = 1.0
 
     init() {
         scene = NoLandStamping(
@@ -61,11 +62,8 @@ final class Yard: Toy {
                 .init(spot: Spot(x: 0.8, y: 0.26), size: 2, fill: 1), .init(spot: Spot(x: 0.5, y: 0.1), size: 3, fill: 1),
                 .init(spot: Spot(x: 0.12, y: 0.08), size: 1, fill: 1)
             ],
-            child: Spot(x: 0.36, y: 0.2), pair: .standing, goat: .watching, coat: .spots, boots: [.frogs, .stripes]
+            child: Spot(x: 0.36, y: 0.2)
         )
-        scene.across = 1
-        // Small enough to see the puddles and the goat past him.
-        scene.figures = 0.8
     }
 
     // MARK: His finger, in the canvas's units
@@ -91,75 +89,83 @@ final class Yard: Toy {
             return
         }
         // The goat, behind its fence, has a puddle of its own.
-        if finger.start.y < 166, finger.start.x > 245 { return goatHops() }
+        if finger.start.y < 166, finger.start.x > 245 { return goat.goIn() }
         go(to: NoLandYard.spot(at: finger.start), strength: 1 + finger.counted)
     }
 
     /// The system took the touch away.
-    func lose() { finger = nil }
+    func lose() {
+        guard finger != nil else { return }
+        finger = nil
+        goal = nil
+    }
 
     private func go(to wish: Spot, strength: Int) {
         // Near a puddle means into it.
         let puddle = scene.puddles.min { away($0.spot, wish) < away($1.spot, wish) }
-        let to = puddle.flatMap { holds($0, wish, by: 1.35) ? $0.spot : nil } ?? Spot(x: min(0.9, max(0.1, wish.x)), y: wish.y)
-        if hop != nil { next = (to, strength) } else { jump(to: to, strength) }
+        let end = puddle.flatMap { holds($0, wish, by: 1.35) ? $0.spot : nil } ?? Spot(x: min(0.9, max(0.1, wish.x)), y: wish.y)
+        if hop != nil { next = (end, strength) } else { jump(to: end, strength) }
     }
 
-    private func jump(to: Spot, _ strength: Int) {
-        hop = Hop(from: place, to: to, seconds: 0.3 + min(0.22, away(place, to) * 0.35) + Double(strength - 1) * 0.07, strength: strength)
+    private func jump(to end: Spot, _ strength: Int) {
+        let seconds = 0.3 + min(0.22, away(place, end) * 0.35) + Double(strength - 1) * 0.07
+        hop = Hop(start: place, end: end, seconds: seconds, strength: strength)
         speed = .zero
     }
 
     // MARK: Time
 
     func tick(_ seconds: Double) {
-        let dt = min(seconds, 1 / 20)
+        let passed = min(seconds, 1 / 20)
         var next = scene
-        idle += dt
-        sinceWalkSplash += dt
-        landed.time += dt
-        count(dt)
-        if hop != nil { fly(dt, &next) } else { walk(dt, &next) }
+        idle += passed
+        sinceWalkSplash += passed
+        landed.time += passed
+        sinceThrown += passed
+        if isCalm { next.jump = 0 } else if next.jump == 0 { next.jump = 1 }
+        count(passed)
+        if hop != nil { fly(passed, &next) } else { walk(passed, &next) }
         for index in next.puddles.indices {
             // Full again in about a quarter of a minute.
-            next.puddles[index].fill = min(1, next.puddles[index].fill + dt * 0.07)
+            next.puddles[index].fill = min(1, next.puddles[index].fill + passed * 0.07)
         }
-        for index in next.waters.indices { next.waters[index].progress += dt / 0.75 }
+        for index in next.waters.indices { next.waters[index].progress += passed / 0.75 }
         next.waters.removeAll { $0.progress >= 1 }
         // The rain takes the footprints.
-        sinceWashed += dt
+        sinceWashed += passed
         if sinceWashed > 1.1, next.prints.count >= 2 {
             sinceWashed = 0
             next.prints.removeFirst(2)
         }
-        follow(dt, &next)
+        if goat.tick(passed, &next) { goatLands(&next) }
+        throwWater()
         next.child = place
         next.pair = pair
         // He goes over to the side with room, behind the child, and not at the middle of the yard.
         if place.x > 0.66 { side = -1 } else if place.x < 0.34 { side = 1 }
-        let left = side - (next.across ?? side)
-        next.across = abs(left) < 0.01 ? side : (next.across ?? side) + left * min(1, dt * 11)
+        let left = side - next.across
+        next.across = abs(left) < 0.01 ? side : next.across + left * min(1, passed * 11)
         next.calling = call(next)
         scene = next
     }
 
     /// He holds: they bend, and it counts up to three in his hand.
-    private func count(_ dt: Double) {
+    private func count(_ passed: Double) {
         guard var finger, !finger.hasMoved, hop == nil else { return }
-        finger.held += dt
+        finger.held += passed
         let counted = min(2, Int(max(0, finger.held - 0.05) / 0.42))
         if counted > finger.counted { feel(.count(counted)) }
         finger.counted = counted
         self.finger = finger
     }
 
-    private func fly(_ dt: Double, _ next: inout NoLandStamping) {
+    private func fly(_ passed: Double, _ next: inout NoLandStamping) {
         guard var flying = hop else { return }
-        flying.time += dt
+        flying.time += passed
         let part = min(1, flying.time / flying.seconds)
-        place = between(flying.from, flying.to, part)
+        place = between(flying.start, flying.end, part)
         hop = flying
-        next.jump = 1 + Double(flying.strength - 1) * 0.75
+        if !isCalm { next.jump = 1 + Double(flying.strength - 1) * 0.75 }
         guard part >= 1 else { return }
         hop = nil
         let wet = next.puddles.firstIndex { holds($0, place, by: 1) }
@@ -177,23 +183,23 @@ final class Yard: Toy {
     }
 
     /// They run after his finger: quick to start, soft to stop.
-    private func walk(_ dt: Double, _ next: inout NoLandStamping) {
+    private func walk(_ passed: Double, _ next: inout NoLandStamping) {
         var wish = CGVector.zero
         if let finger, finger.hasMoved { goal = NoLandYard.spot(at: finger.point) }
         if let goal {
-            let dx = min(0.92, max(0.08, goal.x)) - place.x, dy = goal.y - place.y, left = hypot(dx, dy)
+            let way = CGVector(dx: min(0.92, max(0.08, goal.x)) - place.x, dy: goal.y - place.y), left = hypot(way.dx, way.dy)
             let pace = min(0.95, left * 6)
             if left < 0.012, finger == nil { self.goal = nil }
-            if left > 0.004 { wish = CGVector(dx: dx / left * pace, dy: dy / left * pace) }
+            if left > 0.004 { wish = CGVector(dx: way.dx / left * pace, dy: way.dy / left * pace) }
         }
-        let ease = 1 - 1 / (1 + dt * 14)
+        let ease = 1 - 1 / (1 + passed * 14)
         speed.dx += (wish.dx - speed.dx) * ease
         speed.dy += (wish.dy - speed.dy) * ease
         let going = hypot(speed.dx, speed.dy)
         guard going > 0.02 else { return }
-        place = Spot(x: place.x + speed.dx * dt, y: min(0.58, max(0, place.y + speed.dy * dt)))
+        place = Spot(x: min(0.92, max(0.08, place.x + speed.dx * passed)), y: min(0.58, max(0, place.y + speed.dy * passed)))
         let before = Int(steps)
-        steps += going * dt / 0.085
+        steps += going * passed / 0.085
         let puddle = next.puddles.firstIndex { holds($0, place, by: 1) }
         if Int(steps) != before {
             if puddle == nil { feel(.step) }
@@ -221,63 +227,25 @@ final class Yard: Toy {
         if next.waters.count > 5 { next.waters.removeFirst() }
         let size = Double(next.puddles[puddle].size)
         next.puddles[puddle].fill = max(0.08, next.puddles[puddle].fill - Double(strength) * 0.3 / size)
-        if strength > 1 { thrown = (lastID, strength) }
+        if strength > 1 { toThrow = max(toThrow, strength) }
         feel(.land(strength))
         // A big one reaches the goat, and so does any at the back.
-        if strength == 3 || (strength == 2 && spot.y > 0.35) { wetGoat() }
+        if strength == 3 || (strength == 2 && spot.y > 0.35), goat.getWet() { feel(.shake) }
     }
 
-    // MARK: The goat
-
-    private func wetGoat() {
-        switch goat {
-        case .calm, .shaking: break
-        case .going, .back: return
-        }
-        goatWetness += 1
-        goatDries = 0
-        // Enough: now it is its turn.
-        if goatWetness >= 3 { goatHops() } else {
-            goat = .shaking(0)
-            feel(.shake)
-        }
+    private func throwWater() {
+        guard toThrow > 0, sinceThrown >= 1 else { return }
+        thrown = (lastID, toThrow)
+        toThrow = 0
+        sinceThrown = 0
     }
 
-    private func goatHops() {
-        switch goat {
-        case .calm, .shaking: goat = .going(0)
-        case .going, .back: break
-        }
-    }
-
-    private func follow(_ dt: Double, _ next: inout NoLandStamping) {
-        goatDries += dt
-        next.goatFill = min(1, (next.goatFill ?? 1) + dt * 0.3)
-        switch goat {
-        case .calm: next.goat = goatWetness > 0 && goatDries < 9 ? .wet(1) : .watching
-            if goatDries >= 9 { goatWetness = 0 }
-        case .shaking(let time):
-            next.goat = .wet(min(0.999, time / 1.5))
-            goat = time + dt >= 1.5 ? .calm : .shaking(time + dt)
-        case .going(let time):
-            let now = time + dt
-            next.goat = .goingIn(min(1, now / 1.3))
-            if time / 1.3 < 0.4, now / 1.3 >= 0.4 {
-                lastID += 1
-                thrown = (lastID, 4)
-                next.goatFill = 0.5
-                // Drawn where its puddle is, behind the fence.
-                next.waters.append(.init(id: lastID, spot: Spot(x: 1.045, y: 0.875), strength: 4))
-                feel(.goat)
-            }
-            goat = now >= 1.3 ? .back(0) : .going(now)
-        case .back(let time):
-            // Out again the way it came.
-            next.goat = .goingIn(0.4 * (1 - min(1, time / 0.5)))
-            goatWetness = 1
-            goatDries = 0
-            goat = time + dt >= 0.5 ? .shaking(0) : .back(time + dt)
-        }
+    private func goatLands(_ next: inout NoLandStamping) {
+        lastID += 1
+        toThrow = 4
+        // Drawn where its puddle is, behind the fence.
+        next.waters.append(.init(id: lastID, spot: Spot(x: 1.045, y: 0.875), strength: 4))
+        feel(.goat)
     }
 
     // MARK: What is seen
@@ -287,7 +255,7 @@ final class Yard: Toy {
         // They give at the knees as they land, and come up laughing.
         if landed.time < 0.13 { return .bending(1 - landed.time / 0.13) }
         if hypot(speed.dx, speed.dy) > 0.05 { return .walking(steps) }
-        if landed.isWet, landed.time < 0.6, finger == nil { return .splashing(landed.time / 0.6, strength: 0) }
+        if landed.isWet, landed.time < 0.6, finger == nil { return .splashing }
         if let finger, !finger.hasMoved { return .bending(min(1, 0.35 + finger.held / 1.1)) }
         return .standing
     }
@@ -301,8 +269,10 @@ final class Yard: Toy {
             let puddle = scene.puddles[$0]
             return puddle.fill > 0.6 && !holds(puddle, place, by: 1) && !isHidden(puddle.spot)
         }
-        guard let index = full.min(by: { away(scene.puddles[$0].spot, place) < away(scene.puddles[$1].spot, place) }) else { return nil }
-        let part = ((idle - 3) / 1.5).truncatingRemainder(dividingBy: 1)
+        let nearest = full.min { away(scene.puddles[$0].spot, place) < away(scene.puddles[$1].spot, place) }
+        guard let index = nearest else { return nil }
+        // With Reduce Motion the ring is still.
+        let part = isCalm ? 0.35 : ((idle - 3) / 1.5).truncatingRemainder(dividingBy: 1)
         return (index, part)
     }
 

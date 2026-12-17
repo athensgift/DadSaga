@@ -10,7 +10,7 @@ struct NoLandArtTests {
             + ChildFeatures.Hair.allCases.flatMap { hair in
                 [nil, .round, .square].map { ChildFeatures(hair: hair, glasses: $0) }
             }
-            + ChildFeatures.Accessory.allCases.map { ChildFeatures(accessory: $0) }
+            + ChildFeatures.Accessory.allCases.map { ChildFeatures(hair: .long, accessory: $0, glasses: .round) }
         let children = [ChildAvatar.Stage.toddler, .preschooler].flatMap { stage in
             ChildAvatar.Gender.allCases.flatMap { gender in looks.map { (stage, gender, $0) } }
         }
@@ -21,8 +21,6 @@ struct NoLandArtTests {
             )
         }
     }()
-
-    private static let worn: [NoLandBoots] = [.stripes, .frogs]
 
     // MARK: The child
 
@@ -36,7 +34,7 @@ struct NoLandArtTests {
     func wholeChild() {
         for cast in Self.families {
             for pose in Self.poses {
-                let child = NoLandChildArt.child(cast, pose, wearing: .init(coat: .spots, boots: Self.worn, hasBucket: true))
+                let child = NoLandChildArt.child(cast, pose)
                 let names = child.children.map(\.part)
                 for part in GameChildHead.reliedOn + ["boot.left", "boot.right", "bucket"] {
                     #expect(names.count { $0 == part } == 1, "\(pose): \(part)")
@@ -51,9 +49,7 @@ struct NoLandArtTests {
     @Test("Given any hair and glasses, when the bucket is on, then its rim is over the eyes, and over the glasses' frame")
     func bucketLeavesTheFace() throws {
         for cast in Self.families {
-            let child = NoLandChildArt.child(
-                cast, NoLandChildArt.Pose(stance: .standing), wearing: NoLandChildArt.Outfit(boots: Self.worn, hasBucket: true)
-            )
+            let child = NoLandChildArt.child(cast, NoLandChildArt.Pose())
             #expect(!child.all.contains { $0.part == "headband" }, "it would be a strap")
             let bucket = try #require(child.child("bucket")), face = try #require(child.child("face"))
             let eye = try #require(face.child("eye.left"))
@@ -72,7 +68,7 @@ struct NoLandArtTests {
                 for side in [-1.0, 1] {
                     let hand = NoLandChildArt.heldHand(cast, stance, side: side)
                     let pose = NoLandChildArt.Pose(stance: .standing, left: side < 0 ? hand : nil, right: side > 0 ? hand : nil)
-                    let body = NoLandChildBody(cast: cast, pose: pose, outfit: .init())
+                    let body = NoLandChildBody(cast: cast, pose: pose)
                     #expect(hand.y >= body.shoulder && body.raised.isEmpty, "\(stance)")
                 }
             }
@@ -97,6 +93,7 @@ struct NoLandArtTests {
             for drawing in drawings {
                 let names = drawing.all.map(\.part)
                 #expect(names.count { $0.hasPrefix("forearm.") } == 2 && !names.contains("arm.left"), "\(dad.style)")
+                #expect(drawing.children.map(\.part) == ["body"], "what stands on the ground would hop with him")
                 checkNodeRules(drawing, "\(dad.style)")
             }
         }
@@ -107,9 +104,7 @@ struct NoLandArtTests {
         checkNodeRules(NoLandGoat.goat(NoLandGoat.Pose()), "goat")
         checkNodeRules(NoLandGoat.goat(NoLandGoat.Pose(hat: true)), "goat with the hat")
         for boots in NoLandBoots.allCases { checkNodeRules(NoLandPieceArt.boot(boots, toe: 1), "\(boots)") }
-        for coat in NoLandCoat.allCases {
-            checkNodeRules(NoLandPieceArt.coat(coat, size: ArtSize(width: 32, height: 34)), "\(coat)")
-        }
+        checkNodeRules(NoLandPieceArt.coat(size: ArtSize(width: 32, height: 34)), "coat")
     }
 
     // MARK: Where things are
@@ -125,22 +120,5 @@ struct NoLandArtTests {
         }
         #expect(NoLandYard.spot(at: CGPoint(x: 340, y: 20)).y < NoLandYard.back)
         #expect(NoLandYard.goatsPuddle.y < NoLandYard.fence)
-    }
-
-    // MARK: Reduce Motion
-
-    @Test("Given Reduce Motion, when they go into a puddle, then they stand beside it, and then in it, and nothing hops")
-    func stillYard() {
-        func settled(_ pair: NoLandStamping.Pair) -> NoLandStamping {
-            NoLandStamping(
-                puddles: [], child: NoLandYard.Spot(x: 0.5, y: 0.2), pair: pair, goat: .watching, coat: .plain, boots: Self.worn
-            ).settled
-        }
-        for part in [0, 0.3, 0.7, 1] {
-            #expect(settled(.hopping(part)).pair == .standing && settled(.walking(part)).pair == .standing)
-            #expect(settled(.splashing(part, strength: 2)) == settled(.splashing(0, strength: 2)))
-        }
-        #expect(settled(.standing).step != settled(.splashing(1, strength: 1)).step)
-        #expect(settled(.standing).step != settled(.bending(1)).step)
     }
 }

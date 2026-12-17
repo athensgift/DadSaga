@@ -14,9 +14,11 @@ enum NoLandDadArt {
         pose.look = isOnRight ? -2 : 2
         pose.pump = 0
         if isSplashing { pose.eyeScale = 0.35 }
-        let figure = HeroFigureArt.figure(
+        var figure = HeroFigureArt.figure(
             style: dad.style, skin: dad.skin, features: dad.features, equipment: dad.equipment, pose: pose, isCheering: false
         )
+        // His shadow is the yard's, and what stood beside him at home would hop with him.
+        figure.content = .group(figure.children.filter { !["shadow", "groundItem"].contains($0.part) })
         let reach = dad.style.shoulderOffset
         let free = isSplashing
             ? ArtVector(x: (isOnRight ? 1 : -1) * (reach + 20), y: 2)

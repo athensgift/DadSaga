@@ -31,10 +31,8 @@ struct NoLandYardScene: View {
                     .frame(width: width, height: width * 0.32).position(Yard.point(of: scene.puddles[index].spot))
             }
             ForEach(scene.waters) { water in
-                NoLandSplash(progress: water.progress, strength: water.strength).position(Yard.point(of: water.spot))
-            }
-            if case let .splashing(part, strength) = scene.pair, strength > 0 {
-                NoLandSplash(progress: part, strength: strength).position(Yard.point(of: scene.child))
+                NoLandSplash(progress: water.progress, strength: water.strength, flies: scene.jump > 0)
+                    .position(Yard.point(of: water.spot))
             }
         }
     }
@@ -57,6 +55,9 @@ struct NoLandYardScene: View {
         .position(point)
     }
 
+    /// None with Reduce Motion: all stay on the ground.
+    private var rise: Double { min(1, scene.jump) }
+
     // MARK: The goat's side
 
     private var goatsSide: some View {
@@ -66,13 +67,10 @@ struct NoLandYardScene: View {
         let across = Yard.goat.x + (Yard.goatsPuddle.x - Yard.goat.x) * hop
         return ZStack {
             shelter
-            NoLandPuddle(width: 74, fill: scene.goatFill ?? (isGoingIn > 0.4 ? 0.25 : 1), hasLeaf: false, time: time)
+            NoLandPuddle(width: 74, fill: scene.goatFill, hasLeaf: false, time: time)
                 .position(Yard.goatsPuddle)
             ArtView(node: NoLandGoat.goat(goat)).scaleEffect(1.02)
-                .position(x: across, y: Yard.goat.y + 2 - 46 * hop * (1 - hop) * 2)
-            if isGoingIn > 0.4, scene.goatFill == nil {
-                NoLandSplash(progress: (isGoingIn - 0.4) / 0.6, strength: 4).position(Yard.goatsPuddle)
-            }
+                .position(x: across, y: Yard.goat.y + 2 - 46 * hop * (1 - hop) * 2 * rise)
         }
     }
 
@@ -95,7 +93,7 @@ struct NoLandYardScene: View {
             goat.look = ArtVector(x: -0.6, y: 0.5)
         case .goingIn(let part):
             goat.isWet = true
-            goat.isInTheAir = part > 0.02 && part < 0.4
+            goat.isInTheAir = rise > 0 && part > 0.02 && part < 0.4
             goat.look = ArtVector(x: 0, y: part < 0.4 ? -0.6 : 0.3)
         }
         return goat
@@ -107,11 +105,11 @@ struct NoLandYardScene: View {
 
     private var theTwo: some View {
         let ground = Yard.point(of: scene.child)
-        let scale = 1.48 * scene.figures * Yard.depth(scene.child.y)
-        // He is on the side with more room.
-        let across = scene.across ?? (scene.child.x < 0.5 ? 1.0 : -1), side = across < 0 ? -1.0 : 1
-        let hop = if case .hopping(let part) = scene.pair { 4 * part * (1 - part) } else { 0.0 }
-        let step = if case .walking(let steps) = scene.pair { abs(GameMotion.wave(steps / 2)) } else { 0.0 }
+        // Small enough to see the puddles and the goat past him.
+        let scale = 1.48 * 0.8 * Yard.depth(scene.child.y)
+        let across = scene.across, side = across < 0 ? -1.0 : 1
+        let hop = if case .hopping(let part) = scene.pair { 4 * part * (1 - part) * rise } else { 0.0 }
+        let step = if case .walking(let steps) = scene.pair { abs(GameMotion.wave(steps / 2)) * rise } else { 0.0 }
         let bend = if case .bending(let part) = scene.pair { part } else { 0.0 }
         let lift = (18 * scene.jump * hop + 4 * step) * scale
         let childScale = NoLandChildArt.scale(cast)
@@ -131,13 +129,13 @@ struct NoLandYardScene: View {
                     .frame(width: (isDad ? 54 : 36) * scale * (1 - 0.3 * hop), height: 9 * scale * (1 - 0.3 * hop))
                     .position(x: ground.x + (isDad ? across * 47 : 0) * scale, y: ground.y)
             }
-            ArtView(node: withoutShadow(NoLandDadArt.inTheYard(
+            ArtView(node: NoLandDadArt.inTheYard(
                 cast.dad, hand: dadsHand, isOnRight: side > 0, isSplashing: isSplashing, pose: still
-            )))
+            ))
             .scaleEffect(x: scale, y: scale * (1 - 0.07 * bend), anchor: .init(x: 0.5, y: 0.5))
             .offset(y: 5 * bend * scale)
             .position(x: dadCentre.x, y: dadCentre.y - lift * 0.7)
-            ArtView(node: NoLandChildArt.child(cast, child(side, hand), wearing: outfit, idle: still))
+            ArtView(node: NoLandChildArt.child(cast, child(side, hand), idle: still))
                 .scaleEffect(x: scale, y: scale * (1 - 0.1 * bend))
                 .position(x: ground.x, y: ground.y - lift)
         }
@@ -145,17 +143,6 @@ struct NoLandYardScene: View {
 
     /// Where his body stands in his figure (`HeroFigureArt.figure`), with Super Dad's hover.
     static func bodyHeight(_ dad: GameDad) -> Double { dad.style == .hero ? 6 : 12 }
-
-    /// The figure's own is in its middle, and he stands beside the child.
-    private func withoutShadow(_ figure: ArtNode) -> ArtNode {
-        var figure = figure
-        figure.content = .group(figure.children.filter { $0.part != "shadow" })
-        return figure
-    }
-
-    private var outfit: NoLandChildArt.Outfit {
-        NoLandChildArt.Outfit(coat: scene.coat, boots: scene.boots, hasBucket: true)
-    }
 
     private var stance: NoLandChildArt.Stance { isSplashing ? .splashing : .standing }
 
@@ -237,23 +224,27 @@ struct NoLandSplash: View {
     let progress: Double
     /// From 1 to 4, the goat's.
     let strength: Int
+    /// Not with Reduce Motion: each drop fades where it is.
+    let flies: Bool
 
     var body: some View {
+        let reached = flies ? progress : 0.35
         Canvas { context, size in
             let reach = [1: 62.0, 2: 80, 3: 104, 4: 118][strength, default: 80], count = 9 + strength * 7
             let middle = CGPoint(x: size.width / 2, y: size.height - 40)
+            let opacity = flies ? (progress > 0.8 ? (1 - progress) * 5 : 0.95) : 0.95 * (1 - progress)
             for index in 0..<count {
                 // Numbers that look like chance and are the same every time.
                 let across = Double((index * 37) % 97) / 48 - 1, speed = 0.55 + Double((index * 61) % 89) / 198
-                let height = 4 * progress * (1 - progress) * reach * speed * (1.25 - 0.5 * abs(across))
+                let height = 4 * reached * (1 - reached) * reach * speed * (1.25 - 0.5 * abs(across))
                 let drop = 2.2 + Double((index * 29) % 7) * 0.55
-                let place = CGPoint(x: middle.x + across * reach * (0.25 + progress * 0.95), y: middle.y - height + progress * 6)
+                let place = CGPoint(x: middle.x + across * reach * (0.25 + reached * 0.95), y: middle.y - height + reached * 6)
                 context.fill(Path(ellipseIn: CGRect(
                     x: place.x - drop, y: place.y - drop * 1.25, width: drop * 2, height: drop * 2.5
                 )), with: .color((index.isMultiple(of: 3) ? NoLandPalette.waterShade : NoLandPalette.waterLight)
-                    .opacity(progress > 0.8 ? (1 - progress) * 5 : 0.95)))
+                    .opacity(opacity)))
             }
-            let ring = CGSize(width: reach * (0.5 + progress), height: reach * (0.5 + progress) * 0.28)
+            let ring = CGSize(width: reach * (0.5 + reached), height: reach * (0.5 + reached) * 0.28)
             context.stroke(Path(ellipseIn: CGRect(
                 x: middle.x - ring.width / 2, y: middle.y - ring.height / 2, width: ring.width, height: ring.height
             )), with: .color(NoLandPalette.rain.opacity(0.8 * (1 - progress))), lineWidth: 2)
