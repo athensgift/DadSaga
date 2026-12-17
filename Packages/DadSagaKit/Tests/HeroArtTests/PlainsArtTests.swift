@@ -18,8 +18,8 @@ struct PlainsArtTests {
                 stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, traits: .smile,
                 features: cast.childFeatures, pose: .rest, isCheering: false
             )
-            for part in PlainsChildArt.reliedOnHead { #expect(figure.node(at: ["child", part]) != nil, "\(part)") }
-            for part in PlainsChildArt.reliedOnFace { #expect(figure.node(at: ["child", "face", part]) != nil, "\(part)") }
+            for part in GameChildHead.reliedOn { #expect(figure.node(at: ["child", part]) != nil, "\(part)") }
+            for part in GameChildHead.reliedOnFace { #expect(figure.node(at: ["child", "face", part]) != nil, "\(part)") }
         }
     }
 
@@ -33,7 +33,7 @@ struct PlainsArtTests {
             for stance in Self.stances {
                 let child = PlainsChildArt.child(cast, PlainsChildArt.Pose(stance: stance))
                 let drawn = parts(of: child)
-                for part in PlainsChildArt.reliedOnHead + ["torso"] { #expect(child.child(part) != nil, "\(stance): \(part)") }
+                for part in GameChildHead.reliedOn + ["torso"] { #expect(child.child(part) != nil, "\(stance): \(part)") }
                 #expect((child.child("hairBehind") != nil) == hasHairBehind)
                 #expect(drawn.count { $0.hasPrefix("foot.") } == 2 && drawn.count { $0.hasPrefix("hand.") } == 2, "\(stance)")
                 for part in ["dummy", "teddy", "partyHat", "shoe.left"] { #expect(!drawn.contains(part), "\(part)") }

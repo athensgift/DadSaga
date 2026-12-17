@@ -56,7 +56,15 @@ shorter. A Data test reckons it for many days in both languages, and fails when 
 
 ### 5. Safety, in the rules
 Puddles only, on the house side of the fence, none above the ankle. They go in side by side, each time. The goat never
-comes to their side. The child wears no hood, cord or scarf. The rest is the drawings' and is checked with them.
+comes to their side. The child wears no hood, cord or scarf. The rest is the drawings', in `NoLandStage`:
+- **The bucket's rim is above the eyes and the glasses** on every child's hair, by a test. A headband comes off with it, or it
+  would look like a strap.
+- **The hand that holds his finger stays below the shoulder's line,** and in a hop both go up and come down together.
+- **The goat and its puddle are behind the fence.** At the end the boots and the bucket are upside down by the door, and the
+  child is in a towel.
+- **A piece he pushes stops at the "no"** and never covers the child's face.
+- **The splash never lightens or darkens the picture:** pale drops on the glass, at most one splash a second. With Reduce
+  Motion nobody hops: they stand beside the puddle, and then in it.
 
 ## Rejected
 - **Boots and hats one after the other without a choice of his where to hold them:** the offer is the game.
@@ -67,7 +75,7 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - **Sound:** it would be the app's first effect, would stop a podcast and could wake a child.
 
 ## Consequences
-- The drawings, the screen and the way in from home come in their own pull requests. Until then nothing shows.
+- The screen and the way in from home come in a pull request of their own. Until then nothing shows.
 - A day left alone stays where it is.
 - A new "no" or a new way to choose is a case in Domain, and the script doesn't load, nor its test pass, until it has words.
 - Nothing is stored, so there is no schema, sync, privacy or `contract/` change.
@@ -76,4 +84,5 @@ comes to their side. The child wears no hood, cord or scarf. The rest is the dra
 - No Apple API is used beyond those of ADR-0133.
 - In tests: every day ends on the porch with a hand that pushes, a thumb that hammers and only the buttons; an hour alone
   moves nothing of his; a hundred noes cost nothing.
-- Not checked, since there is no screen yet: the feel of the numbers in the hand, and the safety of what will be drawn.
+- Not checked, since there is no screen yet: the feel of the numbers in the hand, and the look of it on a phone. The drawings
+  were checked as pictures against the AAP's, the CPSC's, the CDC's and the NHS's pages.
