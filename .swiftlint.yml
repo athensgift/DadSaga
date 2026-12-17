@@ -32,10 +32,11 @@ force_try: error
 
 custom_rules:
   # ADR-0093: what HeroArt's builders compute is recorded to the bit, and no two maths libraries agree on a sine.
+  # The Plains' turf and animals are recorded nowhere, and Android doesn't draw them (ADR-0146 §6).
   hero_art_trigonometry:
     name: "HeroArt trigonometry"
     included: "Packages/DadSagaKit/Sources/HeroArt/.*\\.swift$"
-    excluded: "Packages/DadSagaKit/Sources/HeroArt/HeroAvatar\\.swift$"
+    excluded: "Packages/DadSagaKit/Sources/HeroArt/(HeroAvatar|Plains/Plains(Turf|TurfShader|Crawler|Critter))\\.swift$"
     regex: "\\b(sin|cos|tan|atan2?|pow|exp|log)\\("
     message: "Only +, -, * and / in a figure's description: write the place out as a number (ADR-0093)."
     severity: error

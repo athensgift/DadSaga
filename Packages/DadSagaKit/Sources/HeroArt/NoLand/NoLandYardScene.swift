@@ -20,9 +20,20 @@ struct NoLandYardScene: View {
                 let point = Yard.point(of: puddle.spot)
                 NoLandPuddle(width: Self.width(puddle), fill: puddle.fill, hasLeaf: index == 1, time: time).position(point)
             }
-            ForEach(Array(scene.prints.enumerated()), id: \.offset) { index, spot in print(spot, index) }
+            ForEach(Array(scene.prints.enumerated()), id: \.offset) { index, spot in
+                // The oldest are nearly washed away.
+                print(spot, index).opacity(min(1, Double(index + 1) / 10))
+            }
             theTwo
-            if case let .splashing(part, strength) = scene.pair {
+            if let (index, part) = scene.calling, scene.puddles.indices.contains(index) {
+                let width = Self.width(scene.puddles[index]) * (0.7 + 0.9 * part)
+                Ellipse().stroke(.white.opacity(0.85 * (1 - part)), lineWidth: 3)
+                    .frame(width: width, height: width * 0.32).position(Yard.point(of: scene.puddles[index].spot))
+            }
+            ForEach(scene.waters) { water in
+                NoLandSplash(progress: water.progress, strength: water.strength).position(Yard.point(of: water.spot))
+            }
+            if case let .splashing(part, strength) = scene.pair, strength > 0 {
                 NoLandSplash(progress: part, strength: strength).position(Yard.point(of: scene.child))
             }
         }
@@ -55,10 +66,11 @@ struct NoLandYardScene: View {
         let across = Yard.goat.x + (Yard.goatsPuddle.x - Yard.goat.x) * hop
         return ZStack {
             shelter
-            NoLandPuddle(width: 74, fill: isGoingIn > 0.4 ? 0.25 : 1, hasLeaf: false, time: time).position(Yard.goatsPuddle)
+            NoLandPuddle(width: 74, fill: scene.goatFill ?? (isGoingIn > 0.4 ? 0.25 : 1), hasLeaf: false, time: time)
+                .position(Yard.goatsPuddle)
             ArtView(node: NoLandGoat.goat(goat)).scaleEffect(1.02)
                 .position(x: across, y: Yard.goat.y + 2 - 46 * hop * (1 - hop) * 2)
-            if isGoingIn > 0.4 {
+            if isGoingIn > 0.4, scene.goatFill == nil {
                 NoLandSplash(progress: (isGoingIn - 0.4) / 0.6, strength: 4).position(Yard.goatsPuddle)
             }
         }
@@ -81,9 +93,6 @@ struct NoLandYardScene: View {
             goat.isWet = true
             goat.shake = part < 1 ? wave(0.16) * 16 * (1 - part) : 0
             goat.look = ArtVector(x: -0.6, y: 0.5)
-        case .eyeingPuddle:
-            goat.isWet = true
-            goat.look = ArtVector(x: 1, y: 0.8)
         case .goingIn(let part):
             goat.isWet = true
             goat.isInTheAir = part > 0.02 && part < 0.4
@@ -98,16 +107,16 @@ struct NoLandYardScene: View {
 
     private var theTwo: some View {
         let ground = Yard.point(of: scene.child)
-        let scale = 1.48 * Yard.depth(scene.child.y)
+        let scale = 1.48 * scene.figures * Yard.depth(scene.child.y)
         // He is on the side with more room.
-        let side = scene.child.x < 0.5 ? 1.0 : -1
+        let across = scene.across ?? (scene.child.x < 0.5 ? 1.0 : -1), side = across < 0 ? -1.0 : 1
         let hop = if case .hopping(let part) = scene.pair { 4 * part * (1 - part) } else { 0.0 }
         let step = if case .walking(let steps) = scene.pair { abs(GameMotion.wave(steps / 2)) } else { 0.0 }
         let bend = if case .bending(let part) = scene.pair { part } else { 0.0 }
-        let lift = (18 * hop + 4 * step) * scale
+        let lift = (18 * scene.jump * hop + 4 * step) * scale
         let childScale = NoLandChildArt.scale(cast)
         let hand = NoLandChildArt.heldHand(cast, stance, side: side)
-        let dadCentre = CGPoint(x: ground.x + side * 47 * scale, y: ground.y - 69 * scale - 3)
+        let dadCentre = CGPoint(x: ground.x + across * 47 * scale, y: ground.y - 69 * scale - 3)
         let dadsHand = ArtVector(
             x: (hand.x * childScale * scale + ground.x - dadCentre.x) / scale + side * 3,
             y: (hand.y * childScale * (1 - 0.1 * bend) * scale + ground.y - dadCentre.y) / scale
@@ -116,9 +125,11 @@ struct NoLandYardScene: View {
         var still = pose
         still.bob = 0
         return ZStack {
-            ForEach([0.0, side * 47], id: \.self) { across in
-                Ellipse().fill(.black.opacity(0.14)).frame(width: (across == 0 ? 36 : 54) * scale, height: 9 * scale)
-                    .position(x: ground.x + across * scale, y: ground.y)
+            ForEach([false, true], id: \.self) { isDad in
+                // Smaller while they are up.
+                Ellipse().fill(.black.opacity(0.14))
+                    .frame(width: (isDad ? 54 : 36) * scale * (1 - 0.3 * hop), height: 9 * scale * (1 - 0.3 * hop))
+                    .position(x: ground.x + (isDad ? across * 47 : 0) * scale, y: ground.y)
             }
             ArtView(node: withoutShadow(NoLandDadArt.inTheYard(
                 cast.dad, hand: dadsHand, isOnRight: side > 0, isSplashing: isSplashing, pose: still
@@ -163,7 +174,7 @@ struct NoLandYardScene: View {
         case .hopping: child.isLaughing = true
         case .splashing:
             child.isLaughing = true
-            child.eyes = .shut
+            child.hasShutEyes = true
         }
         return child
     }

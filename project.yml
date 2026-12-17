@@ -77,8 +77,10 @@ targets:
           UIImageName: LaunchLogo
           UIImageRespectsSafeAreaInsets: true
         NSCameraUsageDescription: Take a photo for an entry. Photos stay on this device.
-        # The Swamp's night reads the phone's tilt (ADR-0133 §10). No permission is asked today.
-        NSMotionUsageDescription: Rock the baby or tip the bottle by gently tilting your phone. Nothing is stored.
+        # The worlds' toys move at the screen's own rate, up to 120 frames a second (ADR-0146 §4).
+        CADisableMinimumFrameDurationOnPhone: true
+        # The Swamp's toy reads the phone's tilt (ADR-0146 §4). No permission is asked today.
+        NSMotionUsageDescription: Rock the baby by gently tilting your phone. Nothing is stored.
         # The share sheet's "Save Video" for a saga film (ADR-0036 §6).
         NSPhotoLibraryAddUsageDescription: Save your saga film to Photos.
         # An exported saga, `.dadsaga` (ADR-0057 §3): public.content lets it go over AirDrop. Opening one with the app

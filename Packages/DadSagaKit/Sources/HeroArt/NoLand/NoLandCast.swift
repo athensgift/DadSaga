@@ -1,6 +1,6 @@
 import DesignSystem
 
-/// Who is in the rainy day (ADR-0143 §1): the dad's own hero and the child, with the look each has everywhere.
+/// Who is in the puddles (ADR-0146 §1): the dad's own hero and the child, with the look each has everywhere.
 public struct NoLandCast: Equatable, Sendable {
     let dad: GameDad
     /// A toddler's or a preschooler's, as on home. An older one's dad finds the game on the map: drawn as a preschooler.

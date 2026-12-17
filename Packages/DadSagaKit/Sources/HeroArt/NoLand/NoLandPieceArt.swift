@@ -5,37 +5,11 @@ public enum NoLandBoots: CaseIterable, Hashable, Sendable { case stripes, spots,
 
 public enum NoLandCoat: CaseIterable, Hashable, Sendable { case plain, spots, stripes }
 
-public enum NoLandPiece: Hashable, Sendable {
-    case boots(NoLandBoots)
-    /// One of the chosen, in his hand, for the foot it holds out.
-    case boot(NoLandBoots, isFirst: Bool)
-    case woollyHat, rainHat, bucket
-}
-
-/// The pieces by themselves, each with its middle at zero, in the figures' units.
+/// The pieces by themselves, in the figures' units.
 enum NoLandPieceArt {
-    static func piece(_ piece: NoLandPiece) -> ArtNode {
-        switch piece {
-        case .boots(let boots): pair(boots)
-        case let .boot(boots, isFirst): .group("boots", [boot(boots, toe: isFirst ? -1 : 1)], y: 8)
-        case .woollyHat: woollyHat
-        case .rainHat: rainHat
-        case .bucket: uprightBucket
-        }
-    }
-
     private static let edge = ArtPaint.strokeBorder(.ink(.ink, 0.28), ArtStroke(width: 1))
 
     // MARK: Boots
-
-    /// Side by side as they should be: the toes a little towards each other.
-    static func pair(_ boots: NoLandBoots) -> ArtNode {
-        .group("boots", [
-            placed(boot(boots, toe: 1), "left", x: -12), placed(boot(boots, toe: -1), "right", x: 12)
-        ], y: 8)
-    }
-
-    private static func placed(_ node: ArtNode, _ part: String, x: Double) -> ArtNode { node.placed(part, x: x) }
 
     /// One boot, standing on zero. `toe`: which way it points, -1 left, 1 right. On its own foot it points a little in, and
     /// on the other one it points out.
@@ -75,7 +49,7 @@ enum NoLandPieceArt {
         return .group("boot", parts)
     }
 
-    // MARK: Hats
+    // MARK: The goat's hat
 
     static let woollyHat = ArtNode.group("woollyHat", [
         .shape("dome", .ellipseArc(start: 0.5, end: 1), 27, 34, .solid(.ink(.orange)), y: 8),
@@ -86,21 +60,12 @@ enum NoLandPieceArt {
         .shape("rib.\(index)", .capsule, 1.2, 6, .solid(.ink(.highlight, 0.4)), x: x, y: 7.5)
     } + pompom(y: -11))
 
-    /// What is left of the hat for the last picture too.
-    static func pompom(y: Double) -> [ArtNode] {
+    private static func pompom(y: Double) -> [ArtNode] {
         [
             .shape("pompom", .circle, 10, 10, .solid(.ink(.highlight)), y: y),
             .shape("pompomEdge", .circle, 10, 10, edge, y: y)
         ]
     }
-
-    /// A fisherman's, with a wide brim and nothing to tie it.
-    static let rainHat = ArtNode.group("rainHat", [
-        .shape("brim", .ellipse, 40, 11, .solid(.ink(.gold)), y: 7),
-        .shape("brimEdge", .ellipse, 40, 11, edge, y: 7),
-        .shape("dome", .ellipseArc(start: 0.5, end: 1), 25, 30, .solid(.ink(.gold)), y: 7),
-        .shape("band", .capsule, 25, 3.4, .solid(.ink(.orange)), y: 4.5)
-    ])
 
     // MARK: The bucket
 
@@ -109,17 +74,6 @@ enum NoLandPieceArt {
         let height = width * 0.78
         return .group("bucket", bucketSide(width: width, height: height) + [star(y: -height * 0.5, width: width)])
     }
-
-    /// With its opening up, as it stands among the beach things.
-    private static let uprightBucket: ArtNode = {
-        let width = 23.0, height = width * 0.78
-        return .group("bucket", [
-            .shape("handle", .ellipseArc(start: 0.5, end: 1), width * 0.98, width * 1.05,
-                   .stroke(.ink(.highlight), ArtStroke(width: 2.2, cap: .round)), y: -height / 2),
-            .group("upright", bucketSide(width: width, height: height), y: -height / 2, rotation: .degrees(180)),
-            star(y: 0, width: width)
-        ])
-    }()
 
     private static func bucketSide(width: Double, height: Double) -> [ArtNode] {
         [

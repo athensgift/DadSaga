@@ -8,8 +8,6 @@ import SwiftUI
 /// flat, and on an iPad, it is one column again (ADR-0043, ADR-0066).
 /// The map and Settings are tabs of their own.
 public struct HomeView: View {
-    public typealias MakeGame = @MainActor (GameInvitation.Game) -> OpenGame
-
     @State var viewModel: HomeViewModel
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -40,24 +38,25 @@ public struct HomeView: View {
     /// The shown world's game, full screen.
     @State var openGame: OpenGame?
     let makeSagaFilm: SagaFilmSheet.MakeViewModel
-    let makeGame: MakeGame?
+    let offersGames: Bool
     let pendingLink: PendingLink?
     let onLinkHandled: @MainActor (PendingLink) -> Void
 
     /// - Parameters:
     ///   - makeSagaFilm: builds the film sheet for the film home offers.
-    ///   - makeGame: builds the game of an invitation; `nil` in a build that doesn't offer them yet (ADR-0136 §3).
+    ///   - offersGames: whether home has a way into the shown world's game: not in a build that doesn't carry them
+    ///     yet (ADR-0133 §11).
     ///   - pendingLink: a link from outside the app (the widget) to open; `onLinkHandled` gets it once it is open.
     public init(
         viewModel: HomeViewModel,
         makeSagaFilm: @escaping SagaFilmSheet.MakeViewModel,
-        makeGame: MakeGame? = nil,
+        offersGames: Bool = false,
         pendingLink: PendingLink? = nil,
         onLinkHandled: @escaping @MainActor (PendingLink) -> Void = { _ in }
     ) {
         _viewModel = State(initialValue: viewModel)
         self.makeSagaFilm = makeSagaFilm
-        self.makeGame = makeGame
+        self.offersGames = offersGames
         self.pendingLink = pendingLink
         self.onLinkHandled = onLinkHandled
     }
@@ -200,8 +199,8 @@ public struct HomeView: View {
             WorldHeader(content: content) {
                 Task { await viewModel.showWorld(id: nil) }
             }
-            if let makeGame, let invitation = content.gameInvitation {
-                GameInvitationCard(invitation: invitation) { openGame = makeGame(invitation.game) }
+            if offersGames, let invitation = content.gameInvitation {
+                GameInvitationCard(invitation: invitation) { openGame = OpenGame(invitation) }
             }
             if let emptyMessage = content.emptyMessage {
                 // With no world to show, the arrival line goes with the message, centred under it.

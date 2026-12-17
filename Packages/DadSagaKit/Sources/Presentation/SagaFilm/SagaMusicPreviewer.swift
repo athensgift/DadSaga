@@ -11,8 +11,8 @@ public struct SagaMusicPreviewer: SagaMusicPreviewing {
 
     public init() {}
 
-    public func play(_ url: URL, seconds: Double, volume: Double) async {
-        await deck.play(url, seconds: seconds, volume: volume, fadeSeconds: Self.fadeSeconds)
+    public func play(_ url: URL, seconds: Double) async {
+        await deck.play(url, seconds: seconds, fadeSeconds: Self.fadeSeconds)
     }
 }
 
@@ -25,14 +25,13 @@ private actor Deck {
 
     private var current: AVAudioPlayer?
 
-    func play(_ url: URL, seconds: Double, volume: Double, fadeSeconds: Double) async {
+    func play(_ url: URL, seconds: Double, fadeSeconds: Double) async {
         // A preview stopped before it began plays nothing: playing would pause another app's audio for no sound. It
         // also leaves alone a newer preview that reached the deck first.
         guard !Task.isCancelled else { return }
         current?.stop()
         guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
         current = player
-        player.volume = Float(volume)
         defer {
             player.stop()
             if current === player { current = nil }

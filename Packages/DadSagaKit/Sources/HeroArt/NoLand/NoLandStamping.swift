@@ -32,10 +32,37 @@ public struct NoLandStamping: Equatable, Sendable {
         case watching
         /// The water reached it: it shakes itself.
         case wet(Double)
-        /// At the one puddle on its own side.
-        case eyeingPuddle
+        /// Into the one puddle on its own side.
         case goingIn(Double)
     }
+
+    /// Water in the air, wherever they are by then.
+    public struct Water: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let spot: NoLandYard.Spot
+        public let strength: Int
+        public var progress: Double
+
+        public init(id: Int, spot: NoLandYard.Spot, strength: Int, progress: Double = 0) {
+            self.id = id
+            self.spot = spot
+            self.strength = strength
+            self.progress = progress
+        }
+    }
+
+    public var waters: [Water] = []
+    /// Where the dad stands beside the child, from -1, left, to 1, right; `nil` as the yard decides.
+    public var across: Double?
+    /// How high a hop goes, 1 as drawn.
+    public var jump = 1.0
+    /// A puddle that calls him, and how far its ring has come.
+    public var calling: (Int, Double)? { get { call.map { ($0.index, $0.part) } } set { call = newValue.map(Call.init) } }
+    private var call: Call?
+    private struct Call: Equatable { let index: Int, part: Double }
+    public var goatFill: Double?
+    /// How large the two of them are, 1 as drawn.
+    public var figures = 1.0
 
     public var puddles: [Puddle]
     /// Where the child is. With Reduce Motion the caller moves it from one place to the next, and never on the way: each
@@ -73,7 +100,7 @@ public struct NoLandStamping: Equatable, Sendable {
         switch goat {
         case .wet(let part): scene.goat = .wet(part < 1 ? 0.5 : 1)
         case .goingIn(let part): scene.goat = .goingIn(part < 0.4 ? 0 : 0.6)
-        case .watching, .eyeingPuddle: break
+        case .watching: break
         }
         return scene
     }
@@ -88,7 +115,6 @@ public struct NoLandStamping: Equatable, Sendable {
         let goat = switch goat {
         case .watching: 0
         case .wet: 1
-        case .eyeingPuddle: 2
         case .goingIn(let part): part < 0.4 ? 3 : 4
         }
         let place = Int(child.x * 100) * 100 + Int(child.y * 100)

@@ -371,7 +371,7 @@ extension SagaFilmViewModel {
         listens += 1
         let current = listens
         listening = Task { [previewer, weak self] in
-            await previewer.play(url, seconds: Self.previewSeconds, volume: 1)
+            await previewer.play(url, seconds: Self.previewSeconds)
             self?.endListening(current)
         }
     }

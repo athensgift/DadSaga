@@ -1,4 +1,3 @@
-import CoreGraphics
 import Testing
 @testable import HeroArt
 
@@ -34,7 +33,7 @@ struct GameArtTests {
         }
     }
 
-    @Test("Given any dad, when calm, worried or with his eyes closed, then each is a face of its own, and not his smile")
+    @Test("Given any dad, when calm or with his eyes closed, then each is a face of its own, and not his smile")
     func faces() {
         for dad in Self.dads {
             let smiling = HeroFigureArt.figure(
@@ -42,8 +41,7 @@ struct GameArtTests {
                 isCheering: false
             )
             let faces = [
-                smiling, GameDadArt.quiet(dad, pose: .rest), GameDadArt.quiet(dad, isWorried: true, pose: .rest),
-                GameDadArt.quiet(dad, hasClosedEyes: true, pose: .rest)
+                smiling, GameDadArt.quiet(dad, pose: .rest), GameDadArt.quiet(dad, hasClosedEyes: true, pose: .rest)
             ]
             for (index, face) in faces.enumerated() {
                 #expect(!faces.dropFirst(index + 1).contains(face), "\(dad.style), \(dad.features): \(index)")
@@ -52,17 +50,17 @@ struct GameArtTests {
         }
     }
 
-    @Test("Given a stage of any size, when asked for the horizon, then it is inside it, where the drawing's water begins")
-    func horizon() {
-        let full = CGSize(
-            width: GameStage.designSize.width, height: GameStage.designSize.height + GameStage.headroom
-        )
-        #expect(GameStage.horizon(in: full) == GameStage.headroom + GameStage.waterline)
-        // Narrow: the drawing stands at the bottom.
-        #expect(GameStage.horizon(in: CGSize(width: 195, height: 600)) == 494)
-        #expect(GameStage.horizon(in: .zero) == 0)
-        for size in [CGSize(width: 800, height: 1), CGSize(width: 1, height: 800)] {
-            #expect((0...size.height).contains(GameStage.horizon(in: size)))
+    @Test("Given a teddy that turns to the light, when drawn, then its face goes to that side, in the same order")
+    func teddyTurns() throws {
+        func across(_ turned: Double) -> [Double] {
+            let teddy = GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned))
+            checkNodeRules(teddy, "turned \(turned)")
+            return ["eye.left", "nose", "eye.right"].compactMap { teddy.node(at: ["head", $0])?.offset.x }
         }
+        // The Harbour's teddy faces us.
+        #expect(across(0) == [-10.5, 0, 10.5])
+        let turned = across(1)
+        try #require(turned.count == 3)
+        #expect(zip(across(0), turned).allSatisfy { $0 < $1 } && turned[0] < turned[1] && turned[1] < turned[2])
     }
 }

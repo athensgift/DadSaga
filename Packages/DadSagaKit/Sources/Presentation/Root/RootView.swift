@@ -21,7 +21,7 @@ public struct RootView: View {
     private let makeHome: MakeHome
     private let makeTimeline: MakeTimeline
     private let makeSagaFilm: SagaFilmSheet.MakeViewModel
-    private let makeGame: HomeView.MakeGame?
+    private let offersGames: Bool
     private let makeSettings: MakeSettings
     private let makeDataImport: MakeDataImport
     private let settingsPages: SettingsPages
@@ -37,7 +37,7 @@ public struct RootView: View {
         makeHome: @escaping MakeHome,
         makeTimeline: @escaping MakeTimeline,
         makeSagaFilm: @escaping SagaFilmSheet.MakeViewModel,
-        makeGame: HomeView.MakeGame? = nil,
+        offersGames: Bool = false,
         makeSettings: @escaping MakeSettings,
         makeDataImport: @escaping MakeDataImport,
         settingsPages: SettingsPages,
@@ -49,7 +49,7 @@ public struct RootView: View {
         self.makeHome = makeHome
         self.makeTimeline = makeTimeline
         self.makeSagaFilm = makeSagaFilm
-        self.makeGame = makeGame
+        self.offersGames = offersGames
         self.makeSettings = makeSettings
         self.makeDataImport = makeDataImport
         self.settingsPages = settingsPages
@@ -82,7 +82,7 @@ public struct RootView: View {
                         home: HomeView(
                             viewModel: home,
                             makeSagaFilm: makeSagaFilm,
-                            makeGame: makeGame,
+                            offersGames: offersGames,
                             pendingLink: viewModel.pendingLink,
                             onLinkHandled: { viewModel.linkHandled($0) }
                         ),

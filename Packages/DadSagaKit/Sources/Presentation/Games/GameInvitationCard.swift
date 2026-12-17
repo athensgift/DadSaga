@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import WorldToys
 
 /// The way into the shown world's game, under the world's header (ADR-0136 §3). An invitation, not a card to complete: it
 /// never says whether he has played.
@@ -36,5 +37,7 @@ struct GameInvitationCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        // So that the toy's shader, if it has one, is ready as he opens it.
+        .task(id: invitation.game) { WorldToy(invitation.game).warmUp() }
     }
 }

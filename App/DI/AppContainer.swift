@@ -26,10 +26,7 @@ final class AppContainer {
     /// What the film sheet remembers: the dates switch and the music (ADR-0041 §5, ADR-0046 §4). Starting over keeps it.
     private let sagaFilmChoices: any SagaFilmChoicesRepository
     /// The saga film's music, from the bundle only the app carries (ADR-0036 §8).
-    private(set) lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
-    /// The phone's tilt, for the Swamp's night: Core Motion wants one manager for the whole app.
-    private(set) lazy var rockingSensor = MotionRockingSensor()
-    let lastGames = LastGames()
+    private lazy var soundtrackRepository: any SoundtrackRepository = BundledSoundtrackRepository(bundle: SagaMusic.bundle)
     /// Draws and writes the films, each into a temporary folder of its own. One for the whole app: each sheet deletes
     /// its film, and launch what a crash left (ADR-0130).
     private lazy var sagaFilmRenderer = SagaFilmRenderer(
@@ -358,5 +355,16 @@ extension AppContainer {
     func discardLeftoverExports() {
         let makeCopy = makeSagaCopyUseCase
         Task { await makeCopy.discardCopies() }
+    }
+}
+
+extension AppContainer {
+    /// Whether home has a way into the worlds' games: in debug builds only, until a release carries them (ADR-0133 §11).
+    var offersGames: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
     }
 }
