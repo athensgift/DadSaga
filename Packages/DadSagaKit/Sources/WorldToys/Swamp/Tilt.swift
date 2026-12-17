@@ -19,7 +19,7 @@ final class Tilt {
     /// How abruptly, 0 to 1.
     private(set) var rough = 0.0
 
-    func read(_ dt: Double) {
+    func read(_ step: Double) {
         #if os(iOS)
         let sensor = Self.sensor
         guard sensor.isDeviceMotionAvailable else { return }
@@ -29,20 +29,24 @@ final class Tilt {
             rest = nil
         }
         guard let motion = sensor.deviceMotion else { return }
-        let side = side(of: motion.gravity)
+        let push = motion.userAcceleration, jolt = (push.x * push.x + push.y * push.y + push.z * push.z).squareRoot()
+        feel(side: side(of: motion.gravity), jolt: jolt, step)
+        #endif
+    }
+
+    /// `side`: how far it is tipped, -1 to 1. `jolt`: how strongly it is pushed, in g.
+    func feel(side: Double, jolt: Double, _ step: Double) {
         let resting = rest ?? side
         // Where he holds it becomes the middle again, slowly.
-        rest = resting + (side - resting) * min(1, dt / 4)
+        rest = resting + (side - resting) * min(1, step / 4)
         if rest == resting { last = side }
-        let speed = abs(side - last) / max(dt, 0.004)
+        let speed = abs(side - last) / max(step, 0.004)
         last = side
         lean = min(1, max(-1, (side - resting) / 0.2))
         let wish = min(1, max(0, (speed - 0.06) / 0.15))
-        moving += (wish - moving) * min(1, dt * (wish > moving ? 6 : 0.7))
-        let push = motion.userAcceleration, jolt = (push.x * push.x + push.y * push.y + push.z * push.z).squareRoot()
+        moving += (wish - moving) * min(1, step * (wish > moving ? 6 : 0.7))
         let much = min(1, max(0, (jolt - 0.55) / 0.5))
-        rough += (much - rough) * min(1, dt * (much > rough ? 12 : 2))
-        #endif
+        rough += (much - rough) * min(1, step * (much > rough ? 12 : 2))
     }
 
     func stop() {
