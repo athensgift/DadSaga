@@ -14,15 +14,8 @@ public struct NoLandStage: View {
     }
 
     public var body: some View {
-        // With Reduce Motion each step of the picture fades into the next.
-        let step = reduceMotion ? scene.settled.step : 0
         GameCanvas(isResting: reduceMotion || isStill, light: .light) { time in
-            ZStack {
-                NoLandYardScene(cast: cast, scene: reduceMotion ? scene.settled : scene, time: time)
-                    .id(step)
-                    .transition(.opacity)
-            }
-            .animation(.easeInOut(duration: 0.45), value: step)
+            NoLandYardScene(cast: cast, scene: scene, time: time)
         }
     }
 }

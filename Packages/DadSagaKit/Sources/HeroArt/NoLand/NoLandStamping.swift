@@ -24,8 +24,8 @@ public struct NoLandStamping: Equatable, Sendable {
         case bending(Double)
         /// A hop, side by side: how far it has come.
         case hopping(Double)
-        /// In the puddle: how far the water has come, and how much of it, from 1 to 3.
-        case splashing(Double, strength: Int)
+        /// Just landed in a puddle, laughing.
+        case splashing
     }
 
     public enum Goat: Equatable, Sendable {
@@ -52,72 +52,32 @@ public struct NoLandStamping: Equatable, Sendable {
     }
 
     public var waters: [Water] = []
-    /// Where the dad stands beside the child, from -1, left, to 1, right; `nil` as the yard decides.
-    public var across: Double?
-    /// How high a hop goes, 1 as drawn.
+    /// Where the dad stands beside the child, from -1, left, to 1, right.
+    public var across = 1.0
+    /// How high a hop goes, 1 as drawn. 0 with Reduce Motion: no foot or hoof leaves the ground, and water fades where it is.
     public var jump = 1.0
     /// A puddle that calls him, and how far its ring has come.
     public var calling: (Int, Double)? { get { call.map { ($0.index, $0.part) } } set { call = newValue.map(Call.init) } }
     private var call: Call?
     private struct Call: Equatable { let index: Int, part: Double }
-    public var goatFill: Double?
-    /// How large the two of them are, 1 as drawn.
-    public var figures = 1.0
+    /// How full the goat's own puddle is.
+    public var goatFill = 1.0
 
     public var puddles: [Puddle]
-    /// Where the child is. With Reduce Motion the caller moves it from one place to the next, and never on the way: each
-    /// place is a picture of its own, and fades into the other.
+    /// Where the child is.
     public var child: NoLandYard.Spot
     public var pair: Pair
     public var prints: [NoLandYard.Spot]
     public var goat: Goat
-    public var coat: NoLandCoat
-    public var boots: [NoLandBoots]
 
     public init(
-        puddles: [Puddle], child: NoLandYard.Spot, pair: Pair, prints: [NoLandYard.Spot] = [], goat: Goat, coat: NoLandCoat,
-        boots: [NoLandBoots]
+        puddles: [Puddle], child: NoLandYard.Spot, pair: Pair = .standing, prints: [NoLandYard.Spot] = [],
+        goat: Goat = .watching
     ) {
         self.puddles = puddles
         self.child = child
         self.pair = pair
         self.prints = prints
         self.goat = goat
-        self.coat = coat
-        self.boots = boots
-    }
-
-    /// With Reduce Motion: going in is two still pictures, beside the puddle and in it.
-    var settled: Self {
-        var scene = self
-        switch pair {
-        case .walking: scene.pair = .standing
-        case .hopping: scene.pair = .standing
-        case .bending(let part): scene.pair = part > 0 ? .bending(1) : .standing
-        case .splashing(_, let strength): scene.pair = .splashing(0.3, strength: strength)
-        case .standing: break
-        }
-        switch goat {
-        case .wet(let part): scene.goat = .wet(part < 1 ? 0.5 : 1)
-        case .goingIn(let part): scene.goat = .goingIn(part < 0.4 ? 0 : 0.6)
-        case .watching: break
-        }
-        return scene
-    }
-
-    /// A number for each settled picture: where it changes, the picture fades.
-    var step: Int {
-        let pair = switch pair {
-        case .standing, .walking, .hopping: 0
-        case .bending: 1
-        case .splashing: 2
-        }
-        let goat = switch goat {
-        case .watching: 0
-        case .wet: 1
-        case .goingIn(let part): part < 0.4 ? 3 : 4
-        }
-        let place = Int(child.x * 100) * 100 + Int(child.y * 100)
-        return 1000 * (place + 1) + goat * 4 + pair
     }
 }

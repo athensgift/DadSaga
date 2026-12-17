@@ -17,27 +17,19 @@ enum NoLandChildArt {
         var isLaughing = false
     }
 
-    /// What it wears.
-    struct Outfit: Equatable {
-        var coat = NoLandCoat.plain
-        /// In the order they went on: each on the other foot than its own.
-        var boots: [NoLandBoots] = []
-        var hasBucket = false
-    }
-
-    static func child(_ cast: NoLandCast, _ pose: Pose, wearing outfit: Outfit, idle: HeroPose = .rest) -> ArtNode {
+    static func child(_ cast: NoLandCast, _ pose: Pose, idle: HeroPose = .rest) -> ArtNode {
         let size = ChildFigureArt.Proportions(cast.childStage)
-        let body = NoLandChildBody(cast: cast, pose: pose, outfit: outfit)
+        let body = NoLandChildBody(cast: cast, pose: pose)
         var features = cast.childFeatures
         // Down both sides of the face it would read as the bucket's handle.
-        if outfit.hasBucket, features.accessory == .headband { features.accessory = .off }
+        if features.accessory == .headband { features.accessory = .off }
         var head = GameChildHead.parts(
             stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, features: features,
             look: pose.look, isLaughing: pose.isLaughing, idle: idle
         ).map { part -> ArtNode in
             part.part == "face" && pose.hasShutEyes ? shutting(part) : part
         }
-        if outfit.hasBucket { head.append(bucket(cast, size)) }
+        head.append(bucket(cast, size))
         let placed = head.map { part -> ArtNode in
             var part = part
             part.offset = ArtVector(x: part.offset.x + body.head.x, y: part.offset.y + body.head.y)
@@ -54,7 +46,7 @@ enum NoLandChildArt {
 
     /// The shoulders' height over the ground, in its own units: a hand that holds his finger stays under it.
     static func shoulder(_ cast: NoLandCast, _ stance: Stance) -> Double {
-        NoLandChildBody(cast: cast, pose: Pose(stance: stance), outfit: Outfit()).shoulder
+        NoLandChildBody(cast: cast, pose: Pose(stance: stance)).shoulder
     }
 
     /// Where its hand is when it holds his finger in the yard: level with its shoulder, never over it. `side`: -1 left, 1 right.
@@ -93,12 +85,10 @@ enum NoLandChildArt {
 struct NoLandChildBody {
     let cast: NoLandCast
     let pose: NoLandChildArt.Pose
-    let outfit: NoLandChildArt.Outfit
 
     private static let sides: [(name: String, side: Double)] = [("left", -1), ("right", 1)]
     private var size: ChildFigureArt.Proportions { ChildFigureArt.Proportions(cast.childStage) }
     private var skin: ArtPaint { .solid(.skin(cast.childSkin, .base)) }
-    private var look: (base: ArtColor, shade: ArtColor) { NoLandPieceArt.coatColors(outfit.coat) }
     private var coat: ArtSize { ArtSize(width: size.torso.width + 2, height: size.torso.height + 4) }
 
     private var torsoBottom: Double { -size.legHeight + 3 }
@@ -112,16 +102,16 @@ struct NoLandChildBody {
     var raised: [ArtNode] { arms(raised: true) }
 
     private var torso: ArtNode {
-        var coat = NoLandPieceArt.coat(outfit.coat, size: coat)
+        var coat = NoLandPieceArt.coat(size: coat)
         coat.offset = ArtVector(x: 0, y: (torsoTop + torsoBottom) / 2)
         return coat
     }
 
     // MARK: Legs
 
-    /// A boot on each foot. The first goes on its left foot as we see it.
+    /// A boot on each foot, no two alike and each on the other foot than its own. The first is on its left as we see it.
     private var legs: [ArtNode] {
-        zip(Self.sides, outfit.boots).flatMap { named, boots -> [ArtNode] in
+        zip(Self.sides, NoLandBoots.allCases).flatMap { named, boots -> [ArtNode] in
             let (name, side) = named
             let foot = foot(side)
             let trousers = ArtPaint.solid(.ink(.cloth))
@@ -157,7 +147,7 @@ struct NoLandChildBody {
             let start = ArtVector(x: side * (coat.width / 2 - 2), y: shoulder), end = hand(side)
             let wrist = ArtVector(x: start.x + (end.x - start.x) * 0.8, y: start.y + (end.y - start.y) * 0.8)
             let arm: [ArtNode] = [
-                .limb("sleeve.\(name)", from: start, to: wrist, width: 9.5, .solid(look.base)),
+                .limb("sleeve.\(name)", from: start, to: wrist, width: 9.5, .solid(NoLandPieceArt.coatColor)),
                 .limb("sleeveEdge.\(name)", from: start, to: wrist, width: 9.5,
                       .strokeBorder(.ink(.ink, 0.22), ArtStroke(width: 1)))
             ]
