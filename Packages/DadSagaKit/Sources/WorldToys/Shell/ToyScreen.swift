@@ -6,7 +6,7 @@ import SwiftUI
 /// toy its frames, his finger and the taps, and takes them away as the app leaves the screen or the toy closes.
 struct ToyScreen<T: Toy, Backdrop: View, Picture: View, Front: View>: View {
     let toy: T
-    /// How much of an upright screen the picture stands on; below it is room for the thumb. On its side, nearly all of it.
+    /// How much of an upright screen the picture stands on (`ToyStage`).
     let height: Double
     /// From a point on the stage to the picture's own units.
     let place: (CGPoint, CGSize) -> CGPoint
@@ -25,8 +25,7 @@ struct ToyScreen<T: Toy, Backdrop: View, Picture: View, Front: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let size = proxy.size
-            let high = size.height * (size.width > size.height ? 0.97 : height)
+            let size = proxy.size, high = ToyStage.frame(in: size, height: height).height
             ZStack(alignment: .top) {
                 backdrop(stage)
                 picture(stage).frame(width: size.width, height: high)
@@ -37,7 +36,7 @@ struct ToyScreen<T: Toy, Backdrop: View, Picture: View, Front: View>: View {
             .gesture(finger)
             // Also when the system takes the touch away, which `onEnded` doesn't tell.
             .onChange(of: isTouching) { if !isTouching { session.lose(toy) } }
-            .onChange(of: size, initial: true) { stage = CGRect(x: 0, y: 0, width: size.width, height: high) }
+            .onChange(of: size, initial: true) { stage = ToyStage.frame(in: size, height: height) }
         }
         .ignoresSafeArea()
         .onChange(of: isHapticsEnabled, initial: true) { haptics.isOn = isHapticsEnabled }

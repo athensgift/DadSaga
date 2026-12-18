@@ -1,7 +1,7 @@
 import Foundation
 
 /// The blades as they are drawn: all of them, and once more those in front of whoever is in the grass.
-extension PlainsTurf {
+extension PlainsGrass {
     /// Whom the grass covers up to the knees: where it stands, how wide it is and how high it shows over the grass.
     struct Standing { let place: CGPoint; let half, high: Double }
 

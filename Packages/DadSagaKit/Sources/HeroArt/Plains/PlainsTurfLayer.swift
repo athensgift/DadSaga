@@ -7,8 +7,8 @@ struct PlainsBladeInstance {
 }
 
 /// One oval: a petal, or a drop of dew in the air.
-struct PlainsOvalInstance {
-    var centre, half: SIMD2<Float>
+package struct PlainsOvalInstance {
+    package var centre, half: SIMD2<Float>
     var turn, water: Float
     var spare = SIMD2<Float>.zero
     var color: SIMD4<Float>
@@ -49,26 +49,25 @@ struct PlainsTurfLayer: UIViewRepresentable {
     let blades: [PlainsBladeInstance]
     let ovals: [PlainsOvalInstance]
     let light: PlainsLight
+    let passes: MetalPasses?
 
-    func makeUIView(context: Context) -> PlainsTurfSurface { PlainsTurfSurface() }
-    func updateUIView(_ view: PlainsTurfSurface, context: Context) { view.draw(blades, ovals, light) }
+    func makeUIView(context: Context) -> PlainsTurfSurface { PlainsTurfSurface(isReady: passes != nil) }
+    func updateUIView(_ view: PlainsTurfSurface, context: Context) { view.draw(blades, ovals, light, passes) }
 }
 
 final class PlainsTurfSurface: UIView {
     override static var layerClass: AnyClass { CAMetalLayer.self }
     private var metal: CAMetalLayer? { layer as? CAMetalLayer }
     private var smooth: (any MTLTexture)?
-    private let shader = ToyShader.plainsTurf
 
-    init() {
+    init(isReady: Bool) {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         isOpaque = false
         // Over the plain lawn: at once where the shader is ready, else it comes up as it gets there.
-        alpha = shader.pipelines == nil ? 0 : 1
-        shader.warmUp()
-        metal?.device = shader.device
-        metal?.pixelFormat = ToyShader.pixels
+        alpha = isReady ? 1 : 0
+        metal?.device = MTLCreateSystemDefaultDevice()
+        metal?.pixelFormat = MetalPasses.pixels
         metal?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         metal?.isOpaque = false
         metal?.presentsWithTransaction = true
@@ -77,11 +76,11 @@ final class PlainsTurfSurface: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("Made in code only") }
 
-    func draw(_ blades: [PlainsBladeInstance], _ ovals: [PlainsOvalInstance], _ light: PlainsLight) {
+    func draw(_ blades: [PlainsBladeInstance], _ ovals: [PlainsOvalInstance], _ light: PlainsLight, _ passes: MetalPasses?) {
         let scale = window?.screen.scale ?? 3, wide = bounds.width * scale, high = bounds.height * scale
-        guard let metal, let device = metal.device, let queue = shader.queue, let pipelines = shader.pipelines,
-              wide > 1, high > 1, light.size.x > 1
-        else { return }
+        guard let metal, let passes, wide > 1, high > 1, light.size.x > 1 else { return }
+        let device = passes.device, queue = passes.queue, pipelines = passes.pipelines
+        if metal.device !== device { metal.device = device }
         metal.contentsScale = scale
         if metal.drawableSize != CGSize(width: wide, height: high) { metal.drawableSize = CGSize(width: wide, height: high) }
         guard let drawable = metal.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }

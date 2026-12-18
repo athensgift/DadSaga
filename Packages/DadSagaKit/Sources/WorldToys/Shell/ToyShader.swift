@@ -1,18 +1,19 @@
+import HeroArt
 import Metal
 import os
 
 /// A toy's shader, compiled on the phone once for every launch and never on the main thread (ADR-0146 §5). Until it is
 /// ready, and for good if it can't be compiled, `pipelines` is `nil` and the toy draws its picture without it.
 @MainActor
-package final class ToyShader {
+final class ToyShader {
     /// One way of drawing with the shader: its two functions, and how what they draw goes on the picture.
-    package struct Pass: Sendable {
+    struct Pass: Sendable {
         let name, vertex, fragment: String
         let samples: Int
         /// Over what is there already, its colours multiplied by its opacity; otherwise in its place.
         let isBlended: Bool
 
-        package init(_ name: String, vertex: String, fragment: String, samples: Int = 1, isBlended: Bool = false) {
+        init(_ name: String, vertex: String, fragment: String, samples: Int = 1, isBlended: Bool = false) {
             self.name = name
             self.vertex = vertex
             self.fragment = fragment
@@ -21,28 +22,34 @@ package final class ToyShader {
         }
     }
 
-    package nonisolated static let pixels = MTLPixelFormat.bgra8Unorm
+    nonisolated static let pixels = MetalPasses.pixels
 
-    package let device = MTLCreateSystemDefaultDevice()
-    package let queue: (any MTLCommandQueue)?
+    let device = MTLCreateSystemDefaultDevice()
+    let queue: (any MTLCommandQueue)?
     /// Each pass by its name: all of them or none.
-    package private(set) var pipelines: [String: any MTLRenderPipelineState]?
+    private(set) var pipelines: [String: any MTLRenderPipelineState]?
 
     private let source: String
     private let passes: [Pass]
     private var compiling: Task<Void, Never>?
 
-    package init(source: String, passes: [Pass]) {
+    init(source: String, passes: [Pass]) {
         self.source = source
         self.passes = passes
         queue = device?.makeCommandQueue()
     }
 
+    /// What a picture draws with, once it is compiled.
+    var compiled: MetalPasses? {
+        guard let device, let queue, let pipelines else { return nil }
+        return MetalPasses(device: device, queue: queue, pipelines: pipelines)
+    }
+
     /// Starts the compiling, the first time.
-    package func warmUp() { _ = started() }
+    func warmUp() { _ = started() }
 
     /// Waits until it is compiled, or has failed.
-    package func compile() async { await started().value }
+    func compile() async { await started().value }
 
     private func started() -> Task<Void, Never> {
         if let compiling { return compiling }

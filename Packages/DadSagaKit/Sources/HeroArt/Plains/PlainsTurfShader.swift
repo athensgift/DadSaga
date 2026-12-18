@@ -1,14 +1,7 @@
-extension ToyShader {
-    /// The Plains' grass. One for the whole app, compiled once (ADR-0146 §5).
-    package static let plainsTurf = ToyShader(source: PlainsTurfShader.source, passes: [
-        Pass("blade", vertex: "bladeVertex", fragment: "bladeFragment", samples: 4, isBlended: true),
-        Pass("oval", vertex: "ovalVertex", fragment: "ovalFragment", samples: 4, isBlended: true)
-    ])
-}
-
-/// The blades, the dew and the light on them.
-enum PlainsTurfShader {
-    static let source = """
+/// The blades, the dew and the light on them: drawn with the passes `blade` (`bladeVertex`, `bladeFragment`) and `oval`
+/// (`ovalVertex`, `ovalFragment`), four samples a pixel, blended. The Plains' toy compiles it (ADR-0146 §5).
+package enum PlainsTurfShader {
+    package static let source = """
     #include <metal_stdlib>
     using namespace metal;
 

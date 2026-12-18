@@ -5,7 +5,7 @@ struct PlainsSky: View, Equatable {
     let sun: Double
 
     static func sun(_ high: Double, in size: CGSize) -> CGPoint {
-        let top = PlainsTurf.top(in: size)
+        let top = PlainsGrass.top(in: size)
         return CGPoint(x: size.width * (0.66 + 0.12 * high), y: top * (0.62 - 0.38 * high))
     }
 
@@ -24,7 +24,7 @@ struct PlainsSky: View, Equatable {
     }
 
     private func draw(in context: GraphicsContext, _ size: CGSize) {
-        let top = PlainsTurf.top(in: size)
+        let top = PlainsGrass.top(in: size)
         drawAir(in: context, size, top)
         drawHills(in: context, size, first: CGRect(x: 30, y: top - 46, width: 250, height: 90),
                   blend(SIMD3(0.74, 0.82, 0.74), SIMD3(0.72, 0.85, 0.76)))

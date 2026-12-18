@@ -224,7 +224,7 @@
   {"name": "support", "catalog": "localization", "key": "Support"},
   {"name": "survival_guide", "catalog": "localization", "key": "Survival guide"},
   {"name": "swamp_night", "catalog": "localization", "key": "A night in the Swamp"},
-  {"name": "swamp_night_detail", "catalog": "localization", "key": "Rock the baby with your finger, or by gently tilting the phone."},
+  {"name": "swamp_night_detail", "catalog": "localization", "key": "Rock the baby with your finger, and lay it in its cot."},
   {"name": "take_a_photo", "catalog": "localization", "key": "Take a photo"},
   {"name": "tell_a_friend", "catalog": "localization", "key": "Tell a friend"},
   {"name": "that_photo_couldnt_be_kept", "catalog": "localization", "key": "That photo couldn't be kept. Please take it again."},

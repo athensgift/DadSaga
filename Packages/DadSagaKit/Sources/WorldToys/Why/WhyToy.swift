@@ -1,4 +1,5 @@
 #if os(iOS)
+import DesignSystem
 import HeroArt
 import SwiftUI
 
@@ -16,7 +17,7 @@ struct WhyToy: View {
             },
             front: { EmptyView() }
         )
-        .background(Color(hex: 0x171733))
+        .background(Color(rgb: 0x171733))
     }
 }
 #endif

@@ -140,6 +140,7 @@ extension Harbour {
         if evening.isFestive, evening.festive > 2.2, voyage.teddy == .away,
            !voyage.hasCome || (voyage.sinceTeddy > 20 && finger.idle < 3) {
             voyage.hasCome = true
+            voyage.isOwnDoing = true
             voyage.teddy = .sailing(isIn: true)
         }
     }

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// The shadows on the wall, and what flies there.
@@ -61,7 +62,7 @@ struct TheatreWall: View {
         layer.opacity = 0.86 * light
         layer.addFilter(.blur(radius: 1.1 * room.scale))
         layer.drawLayer { layer in
-            for part in ink.soft + ink.fine { draw(part, Color(hex: 0x2A1B42), layer) }
+            for part in ink.soft + ink.fine { draw(part, Color(rgb: 0x2A1B42), layer) }
             layer.blendMode = .destinationOut
             for (hole, opacity) in ink.holes { draw(hole, .black.opacity(opacity), layer) }
         }

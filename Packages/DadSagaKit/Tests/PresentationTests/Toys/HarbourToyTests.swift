@@ -139,6 +139,22 @@ struct HarbourToyTests {
         }
     }
 
+    @Test("Given the teddy in his arms, when he leaves it alone, then it goes back by itself and nothing is felt")
+    func teddyGoesByItself() async {
+        await moorTeddy()
+        touchDadsTeddy()
+        pass(Harbour.leapSeconds + 0.2)
+        #expect(sut.voyage.teddy == .held)
+        let before = felt.taps
+        var hasGone = false
+        for _ in 0..<45 {
+            pass(1)
+            await Task.yield()
+            if case .hopping = sut.voyage.teddy { hasGone = true }
+        }
+        #expect(hasGone && sut.voyage.teddy != .held && felt.taps == before)
+    }
+
     @Test("Given nobody touches it, when minutes pass, then the dad does nothing by himself and no teddy comes")
     func leftAlone() async {
         for _ in 0..<1200 {

@@ -41,7 +41,7 @@ extension HomeViewModel {
         guard let players = players(overview) else { return nil }
         return GameInvitation(
             title: strings.text("A night in the Swamp"),
-            detail: strings.text("Rock the baby with your finger, or by gently tilting the phone."),
+            detail: strings.text("Rock the baby with your finger, and lay it in its cot."),
             symbol: "moon.stars.fill",
             closeTitle: strings.text("Close"),
             game: .swamp(players)

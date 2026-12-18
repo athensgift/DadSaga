@@ -12,6 +12,7 @@ struct PlainsToy: View {
             GeometryReader { proxy in
                 Picture(cast: cast, meadow: meadow)
                     .onChange(of: proxy.size, initial: true) { meadow.lay(proxy.size) }
+                    .onAppear { ToyShader.plainsTurf.warmUp() }
             }
         } picture: { _ in
             Color.clear
@@ -20,10 +21,9 @@ struct PlainsToy: View {
         }
     }
 
+    /// The stage is the whole screen, as the meadow is.
     private static func place(_ point: CGPoint, in stage: CGSize) -> CGPoint {
-        // `ToyScreen` gives a stage on its side a little less than the screen's height.
-        let screen = CGSize(width: stage.width, height: stage.width > stage.height / 0.97 ? stage.height / 0.97 : stage.height)
-        let unit = PlainsMeadow.unit(in: screen)
+        let unit = PlainsMeadow.unit(in: stage)
         return CGPoint(x: point.x / unit, y: point.y / unit)
     }
 }
@@ -32,6 +32,8 @@ private struct Picture: View {
     let cast: PlainsCast
     let meadow: Meadow
 
-    var body: some View { PlainsMeadow(turf: meadow.turf, cast: cast, scene: meadow.scene) }
+    var body: some View {
+        PlainsMeadow(grass: meadow.turf.grass, passes: ToyShader.plainsTurf.compiled, cast: cast, scene: meadow.scene)
+    }
 }
 #endif

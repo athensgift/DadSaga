@@ -427,19 +427,19 @@
         }
       }
     },
-    "Rock the baby with your finger, or by gently tilting the phone." : {
+    "Rock the baby with your finger, and lay it in its cot." : {
       "extractionState" : "manual",
       "localizations" : {
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κούνα το μωρό με το δάχτυλο ή γέρνοντας απαλά το κινητό."
+            "value" : "Κούνα το μωρό με το δάχτυλο και βάλ' το στην κούνια του."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rock the baby with your finger, or by gently tilting the phone."
+            "value" : "Rock the baby with your finger, and lay it in its cot."
           }
         }
       }

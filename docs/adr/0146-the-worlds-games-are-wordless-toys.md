@@ -34,6 +34,10 @@ chose it for all five worlds.
 ### 2. A target of their own: `WorldToys`
 - It depends on `HeroArt` and `DesignSystem` only, and `Presentation` on it. It holds the shell, the five engines, their pictures
   and the Harbour's shader. The figures stay in `HeroArt`, whose parts are internal to it.
+- **What moves is the toys', what is drawn is HeroArt's.** The Plains' turf (`PlainsTurf`: its springs, dew, drops, daisies and
+  `tick`) and the compiling of every shader (`ToyShader`) are in `WorldToys`. HeroArt keeps the grass as it stands
+  (`PlainsGrass`: how it grows for a size and how it is drawn), the grass's Metal source and its layer, which draws with the
+  compiled `MetalPasses` it is given and never waits for them. The grass looks and moves as before, to the bit.
 - **No Domain, Application or Data:** a toy has no rule of the saga, no content and no use case. An engine is a `@MainActor
   @Observable` class stepped by `tick(seconds)`, which the package's tests run on the Mac without a screen.
 - Its tests are in `PresentationTests` and `HeroArtTests`: no new test target.
@@ -42,7 +46,8 @@ chose it for all five worlds.
 
 ### 3. The screen
 - Full screen, always: no panel and no panes, so the half-open iPhone Duo shows the toy whole across the fold (not ADR-0043's
-  panes). On its side the picture takes the whole height.
+  panes). On its side the picture takes the whole height. A picture that fills the screen reaches every edge at every size;
+  one with room for the thumb below it upright keeps a thin strip on its side.
 - Close is the app's round glass button at the top, leading. VoiceOver's escape closes too.
 - **VoiceOver:** the toy is one element with its name, touched directly once activated (`accessibilityDirectTouch`,
   `.requiresActivation`). Nothing is announced: there is no state to tell.
@@ -56,7 +61,8 @@ chose it for all five worlds.
 
 ### 4. Frames and the sensor
 - A `CADisplayLink` asks for 60 to 120 frames a second. `CADisableMinimumFrameDurationOnPhone` is added to Info.plist: without
-  it an iPhone stays at 60.
+  it an iPhone stays at 60. It is the whole app's, so every other `TimelineView(.animation)`, such as home's figures, asks for
+  at most 60 (`minimumInterval: 1 / 60`): only the toys draw faster.
 - The Swamp reads `CMMotionManager`'s device motion by polling, from the app's only manager. Nothing is kept.
 - **Declarations (ADR-0051):** neither Core Motion nor Metal is on Apple's required-reason list, and nothing is collected, so the
   privacy manifests, the App Store label and the privacy pages don't change. `NSMotionUsageDescription` stays as a precaution
@@ -69,7 +75,7 @@ chose it for all five worlds.
   sky and a plain lawn. The shader's picture fades in when it is ready.
 
 ### 6. HeroArt's lint
-`hero_art_trigonometry` protects what is recorded to the bit (ADR-0093). The Plains' turf, crawler and animals use sines, are
+`hero_art_trigonometry` protects what is recorded to the bit (ADR-0093). The Plains' grass, crawler and animals use sines, are
 recorded nowhere and aren't drawn by Android, so those files alone are named in the rule's exclusion. If Android ever draws them,
 they leave it. The rest of the lint applies to the toys as to everything else.
 
@@ -79,7 +85,10 @@ they leave it. The rest of the lint applies to the toys as to everything else.
 - **Swamp:** no gesture asks for shaking. A fast hand never rocks faster than the cap, and an abrupt one only wakes the baby more.
   The baby is laid down only drowsy or asleep, only by his hand, on its back, in a flat and empty cot (ADR-0133, ADR-0141).
   Left alone, a light shows him the way, down to the cot too.
-- **Harbour:** no ship, no baby, no promise (ADR-0137): the pregnancy may have ended.
+- **Harbour:** no ship, no baby, no promise (ADR-0137): the pregnancy may have ended. The teddy is the world's, not the dad's:
+  it comes by itself, and left alone in his arms (40 seconds untouched, 5 with the lights down) it goes back to its boat and
+  home by itself. The dad only opens his arms and lets it go. What the teddy does by itself is seen and never felt: no haptic
+  without a touch.
 - **Plains:** no animal within the child's reach or at its face, nothing picked up, nothing near its mouth (ADR-0140). The
   child is always whole in the picture, and stops before an animal rather than reach it.
 - **Land of No:** the two on the house side of the fence, side by side, the goat behind it, the bucket above the eyes; at most one
@@ -102,7 +111,8 @@ they leave it. The rest of the lint applies to the toys as to everything else.
 ## Consequences
 - Nothing stored changes: no schema, copy, sync or `contract/` change. The film, XP and notifications never knew of the games.
 - Android loses the names of the removed strings (`android/strings/names.json`) and nothing else.
-- The card's line now carries the one thing a toy can't say itself, such as that the phone's tilt rocks the baby.
+- The card's line carries what a toy can't say itself, and only what is true with Reduce Motion on too: the Swamp's names his
+  finger and the cot, not the tilt that Reduce Motion stills.
 - A debug build is compiled without optimisation, so a toy can stutter in it. A build to play on a phone passes
   `SWIFT_OPTIMIZATION_LEVEL=-O`, which keeps the debug check.
 

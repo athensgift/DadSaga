@@ -1,7 +1,8 @@
 import Foundation
 
-// The teddy comes by itself, over the water. Into his arms it goes only as he asks, and back as he asks, or when he has
-// left it alone.
+// The teddy comes by itself, over the water. Into his arms it goes only as he asks, and back as he asks, or of its own
+// accord when he has left it alone: then he only opens his arms. What it does by itself the phone doesn't answer: only a
+// touch is felt (ADR-0146 §7).
 
 extension Harbour {
     static let leapSeconds = 0.95
@@ -20,11 +21,17 @@ extension Harbour {
             if voyage.isAskedBack {
                 leapOut()
             } else if isQuiet, voyage.sinceTeddy > 1.6 {
+                voyage.isOwnDoing = true
                 voyage.teddy = .sailing(isIn: false)
             }
         case .leaping(let time): goOnLeapingOut(time + seconds)
         case .held:
-            if voyage.isAskedBack && voyage.sinceTeddy > 0.25 || isQuiet && voyage.sinceTeddy > 2.6 { hopBack() }
+            if voyage.isAskedBack && voyage.sinceTeddy > 0.25 {
+                hopBack()
+            } else if isQuiet && voyage.sinceTeddy > 2.6 {
+                voyage.isOwnDoing = true
+                hopBack()
+            }
         case .hopping(let time): goOnHoppingBack(from: time, to: time + seconds)
         }
         voyage.boat.place = map.course(voyage.value)
@@ -54,7 +61,7 @@ extension Harbour {
         guard isIn else { return }
         voyage.hop.speed += 70 * unit
         voyage.boat.roll.speed += 0.7
-        tap(.medium(0.7))
+        feel(.medium(0.7))
     }
 
     private func goOnLeapingOut(_ time: Double) {
@@ -70,7 +77,7 @@ extension Harbour {
     }
 
     private func goOnHoppingBack(from before: Double, to time: Double) {
-        if before < Self.openSeconds, time >= Self.openSeconds { tap(.light(0.8)) }
+        if before < Self.openSeconds, time >= Self.openSeconds { feel(.light(0.8)) }
         guard time >= Self.openSeconds + Self.leapSeconds else {
             voyage.teddy = .hopping(time)
             return
@@ -81,7 +88,7 @@ extension Harbour {
         voyage.boat.heave.speed -= 70
         voyage.boat.roll.speed += 1.2
         sea.press(at: voyage.boat.place, radius: 48 * map.unit, kick: -190)
-        tap(.medium(0.8))
+        feel(.medium(0.8))
     }
 
     private func leapOut() {
@@ -97,7 +104,13 @@ extension Harbour {
         voyage.teddy = .hopping(0)
         mood.hugging = 9
         mood.dangle.speed -= 90
-        tap(.soft(0.8))
+        feel(.soft(0.8))
+    }
+
+    /// A haptic for what his hand began, and none for what the teddy does by itself.
+    private func feel(_ felt: Tap) {
+        guard !voyage.isOwnDoing else { return }
+        tap(felt)
     }
 
     // MARK: Touched
@@ -108,6 +121,7 @@ extension Harbour {
             return
         }
         // On its way it only bounces; on its way out it turns round and comes in again.
+        voyage.isOwnDoing = false
         voyage.teddy = .sailing(isIn: true)
         voyage.hop.speed += 130 * map.unit
         voyage.boat.roll.speed += 0.9
@@ -124,6 +138,7 @@ extension Harbour {
 
     /// The teddy was touched, in his arms or in its boat: over to the other side, at once or as soon as it has landed.
     private func toss() {
+        voyage.isOwnDoing = false
         switch voyage.teddy {
         case .moored: leapOut()
         case .held: hopBack()

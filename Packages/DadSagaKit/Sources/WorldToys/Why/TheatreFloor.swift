@@ -1,3 +1,4 @@
+import DesignSystem
 import HeroArt
 import SwiftUI
 
@@ -33,7 +34,7 @@ struct TheatreFloor: View {
         ground.addFilter(.blur(radius: (2.5 + 3 * high) * room.scale))
         let dark = CGRect(x: piece.place.x - wide / 2 - away, y: piece.place.y - 7, width: wide + away * 0.6, height: 13)
         ground.fill(
-            Path(ellipseIn: dark), with: .color(Color(hex: 0x1A1026).opacity(0.5 * (1 - 0.6 * high)))
+            Path(ellipseIn: dark), with: .color(Color(rgb: 0x1A1026).opacity(0.5 * (1 - 0.6 * high)))
         )
         var context = context
         let held = -64 * piece.figure.hang
@@ -57,7 +58,7 @@ struct TheatreFloor: View {
             let size = 1.4 + 1.6 * scatter(index, 3)
             context.fill(
                 Path(ellipseIn: CGRect(x: x, y: y, width: size, height: size)),
-                with: .color(Color(hex: 0xFFE9B8).opacity(0.5 * sin(part * .pi)))
+                with: .color(Color(rgb: 0xFFE9B8).opacity(0.5 * sin(part * .pi)))
             )
         }
     }
@@ -74,7 +75,7 @@ extension GraphicsContext {
             let circle = Path(ellipseIn: CGRect(
                 x: hint.place.x - reach, y: hint.place.y - reach, width: 2 * reach, height: 2 * reach
             ))
-            stroke(circle, with: .color(Color(hex: 0xFFF3D0).opacity(0.75 * fade)), lineWidth: 3)
+            stroke(circle, with: .color(Color(rgb: 0xFFF3D0).opacity(0.75 * fade)), lineWidth: 3)
         }
     }
 }

@@ -46,7 +46,8 @@ public struct HeroAvatar: View {
     }
 
     public var body: some View {
-        TimelineView(.animation(paused: reduceMotion || isStill)) { context in
+        // At most 60 frames a second, though the app allows 120: only the toys draw faster (ADR-0146 §4).
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion || isStill)) { context in
             HeroFigure(
                 style: style,
                 skin: skin,

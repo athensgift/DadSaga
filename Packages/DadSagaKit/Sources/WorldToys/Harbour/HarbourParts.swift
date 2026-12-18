@@ -53,6 +53,8 @@ struct HarbourVoyage {
     var sinceTeddy = 0.0
     /// Touched in the air: it goes back as soon as it has landed.
     var isAskedBack = false
+    /// It comes or goes by itself, not by his hand, so the phone doesn't answer it (ADR-0146 §7).
+    var isOwnDoing = false
     /// The teddy has come once since the lights were last down.
     var hasCome = false
 }

@@ -23,12 +23,15 @@ public struct PlainsMeadow: View {
         public init() {}
     }
 
-    private let turf: PlainsTurf
+    private let turf: PlainsGrass
+    private let passes: MetalPasses?
     private let cast: PlainsCast
     private let scene: Scene
 
-    public init(turf: PlainsTurf, cast: PlainsCast, scene: Scene) {
-        self.turf = turf
+    /// `passes`: the grass's shader, once it is compiled; until then the lawn shows under the sky alone.
+    package init(grass: PlainsGrass, passes: MetalPasses?, cast: PlainsCast, scene: Scene) {
+        turf = grass
+        self.passes = passes
         self.cast = cast
         self.scene = scene
     }
@@ -42,9 +45,9 @@ public struct PlainsMeadow: View {
             PlainsSky(sun: (scene.sun * 120).rounded() / 120).equatable()
             #if canImport(UIKit)
             let grass = grass
-            PlainsTurfLayer(blades: grass.all, ovals: grass.behind, light: light)
+            PlainsTurfLayer(blades: grass.all, ovals: grass.behind, light: light, passes: passes)
             figures
-            PlainsTurfLayer(blades: grass.front, ovals: grass.inFront, light: light)
+            PlainsTurfLayer(blades: grass.front, ovals: grass.inFront, light: light, passes: passes)
             #endif
         }
         .environment(\.colorScheme, .light)
@@ -82,7 +85,7 @@ public struct PlainsMeadow: View {
     private var grass: Grass {
         var grass = Grass()
         let child = scene.child, size = PlainsCrawler.size * turf.scale(at: child.place.y)
-        var standing = [PlainsTurf.Standing(place: child.place, half: 50 * size, high: 78 * size)]
+        var standing = [PlainsGrass.Standing(place: child.place, half: 50 * size, high: 78 * size)]
         for critter in scene.critters where critter.height < 60 {
             let scale = turf.scale(at: critter.ground.y)
             let (half, high) = critter.kind == .hedgehog ? (44.0, 34.0) : (18, 22)
@@ -106,7 +109,7 @@ public struct PlainsMeadow: View {
         light.sun = point(sun)
         light.hand = point(scene.hand)
         light.patch = point(scene.patch)
-        light.top = Float(PlainsTurf.top(in: size))
+        light.top = Float(PlainsGrass.top(in: size))
         light.high = Float(scene.sun)
         light.handShown = Float(scene.handShown)
         light.handScale = Float(turf.scale(at: scene.hand.y) * 1.05)
