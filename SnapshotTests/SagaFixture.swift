@@ -370,7 +370,7 @@ private struct NoSchedule: ScheduleWeeklyRemindersUseCase, RenewWeeklyRemindersU
 /// Plays nothing, so a snapshot never makes a sound.
 @MainActor
 private struct SilentMusicPreviewer: SagaMusicPreviewing {
-    func play(_ url: URL, seconds: Double, volume: Double) async {}
+    func play(_ url: URL, seconds: Double) async {}
 }
 
 /// Makes no film: the screens that only open the film sheet never ask for one.
