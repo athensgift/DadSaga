@@ -5,19 +5,12 @@ import SwiftUI
 public enum GameStage {
     static let designSize = CGSize(width: 390, height: 300)
     /// How wide the canvas is, in its own units.
-    public static var width: Double { designSize.width }
+    static var width: Double { designSize.width }
     /// Room above the drawing for the tallest hat, a bulb over a turban. Only the place behind shows there.
     static let headroom: CGFloat = 52
-    /// Where the water begins, from the top of the canvas.
-    static let waterline: CGFloat = 88
-
-    /// How far down a stage of `size` the water begins, for the game's backdrop.
-    public static func horizon(in size: CGSize) -> CGFloat {
-        size.height - (designSize.height - waterline) * scale(in: size)
-    }
 
     /// How wide the drawing is in a stage of `size`.
-    public static func width(in size: CGSize) -> CGFloat { designSize.width * scale(in: size) }
+    static func width(in size: CGSize) -> CGFloat { designSize.width * scale(in: size) }
 
     /// A finger at `point` in a stage of `size`, in the canvas's own units.
     public static func place(of point: CGPoint, in size: CGSize) -> CGPoint {
@@ -39,7 +32,7 @@ struct GameCanvas<Scene: View>: View {
     /// Nothing moves: Reduce Motion, or a picture that must come out the same every time.
     let isResting: Bool
     /// The hour of the game's place, for the figures' colours: the same whatever the phone's appearance.
-    var light = ColorScheme.dark
+    let light: ColorScheme
     /// The scene at a time, or at rest for `nil`.
     @ViewBuilder let scene: (TimeInterval?) -> Scene
 

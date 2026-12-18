@@ -32,17 +32,18 @@ force_try: error
 
 custom_rules:
   # ADR-0093: what HeroArt's builders compute is recorded to the bit, and no two maths libraries agree on a sine.
+  # The Plains' grass, crawler and animals are recorded nowhere, and Android doesn't draw them (ADR-0146 §6).
   hero_art_trigonometry:
     name: "HeroArt trigonometry"
     included: "Packages/DadSagaKit/Sources/HeroArt/.*\\.swift$"
-    excluded: "Packages/DadSagaKit/Sources/HeroArt/HeroAvatar\\.swift$"
+    excluded: "Packages/DadSagaKit/Sources/HeroArt/(HeroAvatar|Plains/Plains(Grass|TurfShader|Crawler|Critter))\\.swift$"
     regex: "\\b(sin|cos|tan|atan2?|pow|exp|log)\\("
     message: "Only +, -, * and / in a figure's description: write the place out as a number (ADR-0093)."
     severity: error
   # ADR-0007, ADR-0037 §1: a presenter never draws. It hands display models to views and a script to the film renderer.
   view_model_imports:
     name: "View model imports"
-    included: "Packages/DadSagaKit/Sources/.*(ViewModel|Narrator).*\\.swift$"
+    included: "Packages/DadSagaKit/Sources/.*ViewModel.*\\.swift$"
     regex: "^import (SwiftUI|UIKit|AVFoundation|AVKit|FilmKit|HeroArt|DesignSystem)\\b"
     message: "A view model imports no UI, media or drawing framework (ADR-0037 §1)."
     severity: error

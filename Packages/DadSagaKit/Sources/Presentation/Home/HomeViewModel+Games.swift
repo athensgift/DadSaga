@@ -3,72 +3,86 @@ import Domain
 
 // MARK: The worlds' games
 
+/// The worlds that have a game, as the content names them.
+enum GameWorld: String, CaseIterable {
+    case harbour = "w0-harbour"
+    case swamp = "w1-swamp"
+    case plains = "w2-plains"
+    case noLand = "w3-no-land"
+    case whyKingdom = "w4-why-kingdom"
+}
+
 extension HomeViewModel {
     /// The game of the world home shows. Each says for which child it is (ADR-0136 §3).
     func gameInvitation(_ overview: HomeOverview) -> GameInvitation? {
-        switch overview.shownWorld?.id {
-        case HarbourEvening.worldID: harbourEvening(overview)
-        case PlainsMorning.worldID: plainsMorning(overview)
-        case RainyDay.worldID: rainyDay(overview)
-        case SwampNight.worldID: swampNight(overview)
-        case WhyNight.worldID: whyNight(overview)
-        default: nil
+        switch overview.shownWorld.flatMap({ GameWorld(rawValue: $0.id) }) {
+        case .harbour: harbour(overview)
+        case .swamp: swamp(overview)
+        case .plains: plains(overview)
+        case .noLand: noLand(overview)
+        case .whyKingdom: whyKingdom(overview)
+        case nil: nil
         }
     }
 
     /// For any dad whose Harbour is shown, with a child born or not: it draws none (ADR-0137 §1).
-    private func harbourEvening(_ overview: HomeOverview) -> GameInvitation {
+    private func harbour(_ overview: HomeOverview) -> GameInvitation {
         GameInvitation(
             title: strings.text("An evening in the Harbour"),
-            detail: strings.text("A rehearsal with a teddy. Nothing to get right."),
+            detail: strings.text("The sea at dusk, and a teddy on its way."),
             symbol: "sunset.fill",
-            game: .harbourEvening(HarbourPlayer(dad: dadLook(overview), isChildBorn: overview.child.isBorn))
+            closeTitle: strings.text("Close"),
+            game: .harbour(dadLook(overview))
         )
     }
 
     /// Only for a born child, since it draws a baby (ADR-0133 §7).
-    private func swampNight(_ overview: HomeOverview) -> GameInvitation? {
+    private func swamp(_ overview: HomeOverview) -> GameInvitation? {
         guard let players = players(overview) else { return nil }
         return GameInvitation(
             title: strings.text("A night in the Swamp"),
-            detail: strings.text("A minute or two, just the two of you."),
+            detail: strings.text("Rock the baby with your finger, and lay it in its cot."),
             symbol: "moon.stars.fill",
-            game: .swampNight(players)
+            closeTitle: strings.text("Close"),
+            game: .swamp(players)
         )
     }
 
     /// For a child that has reached the Plains, or is past them. A younger one's dad can see the world ahead, but the game
     /// would promise him something about its body (ADR-0140 §1).
-    private func plainsMorning(_ overview: HomeOverview) -> GameInvitation? {
+    private func plains(_ overview: HomeOverview) -> GameInvitation? {
         guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
         return GameInvitation(
-            title: strings.text("Where to, chief?"),
-            detail: strings.text("A morning on the grass. The child leads."),
-            symbol: "sunrise.fill",
-            game: .plainsMorning(players)
+            title: strings.text("A morning on the grass"),
+            detail: strings.text("Run your finger through it, and see who lives there."),
+            symbol: "ladybug.fill",
+            closeTitle: strings.text("Close"),
+            game: .plains(players)
         )
     }
 
     /// For a child that has reached the Land of No, or is past it: a younger one isn't drawn on its feet (ADR-0143 §1).
-    private func rainyDay(_ overview: HomeOverview) -> GameInvitation? {
+    private func noLand(_ overview: HomeOverview) -> GameInvitation? {
         guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
         return GameInvitation(
             title: strings.text("Off to the puddles"),
-            detail: strings.text("A minute or two. It's raining, and nobody is in a hurry."),
+            detail: strings.text("A tap is a hop. Hold for a bigger one."),
             symbol: "cloud.rain.fill",
-            game: .rainyDay(players)
+            closeTitle: strings.text("Close"),
+            game: .noLand(players)
         )
     }
 
     /// For a child that has reached the Kingdom, or is past it, as the Plains': a younger one's would show him a future
     /// (ADR-0144 §1).
-    private func whyNight(_ overview: HomeOverview) -> GameInvitation? {
+    private func whyKingdom(_ overview: HomeOverview) -> GameInvitation? {
         guard !overview.isShowingWorldAhead, let players = players(overview) else { return nil }
         return GameInvitation(
-            title: strings.text("Why is it night?"),
-            detail: strings.text("A minute for you, once the child is in bed."),
-            symbol: "questionmark.bubble.fill",
-            game: .whyNight(players)
+            title: strings.text("Shadows on the wall"),
+            detail: strings.text("Stand the toys at the night light."),
+            symbol: "lightbulb.fill",
+            closeTitle: strings.text("Close"),
+            game: .whyKingdom(players)
         )
     }
 

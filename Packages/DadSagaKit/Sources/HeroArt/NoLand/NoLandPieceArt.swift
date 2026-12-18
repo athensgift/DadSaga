@@ -1,48 +1,19 @@
 import DesignSystem
 
 /// What they wear for the rain (ADR-0143). No cord, string, strap or hood on anything: coats close with poppers.
-public enum NoLandBoots: CaseIterable, Hashable, Sendable { case stripes, spots, frogs }
+enum NoLandBoots: CaseIterable { case frogs, stripes }
 
-public enum NoLandCoat: CaseIterable, Hashable, Sendable { case plain, spots, stripes }
-
-public enum NoLandPiece: Hashable, Sendable {
-    case boots(NoLandBoots)
-    /// One of the chosen, in his hand, for the foot it holds out.
-    case boot(NoLandBoots, isFirst: Bool)
-    case woollyHat, rainHat, bucket
-}
-
-/// The pieces by themselves, each with its middle at zero, in the figures' units.
+/// The pieces by themselves, in the figures' units.
 enum NoLandPieceArt {
-    static func piece(_ piece: NoLandPiece) -> ArtNode {
-        switch piece {
-        case .boots(let boots): pair(boots)
-        case let .boot(boots, isFirst): .group("boots", [boot(boots, toe: isFirst ? -1 : 1)], y: 8)
-        case .woollyHat: woollyHat
-        case .rainHat: rainHat
-        case .bucket: uprightBucket
-        }
-    }
-
     private static let edge = ArtPaint.strokeBorder(.ink(.ink, 0.28), ArtStroke(width: 1))
 
     // MARK: Boots
-
-    /// Side by side as they should be: the toes a little towards each other.
-    static func pair(_ boots: NoLandBoots) -> ArtNode {
-        .group("boots", [
-            placed(boot(boots, toe: 1), "left", x: -12), placed(boot(boots, toe: -1), "right", x: 12)
-        ], y: 8)
-    }
-
-    private static func placed(_ node: ArtNode, _ part: String, x: Double) -> ArtNode { node.placed(part, x: x) }
 
     /// One boot, standing on zero. `toe`: which way it points, -1 left, 1 right. On its own foot it points a little in, and
     /// on the other one it points out.
     static func boot(_ boots: NoLandBoots, toe: Double) -> ArtNode {
         let look: (base: ArtColor, shade: ArtColor) = switch boots {
         case .stripes: (.ink(.gold), .ink(.orange))
-        case .spots: (.ink(.orange), .ink(.capeShade))
         case .frogs: (.ink(.green), .ink(.greenShade))
         }
         let base = ArtPaint.solid(look.base), shade = ArtPaint.solid(look.shade)
@@ -59,10 +30,6 @@ enum NoLandPieceArt {
             parts += [-12.2, -8.2].enumerated().map { index, height in
                 .shape("stripe.\(index)", .rectangle, 11.4, 1.9, .solid(.ink(.highlight, 0.9)), y: height)
             }
-        case .spots:
-            parts += [(-2.6, -12.4), (2.8, -9.4), (-1.6, -6.4), (toe * 8, -5.4)].enumerated().map { index, place in
-                .shape("spot.\(index)", .circle, 2.9, 2.9, .solid(.ink(.highlight, 0.92)), x: place.0, y: place.1)
-            }
         case .frogs:
             parts += [-1.0, 1].flatMap { side -> [ArtNode] in
                 let name = side < 0 ? "left" : "right", x = toe * 8 + side * 2.9
@@ -75,7 +42,7 @@ enum NoLandPieceArt {
         return .group("boot", parts)
     }
 
-    // MARK: Hats
+    // MARK: The goat's hat
 
     static let woollyHat = ArtNode.group("woollyHat", [
         .shape("dome", .ellipseArc(start: 0.5, end: 1), 27, 34, .solid(.ink(.orange)), y: 8),
@@ -86,21 +53,12 @@ enum NoLandPieceArt {
         .shape("rib.\(index)", .capsule, 1.2, 6, .solid(.ink(.highlight, 0.4)), x: x, y: 7.5)
     } + pompom(y: -11))
 
-    /// What is left of the hat for the last picture too.
-    static func pompom(y: Double) -> [ArtNode] {
+    private static func pompom(y: Double) -> [ArtNode] {
         [
             .shape("pompom", .circle, 10, 10, .solid(.ink(.highlight)), y: y),
             .shape("pompomEdge", .circle, 10, 10, edge, y: y)
         ]
     }
-
-    /// A fisherman's, with a wide brim and nothing to tie it.
-    static let rainHat = ArtNode.group("rainHat", [
-        .shape("brim", .ellipse, 40, 11, .solid(.ink(.gold)), y: 7),
-        .shape("brimEdge", .ellipse, 40, 11, edge, y: 7),
-        .shape("dome", .ellipseArc(start: 0.5, end: 1), 25, 30, .solid(.ink(.gold)), y: 7),
-        .shape("band", .capsule, 25, 3.4, .solid(.ink(.orange)), y: 4.5)
-    ])
 
     // MARK: The bucket
 
@@ -109,17 +67,6 @@ enum NoLandPieceArt {
         let height = width * 0.78
         return .group("bucket", bucketSide(width: width, height: height) + [star(y: -height * 0.5, width: width)])
     }
-
-    /// With its opening up, as it stands among the beach things.
-    private static let uprightBucket: ArtNode = {
-        let width = 23.0, height = width * 0.78
-        return .group("bucket", [
-            .shape("handle", .ellipseArc(start: 0.5, end: 1), width * 0.98, width * 1.05,
-                   .stroke(.ink(.highlight), ArtStroke(width: 2.2, cap: .round)), y: -height / 2),
-            .group("upright", bucketSide(width: width, height: height), y: -height / 2, rotation: .degrees(180)),
-            star(y: 0, width: width)
-        ])
-    }()
 
     private static func bucketSide(width: Double, height: Double) -> [ArtNode] {
         [
@@ -139,38 +86,23 @@ enum NoLandPieceArt {
 
     // MARK: The coat
 
-    static func coatColors(_ coat: NoLandCoat) -> (base: ArtColor, shade: ArtColor) {
-        switch coat {
-        case .plain: (.ink(.gold), .ink(.orange))
-        case .spots: (.ink(.orange), .ink(.capeShade))
-        case .stripes: (.ink(.green), .ink(.greenShade))
-        }
-    }
+    static let coatColor = ArtColor.ink(.orange)
 
     /// The coat's body, `size` large with its middle at zero: three poppers down the front, the top one under the chin.
-    static func coat(_ coat: NoLandCoat, size: ArtSize) -> ArtNode {
-        let look = coatColors(coat), half = size.height / 2
+    static func coat(size: ArtSize) -> ArtNode {
+        let half = size.height / 2, shade = ArtPaint.solid(.ink(.capeShade))
+        let spots = [(-0.32, -0.5), (0.3, -0.36), (-0.36, 0.12), (0.34, 0.24), (-0.22, 0.72), (0.26, 0.78)]
         var parts: [ArtNode] = [
-            .shape("skirt", .trapezoid(topRatio: 0.8), size.width + 7, size.height * 0.55, .solid(look.base), y: half * 0.45),
-            .shape("body", .roundedRectangle(cornerRadius: 9), size.width, size.height * 0.92, .solid(look.base), y: -1)
+            .shape("skirt", .trapezoid(topRatio: 0.8), size.width + 7, size.height * 0.55, .solid(coatColor), y: half * 0.45),
+            .shape("body", .roundedRectangle(cornerRadius: 9), size.width, size.height * 0.92, .solid(coatColor), y: -1)
         ]
-        switch coat {
-        case .plain: break
-        case .spots:
-            let places = [(-0.32, -0.5), (0.3, -0.36), (-0.36, 0.12), (0.34, 0.24), (-0.22, 0.72), (0.26, 0.78)]
-            parts += places.enumerated().map { index, place in
-                .shape("spot.\(index)", .circle, 4.4, 4.4, .solid(.ink(.highlight, 0.9)), x: place.0 * size.width,
-                       y: place.1 * half)
-            }
-        case .stripes:
-            parts += [-0.45, 0.05, 0.55].enumerated().map { index, place in
-                .shape("stripe.\(index)", .rectangle, size.width - 1 + 5 * max(0, place), 2.6, .solid(.ink(.highlight, 0.75)),
-                       y: place * half)
-            }
+        parts += spots.enumerated().map { index, place in
+            .shape("spot.\(index)", .circle, 4.4, 4.4, .solid(.ink(.highlight, 0.9)), x: place.0 * size.width,
+                   y: place.1 * half)
         }
         parts += [
-            .shape("hem", .capsule, size.width + 7, 2.8, .solid(look.shade), y: half * 0.98),
-            .shape("flap", .rectangle, 1.3, size.height * 0.86, .solid(look.shade), x: 3.4)
+            .shape("hem", .capsule, size.width + 7, 2.8, shade, y: half * 0.98),
+            .shape("flap", .rectangle, 1.3, size.height * 0.86, shade, x: 3.4)
         ]
         parts += [-0.52, 0.02, 0.56].enumerated().map { index, place in
             .shape("popper.\(index)", .circle, 3.2, 3.2, .solid(.ink(.highlight)), y: place * half)

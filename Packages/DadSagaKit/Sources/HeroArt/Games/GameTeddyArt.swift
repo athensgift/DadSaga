@@ -1,14 +1,13 @@
 import DesignSystem
 
-/// How the games' teddy hangs or sits. Degrees are measured from straight down on the screen, clockwise: its head
-/// turns about the place it is held by, its body about its neck, each limb about its own joint.
+/// How the games' teddy hangs or sits. Degrees are measured from straight down on the screen, clockwise: its body turns
+/// about its neck, each limb about its own joint.
 struct GameTeddyPose: Equatable, Sendable {
     /// One limb on each side of the body, as seen on the screen.
     struct Pair: Equatable, Sendable {
         var left, right: Double
     }
 
-    var head = 0.0
     var body = 0.0
     /// How far each limb swings, on top of the way it is spread.
     var arms = Pair(left: 0, right: 0)
@@ -18,23 +17,14 @@ struct GameTeddyPose: Equatable, Sendable {
     var lift = 0.0
     /// 0 hanging, 1 sitting with the soles of its feet towards us.
     var sit = 0.0
-    /// How much longer it is than at rest, and as much narrower.
-    var stretch = 0.0
     /// 0 facing us, 1 with its face turned to the right, to a light beside it.
     var turned = 0.0
-
-    static let hanging = GameTeddyPose()
-    static let sitting = GameTeddyPose(sit: 1)
 }
 
-/// The teddy of the worlds' games (ADR-0136 §2): it plays the baby in the Harbour's rehearsal, and itself in the Kingdom of
-/// Why. Its face may turn but never changes: it has no parameter for one. Its centre is the top of its head, where it hangs
-/// from his finger.
+/// The teddy of the worlds' games (ADR-0136 §2), in the Harbour and in the Kingdom of Why. Its face may turn but never
+/// changes: it has no parameter for one. Its centre is the top of its head.
 enum GameTeddyArt {
-    /// What stands in front of a harness's straps is drawn after them.
-    enum Layer { case whole, withoutArms, arms }
-
-    static let neck = 42.0
+    private static let neck = 42.0
     private static let shoulder = ArtVector(x: 16, y: 9)
     private static let hip = ArtVector(x: 10.5, y: 41)
     /// From the top of its head to its soles.
@@ -45,21 +35,11 @@ enum GameTeddyArt {
     private static let plush = ArtPaint.solid(.skin(.light, .base))
     private static let plushShade = ArtPaint.solid(.skin(.light, .shade))
 
-    static func teddy(_ pose: GameTeddyPose = .hanging, _ layer: Layer = .whole) -> ArtNode {
-        let body: [ArtNode] = switch layer {
-        case .whole: legs(pose) + trunk + arms(pose) + [ribbon]
-        case .withoutArms: legs(pose) + trunk + [ribbon]
-        case .arms: arms(pose)
-        }
-        let head = layer == .arms ? [] : head(pose)
-        return .group("teddy", [
-            .group("hung", [
-                // The head hangs over the body, so a swing never opens a gap at the neck.
-                // Its body gives as it lands, its face doesn't.
-                .group("body", body, y: neck, rotation: .degrees(pose.body - pose.head),
-                       scale: ArtScale(x: 1 - pose.stretch * 0.6, y: 1 + pose.stretch)),
-                .group("head", head)
-            ], rotation: .degrees(pose.head))
+    static func teddy(_ pose: GameTeddyPose) -> ArtNode {
+        .group("teddy", [
+            // The head hangs over the body, so a swing never opens a gap at the neck.
+            .group("body", legs(pose) + trunk + arms(pose) + [ribbon], y: neck, rotation: .degrees(pose.body)),
+            .group("head", head(pose))
         ])
     }
 

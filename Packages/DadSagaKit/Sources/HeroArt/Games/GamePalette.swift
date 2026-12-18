@@ -10,7 +10,6 @@ enum GamePalette {
     static let plankLine = Color(rgb: 0x3F2818)
     static let sheet = Color(rgb: 0xF7FAFF)
     static let sheetShade = Color(rgb: 0xDCE6F2)
-    static let mattress = Color(rgb: 0xB9C6D8)
     static let glow = Color(rgb: 0xFFC861)
     static let lampGlass = Color(rgb: 0xFFF3C8)
     static let lampGlassUnlit = Color(rgb: 0x59618A)

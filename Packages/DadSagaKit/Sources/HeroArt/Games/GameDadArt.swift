@@ -10,9 +10,7 @@ enum GameDadArt {
 
     /// Standing in `pose`, with a small closed mouth instead of his everyday wide smile, which would read as laughing
     /// at whoever he is looking after.
-    static func quiet(
-        _ dad: GameDad, isWorried: Bool = false, hasClosedEyes: Bool = false, pose: HeroPose
-    ) -> ArtNode {
+    static func quiet(_ dad: GameDad, hasClosedEyes: Bool = false, pose: HeroPose) -> ArtNode {
         let figure = HeroFigureArt.figure(
             style: dad.style, skin: dad.skin, features: dad.features, equipment: dad.equipment, pose: pose,
             isCheering: false
@@ -23,13 +21,13 @@ enum GameDadArt {
                 // White on a beard; ink where the everyday smile needs an outline too.
                 let ink: HeroInk = mouth.children.contains { $0.part == "outline" } ? .ink : .highlight
                 mouth.content = .group([
-                    .shape("line", .ellipseArc(start: 0, end: 0.5), isWorried ? 7 : 9, isWorried ? 2 : 6,
+                    .shape("line", .ellipseArc(start: 0, end: 0.5), 9, 6,
                            .stroke(.ink(ink), ArtStroke(width: 1.8, cap: .round)), y: -1)
                 ])
                 return mouth
             }
-            .replacing(brow("left")) { $0.turned(isWorried ? -14 : -4) }
-            .replacing(brow("right")) { $0.turned(isWorried ? 14 : 4) }
+            .replacing(brow("left")) { $0.turned(-4) }
+            .replacing(brow("right")) { $0.turned(4) }
         guard hasClosedEyes else { return quiet }
         return ["left", "right"].reduce(quiet) { figure, side in
             figure.replacing(eye(side)) { open in
@@ -40,17 +38,6 @@ enum GameDadArt {
                 ])
                 eye.scale = nil
                 return eye
-            }
-        }
-    }
-
-    /// The same, with nothing in his hands: whatever he carries every day would be in the way.
-    static func withFreeHands(_ dad: GameDad, pose: HeroPose) -> ArtNode {
-        ["arm.left", "arm.right"].reduce(quiet(dad, pose: pose)) { figure, arm in
-            figure.replacing(["body", arm, "hand"]) { hand in
-                var hand = hand
-                hand.content = .group(hand.children.filter { $0.part != "held" })
-                return hand
             }
         }
     }

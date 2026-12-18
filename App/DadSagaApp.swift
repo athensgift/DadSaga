@@ -28,7 +28,7 @@ struct DadSagaApp: App {
                 makeHome: { container.makeHomeViewModel() },
                 makeTimeline: { container.makeTimelineViewModel() },
                 makeSagaFilm: { container.makeSagaFilmViewModel(request: $0) },
-                makeGame: container.makeGame,
+                offersGames: container.offersGames,
                 makeSettings: { container.makeSettingsViewModel(preferences: $0, actions: $1) },
                 makeDataImport: { container.makeDataImportViewModel(replacesSaga: false, onImported: $0) },
                 settingsPages: container.settingsPages,

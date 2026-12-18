@@ -1,205 +1,105 @@
 import CoreGraphics
-import Testing
 @testable import HeroArt
+import SwiftUI
+import Testing
 
+@MainActor
 @Suite("The Plains' morning, drawn")
 struct PlainsArtTests {
-    private typealias Spot = PlainsLawn.Spot
-
-    private static let stances: [PlainsChildArt.Stance] = [
-        .sitting, .allFours(stride: nil), .allFours(stride: 0.4), .standing(stride: nil), .standing(stride: 1.3), .held
-    ]
     // MARK: The child
 
-    @Test("Given every child's look, when the Plains take its head, then each part they rely on is there")
-    func childsParts() {
-        for cast in PlainsCases.families {
-            let figure = ChildFigureArt.figure(
-                stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, traits: .smile,
-                features: cast.childFeatures, pose: .rest, isCheering: false
-            )
-            for part in GameChildHead.reliedOn { #expect(figure.node(at: ["child", part]) != nil, "\(part)") }
-            for part in GameChildHead.reliedOnFace { #expect(figure.node(at: ["child", "face", part]) != nil, "\(part)") }
+    /// Every look a child can have.
+    private static let casts: [PlainsCast] = {
+        let looks: [ChildFeatures] = [.standard]
+            + ChildFeatures.Hair.allCases.flatMap { hair in
+                [nil, .round, .square].map { ChildFeatures(hair: hair, glasses: $0) }
+            }
+            + ChildFeatures.Accessory.allCases.map { ChildFeatures(accessory: $0) }
+            + ChildFeatures.HairColor.allCases.map { ChildFeatures(hair: .curly, hairColor: $0) }
+        return ChildAvatar.Gender.allCases.flatMap { gender in
+            looks.enumerated().map { index, look in
+                PlainsCast(
+                    childGender: gender, childSkin: AvatarSkin.allCases[index % AvatarSkin.allCases.count], childFeatures: look
+                )
+            }
         }
-    }
+    }()
 
-    @Test("Given every child, however it goes, then its head is whole, its feet are bare and nothing is in its mouth or hands")
-    func wholeChild() {
-        for cast in PlainsCases.families {
-            let hasHairBehind = ChildFigureArt.figure(
-                stage: cast.childStage, gender: cast.childGender, skin: cast.childSkin, traits: .smile,
-                features: cast.childFeatures, pose: .rest, isCheering: false
-            ).node(at: ["child", "hairBehind"]) != nil
-            for stance in Self.stances {
-                let child = PlainsChildArt.child(cast, PlainsChildArt.Pose(stance: stance))
-                let drawn = parts(of: child)
-                for part in GameChildHead.reliedOn + ["torso"] { #expect(child.child(part) != nil, "\(stance): \(part)") }
-                #expect((child.child("hairBehind") != nil) == hasHairBehind)
-                #expect(drawn.count { $0.hasPrefix("foot.") } == 2 && drawn.count { $0.hasPrefix("hand.") } == 2, "\(stance)")
-                for part in ["dummy", "teddy", "partyHat", "shoe.left"] { #expect(!drawn.contains(part), "\(part)") }
-                checkNodeRules(child, "\(stance)")
+    /// From all fours to its bottom, facing every way, with its hands asked for anywhere round it.
+    private static let poses: [PlainsCrawler] = [0.0, 0.4, 0.6, 1].flatMap { sitting in
+        [-1.0, -0.4, 0, 0.7, 1].flatMap { turn in
+            [CGPoint(x: -40, y: -80), CGPoint(x: 0, y: -60), CGPoint(x: 50, y: -50), CGPoint(x: 20, y: 5)].map { hand in
+                var pose = PlainsCrawler()
+                pose.sitting = sitting
+                pose.turn = turn
+                pose.look = CGVector(dx: turn, dy: -turn / 2)
+                pose.laugh = abs(turn)
+                pose.going = 1 - sitting
+                pose.stride = turn
+                pose.hands = [hand, hand]
+                pose.reach = [1, 1]
+                return pose
             }
         }
     }
 
-    @Test("Given the head's parts, when the child looks around, then hair, head and face keep one centre, but for the glance")
-    func headStaysTogether() throws {
-        for cast in PlainsCases.families {
-            for stance in Self.stances {
-                for look in [ArtVector(x: -1, y: -1), .zero, ArtVector(x: 1, y: 1)] {
-                    let child = PlainsChildArt.child(cast, PlainsChildArt.Pose(stance: stance, look: look))
-                    let head = try #require(child.child("head")).offset, face = try #require(child.child("face")).offset
-                    #expect(try #require(child.child("hair")).offset == head)
-                    if let behind = child.child("hairBehind") { #expect(behind.offset == head) }
-                    #expect(distance(head, face) < 6.5)
+    @Test("Given every look, whatever the child does, then its head is whole, with its face and its mouth")
+    func wholeHead() {
+        for cast in Self.casts {
+            for pose in Self.poses {
+                let parts = PlainsCrawlerArt(cast: cast, pose: pose, scale: 1).headParts
+                for part in GameChildHead.reliedOn { #expect(parts.count { $0.part == part } == 1, "\(part)") }
+                let face = parts.first { $0.part == "face" }?.children.map(\.part) ?? []
+                for part in GameChildHead.reliedOnFace { #expect(face.contains(part), "\(part)") }
+                for part in parts { checkNodeRules(part, "\(cast.childFeatures)") }
+            }
+        }
+    }
+
+    @Test("Given a hand asked for at its face, then it stays beside its head: nothing goes near its mouth")
+    func handsOffTheFace() {
+        for pose in Self.poses {
+            let art = PlainsCrawlerArt(cast: Self.casts[0], pose: pose, scale: 1)
+            let mouth = CGPoint(x: pose.head.x, y: pose.head.y + 8)
+            for side in [-1.0, 1] {
+                let tip = art.limb(side).tip
+                #expect(hypot(tip.x - mouth.x, tip.y - mouth.y) > 18, "\(pose)")
+            }
+        }
+    }
+
+    @Test("Given every pose, then all of the child is drawn within its widest to each side, so the toy can keep it whole")
+    func widest() throws {
+        let margin = 80.0, high = 120.0
+        for pose in Self.poses {
+            var pose = pose
+            pose.place = CGPoint(x: margin, y: high)
+            pose.hands = pose.hands.map { CGPoint(x: $0.x + pose.place.x, y: $0.y + pose.place.y) }
+            let view = Canvas { context, _ in PlainsCrawlerArt(cast: Self.casts[0], pose: pose, scale: 1).draw(in: context) }
+                .frame(width: margin * 2, height: high + 20)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1
+            let image = try #require(renderer.cgImage)
+            let pixels = try #require(image.dataProvider?.data as Data?), row = image.bytesPerRow
+            var widest = 0
+            for y in 0..<image.height {
+                for x in 0..<image.width where (0..<4).contains(where: { pixels[y * row + x * 4 + $0] != 0 }) {
+                    widest = max(widest, abs(x - Int(margin)) + 1)
                 }
             }
+            #expect(Double(widest) <= PlainsCrawler.widest, "\(widest): \(pose)")
         }
     }
 
-    @Test("Given any act, when the child reaches for something, then neither arm is stretched")
-    func armsAreNotStretched() {
-        for cast in PlainsCases.families.prefix(40) {
-            for act in PlainsActs.acts {
-                for (way, hand) in PlainsStage.Way.allCases.flatMap({ way in PlainsActs.hands.map { (way, $0) } }) {
-                    let play = PlainsActs.play(cast, act, way: way, hand: hand)
-                    let child = PlainsChildArt.child(cast, play.childPose)
-                    for side in ["left", "right"] {
-                        // On all fours its arms stand under it.
-                        guard case let .shape(_, size, _)? = child.child("sleeve.\(side)")?.content else { continue }
-                        // The sleeve is 0.78 of the way to the hand, and its own width longer.
-                        #expect((size.height - size.width) / 0.78 < 34, "\(act) \(way): \(side)")
-                    }
-                }
-            }
-        }
-    }
+    // MARK: The grass
 
-    // MARK: What they find
+    private let phone = CGSize(width: 390, height: 845), wide = CGSize(width: 845, height: 390)
 
-    @Test("Given the grass check, when he brushes, then one bottle top turns up, goes between his fingers and ends in his pocket")
-    func bottleTop() throws {
-        let cast = try #require(PlainsCases.casts.first)
-        for part in PlainsActs.whole {
-            for hand in PlainsActs.hands {
-                let play = PlainsActs.play(cast, .grass(part), way: nil, hand: hand)
-                let places = [
-                    play.inTheGrass != nil, play.hands.contains { $0.held?.part == "bottleTop" },
-                    play.pocketed?.part == "bottleTop"
-                ]
-                #expect(places.count { $0 } == (part > 0.3 ? 1 : 0), "\(part)")
-                #expect(play.hasLap)
-                // No bare feet on grass he hasn't checked.
-                #expect(play.sitsOnBlanket)
-            }
-        }
-        #expect(PlainsActs.play(cast, .grass(1), way: nil).pocketed != nil)
-    }
-
-    @Test("Given the stick, when it changes hands, then it is far from any mouth, given twice, and ends in his pocket")
-    func stick() throws {
-        // Clearly longer than the child's hand.
-        #expect(PlainsThings.stickLength > 9 * 3)
-        let given = PlainsActs.whole.map(PlainsPlay.stickGiven)
-        #expect(given.first == 0 && given.last == 1)
-        #expect(zip(given, given.dropFirst()).contains { $0 > $1 }, "it wants it back")
-        for cast in PlainsCases.families {
-            for part in PlainsActs.whole {
-                for hand in PlainsActs.hands {
-                    let play = PlainsActs.play(cast, .stick(part), hand: hand)
-                    let things = play.things?.child("on.stick")
-                    #expect((things != nil) != (play.pocketed?.part == "stick"), "\(part)")
-                    guard let things else { continue }
-                    let child = PlainsChildArt.child(cast, play.childPose)
-                    let mouth = try #require(child.point(at: ["face", "mouth"]))
-                    let shown = ArtVector(
-                        x: play.childPoint.x + child.placing(mouth).x * play.childScale,
-                        y: play.childPoint.y + child.placing(mouth).y * play.childScale
-                    )
-                    // Its nearer end.
-                    #expect(distance(shown, things.offset) - PlainsThings.stickLength / 2 > 15, "\(part)")
-                }
-            }
-        }
-    }
-
-    @Test("Given the ant, wherever his hand is, then its bridge is off the child's feet and it gets off before his fingers")
-    func ant() throws {
-        for cast in PlainsCases.families {
-            for hand in PlainsActs.hands + [Spot(x: 0.5, y: 0.5), Spot(x: 0.3, y: 0)] {
-                for part in PlainsActs.whole {
-                    let play = PlainsActs.play(cast, .ant(part), hand: hand)
-                    let ant = try #require(play.ant)
-                    #expect(ant.point.y > play.childPoint.y + 4, "on its feet")
-                    #expect(abs(ant.point.x - ant.bridge.held.x) > 22, "on his fingers")
-                    #expect(play.childPose.left == nil && play.childPose.right == nil, "its hands stay in its lap")
-                }
-            }
-        }
-    }
-
-    // MARK: The hedgehog
-
-    @Test("Given the hedgehog, when it walks or glances, then it has its leaf")
-    func hedgehog() {
-        for glance in [0, 0.4, 1] {
-            let hedgehog = PlainsThings.hedgehog(stride: 0.3, glance: glance)
-            #expect(hedgehog.child("leaf") != nil)
-            checkNodeRules(hedgehog, "\(glance)")
-        }
-    }
-
-    // MARK: The lawn
-
-    @Test("Given any place on the lawn, when it is drawn and touched, then it is the same place, smaller further back")
-    func lawn() {
-        for x in stride(from: 0.0, through: 1, by: 0.1) {
-            for y in stride(from: 0.0, through: 0.8, by: 0.1) {
-                let spot = PlainsLawn.spot(at: PlainsLawn.point(of: Spot(x: x, y: y)))
-                #expect(abs(spot.x - x) < 0.0001 && abs(spot.y - y) < 0.0001)
-            }
-        }
-        #expect(PlainsLawn.scale(at: 0.76) < PlainsLawn.scale(at: 0.3) && PlainsLawn.scale(at: 0) == 1)
-        // Over the hedge it is still the lawn's back edge.
-        #expect(abs(PlainsLawn.spot(at: CGPoint(x: 195, y: -300)).y - PlainsLawn.back) < 0.0001)
-    }
-
-    @Test("Given two places of a line in the dew, then its marks leave no gap")
-    func dew() {
-        let marks = PlainsDew(child: [Spot(x: 0, y: 0), Spot(x: 1, y: 0.4)]).marks
-        for (one, next) in zip(marks, marks.dropFirst()) {
-            #expect(distance(ArtVector(x: one.spot.x, y: one.spot.y), ArtVector(x: next.spot.x, y: next.spot.y)) < one.radius)
-        }
-        #expect(PlainsDew().marks.isEmpty)
-    }
-
-    // MARK: Reduce Motion
-
-    @Test("Given Reduce Motion, then each act has a few steps, each with a number of its own")
-    func reducedSteps() {
-        func steps(_ act: (Double) -> PlainsStage.Act) -> Int { Set(PlainsActs.whole.map { act($0).settled.step }).count }
-        #expect(steps { .grass($0) } == 3)
-        #expect(steps { .stick($0) } == 5)
-        #expect(steps { .ant($0) } == 5)
-        #expect(steps { .onceRound($0, around: PlainsActs.middle) } == 1)
-        #expect(steps { .drum($0) } == 1)
-        #expect(steps { .goingOff($0) } == 2)
-        #expect(steps { .holdingOutHand(taken: $0) } == 2)
-        #expect(steps { .lift($0) } == 2)
-        for act in [PlainsStage.Act.shadow, .bench] {
-            let moments = [nil, 0.1, 0.9].map { hedgehog in
-                PlainsMoment(
-                    act: act, way: .twoFeet, start: PlainsActs.child, child: Spot(x: 0.45, y: 0.48), hand: nil, heading: 1,
-                    dew: PlainsDew(), hedgehog: hedgehog
-                ).settled
-            }
-            #expect(moments[0].step != moments[1].step && moments[1] == moments[2], "the hedgehog fades in and out")
-        }
-        var seen: [Int: PlainsStage.Act] = [:]
-        for act in PlainsActs.acts.map(\.settled) {
-            if case .sitting = act { continue }
-            if let other = seen[act.step] { #expect(other == act) }
-            seen[act.step] = act
-        }
+    @Test("Given a place on the grass, when the size changes and changes back, then it is where it was")
+    func moved() {
+        let place = CGPoint(x: 100, y: 600), there = PlainsGrass.moved(place, from: phone, to: wide)
+        let back = PlainsGrass.moved(there, from: wide, to: phone)
+        #expect(there.y > PlainsGrass.top(in: wide) && there.y < wide.height)
+        #expect(abs(back.x - place.x) < 0.001 && abs(back.y - place.y) < 0.001)
     }
 }

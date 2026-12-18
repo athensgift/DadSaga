@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// The yard the two of them stamp through, seen from the porch: the fence at the back, and the goat behind it.
+/// The yard the two of them stamp through: the fence at the back, and the goat behind it.
 public enum NoLandYard {
     /// A place in it from above, in widths of the yard: `x` from 0, left, to 1, right, and `y` from 0, the front.
     public struct Spot: Hashable, Sendable {

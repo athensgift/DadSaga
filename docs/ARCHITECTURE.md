@@ -60,9 +60,10 @@ only; Android is Kotlin and Compose with Material 3, minSdk 33, targetSdk 36, co
 | `Domain` | nothing | Entities and rules. Foundation only; its entities are not `Codable`. |
 | `Application` | `Domain` | Use cases and the repository protocols (ports). A file is named by its `URL`, never opened here. |
 | `Data` | `Application`, `Domain` | Repositories, DTOs, mappers, the content JSON, SwiftData, Vision. No SwiftUI. |
-| `Presentation` | `Application`, `Domain`, `DesignSystem`, `HeroArt`, `Localization`, `FilmKit` | View models and SwiftUI views; draws the film. No `Data`, SwiftData or CloudKit. |
+| `Presentation` | `Application`, `Domain`, `DesignSystem`, `HeroArt`, `Localization`, `FilmKit`, `WorldToys` | View models and SwiftUI views; draws the film. No `Data`, SwiftData or CloudKit. |
 | `DesignSystem` | nothing | Tokens (`DSColor`, `DSSpacing`, `DSFont`) and reusable components. No game knowledge beyond the names of its looks (`boss`, `xp`, `legendary`, the hero's ink). |
-| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer, and the worlds' games' places in plain SwiftUI, with what they share (`Games/`). |
+| `HeroArt` | `DesignSystem` | The dad and children as descriptions (`ArtNode`) and their one renderer, and the figures and places of the worlds' toys, with what they share (`Games/`). |
+| `WorldToys` | `HeroArt`, `DesignSystem` | The five wordless toys: their shared screen, an engine each, their pictures. Knows nothing of the saga; no text of its own. |
 | `WidgetPresentation` | `Application`, `Domain`, `Localization` | What the widget shows. No SwiftUI, no WidgetKit. |
 | `Localization` | `Domain` | The UI String Catalog, shared by the app's and the widget's presenters. No SwiftUI. |
 | `SagaMusic` | nothing | The film's tracks and `soundtracks.json`; linked by the app only. |
@@ -122,7 +123,8 @@ and the map's counts, `GetTimelineUseCase`, `GetWardrobeUseCase`, `GetHeroChoice
 sit outside the data layer on purpose: Android's film is saved to the gallery by `:presentation`, and `:widget` keeps
 each widget's choice in Glance's own state.
 
-Decided by: [ADR-0125](adr/0125-layering-rule-in-practice.md), [ADR-0123](adr/0123-android-film-sheet.md),
+Decided by: [ADR-0146](adr/0146-the-worlds-games-are-wordless-toys.md) §2,
+[ADR-0125](adr/0125-layering-rule-in-practice.md), [ADR-0123](adr/0123-android-film-sheet.md),
 [ADR-0122](adr/0122-android-film-renderer.md), [ADR-0118](adr/0118-android-film-frame-writer.md),
 [ADR-0114](adr/0114-android-home-screen-widget.md), [ADR-0096](adr/0096-android-root-and-app-shell.md),
 [ADR-0093](adr/0093-hero-art-as-a-description.md), [ADR-0087](adr/0087-android-application-layer.md),
@@ -292,17 +294,8 @@ in `contract/content/valid/`.
   hair styles; onboarding doesn't ask.
 - **Titles and skills:** `titles.json` gives each title's order, cards and XP needed, and the gear it brings;
   `skills.json` how fast each of the four skills' marks grows (`halfGrownXP`).
-- **The games' scripts (iOS):** each is a file in `Games/` (`swamp-night.json`, `harbour-evening.json`,
-  `plains-morning.json`, `rainy-day.json`, `why-night.json`), outside the catalog, with a repository of its own and one
-  check for all (`GameScriptValidator`; the Why stories' trees have `WhyStoryValidator` too), so a broken script closes
-  only its game. A line about health or safety names its source card.
-  Android packages only the files at the top of the folder, and `contract/` records none.
 
-Decided by: [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md) §3, [ADR-0143](adr/0143-off-to-the-puddles.md) §3,
-[ADR-0140](adr/0140-a-morning-in-the-plains.md) §3, [ADR-0137](adr/0137-an-evening-in-the-harbour.md) §3,
-[ADR-0136](adr/0136-what-the-worlds-games-share.md) §1,
-[ADR-0133](adr/0133-a-night-in-the-swamp.md) §3,
-[ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
+Decided by: [ADR-0131](adr/0131-more-looks-for-the-dad-and-the-child.md) §1, §3, §8,
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §4,
 [ADR-0082](adr/0082-new-sibling-waits-and-quests-never-weekly.md),
 [ADR-0080](adr/0080-the-early-start-waits-when-life-changes.md),
@@ -396,36 +389,15 @@ Decided by: [ADR-0109](adr/0109-android-settings-ii-preferences-data-about-start
   [ADR-0023](adr/0023-home-screen-widget.md)
 - **Unsaved changes:** every editor keeps them, a link waits for them, and the question never records.
   [ADR-0113](adr/0113-android-links.md), [ADR-0050](adr/0050-unsaved-changes-on-every-editor.md)
-- **The worlds' games (iOS, debug builds only until their release):** home has one way in for whichever game the shown
-  world has (`GameInvitation`, `OpenGame`). `GameScreen` is the screen around any game's picture and `GameNarrator` says
-  its lines; the rules, script, gestures and place are each game's own. There is no engine.
-  [ADR-0136](adr/0136-what-the-worlds-games-share.md)
-- **The Swamp's game:** "A night in the Swamp" opens full screen from home while the
-  Swamp is shown for a born child. The rules are Domain's `SwampNight` and `RockingMeter`, the picture HeroArt's
-  `SwampStage` on `SwampBackdrop`, with no golden. Presentation reads the phone's tilt, only while the dad rocks or
-  gives the bottle. Nothing is stored or earned. The baby calms because it is held; what he does goes on only
-  under his hand, and the night ends as he lays it on its back in the cot.
-  [ADR-0139](adr/0139-the-swamp-waits-for-him-too.md), [ADR-0133](adr/0133-a-night-in-the-swamp.md)
-- **The Harbour's game:** "An evening in the Harbour", a rehearsal with a teddy on the pier, for any dad. Its rules are
-  Domain's `HarbourEvening`, its picture HeroArt's `HarbourStage`. Three of four rehearsals at most, and its end is always
-  the sea, with no ship and no baby. Nothing he does happens without him, and every line can be read.
-  The last evening is kept in memory only, so the next one differs.
-  [ADR-0138](adr/0138-the-harbours-screen.md), [ADR-0137](adr/0137-an-evening-in-the-harbour.md)
-- **The Plains' game:** "Where to, chief?", a child who leads and a finger that is the hand it holds, for a child that has
-  reached the Plains or is past them. Its rules are Domain's `PlainsMorning`, its picture HeroArt's `PlainsStage` on
-  `PlainsBackdrop`, always in daylight. Every morning ends on the bench, some 48 seconds later. One hint serves the whole way.
-  The last morning is kept in memory only, so the next one differs.
-  [ADR-0142](adr/0142-the-plains-screen.md), [ADR-0140](adr/0140-a-morning-in-the-plains.md)
-- **The Land of No's game:** "Off to the puddles", two things held out, a "no" in five costumes, and then every puddle, for a
-  child that has reached the world or is past it. Its rules are Domain's `RainyDay`, its picture HeroArt's `NoLandStage` on
-  `NoLandBackdrop`. The first puddle comes within 40 seconds, with every word read.
-  [ADR-0143](adr/0143-off-to-the-puddles.md)
-- **The Kingdom of Why's game:** "Why is it night?", three answers he gives a child's "why" by standing toys at the night
-  light, and then the child's own, for a child that has reached the Kingdom or is past it. Its rules are Domain's
-  `WhyNight`, its words `why-night.json`, whose stories are trees that the game takes with no change in code, its picture
-  HeroArt's `WhyStage` on `WhyBackdrop`. How the toys move under his finger is Presentation's `WhyTable`, a value stepped with
-  every frame. Nothing of his happens without him. The last night is kept in memory only.
-  [ADR-0144](adr/0144-a-night-in-the-kingdom-of-why.md)
+- **The worlds' toys (iOS, debug builds only until their release):** each world has a wordless toy, with no steps and no end,
+  where every touch answers at once. Home has one way in for the world it shows (`GameInvitation`, `OpenGame`): the Harbour's
+  for any dad, the Swamp's for a born child, the other three for a child that has reached the world or is past it. It opens
+  full screen over home, and a link closes it. `WorldToys` holds the shared screen (`ToyScreen`: the finger, the frames,
+  haptics, Close) and an engine for each, stepped with every frame; the family's figures are `HeroArt`'s, in their own looks
+  and with no golden. The Harbour's sea and the Plains' grass are Metal source compiled on the phone, with a drawn picture
+  where it can't be. The Swamp also reads the phone's tilt. With Reduce Motion each toy stills what moves by itself. What is
+  safe to show is each engine's own limit, and tested. Nothing is stored or earned. [ADR-0146](adr/0146-the-worlds-games-are-wordless-toys.md),
+  [ADR-0136](adr/0136-what-the-worlds-games-share.md) §3, [ADR-0133](adr/0133-a-night-in-the-swamp.md) §9, §11
 
 ## 11. Android and the contract
 
@@ -463,7 +435,7 @@ Neither app has network code, an account, or an analytics or advertising SDK. Wh
 | Where | What |
 | --- | --- |
 | `App/Resources/PrivacyInfo.xcprivacy`, `Widget/PrivacyInfo.xcprivacy` | No tracking, no data collected; the required-reason APIs used: `UserDefaults` (`CA92.1`) and file timestamps (`C617.1`) |
-| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, motion for the mini-game, the `dadsaga` URL scheme, no non-exempt encryption) |
+| `project.yml` | The entitlements (only the App Group), Info.plist keys (camera, adding to Photos, motion for the Swamp's toy, frame rates over 60, the `dadsaga` URL scheme, no non-exempt encryption) |
 | `android/app/manifest-allowlist.txt` | Every permission, component, link, initializer and system library the release build's merged manifest may hold; `:app:checkMergedManifest` fails on anything off it or a line the manifest no longer has, never allows `INTERNET` or a Google service, and checks that cloud backup excludes everything |
 | `docs/play/data-safety.md` | Play's Data safety answers (nothing collected) and what the app handles |
 | `web/privacy`, `web/el/privacy` | One privacy policy for both apps |
@@ -473,7 +445,8 @@ key or a required-reason API changes the privacy manifests; on Android, a stored
 manifest component changes the allow-list and `data-safety.md`. The privacy pages change only when something they say
 stops being true or complete.
 
-Decided by: [ADR-0133](adr/0133-a-night-in-the-swamp.md) §10,
+Decided by: [ADR-0146](adr/0146-the-worlds-games-are-wordless-toys.md) §4,
+[ADR-0133](adr/0133-a-night-in-the-swamp.md) §10,
 [ADR-0115](adr/0115-privacy-pages-change-only-when-they-stop-being-true.md),
 [ADR-0113](adr/0113-android-links.md), [ADR-0092](adr/0092-android-compose-theme-and-shared-components.md),
 [ADR-0084](adr/0084-android-native-client.md), [ADR-0083](adr/0083-one-repository-two-apps.md) §7,

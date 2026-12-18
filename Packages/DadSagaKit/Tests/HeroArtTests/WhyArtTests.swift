@@ -1,101 +1,101 @@
 import CoreGraphics
-@testable import HeroArt
 import Testing
+@testable import HeroArt
 
-@Suite("The Kingdom of Why's night, drawn")
+@Suite("The child of the shadow theatre, drawn")
 struct WhyArtTests {
-    /// Every look a child can have, each with another dad.
+    /// Every hair with everything that can be worn in it, with and without glasses.
     private static let casts: [WhyCast] = {
-        let children: [ChildFeatures] = ChildFeatures.Hair.allCases.map { ChildFeatures(hair: $0) }
-            + ChildFeatures.Accessory.allCases.map { ChildFeatures(accessory: $0) }
-            + ChildFeatures.Glasses.allCases.map { ChildFeatures(glasses: $0) }
-        return children.enumerated().flatMap { index, child in
-            [ChildAvatar.Gender.girl, .boy].map { gender in
+        let accessories = [nil] + ChildFeatures.Accessory.allCases.map(Optional.some)
+        let looks = ([nil] + ChildFeatures.Hair.allCases.map(Optional.some)).flatMap { hair in
+            accessories.flatMap { accessory in
+                [nil, ChildFeatures.Glasses.round, .square].map { (hair: hair, accessory: accessory, glasses: $0) }
+            }
+        }
+        return ChildAvatar.Gender.allCases.flatMap { gender in
+            looks.enumerated().map { index, look in
                 WhyCast(
-                    dad: GameArtTests.dads[index], childGender: gender,
-                    childSkin: AvatarSkin.allCases[index % AvatarSkin.allCases.count], childFeatures: child
+                    childGender: gender, childSkin: AvatarSkin.allCases[index % AvatarSkin.allCases.count],
+                    childFeatures: ChildFeatures(
+                        hair: look.hair, hairColor: index.isMultiple(of: 4) ? nil : ChildFeatures.HairColor.allCases[index % 5],
+                        accessory: look.accessory, glasses: look.glasses
+                    )
                 )
             }
         }
     }()
 
-    private func parts(of node: ArtNode) -> [String] { [node.part] + node.children.flatMap(parts) }
-
-    @Test("Given every child's look, when it is drawn in its bed, then its own head, hair and face are there")
-    func childsParts() {
-        for cast in Self.casts {
-            let child = WhyChildArt.child(cast, look: .zero, isReaching: false)
-            for part in WhyChildArt.reliedOnHead { #expect(child.node(at: [part]) != nil, "\(cast.childFeatures): \(part)") }
-            let standing = ChildFigureArt.figure(
-                stage: .preschooler, gender: cast.childGender, skin: cast.childSkin, traits: .smile,
-                features: cast.childFeatures, pose: .rest, isCheering: false
-            )
-            #expect(parts(of: child).contains("hairBehind") == parts(of: standing).contains("hairBehind"))
-        }
+    private static func parts(_ cast: WhyCast, _ pose: WhyToyChild.Pose = .init()) -> [ArtNode] {
+        WhyChildArt.watching(cast, pose: pose).child("leaning")?.children ?? []
     }
 
-    @Test("Given any look, at whatever it looks, reaching or not, when described, then the nodes follow ArtView's rules")
-    func childFollowsTheRules() {
+    /// Its head as `ChildFigureArt` draws it.
+    private static func own(_ cast: WhyCast) -> [ArtNode] {
+        GameChildHead.parts(
+            stage: .preschooler, gender: cast.childGender, skin: cast.childSkin, features: cast.childFeatures, look: .zero,
+            isLaughing: false, idle: HeroPose(time: 0)
+        )
+    }
+
+    @Test("Given every look, whatever it does, then the child is whole, with two arms")
+    func whole() {
+        var pose = WhyToyChild.Pose()
+        pose.look = CGPoint(x: 1, y: -1)
+        pose.joy = 1
+        pose.right = CGPoint(x: 300, y: -300)
+        pose.tilt = 12
         for cast in Self.casts {
-            for look in [ArtVector.zero, ArtVector(x: 1, y: -1), ArtVector(x: -1, y: 1)] {
-                checkNodeRules(WhyChildArt.child(cast, look: look, isReaching: false), "\(cast.childFeatures)")
-                checkNodeRules(WhyChildArt.child(cast, look: look, isReaching: true), "\(cast.childFeatures)")
+            for pose in [WhyToyChild.Pose(), pose] {
+                let child = WhyChildArt.watching(cast, pose: pose), names = Self.parts(cast, pose).map(\.part)
+                for part in GameChildHead.reliedOn + ["torso", "hand.left", "hand.right"] {
+                    #expect(names.count { $0 == part } == 1, "\(cast.childFeatures): \(part)")
+                }
+                checkNodeRules(child, "\(cast.childFeatures)")
             }
-            checkNodeRules(WhyChildArt.reaching(cast, to: ArtVector(x: 60, y: -20)), "arm")
         }
     }
 
-    @Test("Given a child that reaches the table, when drawn, then it has two arms and not three")
-    func twoArms() {
-        let cast = Self.casts[0]
-        let lying = parts(of: WhyChildArt.child(cast, look: .zero, isReaching: false))
-        let reaching = parts(of: WhyChildArt.child(cast, look: .zero, isReaching: true))
-        #expect(lying.count { $0.hasPrefix("hand") } == 2)
-        #expect(reaching.count { $0.hasPrefix("hand") } == 1)
-    }
-
-    @Test("Given a hand near or far on the table, when the child reaches it, then its cuff touches the hand")
-    func cuffOnTheHand() throws {
-        for hand in [ArtVector(x: 20, y: 4), ArtVector(x: 60, y: -20), ArtVector(x: 110, y: -35)] {
-            let arm = WhyChildArt.reaching(Self.casts[0], to: hand)
-            let cuff = try #require(arm.child("cuff")).offset
-            let gap = ((cuff.x - hand.x) * (cuff.x - hand.x) + (cuff.y - hand.y) * (cuff.y - hand.y)).squareRoot()
-            #expect(gap < 8, "\(hand)")
+    @Test("Given every look, then its hair, what is in it and its glasses are as on home, but for the edge over the eyes")
+    func ownLook() throws {
+        for cast in Self.casts {
+            let drawn = Self.parts(cast), own = Self.own(cast), name = "\(cast.childFeatures)"
+            let hair = try #require(drawn.first { $0.part == "hair" }), ownHair = try #require(own.first { $0.part == "hair" })
+            let kept = ownHair.children.map(\.part).filter { $0 != "fringe" }
+            #expect(hair.children.map(\.part) == kept, "\(name)")
+            for part in kept where part != "cap" { #expect(hair.child(part) == ownHair.child(part), "\(name): \(part)") }
+            let behind = [drawn, own].map { $0.first { $0.part == "hairBehind" }?.children }
+            #expect(behind[0] == behind[1], "\(name)")
+            let hasGlasses = drawn.first { $0.part == "face" }?.child("glasses") != nil
+            #expect(hasGlasses == (cast.childFeatures.glasses != nil), "\(name)")
         }
     }
 
-    @Test("Given a teddy that turns to the light, when drawn, then its face goes to that side, in the same order")
-    func teddyTurns() throws {
-        func across(_ turned: Double) -> [Double] {
-            let teddy = GameTeddyArt.teddy(GameTeddyPose(sit: 1, turned: turned))
-            checkNodeRules(teddy, "turned \(turned)")
-            return ["eye.left", "nose", "eye.right"].compactMap { teddy.node(at: ["hung", "head", $0])?.offset.x }
+    @Test("Given a fringe, then it has the child's own colour, and hangs over no eye")
+    func fringe() throws {
+        for cast in Self.casts {
+            let drawn = Self.parts(cast)
+            guard let cap = drawn.first(where: { $0.part == "hair" })?.child("cap"), !cap.children.isEmpty else { continue }
+            let color = ArtColor.hair(cast.childFeatures.hairColor?.tone ?? cast.childSkin.naturalHair.tones.hair)
+            let eye = try #require(drawn.first { $0.part == "face" }?.child("eye.left"))
+            for lock in cap.children {
+                guard case let .shape(_, size, paint) = lock.content else { continue }
+                #expect(paint == .solid(color))
+                if lock.part != "crown", abs(lock.offset.x) < 12 { #expect(lock.offset.y + size.height / 2 < eye.offset.y - 3) }
+            }
         }
-        // The Harbour's teddy faces us, as it always has.
-        #expect(across(0) == [-10.5, 0, 10.5])
-        let turned = across(1)
-        try #require(turned.count == 3)
-        #expect(zip(across(0), turned).allSatisfy { $0 < $1 } && turned[0] < turned[1] && turned[1] < turned[2])
     }
 
-    /// ADR-0144 §1: a child may copy what it sees.
-    @Test("Given the nearest anything stands to the owl, when it is the widest thing, then it doesn't touch the light")
-    func nothingOnTheLight() {
-        let widest = WhyThings.bucketReach * WhyThings.coverSize
-        #expect(WhyRoom.nearest + widest < WhyRoom.owl.x - WhyThings.owlReach)
-    }
-
-    @Test("Given a stage of any shape, when a finger is on a place of the room, then that place is found again")
-    func fingersPlace() {
-        for size in [CGSize(width: 390, height: 420), CGSize(width: 700, height: 340), CGSize(width: 300, height: 700)] {
-            let scale = GameStage.width(in: size) / WhyRoom.width
-            let owl = CGPoint(
-                x: size.width / 2 + (WhyRoom.owl.x - WhyRoom.width / 2) * scale,
-                y: size.height + (WhyRoom.owl.y - WhyRoom.height) * scale
-            )
-            let place = WhyRoom.place(of: owl, in: size)
-            #expect(abs(place.x - WhyRoom.owl.x) < 0.001 && abs(place.y - WhyRoom.owl.y) < 0.001)
+    @Test("Given a hand anywhere, then its arm is never longer than it is")
+    func arms() throws {
+        var pose = WhyToyChild.Pose()
+        for hand in [CGPoint(x: 400, y: -400), CGPoint(x: 14, y: -21), CGPoint(x: -200, y: 30)] {
+            pose.left = hand
+            pose.right = hand
+            for (name, side) in [("left", -1.0), ("right", 1)] {
+                let drawn = try #require(Self.parts(Self.casts[0], pose).first { $0.part == "hand.\(name)" })
+                let across = drawn.offset.x - side * WhyToyChild.shoulder.x, down = drawn.offset.y - WhyToyChild.shoulder.y
+                #expect((across * across + down * down).squareRoot() <= 28, "\(hand)")
+            }
         }
-        #expect(WhyRoom.place(of: CGPoint(x: 10, y: 10), in: .zero) == .zero)
     }
 }

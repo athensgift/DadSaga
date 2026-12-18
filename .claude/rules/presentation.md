@@ -3,6 +3,7 @@ paths:
   - "Packages/DadSagaKit/Sources/Presentation/**"
   - "Packages/DadSagaKit/Sources/WidgetPresentation/**"
   - "Packages/DadSagaKit/Sources/HeroArt/**"
+  - "Packages/DadSagaKit/Sources/WorldToys/**"
   - "Packages/DadSagaKit/Sources/DesignSystem/**"
   - "Packages/DadSagaKit/Sources/Localization/**"
   - "Widget/**"

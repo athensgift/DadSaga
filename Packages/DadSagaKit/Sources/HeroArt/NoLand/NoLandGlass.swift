@@ -28,7 +28,7 @@ public struct NoLandGlass: View {
     }
 
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: splashes.isEmpty)) { timeline in
+        TimelineView(.animation(paused: splashes.isEmpty)) { timeline in
             Canvas { context, size in
                 for splash in splashes {
                     let age = timeline.date.timeIntervalSince(splash.start)

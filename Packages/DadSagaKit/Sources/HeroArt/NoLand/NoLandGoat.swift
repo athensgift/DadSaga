@@ -8,11 +8,8 @@ enum NoLandGoat {
         var look = ArtVector.zero
         /// Its jaw to one side, -1 to 1.
         var jaw = 0.0
-        /// The woolly hat in its mouth, or only the pompom.
+        /// The woolly hat in its mouth.
         var hat = false
-        var pompom = false
-        /// The tongue out, for the rain.
-        var isLicking = false
         var isWet = false
         /// Degrees of its head as it shakes itself.
         var shake = 0.0
@@ -79,18 +76,12 @@ enum NoLandGoat {
             .shape("nostril.right", .ellipse, 1.8, 1.4, .solid(.ink(.ink, 0.7)), x: across + 2.3, y: 6),
             .shape("mouth", .capsule, 6, 1.2, .solid(.ink(.ink, 0.6)), x: pose.jaw * 1.6 + across, y: 10)
         ]
-        if pose.isLicking {
-            parts.append(.shape("tongue", .capsule, 4, 8, .solid(.ink(.blush)), x: across * 5 + 4, y: 11,
-                                rotation: .degrees(-38)))
-        }
         if pose.hat {
             var hat = NoLandPieceArt.woollyHat
             hat.offset = ArtVector(x: pose.jaw * 1.6 - 6, y: 18)
             hat.rotation = .degrees(118 + pose.jaw * 8)
             hat.scale = ArtScale(x: 0.72, y: 0.72)
             parts.append(hat)
-        } else if pose.pompom {
-            parts += NoLandPieceArt.pompom(y: 12)
         }
         return .group("head", parts, x: across * 2, y: -47 + down * 2, rotation: .degrees(pose.shake, y: 10))
     }

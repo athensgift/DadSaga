@@ -16,7 +16,7 @@ public struct NoLandBackdrop: View {
     public var body: some View {
         ZStack {
             Canvas { context, size in NoLandScape(size: size, stage: stage).draw(in: &context) }
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || isStill)) { timeline in
+            TimelineView(.animation(paused: reduceMotion || isStill)) { timeline in
                 Canvas { context, size in
                     let time = reduceMotion || isStill ? 0 : timeline.date.timeIntervalSinceReferenceDate
                     NoLandScape(size: size, stage: stage).rain(in: &context, time: time)

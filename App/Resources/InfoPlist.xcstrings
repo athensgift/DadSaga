@@ -84,13 +84,13 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κούνα το μωρό ή δώσε του μπιμπερό γέρνοντας απαλά το κινητό. Τίποτα δεν αποθηκεύεται."
+            "value" : "Κούνα το μωρό γέρνοντας απαλά το κινητό. Τίποτα δεν αποθηκεύεται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rock the baby or tip the bottle by gently tilting your phone. Nothing is stored."
+            "value" : "Rock the baby by gently tilting your phone. Nothing is stored."
           }
         }
       }
