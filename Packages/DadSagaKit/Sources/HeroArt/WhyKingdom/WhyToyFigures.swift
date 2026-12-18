@@ -28,7 +28,7 @@ public struct WhyToyChild: View {
     }
 
     /// Where its arms begin, from its seat.
-    public static let shoulder = CGPoint(x: WhyChildArt.shoulder.x, y: WhyChildArt.shoulder.y)
+    nonisolated public static let shoulder = CGPoint(x: WhyChildArt.shoulder.x, y: WhyChildArt.shoulder.y)
 
     public var body: some View {
         ArtView(node: WhyChildArt.watching(cast, pose: pose)).frame(width: 1, height: 1).environment(\.colorScheme, .dark)
