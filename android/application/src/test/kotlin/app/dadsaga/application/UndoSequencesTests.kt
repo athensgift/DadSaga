@@ -88,7 +88,7 @@ class UndoSequencesTests {
 
         suspend fun record(questID: String): UUID? =
             DefaultCompleteQuestUseCase(content, progress, TheDad(), photos)
-                .execute(questID, UUID.randomUUID(), day, JournalInput.EMPTY)
+                .execute(questID, UUID.randomUUID(), day, JournalInput.EMPTY, day)
                 .eventID
 
         suspend fun delete(eventID: UUID) {

@@ -1,15 +1,18 @@
 package app.dadsaga.application
 
+import app.dadsaga.domain.CalendarDay
 import app.dadsaga.domain.ContentCatalog
 import app.dadsaga.domain.DadProgress
 import app.dadsaga.domain.FamilyMoments
 import app.dadsaga.domain.PlayerProfile
 import app.dadsaga.domain.ProgressEvent
+import app.dadsaga.domain.UnlockRules
 import app.dadsaga.domain.canonical
 import app.dadsaga.domain.trimmingWhitespacesAndNewlines
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -65,6 +68,53 @@ internal class ProgressRecorder(
         if (event == null) return unchanged
         return ProgressChange(before, DadProgress.of(player, events + event, catalog), event.id)
     }
+}
+
+/**
+ * The days a quest or a boss can be dated, the rule of a first's too (`UnlockRules.canDate`): never after today, and
+ * from the birth day, unless its card is of a world before the birth. A child who isn't in the family has no birth day
+ * to ask.
+ *
+ * @param current the day it is dated now, when this edits an entry: that day stays allowed, so correcting a note never
+ *   has to move it.
+ */
+internal class EntryDating(
+    private val timeZone: ZoneId,
+    private val now: Instant,
+    private val current: Instant? = null,
+) {
+    fun check(
+        date: Instant,
+        kind: ProgressEvent.Kind,
+        childID: UUID,
+        player: PlayerProfile,
+        catalog: ContentCatalog,
+    ) {
+        val day = CalendarDay.of(date, timeZone)
+        val today = CalendarDay.of(now, timeZone)
+        if (day > today) throw ProgressException(ProgressError.DateInFuture)
+        val worldID = worldID(kind, catalog) ?: return
+        val child = player.children.firstOrNull { it.id == childID } ?: return
+        val allowed =
+            UnlockRules.canDate(
+                catalog.world(worldID)?.isBeforeBirth == true,
+                day,
+                child,
+                today,
+                current = current?.let { CalendarDay.of(it, timeZone) },
+            )
+        if (!allowed) throw ProgressException(ProgressError.DateBeforeBirth)
+    }
+
+    private fun worldID(
+        kind: ProgressEvent.Kind,
+        catalog: ContentCatalog,
+    ): String? =
+        when (kind) {
+            is ProgressEvent.Kind.Quest -> catalog.quest(kind.id)?.worldID
+            is ProgressEvent.Kind.Boss -> catalog.boss(kind.id)?.worldID
+            is ProgressEvent.Kind.First -> null
+        }
 }
 
 /**

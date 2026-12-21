@@ -201,9 +201,11 @@ class MomentUseCaseTests {
     fun `given saving fails, when replacing an entry's photo from the journal, then no new photo is left behind`() =
         runTest {
             val moment = captured(photos = listOf(bytes(1)))
-            val sut = DefaultUpdateJournalUseCase(TheDad(), FailingUpdates(repository), photos)
+            val sut = DefaultUpdateJournalUseCase(content, TheDad(), FailingUpdates(repository), photos)
 
-            assertThrows<FailingUpdates.Failure> { sut.execute(moment.id, "x", listOf(EntryPhoto.Added(bytes(2)))) }
+            assertThrows<FailingUpdates.Failure> {
+                sut.execute(moment.id, moment.date, "x", listOf(EntryPhoto.Added(bytes(2))), today)
+            }
 
             assertEquals(mapOf(checkNotNull(moment.coverPhotoID) to listOf<Byte>(1)), photos.stored)
         }

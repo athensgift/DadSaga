@@ -41,6 +41,7 @@ import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.DiscardQuestion
+import app.dadsaga.presentation.shared.EntryDateRow
 import app.dadsaga.presentation.shared.GuardedSheet
 import app.dadsaga.presentation.shared.HidingSheet
 import app.dadsaga.presentation.shared.JournalSection
@@ -191,6 +192,7 @@ private fun QuestSheet(
         quest.footer?.let { Footer(it, TextAlign.Center) }
         // The quest sheet draws on the surface: the note on the background, so its field shows.
         JournalSection(sheet.journal, quest.title, photos, actions, DSColor.background, enabled = !saving, onOpen)
+        EntryDateRow(quest.dateWindow, sheet.day ?: quest.dateWindow.latestDay, actions::setCardDay, enabled = !saving)
         SheetActions(sheet.error) {
             PrimaryButton(
                 Strings.iDidIt.text(),
@@ -229,6 +231,12 @@ private fun BossSheet(
         if (recorded == null) {
             // The boss sheet draws on the background: the note on the surface.
             JournalSection(sheet.journal, boss.title, photos, actions, DSColor.surface, enabled = !saving, onOpen)
+            EntryDateRow(
+                boss.dateWindow,
+                sheet.day ?: boss.dateWindow.latestDay,
+                actions::setCardDay,
+                enabled = !saving,
+            )
         }
         SheetActions(sheet.error) {
             if (recorded == null) {

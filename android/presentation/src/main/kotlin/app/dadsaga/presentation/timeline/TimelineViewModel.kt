@@ -34,9 +34,9 @@ import java.util.UUID
 
 /**
  * The timeline (ADR-0105 §3), iOS's `TimelineViewModel` without the film and the links: reads the family's history
- * each time its tab shows and shows it by month, for everyone or one child; opens an entry to edit its note and photos,
- * or a first's own page; deletes an entry after a question that says what goes with it. It imports neither Compose nor
- * `android.*`, so its tests run on the JVM. Its actions run on the main thread, as the screen's are.
+ * each time its tab shows and shows it by month, for everyone or one child; opens an entry to edit its date, note and
+ * photos, or a first's own page; deletes an entry after a question that says what goes with it. It imports neither
+ * Compose nor `android.*`, so its tests run on the JVM. Its actions run on the main thread, as the screen's are.
  *
  * @param useCases what the timeline reads and writes.
  * @param shown whether the timeline is the tab shown, from the root (`RootViewModel.shows`): `true` reads again, as
@@ -66,6 +66,7 @@ class TimelineViewModel(
     /** What the last read brought, newest first. */
     private var entries: List<TimelineEntry> = emptyList()
     private var children: List<Child> = emptyList()
+    private var beforeBirthWorldIDs: Set<String> = emptySet()
 
     /** The child shown, `null` for everyone. */
     private var filter: UUID? = null
@@ -170,6 +171,7 @@ class TimelineViewModel(
     private fun show(read: FamilyTimeline) {
         children = read.children
         entries = read.entries
+        beforeBirthWorldIDs = read.beforeBirthWorldIDs
         if (filter != null && children.none { it.id == filter }) filter = null
         val content = content()
         mutableState.value = loaded()?.copy(content = content) ?: TimelineViewState.Loaded(content)
@@ -201,7 +203,11 @@ class TimelineViewModel(
 
     override fun edit(id: UUID) {
         val loaded = loaded()?.takeIf { it.editor == null }
-        val editor = entries.firstOrNull { it.id == id }?.let { TimelineMaker.editor(it, children, now(), zone()) }
+        val editor =
+            entries
+                .firstOrNull {
+                    it.id == id
+                }?.let { TimelineMaker.editor(it, children, beforeBirthWorldIDs, now(), zone()) }
         if (loaded == null || editor == null) return
         journal.end()
         mutableState.value = loaded.copy(editor = editor, alert = null)
@@ -274,9 +280,18 @@ class TimelineViewModel(
         val editor = recordable() ?: return
         val page = editor.page as? EditorPage.Journal ?: return
         val draft = editor.journal
+        val at = now()
+        // A day he left alone keeps the entry's own time; one he moved is that day at its time of day, never after now.
+        val date = if (page.hasMoved) page.window.instant(page.day, page.opened, at, zone()) else page.opened
         viewModelScope.launch {
-            saving { useCases.updateJournal.execute(page.entryID, draft.note, draft.photos.entryPhotos()) }
+            saving { useCases.updateJournal.execute(page.entryID, date, draft.note, draft.photos.entryPhotos(), at) }
         }
+    }
+
+    override fun setJournalDay(day: LocalDate) {
+        if (loaded()?.isSaving != false) return
+        val page = loaded()?.editor?.page as? EditorPage.Journal ?: return
+        updateEditor { it.copy(page = page.copy(day = day)) }
     }
 
     override fun setMomentDay(day: LocalDate) {

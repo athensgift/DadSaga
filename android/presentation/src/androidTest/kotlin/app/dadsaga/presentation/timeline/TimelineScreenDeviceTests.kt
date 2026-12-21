@@ -41,6 +41,7 @@ import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
 import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.EntryDateDraft
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.MomentDetails
@@ -116,6 +117,8 @@ class TimelineScreenDeviceTests {
                 }
 
                 override fun saveJournal() = actions.saveJournal()
+
+                override fun setJournalDay(day: LocalDate) = actions.setJournalDay(day)
             }
         rule.setContent {
             DadSagaTheme(darkTheme = false, increasedContrast = false) { TimelineScreen(state.value, host, NoPhotos) }
@@ -422,7 +425,16 @@ class TimelineScreenDeviceTests {
 
     private fun journalEditor(note: String = ""): TimelineEditor {
         val saved = JournalDraft.saved("", emptyList())
-        return TimelineEditor(EditorPage.Journal(QUEST, Verbatim(QUEST_TITLE)), saved.copy(note = note))
+        return TimelineEditor(
+            EditorPage.Journal(
+                QUEST,
+                Verbatim(QUEST_TITLE),
+                opened = DAY.atTime(12, 0).toInstant(ZoneOffset.UTC),
+                openedDay = DAY,
+                window = EntryDateWindow(DAY.minusMonths(3), DAY.plusDays(30)),
+            ),
+            saved.copy(note = note),
+        )
     }
 
     private fun momentEditor(): TimelineEditor {

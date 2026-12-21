@@ -1,6 +1,7 @@
 package app.dadsaga.presentation.timeline
 
 import app.dadsaga.presentation.shared.MomentPageActions
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -29,6 +30,9 @@ interface TimelineActions : MomentPageActions {
 
     /** Save in a quest's or a boss's editor. */
     fun saveJournal()
+
+    /** The date row of a quest's or a boss's editor: the day it happened (ADR-0147). */
+    fun setJournalDay(day: LocalDate)
 
     /** A row's Delete: asks first, saying what goes with it. */
     fun requestDeletion(id: UUID)

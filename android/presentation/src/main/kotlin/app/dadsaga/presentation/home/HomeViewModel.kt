@@ -203,7 +203,7 @@ class HomeViewModel(
         val overview = read?.takeIf { it.child.id == link.childID && choice.selection.childID == link.childID }
         if (overview == null || loaded()?.sheet != null) return
         when (link) {
-            is AppLink.Quest -> HomeSheetMaker.linked(link.id, overview, zone())?.let(::HomeSheet)
+            is AppLink.Quest -> HomeSheetMaker.linked(link.id, overview, zone(), now())?.let(::HomeSheet)
             is AppLink.Moment -> HomeMomentSheets.edited(overview, link.eventID, now(), zone())
             is AppLink.Child -> null
         }?.let(::openSheet)
@@ -251,7 +251,7 @@ class HomeViewModel(
     }
 
     override fun selectCard(id: String) {
-        overview?.let { HomeSheetMaker.card(id, it, zone()) }?.let { openSheet(HomeSheet(it)) }
+        overview?.let { HomeSheetMaker.card(id, it, zone(), now()) }?.let { openSheet(HomeSheet(it)) }
     }
 
     /**
@@ -309,6 +309,7 @@ class HomeViewModel(
     override fun completeSelectedQuest() {
         val (card, input) = recordable() ?: return
         if (card !is QuestDetail) return
+        val date = loaded()?.sheet?.recordedAt(now(), zone()) ?: now()
         val visit = departures
         val skill = overview?.catalog?.quest(card.id)?.skill
         viewModelScope.launch {
@@ -318,8 +319,9 @@ class HomeViewModel(
                         .execute(
                             card.id,
                             card.childID,
-                            now(),
+                            date,
                             input,
+                            now(),
                         ).also { marks.hold(skill, it, overview?.catalog) }
                 } ?: return@launch
             // Done again: it folds back, giving the room to what's left (ADR-0102 §4).
@@ -331,6 +333,7 @@ class HomeViewModel(
     override fun defeatSelectedBoss() {
         val (card, input) = recordable() ?: return
         if (card !is BossDetail || card.recorded != null) return
+        val date = loaded()?.sheet?.recordedAt(now(), zone()) ?: now()
         val visit = departures
         val boss = overview?.catalog?.boss(card.id)
         viewModelScope.launch {
@@ -340,12 +343,18 @@ class HomeViewModel(
                         .execute(
                             card.id,
                             card.childID,
-                            now(),
+                            date,
                             input,
+                            now(),
                         ).also { marks.hold(boss?.skill, it, overview?.catalog) }
                 } ?: return@launch
             celebrate(change, boss?.skill, boss?.badge?.bilingual(), visit)
         }
+    }
+
+    override fun setCardDay(day: LocalDate) {
+        // Only a quest or a boss is dated here: a first has its own page and date.
+        if (editableSheet()?.card?.dateWindow != null) updateSheet { it.withDay(day) }
     }
 
     /**
@@ -734,7 +743,7 @@ class HomeViewModel(
     private fun remakeOpenSheet() {
         val overview = overview ?: return
         updateSheet { sheet ->
-            val card = HomeSheetMaker.remade(sheet.card, overview, zone())
+            val card = HomeSheetMaker.remade(sheet.card, overview, zone(), now())
             if (card == null || sheet.card.childID != overview.child.id) sheet else sheet.copy(card = card)
         }
     }

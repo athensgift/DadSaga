@@ -2,6 +2,7 @@ package app.dadsaga.presentation.home
 
 import app.dadsaga.presentation.shared.JournalActions
 import app.dadsaga.presentation.shared.MomentPageActions
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -48,6 +49,9 @@ interface HomeActions : MomentPageActions {
 
     /** "We made it through!" on a boss's sheet not recorded yet. */
     fun defeatSelectedBoss()
+
+    /** The date row of a quest's or a boss's sheet: the day it happened (ADR-0147). */
+    fun setCardDay(day: LocalDate)
 
     /** "When life changes" opened or closed by the dad. */
     fun setSituationalOpen(open: Boolean)

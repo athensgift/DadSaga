@@ -117,8 +117,8 @@ class RootRouteDeviceTests {
                                 reads.incrementAndGet()
                                 null
                             },
-                            { _, _, _, _ -> error("Nothing is recorded here.") },
-                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _, _ -> error("Nothing is recorded here.") },
                             { error("Nothing is undone here.") },
                             { error("No title card is closed here.") },
                             NO_PHOTOS,
@@ -184,7 +184,7 @@ class RootRouteDeviceTests {
                             },
                             { _, _ -> null },
                             { error("Nothing is deleted here.") },
-                            { _, _, _ -> error("Nothing is edited here.") },
+                            { _, _, _, _, _ -> error("Nothing is edited here.") },
                             { _, _, _, _, _ -> error("Nothing is edited here.") },
                             NO_PHOTOS,
                         ),
@@ -284,8 +284,8 @@ class RootRouteDeviceTests {
                     HomeViewModel(
                         HomeUseCases(
                             { _, _, _ -> null },
-                            { _, _, _, _ -> error("Nothing is recorded here.") },
-                            { _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _, _ -> error("Nothing is recorded here.") },
+                            { _, _, _, _, _ -> error("Nothing is recorded here.") },
                             { error("Nothing is undone here.") },
                             { error("No title card is closed here.") },
                             NO_PHOTOS,
@@ -413,8 +413,8 @@ class RootRouteDeviceTests {
                 HomeViewModel(
                     HomeUseCases(
                         { _, _, _ -> null },
-                        { _, _, _, _ -> error("Nothing is recorded here.") },
-                        { _, _, _, _ -> error("Nothing is recorded here.") },
+                        { _, _, _, _, _ -> error("Nothing is recorded here.") },
+                        { _, _, _, _, _ -> error("Nothing is recorded here.") },
                         { error("Nothing is undone here.") },
                         { error("No title card is closed here.") },
                         NO_PHOTOS,

@@ -52,6 +52,10 @@ internal class RecordingHomeActions : HomeActions {
         defeats += 1
     }
 
+    override fun setCardDay(day: LocalDate) {
+        days += day
+    }
+
     override fun setSituationalOpen(open: Boolean) {
         situational += open
     }

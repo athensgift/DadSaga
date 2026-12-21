@@ -6,6 +6,7 @@ import app.dadsaga.domain.TimelineEntry
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.MomentPageMaker
@@ -128,23 +129,43 @@ object TimelineMaker {
         )
 
     /**
-     * [entry] open to edit, nothing unsaved: a quest's or a boss's note and photos, or a first's own page, the one home
-     * opens (ADR-0104 §2). `null` for a first whose child is no longer in the profile, as iOS's guard.
+     * [entry] open to edit, nothing unsaved: a quest's or a boss's date, note and photos, or a first's own page, the
+     * one
+     * home opens (ADR-0104 §2). `null` for a first whose child is no longer in the profile, as iOS's guard.
+     *
+     * @param beforeBirthWorldIDs the worlds whose cards can be dated any day (ADR-0147).
      */
     fun editor(
         entry: TimelineEntry,
         children: List<Child>,
+        beforeBirthWorldIDs: Set<String>,
         now: Instant,
         zone: ZoneId,
     ): TimelineEditor? {
         val page =
             when (val recorded = entry.kind) {
                 is TimelineEntry.Kind.Quest -> {
-                    EditorPage.Journal(entry.id, recorded.quest.title.bilingual())
+                    journalPage(
+                        entry,
+                        recorded.quest.title.bilingual(),
+                        recorded.quest.worldID,
+                        children,
+                        beforeBirthWorldIDs,
+                        now,
+                        zone,
+                    )
                 }
 
                 is TimelineEntry.Kind.Boss -> {
-                    EditorPage.Journal(entry.id, recorded.boss.title.bilingual())
+                    journalPage(
+                        entry,
+                        recorded.boss.title.bilingual(),
+                        recorded.boss.worldID,
+                        children,
+                        beforeBirthWorldIDs,
+                        now,
+                        zone,
+                    )
                 }
 
                 is TimelineEntry.Kind.First -> {
@@ -155,5 +176,21 @@ object TimelineMaker {
                 }
             }
         return TimelineEditor(page, JournalDraft.saved(entry.note.orEmpty(), entry.photoIDs))
+    }
+
+    /** A quest's or a boss's page: it can be dated on the days it could be recorded, its own among them. */
+    @Suppress("LongParameterList") // iOS's `journalEditor(for:title:worldID:)` reads the rest from the view model.
+    private fun journalPage(
+        entry: TimelineEntry,
+        title: LocalizedText,
+        worldID: String,
+        children: List<Child>,
+        beforeBirthWorldIDs: Set<String>,
+        now: Instant,
+        zone: ZoneId,
+    ): EditorPage.Journal {
+        val child = children.firstOrNull { it.id == entry.childID }
+        val window = EntryDateWindow.of(worldID in beforeBirthWorldIDs, child, now, zone, current = entry.date)
+        return EditorPage.Journal(entry.id, title, entry.date, entry.date.atZone(zone).toLocalDate(), window)
     }
 }

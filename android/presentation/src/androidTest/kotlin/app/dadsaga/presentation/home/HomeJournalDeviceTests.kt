@@ -45,6 +45,7 @@ import app.dadsaga.localization.LocalizedText.Verbatim
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.LastJournal
 import app.dadsaga.presentation.shared.PhotoDraft
@@ -490,6 +491,8 @@ class HomeJournalDeviceTests {
         fun drafts(count: Int) =
             PhotoDrafts((0 until count).map { PhotoDraft.picked(PickedPhoto(jpeg), key = "picked-$it") })
 
+        val WINDOW = EntryDateWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))
+
         fun quest() =
             QuestDetail(
                 id = "sofa",
@@ -499,6 +502,7 @@ class HomeJournalDeviceTests {
                 reward = Strings.care,
                 tip = null,
                 footer = null,
+                dateWindow = WINDOW,
             )
 
         fun boss() =
@@ -510,6 +514,7 @@ class HomeJournalDeviceTests {
                 guide = listOf(Verbatim("Μέτρησε τη θερμοκρασία")),
                 reward = Verbatim("Ψύχραιμος"),
                 recorded = null,
+                dateWindow = WINDOW,
             )
     }
 }

@@ -38,6 +38,7 @@ class ProgressUseCaseTests {
                     child,
                     today,
                     JournalInput(note = "  first bath!  ", photos = listOf(bytes(1))),
+                    today,
                 )
 
             val event = repository.fetchEvents().first()
@@ -51,10 +52,15 @@ class ProgressUseCaseTests {
     @Test
     fun `given a quest with a photo, when updating its journal, then the note changes and the old photo is removed`() =
         runTest {
-            quest().execute("q1", child, today, JournalInput(note = "a", photos = listOf(bytes(1))))
+            quest().execute("q1", child, today, JournalInput(note = "a", photos = listOf(bytes(1))), today)
             val event = repository.fetchEvents().first()
 
-            DefaultUpdateJournalUseCase(TheDad(), repository, photos).execute(event.id, "b", emptyList())
+            DefaultUpdateJournalUseCase(
+                content,
+                TheDad(),
+                repository,
+                photos,
+            ).execute(event.id, event.date, "b", emptyList(), today)
 
             val updated = repository.fetchEvents().first()
             assertEquals("b", updated.note)
@@ -70,8 +76,8 @@ class ProgressUseCaseTests {
     @Test
     fun `given notes of a zero width space and of 'a' then U+001F, when recorded, then the first is none`() =
         runTest {
-            quest().execute("q1", child, today, JournalInput(note = "​"))
-            quest().execute("q1", child, today, JournalInput(note = "a\u001F"))
+            quest().execute("q1", child, today, JournalInput(note = "​"), today)
+            quest().execute("q1", child, today, JournalInput(note = "a\u001F"), today)
 
             assertEquals(listOf(null, "a\u001F"), repository.fetchEvents().map { it.note })
         }
@@ -79,7 +85,7 @@ class ProgressUseCaseTests {
     @Test
     fun `given a known quest, when completing it, then an event is stored and its XP is gained`() =
         runTest {
-            val change = quest().execute("q1", child, today, JournalInput.EMPTY)
+            val change = quest().execute("q1", child, today, JournalInput.EMPTY, today)
 
             assertEquals(20, change.gainedXP)
             assertEquals(listOf(ProgressEvent.Kind.Quest("q1")), repository.fetchEvents().map { it.kind })
@@ -89,7 +95,8 @@ class ProgressUseCaseTests {
     @Test
     fun `given an unknown quest, when completing it, then it throws and nothing is stored`() =
         runTest {
-            val thrown = assertThrows<ProgressException> { quest().execute("nope", child, today, JournalInput.EMPTY) }
+            val thrown =
+                assertThrows<ProgressException> { quest().execute("nope", child, today, JournalInput.EMPTY, today) }
 
             assertEquals(ProgressError.UnknownQuest("nope"), thrown.error)
             assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())
@@ -98,7 +105,7 @@ class ProgressUseCaseTests {
     @Test
     fun `given an undefeated boss, when defeating it, then its XP is gained once and one event is stored`() =
         runTest {
-            val change = boss().execute("b1", child, today, JournalInput.EMPTY)
+            val change = boss().execute("b1", child, today, JournalInput.EMPTY, today)
 
             assertEquals(100, change.gainedXP)
             assertEquals(setOf("b1"), change.after.defeatedBossIDs(child))
@@ -109,9 +116,9 @@ class ProgressUseCaseTests {
     fun `given a boss already defeated, when defeating it again with a photo, then nothing changes or is kept`() =
         runTest {
             val sut = boss()
-            sut.execute("b1", child, today, JournalInput.EMPTY)
+            sut.execute("b1", child, today, JournalInput.EMPTY, today)
 
-            val change = sut.execute("b1", child, today, JournalInput(photos = listOf(bytes(1))))
+            val change = sut.execute("b1", child, today, JournalInput(photos = listOf(bytes(1))), today)
 
             assertEquals(0, change.gainedXP)
             assertNull(change.eventID)
@@ -123,9 +130,9 @@ class ProgressUseCaseTests {
     fun `given a boss defeated with one child, when defeating it with another, then it counts again`() =
         runTest {
             val sut = boss()
-            sut.execute("b1", child, today, JournalInput.EMPTY)
+            sut.execute("b1", child, today, JournalInput.EMPTY, today)
 
-            val change = sut.execute("b1", UUID.randomUUID(), today, JournalInput.EMPTY)
+            val change = sut.execute("b1", UUID.randomUUID(), today, JournalInput.EMPTY, today)
 
             assertEquals(100, change.gainedXP)
             assertEquals(2, repository.fetchEvents().size)
@@ -135,9 +142,9 @@ class ProgressUseCaseTests {
     fun `given a quest done once, when completing it again with the same child, then it is stored and counts again`() =
         runTest {
             val sut = quest()
-            sut.execute("q1", child, today, JournalInput.EMPTY)
+            sut.execute("q1", child, today, JournalInput.EMPTY, today)
 
-            val change = sut.execute("q1", child, today, JournalInput.EMPTY)
+            val change = sut.execute("q1", child, today, JournalInput.EMPTY, today)
 
             assertEquals(20, change.gainedXP)
             assertEquals(2, repository.fetchEvents().size)
@@ -147,8 +154,8 @@ class ProgressUseCaseTests {
     fun `given a dad's profile, when he completes a quest and defeats a boss, then both entries are his`() =
         runTest {
             val dad = TheDad(profile(listOf(Child(name = "Λένα", birthDay = null)), id = UUID.randomUUID()))
-            quest(profile = dad).execute("q1", child, today, JournalInput.EMPTY)
-            boss(profile = dad).execute("b1", child, today, JournalInput.EMPTY)
+            quest(profile = dad).execute("q1", child, today, JournalInput.EMPTY, today)
+            boss(profile = dad).execute("b1", child, today, JournalInput.EMPTY, today)
 
             assertEquals(listOf(dad.profile.id, dad.profile.id), repository.fetchEvents().map { it.authorID })
         }
@@ -161,7 +168,7 @@ class ProgressUseCaseTests {
 
             val thrown =
                 assertThrows<ProgressException> {
-                    sut.execute("q1", child, today, JournalInput(photos = listOf(bytes(1))))
+                    sut.execute("q1", child, today, JournalInput(photos = listOf(bytes(1))), today)
                 }
 
             assertEquals(ProgressError.NoProfile, thrown.error)
@@ -175,7 +182,7 @@ class ProgressUseCaseTests {
             val change =
                 boss(
                     progress = LosesRace(),
-                ).execute("b1", child, today, JournalInput(photos = listOf(bytes(1))))
+                ).execute("b1", child, today, JournalInput(photos = listOf(bytes(1))), today)
 
             assertNull(change.eventID)
             assertEquals(0, change.gainedXP)
@@ -188,10 +195,10 @@ class ProgressUseCaseTests {
             val failing = FailingUpdates(SpyProgressRepository())
 
             assertThrows<FailingUpdates.Failure> {
-                quest(progress = failing).execute("q1", child, today, JournalInput(photos = listOf(bytes(1))))
+                quest(progress = failing).execute("q1", child, today, JournalInput(photos = listOf(bytes(1))), today)
             }
             assertThrows<FailingUpdates.Failure> {
-                boss(progress = failing).execute("b1", child, today, JournalInput(photos = listOf(bytes(2))))
+                boss(progress = failing).execute("b1", child, today, JournalInput(photos = listOf(bytes(2))), today)
             }
             assertEquals(2, photos.saveCount)
             assertEquals(emptyMap<String, List<Byte>>(), photos.stored)
@@ -200,7 +207,8 @@ class ProgressUseCaseTests {
     @Test
     fun `given an unknown boss, when defeating it, then it throws and nothing is stored`() =
         runTest {
-            val thrown = assertThrows<ProgressException> { boss().execute("nope", child, today, JournalInput.EMPTY) }
+            val thrown =
+                assertThrows<ProgressException> { boss().execute("nope", child, today, JournalInput.EMPTY, today) }
 
             assertEquals(ProgressError.UnknownBoss("nope"), thrown.error)
             assertEquals(emptyList<ProgressEvent>(), repository.fetchEvents())

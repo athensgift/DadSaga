@@ -37,6 +37,12 @@ sealed interface ProgressError {
      * Changing an entry another parent recorded: each parent edits, undoes and deletes only their own (ADR-0065 §3.4).
      */
     data object NotYourEntry : ProgressError
+
+    /** Dating a quest or a boss after today (by the day: a later hour of today is fine). */
+    data object DateInFuture : ProgressError
+
+    /** Dating a quest or a boss of after the birth before the child's birth day (ADR-0053 §3). */
+    data object DateBeforeBirth : ProgressError
 }
 
 /** What a use case throws for a [ProgressError]: the error as a value that compares. */

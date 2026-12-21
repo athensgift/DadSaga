@@ -99,5 +99,6 @@ object MomentPageMaker {
         now: Instant,
         zone: ZoneId,
     ): Instant =
-        UnlockRules.earliestDay(first, child, CalendarDay.of(now, zone))?.start(zone) ?: DateInterval.DISTANT_PAST
+        UnlockRules.earliestDay(first.isBeforeBirth, child, CalendarDay.of(now, zone))?.start(zone)
+            ?: DateInterval.DISTANT_PAST
 }

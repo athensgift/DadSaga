@@ -586,7 +586,7 @@ internal class AppContainer(
                         DefaultGetTimelineUseCase(content, store.wholeSaga),
                         getPhoto,
                         deleteEvent,
-                        DefaultUpdateJournalUseCase(store.profiles, store.progress, photos),
+                        DefaultUpdateJournalUseCase(content, store.profiles, store.progress, photos),
                         updateMoment,
                         loadPhotos,
                     ),

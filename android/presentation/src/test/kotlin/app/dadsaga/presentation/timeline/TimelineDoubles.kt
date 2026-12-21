@@ -76,7 +76,6 @@ class TimelineLog(
     private val momentBase: UpdateMomentUseCase,
 ) : GetTimelineUseCase,
     DeleteEventUseCase,
-    UpdateJournalUseCase,
     UpdateMomentUseCase {
     /** Every read, held or failed ones too. */
     var reads = 0
@@ -89,6 +88,18 @@ class TimelineLog(
     /** Every journal and moment update that reached the store, as `note to photos`, in order. */
     val journals = mutableListOf<Pair<String?, List<EntryPhoto>>>()
     val deleted = mutableListOf<UUID>()
+
+    /** The date every journal update was given, in order. */
+    val journalDates = mutableListOf<Instant>()
+
+    /** The quest's and the boss's update, as the editor's Save writes it, apart from [UpdateMomentUseCase]'s. */
+    val journal =
+        UpdateJournalUseCase { eventID, date, note, photos, now ->
+            journals += note to photos
+            journalDates += date
+            gate()
+            journalBase.execute(eventID, date, note, photos, now)
+        }
 
     private var isFailing = false
     private var isFailingReads = false
@@ -147,16 +158,6 @@ class TimelineLog(
     }
 
     override suspend fun execute(
-        eventID: UUID,
-        note: String?,
-        photos: List<EntryPhoto>,
-    ) {
-        journals += note to photos
-        gate()
-        journalBase.execute(eventID, note, photos)
-    }
-
-    override suspend fun execute(
         momentID: UUID,
         date: Instant,
         note: String?,
@@ -198,7 +199,12 @@ class TimelineRig(
         TimelineLog(
             DefaultGetTimelineUseCase(StubContentRepository(stores.catalog), StoresWholeSaga(stores)),
             stores.deleteEvent(),
-            DefaultUpdateJournalUseCase(stores.profiles, stores.progress, stores.photos),
+            DefaultUpdateJournalUseCase(
+                StubContentRepository(stores.catalog),
+                stores.profiles,
+                stores.progress,
+                stores.photos,
+            ) { ZoneOffset.UTC },
             stores.updateMoment(),
         )
 
@@ -207,7 +213,7 @@ class TimelineRig(
             log,
             GetPhotoUseCase { _, _ -> null },
             log,
-            log,
+            log.journal,
             log,
             photos,
         )

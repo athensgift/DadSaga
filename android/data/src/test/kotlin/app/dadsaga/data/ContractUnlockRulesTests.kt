@@ -107,7 +107,7 @@ class ContractUnlockRulesTests {
             case.cases("dates").map { dating ->
                 val canDate =
                     UnlockRules.canDate(
-                        first,
+                        first.isBeforeBirth,
                         day(dating.requireString("day")),
                         child,
                         today,
@@ -117,7 +117,7 @@ class ContractUnlockRulesTests {
             }
         return case.answered(
             listOf("firstID", "birthDay", "today"),
-            "earliestDay" to json(UnlockRules.earliestDay(first, child, today)?.let(::text)),
+            "earliestDay" to json(UnlockRules.earliestDay(first.isBeforeBirth, child, today)?.let(::text)),
             "dates" to JsonArray(dates),
         )
     }

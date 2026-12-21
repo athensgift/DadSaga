@@ -36,7 +36,7 @@ class StandingUseCaseTests {
     private suspend fun record(
         progress: ProgressRepository,
         journal: JournalInput = JournalInput.EMPTY,
-    ): ProgressChange = quest(progress).execute("q1", child, today, journal)
+    ): ProgressChange = quest(progress).execute("q1", child, today, journal, today)
 
     private fun delete(
         progress: ProgressRepository,

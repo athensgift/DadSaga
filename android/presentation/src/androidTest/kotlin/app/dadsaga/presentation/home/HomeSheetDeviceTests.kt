@@ -35,11 +35,13 @@ import app.dadsaga.localization.LocalizedText.Verbatim
 import app.dadsaga.localization.Strings
 import app.dadsaga.localization.resolve
 import app.dadsaga.localization.resourcesInAppLanguage
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.pressBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -243,6 +245,8 @@ class HomeSheetDeviceTests {
         const val BADGE = "Ψύχραιμος"
         val CHILD: UUID = UUID.randomUUID()
 
+        val WINDOW = EntryDateWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 1))
+
         fun quest() =
             QuestDetail(
                 id = "sofa",
@@ -252,6 +256,7 @@ class HomeSheetDeviceTests {
                 reward = Strings.care,
                 tip = TipDetail(Verbatim(TIP_TITLE), listOf(Verbatim(STEP_ONE), Verbatim(STEP_TWO))),
                 footer = Strings.medicalDisclaimer,
+                dateWindow = WINDOW,
             )
 
         fun boss() =
@@ -263,6 +268,7 @@ class HomeSheetDeviceTests {
                 guide = listOf(Verbatim("Μέτρησε τη θερμοκρασία"), Verbatim("Πάρε τον γιατρό")),
                 reward = Verbatim(BADGE),
                 recorded = null,
+                dateWindow = WINDOW,
             )
     }
 }

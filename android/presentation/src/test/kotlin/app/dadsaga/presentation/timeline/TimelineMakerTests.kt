@@ -106,15 +106,17 @@ class TimelineMakerTests {
         val first = entry(Instant.parse("1970-01-10T10:00:00Z"), HomeStub.eleni, TimelineEntry.Kind.First(steps))
         val now = Instant.parse("1970-02-10T10:00:00Z")
 
-        assertNull(TimelineMaker.editor(first, listOf(HomeStub.niko), now, ZoneOffset.UTC))
-        assertNotNull(TimelineMaker.editor(first, listOf(HomeStub.niko, HomeStub.eleni), now, ZoneOffset.UTC))
+        assertNull(TimelineMaker.editor(first, listOf(HomeStub.niko), emptySet(), now, ZoneOffset.UTC))
+        assertNotNull(
+            TimelineMaker.editor(first, listOf(HomeStub.niko, HomeStub.eleni), emptySet(), now, ZoneOffset.UTC),
+        )
     }
 
     @Test
     fun `given a quest of a child no longer in the profile, when opening it, then it still has an editor`() {
         val old = entry(Instant.parse("1970-01-10T10:00:00Z"), HomeStub.eleni)
 
-        val editor = TimelineMaker.editor(old, listOf(HomeStub.niko), Instant.now(), ZoneOffset.UTC)
+        val editor = TimelineMaker.editor(old, listOf(HomeStub.niko), emptySet(), Instant.now(), ZoneOffset.UTC)
 
         assertFalse(editor?.hasUnsavedChanges ?: true)
     }

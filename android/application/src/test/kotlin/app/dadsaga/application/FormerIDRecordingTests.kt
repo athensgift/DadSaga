@@ -37,7 +37,7 @@ class FormerIDRecordingTests {
         runTest {
             val change =
                 DefaultCompleteQuestUseCase(content, repository, TheDad(), photos)
-                    .execute("q-old", child, today, JournalInput.EMPTY)
+                    .execute("q-old", child, today, JournalInput.EMPTY, today)
 
             assertEquals(20, change.gainedXP)
             assertEquals(listOf(ProgressEvent.Kind.Quest("q-new")), repository.fetchEvents().map { it.kind })

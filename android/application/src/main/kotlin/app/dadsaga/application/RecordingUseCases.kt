@@ -11,7 +11,8 @@ import java.util.UUID
 
 /**
  * Records that the dad did a quest in real life, with one of his children, and anything he wrote or photographed.
- * Quests are repeatable and always give their XP.
+ * Quests are repeatable and always give their XP. [date] is the day it happened: any day up to [now], from the child's
+ * birth day for a card after the birth (`EntryDating`).
  */
 fun interface CompleteQuestUseCase {
     suspend fun execute(
@@ -19,6 +20,7 @@ fun interface CompleteQuestUseCase {
         childID: UUID,
         date: Instant,
         journal: JournalInput,
+        now: Instant,
     ): ProgressChange
 }
 
@@ -27,6 +29,7 @@ class DefaultCompleteQuestUseCase(
     progressRepository: ProgressRepository,
     profileRepository: ProfileRepository,
     photoStore: PhotoStore,
+    private val timeZone: () -> ZoneId = ZoneId::systemDefault,
 ) : CompleteQuestUseCase {
     private val recorder = ProgressRecorder(contentRepository, progressRepository, profileRepository, photoStore)
 
@@ -35,15 +38,18 @@ class DefaultCompleteQuestUseCase(
         childID: UUID,
         date: Instant,
         journal: JournalInput,
+        now: Instant,
     ): ProgressChange =
         recorder.record(ProgressEvent.Kind.Quest(questID), childID, date, journal, unknown = {
             ProgressException(ProgressError.UnknownQuest(questID))
-        })
+        }) { player, catalog, kind ->
+            EntryDating(timeZone(), now).check(date, kind, childID, player, catalog)
+        }
 }
 
 /**
  * Records that the dad got through a boss fight in real life with one of his children. Each boss gives its badge and
- * XP once per child; confirming an already defeated boss changes nothing.
+ * XP once per child; confirming an already defeated boss changes nothing. [date] is as for a quest.
  */
 fun interface DefeatBossUseCase {
     suspend fun execute(
@@ -51,6 +57,7 @@ fun interface DefeatBossUseCase {
         childID: UUID,
         date: Instant,
         journal: JournalInput,
+        now: Instant,
     ): ProgressChange
 }
 
@@ -59,6 +66,7 @@ class DefaultDefeatBossUseCase(
     progressRepository: ProgressRepository,
     profileRepository: ProfileRepository,
     photoStore: PhotoStore,
+    private val timeZone: () -> ZoneId = ZoneId::systemDefault,
 ) : DefeatBossUseCase {
     private val recorder = ProgressRecorder(contentRepository, progressRepository, profileRepository, photoStore)
 
@@ -67,10 +75,13 @@ class DefaultDefeatBossUseCase(
         childID: UUID,
         date: Instant,
         journal: JournalInput,
+        now: Instant,
     ): ProgressChange =
         recorder.record(ProgressEvent.Kind.Boss(bossID), childID, date, journal, unknown = {
             ProgressException(ProgressError.UnknownBoss(bossID))
-        })
+        }) { player, catalog, kind ->
+            EntryDating(timeZone(), now).check(date, kind, childID, player, catalog)
+        }
 }
 
 /** Why capturing a first is refused (the Swift core's `MomentError`). */
@@ -178,9 +189,18 @@ class DefaultCaptureMomentUseCase(
         val child = player.children.firstOrNull { it.id == childID }
         return when {
             first == null -> null
+
             child == null -> MomentError.UnknownChild
+
             UnlockRules.firsts(catalog, child.age(today)).none { it.id == first.id } -> MomentError.NotOffered(first.id)
-            !UnlockRules.canDate(first, CalendarDay.of(date, zone), child, today) -> MomentError.DateBeforeBirth
+
+            !UnlockRules.canDate(
+                first.isBeforeBirth,
+                CalendarDay.of(date, zone),
+                child,
+                today,
+            ) -> MomentError.DateBeforeBirth
+
             else -> null
         }
     }

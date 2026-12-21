@@ -50,7 +50,7 @@ class DefaultUpdateMomentUseCase(
         if (first != null && child != null) {
             val allowed =
                 UnlockRules.canDate(
-                    first,
+                    first.isBeforeBirth,
                     CalendarDay.of(date, zone),
                     child,
                     CalendarDay.of(now, zone),

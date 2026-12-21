@@ -113,27 +113,27 @@ object UnlockRules {
         }
 
     /**
-     * The first day a first can be dated for this child (ADR-0053 §3): a first before birth any day, so `null`; every
-     * other first from the birth day. Never after [today], for a child not born yet.
+     * The first day an entry can be dated for this child (ADR-0053 §3): an entry of before the birth any day, so
+     * `null`; every other from the birth day. Never after [today], for a child not born yet.
      */
     fun earliestDay(
-        first: FirstMoment,
+        beforeBirth: Boolean,
         child: Child,
         today: CalendarDay,
-    ): CalendarDay? = if (first.isBeforeBirth) null else minOf(child.birthDay ?: today, today)
+    ): CalendarDay? = if (beforeBirth) null else minOf(child.birthDay ?: today, today)
 
     /**
-     * Whether a first's moment can be dated [day]: not before its earliest day. A moment already dated earlier
-     * ([current]) keeps that day or any later one, so correcting its note never has to move it.
+     * Whether an entry can be dated [day]: not before its earliest day. One already dated earlier ([current]) keeps
+     * that day or any later one, so correcting its note never has to move it.
      */
     fun canDate(
-        first: FirstMoment,
+        beforeBirth: Boolean,
         day: CalendarDay,
         child: Child,
         today: CalendarDay,
         current: CalendarDay? = null,
     ): Boolean {
-        val earliest = earliestDay(first, child, today) ?: return true
+        val earliest = earliestDay(beforeBirth, child, today) ?: return true
         return day >= minOf(earliest, current ?: earliest)
     }
 

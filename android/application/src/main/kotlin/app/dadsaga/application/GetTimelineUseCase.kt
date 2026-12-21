@@ -11,6 +11,11 @@ import app.dadsaga.domain.TimelineEntry
 data class FamilyTimeline(
     val children: List<Child>,
     val entries: List<TimelineEntry>,
+    /**
+     * The worlds of before the birth: a card of one can be dated any day, the others from the birth day, when the dad
+     * changes the date of an entry (`UnlockRules.canDate`).
+     */
+    val beforeBirthWorldIDs: Set<String> = emptySet(),
 )
 
 /** The family's children and everything they have done. */
@@ -32,6 +37,10 @@ class DefaultGetTimelineUseCase(
         val saga = wholeSaga.readAll() ?: return FamilyTimeline(emptyList(), emptyList())
         val children = saga.profile.children
         val family = children.mapTo(HashSet()) { it.id }
-        return FamilyTimeline(children, Timeline.entries(saga.events, catalog).filter { it.childID in family })
+        return FamilyTimeline(
+            children,
+            Timeline.entries(saga.events, catalog).filter { it.childID in family },
+            catalog.worlds.filter { it.isBeforeBirth }.mapTo(HashSet()) { it.id },
+        )
     }
 }

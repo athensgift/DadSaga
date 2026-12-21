@@ -21,6 +21,7 @@ import app.dadsaga.localization.LocalizedText
 import app.dadsaga.localization.Strings
 import app.dadsaga.presentation.R
 import app.dadsaga.presentation.shared.DiscardQuestion
+import app.dadsaga.presentation.shared.EntryDateRow
 import app.dadsaga.presentation.shared.GuardedSheet
 import app.dadsaga.presentation.shared.HidingSheet
 import app.dadsaga.presentation.shared.JournalNoteField
@@ -40,8 +41,9 @@ import app.dadsaga.presentation.shared.text
 private const val PROGRESS_SIDE = 24
 
 /**
- * The entry open to edit (ADR-0105 §5), a [GuardedSheet] on the background ground: a quest's or a boss's note and
- * photos under its title, or a first's own page as home's, Delete included. Close, Back, the scrim and a swipe close
+ * The entry open to edit (ADR-0105 §5), a [GuardedSheet] on the background ground: a quest's or a boss's date, note
+ * and photos under its title, or a first's own page as home's, Delete included. Close, Back, the scrim and a swipe
+ * close
  * it, or ask first with unsaved changes; while it saves nothing closes it. Saving records nothing new (ADR-0050 §2).
  */
 @Composable
@@ -108,7 +110,8 @@ internal fun TimelineEditorHost(
 }
 
 /**
- * A quest's or a boss's note and photos, open as iOS's editor has no fold, then "Couldn't save" and Save, with a
+ * A quest's or a boss's note and photos, then its date, open as iOS's editor has no fold, then "Couldn't save" and
+ * Save, with a
  * progress ring while it saves. Save waits while a photo is on its way.
  */
 @Suppress("LongParameterList") // The page, the editor, the saving flag, the photos, the actions and the viewer.
@@ -132,6 +135,7 @@ private fun JournalEditor(
         JournalPhotosField(journal, page.title, photos, actions, enabled = !saving, onOpen)
         // The sheet draws on the background: the note on the surface.
         JournalNoteField(journal.note, actions, DSColor.surface, enabled = !saving)
+        EntryDateRow(page.window, page.day, actions::setJournalDay, enabled = !saving)
         Column(
             Modifier.fillMaxWidth().padding(top = DSSpacing.s.dp),
             verticalArrangement = Arrangement.spacedBy(DSSpacing.s.dp),
