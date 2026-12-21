@@ -165,15 +165,19 @@ class EntryDatingTests {
     @Test
     fun `given a recorded boss, when moving its date, then the date changes and the badge stays`() =
         runTest {
-            boss.execute("b-after", child, now, JournalInput.EMPTY, now)
+            val change = boss.execute("b-after", child, now, JournalInput.EMPTY, now)
             val event = repository.fetchEvents().single()
 
             journal.execute(event.id, event.date - Duration.ofDays(3), null, emptyList(), now)
+            val again = boss.execute("b-after", child, now - Duration.ofDays(1), JournalInput.EMPTY, now)
 
             val moved = repository.fetchEvents().single()
             assertEquals(ProgressEvent.Kind.Boss("b-after"), moved.kind)
             assertEquals(event.id, moved.id)
             assertEquals(event.date - Duration.ofDays(3), moved.date)
+            // Still counted once: the second recording stores nothing and the XP is the same.
+            assertEquals(null, again.eventID)
+            assertEquals(change.after.totalXP, again.after.totalXP)
         }
 
     @Test

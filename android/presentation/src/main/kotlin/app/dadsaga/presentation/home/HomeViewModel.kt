@@ -353,7 +353,8 @@ class HomeViewModel(
     }
 
     override fun setCardDay(day: LocalDate) {
-        if (editableSheet() != null) updateSheet { it.withDay(day) }
+        // Only a quest or a boss is dated here: a first has its own page and date.
+        if (editableSheet()?.card?.dateWindow != null) updateSheet { it.withDay(day) }
     }
 
     /**
