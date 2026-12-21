@@ -33,15 +33,15 @@ and `android-build.md`. Before calling a change done, read the rule of each plat
 
 ## Subagents
 - `architect` plans first for a change across layers or one touching persistence, sync, media or the film; a one-layer
-  change (a UI tweak, copy) skips the plan. For an Android port of something iOS has, call it with `model: sonnet` and a
-  brief that names Android as the target, the Swift files to port and the ADRs, so it doesn't search for them.
+  change (a UI tweak, copy) skips the plan. For an Android port of something iOS has, its
+  brief names Android as the target, the Swift files to port and the ADRs, so it doesn't search for them.
 - `reviewer` checks every PR before it is opened, small ones too. `reviewer-android` does the same for a PR touching
   `android/`, `contract/` or `docs/play/`; a PR entirely under `android/` or `docs/play/` gets it alone, any other it
-  reads gets both (`contract/` too: the Swift tests write it). Both run on Opus; a PR touching persistence, migrations,
-  sync or the film (on Android also the database, `StoredSaga` and its copy, `MediaCodec`) gets `model: fable`.
-- One full review per PR. The re-review of its fixes (either reviewer) runs with `model: sonnet`, or Fable if the full
-  review did, and its brief gives the last reviewed commit so it reads only `git diff <that commit>..HEAD`. Stop when
-  only nits are left: nits don't start another round.
+  reads gets both (`contract/` too: the Swift tests write it). Both run on Sonnet; a PR touching persistence, migrations,
+  sync or the film (on Android also the database, `StoredSaga` and its copy, `MediaCodec`) gets `model: opus`.
+- One full review per PR. The re-review of its fixes (either reviewer) runs on Sonnet, and its brief gives the last
+  reviewed commit so it reads only `git diff <that commit>..HEAD`. Stop when only nits are left: nits don't start
+  another round.
 - `ui-check` (simulator, the iPhone Duo for the fold) and `ui-check-android` (emulator) draw every UI change before it
   is done and report only what they saw. The brief names the screen, how to reach it, and only the states the change
   touches (fold for layout, dark for colour, English for text length); a re-check names only what the fix changed.
@@ -49,7 +49,8 @@ and `android-build.md`. Before calling a change done, read the rule of each plat
 - A brief names the ADRs that apply (the subagent reads no others); after an `architect` plan, they are the
   `ADRs that apply:` line of `.claude/plans/<branch>.md`, so no one searches the index again. It asks for a short
   report: findings, decisions and paths, without restating the brief, plan or diff.
-- A fix that fails twice: stop and hand it to `fable-hard`. Fable is used normally (Max plan).
+- A fix that fails twice: stop and hand it to `hard-problem` (Opus). The owner is on the Pro plan: Sonnet by default,
+  Opus only where this file says, never Fable.
 - `content` writes the cards; `fact-check` checks every card with health or safety information before the PR.
 
 ## Tokens
