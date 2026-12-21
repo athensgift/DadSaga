@@ -313,7 +313,9 @@ extension HomeView {
             errorMessage: viewModel.errorMessage,
             isCompleting: viewModel.isCompleting,
             loader: { await viewModel.photoData(id: $0, maxPixelSize: $1) },
-            onConfirm: { note, photos in Task { await viewModel.completeSelectedQuest(note: note, photos: photos) } },
+            onConfirm: { note, photos, date in
+                Task { await viewModel.completeSelectedQuest(note: note, photos: photos, date: date) }
+            },
             onClose: { viewModel.dismissSelection() }
         )
     }
@@ -343,7 +345,9 @@ extension HomeView {
             errorMessage: viewModel.errorMessage,
             isCompleting: viewModel.isCompleting,
             loader: { await viewModel.photoData(id: $0, maxPixelSize: $1) },
-            onConfirm: { note, photos in Task { await viewModel.defeatSelectedBoss(note: note, photos: photos) } },
+            onConfirm: { note, photos, date in
+                Task { await viewModel.defeatSelectedBoss(note: note, photos: photos, date: date) }
+            },
             onClose: { viewModel.dismissSelection() }
         )
     }

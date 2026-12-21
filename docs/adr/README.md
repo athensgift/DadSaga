@@ -35,7 +35,7 @@ that picture, in the same pull request.
 | [0019](0019-world-map-and-older-worlds.md) | World map, replayable worlds, worlds up to age 6 | worlds, content | 0020, 0044, 0053, 0061, 0078 |
 | [0020](0020-card-tips-and-evergreen-cards.md) | Card tips, evergreen cards, a sibling-only boss | content, cards | 0028, 0053, 0073, 0061, 0102, 0099 §1 |
 | [0021](0021-undo-and-delete-entries.md) | Undo and delete the dad's own entries | progress, timeline | 0042, 0055, 0065, 0104 §3 |
-| [0022](0022-journal-on-every-card.md) | A note and a photo on every card | journal, photos | 0042 §4, 0065 |
+| [0022](0022-journal-on-every-card.md) | A note and a photo on every card | journal, photos | 0042 §4, 0065, 0147 |
 | [0023](0023-home-screen-widget.md) | Home-screen widget: weekly quest and latest moment | widget | 0026, 0027, 0048, 0050, 0053 §8, 0055, 0065, 0072 §1, 0077 §5, 0084, 0113, 0114, 0116 |
 | [0024](0024-weekly-notification.md) | One gentle weekly notification | notifications, product rules | 0030, 0037, 0055, 0072 §1 §2, 0084, 0111 §2 §3 §4, 0113 |
 | [0025](0025-app-icon-and-launch-screen.md) | App icon in Icon Composer, native launch screen | branding | 0028, 0032, 0033, 0040, 0096 |
@@ -160,3 +160,4 @@ that picture, in the same pull request.
 | [0144](0144-a-night-in-the-kingdom-of-why.md) | "Why is it night?", the Kingdom of Why's mini-game (iOS): three answers his hand gives with toys at the night light, then the child's own; a story is a tree of words, the owl says the one true thing | game, worlds, content, family, product rules | 0146 §1 §2 §3 §4 §5 §6 |
 | [0145](0145-what-a-first-play-of-the-five-games-showed.md) | After a first play of the five games (iOS): a find is one press, the bucket is taken wherever it is held out, the choices are lower on a short screen | game, UI, layout, accessibility | 0146 |
 | [0146](0146-the-worlds-games-are-wordless-toys.md) | The worlds' games are five wordless toys (iOS): no words, steps or end, every touch answered at once; in a `WorldToys` target | game, home, hero, architecture, modules, UI, motion, accessibility, privacy, product rules | |
+| [0147](0147-a-date-on-every-card-of-the-timeline.md) | A quest and a boss have a date the dad sets and changes, by the rule of a first's (iOS) | timeline, moments, UI, progress | |

@@ -56,7 +56,7 @@ public struct TimelineItem: Equatable, Identifiable, Sendable {
 
 /// The entry open for editing.
 public enum TimelineEditor: Equatable, Identifiable, Sendable {
-    /// A quest's or a boss's note and photos.
+    /// A quest's or a boss's date, note and photos.
     case journal(JournalEditor)
     /// A first's own page, the same as home's: its date, note and photos, and Delete (ADR-0104 §2).
     case moment(MomentDetails)
@@ -69,11 +69,14 @@ public enum TimelineEditor: Equatable, Identifiable, Sendable {
     }
 }
 
-/// An entry's note and photos, open for editing.
+/// A quest's or a boss's date, note and photos, open for editing.
 public struct JournalEditor: Equatable, Identifiable, Sendable {
     /// The entry.
     public let id: UUID
     public let title: String
+    /// The day it happened, and the days he can move it to.
+    public let date: Date
+    public let dateWindow: EntryDateWindow
     public let note: String
     /// In the dad's order; the first is the cover.
     public let photoIDs: [String]

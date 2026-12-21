@@ -202,7 +202,7 @@ struct TimelineViewModelTests {
         sut.edit(id: quest.id)
         #expect(journal(sut)?.title == "Αποστολή")
         #expect(journal(sut)?.note == "")
-        await sut.saveJournal(note: "γέλασε πολύ", photos: PhotoDrafts())
+        await sut.saveJournal(date: try #require(journal(sut)?.date), note: "γέλασε πολύ", photos: PhotoDrafts())
 
         #expect(sut.editor == nil)
         #expect(loadedContent(sut)?.sections.last?.items.first?.subtitle.hasSuffix(" · γέλασε πολύ") == true)
@@ -247,7 +247,7 @@ struct TimelineViewModelTests {
         photos.append([Data([1])])
         photos.makeCover(id: try #require(photos.items.last?.id))
         photos.remove(id: "b")
-        await sut.saveJournal(note: "", photos: photos)
+        await sut.saveJournal(date: try #require(journal(sut)?.date), note: "", photos: photos)
 
         sut.edit(id: quest.id)
         #expect(journal(sut)?.photoIDs == ["new-photo-0", "a"])

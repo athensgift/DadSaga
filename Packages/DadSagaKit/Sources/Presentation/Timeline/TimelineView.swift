@@ -105,7 +105,7 @@ public struct TimelineView: View {
         unsavedWork?.end(scope: UnsavedScope.timelineEditor)
     }
 
-    /// A quest's or a boss's note and photos; a first opens in its own page, as from home, date included (ADR-0042 §5).
+    /// A quest's or a boss's date, note and photos; a first opens in its own page, as from home, date included (ADR-0042 §5).
     @ViewBuilder
     private func editorSheet(_ editor: TimelineEditor) -> some View {
         let loader: PhotoLoader = { await viewModel.photoData(id: $0, maxPixelSize: $1) }
@@ -116,7 +116,7 @@ public struct TimelineView: View {
                 isSaving: viewModel.isSaving,
                 errorMessage: viewModel.errorMessage,
                 loader: loader,
-                onSave: { note, photos in Task { await viewModel.saveJournal(note: note, photos: photos) } },
+                onSave: { date, note, photos in Task { await viewModel.saveJournal(date: date, note: note, photos: photos) } },
                 onClose: { viewModel.closeEditor() }
             )
         case .moment(let details):

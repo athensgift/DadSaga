@@ -106,9 +106,10 @@ struct EntryPhotoUseCaseTests {
         let (first, removed, last) = (event.photoIDs[0], event.photoIDs[1], event.photoIDs[2])
 
         try await DefaultUpdateJournalUseCase(
-            profileRepository: TheDad(), progressRepository: repository, photoStore: store
+            contentRepository: content, profileRepository: TheDad(), progressRepository: repository, photoStore: store
         ).execute(
-            eventID: event.id, note: nil, photos: [.kept(last), .added(Data([9])), .kept(first)]
+            eventID: event.id, happenedOn: event.date, note: nil, photos: [.kept(last), .added(Data([9])), .kept(first)],
+            now: today
         )
 
         let updated = try #require(try await repository.fetchEvents().first)
@@ -128,9 +129,13 @@ struct EntryPhotoUseCaseTests {
 
         await #expect(throws: FailingUpdates.Failure.self) {
             try await DefaultUpdateJournalUseCase(
-                profileRepository: TheDad(), progressRepository: FailingUpdates(repository), photoStore: store
+            contentRepository: content,
+            profileRepository: TheDad(), progressRepository: FailingUpdates(repository), photoStore: store
             )
-                .execute(eventID: event.id, note: nil, photos: [.added(Data([9])), .kept(event.photoIDs[0])])
+                .execute(
+                    eventID: event.id, happenedOn: event.date, note: nil, photos: [.added(Data([9])), .kept(event.photoIDs[0])],
+                    now: today
+                )
         }
 
         #expect(Set(await store.stored.keys) == Set(event.photoIDs))
@@ -141,14 +146,20 @@ struct EntryPhotoUseCaseTests {
     func updateRejectsUnknownOrTooMany() async throws {
         let store = SpyPhotoStore()
         let event = try await questWithThreePhotos(store: store)
-        let sut = DefaultUpdateJournalUseCase(profileRepository: TheDad(), progressRepository: repository, photoStore: store)
+        let sut = DefaultUpdateJournalUseCase(
+            contentRepository: content, profileRepository: TheDad(), progressRepository: repository, photoStore: store)
         let other = try await store.save(Data([7]))
 
         await #expect(throws: ProgressError.unknownPhoto) {
-            try await sut.execute(eventID: event.id, note: nil, photos: [.added(Data([9])), .kept(other)])
+            try await sut.execute(
+                eventID: event.id, happenedOn: event.date, note: nil, photos: [.added(Data([9])), .kept(other)],
+                now: today
+            )
         }
         await #expect(throws: ProgressError.tooManyPhotos) {
-            try await sut.execute(eventID: event.id, note: nil, photos: photoData(11).map(EntryPhoto.added))
+            try await sut.execute(
+                eventID: event.id, happenedOn: event.date, note: nil, photos: photoData(11).map(EntryPhoto.added), now: today
+            )
         }
 
         #expect(await store.saveCount == 4)
@@ -162,8 +173,12 @@ struct EntryPhotoUseCaseTests {
         let cover = try #require(event.coverPhotoID)
 
         await #expect(throws: ProgressError.unknownPhoto) {
-            try await DefaultUpdateJournalUseCase(profileRepository: TheDad(), progressRepository: repository, photoStore: store)
-                .execute(eventID: event.id, note: nil, photos: [.kept(cover), .added(Data([9])), .kept(cover)])
+            try await DefaultUpdateJournalUseCase(
+            contentRepository: content, profileRepository: TheDad(), progressRepository: repository, photoStore: store)
+                .execute(
+                    eventID: event.id, happenedOn: event.date, note: nil, photos: [.kept(cover), .added(Data([9])), .kept(cover)],
+                    now: today
+                )
         }
 
         #expect(await store.saveCount == 3)
@@ -175,11 +190,12 @@ struct EntryPhotoUseCaseTests {
         let store = SpyPhotoStore()
         let event = try await questWithThreePhotos(store: store)
         let sut = DefaultUpdateJournalUseCase(
+            contentRepository: content,
             profileRepository: TheDad(), progressRepository: DeletedBeforeUpdate(repository), photoStore: store
         )
 
         await #expect(throws: ProgressError.unknownEvent) {
-            try await sut.execute(eventID: event.id, note: nil, photos: [.added(Data([9]))])
+            try await sut.execute(eventID: event.id, happenedOn: event.date, note: nil, photos: [.added(Data([9]))], now: today)
         }
 
         #expect(await store.saveCount == 4)

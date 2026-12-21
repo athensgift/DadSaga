@@ -24,7 +24,7 @@ extension TimelineViewModelTests {
         sut.edit(id: quest.id)
         await log(familyEvents).failReadsFromNowOn()
 
-        await sut.saveJournal(note: "γέλασε πολύ", photos: PhotoDrafts())
+        await sut.saveJournal(date: try #require(journal(sut)?.date), note: "γέλασε πολύ", photos: PhotoDrafts())
         #expect(sut.editor == nil)
         #expect(sut.state == failure)
 

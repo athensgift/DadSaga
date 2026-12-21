@@ -62,6 +62,7 @@ public final class HomeViewModel {
     let strings: HomeStrings
     let momentsFormatter: MomentsFormatter
     let now: @Sendable () -> Date
+    let timeZone: TimeZone
     /// What the screen was last built from, for actions that need it (e.g. which firsts are left).
     private(set) var overview: HomeOverview?
     @ObservationIgnored private var celebrationCount = 0
@@ -98,6 +99,7 @@ public final class HomeViewModel {
         strings = HomeStrings(locale: locale)
         momentsFormatter = MomentsFormatter(strings: strings, locale: locale, timeZone: timeZone)
         self.now = now
+        self.timeZone = timeZone
     }
 
     public func onAppear() async {
@@ -126,15 +128,17 @@ public final class HomeViewModel {
         errorMessage = nil
     }
 
-    /// Records the open quest, with the dad's optional note and photos.
-    public func completeSelectedQuest(note: String = "", photos: PhotoDrafts = PhotoDrafts()) async {
+    /// Records the open quest, with the dad's optional note and photos, on the day he says: today unless he changed it.
+    public func completeSelectedQuest(
+        note: String = "", photos: PhotoDrafts = PhotoDrafts(), date: Date? = nil
+    ) async {
         guard let quest = selectedQuest else { return }
         let journal = JournalInput(note: note, photos: photos.pickedPhotos)
         let visit = departures
         let skill = overview?.catalog.quest(id: quest.id)?.skill
         guard let change = await record(growing: skill, {
             try await self.useCases.completeQuest.execute(
-                questID: quest.id, childID: quest.childID, on: self.now(), journal: journal
+                questID: quest.id, childID: quest.childID, on: date ?? self.now(), journal: journal, now: self.now()
             )
         }) else { return }
         selectedQuest = nil
@@ -143,15 +147,18 @@ public final class HomeViewModel {
         celebrate(change, skill: skill, begunOn: visit)
     }
 
-    /// Records the open boss as defeated, with the dad's optional note and photos.
-    public func defeatSelectedBoss(note: String = "", photos: PhotoDrafts = PhotoDrafts()) async {
+    /// Records the open boss as defeated, with the dad's optional note and photos, on the day he says: today unless he
+    /// changed it.
+    public func defeatSelectedBoss(note: String = "", photos: PhotoDrafts = PhotoDrafts(), date: Date? = nil) async {
         guard let boss = selectedBoss, !boss.isDefeated else { return }
         let content = overview?.catalog.boss(id: boss.id)
         let badge = content?.badge.resolved(for: locale)
         let journal = JournalInput(note: note, photos: photos.pickedPhotos)
         let visit = departures
         guard let change = await record(growing: content?.skill, {
-            try await self.useCases.defeatBoss.execute(bossID: boss.id, childID: boss.childID, on: self.now(), journal: journal)
+            try await self.useCases.defeatBoss.execute(
+                bossID: boss.id, childID: boss.childID, on: date ?? self.now(), journal: journal, now: self.now()
+            )
         }) else { return }
         selectedBoss = nil
         celebrate(change, skill: content?.skill, badge: badge, begunOn: visit)

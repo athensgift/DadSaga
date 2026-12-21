@@ -27,6 +27,43 @@ public enum ProgressError: Error, Equatable {
     case noProfile
     /// Changing an entry another parent recorded: each parent edits, undoes and deletes only their own (ADR-0065 §3.4).
     case notYourEntry
+    /// Dating a quest or a boss after today (by the day: a later hour of today is fine).
+    case dateInFuture
+    /// Dating a quest or a boss of after the birth before the child's birth day (ADR-0053 §3).
+    case dateBeforeBirth
+}
+
+/// The days a quest or a boss can be dated, the rule of a first's too (`UnlockRules.canDate`): never after today, and
+/// from the birth day, unless its card is of a world before the birth. A child who isn't in the family has no birth
+/// day to ask.
+struct EntryDating {
+    let timeZone: TimeZone
+    let now: Date
+    /// The day it is dated now, when this edits an entry: that day stays allowed, so correcting a note never has to
+    /// move it.
+    var current: Date?
+
+    func check(
+        _ date: Date, kind: ProgressEvent.Kind, childID: UUID, player: PlayerProfile, catalog: ContentCatalog
+    ) throws {
+        let day = CalendarDay(date, in: timeZone), today = CalendarDay(now, in: timeZone)
+        guard day <= today else { throw ProgressError.dateInFuture }
+        guard let worldID = worldID(of: kind, in: catalog),
+              let child = player.children.first(where: { $0.id == childID }) else { return }
+        let allowed = UnlockRules.canDate(
+            beforeBirth: catalog.world(id: worldID)?.isBeforeBirth == true, on: day, child: child, today: today,
+            current: current.map { CalendarDay($0, in: timeZone) }
+        )
+        guard allowed else { throw ProgressError.dateBeforeBirth }
+    }
+
+    private func worldID(of kind: ProgressEvent.Kind, in catalog: ContentCatalog) -> String? {
+        switch kind {
+        case .quest(let id): catalog.quest(id: id)?.worldID
+        case .boss(let id): catalog.boss(id: id)?.worldID
+        case .first: nil
+        }
+    }
 }
 
 /// The one way a quest, a boss or a first is recorded: check the content exists, store the event with the dad's note

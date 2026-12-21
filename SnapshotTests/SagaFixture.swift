@@ -344,7 +344,8 @@ extension SagaFixture {
                 standingRepository: store.standing, photoStore: photos
             ),
             updateJournal: DefaultUpdateJournalUseCase(
-                profileRepository: store.profiles, progressRepository: store.progress, photoStore: photos
+                contentRepository: content, profileRepository: store.profiles, progressRepository: store.progress,
+                photoStore: photos
             ),
             updateMoment: DefaultUpdateMomentUseCase(
                 contentRepository: content, profileRepository: store.profiles, progressRepository: store.progress,
