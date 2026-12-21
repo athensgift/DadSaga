@@ -1,7 +1,7 @@
 ---
 name: fact-check
 description: Use proactively after the content agent writes or changes a card with health or safety information (boss survival guides, medical tips, first aid, sleep, feeding, car seats), before the PR. Checks every claim against current primary sources, independently of whoever wrote it. Read-only.
-model: fable
+model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 color: green

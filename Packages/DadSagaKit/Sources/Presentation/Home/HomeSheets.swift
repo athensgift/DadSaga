@@ -8,15 +8,32 @@ struct QuestSheet: View {
     let errorMessage: String?
     let isCompleting: Bool
     let loader: PhotoLoader
-    let onConfirm: (_ note: String, _ photos: PhotoDrafts) -> Void
+    let onConfirm: (_ note: String, _ photos: PhotoDrafts, _ date: Date?) -> Void
     let onClose: () -> Void
     @State private var note = ""
     @State private var photos = PhotoDrafts()
+    /// The day he picked; `nil` until he does, so the sheet records the moment he confirms, whenever it was opened.
+    @State private var pickedDate: Date?
     /// The last note's photos, full screen.
     @State private var lastViewer: PhotoViewerContent?
     @State private var isConfirmingDiscard = false
 
-    private var hasUnsavedChanges: Bool { JournalDraft.hasUnsavedChanges(note: note, photos: photos) }
+    init(
+        quest: QuestDetail, errorMessage: String?, isCompleting: Bool, loader: @escaping PhotoLoader,
+        onConfirm: @escaping (_ note: String, _ photos: PhotoDrafts, _ date: Date?) -> Void,
+        onClose: @escaping () -> Void
+    ) {
+        self.quest = quest
+        self.errorMessage = errorMessage
+        self.isCompleting = isCompleting
+        self.loader = loader
+        self.onConfirm = onConfirm
+        self.onClose = onClose
+    }
+
+    private var hasUnsavedChanges: Bool {
+        JournalDraft.hasUnsavedChanges(note: note, photos: photos) || pickedDate != nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -51,6 +68,7 @@ struct QuestSheet: View {
                     labels: quest.journal, note: $note, photos: $photos, entry: quest.title, loader: loader,
                     fill: DSColor.background
                 )
+                EntryDateRow(window: quest.dateWindow, date: $pickedDate)
                 actions
             }
             .toolbar {
@@ -77,7 +95,7 @@ struct QuestSheet: View {
     private var actions: some View {
         VStack(spacing: DSSpacing.s) {
             SheetError(message: errorMessage)
-            PrimaryButton(quest.confirmTitle) { onConfirm(note, photos) }
+            PrimaryButton(quest.confirmTitle) { onConfirm(note, photos, pickedDate) }
                 .disabled(isCompleting || photos.isLoading)
         }
         .frame(maxWidth: .infinity)
@@ -91,15 +109,32 @@ struct BossSheet: View {
     let errorMessage: String?
     let isCompleting: Bool
     let loader: PhotoLoader
-    let onConfirm: (_ note: String, _ photos: PhotoDrafts) -> Void
+    let onConfirm: (_ note: String, _ photos: PhotoDrafts, _ date: Date?) -> Void
     let onClose: () -> Void
     @State private var note = ""
     @State private var photos = PhotoDrafts()
+    /// The day he picked; `nil` until he does, so the sheet records the moment he confirms, whenever it was opened.
+    @State private var pickedDate: Date?
     /// The last note's photos, full screen.
     @State private var lastViewer: PhotoViewerContent?
     @State private var isConfirmingDiscard = false
 
-    private var hasUnsavedChanges: Bool { JournalDraft.hasUnsavedChanges(note: note, photos: photos) }
+    init(
+        boss: BossDetail, errorMessage: String?, isCompleting: Bool, loader: @escaping PhotoLoader,
+        onConfirm: @escaping (_ note: String, _ photos: PhotoDrafts, _ date: Date?) -> Void,
+        onClose: @escaping () -> Void
+    ) {
+        self.boss = boss
+        self.errorMessage = errorMessage
+        self.isCompleting = isCompleting
+        self.loader = loader
+        self.onConfirm = onConfirm
+        self.onClose = onClose
+    }
+
+    private var hasUnsavedChanges: Bool {
+        JournalDraft.hasUnsavedChanges(note: note, photos: photos) || pickedDate != nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -132,6 +167,7 @@ struct BossSheet: View {
                         labels: boss.journal, note: $note, photos: $photos, entry: boss.title, loader: loader,
                         fill: DSColor.surface
                     )
+                    EntryDateRow(window: boss.dateWindow, date: $pickedDate)
                 }
                 actions
             }
@@ -170,7 +206,7 @@ struct BossSheet: View {
                     .foregroundStyle(DSColor.xp)
                     .padding(.vertical, DSSpacing.s)
             } else {
-                PrimaryButton(boss.confirmTitle) { onConfirm(note, photos) }
+                PrimaryButton(boss.confirmTitle) { onConfirm(note, photos, pickedDate) }
                     .disabled(isCompleting || photos.isLoading)
             }
         }

@@ -24,11 +24,12 @@ public final class TimelineViewModel {
     private let updateJournal: any UpdateJournalUseCase
     private let updateMoment: any UpdateMomentUseCase
     private let getTakenDate: any GetPhotoTakenDateUseCase
-    private let locale: Locale
-    private let calendar: Calendar
-    private let now: @Sendable () -> Date
+    let locale: Locale
+    let calendar: Calendar
+    let now: @Sendable () -> Date
     private var entries: [TimelineEntry] = []
-    private var children: [Child] = []
+    var children: [Child] = []
+    var beforeBirthWorldIDs: Set<String> = []
 
     public init(
         getTimeline: any GetTimelineUseCase,
@@ -70,6 +71,7 @@ public final class TimelineViewModel {
             let timeline = try await getTimeline.execute()
             entries = timeline.entries
             children = timeline.children
+            beforeBirthWorldIDs = timeline.beforeBirthWorldIDs
         } catch {
             return false
         }
@@ -137,9 +139,9 @@ public final class TimelineViewModel {
         errorMessage = nil
         switch entry.kind {
         case .quest(let quest):
-            editor = .journal(journalEditor(for: entry, title: quest.title.resolved(for: locale)))
+            editor = .journal(journalEditor(for: entry, title: quest.title.resolved(for: locale), worldID: quest.worldID))
         case .boss(let boss):
-            editor = .journal(journalEditor(for: entry, title: boss.title.resolved(for: locale)))
+            editor = .journal(journalEditor(for: entry, title: boss.title.resolved(for: locale), worldID: boss.worldID))
         case .first(let first):
             guard let child = children.first(where: { $0.id == entry.childID }) else { return }
             let moment = CapturedMoment(
@@ -170,11 +172,13 @@ public final class TimelineViewModel {
         closeEditor()
     }
 
-    /// Save in a quest's or a boss's editor.
-    public func saveJournal(note: String, photos: PhotoDrafts) async {
+    /// Save in a quest's or a boss's editor: its date, note and photos as the dad left them.
+    public func saveJournal(date: Date, note: String, photos: PhotoDrafts) async {
         guard case .journal(let journal) = editor else { return }
         await perform {
-            try await self.updateJournal.execute(eventID: journal.id, note: note, photos: photos.entryPhotos)
+            try await self.updateJournal.execute(
+                eventID: journal.id, happenedOn: date, note: note, photos: photos.entryPhotos, now: self.now()
+            )
         }
     }
 
@@ -281,17 +285,6 @@ public final class TimelineViewModel {
         )
     }
 
-    private func journalEditor(for entry: TimelineEntry, title: String) -> JournalEditor {
-        JournalEditor(
-            id: entry.id,
-            title: title,
-            note: entry.note ?? "",
-            photoIDs: entry.photoIDs,
-            labels: JournalLabels(locale: locale),
-            saveTitle: strings.text("Save")
-        )
-    }
-
     /// The month on its own, e.g. "Νοέμβριος 2026" (not the "Νοεμβρίου" form used inside a date).
     private func monthTitle(_ date: Date) -> String {
         let formatter = DateFormatter()
@@ -303,7 +296,7 @@ public final class TimelineViewModel {
         return title.prefix(1).uppercased(with: locale) + title.dropFirst()
     }
 
-    private var strings: Strings { Strings(locale: locale) }
+    var strings: Strings { Strings(locale: locale) }
 
     private var momentsFormatter: MomentsFormatter {
         MomentsFormatter(strings: HomeStrings(locale: locale), locale: locale, timeZone: calendar.timeZone)

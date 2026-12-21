@@ -126,13 +126,16 @@ struct TwoPlayersUseCaseTests {
         let moment = partners(.first(id: Self.first.id))
         try await progress.add(quest)
         try await progress.add(moment)
-        let journal = DefaultUpdateJournalUseCase(profileRepository: dad, progressRepository: progress, photoStore: photos)
+        let journal = DefaultUpdateJournalUseCase(
+            contentRepository: content, profileRepository: dad, progressRepository: progress, photoStore: photos)
         let moments = DefaultUpdateMomentUseCase(
             contentRepository: content, profileRepository: dad, progressRepository: progress, photoStore: photos
         )
 
         await #expect(throws: ProgressError.notYourEntry) {
-            try await journal.execute(eventID: quest.id, note: "μαζί", photos: [.added(Data([3]))])
+            try await journal.execute(
+                eventID: quest.id, happenedOn: quest.date, note: "μαζί", photos: [.added(Data([3]))], now: today
+            )
         }
         await #expect(throws: ProgressError.notYourEntry) {
             try await moments.execute(momentID: moment.id, happenedOn: today, note: "x", photos: [], now: today)
@@ -148,8 +151,9 @@ struct TwoPlayersUseCaseTests {
         try await progress.add(partners(.quest(id: "q1")))
         try await progress.add(mine)
 
-        try await DefaultUpdateJournalUseCase(profileRepository: dad, progressRepository: progress, photoStore: photos)
-            .execute(eventID: mine.id, note: "δικό μου", photos: [])
+        try await DefaultUpdateJournalUseCase(
+            contentRepository: content, profileRepository: dad, progressRepository: progress, photoStore: photos)
+            .execute(eventID: mine.id, happenedOn: mine.date, note: "δικό μου", photos: [], now: today)
 
         #expect(try await progress.fetchEvents().first { $0.id == mine.id }?.note == "δικό μου")
     }

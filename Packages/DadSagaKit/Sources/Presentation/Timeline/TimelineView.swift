@@ -105,7 +105,7 @@ public struct TimelineView: View {
         unsavedWork?.end(scope: UnsavedScope.timelineEditor)
     }
 
-    /// A quest's or a boss's note and photos; a first opens in its own page, as from home, date included (ADR-0042 §5).
+    /// A quest's or a boss's date, note and photos; a first opens in its own page, as from home, date included (ADR-0042 §5).
     @ViewBuilder
     private func editorSheet(_ editor: TimelineEditor) -> some View {
         let loader: PhotoLoader = { await viewModel.photoData(id: $0, maxPixelSize: $1) }
@@ -116,7 +116,7 @@ public struct TimelineView: View {
                 isSaving: viewModel.isSaving,
                 errorMessage: viewModel.errorMessage,
                 loader: loader,
-                onSave: { note, photos in Task { await viewModel.saveJournal(note: note, photos: photos) } },
+                onSave: { date, note, photos in Task { await viewModel.saveJournal(date: date, note: note, photos: photos) } },
                 onClose: { viewModel.closeEditor() }
             )
         case .moment(let details):
@@ -198,10 +198,13 @@ public struct TimelineView: View {
                     )
                     .padding(.top, DSSpacing.xl)
                 }
-                ForEach(Array(content.sections.enumerated()), id: \.element.id) { index, section in
-                    MonthNode(title: section.title, isFirst: index == 0)
-                    ForEach(section.items) { item in
-                        let isLast = index == content.sections.count - 1 && item.id == section.items.last?.id
+                // One flat list, not a list in a list: an entry moved to another month is the same row, drawn again with
+                // its new date, and not a row of the old month that the new one reuses as it was.
+                ForEach(content.rows) { line in
+                    switch line {
+                    case .month(_, let title, let isFirst):
+                        MonthNode(title: title, isFirst: isFirst)
+                    case .entry(let item, let isLast):
                         row(item, isLast: isLast, content: content, previewedID: previewedID)
                     }
                 }

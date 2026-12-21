@@ -149,13 +149,17 @@ actor FakeProgress: CompleteQuestUseCase, DefeatBossUseCase, CaptureMomentUseCas
     /// The photos each quest or boss was recorded with.
     private(set) var recordedPhotos: [[Data]] = []
 
-    func execute(questID: String, childID: UUID, on date: Date, journal: JournalInput) async throws -> ProgressChange {
+    func execute(
+        questID: String, childID: UUID, on date: Date, journal: JournalInput, now: Date
+    ) async throws -> ProgressChange {
         await waitIfSlow()
         recordedPhotos.append(journal.photos)
         return try record(.quest(id: questID), childID: childID, on: date, note: journal.note)
     }
 
-    func execute(bossID: String, childID: UUID, on date: Date, journal: JournalInput) async throws -> ProgressChange {
+    func execute(
+        bossID: String, childID: UUID, on date: Date, journal: JournalInput, now: Date
+    ) async throws -> ProgressChange {
         recordedPhotos.append(journal.photos)
         return try record(.boss(id: bossID), childID: childID, on: date, note: journal.note)
     }

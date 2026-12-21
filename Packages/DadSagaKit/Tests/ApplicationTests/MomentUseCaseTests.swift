@@ -213,11 +213,12 @@ struct MomentUseCaseTests {
     func failedJournalUpdateLeavesNoPhoto() async throws {
         let moment = try await captured(photos: [Data([1])])
         let sut = DefaultUpdateJournalUseCase(
+            contentRepository: content,
             profileRepository: TheDad(), progressRepository: FailingUpdates(repository), photoStore: photos
         )
 
         await #expect(throws: FailingUpdates.Failure.self) {
-            try await sut.execute(eventID: moment.id, note: "x", photos: [.added(Data([2]))])
+            try await sut.execute(eventID: moment.id, happenedOn: moment.date, note: "x", photos: [.added(Data([2]))], now: today)
         }
 
         #expect(await photos.stored == [try #require(moment.coverPhotoID): Data([1])])
@@ -358,7 +359,7 @@ struct GetTimelineUseCaseTests {
 
         #expect(entries.entries.map(\.id) == [ours.id])
         #expect(entries.children == [family])
-        #expect(none == FamilyTimeline(children: [], entries: []))
+        #expect(none == FamilyTimeline(children: [], entries: [], beforeBirthWorldIDs: []))
     }
 }
 

@@ -110,32 +110,53 @@ struct EventRecorder {
     }
 }
 
-/// Adds, changes or removes the note and photos on any of the player's own entries (quest, boss or moment). The date and
-/// what it was stay. Another parent's entry throws `ProgressError.notYourEntry` (ADR-0065 §3.4).
+/// Adds, changes or removes the date, note and photos on any of the player's own entries (quest, boss or moment). What
+/// it was stays. A quest or a boss is dated by the same rule as when it is recorded (`EntryDating`). Another parent's
+/// entry throws `ProgressError.notYourEntry` (ADR-0065 §3.4).
 public protocol UpdateJournalUseCase: Sendable {
-    /// - Parameter photos: every photo the entry keeps, in order (see `EntryPhoto`).
-    func execute(eventID: UUID, note: String?, photos: [EntryPhoto]) async throws
+    /// - Parameters:
+    ///   - date: the day it happened; the entry's own to leave it where it is.
+    ///   - photos: every photo the entry keeps, in order (see `EntryPhoto`).
+    func execute(eventID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date) async throws
 }
 
 public struct DefaultUpdateJournalUseCase: UpdateJournalUseCase {
+    private let contentRepository: any ContentRepository
     private let profileRepository: any ProfileRepository
     private let progressRepository: any ProgressRepository
     private let photoStore: any PhotoStore
+    private let timeZone: TimeZone
 
     public init(
-        profileRepository: any ProfileRepository, progressRepository: any ProgressRepository, photoStore: any PhotoStore
+        contentRepository: any ContentRepository,
+        profileRepository: any ProfileRepository,
+        progressRepository: any ProgressRepository,
+        photoStore: any PhotoStore,
+        timeZone: TimeZone = .autoupdatingCurrent
     ) {
+        self.contentRepository = contentRepository
+        self.timeZone = timeZone
         self.profileRepository = profileRepository
         self.progressRepository = progressRepository
         self.photoStore = photoStore
     }
 
-    public func execute(eventID: UUID, note: String?, photos: [EntryPhoto]) async throws {
+    public func execute(
+        eventID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date
+    ) async throws {
         // Refused before any photo is written.
-        let event = try await OwnEntries(
+        let found = try await OwnEntries(
             profileRepository: profileRepository, progressRepository: progressRepository, photoStore: photoStore
-        ).find(eventID).entry
+        ).find(eventID)
+        let event = found.entry
+        // Not moved, not asked: an entry from before a rule, or of content the app no longer has, keeps its date.
+        if date != event.date {
+            try EntryDating(timeZone: timeZone, now: now, current: event.date).check(
+                date, kind: event.kind, childID: event.childID, player: found.player,
+                catalog: try await contentRepository.fetchCatalog()
+            )
+        }
         try await EventRecorder(progressRepository: progressRepository, photoStore: photoStore)
-            .update(event, date: event.date, note: note, photos: photos)
+            .update(event, date: date, note: note, photos: photos)
     }
 }

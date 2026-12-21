@@ -181,6 +181,8 @@ public struct QuestDetail: Equatable, Identifiable, Sendable {
     public let journal: JournalLabels
     /// The note or photo from the last time with this child, if he left one.
     public let lastJournal: LastJournal?
+    /// When it happened: today unless he says otherwise.
+    public let dateWindow: EntryDateWindow
 }
 
 /// A quest tip as shown in the quest sheet.
@@ -208,6 +210,8 @@ public struct BossDetail: Equatable, Identifiable, Sendable {
     public let journal: JournalLabels
     /// What he wrote when they got through it, once defeated.
     public let lastJournal: LastJournal?
+    /// When they got through it: today unless he says otherwise.
+    public let dateWindow: EntryDateWindow
 }
 
 /// Shown briefly after a quest is completed or a boss is defeated.

@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Use proactively before every PR into develop is opened, small ones too. Reviews the branch diff against develop for correctness, architecture rules, ADRs and privacy. Read-only.
-model: opus
+model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash
 color: red

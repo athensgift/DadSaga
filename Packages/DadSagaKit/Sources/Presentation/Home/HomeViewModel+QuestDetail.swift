@@ -19,7 +19,8 @@ extension HomeViewModel {
             footer: quest.tip?.isMedical == true ? strings.medicalFooter : nil,
             confirmTitle: strings.text("I did it!"),
             journal: JournalLabels(locale: locale),
-            lastJournal: lastJournal(for: .quest(id: quest.id), in: overview)
+            lastJournal: lastJournal(for: .quest(id: quest.id), in: overview),
+            dateWindow: dateWindow(worldID: quest.worldID, in: overview)
         )
     }
 
@@ -37,7 +38,17 @@ extension HomeViewModel {
             recordedText: strings.recordedText(for: boss),
             confirmTitle: strings.text("We made it through!"),
             journal: JournalLabels(locale: locale),
-            lastJournal: lastJournal(for: .boss(id: boss.id), in: overview)
+            lastJournal: lastJournal(for: .boss(id: boss.id), in: overview),
+            dateWindow: dateWindow(worldID: boss.worldID, in: overview)
+        )
+    }
+
+    /// Any day up to today for a card of before the birth, from the birth day for every other (`UnlockRules`).
+    private func dateWindow(worldID: String, in overview: HomeOverview) -> EntryDateWindow {
+        EntryDateWindow(
+            label: strings.text("When did it happen?"),
+            beforeBirth: overview.catalog.world(id: worldID)?.isBeforeBirth == true,
+            child: overview.child, now: now(), timeZone: timeZone
         )
     }
 

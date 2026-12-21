@@ -295,7 +295,8 @@ final class AppContainer {
                 photoStore: photoStore
             ),
             updateJournal: DefaultUpdateJournalUseCase(
-                profileRepository: store.profiles, progressRepository: store.progress, photoStore: photoStore
+                contentRepository: contentRepository, profileRepository: store.profiles,
+                progressRepository: store.progress, photoStore: photoStore
             ),
             updateMoment: DefaultUpdateMomentUseCase(
                 contentRepository: contentRepository, profileRepository: store.profiles,

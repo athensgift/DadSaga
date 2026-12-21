@@ -24,6 +24,7 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
     private var isFailingReads = false
     /// The `now` the last moment update was given.
     private(set) var lastMomentNow: Date?
+    private(set) var lastJournalNow: Date?
 
     func failFromNowOn() {
         isFailing = true
@@ -49,7 +50,9 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
 
     func execute() async throws -> FamilyTimeline {
         if isFailingReads { throw StubError.boom }
-        return FamilyTimeline(children: children, entries: Timeline.entries(from: events, catalog: HeroStub.catalog))
+        return FamilyTimeline(
+            children: children, entries: Timeline.entries(from: events, catalog: HeroStub.catalog), beforeBirthWorldIDs: []
+        )
     }
 
     func execute(eventID: UUID) async throws {
@@ -57,7 +60,7 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
         events.removeAll { $0.id == eventID }
     }
 
-    func execute(eventID: UUID, note: String?, photos: [EntryPhoto]) async throws {
+    func execute(eventID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date) async throws {
         if isFailing { throw MomentError.unknownMoment }
         guard let index = events.firstIndex(where: { $0.id == eventID }) else { return }
         let old = events[index]
@@ -68,18 +71,14 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
             }
         }
         events[index] = ProgressEvent(
-            id: old.id, kind: old.kind, childID: old.childID, date: old.date, note: note, photoIDs: photoIDs
+            id: old.id, kind: old.kind, childID: old.childID, date: date, note: note, photoIDs: photoIDs
         )
+        lastJournalNow = now
     }
 
     func execute(momentID: UUID, happenedOn date: Date, note: String?, photos: [EntryPhoto], now: Date) async throws {
-        guard let index = events.firstIndex(where: { $0.id == momentID }) else { return }
         lastMomentNow = now
-        try await execute(eventID: momentID, note: note, photos: photos)
-        let old = events[index]
-        events[index] = ProgressEvent(
-            id: old.id, kind: old.kind, childID: old.childID, date: date, note: old.note, photoIDs: old.photoIDs
-        )
+        try await execute(eventID: momentID, happenedOn: date, note: note, photos: photos, now: now)
     }
 }
 

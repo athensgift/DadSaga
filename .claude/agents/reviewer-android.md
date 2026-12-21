@@ -1,7 +1,7 @@
 ---
 name: reviewer-android
 description: Use proactively before every PR that touches android/, contract/ or docs/play/ is opened, small ones too. Reviews the Kotlin side of the branch diff against develop for correctness, the contract with the Swift core, architecture rules, ADRs and privacy. Read-only.
-model: opus
+model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash
 color: red

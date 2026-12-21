@@ -44,8 +44,9 @@ struct ProgressUseCaseTests {
             .execute(questID: "q1", childID: child, on: today, journal: JournalInput(note: "a", photos: [Data([1])]))
         let event = try #require(try await repository.fetchEvents().first)
 
-        try await DefaultUpdateJournalUseCase(profileRepository: TheDad(), progressRepository: repository, photoStore: photos)
-            .execute(eventID: event.id, note: "b", photos: [])
+        try await DefaultUpdateJournalUseCase(
+            contentRepository: content, profileRepository: TheDad(), progressRepository: repository, photoStore: photos)
+            .execute(eventID: event.id, happenedOn: event.date, note: "b", photos: [], now: today)
 
         let updated = try #require(try await repository.fetchEvents().first)
         #expect(updated.note == "b")
