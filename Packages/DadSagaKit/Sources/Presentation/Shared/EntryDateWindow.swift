@@ -1,8 +1,8 @@
 import Domain
 import Foundation
 
-/// The days a quest, a boss or a first can be dated: from the child's birth day (any day for a card of before the
-/// birth) to today, and the label of the row that picks one.
+/// The days a quest or a boss can be dated (a first has its own page and window): from the child's birth day (any day
+/// for a card of before the birth) to today, and the label of the row that picks one.
 public struct EntryDateWindow: Equatable, Sendable {
     public let label: String
     public let earliest: Date

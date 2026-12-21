@@ -33,6 +33,7 @@ extension TimelineViewModelTests {
 
         #expect(sut.editor == nil)
         #expect(loadedContent(sut)?.sections.map(\.title) == ["Φεβρουάριος 1970"])
+        #expect(loadedContent(sut)?.sections.first?.items.first?.subtitle.hasPrefix("15 Φεβ") == true)
         #expect(loadedContent(sut)?.sections.first?.items.first?.subtitle.hasSuffix(" · μπάνιο") == true)
     }
 }

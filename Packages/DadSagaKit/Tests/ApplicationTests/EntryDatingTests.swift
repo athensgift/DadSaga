@@ -156,4 +156,19 @@ struct EntryDatingTests {
 
         #expect(try await repository.fetchEvents().first?.date == day(-2))
     }
+
+    @Test("Given a boss, when its day is moved earlier, then it still counts once, with the same XP and badge")
+    func movingABossKeepsItCountedOnce() async throws {
+        let change = try await defeatBoss.execute(bossID: "b1", childID: child, on: now, journal: noJournal, now: now)
+        let event = try #require(try await repository.fetchEvents().first)
+
+        try await updateJournal.execute(eventID: event.id, happenedOn: day(-5), note: nil, photos: [], now: now)
+        let again = try await defeatBoss.execute(bossID: "b1", childID: child, on: day(-1), journal: noJournal, now: now)
+
+        let events = try await repository.fetchEvents()
+        #expect(events.map(\.date) == [day(-5)])
+        #expect(again.eventID == nil)
+        #expect(again.after.totalXP == change.after.totalXP)
+        #expect(again.after.defeatedBossIDs(for: child) == change.after.defeatedBossIDs(for: child))
+    }
 }

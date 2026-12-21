@@ -138,13 +138,21 @@ public final class HomeViewModel {
         let skill = overview?.catalog.quest(id: quest.id)?.skill
         guard let change = await record(growing: skill, {
             try await self.useCases.completeQuest.execute(
-                questID: quest.id, childID: quest.childID, on: date ?? self.now(), journal: journal, now: self.now()
+                questID: quest.id, childID: quest.childID, on: self.recordingDate(date), journal: journal, now: self.now()
             )
         }) else { return }
         selectedQuest = nil
         // Done again: it folds back, giving the room to what's left.
         openedDoneCardIDs.remove(quest.id)
         celebrate(change, skill: skill, begunOn: visit)
+    }
+
+    /// The moment a quest or a boss is recorded for: the day he picked, or the confirming moment itself when he picked
+    /// none, or today, so a sheet left open past midnight still records the day it is confirmed on.
+    private func recordingDate(_ picked: Date?) -> Date {
+        let now = now()
+        guard let picked, CalendarDay(picked, in: timeZone) != CalendarDay(now, in: timeZone) else { return now }
+        return picked
     }
 
     /// Records the open boss as defeated, with the dad's optional note and photos, on the day he says: today unless he
@@ -157,7 +165,7 @@ public final class HomeViewModel {
         let visit = departures
         guard let change = await record(growing: content?.skill, {
             try await self.useCases.defeatBoss.execute(
-                bossID: boss.id, childID: boss.childID, on: date ?? self.now(), journal: journal, now: self.now()
+                bossID: boss.id, childID: boss.childID, on: self.recordingDate(date), journal: journal, now: self.now()
             )
         }) else { return }
         selectedBoss = nil

@@ -13,7 +13,8 @@ caught up on a bath from last week, or who recorded a boss a day late, could not
 ## Decision
 1. **One rule for the three kinds.** An entry is never dated after today (by the day: a later hour of today is fine), and not
    before the child's birth day, unless its card is of a world before the birth. That is `UnlockRules.canDate(beforeBirth:…)`;
-   a first's own `canDate` now calls it. A child who isn't in the family has no birth day to ask, and the entry is only kept
+   a first's own `canDate` calls it. A first keeps its own use cases and page window, which check the exact moment where a
+   quest and a boss check the day; making them one is left for a later change. A child who isn't in the family has no birth day to ask, and the entry is only kept
    from the future.
 2. **Recording.** The quest and boss sheets get the date row ("Πότε έγινε;" / "When did it happen?"), today to begin with.
    `CompleteQuestUseCase` and `DefeatBossUseCase` take `now` and refuse a day the rule refuses (`ProgressError.dateInFuture`,

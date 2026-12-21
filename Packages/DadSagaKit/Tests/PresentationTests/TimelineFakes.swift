@@ -50,7 +50,9 @@ actor FakeTimelineLog: GetTimelineUseCase, DeleteEventUseCase, UpdateJournalUseC
 
     func execute() async throws -> FamilyTimeline {
         if isFailingReads { throw StubError.boom }
-        return FamilyTimeline(children: children, entries: Timeline.entries(from: events, catalog: HeroStub.catalog))
+        return FamilyTimeline(
+            children: children, entries: Timeline.entries(from: events, catalog: HeroStub.catalog), beforeBirthWorldIDs: []
+        )
     }
 
     func execute(eventID: UUID) async throws {

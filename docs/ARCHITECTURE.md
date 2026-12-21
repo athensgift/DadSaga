@@ -328,8 +328,8 @@ The rules are Domain's, and Android's `:domain` answers the same goldens.
 - **Weekly quest:** the card on offer that came up longest ago, walked from the birth week by a hash of the child's
   id and the quest's (`WeeklyQuest`); nothing stored.
 - **Worlds and ages:** a child's age (one Gregorian rule over a birth day) sets the current world and paces its cards;
-  every world opens, one ahead offering all its cards "ideally from" its start. A first's earliest day is a Domain
-  rule. On one child's day a birthday comes before a world's end.
+  every world opens, one ahead offering all its cards "ideally from" its start. Every entry's earliest day is a Domain
+  rule (`UnlockRules.earliestDay`, ADR-0147). On one child's day a birthday comes before a world's end.
 - **A first:** recorded on its own page, its date, note and photos in one Save.
 
 Decided by: [ADR-0104](adr/0104-a-first-recorded-on-its-own-page.md),

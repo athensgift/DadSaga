@@ -359,7 +359,7 @@ struct GetTimelineUseCaseTests {
 
         #expect(entries.entries.map(\.id) == [ours.id])
         #expect(entries.children == [family])
-        #expect(none == FamilyTimeline(children: [], entries: []))
+        #expect(none == FamilyTimeline(children: [], entries: [], beforeBirthWorldIDs: []))
     }
 }
 
