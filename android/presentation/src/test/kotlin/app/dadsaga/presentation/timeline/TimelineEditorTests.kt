@@ -201,7 +201,7 @@ class TimelineEditorTests {
 
             sut.edit(sut.row(TimelineItem.Kind.BOSS).id)
 
-            assertEquals(EditorPage.Journal(quest.id, quest.title), sut.editor?.page)
+            assertEquals(quest.id, (sut.editor?.page as? EditorPage.Journal)?.entryID)
             assertEquals("x", sut.editor?.journal?.note)
         }
 

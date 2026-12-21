@@ -203,12 +203,15 @@ class BeforeBirthTests {
         val picture = first("f-picture", 1, beforeBirth = true)
         val smile = first("f-smile", 2)
 
-        assertNull(UnlockRules.earliestDay(picture, born, today))
-        assertNull(UnlockRules.earliestDay(picture, coming, today))
-        assertEquals(birthDay, UnlockRules.earliestDay(smile, born, today))
+        assertNull(UnlockRules.earliestDay(picture.isBeforeBirth, born, today))
+        assertNull(UnlockRules.earliestDay(picture.isBeforeBirth, coming, today))
+        assertEquals(birthDay, UnlockRules.earliestDay(smile.isBeforeBirth, born, today))
         // Never after today, so a day can always be picked: a child not born yet, or born on a day still to come.
-        assertEquals(today, UnlockRules.earliestDay(smile, coming, today))
-        assertEquals(birthDay.addingDays(-1), UnlockRules.earliestDay(smile, born, birthDay.addingDays(-1)))
+        assertEquals(today, UnlockRules.earliestDay(smile.isBeforeBirth, coming, today))
+        assertEquals(
+            birthDay.addingDays(-1),
+            UnlockRules.earliestDay(smile.isBeforeBirth, born, birthDay.addingDays(-1)),
+        )
     }
 
     @Test
@@ -219,11 +222,11 @@ class BeforeBirthTests {
         val smile = first("f-smile", 2)
         val early = birthDay.addingDays(-10)
 
-        assertTrue(UnlockRules.canDate(smile, birthDay, born, today))
-        assertFalse(UnlockRules.canDate(smile, birthDay.addingDays(-1), born, today))
-        assertTrue(UnlockRules.canDate(first("f-picture", 1, beforeBirth = true), early, born, today))
-        assertTrue(UnlockRules.canDate(smile, early, born, today, current = early))
-        assertTrue(UnlockRules.canDate(smile, early.addingDays(3), born, today, current = early))
-        assertFalse(UnlockRules.canDate(smile, early.addingDays(-1), born, today, current = early))
+        assertTrue(UnlockRules.canDate(smile.isBeforeBirth, birthDay, born, today))
+        assertFalse(UnlockRules.canDate(smile.isBeforeBirth, birthDay.addingDays(-1), born, today))
+        assertTrue(UnlockRules.canDate(first("f-picture", 1, beforeBirth = true).isBeforeBirth, early, born, today))
+        assertTrue(UnlockRules.canDate(smile.isBeforeBirth, early, born, today, current = early))
+        assertTrue(UnlockRules.canDate(smile.isBeforeBirth, early.addingDays(3), born, today, current = early))
+        assertFalse(UnlockRules.canDate(smile.isBeforeBirth, early.addingDays(-1), born, today, current = early))
     }
 }

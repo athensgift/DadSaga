@@ -225,10 +225,14 @@ class HomeStores(
         )
 
     /** The real recording of a quest done, into these stores. */
-    fun completeQuest(): CompleteQuestUseCase = DefaultCompleteQuestUseCase(content, progress, profiles, photos)
+    fun completeQuest(): CompleteQuestUseCase =
+        DefaultCompleteQuestUseCase(content, progress, profiles, photos) {
+            ZoneOffset.UTC
+        }
 
     /** The real recording of a boss got through, into these stores. */
-    fun defeatBoss(): DefeatBossUseCase = DefaultDefeatBossUseCase(content, progress, profiles, photos)
+    fun defeatBoss(): DefeatBossUseCase =
+        DefaultDefeatBossUseCase(content, progress, profiles, photos) { ZoneOffset.UTC }
 
     /** The real Undo of an entry, from these stores. */
     fun undoRecord(): UndoRecordUseCase = DefaultUndoRecordUseCase(content, profiles, progress, standing, photos)
@@ -290,6 +294,9 @@ class ControlledRecording(
     /** The note and the photos' bytes each save was given, in order. */
     val journals = mutableListOf<Pair<String?, List<List<Byte>>>>()
 
+    /** The date each save was given, in order (ADR-0147). */
+    val dates = mutableListOf<Instant>()
+
     var holds = false
     var fails = false
     val held = mutableListOf<CompletableDeferred<Unit>>()
@@ -301,17 +308,19 @@ class ControlledRecording(
     }
 
     val completeQuest =
-        CompleteQuestUseCase { id, child, date, journal ->
+        CompleteQuestUseCase { id, child, date, journal, now ->
             journals += journal.note to journal.photos.map { it.toList() }
+            dates += date
             gate(child)
-            completeBase.execute(id, child, date, journal)
+            completeBase.execute(id, child, date, journal, now)
         }
 
     val defeatBoss =
-        DefeatBossUseCase { id, child, date, journal ->
+        DefeatBossUseCase { id, child, date, journal, now ->
             journals += journal.note to journal.photos.map { it.toList() }
+            dates += date
             gate(child)
-            defeatBase.execute(id, child, date, journal)
+            defeatBase.execute(id, child, date, journal, now)
         }
 
     val captureMoment =
@@ -426,8 +435,9 @@ fun TestScope.home(
         useCases =
             HomeUseCases(
                 overview,
-                recording?.completeQuest ?: CompleteQuestUseCase { _, _, _, _ -> error("This test records nothing.") },
-                recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _ -> error("This test records nothing.") },
+                recording?.completeQuest
+                    ?: CompleteQuestUseCase { _, _, _, _, _ -> error("This test records nothing.") },
+                recording?.defeatBoss ?: DefeatBossUseCase { _, _, _, _, _ -> error("This test records nothing.") },
                 recording?.undoRecord ?: UndoRecordUseCase { error("This test undoes nothing.") },
                 recording?.markTitleSeen ?: MarkTitleSeenUseCase { },
                 loadPhotos,

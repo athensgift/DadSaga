@@ -79,23 +79,39 @@ internal object DemoFamily {
             moment("f-laugh", lena, LocalDateTime.parse("2026-10-22T19:00"), JournalInput(text.laugh)),
             now,
         )
+        recordCards(container, assets, text, lena, alex, now)
+    }
+
+    private suspend fun recordCards(
+        container: AppContainer,
+        assets: AssetManager,
+        text: Texts,
+        lena: Child,
+        alex: Child,
+        now: Instant,
+    ) {
+        fun photo(name: String) = assets.open(name).use { it.readBytes() }
+
         container.completeQuest.execute(
             "q-w1-lullaby",
             lena.id,
             now.minus(Duration.ofDays(LULLABY_DAYS_AGO)),
             JournalInput(text.lullaby, listOf(photo(NAP))),
+            now,
         )
         container.defeatBoss.execute(
             "b-w1-sleep-regression",
             lena.id,
             now.minus(Duration.ofDays(BOSS_DAYS_AGO)),
             JournalInput(text.sleep),
+            now,
         )
         container.completeQuest.execute(
             "q-w2-park-scout",
             alex.id,
             now.minus(Duration.ofDays(PARK_DAYS_AGO)),
             JournalInput(text.park, listOf(photo(PARK))),
+            now,
         )
     }
 

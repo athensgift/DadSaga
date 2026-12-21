@@ -121,17 +121,17 @@ class SampleFamilyActivity : ComponentActivity() {
     ) {
         checkNotNull(container.getHomeOverview.execute(maria.id, null, now)).quests.firstOrNull()?.let { quest ->
             val day = now.minus(Duration.ofDays(MARIA_DAYS_AGO))
-            container.completeQuest.execute(quest.id, maria.id, day, JournalInput("Πρώτη φορά στην παιδική χαρά."))
+            container.completeQuest.execute(quest.id, maria.id, day, JournalInput("Πρώτη φορά στην παιδική χαρά."), now)
         }
         val overview = checkNotNull(container.getHomeOverview.execute(nikos.id, null, now))
         overview.quests.firstOrNull()?.let { quest ->
             repeat(2) { time ->
                 val day = now.minus(Duration.ofDays(time + 1L))
-                container.completeQuest.execute(quest.id, nikos.id, day, JournalInput.EMPTY)
+                container.completeQuest.execute(quest.id, nikos.id, day, JournalInput.EMPTY, now)
             }
         }
         overview.bosses.firstOrNull()?.let { boss ->
-            container.defeatBoss.execute(boss.id, nikos.id, now.minus(Duration.ofDays(2)), JournalInput.EMPTY)
+            container.defeatBoss.execute(boss.id, nikos.id, now.minus(Duration.ofDays(2)), JournalInput.EMPTY, now)
         }
         val catalog = overview.catalog
         // A first that gives him a trait, so the stage draws it.
@@ -153,7 +153,7 @@ class SampleFamilyActivity : ComponentActivity() {
             val quest = quests[index % quests.size]
             val day = now.minus(Duration.ofHours(YEAR_HOURS_APART * (index + 1L)))
             val photos = List(if (index % 3 == 0) 2 else 1) { photo(index + it) }
-            container.completeQuest.execute(quest.id, maria.id, day, JournalInput("Μέρα ${index + 1}", photos))
+            container.completeQuest.execute(quest.id, maria.id, day, JournalInput("Μέρα ${index + 1}", photos), now)
         }
     }
 

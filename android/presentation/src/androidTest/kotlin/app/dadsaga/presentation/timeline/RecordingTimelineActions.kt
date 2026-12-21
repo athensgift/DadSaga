@@ -50,6 +50,10 @@ internal open class RecordingTimelineActions : TimelineActions {
         journalSaves += 1
     }
 
+    override fun setJournalDay(day: LocalDate) {
+        days += day
+    }
+
     override fun requestDeletion(id: UUID) {
         deletionsAsked += id
     }

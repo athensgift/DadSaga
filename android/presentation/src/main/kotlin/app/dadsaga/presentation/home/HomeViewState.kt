@@ -12,11 +12,13 @@ import app.dadsaga.presentation.shared.CardSymbol
 import app.dadsaga.presentation.shared.ChildTab
 import app.dadsaga.presentation.shared.CompanionStage
 import app.dadsaga.presentation.shared.EntryDateDraft
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.LastJournal
 import app.dadsaga.presentation.shared.MomentDetails
 import app.dadsaga.presentation.shared.MomentPage
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
@@ -347,6 +349,8 @@ data class MomentCard(
  *
  * @property error "Couldn't save" (or "Couldn't delete"), after a save failed; the sheet stays open, its draft whole.
  * @property journal the note and photos not saved yet, new with each sheet and each first's page.
+ * @property day the day the dad picked for a quest or a boss; `null` for today, which is also what picking today gives
+ *   (ADR-0147).
  * @property discardAsk "Discard the changes you just made?" shows (ADR-0103 §10), and what Discard then does: Close,
  *   the scrim or a swipe close the sheet; Back on a new first's page returns to the grid (ADR-0104 §8).
  */
@@ -355,14 +359,36 @@ data class HomeSheet(
     val error: LocalizedText? = null,
     val journal: JournalDraft = JournalDraft(),
     val discardAsk: DiscardAsk? = null,
+    val day: LocalDate? = null,
 ) {
-    /** What a way out would lose: the journal's changes, or a first's date moved by hand or by a photo. */
+    /** The day the dad picked for a quest or a boss; today is the default, not a change. */
+    fun withDay(picked: LocalDate): HomeSheet = copy(day = picked.takeIf { it != card.dateWindow?.latestDay })
+
+    /** When a quest or a boss is recorded: [now], or the day picked at its time of day, never after [now]. */
+    fun recordedAt(
+        now: Instant,
+        zone: ZoneId,
+    ): Instant = day?.let { card.dateWindow?.instant(it, now, now, zone) } ?: now
+
+    /**
+     * What a way out would lose: the journal's changes, a quest's or a boss's day other than today, or a first's date
+     * moved by hand or by a photo.
+     */
     val hasUnsavedChanges: Boolean
         get() {
             val page = (card as? MomentCapture)?.step as? MomentStep.Details
-            return journal.hasUnsavedChanges || page?.date?.hasMoved(journal.photos) == true
+            return journal.hasUnsavedChanges || day != null || page?.date?.hasMoved(journal.photos) == true
         }
 }
+
+/** The days a quest or a boss can be dated; `null` for a first, whose page has its own date. */
+val SheetCard.dateWindow: EntryDateWindow?
+    get() =
+        when (this) {
+            is QuestDetail -> dateWindow
+            is BossDetail -> dateWindow
+            is MomentCapture -> null
+        }
 
 /** The way out the unsaved-changes question stands in for (ADR-0104 §8). */
 enum class DiscardAsk {
@@ -388,6 +414,7 @@ sealed interface SheetCard {
  * @property reward the skill the quest grows, never XP (ADR-0055 §7).
  * @property footer "General information. It does not replace a doctor's advice." under a medical tip; else `null`.
  * @property lastJournal the last note or photos left on it with this child.
+ * @property dateWindow the days it can be dated: today unless the dad says otherwise (ADR-0147).
  */
 data class QuestDetail(
     override val id: String,
@@ -398,6 +425,7 @@ data class QuestDetail(
     val tip: TipDetail?,
     val footer: LocalizedText?,
     val lastJournal: LastJournal? = null,
+    val dateWindow: EntryDateWindow,
 ) : SheetCard
 
 /** How to do a quest well: a title and numbered steps. */
@@ -413,6 +441,7 @@ data class TipDetail(
  * @property recorded "Defeated · badge", or "You were there · badge" for a situational boss (ADR-0079 §2), once
  *   recorded with this child; `null` until then.
  * @property lastJournal the last note or photos left on it with this child.
+ * @property dateWindow the days it can be dated, as a quest's.
  */
 data class BossDetail(
     override val id: String,
@@ -423,6 +452,7 @@ data class BossDetail(
     val reward: LocalizedText,
     val recorded: LocalizedText?,
     val lastJournal: LastJournal? = null,
+    val dateWindow: EntryDateWindow,
 ) : SheetCard
 
 /**

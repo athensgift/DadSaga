@@ -2,9 +2,12 @@ package app.dadsaga.presentation.timeline
 
 import app.dadsaga.localization.LocalizedText
 import app.dadsaga.presentation.shared.CardSymbol
+import app.dadsaga.presentation.shared.EntryDateWindow
 import app.dadsaga.presentation.shared.EntryDeletionPrompt
 import app.dadsaga.presentation.shared.JournalDraft
 import app.dadsaga.presentation.shared.MomentDetails
+import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -85,7 +88,7 @@ data class TimelineItem(
 }
 
 /**
- * The entry open to edit: a quest's or a boss's note and photos, or a first's own page (ADR-0104 §2).
+ * The entry open to edit: a quest's or a boss's date, note and photos, or a first's own page (ADR-0104 §2).
  *
  * @property error why the last save or delete failed, shown in the sheet.
  * @property isAskingToDiscard a close while the draft holds changes: Discard or Keep editing.
@@ -96,20 +99,35 @@ data class TimelineEditor(
     val error: LocalizedText? = null,
     val isAskingToDiscard: Boolean = false,
 ) {
-    /** Whether closing would lose something: the note or photos, or a first's date. */
+    /** Whether closing would lose something: the note or photos, or the date. */
     val hasUnsavedChanges: Boolean
         get() =
             journal.hasUnsavedChanges ||
+                (page as? EditorPage.Journal)?.hasMoved == true ||
                 (page as? EditorPage.Moment)?.details?.date?.hasMoved(journal.photos) == true
 }
 
 /** What the editor shows above the note and photos. */
 sealed interface EditorPage {
-    /** A quest's or a boss's entry: its title, then its note and photos. */
+    /**
+     * A quest's or a boss's entry: its title, then its date, note and photos (ADR-0147).
+     *
+     * @property opened when it was recorded: a save that leaves the day alone keeps it to the minute.
+     * @property openedDay the day it opened on, which [day] starts as.
+     * @property window the days it can move to, its own among them.
+     * @property day the day the date row shows.
+     */
     data class Journal(
         val entryID: UUID,
         val title: LocalizedText,
-    ) : EditorPage
+        val opened: Instant,
+        val openedDay: LocalDate,
+        val window: EntryDateWindow,
+        val day: LocalDate = openedDay,
+    ) : EditorPage {
+        /** Whether the dad moved the date in this editor. */
+        val hasMoved: Boolean get() = day != openedDay
+    }
 
     /** A first's own page, with its date and Delete. */
     data class Moment(

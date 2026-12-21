@@ -34,7 +34,7 @@ class EntryPhotoUseCaseTests {
         progress: ProgressRepository = repository,
     ): ProgressChange =
         DefaultCompleteQuestUseCase(content, progress, TheDad(), store)
-            .execute("q1", child, today, JournalInput(photos = photos))
+            .execute("q1", child, today, JournalInput(photos = photos), today)
 
     private suspend fun questWithThreePhotos(store: SpyPhotoStore): ProgressEvent {
         completeQuest(photoData(3), store)
@@ -44,7 +44,7 @@ class EntryPhotoUseCaseTests {
     private fun journal(
         store: PhotoStore,
         progress: ProgressRepository = repository,
-    ) = DefaultUpdateJournalUseCase(TheDad(), progress, store)
+    ) = DefaultUpdateJournalUseCase(content, TheDad(), progress, store)
 
     @Test
     fun `given three photos, when recording, then they are kept in the dad's order with the first as cover`() =
@@ -102,7 +102,7 @@ class EntryPhotoUseCaseTests {
 
             val change =
                 DefaultDefeatBossUseCase(content, LosesRace(), TheDad(), store)
-                    .execute("b1", child, today, JournalInput(photos = photoData(2)))
+                    .execute("b1", child, today, JournalInput(photos = photoData(2)), today)
 
             assertNull(change.eventID)
             assertEquals(2, store.saveCount)
@@ -130,8 +130,10 @@ class EntryPhotoUseCaseTests {
 
             journal(store).execute(
                 event.id,
+                event.date,
                 null,
                 listOf(EntryPhoto.Kept(last), EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(first)),
+                today,
             )
 
             val updated = repository.fetchEvents().first()
@@ -151,7 +153,13 @@ class EntryPhotoUseCaseTests {
 
             assertThrows<FailingUpdates.Failure> {
                 journal(store, FailingUpdates(repository))
-                    .execute(event.id, null, listOf(EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(event.photoIDs[0])))
+                    .execute(
+                        event.id,
+                        event.date,
+                        null,
+                        listOf(EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(event.photoIDs[0])),
+                        today,
+                    )
             }
 
             assertEquals(event.photoIDs.toSet(), store.stored.keys)
@@ -168,11 +176,17 @@ class EntryPhotoUseCaseTests {
 
             val unknown =
                 assertThrows<ProgressException> {
-                    sut.execute(event.id, null, listOf(EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(other)))
+                    sut.execute(
+                        event.id,
+                        event.date,
+                        null,
+                        listOf(EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(other)),
+                        today,
+                    )
                 }
             val tooMany =
                 assertThrows<ProgressException> {
-                    sut.execute(event.id, null, photoData(11).map { EntryPhoto.Added(it) })
+                    sut.execute(event.id, event.date, null, photoData(11).map { EntryPhoto.Added(it) }, today)
                 }
 
             assertEquals(ProgressError.UnknownPhoto, unknown.error)
@@ -192,8 +206,10 @@ class EntryPhotoUseCaseTests {
                 assertThrows<ProgressException> {
                     journal(store).execute(
                         event.id,
+                        event.date,
                         null,
                         listOf(EntryPhoto.Kept(cover), EntryPhoto.Added(bytes(9)), EntryPhoto.Kept(cover)),
+                        today,
                     )
                 }
 
@@ -211,7 +227,7 @@ class EntryPhotoUseCaseTests {
             val thrown =
                 assertThrows<ProgressException> {
                     journal(store, DeletedBeforeUpdate(repository))
-                        .execute(event.id, null, listOf(EntryPhoto.Added(bytes(9))))
+                        .execute(event.id, event.date, null, listOf(EntryPhoto.Added(bytes(9))), today)
                 }
 
             assertEquals(ProgressError.UnknownEvent, thrown.error)
@@ -249,7 +265,7 @@ class EntryPhotoUseCaseTests {
             val gate = CompletableDeferred<Unit>()
             val sut = DefaultDefeatBossUseCase(content, CommitsThenWaits(repository, gate), TheDad(), store)
 
-            val job = launch { sut.execute("b1", child, today, JournalInput(photos = photoData(1))) }
+            val job = launch { sut.execute("b1", child, today, JournalInput(photos = photoData(1)), today) }
             runCurrent()
             job.cancel()
             gate.complete(Unit)
@@ -280,7 +296,13 @@ class EntryPhotoUseCaseTests {
 
         val job =
             launch {
-                sut.execute(event.id, null, listOf(EntryPhoto.Kept(event.photoIDs[0]), EntryPhoto.Added(bytes(9))))
+                sut.execute(
+                    event.id,
+                    event.date,
+                    null,
+                    listOf(EntryPhoto.Kept(event.photoIDs[0]), EntryPhoto.Added(bytes(9))),
+                    today,
+                )
             }
         runCurrent()
         job.cancel()

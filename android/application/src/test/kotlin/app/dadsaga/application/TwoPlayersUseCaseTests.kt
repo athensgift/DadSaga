@@ -106,8 +106,8 @@ class TwoPlayersUseCaseTests {
             progress.add(partners(ProgressEvent.Kind.Boss("b1")))
             val defeat = DefaultDefeatBossUseCase(content, progress, dad, photos)
 
-            val change = defeat.execute("b1", child.id, today, JournalInput.EMPTY)
-            val again = defeat.execute("b1", child.id, today, JournalInput.EMPTY)
+            val change = defeat.execute("b1", child.id, today, JournalInput.EMPTY, today)
+            val again = defeat.execute("b1", child.id, today, JournalInput.EMPTY, today)
 
             assertEquals(100, change.gainedXP)
             assertEquals(setOf("b1"), change.after.defeatedBossIDs(child.id))
@@ -141,12 +141,12 @@ class TwoPlayersUseCaseTests {
             val moment = partners(ProgressEvent.Kind.First(first.id))
             progress.add(quest)
             progress.add(moment)
-            val journal = DefaultUpdateJournalUseCase(dad, progress, photos)
+            val journal = DefaultUpdateJournalUseCase(content, dad, progress, photos)
             val moments = DefaultUpdateMomentUseCase(content, dad, progress, photos) { ZoneOffset.UTC }
 
             val journalRefusal =
                 assertThrows<ProgressException> {
-                    journal.execute(quest.id, "μαζί", listOf(EntryPhoto.Added(bytes(3))))
+                    journal.execute(quest.id, quest.date, "μαζί", listOf(EntryPhoto.Added(bytes(3))), today)
                 }
             val momentRefusal =
                 assertThrows<ProgressException> { moments.execute(moment.id, today, "x", emptyList(), today) }
@@ -164,7 +164,12 @@ class TwoPlayersUseCaseTests {
             progress.add(partners(ProgressEvent.Kind.Quest("q1")))
             progress.add(mine)
 
-            DefaultUpdateJournalUseCase(dad, progress, photos).execute(mine.id, "δικό μου", emptyList())
+            DefaultUpdateJournalUseCase(
+                content,
+                dad,
+                progress,
+                photos,
+            ).execute(mine.id, mine.date, "δικό μου", emptyList(), today)
 
             assertEquals("δικό μου", progress.fetchEvents().first { it.id == mine.id }.note)
         }
